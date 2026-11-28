@@ -65,7 +65,7 @@
   window.GEAR_COL = (id, paper) => { const g = gradeOf(id); return g < 0 ? null : GRADES[g][paper ? 2 : 1]; };
   const gradeWord = id => { const g = gradeOf(id); return g < 0 ? '' : GRADES[g][0] + '装'; };
   // 别处写「练气档 · 难得」的地方，改写「练气档 · 紫装」；仙器写「仙器 · 金装」
-  G6.label = id => { const g = gradeOf(id); if (g < 0) return ''; if (XIAN[id]) return '仙器 · 金装'; const t = G6.tierOf(id); return (t ? G6.TIER_CN[t] + ' · ' : '') + GRADES[g][0] + '装'; };
+  G6.label = id => { const g = gradeOf(id); if (g < 0) return ''; if (XIAN[id]) return '仙器'; const t = G6.tierOf(id); return t ? G6.TIER_CN[t] : ''; };   // 作者 11-29 05:05：不写「金装」「红装」，品级只看名字颜色
   G6.col = id => window.GEAR_COL(id);
   G6.rankName = id => gradeWord(id);
 

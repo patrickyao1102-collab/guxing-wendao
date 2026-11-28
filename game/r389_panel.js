@@ -39,7 +39,14 @@
   // 人：用战斗里那张全身站姿（叶孤星 b_yegx、队友 PARTY_DB.key），没载到再退回对话立绘
   function portrait(mi, cx, top, h) { let full = null; try { full = IMG[UI.who === 'hero' ? 'b_yegx' : (PARTY_DB[UI.who] || {}).key]; } catch (e) {}
     ctx.save(); ctx.beginPath(); ctx.rect(LEFT.x + 8, LEFT.y + 8, LEFT.w - 16, 452); ctx.clip();
-    if (full && full.width) { const bb = trim(full), bw = 290, bh = 420, s = Math.min(bw / bb[2], bh / bb[3]), w = bb[2] * s, hh = bb[3] * s; ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(cx, LEFT.y + 446, 96, 12, 0, 0, 7); ctx.fill(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(full, bb[0], bb[1], bb[2], bb[3], cx - w / 2, LEFT.y + 448 - hh, w, hh); }
+    // 11-29 作者：「叶孤星……他拿剑，剑不是朝着那边的，整个人有点偏下面」——叶孤星的战斗图是横的（619×500，剑往左下、头发往右飘），
+    //   原来按 290 宽塞进去只剩 240 高、脚贴着底。现在：叶孤星水平翻过来（剑尖朝面板里头、朝右边那列格子），按身子（不是连剑带头发的整张图）居中，
+    //   人高 360、脚底离下沿留一截；剑尖和飘起的头发压到两边格子底下。队友的图本来就是竖的，照旧按 290×420 放，只把脚底一起抬一点。
+    if (full && full.width) { const bb = trim(full), hero = UI.who === 'hero', foot = LEFT.y + 436; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(cx, foot - 2, 96, 12, 0, 0, 7); ctx.fill();
+      if (hero) { const s = 360 / bb[3], w = bb[2] * s, hh = bb[3] * s, body = .457, x0 = cx - body * w;   // body：翻过来以后身子正中在整张图从左数的几成处
+        ctx.save(); ctx.translate(x0 + w, 0); ctx.scale(-1, 1); ctx.drawImage(full, bb[0], bb[1], bb[2], bb[3], 0, foot - hh, w, hh); ctx.restore(); }
+      else { const s = Math.min(290 / bb[2], 420 / bb[3]), w = bb[2] * s, hh = bb[3] * s; ctx.drawImage(full, bb[0], bb[1], bb[2], bb[3], cx - w / 2, foot - hh, w, hh); } }
     else { const im = IMG[mi.p]; if (im && im.width) { const s = h / im.height, w = im.width * s; ctx.drawImage(im, cx - w / 2, top, w, h); } }
     ctx.restore(); }
   function drawSlot(s, now) { const r = slotR(s), id = eq()[s], on = UI.slot === s; D(on ? 'item_slot_s' : 'item_slot_n', r.x, r.y, r.w, r.h);
