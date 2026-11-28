@@ -1,0 +1,100 @@
+// ================= R481 · 万妖塔一～三层的声音：首领配音、小怪喊话、技能音效、首领战配乐（只进测试版）=================
+// 作者 11-29 03:06：「先把一二三层的给完善……配音、配乐、技能，还有妖怪的喊话，还有妖怪的技能喊话……统一去找小云雀全部弄出来」。
+// 清单（台词、键名、语气）见作者电脑 配音_小云雀/万妖塔/清单.md；声音都是小云雀 Seed Audio 1.0 生成，同一个角色先定音色、再一口气连说整段、按停顿切成一句一个文件。
+// 这里只负责「什么时候放哪一条」，文件到了把键名写进下面的 HAVE 名单就会放；不在名单里的不去请求（免得一串 404）。
+//   · 首领台词（绛蘅 / 玄锋 / 霁月）：文件在 r473/vo/<键>.mp3，走 r473_bossstage.js 的 R473.vo（同一个声道，下一句会截断上一句）。
+//       那边已经挂好：蓄力「…「招名」…」→ <首领>_charge_<招>，大招 / 单体招 → <首领>_<招>，换形态（表情变 angry）→ <首领>_turn，召唤 → <首领>_huakai。
+//       这里补：霁月的招名、霁月召泪水灵用 jiyue_luolei、开战喊话 <首领>_cry、二三层见面对白和倒下的台词、霁月倒下的那句话（原来没有）。
+//   · 我方在塔里的几句（叶孤星 / 星旋）也走 R473.vo，文件同样放 r473/vo/。
+//   · 小怪：出招喊话 mob_<怪>_cast + 招牌技音效，倒下 mob_<怪>_die（文件在 r481/vo、r481/sfx）；内苑新画的梦傀三种走 r474_neiyuan.js 的 R474SND 挂钩。
+//   · 技能音效：绛蘅六招、梦傀三招的键（jh_* / ny_*）早就在 R474SND 里留好了，这里登记文件；玄锋、霁月按招名在出招时放 xf_* / jy_*。
+//   · 首领战配乐：三位首领各 5 版、塔里小怪战斗曲 5 版，进配乐库「万妖塔首领战（小云雀 11-29）」；开打时换成选定的那首（测试面板可换版本，记在本机）。
+// 静音 / 关了配音（r227_vo_off）都不放。
+(function () {
+  const HAVE = new Set(window.R481_HAVE || []);            // r481/vo、r481/sfx 里已经有的文件（键名，不带 .mp3）
+  const BOSS_VO = new Set(window.R481_BOSS_VO || []);      // r473/vo 里新到的首领 / 我方台词键名
+  const BGM_HAVE = Object.assign({}, window.R481_BGM || {}); // { 'jiangheng_01': 秒数, … } r481/bgm/ 里已经有的曲子
+  const V = '?v=1';
+  const R473 = window.R473, SND = window.R474SND, H = window.R370_H;
+  const off = () => { try { if (typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode)) return true; } catch (e) {} return false; };
+  const voOff = () => { try { return localStorage.getItem('r227_vo_off') === '1'; } catch (e) { return false; } };
+  // ---------- 小怪喊话的播放器：和首领台词分开一个声道；同一时间只放一条，0.6 秒内不重复 ----------
+  let mobA = null, mobT = 0;
+  function mob(key, vol = .8) { try { if (!HAVE.has(key) || off() || voOff()) return; const n = performance.now(); if (n - mobT < 600) return; mobT = n;
+      if (mobA) { try { mobA.pause(); } catch (e) {} } const a = new Audio('r481/vo/' + key + '.mp3' + V); a.volume = vol; mobA = a; a.play().catch(() => {}); } catch (e) {} }
+  function sfx(key, delay = 0, vol = .85) { if (!HAVE.has(key) || off()) return; const go = () => { try { const a = new Audio('r481/sfx/' + key + '.mp3' + V); a.volume = vol; a.play().catch(() => {}); } catch (e) {} }; if (delay > 0) setTimeout(go, delay); else go(); }
+  const bvo = k => { try { if (R473 && R473.vo) R473.vo(k); } catch (e) {} };
+
+  // ---------- 首领台词 ----------
+  if (R473) {
+    for (const k of BOSS_VO) R473.VO_HAVE.add(k);
+    Object.assign(R473.MOVE, { 潮汐: 'chaoxi', 月刃: 'yueren', 沉渊: 'chenyuan', 激流: 'jiliu' });
+    // 霁月倒下时原来没有话（DEFEAT 只有一、二层）；她怀里抱着一摞泡皱了的信——等的人没有来
+    if (R473.DEFEAT && !R473.DEFEAT[3]) R473.DEFEAT[3] = [['霁月', '这些信……我一封都没舍得丢……可他，终究没来接我……']];
+  }
+  // 见面 / 倒下对白：「说话人 + 台词开头几个字」（去掉括号里的动作和标点）→ 键
+  const LINES = [
+    ['玄锋', '回去前方是北关防线', 'xf_meet_1'], ['玄锋', '关外的妖潮凶险', 'xf_meet_2'], ['玄锋', '胡言乱语', 'xf_meet_3'], ['玄锋', '虎卫听令', 'xuanfeng_defeat'],
+    ['霁月', '你们是从城里来的吗', 'jy_meet_1'], ['霁月', '原来不是来接我的', 'jy_meet_2'], ['霁月', '这些信我一封都没舍得丢', 'jiyue_defeat'],
+    ['叶孤星', '你用花毒迷人心智', 'tw1_ye_1'], ['叶孤星', '前辈便是三百年前', 'tw2_ye_1'], ['叶孤星', '妖潮早在三百年前', 'tw2_ye_2'], ['叶孤星', '我们是来闯塔的', 'tw3_ye_1'],
+    ['星旋', '龙宫沉在塔里的龙宫', 'tw3_xx_1'], ['星旋', '每一苑都丢了一颗镇水明珠', 'tw3_xx_2'], ['星旋', '小子当心潮要涨了', 'tw3_xx_3']];
+  const inTower = () => { try { return /^wyt_/.test((world && world.mapName) || '') || !!(typeof battle !== 'undefined' && battle && battle.cfg && battle.cfg.tower); } catch (e) { return false; } };
+  if (typeof say === 'function') say = (o => function (who, text) { try { if (BOSS_VO.size && inTower()) { const n = String(text || '').replace(/（[^）]*）/g, '').replace(/[^一-鿿]/g, '');
+        for (const [w, k, id] of LINES) if (w === who && n.startsWith(k) && BOSS_VO.has(id)) { bvo(id); break; } } } catch (e) {} return o.apply(this, arguments); })(say);
+
+  // ---------- 招式：玄锋、霁月的音效，霁月召泪水灵的台词；小怪招牌技的喊话 + 音效 ----------
+  const BOSSID = { 绛蘅: 'jiangheng', 玄锋: 'xuanfeng', 霁月: 'jiyue' };
+  const SFXP = { xuanfeng: 'xf_', jiyue: 'jy_' };
+  const idOf = e => e && e._tw && BOSSID[e._tw.name];
+  // 小怪：r461 的招牌技名 → [喊话怪名, 音效键]
+  const MOBSK = { 魇花缠: ['huayan', 'tw_yanhuachan'], 牵梦丝: ['menggui', 'tw_qianmengsi'], 霜爪裂: ['xuewei', 'tw_shuangzhualie'], 寒戟横扫: ['bingjia', 'tw_hanjihengsao'],
+    霜啸扑: ['shuanglang', 'tw_shuangxiaopu'], 连弩: ['nukui', 'tw_liannu'], 蛟尾潮: ['jiaowei', 'tw_jiaoweichao'], 泪珠缚: ['shuiling', 'tw_leizhufu'] };
+  const MOBDIE = { e_tw_huayan: 'huayan', e_tw_mengkui: 'menggui', e_tw_xuewei: 'xuewei', e_tw_bingjia: 'bingjia', e_tw_shuanglang: 'shuanglang', e_tw_nukui: 'nukui', e_tw_jiaowei: 'jiaowei', e_tw_shuiling: 'shuiling' };
+  if (H) {
+    if (H.strike) H.strike = (o => function (e, b, P, name) { try { const id = idOf(e), mv = R473 && R473.MOVE[name];
+        if (id && SFXP[id] && mv) sfx(SFXP[id] + mv, 180);
+        else if (!id && MOBSK[name]) { mob('mob_' + MOBSK[name][0] + '_cast'); sfx(MOBSK[name][1], 230); } } catch (er) {} return o.apply(this, arguments); })(H.strike);
+    if (H.aoe) H.aoe = (o => function (e, b, name) { try { const id = idOf(e), mv = R473 && R473.MOVE[name]; if (id && SFXP[id] && mv) sfx(SFXP[id] + mv, 150, .95); } catch (er) {} return o.apply(this, arguments); })(H.aoe);
+    if (H.summon) H.summon = (o => function (b, e) { try { if (idOf(e) === 'jiyue') { bvo('jiyue_luolei'); sfx('jy_luolei', 300); } } catch (er) {} return o.apply(this, arguments); })(H.summon);
+  }
+  // 小怪倒下
+  if (typeof applyDamage === 'function') applyDamage = (orig => function (t) { const was = t && t.alive; const r = orig.apply(this, arguments);
+    try { if (was && t && !t.alive && t.side === 'enemy' && !t._ny && MOBDIE[t.key]) setTimeout(() => mob('mob_' + MOBDIE[t.key] + '_die', .7), 120); } catch (e) {} return r; })(applyDamage);
+  // 内苑新画的梦傀三种（r474_neiyuan.js）：起手 / 倒下的挂钩键 → 喊话；绛蘅、梦傀技能音效的键 → 文件
+  const NYVO = { ny_qiansi_cast: 'mob_mengpu_cast', ny_rumengxiang_cast: 'mob_menggui_cast', ny_qiansizhui_charge: 'mob_mengguishou_cast',
+    ny_meng_pu_defeat: 'mob_mengpu_die', ny_meng_kui_defeat: 'mob_menggui_die', ny_meng_kui_shou_defeat: 'mob_mengguishou_die' };
+  if (SND) {
+    for (const k of HAVE) if (/^(jh|ny)_/.test(k)) SND.map[k] = 'r481/sfx/' + k + '.mp3' + V;
+    SND.play = (o => function (key) { try { if (NYVO[key]) mob(NYVO[key]); } catch (e) {} return o.apply(this, arguments); })(SND.play);
+  }
+
+  // ---------- 首领战配乐 ----------
+  const G = '万妖塔首领战（小云雀 11-29）';
+  const WHO = { jiangheng: '绛蘅', xuanfeng: '玄锋', jiyue: '霁月', towermob: '塔内小怪' };
+  const LSK = 'gx_r481_bgm';
+  let PICK = {}; try { PICK = JSON.parse(localStorage.getItem(LSK) || '{}') || {}; } catch (e) { PICK = {}; }
+  const savePick = () => { try { localStorage.setItem(LSK, JSON.stringify(PICK)); } catch (e) {} };
+  const lib = window.BGM_LIB && BGM_LIB.tracks;
+  if (lib) { if (BGM_LIB.groups && !BGM_LIB.groups.includes(G)) BGM_LIB.groups.splice(Math.max(0, BGM_LIB.groups.indexOf('戊 · 战斗')), 0, G);
+    let i = 0; for (const k in BGM_HAVE) { const [w, n] = k.split('_'); lib['lib_r481_' + k] = { no: '战' + String(++i).padStart(2, '0'), name: (WHO[w] || w) + ' · 第' + n + '版', group: G, kind: 'bgm', file: 'r481/bgm/' + k + '.mp3', vol: .75, desc: '小云雀 Seed Audio 1.0 · ' + (WHO[w] || w) + (w === 'towermob' ? '（万妖塔里打小怪）' : '的首领战') + '第 ' + n + ' 版', dur: BGM_HAVE[k] }; } }
+  const versions = w => Object.keys(BGM_HAVE).filter(k => k.split('_')[0] === w).sort();
+  const trackFor = w => { const vs = versions(w); if (!vs.length) return null; const k = vs.includes(PICK[w]) ? PICK[w] : vs[0]; return 'lib_r481_' + k; };
+  if (typeof startBattle === 'function') startBattle = (orig => function (cfg) { const r = orig.apply(this, arguments);
+    try { let w = null; if (cfg && cfg.tower && cfg.boss) { const e = (cfg.enemies || []).find(u => u && u._tw) || (typeof battle !== 'undefined' && battle && battle.enemies.find(u => u._tw)); w = idOf(e); if (w && w !== 'jiangheng') setTimeout(() => bvo(w + '_cry'), 700); }
+      else if (/^wyt_f[1-3]/.test((world && world.mapName) || '')) w = 'towermob';
+      const k = w && trackFor(w); if (k && window.BGM29) setTimeout(() => { try { if (typeof battle !== 'undefined' && battle) BGM29.audition(k); } catch (e) {} }, 0); } catch (e) {}
+    return r; })(startBattle);
+
+  // ---------- 测试面板：首领战配乐换版本 ----------
+  try { const add = () => { const p = document.getElementById('dbgPanel'); if (!p || p.querySelector('[data-r481]')) return; if (!Object.keys(BGM_HAVE).length) return;
+      const h = document.createElement('h4'); h.textContent = '11-29 新加 · 万妖塔首领战配乐（点一下换下一版并试听，记在本机）'; h.setAttribute('data-r481', '1');
+      const row = document.createElement('div'); row.className = 'row';
+      for (const w in WHO) { const vs = versions(w); if (!vs.length) continue; const b = document.createElement('button');
+        const lab = () => { const k = vs.includes(PICK[w]) ? PICK[w] : vs[0]; b.textContent = WHO[w] + '：第' + k.split('_')[1] + '版'; };
+        lab(); b.onclick = () => { const cur = vs.includes(PICK[w]) ? PICK[w] : vs[0]; PICK[w] = vs[(vs.indexOf(cur) + 1) % vs.length]; savePick(); lab(); try { BGM29.audition('lib_r481_' + PICK[w]); } catch (e) {} }; row.appendChild(b); }
+      p.appendChild(h); p.appendChild(row); };
+    const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r481]')) add(); }).observe(p, { childList: true }); };
+    if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
+
+  window.R481 = { HAVE, BOSS_VO, BGM_HAVE, PICK, mob, sfx, trackFor, LINES, MOBSK };
+})();
