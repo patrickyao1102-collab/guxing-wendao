@@ -75,7 +75,8 @@
     try { if (f && f.socksOf(id)) { for (const tok of f.gemsOf(id)) { if (!tok) { M.socks.push(null); continue; }
         const s = String(tok), l = f.tokLine(s, it.slot), mat = s.startsWith('m:'), gid = mat ? s.split(':')[1] : (f.tokItem ? f.tokItem(s) : cr.gemId(s.replace(/\d+$/, ''), +((/(\d+)$/.exec(s) || [])[1] || 1)));
         let el = mat ? ((/^(?:el|res)_(\w+)$/.exec(l ? l[0] : '') || [])[1] || (window.WX5 && WX5.GEAR && WX5.GEAR[gid]) || ((cr.MAT || {})[gid] || {}).wx) : s.replace(/\d+$/, '');
-        M.socks.push({ el, name: (ITEM_DB[gid] || {}).name || '灵珠', eff: l ? cr.subText(l[0], l[1]) : '' }); } } } catch (e) {}
+        const q = f.tokInfo ? f.tokInfo(s, id) : null;   // r491（11-29 作者新规矩）：五行灵珠记 wx、固定值宝石记 fix_<攻击/气血/防御>；跟穿戴者本命对不上的「X系伤害」带一句灰字 hint
+        M.socks.push({ el: q ? q.el : el, name: (ITEM_DB[gid] || {}).name || '灵珠', eff: q ? q.eff : l ? cr.subText(l[0], l[1]) : '', hint: q ? q.hint : '', col: q ? q.col : null }); } } } catch (e) {}
     // 5 强化
     if (lv > 0) { let bonus = ''; try { const p = f && f.PLUS5 ? f.PLUS5(it.slot) : ({ weapon: 1, wrist: 1, acc: 1 }[it.slot] ? ['crit', 3] : ['guard', 3]); bonus = cr.subText(p[0], p[1]); } catch (e) {}
       M.ref = { lv, max: 5, bonus, done: lv >= 5 }; }
@@ -120,10 +121,15 @@
     // 4 灵窍
     if (M.socks.length) { sec();
       R.push({ h: 26, draw(x, y) { txt('灵窍 ' + M.socks.length, x, y + 12, F(16, 700), COL.title); const n = M.socks.filter(Boolean).length; txt(n < M.socks.length ? '镶了 ' + n + ' 个' : '镶满了', x + w, y + 12, F(14, 500), COL.dim, 'right'); } });
-      for (const s of M.socks) R.push({ h: 27, draw(x, y) { const c = y + 13;
+      for (const s of M.socks) { const hw = s && s.hint ? (ctx.font = F(18, 600), Math.max(ctx.measureText(s.name).width + 16, 86) + ctx.measureText(s.eff).width + 24) : 0;   // r491：灰字提示放得下就跟在那一行后面，放不下另起一行
+        const hNext = s && s.hint ? (ctx.font = F(14, 500), hw + ctx.measureText(s.hint).width + 10 > w) : false;
+        R.push({ h: 27, draw(x, y) { const c = y + 13;
         if (!s) { ctx.save(); ctx.strokeStyle = COL.dim; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x + 8, c, 6, 0, 7); ctx.stroke(); ctx.restore(); txt('空窍', x + 24, c, F(18, 500), COL.dim); return; }
-        const col = ELC[s.el] || '#e0c070'; ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x + 8, c, 6.5, 0, 7); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke(); ctx.restore();
-        const nw = txt(s.name, x + 24, c, F(18, 600), '#e4ddc9'); txt(s.eff, x + 24 + Math.max(nw + 16, 86), c, F(18, 600), col); } }); }
+        let col = s.col || ELC[s.el] || '#e0c070'; ctx.save(); if (s.el === 'wx') { const cs = ['#f2cf4a', '#6fd36a', '#58a8ff', '#ff5b45', '#b98a55']; for (let i = 0; i < 5; i++) { const a0 = -Math.PI / 2 + i * Math.PI * .4; ctx.beginPath(); ctx.moveTo(x + 8, c); ctx.arc(x + 8, c, 6.5, a0, a0 + Math.PI * .4); ctx.closePath(); ctx.fillStyle = cs[i]; ctx.fill(); } col = '#ffd75a'; }   // 五行灵珠：五色小圆点
+        else { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x + 8, c, 6.5, 0, 7); ctx.fill(); } ctx.beginPath(); ctx.arc(x + 8, c, 6.5, 0, 7); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke(); ctx.restore();
+        const nw = txt(s.name, x + 24, c, F(18, 600), '#e4ddc9'), ex = x + 24 + Math.max(nw + 16, 86), ew = txt(s.eff, ex, c, F(18, 600), s.hint ? COL.dim : col);
+        if (s.hint && !hNext) txt(s.hint, ex + ew + 10, c + 1, F(14, 500), COL.dim); } });
+        if (hNext) R.push({ h: 20, draw(x, y) { txt(s.hint, x + 24, y + 9, F(14, 500), COL.dim); } }); } }
     // 5 强化
     if (M.ref) { sec(); const r = M.ref;
       R.push({ h: 30, draw(x, y) { const c = y + 15; const tw = txt('强化', x, c, F(19, 700), COL.title); txt('+' + r.lv, x + tw + 10, c + 1, F(21, 700, 0, NUM()), COL.star); } });
@@ -179,10 +185,11 @@
   function fades(x, y, w, h, sc, max) { ctx.save(); if (sc > 2) { const g = ctx.createLinearGradient(0, y, 0, y + 22); g.addColorStop(0, 'rgba(24,44,54,.95)'); g.addColorStop(1, 'rgba(24,44,54,0)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, 22); }
     if (sc < max - 2) { const g = ctx.createLinearGradient(0, y + h - 30, 0, y + h); g.addColorStop(0, 'rgba(14,30,38,0)'); g.addColorStop(1, 'rgba(14,30,38,.96)'); ctx.fillStyle = g; ctx.fillRect(x, y + h - 30, w, 30); txt('▼ 往上滑看更多', x + w / 2, y + h - 9, F(13, 600), 'rgba(233,217,168,.7)', 'center'); } ctx.restore(); }
   let LAST = null;
+  const GLOW = (ph, x, y, w, h, id, o) => { try { if (window.GEAR_GLOW) GEAR_GLOW.box(ph, x, y, w, h, id, o); } catch (e) {} };   // 外框按品级发光（r489；没有那个文件就什么都不画）
   function drawModal() { if (!TIP) return; const L = layout(); if (!L) { TIP = null; return; } LAST = L; TIP.sc = Math.max(0, Math.min(L.max, TIP.sc));
     const k = Math.min(1, (performance.now() - TIP.t0) / 140);
     ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = 'rgba(3,7,11,.55)'; ctx.fillRect(0, 0, W, H);
-    frame(L.x, L.y, BOX_W, L.h); drawHead(L.M, L.x + PAD - 6, L.y + TOP, BOX_W - PAD * 2 + 6);
+    GLOW(0, L.x, L.y, BOX_W, L.h, L.M.id); frame(L.x, L.y, BOX_W, L.h); GLOW(1, L.x, L.y, BOX_W, L.h, L.M.id); drawHead(L.M, L.x + PAD - 6, L.y + TOP, BOX_W - PAD * 2 + 6);   // 11-29 作者「这个框也要发金光」：按品级给外框加光（r489_goldgear.js；金 > 红 > 橙 > 紫，蓝绿白不加）
     ctx.fillStyle = COL.line; ctx.fillRect(L.x + PAD, L.y + TOP + HEAD_H + 1, BOX_W - PAD * 2, 1);
     ctx.save(); ctx.beginPath(); ctx.rect(L.x + 8, L.vy, BOX_W - 16, L.vh); ctx.clip(); drawBody(L, TIP.sc); fades(L.x + 8, L.vy, BOX_W - 16, L.vh, TIP.sc, L.max); ctx.restore();
     scrollBar(L.x + BOX_W - 16, L.vy + 4, L.vh - 8, TIP.sc, L.max, L.ch);
@@ -228,7 +235,9 @@
     REG.push({ key, r: { x, y, w, h }, max });
     ctx.save(); ctx.beginPath(); ctx.rect(x - 4, y, w + 8, h); ctx.clip(); let yy = y - sc; for (const r of R) { if (yy + r.h > y - 2 && yy < y + h + 2) r.draw(x, yy); yy += r.h; }
     if (max > 0) { if (sc < max - 2) { const g = ctx.createLinearGradient(0, y + h - 26, 0, y + h); g.addColorStop(0, 'rgba(10,22,28,0)'); g.addColorStop(1, 'rgba(10,22,28,.92)'); ctx.fillStyle = g; ctx.fillRect(x - 4, y + h - 26, w + 8, 26); txt('▼ 往上滑看更多', x + w / 2, y + h - 8, F(13, 600), 'rgba(233,217,168,.7)', 'center'); } }
-    ctx.restore(); scrollBar(x + w - 4, y + 2, h - 4, sc, max, ch); return Math.min(ch, h); }
+    ctx.restore(); scrollBar(x + w - 4, y + 2, h - 4, sc, max, ch);
+    if (o.glow !== false) { const g = o.glow || { x: x - 14, y: y - 6, w: w + 28, h: h + 12 }; GLOW(0, g.x, g.y, g.w, g.h, id, { r: 10, k: .8 }); GLOW(1, g.x, g.y, g.w, g.h, id, { r: 10, k: .8 }); }   // 嵌在面板里时没有外框：围着这一栏发一圈稍弱的光（r489）
+    return Math.min(ch, h); }
 
   // 这一帧画着装备的地方（剑炉格子、获得物品那一行……）：长按 / 右键弹详情；tap:true 的点一下就弹
   function hot(id, r, o) { if (!id || !ITEM_DB[id] || !ITEM_DB[id].slot || !r) return; HOT.push({ id, r: { x: r.x, y: r.y, w: r.w, h: r.h }, o: o || {} }); }

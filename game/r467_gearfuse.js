@@ -95,12 +95,15 @@
   const valOf = (k, t) => { t = Math.max(1, t || 1); if (!SUB2[k]) return null; if (t <= 2) return VAL2[t][k]; const m = Math.pow(1.3, t - 2); return VAL2[2][k].map(v => Math.max(1, Math.round(v * m))); };   // 往后的档（还没有）按凝丹档往上推
   const SUBN = { guard: ['减伤', '减伤'], regen: ['出手回血', '回血'], mpRegen: ['出手回灵', '回灵'], tx: ['调息', '调息'] };   // 老的几条（新方案里没有了；+5 那一条「减伤」、套装效果还在用）
   const elN = el => (WX[el] ? WX[el].n : el);
-  const subName = (k, short) => SUB2[k] ? (short && k === 'cd' ? '会伤' : SUB2[k][0]) : /^el_/.test(k) ? elN(k.slice(3)) + (short ? '伤' : '系伤害') : /^res_/.test(k) ? elN(k.slice(4)) + (short ? '减' : '系减伤') : (SUBN[k] || [k, k])[short ? 1 : 0];
+  const DMGN = { dmg: ['五行伤害', '五行伤'], resA: ['受到所有五行伤害', '五行伤'] };   // r491：五行灵珠那两条（dmg_<五行> 写「X系伤害」，见第六节）
+  const subName = (k, short) => SUB2[k] ? (short && k === 'cd' ? '会伤' : SUB2[k][0]) : /^el_/.test(k) ? elN(k.slice(3)) + (short ? '伤' : '系伤害') : /^res_/.test(k) ? (short ? elN(k.slice(4)) + '伤' : '受到' + elN(k.slice(4)) + '系伤害') : DMGN[k] ? DMGN[k][short ? 1 : 0] : /^dmg_/.test(k) ? elN(k.slice(4)) + (short ? '伤' : '系伤害') : (SUBN[k] || [k, k])[short ? 1 : 0];
   const unitOf = k => SUB2[k] ? SUB2[k][1] : k === 'mpRegen' ? '' : '%';
   for (const k in SUB2) if (!CR.SUB[k]) CR.SUB[k] = [k, k, SUB2[k][1]];
+  for (const k of ['dmg', 'resA', ...ORDER.map(e => 'dmg_' + e)]) if (!CR.SUB[k]) CR.SUB[k] = [k, k, '%'];   // r491：灵窍的「X系伤害 +N%」「五行伤害 +N%」「受到所有五行伤害 -N%」
   for (const k in CR.SUB) { CR.SUB[k][0] = subName(k); CR.SUB[k][1] = subName(k, true); CR.SUB[k][2] = unitOf(k); }   // 第三格是单位：带 % 的内部按百分比算
   const PCT = k => !CR.SUB[k] || CR.SUB[k][2] === '%';
-  CR.subText = (k, v, short) => CR.SUB[k] ? subName(k, short) + (short ? '+' : ' +') + v + unitOf(k) : '';
+  // 受到伤害那几条（防御位的灵窍）写成「受到火系伤害 -6%」，其余照旧「会心 +3%」
+  CR.subText = (k, v, short) => CR.SUB[k] ? subName(k, short) + (/^res_|^resA$/.test(k) ? (short ? '-' : ' -') : (short ? '+' : ' +')) + v + unitOf(k) : '';
   CR.lineText = (ln, short) => { if (!ln) return ''; const [k, v] = CR.parse(ln); return CR.subText(k, v, short); };
   // 哪个部位留得住：23 种副属性哪儿都留得住（能开出哪几条看「路数」，见第十四节）；五行那几条只在灵窍里（珍稀料镶进窍）：兵饰上「某系伤害」、衣鞋上「某系减伤」
   for (const sl of SLOTS) CR.ALLOW[sl] = k => SUBK(k) || (ATK_SLOT[sl] ? /^el_/.test(k) : /^res_/.test(k));
@@ -110,7 +113,7 @@
   const TOP = { note: '11-28 夜起改看 VAL2 的「极品」那一格' };
 
   // 一个人全身合计的封顶抬一点（灵珠改加副属性以后，一件兵器镶三颗就能有三四十点「火系伤害」）
-  try { const SC = G5.SUB_CAP; if (SC) { SC.crit = .3; SC.guard = .3; for (const el of ORDER) { SC['el_' + el] = .5; SC['res_' + el] = .4; }
+  try { const SC = G5.SUB_CAP; if (SC) { SC.crit = .3; SC.guard = .3; for (const el of ORDER) { SC['el_' + el] = .5; SC['res_' + el] = .4; SC['dmg_' + el] = .5; } SC.dmg = .5; SC.resA = .4;
       Object.assign(SC, { heal: .5, hlP: .1, xx: .15, ke: .3 }); } } catch (e) {}   // 11-28 夜新添的几条：治疗、回灵（每出一手回灵力上限的几成）、吸血
 
   // =====================================================================================================
@@ -131,13 +134,79 @@
   const GEM_V = { dmg: [2, 3, 4, 6, 8], res: [3, 4, 6, 8, 10] };
   const tokEl = t => String(t || '').replace(/\d+$/, ''), tokLv = t => +((/(\d+)$/.exec(String(t || '')) || [])[1] || 1);
   const isMatTok = t => String(t || '').startsWith('m:');   // 珍稀料镶进窍里记成 m:料:那一条，比如 m:m_xingjing:el_huo:8
-  function tokLine(tok, slot) { tok = String(tok || ''); if (isMatTok(tok)) { const p = tok.split(':'); return [p[2], +p[3]]; } const el = tokEl(tok), lv = Math.min(5, tokLv(tok)); if (!WX[el]) return null; return ATK_SLOT[slot] ? ['el_' + el, GEM_V.dmg[lv - 1]] : ['res_' + el, GEM_V.res[lv - 1]]; }
-  const tokItem = tok => isMatTok(tok) ? tok.split(':')[1] : CR.gemId(tokEl(tok), tokLv(tok));
+  // ---- 11-29 作者新规矩（r491；05:17 改过一回，以这一版为准）----
+  //   灵窍能镶任何属性的珠子，不限本命。宝石分三样：
+  //   甲、固定值宝石（新）：攻击宝石只进攻击位（兵器、护腕、饰品）「攻击 +N」；气血宝石、防御宝石只进防御位（衣甲、鞋履）「气血 +N」「防御 +N」。
+  //       直接加到人物面板上（走第十四节 subStat 的固定数那一路），所以所有招式都吃——没五行的招（纳月·吞噬）也吃。
+  //   乙、五行灵珠（原有那套）：攻击位「X系伤害 +N%」——只有带这个五行的招吃得到；防御位「受到X系伤害 -N%」——挨那一行的怪打时少几成。
+  //       跟穿戴者本命不同属性的也能镶（不拦），详情框那一行后面灰字提示「本命为金，吃不到」。
+  //   丙、五行灵珠（g_wx，五色合一，最顶上那一颗）：攻击位「五行伤害 +10%」（所有带五行的招都吃），防御位「受到所有五行伤害 -6%」。
+  //   哪一招带五行：每个人的招都是他自己那一行（r382：队友本命、叶孤星看手里的剑）；没五行的招列在 NOWX_SK（纳月·吞噬、借来的太阳），
+  //     再加上本来就不掺五行的几下（opts.noWx、开场借力那一仗）。判法在 moveWx，第十一节的钩子用它。
+  //   内部记法（战斗读 it.fx5）：攻击位的灵珠记 dmg_<五行>、五行灵珠记 dmg（第十一节的钩子判，不再走 r389 的 el_ 那一路，好把没五行的招挡在外面）；
+  //     防御位照旧 res_<五行>（r389 的钩子判），五行灵珠记 resA（第十一节）。珍稀料带的「某系伤害」el_X 镶在攻击位一样折成 dmg_X。
+  //   老存档：已经镶着的珠子照旧有效，不退。
+  const WXG = 'g_wx', WXG_V = { dmg: 10, res: 6 };   // 五行灵珠：物品名牌、两种位置上的数（作者 11-29 定的 10% / 6%）
+  const isWxTok = t => String(t || '') === 'wx';     // 窍里记成 'wx'
+  // 固定值宝石：[名字, 加哪一条（第三节 SUB2 的固定数）, 进攻击位(atk) / 防御位(def), 一到五级的数, 图标颜色]。窍里记成 atk / atk3 / hp5 …，物品名牌 g_atk / g_atk3 …
+  //   定数的道理：五级攻击宝石 ≈ 凝丹档一条「攻击 +6%」（凝丹档的人攻击一百五上下，6% ≈ 9）；气血、防御同样照凝丹档面板的 6% 左右（气血一千上下、防御七八十）
+  //   r491b（作者 05:37 / 05:38）：再分四阶，每阶 1～5 级，每种每阶有自己的名字。物品名「焚天琉璃（三级）」，说明里「攻击 · 第三阶」。
+  //     窍里 / 物品名牌：一阶照旧 atk / g_atk3；二、三、四阶在种类后面挂 b / c / d：atkb3 / g_atkb3、hpc / g_hpc …（不能挂数字，tokEl 会把它当级数剥掉）
+  //     数：一阶就是原来那张表（老存档里的攻击宝石原样变成一阶「赤砂石」）。高阶的五级 = 一阶五级 ×1.6 / ×2.4 / ×3.5（作者给的倍数），
+  //       同阶一级 ≈ 低一阶三级，中间几级匀开；同阶相邻两级不重复。若各级都直接 ×1.6，二阶一级（3）会比一阶三级（5）还低，跟「高阶一级 ≥ 低阶三级」对不上，所以倍数只压在五级上。
+  const FIX_KIND = { atk: ['攻击', 'atkF', 'atk', '#ff7a5a', ['赤砂石', '烈阳晶', '焚天琉璃', '九曜星魄']],
+    hp: ['气血', 'hpF', 'def', '#7fd88f', ['青藤石', '春水玉髓', '长生琥珀', '太初灵髓']],
+    def: ['防御', 'defF', 'def', '#e2b060', ['玄铁石', '磐岩之心', '镇岳玄玉', '不周山魄']] };
+  const FIX_V = { atk: [[2, 3, 5, 7, 9], [5, 7, 9, 11, 14], [9, 12, 15, 18, 22], [15, 19, 23, 27, 32]],
+    hp: [[12, 20, 32, 46, 60], [32, 46, 62, 78, 96], [62, 80, 100, 120, 144], [100, 126, 152, 180, 210]],
+    def: [[1, 2, 3, 4, 5], [3, 4, 5, 6, 8], [5, 7, 8, 10, 12], [8, 10, 13, 15, 18]] };
+  const FIX_TIER = [['', '#e9e4d6', '#bdb8aa'], ['b', '#5fe0a6', '#1f8f62'], ['c', '#5cb4ff', '#1d5fb8'], ['d', '#ffd25a', '#a25cff']];   // 后缀、底色光（一阶素白、二阶碧绿、三阶湛蓝、四阶金紫）
+  // FIXG[键] = [物品名(不带级), 加哪一条, 进攻击位 / 防御位, 一到五级的数, 种类色, 第几阶(0 起), 种类]
+  const FIXG = {}; for (const k in FIX_KIND) FIX_TIER.forEach(([sf], t) => { const q = FIX_KIND[k]; FIXG[k + sf] = [q[4][t], q[1], q[2], FIX_V[k][t], q[3], t, k]; });
+  const FIX_ORDER = Object.keys(FIXG);   // atk, atkb, atkc, atkd, hp, …
+  const fixKey = (kind, t) => kind + FIX_TIER[t][0];
+  const fixGlyph = el => FIX_KIND[FIXG[el][6]][0][0];   // 图标中间那个字：攻 / 气 / 防
+  const isFixTok = t => !isMatTok(t) && !!FIXG[tokEl(t)];
+  const fixFits = (el, slot) => !!FIXG[el] && (FIXG[el][2] === 'atk') === !!ATK_SLOT[slot];   // 这一样宝石进不进得了这个部位
+  function tokLine(tok, slot) { tok = String(tok || ''); const atk = !!ATK_SLOT[slot];
+    if (isMatTok(tok)) { const p = tok.split(':'); let k = p[2]; if (atk && /^el_/.test(k)) k = 'dmg_' + k.slice(3); return [k, +p[3]]; }
+    if (isWxTok(tok)) return atk ? ['dmg', WXG_V.dmg] : ['resA', WXG_V.res];
+    const el = tokEl(tok), lv = Math.min(5, tokLv(tok));
+    if (FIXG[el]) return fixFits(el, slot) ? [FIXG[el][1], FIXG[el][3][lv - 1]] : null;
+    if (!WX[el]) return null; return atk ? ['dmg_' + el, GEM_V.dmg[lv - 1]] : ['res_' + el, GEM_V.res[lv - 1]]; }
+  const tokItem = tok => isMatTok(tok) ? tok.split(':')[1] : isWxTok(tok) ? WXG : CR.gemId(tokEl(tok), tokLv(tok));
   const tokName = tok => (ITEM_DB[tokItem(tok)] || {}).name || '?';
+  // 没五行的招（作者 11-29：「纳月·吞噬没有属性」）。太阳是星旋借的力，也不入五行。b.curSk 是这一手的招（index.html 出招那一层记的）
+  const NOWX_SK = { tunshi: '纳月 · 吞噬', sun: '太阳（星旋借力）' };
+  // 这一下是哪一行的：null = 没五行（吃不到「X系伤害」「五行伤害」）
+  function moveWx(b, att, opts) { if (!b || !att || (opts && opts.noWx) || (b.cfg && (b.cfg.sunKill || b.cfg.noWx)) || NOWX_SK[b.curSk]) return null; return WX5.unitWx(att) || null; }
+  // 谁穿着这一件：'hero' / 队友 / null（在行囊里）
+  function wearerOf(id) { const it = ITEM_DB[id]; if (!it || !it.slot || !H()) return null; if ((H().equip || {})[it.slot] === id) return 'hero';
+    const ws = new Set([...(S.party || []), ...Object.keys(S.allyEq || {})]); for (const w of ws) { try { if ((G5.eqOf(w) || {})[it.slot] === id) return w; } catch (e) {} } return null; }
+  const wxOfWho = w => !w ? null : w === 'hero' ? WX5.heroWx() : (WX5.ROOT[w] || null);
+  // 详情框、剑炉页上用：这一窍现在的样子。hint：攻击位的「X系伤害」跟穿戴者对不上时那句灰字（不拦，只提醒）
+  function tokInfo(tok, id) { const it = ITEM_DB[id] || {}, l = tokLine(tok, it.slot), m = l && /^dmg_(\w+)$/.exec(l[0]), need = m ? m[1] : null;
+    let hint = ''; if (need) { const w = wearerOf(id), cur = wxOfWho(w);
+      if (w && cur && cur !== need) { let xh = false; try { xh = w === 'hero' && WX5.isXH(H().equip.weapon) && !!WX5.XH().own[need]; } catch (e) {}
+        hint = xh ? '换到' + elN(need) + '纹才吃得到' : (w === 'hero' ? '剑属' : '本命为') + elN(cur) + '，吃不到'; } }
+    const el = isWxTok(tok) ? 'wx' : isFixTok(tok) ? 'fix_' + tokEl(tok) : isMatTok(tok) ? (((/^(?:el|res|dmg)_(\w+)$/.exec(l ? l[0] : '') || [])[1]) || (MAT[tokItem(tok)] || {}).wx || null) : tokEl(tok);
+    return { el, need, hint, off: !!hint, name: tokName(tok), eff: l ? CR.subText(l[0], l[1]) : '', short: l ? CR.subText(l[0], l[1], true) : '', col: FIXG[tokEl(tok)] && !isMatTok(tok) ? FIXG[tokEl(tok)][4] : null }; }
+  // 物品：五行灵珠一颗；固定值宝石三样各五级（一级在王铁匠店里买，两颗合一颗往上走，规矩同灵珠）
+  ITEM_DB[WXG] = ITEM_DB[WXG] || { name: '五行灵珠', price: 0, sell: 4000, gem: 'wx', glv: 6, rare: 1, r491: 1,
+    desc: '金、木、水、火、土五颗五级灵珠在剑炉里并成的一颗，五色流转。镶进灵窍：兵器、护腕、饰品上「五行伤害 +' + WXG_V.dmg + '%」——带五行的招都吃得到，不挑本命；衣甲、鞋履上「受到所有五行伤害 -' + WXG_V.res + '%」。' };
+  const CN5 = '一二三四五', FIX_FROM = ['王铁匠的铺子里有卖一级的', '万妖塔一、二层的妖物偶尔掉，塔里的宝箱也开得出', '万妖塔三、四层的妖物、宝箱偶尔有，那两层的首领必掉', '只有万妖塔五、六层的首领身上有'];
+  const UPT = [null, { fee: 1000, mat: 'rare', n: 1 }, { fee: 2000, mat: 'tower', n: 1 }, { fee: 5000, mat: 'tower', n: 2 }];   // 升阶：三颗五级 + 料 + 灵石 → 高一阶的一级（UPT[目标阶]）
+  for (const el of FIX_ORDER) for (let lv = 1; lv <= 5; lv++) { const id = CR.gemId(el, lv), q = FIXG[el], t = q[5], kn = FIX_KIND[q[6]][0]; const it = ITEM_DB[id] || (ITEM_DB[id] = {});
+    Object.assign(it, { name: q[0] + '（' + CN5[lv - 1] + '级）', price: t === 0 && lv === 1 ? 360 : 0, sell: Math.round(120 * (1 << (lv - 1)) * [1, 2.5, 6, 15][t]), gem: el, glv: lv, gtier: t, r491: 1, rare: t >= 2 ? 1 : it.rare,
+      desc: kn + ' · 第' + CN5[t] + '阶。镶进' + (q[2] === 'atk' ? '兵器、护腕、饰品' : '衣甲、鞋履') + '的灵窍：「' + CR.subText(q[1], q[3][lv - 1]) + '」，直接加在人身上，什么招都吃得到，不带五行。'
+        + (lv < 5 ? '两颗一样的能合成高一级的' + (lv >= 2 ? '（还要一样珍稀料' + (lv === 4 ? '，五级要万妖塔里的料' : '') + '）' : '') + '。' : t < 3 ? '已是这一阶最高一级；三颗能在剑炉里升成一颗「' + FIXG[fixKey(q[6], t + 1)][0] + '（一级）」。' : '已是最高一级。')
+        + FIX_FROM[t] + '。' }); }
+  // 一阶一级的固定值宝石：放进卖剥灵砂、淬灵砂的那几家店（王铁匠）
+  try { for (const m of Object.keys(TMAPS)) for (const n of (TMAPS[m].npcs || [])) if (Array.isArray(n.shop) && n.shop.includes('q_sha')) for (const el of Object.keys(FIX_KIND).reverse()) { const id = CR.gemId(el, 1); if (!n.shop.includes(id)) n.shop.splice(n.shop.indexOf('q_sha') + 1, 0, id); } } catch (e) {}
   // 老规矩里灵珠加主属性的那一层（r394 的 gemWrap）：把它认的主属性改成一个不存在的名字，它就只加 0
   for (const el of ORDER) if (CR.GEM[el]) CR.GEM[el][1] = '_gf467';
   for (const el of ORDER) for (let lv = 1; lv <= 5; lv++) { const it = ITEM_DB[CR.gemId(el, lv)]; if (!it) continue;
-    it.desc = (lv > 1 ? '两颗' + (lv > 2 ? '低一级的' : '') + elN(el) + '灵珠合成的' + '一二三四五'[lv - 1] + '级灵珠。' : '五枚' + elN(el) + '精炼成的一颗珠子。') + '镶进装备的灵窍：兵器、护腕、饰品上是「' + elN(el) + '系伤害 +' + GEM_V.dmg[lv - 1] + '」，衣甲、鞋履上是「' + elN(el) + '系减伤 +' + GEM_V.res[lv - 1] + '」。'
+    it.desc = (lv > 1 ? '两颗' + (lv > 2 ? '低一级的' : '') + elN(el) + '灵珠合成的' + '一二三四五'[lv - 1] + '级灵珠。' : '五枚' + elN(el) + '精炼成的一颗珠子。') + '镶进装备的灵窍：兵器、护腕、饰品上是「' + elN(el) + '系伤害 +' + GEM_V.dmg[lv - 1] + '%」——只有' + elN(el) + '行的招吃得到（本命属' + elN(el) + '的人；叶孤星看手里剑的五行；纳月·吞噬这种没五行的招吃不到）；衣甲、鞋履上是「受到' + elN(el) + '系伤害 -' + GEM_V.res[lv - 1] + '%」。'
       + (lv < 5 ? '两颗一样的能合成高一级的' + (lv >= 2 ? '（还要一样珍稀料' + (lv === 4 ? '，五级要万妖塔里的料' : '') + '）' : '') + '。' : '已是最高一级。'); }
   const RARE = () => Object.keys(MAT).filter(id => MAT[id].g >= 3 && ITEM_DB[id]);
   const TOWER_MATS = ['m_qnhantie'];   // 万妖塔里才有的料（r427）：合五级灵珠要它
@@ -163,7 +232,7 @@
     return fx; }
   const tierOfId = id => { const it = ITEM_DB[id] || {}; return Math.max(1, G6.tierOf(id) || ((it.lvReq || 0) >= 11 ? 2 : 1)); };
   const subsLong = id => { const t = tierOfId(id); return linesOf(id).map(l => CR.lineText(l) + (isTop(l, t) ? '（极品）' : '')); };
-  function sockText(id, short) { const it = ITEM_DB[id]; return gemsOf(id).map(g => { if (!g) return '空'; const l = tokLine(g, it.slot); return short ? CR.subText(l[0], l[1], true) : tokName(g) + '（' + CR.subText(l[0], l[1]) + '）'; }).join(short ? ' ' : '、'); }
+  function sockText(id, short) { return gemsOf(id).map(g => { if (!g) return '空'; const q = tokInfo(g, id); return short ? q.short + (q.off ? '(吃不到)' : '') : q.name + '（' + q.eff + (q.hint ? '，' + q.hint : '') + '）'; }).join(short ? ' ' : '、'); }
   function descOf(id, lore) { if (window.GEAR_TIP && GEAR_TIP.briefOn) return GEAR_TIP.brief(id);   // 11-28 夜（r477）：只有一两行的地方（行囊下面那一条）只写一句简介，详情看弹出的详情框
     const it = ITEM_DB[id], r = recOf(id), ls = subsLong(id), k = socksOf(id), out = [];
     out.push('【' + gradeWord(id) + (XIAN[id] ? ' · 仙器' : '') + '】');
@@ -401,11 +470,29 @@
   // 图标：圈的颜色按颜色品级；红、金外面再罩一层光；底下一排小圆点是灵窍（空的是暗圈，镶了的亮）
   // =====================================================================================================
   const ELC = { jin: '#e8ecf2', mu: '#7fd88f', shui: '#7cc0ff', huo: '#ff8a50', tu: '#e2b060' };
+  // ---- r491 占位图标（待 Codex 画）：五行灵珠 = 五色扇面拼成的一颗圆珠，外面一圈金光；固定值宝石 = 一颗六边形切面石，石身和外圈是阶的颜色（一阶素白、二阶碧绿、三阶湛蓝、四阶金紫、四阶慢慢转），中间小六边形是种类色（攻击赤、气血绿、防御土黄）写「攻 / 气 / 防」，右下角小牌写几级 ----
+  function wxPie(x, y, r) { const cs = ['#f2e9c8', '#6fd36a', '#58a8ff', '#ff5b45', '#c99a55']; for (let i = 0; i < 5; i++) { const a0 = -Math.PI / 2 + i * Math.PI * 2 / 5, a1 = a0 + Math.PI * 2 / 5; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, a0, a1); ctx.closePath(); ctx.fillStyle = cs[i]; ctx.fill(); } }
+  function gemIcon(id, it, x, y, r) { ctx.save(); const g = ctx.createRadialGradient(x, y - r * .2, r * .1, x, y, r); g.addColorStop(0, 'rgba(70,52,34,.9)'); g.addColorStop(1, 'rgba(18,12,8,.92)'); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = g; ctx.fill();
+    if (id === WXG) { ctx.lineWidth = Math.max(1.5, r * .09); ctx.strokeStyle = '#f0b43a'; ctx.stroke(); ctx.globalAlpha = .35 + .1 * Math.sin(performance.now() / 400); ctx.lineWidth = r * .22; ctx.beginPath(); ctx.arc(x, y, r * 1.08, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+      const rr = r * .62; ctx.save(); ctx.translate(x, y); ctx.rotate(performance.now() / 3000); wxPie(0, 0, rr); ctx.restore();
+      const hl = ctx.createRadialGradient(x - rr * .35, y - rr * .4, rr * .05, x, y, rr); hl.addColorStop(0, 'rgba(255,255,255,.85)'); hl.addColorStop(.35, 'rgba(255,255,255,.12)'); hl.addColorStop(1, 'rgba(0,0,0,.25)'); ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fillStyle = hl; ctx.fill(); ctx.lineWidth = Math.max(1, r * .05); ctx.strokeStyle = 'rgba(255,240,200,.9)'; ctx.stroke(); }
+    else { const q = FIXG[it.gem] || FIXG.atk, c = q[4], T4 = FIX_TIER[q[5] || 0], c1 = T4[1], c2 = T4[2], tt = q[5] || 0, now = performance.now();   // r491b：外圈、石身是阶的颜色（素白 / 碧绿 / 湛蓝 / 金紫），里面小六边形是种类色
+      if (tt >= 1) { ctx.save(); ctx.globalAlpha = (.22 + .08 * tt) + .1 * Math.sin(now / 420); ctx.lineWidth = r * (.14 + .04 * tt); ctx.strokeStyle = tt === 3 ? (() => { const lg = ctx.createLinearGradient(x - r, y - r, x + r, y + r); lg.addColorStop(0, c1); lg.addColorStop(1, c2); return lg; })() : c1; ctx.beginPath(); ctx.arc(x, y, r * 1.08, 0, 7); ctx.stroke(); ctx.restore(); }
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.lineWidth = Math.max(1.5, r * .09); ctx.strokeStyle = c1; ctx.stroke(); const rr = r * .62, rot = tt === 3 ? now / 4000 : 0;
+      const hex = k => { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3 + rot; ctx.lineTo(x + Math.cos(a) * rr * k, y + Math.sin(a) * rr * k); } ctx.closePath(); };
+      hex(1); const gg = ctx.createLinearGradient(x - rr, y - rr, x + rr, y + rr); gg.addColorStop(0, '#fff'); gg.addColorStop(.35, c1); gg.addColorStop(1, c2); ctx.fillStyle = gg; ctx.fill(); ctx.lineWidth = Math.max(1, r * .05); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.stroke();
+      hex(.55); ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = Math.max(1, r * .04); ctx.strokeStyle = 'rgba(20,10,4,.6)'; ctx.stroke();
+      ctx.font = `700 ${Math.round(r * .42)}px ${KAI()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#1a0e06'; ctx.fillText(fixGlyph(it.gem in FIXG ? it.gem : 'atk'), x, y + 1);
+      if (it.glv >= 1 && r >= 13) { const bx = x + r * .72, by = y + r * .72, br = Math.max(7, r * .38); ctx.beginPath(); ctx.arc(bx, by, br, 0, 7); ctx.fillStyle = 'rgba(10,20,26,.94)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = c1; ctx.stroke();
+        ctx.font = `700 ${Math.round(br * 1.3)}px ${KAI()}`; ctx.fillStyle = '#f3e3b2'; ctx.fillText('一二三四五'[it.glv - 1], bx, by + br * .08); } }
+    ctx.restore(); }
+  function dotR491(t, sx, sy, dr) { ctx.save(); if (isWxTok(t)) wxPie(sx, sy, dr); else { ctx.beginPath(); ctx.arc(sx, sy, dr, 0, 7); ctx.fillStyle = FIXG[tokEl(t)][4]; ctx.fill(); } ctx.beginPath(); ctx.arc(sx, sy, dr, 0, 7); ctx.lineWidth = 1.2; ctx.strokeStyle = isWxTok(t) ? 'rgba(255,255,255,.85)' : FIX_TIER[FIXG[tokEl(t)][5]][1]; ctx.stroke(); ctx.restore(); }
   if (typeof itemIcon === 'function') itemIcon = (orig => function (id, x, y, r) {
     const it = ITEM_DB[id];
     if (id === FUSE.WARD) { const im = art('hulingfu'); ctx.save(); if (im) ctx.drawImage(im, x - r * 1.05, y - r * 1.05, r * 2.1, r * 2.1); else {   // 护灵符占位：深色圆底上一张黄符
         const g = ctx.createRadialGradient(x, y - r * .2, r * .1, x, y, r); g.addColorStop(0, 'rgba(70,52,34,.9)'); g.addColorStop(1, 'rgba(18,12,8,.92)'); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = Math.max(1.5, r * .09); ctx.strokeStyle = '#f0c040'; ctx.stroke();
         ctx.fillStyle = '#f2d36a'; ctx.fillRect(x - r * .32, y - r * .62, r * .64, r * 1.24); ctx.fillStyle = '#b8241c'; ctx.font = `700 ${Math.round(r * .5)}px ${KAI()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('护', x, y - r * .26); ctx.fillText('灵', x, y + r * .26); } ctx.restore(); return; }
+    if (it && it.r491) { gemIcon(id, it, x, y, r); return; }   // r491：五行灵珠、固定值宝石（代码画的占位，待 Codex 画）
     const res = orig.apply(this, arguments);
     try { if (it && it.slot && r >= 11) { const g = gradeOf(id), col = GRADES[g][1], fr = art('frame_' + g), now = performance.now(); ctx.save();
         // 品级框：Codex 的框 192 见方，里面那圈留 150 给图标——圆图标直径 2r，所以框画到 2r × 192/150 ≈ 2.56r
@@ -420,6 +507,7 @@
         const k = socksOf(id); if (k && r >= 16) { const gs = gemsOf(id), dr = Math.max(3.6, r * .17);
           for (let i = 0; i < k; i++) { const sx = x + (i - (k - 1) / 2) * dr * 2.3, sy = y + r * .98, t = gs[i], el = t ? (isMatTok(t) ? (MAT[tokItem(t)] || {}).wx || 'jin' : tokEl(t)) : null, im = art(t ? 'socket_' + el : 'socket_empty');
             if (im) ctx.drawImage(im, sx - dr * 1.2, sy - dr * 1.2, dr * 2.4, dr * 2.4);
+            else if (t && (isWxTok(t) || isFixTok(t))) dotR491(t, sx, sy, dr);
             else { ctx.beginPath(); ctx.arc(sx, sy, dr, 0, 7); ctx.fillStyle = t ? (isMatTok(t) ? '#ffd75a' : ELC[tokEl(t)] || '#fff') : 'rgba(8,12,16,.92)'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = t ? 'rgba(255,255,255,.85)' : 'rgba(214,196,140,.8)'; ctx.stroke(); } } }
         ctx.restore(); } } catch (e) { try { ctx.restore(); } catch (e2) {} }
     return res; })(itemIcon);
@@ -434,10 +522,12 @@
     try { att = b && b.active; if (b && t && t.alive && !(b.cfg && b.cfg.sunKill)) {
         if (t.side === 'enemy' && att && att.side === 'hero') { fxA = ufx(att); let k = 1;
           if (fxA.ly_zhanyao && (t.boss || (b.cfg && b.cfg.boss))) k *= 1.1;   // 斩妖：打首领伤害多一成
+          { const mw = moveWx(b, att, opts); if (mw) { const dm = Math.min(.5, (fxA['dmg_' + mw] || 0) + (fxA.dmg || 0)); if (dm > 0) k *= 1 + dm; } }   // r491 灵窍：这一招是哪一行，「X系伤害」那一行的 + 五行灵珠「五行伤害」；没五行的招一样都不吃（两样合起来最多五成）
           if (fxA.ly_poshi && t.buffs && (t.buffs.def || t.buffs.shield) && rnd() < .3) { delete t.buffs.def; delete t.buffs.shield; ft(t, '破势', '#ffb070'); }
           if (k !== 1) arguments[1] = Math.max(1, Math.round(d * k));
           if (fxA.ly_lianzhan && b.curSk === 'atk' && b._gfLz !== b._actNo) { b._gfLz = b._actNo; if (rnd() < .1) extra = Math.max(1, Math.round(arguments[1] * .5)); } }   // 连斩：一次普攻只摇一回
         else if (t.side === 'hero') { fxT = ufx(t);
+          if (fxT.resA && att && att.side === 'enemy' && WX5.unitWx(att)) arguments[1] = Math.max(1, Math.round(arguments[1] * (1 - Math.min(.4, fxT.resA))));   // r491 五行灵珠在防御位：受到所有五行伤害少几成（打你的带五行才算）
           if (b._aoe && fxT.ly_qingyan && rnd() < .35) { arguments[1] = Math.max(1, Math.round(arguments[1] * .5)); ft(t, '身轻如燕', '#bfe8ff'); }
           if (fxT.ly_huxin && !t._gfHx && t.hp > 1 && arguments[1] >= t.hp) { arguments[1] = t.hp - 1; t._gfHx = 1; ft(t, '护心', '#ffd75a'); } } } } catch (e) {}
     const r = orig.apply(this, arguments);
@@ -911,34 +1001,45 @@
   const GMPG = { prev: { x: GD.x + GD.w - 196, y: GD.y + 280, w: 80, h: 30 }, next: { x: GD.x + GD.w - 106, y: GD.y + 280, w: 80, h: 30 } };
   const B_SET = { x: GD.x + GD.w - 244, y: GD.y + GD.h - 66, w: 224, h: 52 }, B_MERGE = { x: GD.x + GD.w - 244 - 252, y: GD.y + GD.h - 66, w: 240, h: 52 };
   // 行囊里能镶的：灵珠（一样一叠）+ 带着副属性的珍稀料（按那一条分叠）。选了装备时，镶不进这个部位的料不列
-  function invList(slot) { const out = []; for (const el of ORDER) for (let lv = 5; lv >= 1; lv--) { const gid = CR.gemId(el, lv), n = have(gid); if (n > 0 && ITEM_DB[gid]) out.push({ gid, el, lv, n, tok: lv > 1 ? el + lv : el }); }
+  //   r491：最前面是五行灵珠，接着固定值宝石（只列进得了这个部位的），再是五行灵珠一到五级（什么属性都列，不限本命），最后珍稀料
+  function invList(slot) { const out = []; if (have(WXG) > 0) out.push({ gid: WXG, el: 'wx', lv: 6, n: have(WXG), tok: 'wx', top: 1 });
+    for (const kd in FIX_KIND) for (let t = 3; t >= 0; t--) { const el = fixKey(kd, t); if (!slot || fixFits(el, slot)) for (let lv = 5; lv >= 1; lv--) { const gid = CR.gemId(el, lv), n = have(gid); if (n > 0 && ITEM_DB[gid]) out.push({ gid, el, lv, n, tok: lv > 1 ? el + lv : el, fix: 1, tier: FIXG[el][5] }); } }
+    for (const el of ORDER) for (let lv = 5; lv >= 1; lv--) { const gid = CR.gemId(el, lv), n = have(gid); if (n > 0 && ITEM_DB[gid]) out.push({ gid, el, lv, n, tok: lv > 1 ? el + lv : el }); }
     for (const id of RARE()) for (const s of CR.stacks(id)) if (s.ln && (!slot || CR.allow(slot, s.ln))) out.push({ gid: id, mat: 1, ln: s.ln, n: s.n, tok: 'm:' + id + ':' + s.ln }); return out; }
   const needFor = lv => lv >= 4 ? 'tower' : lv >= 2 ? 'rare' : null;   // 合成 lv + 1 级要什么：二合三、三合四要一样珍稀料，四合五要万妖塔的料
   function drawInlay(now) { const sel = UI.gsel && ITEM_DB[UI.gsel] ? UI.gsel : null, slot = sel ? ITEM_DB[sel].slot : null;
     drawList('镶哪一件', { sel: e => e.id === sel && e.who == UI.gwho, badge: e => { const k = socksOf(e.id); return k ? gemsOf(e.id).filter(Boolean).length + '/' + k : ''; }, dim: e => !socksOf(e.id) });
     D('panel_well_9', GD.x, GD.y, GD.w, GD.h); const st = invList(slot), np = Math.max(1, Math.ceil(st.length / GPER)); UI.gmp = Math.min(UI.gmp || 0, np - 1); const cur = st.find(q => q.tok === UI.gsk) || null; if (!cur) UI.gsk = null;
     let curTok = null;
-    if (!sel) infoWrap('点左边一件有灵窍的装备（右上角写着「镶了几颗 / 几个窍」），再点下面的一颗灵珠或一样珍稀料，按「镶上」。灵珠在兵器、护腕、饰品上加「某系伤害」，在衣甲、鞋履上加「某系减伤」；珍稀料把它身上那一条副属性带进去。换下来的东西退回行囊。灵窍是打造、合成时开出来的。', GD.y + 40, 5);
+    if (!sel) infoWrap('点左边一件有灵窍的装备（右上角写着「镶了几颗 / 几个窍」），再点下面的一颗宝石，按「镶上」。攻击、气血、防御三种宝石（各分四阶、每阶一到五级）直接加在人身上，什么招都吃；五行灵珠在兵器、护腕、饰品上是「某系伤害」（只有那一行的招吃得到），在衣甲、鞋履上是「受到某系伤害」少几成；五颗五级灵珠能并成一颗五行灵珠。珍稀料把它身上那一条副属性带进去。换下来的退回行囊。', GD.y + 40, 5);
     else { head(sel); const k = socksOf(sel), gs = gemsOf(sel);
       if (!k) { T('这一件没有灵窍。', GD.x + 30, GD.y + 176, 19, C.gold2, KAI(), 600); infoWrap('打造时有机会开窍（料多、相生多，开得多）；也可以拿它当主装备去「合成」，把副装备的窍合过来。', GD.y + 212, 2); }
       else { UI.sock = Math.min(UI.sock || 0, k - 1); curTok = gs[UI.sock];
         for (let i = 0; i < k; i++) { const r = skR(i), on = UI.sock === i, g = gs[i]; D(on ? 'card_s_9' : 'card_n_9', r.x, r.y, r.w, r.h);
-          if (g) { try { itemIcon(tokItem(g), r.x + r.w / 2, r.y + 48, 30); } catch (e) {} const l = tokLine(g, slot); ctx.font = `600 15px ${KAI()}`; T(fitW(CR.subText(l[0], l[1]), r.w - 8), r.x + r.w / 2, r.y + 102, 15, C.green, KAI(), 600, 'center'); }
+          if (g) { try { itemIcon(tokItem(g), r.x + r.w / 2, r.y + 44, 30); } catch (e) {} const q = tokInfo(g, sel); ctx.font = `600 15px ${KAI()}`; T(fitW(q.eff && ctx.measureText(q.eff).width > r.w - 8 && q.short ? q.short : (q.eff || '—'), r.w - 8), r.x + r.w / 2, r.y + 96, 15, q.off ? C.sub : C.green, KAI(), 600, 'center');
+            if (q.hint) { ctx.font = `500 12px ${KAI()}`; T(fitW(q.hint, r.w - 8), r.x + r.w / 2, r.y + 114, 12, C.dim, KAI(), 500, 'center'); } }   // r491：跟穿戴者本命对不上的「X系伤害」，灰一点、底下一行小字
           else { const se = art('socket_empty') || R.art('socket_empty'); if (se) ctx.drawImage(se, r.x + r.w / 2 - 34, r.y + 14, 68, 68); else { ctx.save(); ctx.strokeStyle = 'rgba(194,173,120,.5)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.arc(r.x + r.w / 2, r.y + 48, 28, 0, 7); ctx.stroke(); ctx.restore(); } T('空窍', r.x + r.w / 2, r.y + 102, 15, C.sub, KAI(), 600, 'center'); } }
         if (curTok) btn(B_OFF, isMatTok(curTok) ? '取下这一样' : '取下这一颗', 'n', 16); } }
-    T('行囊里能镶的' + (st.length ? '（点一颗选中）' : ''), GD.x + 30, GD.y + 294, 15, C.sub);
+    T('行囊里能镶的' + (st.length ? '（点一颗选中）' : '') + (slot ? (ATK_SLOT[slot] ? '　攻击位：攻击宝石 / 灵珠' : '　防御位：气血、防御宝石 / 灵珠') : ''), GD.x + 30, GD.y + 294, 15, C.sub);
     if (!st.length) T('一颗灵珠都没有。五枚同一行的精，到「打造」那一页炼一颗。', GD.x + 30, GD.y + 340, 16, C.sub);
     st.slice(UI.gmp * GPER, UI.gmp * GPER + GPER).forEach((q, i) => { const r = gmR(i), on = UI.gsk === q.tok; D(on ? 'card_s_9' : 'card_n_9', r.x, r.y, r.w, r.h); try { itemIcon(q.gid, r.x + 28, r.y + 30, 20); } catch (e) {}
-      ctx.font = `600 15px ${KAI()}`; T(fitW(ITEM_DB[q.gid].name, r.w - 92), r.x + 54, r.y + 19, 15, q.mat ? '#ffd75a' : C.gold2, KAI(), 600); T('×' + q.n, r.x + r.w - 10, r.y + 19, 14, C.sub, KAI(), 600, 'right');   // 件数挪到第一行右边，第二行整条写得下
-      const l = slot ? tokLine(q.tok, slot) : null, txt = l ? CR.subText(l[0], l[1]) : q.mat ? CR.lineText(q.ln) : '伤害 +' + GEM_V.dmg[q.lv - 1] + ' / 减伤 +' + GEM_V.res[q.lv - 1];
-      ctx.font = `600 13px ${KAI()}`; T(fitW(txt, r.w - 58), r.x + 52, r.y + 42, 13, C.green, KAI(), 600); });
+      ctx.font = `600 15px ${KAI()}`; T(fitW(q.fix ? FIXG[q.el][0] : q.mat || q.top ? ITEM_DB[q.gid].name : elN(q.el) + '灵珠', r.w - 92), r.x + 54, r.y + 19, 15, q.mat ? '#ffd75a' : C.gold2, KAI(), 600); T('×' + q.n, r.x + r.w - 10, r.y + 19, 14, C.sub, KAI(), 600, 'right');   // 件数挪到第一行右边，第二行整条写得下
+      const qi = sel ? tokInfo(q.tok, sel) : null, l = slot ? tokLine(q.tok, slot) : null;
+      const txt = l ? CR.subText(l[0], l[1], true) : q.mat ? CR.lineText(q.ln) : q.top ? '五行伤+' + WXG_V.dmg + '% / 受五行伤-' + WXG_V.res + '%' : q.fix ? CR.subText(FIXG[q.el][1], FIXG[q.el][3][q.lv - 1]) : elN(q.el) + '伤+' + GEM_V.dmg[q.lv - 1] + '% / 受' + elN(q.el) + '伤-' + GEM_V.res[q.lv - 1] + '%';
+      ctx.font = `600 13px ${KAI()}`; T(fitW(txt + (qi && qi.off ? ' · 吃不到' : ''), r.w - 58), r.x + 52, r.y + 42, 13, qi && qi.off ? C.sub : C.green, KAI(), 600); });
     if (np > 1) { btn(GMPG.prev, '上一页', UI.gmp > 0 ? 'n' : 'd', 14); btn(GMPG.next, '下一页', UI.gmp < np - 1 ? 'n' : 'd', 14); }
     if (K.saying(now)) { ctx.font = `500 16px ${KAI()}`; T(fitW(K.smith() + '：' + UI.say, GD.w - 60), GD.x + 30, GD.y + GD.h - 92, 16, C.gold2, KAI(), 500); }
-    else if (cur && !cur.mat) { const nd = needFor(cur.lv); ctx.font = `500 15px ${KAI()}`; T(fitW(ITEM_DB[cur.gid].name + '：' + (cur.lv < 5 ? '两颗合一颗' + '一二三四五'[cur.lv] + '级' + (nd === 'tower' ? '，还要一样万妖塔里的料' : nd ? '，还要一样珍稀料' : '') + '。' : '已经是最高一级。'), GD.w - 60), GD.x + 30, GD.y + GD.h - 92, 15, C.sub, KAI(), 500); }
+    else if (cur && !cur.mat) { const nd = needFor(cur.lv), qi = sel ? tokInfo(cur.tok, sel) : null; ctx.font = `500 15px ${KAI()}`;
+      const s0 = qi && qi.hint ? '镶在这一件上是「' + elN(cur.el) + '系伤害」——' + qi.hint + '（要镶也行）。' : cur.top ? (slot && !ATK_SLOT[slot] ? '受到所有带五行的伤害少 ' + WXG_V.res + '%，不挑是哪一行。' : '五行伤害 +' + WXG_V.dmg + '%，带五行的招都吃得到，不挑本命。') : cur.lv < 5 ? '两颗合一颗' + '一二三四五'[cur.lv] + '级' + (nd === 'tower' ? '，还要一样万妖塔里的料' : nd ? '，还要一样珍稀料' : '') + '。' : cur.fix ? (FIXG[cur.el][5] < 3 ? '三颗五级' + FIXG[cur.el][0] + '，能升成一颗「' + FIXG[fixKey(FIXG[cur.el][6], FIXG[cur.el][5] + 1)][0] + '（一级）」' + ({ rare: '，垫一样珍稀料', tower: '，垫万妖塔的料' }[UPT[FIXG[cur.el][5] + 1].mat]) + (UPT[FIXG[cur.el][5] + 1].n > 1 ? ' ×' + UPT[FIXG[cur.el][5] + 1].n : '') + '。' : '已经是最顶上一阶的最高一级。') : '金木水火土五颗五级灵珠，能并成一颗五行灵珠。';
+      T(fitW(ITEM_DB[cur.gid].name + '：' + s0, GD.w - 60), GD.x + 30, GD.y + GD.h - 92, 15, C.sub, KAI(), 500); }
     else if (cur && cur.mat) { ctx.font = `500 15px ${KAI()}`; T(fitW('珍稀料镶进去就带进它那一条；取下来时连那一条一起退回行囊。', GD.w - 60), GD.x + 30, GD.y + GD.h - 92, 15, C.sub, KAI(), 500); }
     if (cur) { const ng = H().gold || 0;
       if (!cur.mat && cur.lv < 5) { const fee = K.mergeFee(cur.lv), nd = needFor(cur.lv), mid = nd ? rareFor(nd === 'tower') : null, lack = cur.n < 2 ? '要两颗才能合' : nd && !mid ? (nd === 'tower' ? '缺万妖塔的料' : '缺一样珍稀料') : ng < fee ? '灵石不够（要 ' + fee + '）' : '';
         btn(B_MERGE, lack || (armed('mg') ? '再点一次 · 合成' : '两颗合一颗 · 灵石 ' + fee), lack ? 'd' : armed('mg') ? 'p' : 'n', 16); }
+      else if (cur.fix && cur.lv === 5 && FIXG[cur.el][5] < 3) { const lack = upLack(cur);   // r491b：三颗五级升一阶
+        btn(B_MERGE, lack || (armed('up') ? '再点一次 · 升阶' : '三颗升阶 · 灵石 ' + UPT[FIXG[cur.el][5] + 1].fee), lack ? 'd' : armed('up') ? 'p' : 'n', 16); }
+      else if (!cur.mat && !cur.fix && !cur.top && cur.lv === 5) { const miss = WX_MISS(), lack = miss.length ? '还缺' + miss.map(elN).join('') + '五级' : ng < WX_FEE ? '灵石不够（要 ' + WX_FEE + '）' : '';   // r491：五色合一
+        btn(B_MERGE, lack || (armed('wx5') ? '再点一次 · 五色合一' : '五色合一 · 灵石 ' + WX_FEE), lack ? 'd' : armed('wx5') ? 'p' : 'n', 16); }
       if (sel && socksOf(sel)) btn(B_SET, curTok === cur.tok ? '窍里就是这一颗' : curTok ? '换上这一' + (cur.mat ? '样' : '颗') : '镶　上', curTok === cur.tok ? 'd' : 'n', 18); } }
   function setTok(id, i, tok) { const G = (H().gems = H().gems || {}), a = gemsOf(id), old = a[i]; a[i] = tok || null; G[id] = a; if (!a.some(Boolean)) delete G[id]; if (old) giveTok(old); return old; }
   function tapInlay(tp) { const e = tapList(tp); if (e && e !== true) { if (UI.gsel !== e.id || UI.gwho != e.who) { UI.gsel = e.id; UI.gwho = e.who; UI.sock = 0; UI.arm = null; UI.say = ''; snd('ui_click'); } return; } if (e === true) return;
@@ -953,9 +1054,39 @@
       if ((H().gold || 0) < fee) { speak('炭火钱不够，要 ' + fee + ' 灵石。'); snd('ui_cancel'); return; } if (!armed('mg')) { arm('mg'); snd('ui_click'); return; }
       UI.arm = null; CR.take(cur.gid, 2); if (mid) CR.take(mid, 1); H().gold -= fee; const up = CR.gemId(cur.el, cur.lv + 1); addItem(up, 1); UI.gsk = cur.lv + 1 > 1 ? cur.el + (cur.lv + 1) : cur.el; const r = gmR(0); K.burst(r.x + 28, r.y + 30, cur.el, .8); snd('ui_confirm'); try { playSnd('jingle_levelup', .4); } catch (er) {}
       speak('两颗并作一颗：「' + ITEM_DB[up].name + '」。' + (mid ? '垫了一样' + ITEM_DB[mid].name + '。' : '')); return; }
+    if (!cur.mat && !cur.fix && !cur.top && cur.lv === 5 && inR(tp, B_MERGE)) { wxMerge(); return; }
+    if (cur.fix && cur.lv === 5 && FIXG[cur.el][5] < 3 && inR(tp, B_MERGE)) { tierUp(cur.el); return; }   // r491b   // r491：五颗五级灵珠并成一颗五行灵珠
     if (sel && k && inR(tp, B_SET)) { const old = gemsOf(sel)[UI.sock]; if (old === cur.tok) return; if (cur.mat && !CR.allow(slot, cur.ln)) { speak('这一条进不了' + SLOT_CN[slot] + '。'); snd('ui_cancel'); return; }
       UI.arm = null; if (!takeTok(cur.tok)) return; const id = sel; setTok(id, UI.sock, cur.tok); const r = skR(UI.sock); K.burst(r.x + r.w / 2, r.y + 48, cur.el || WX5.GEAR[id] || 'jin', .8); snd('ui_confirm'); try { playSnd('jingle_levelup', .4); } catch (er) {}
-      const l = tokLine(cur.tok, slot); speak('镶上了：' + CR.subText(l[0], l[1]) + '。' + (old ? '原来那' + (isMatTok(old) ? '样' : '颗') + '退回行囊了。' : '')); return; } }
+      const q = tokInfo(cur.tok, id); speak('镶上了：' + q.eff + '。' + (q.hint ? '（' + q.hint + '。）' : '') + (old ? '原来那' + (isMatTok(old) ? '样' : '颗') + '退回行囊了。' : '')); return; } }
+  // ---- r491 五色合一：金木水火土五级灵珠各一颗 + 灵石 → 一颗五行灵珠（作者以后要改来源，改这里）----
+  const WX_FEE = 1000, WX_MISS = () => ORDER.filter(el => have(CR.gemId(el, 5)) <= 0);
+  function wxMerge() { const miss = WX_MISS(); if (miss.length) { speak('五样五级灵珠得凑齐，还缺' + miss.map(elN).join('、') + '。'); snd('ui_cancel'); return false; }
+    if ((H().gold || 0) < WX_FEE) { speak('炭火钱不够，要 ' + WX_FEE + ' 灵石。'); snd('ui_cancel'); return false; } if (!armed('wx5')) { arm('wx5'); snd('ui_click'); return false; }
+    UI.arm = null; for (const el of ORDER) CR.take(CR.gemId(el, 5), 1); H().gold -= WX_FEE; addItem(WXG, 1); UI.gsk = 'wx'; UI.gmp = 0; const r = gmR(0); for (const el of ORDER) K.burst(r.x + 28, r.y + 30, el, .7); snd('ui_confirm');
+    speak('五色并作一色——「五行灵珠」。带五行的招都吃得到它。');
+    try { if (window.itemGet) itemGet([{ icon: 'item:' + WXG, name: ITEM_DB[WXG].name, count: '×1', desc: ITEM_DB[WXG].desc }], '五色合一'); } catch (e) {}
+    try { F().wx5n = (F().wx5n || 0) + 1; } catch (e) {} return true; }
+
+  // ---- r491b 升阶：同一种三颗五级 + 料 + 灵石 → 高一阶一级（作者 05:37：「五级 ×3 + 珍稀料 → 高一阶一级」；料和灵石见 UPT）----
+  const upMats = (u) => { if (u.mat === 'rare') { const id = rareFor(false); return id ? [id] : null; } const ids = TOWER_MATS.filter(id => have(id) >= u.n); return ids.length ? Array(u.n).fill(ids[0]) : null; };
+  function upLack(cur) { const q = FIXG[cur.el], u = UPT[q[5] + 1]; if (!u) return '已是最高一阶'; if (have(CR.gemId(cur.el, 5)) < 3) return '要三颗五级才能升阶'; if (!upMats(u)) return u.mat === 'rare' ? '缺一样珍稀料' : '缺万妖塔的料' + (u.n > 1 ? ' ×' + u.n : ''); if ((H().gold || 0) < u.fee) return '灵石不够（要 ' + u.fee + '）'; return ''; }
+  function tierUp(el, force) { const q = FIXG[el]; if (!q || q[5] >= 3) return false; const u = UPT[q[5] + 1], cur = { el }, lack = upLack(cur);
+    if (lack) { speak(lack + '。'); snd('ui_cancel'); return false; } if (!force && !armed('up')) { arm('up'); snd('ui_click'); return false; }
+    const ms = upMats(u); UI.arm = null; CR.take(CR.gemId(el, 5), 3); for (const m of ms) CR.take(m, 1); H().gold -= u.fee; const nk = fixKey(q[6], q[5] + 1), up = CR.gemId(nk, 1); addItem(up, 1); UI.gsk = nk; UI.gmp = 0;
+    try { const r = gmR(0); K.burst(r.x + 28, r.y + 30, 'jin', .9); } catch (e) {} snd('ui_confirm'); try { playSnd('jingle_levelup', .4); } catch (er) {}
+    speak('三颗并作一颗，成色上了一阶：「' + ITEM_DB[up].name + '」。垫了' + ms.map(m => ITEM_DB[m].name).join('、') + '。');
+    try { if (window.itemGet) itemGet([{ icon: 'item:' + up, name: ITEM_DB[up].name, count: '×1', desc: ITEM_DB[up].desc }], '升阶'); } catch (e) {} return true; }
+
+  // ---- r491b 万妖塔掉高阶宝石（作者 05:37）：美（二阶）一、二层小怪偶尔 + 宝箱；三阶 三、四层小怪 / 宝箱偶尔 + 首领必掉；四阶 五、六层首领必掉 ----
+  //   掉的都是一级，攻击 / 气血 / 防御三选一。几率改 TW_GEM。
+  const TW_GEM = { mob: { 1: [1, .06], 2: [1, .08], 3: [2, .05], 4: [2, .06] }, chest: { 1: [1, .35], 2: [1, .4], 3: [2, .25], 4: [2, .3] }, boss: { 3: [2, 1], 4: [2, 1], 5: [3, 1], 6: [3, 1] } };
+  function towerGem(floor, kind, rnd) { rnd = rnd || Math.random; const e = (TW_GEM[kind] || {})[floor]; if (!e || rnd() >= e[1]) return null; const ks = Object.keys(FIX_KIND); return CR.gemId(fixKey(ks[Math.floor(rnd() * ks.length) % ks.length], e[0]), 1); }
+  if (typeof endBattle === 'function') endBattle = (orig => function (win) { try { const b = typeof battle !== 'undefined' && battle; if (win && b && b.cfg && b.cfg.tower && !b._r491g) { b._r491g = 1;
+        const id = towerGem(+b.cfg.tower, b.cfg.boss ? 'boss' : 'mob'); if (id && ITEM_DB[id]) { addItem(id, 1); b.cfg.loot = (b.cfg.loot ? b.cfg.loot + '、' : '') + ITEM_DB[id].name; } } } catch (e) { console.warn('R491 towerGem', e); }
+    return orig.apply(this, arguments); })(endBattle);
+  if (typeof doInteract === 'function') doInteract = (orig => function (h) { try { if (h && h.type === 'chest' && h.ch && !h.ch.opened) { const m = /^wyt_f(\d)/.exec((world && world.mapName) || ''); const id = m ? towerGem(+m[1], 'chest') : null; if (id && ITEM_DB[id]) h.ch.items = [...(h.ch.items || []), [id, 1]]; } } catch (e) {}
+    return orig.apply(this, arguments); })(doInteract);
 
   // ---- 换掉剑炉的页：打造（原「合成」）/ 合成（新）/ 强化 / 镶嵌；精炼、星纹不动 ----
   K.TABS[0] = '打造'; K.DRAW[0] = drawSynth; K.TAP[0] = tapSynth; K.DRAW[1] = drawRefine; K.TAP[1] = tapRefine; K.DRAW[2] = drawInlay; K.TAP[2] = tapInlay;
@@ -972,5 +1103,7 @@
     return o.apply(this, arguments); }; }
 
   window.GEARFUSE = { SUB2, VAL2, valOf, STATK, ROUTES, POOL2, P_TOP, routeOf, rollVal, rollLines, subStat, bonusOn, heroSync, convert2, migLines, mapOld, SAND, STRIP, strip, B_STRIP, SP, spR, SP_GO, SP_CLOSE, lnScore, newMatLine, tierOfId,
+    FIXG, WXG, WXG_V, NOWX_SK, moveWx, tokInfo, wearerOf, wxMerge, invList,   // r491
+    FIX_KIND, FIX_V, FIX_TIER, fixKey, UPT, TW_GEM, towerGem, tierUp, upLack,   // r491b
     GRADES, FUSE, FORGE, TOP, LY, LYI, GEM_V, XIAN, recOf, linesOf, socksOf, gemsOf, gradeOf, countOf, fxCalc, newInst, split, analyze, craft, fuseRoll, fuse, redo, failP, isTop, convertSave, oldEff, lyTarget, tokLine, setTok, giveTok, takeTok, ART_NAMES, eat, FUSE_UI, LOOT, rollLoot, rollAffix, shopG, legOf, legCalc, PLUS5, tokItem, refLv };
 })();
