@@ -31,6 +31,9 @@
   function mob(key, vol = .8) { try { if (!HAVE.has(key) || off() || voOff()) return; const n = performance.now(); if (n - mobT < 600) return; mobT = n;
       if (mobA) { try { mobA.pause(); } catch (e) {} } const a = new Audio('r481/vo/' + key + '.mp3' + V); a.volume = vol; mobA = a; a.play().catch(() => {}); } catch (e) {} }
   function sfx(key, delay = 0, vol = .85) { if (!HAVE.has(key) || off()) return; const go = () => { try { const a = new Audio('r481/sfx/' + key + '.mp3' + V); a.volume = vol; a.play().catch(() => {}); } catch (e) {} }; if (delay > 0) setTimeout(go, delay); else go(); }
+  // 我方在塔里那几句（r481/vo/tw*_）：和首领台词一样，下一句弹出时停掉上一句
+  let lineA = null;
+  function line(key) { try { if (off() || voOff()) return; if (lineA) { try { lineA.pause(); } catch (e) {} } const a = new Audio('r481/vo/' + key + '.mp3' + V); a.volume = .95; lineA = a; a.play().catch(() => {}); } catch (e) {} }
   const bvo = k => { try { if (R473 && R473.vo) R473.vo(k); } catch (e) {} };
 
   // ---------- 首领台词 ----------
@@ -47,8 +50,8 @@
     ['叶孤星', '你用花毒迷人心智', 'tw1_ye_1'], ['叶孤星', '前辈便是三百年前', 'tw2_ye_1'], ['叶孤星', '妖潮早在三百年前', 'tw2_ye_2'], ['叶孤星', '我们是来闯塔的', 'tw3_ye_1'],
     ['星旋', '龙宫沉在塔里的龙宫', 'tw3_xx_1'], ['星旋', '每一苑都丢了一颗镇水明珠', 'tw3_xx_2'], ['星旋', '小子当心潮要涨了', 'tw3_xx_3']];
   const inTower = () => { try { return /^wyt_/.test((world && world.mapName) || '') || !!(typeof battle !== 'undefined' && battle && battle.cfg && battle.cfg.tower); } catch (e) { return false; } };
-  if (typeof say === 'function') say = (o => function (who, text) { try { if (BOSS_VO.size && inTower()) { const n = String(text || '').replace(/（[^）]*）/g, '').replace(/[^一-鿿]/g, '');
-        for (const [w, k, id] of LINES) if (w === who && n.startsWith(k) && BOSS_VO.has(id)) { bvo(id); break; } } } catch (e) {} return o.apply(this, arguments); })(say);
+  if (typeof say === 'function') say = (o => function (who, text) { try { if (lineA) { try { lineA.pause(); } catch (e) {} lineA = null; } if ((BOSS_VO.size || HAVE.size) && inTower()) { const n = String(text || '').replace(/（[^）]*）/g, '').replace(/[^一-鿿]/g, '');
+        for (const [w, k, id] of LINES) if (w === who && n.startsWith(k)) { if (BOSS_VO.has(id)) bvo(id); else if (HAVE.has(id)) line(id); break; } } } catch (e) {} return o.apply(this, arguments); })(say);
 
   // ---------- 招式：玄锋、霁月的音效，霁月召泪水灵的台词；小怪招牌技的喊话 + 音效 ----------
   const BOSSID = { 绛蘅: 'jiangheng', 玄锋: 'xuanfeng', 霁月: 'jiyue' };
