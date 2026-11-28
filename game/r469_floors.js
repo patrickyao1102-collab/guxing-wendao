@@ -345,7 +345,8 @@
       ctx.fillStyle = '#ff4b3a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 4.5 + Math.sin(now * 5) * .6, 0, 7); ctx.fill(); ctx.stroke(); }
     ctx.restore();
     if (big) { ctx.save(); ctx.font = `600 16px ${typeof FONT !== 'undefined' ? FONT : 'serif'}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#0a0606'; ctx.fillRect(0, cy + R + 46, W, 44); ctx.fillStyle = '#e8c9c0'; ctx.fillText('红点是你，红光处是首领。路，要自己找。' + (typeof GX_TOUCH !== 'undefined' && GX_TOUCH ? '　点任意处关闭' : '　点任意处或按 M 键关闭'), cx, cy + R + 66); ctx.restore(); } }
-  drawMapHud = (orig => function () { orig.apply(this, arguments); try { if (cur() && S.hud !== false && !S.menu && !dialog && !choice) drawTowerMap(); } catch (e) {} })(drawMapHud);
+  // 作者 11-29 04:18：这一层首领打过（tw_clear_N）以后不再全黑，小地图 / M 键地图照常画（再来时能看全景）
+  drawMapHud = (orig => function () { orig.apply(this, arguments); try { if (cur() && !(S.flags && S.flags['tw_clear_' + cur()[0]]) && S.hud !== false && !S.menu && !dialog && !choice) drawTowerMap(); } catch (e) {} })(drawMapHud);
   // ---------- 铸剑师那里选层：一到六层（测试版不设门槛） ----------
   const NAME = { 1: '彼岸花海', 2: '北关雪城', 3: '沉渊龙宫', 4: '焚羽丹房', 5: '山神古城', 6: '阴兵宫城' };
   const enterOld = TOWER.enter;

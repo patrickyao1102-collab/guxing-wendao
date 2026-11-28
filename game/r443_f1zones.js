@@ -224,7 +224,8 @@
       ctx.fillStyle = '#ff4b3a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 4.5 + Math.sin(now * 5) * .6, 0, 7); ctx.fill(); ctx.stroke(); }
     ctx.restore();
     if (big) { ctx.save(); ctx.font = `600 16px ${typeof FONT !== 'undefined' ? FONT : 'serif'}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#0a0606'; ctx.fillRect(0, cy + R + 46, W, 44); ctx.fillStyle = '#e8c9c0'; ctx.fillText('红点是你，红光处是首领。路，要自己找。' + (GX_TOUCH ? '　点任意处关闭' : '　点任意处或按 M 键关闭'), cx, cy + R + 66); ctx.restore(); } }
-  drawMapHud = (orig => function () { orig.apply(this, arguments); try { if (curZ() && S.hud !== false && !S.menu && !dialog && !choice) drawTowerMap(); } catch (e) {} })(drawMapHud);
+  // 作者 11-29 04:18：「地图全黑的话……玩家就看不见我们那么好看的地图了……进去就是黑，通关之后就让它不黑了，下次再来就不黑了」→ 一层首领打过（tw_clear_1）以后，小地图 / M 键地图照常画
+  drawMapHud = (orig => function () { orig.apply(this, arguments); try { if (curZ() && !(S.flags && S.flags.tw_clear_1) && S.hud !== false && !S.menu && !dialog && !choice) drawTowerMap(); } catch (e) {} })(drawMapHud);
   // ---------- 测试面板：切画风、直接进某一苑 ----------
   function setVer(v) { if (!META[v]) return; V = v; try { localStorage.setItem('gx_r443_ver', v); } catch (e) {} buildAll(); const z = curZ(); if (z && world.player) { const p = world.player; tileSetMap(MAPN(z), ...P(p.x, p.y), 'down'); } toast('万妖塔一层画风：' + VNAME[v], 2000); mark(); }
   function goZone(z) { const s = ctr(...START[z]); goMap(MAPN(z), ...P(s[0], s[1]), 'up'); }

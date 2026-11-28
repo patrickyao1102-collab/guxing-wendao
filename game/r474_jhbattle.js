@@ -279,6 +279,12 @@
       row = document.createElement('div'); row.className = 'row';
       for (const [v, t] of [['1', '绛蘅战斗：新（R472 真画）'], ['0', '绛蘅战斗：旧（R460）']]) { const b = document.createElement('button'); b.textContent = t; b.dataset.v = v; b.onclick = () => set(v === '1'); row.appendChild(b); }
       const go = document.createElement('button'); go.textContent = '直接开打绛蘅'; go.onclick = () => { try { const q = document.getElementById('dbgPanel'); if (q) q.hidden = true; } catch (e) {} if (!(typeof battle !== 'undefined' && battle)) TOWER.fightBoss(1); }; row.appendChild(go);
+      // 作者 11-29 04:18：「我看不到它第二阶段……打不动它，只能点一键胜利，要么就是打不过」→ 开打后直接把她压到半血，下一手就换形态二；我方血蓝补满、攻击翻三倍，能一路打到她消散
+      const p2 = document.createElement('button'); p2.textContent = '绛蘅：直接看形态二（我方加强，能打完）'; p2.onclick = async () => { try { const q = document.getElementById('dbgPanel'); if (q) q.hidden = true; } catch (e) {}
+        if (!(typeof battle !== 'undefined' && battle)) TOWER.fightBoss(1);
+        for (let i = 0; i < 80 && !(typeof battle !== 'undefined' && battle && battle.enemies); i++) await sleep(100);
+        try { const b = battle, e = b.enemies.find(u => u._tw); if (!e) return; e.hp = Math.round(e.maxhp * .5); e._turnNow = 1; e.gauge = 999;
+          for (const h of (R370_H.heroes ? R370_H.heroes(b) : [])) { h.hp = h.maxhp; h.mp = h.maxmp || h.mp; h.atk = Math.round((h.atk || 50) * 3); } } catch (e) {} }; row.appendChild(p2);
       p.appendChild(h); p.appendChild(row); mark(); };
     // 面板每次打开都会整个重画（innerHTML），所以一直盯着它：我们这几行没了就再补上（和 r473_inner.js 一样）
     const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r474]')) add(); }).observe(p, { childList: true }); };
