@@ -15,11 +15,17 @@
     x1: ['彼岸 · 琵琶竹笛', '琵琶竹笛主奏、钢琴分解和弦，中段二胡弦乐推高潮'], x2: ['彼岸 · 三拍古筝', '三拍子摇曳，古筝泛音与洞箫，中段大鼓推起波澜'],
     x3: ['彼岸 · 古琴升调', '古琴大提琴开篇，竹笛主旋律，中段升调宿命高潮'], x4: ['彼岸 · 扬琴二胡', '扬琴铺底，二胡主旋律，民族管弦层层推高'],
     x5: ['彼岸 · 编钟曲笛', '编钟竖琴琶音，曲笛琵琶对答，中段弦乐澎湃'], x6: ['彼岸 · 中胡扫弦', '箱琴风铃开头，中胡叙事，中段琵琶扫弦与弦乐悲壮高潮'],
-    x7: ['彼岸 · 古埙古筝', '古埙引出花海，古筝摇指，中段弦乐绽放后骤然留白'], x8: ['彼岸 · 鼓点笛琶', '中速行进鼓点，琵琶竹笛交织，中段弦乐大鼓宏大起伏'] };
-  const HAVE = Object.assign({ linhai: 35, f1: 120, x1: 120, x2: 120, x3: 120, x4: 120, x5: 120, x6: 120, x7: 120, x8: 120 }, window.R428_HAVE || {});   // 实际放进 r428m/ 的（秒数）
+    x7: ['彼岸 · 古埙古筝', '古埙引出花海，古筝摇指，中段弦乐绽放后骤然留白'], x8: ['彼岸 · 鼓点笛琶', '中速行进鼓点，琵琶竹笛交织，中段弦乐大鼓宏大起伏'],
+    // 11-29 塔下荒原第四轮（作者 02:16：「05、06 有感觉了。06 作为进入的场景音乐；05 第一次见这个塔……锁链、六芒星发光，照下来那一刻放」）
+    // 都做成了无缝循环版：原曲里挑首尾两处相像的拍点，2 秒等功率交叉淡化接成一圈（06 取原曲 5.7–119.4 秒，05 取 4.7–112.4 秒），再整体提了 3～5 dB 跟别的塔曲一样响
+    base06: ['塔下荒原 · 魔气漫野', '第四轮 06：魔气从塔身裂缝渗出、漫过荒原（塔下荒原平时的配乐）'],
+    base05: ['塔下荒原 · 锁链将断', '第四轮 05：十八道铁链绷到极限的前一刻（第一次到荒原的演出用，高潮从 43.7 秒那一下重击开始）'] };
+  const HAVE = Object.assign({ linhai: 35, f1: 120, x1: 120, x2: 120, x3: 120, x4: 120, x5: 120, x6: 120, x7: 120, x8: 120, base06: 113.7, base05: 107.6 }, window.R428_HAVE || {});   // 实际放进 r428m/ 的（秒数）
+  // 个别曲子的音量 / 无缝循环（seam：[一圈长, 文件尾巴多接的和开头一样的秒数]，见 bgm_music.js）
+  const EXTRA = { base06: { vol: .85, seam: [113.711, 1.5] }, base05: { vol: .9, seam: [107.636, 1.5] } };
   const lib = BGM_LIB.tracks; let i = 0;
   if (BGM_LIB.groups && !BGM_LIB.groups.includes(G)) BGM_LIB.groups.splice(Math.max(0, BGM_LIB.groups.indexOf('戊 · 战斗')), 0, G);
-  for (const k in TR) { if (!HAVE[k]) continue; const [name, desc] = TR[k]; lib['lib_r428_' + k] = { no: '塔' + String(++i).padStart(2, '0'), name, group: G, kind: 'bgm', file: 'r428m/' + k + '.mp3', vol: .7, desc: '小云雀 Seed Audio 1.0 · ' + desc, dur: HAVE[k] }; }
+  for (const k in TR) { if (!HAVE[k]) continue; const [name, desc] = TR[k]; lib['lib_r428_' + k] = { no: '塔' + String(++i).padStart(2, '0'), name, group: G, kind: 'bgm', file: 'r428m/' + k + '.mp3', vol: .7, desc: '小云雀 Seed Audio 1.0 · ' + desc, dur: HAVE[k], ...(EXTRA[k] || {}) }; }
   // 每层默认放哪首（作者挑过以后改这里）
   const PICK = { 1: 'linhai' };   // 作者 07:46：一层直接放 QQ华夏林海地图原曲；x1~x8 在配乐库里能试听   // 二、三层还在挑
   const want = () => { try { const mm = /^wyt_f(\d)[abc]?$/.exec((world && world.mapName) || ''); if (!mm) return null; let k = PICK[+mm[1]]; if (!k || !lib['lib_r428_' + k]) return null; return k ? 'lib_r428_' + k : null; } catch (e) { return null; } };

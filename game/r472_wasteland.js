@@ -261,6 +261,7 @@
     if (m === ID) { setZoom(Z0); CAM.zt = Z0; STELE_GLOW.on = 0;
       if (TW.st === 2) try { TOWER3D.setLit(dispLit(), true); } catch (e) {}
       world.camFocus = follow;
+      if (!F().tw_wl_seen) CM.hold();
       if (!F().tw_wl_seen) { const vw = W / VZ(), vh = H / VZ(), fy = TY - TSC * 700 + OY; world.cam = { x: TX - vw / 2, y: Math.max(0, fy - vh / 2) }; CAM.cx = TX; CAM.cy = fy; world.camFocus = () => [CAM.cx, CAM.cy]; } }   // 第一次来：镜头先停在塔顶，进图以后再慢慢摇下来
     else if (isFloor(m) && !isFloor(prev)) { SNAP.set = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9].filter(cleared)); SNAP.init = true; }
     return res; })(tileSetMap);
@@ -284,12 +285,12 @@
   async function arrive() {
     try {
       if (!F().tw_wl_seen) { F().tw_wl_seen = 1; F().tw_wl_lit = litReal(); world.locked = true;
-        HUD.hide();
+        HUD.hide(); CM.start();                                                   // 05「锁链将断」淡入
         await narrate(INTRO[0][1]);                                               // 镜头停在塔顶天阵
-        await look(TX, floorY(3), .5, 3400); await lines(INTRO.slice(1, 7));     // 慢慢摇下来，塔身、锁链、血光柱都在画面里
+        CM.sync(); await look(TX, floorY(3), .5, 3400); await lines(INTRO.slice(1, 7));     // 慢慢摇下来，塔身、锁链、血光柱都在画面里
         STELE_GLOW.on = 1; await look(STELE[0], STELE[1] - 150, .62, 1500); await lines(INTRO.slice(7, 8)); STELE_GLOW.on = 0;   // 说到碑，镜头落到碑上
         await look(PAD[0], PAD[1] - 80, .66, 1400); await lines(INTRO.slice(8, 9));                                            // 说到法坛
-        await lookBack(700); HUD.show(); await lines(INTRO.slice(9)); }
+        await lookBack(700); HUD.show(); await lines(INTRO.slice(9)); CM.end(); }   // 演出完：3 秒交叉淡化回 06
       const L = litReal(), S0 = seenLit();
       if (L > S0 && TW.st === 2 && PREVIEW == null) { world.locked = true; HUD.hide();   // 刚镇住一层：镜头抬上去，看那一层亮起来
         await look(TX, floorY(L), .5, 1600); await sleep(250); TOWER3D.setLit(L); await sleep(1400);
@@ -298,7 +299,7 @@
         F().tw_wl_lit = L; await lookBack(1200); HUD.show(); }
       else { F().tw_wl_lit = L; if (TW.st === 2) TOWER3D.setLit(lit(), true); }
     } catch (e) { console.warn('R472 arrive', e); }
-    finally { STELE_GLOW.on = 0; HUD.show(); if (here()) { setZoom(Z0); world.camFocus = follow; } world.locked = false; }
+    finally { CM.end(); STELE_GLOW.on = 0; HUD.show(); if (here()) { setZoom(Z0); world.camFocus = follow; } world.locked = false; }
   }
 
   // ---------- 镇妖碑选层：左边一块碑文，九层从上到下排，每一行正对着塔上那一层；右边是塔 ----------
@@ -424,18 +425,46 @@
       (async () => { world.locked = true; try { const i = await choose('第' + CN[nw - 1] + '层 · 已镇', ['回塔下荒原', '留在这层再看看']); if (i === 0) { world.locked = false; await goWasteland(); } } catch (e) { console.warn('R472 回荒原', e); } finally { world.locked = false; SNAP.busy = false; SNAP.t = 0; } })();
     } catch (e) {} return r; })(updateMap);
 
-  // ---------- 配乐：荒原先放「彼岸 · 古埙古筝」（古埙开头，苍凉；作者挑过可改）----------
-  const BGM = 'lib_r428_x7';
-  function music() { try { if (!here() || (typeof battle !== 'undefined' && battle) || typeof AUD === 'undefined' || !AUD.mode || AUD.muted || !window.BGM29 || !window.BGM_LIB || !BGM_LIB.tracks[BGM]) return; if (AUD.bgmName !== BGM || !AUD.bgm) BGM29.audition(BGM); } catch (e) {} }
+  // ---------- 配乐 ----------
+  // 作者 11-29 02:16 听了小云雀塔下荒原第四轮：「05、06 有感觉了。06 可以作为进入的场景音乐 BGM。05 我们可以第一次见这个塔的时候——
+  //   不是有很多锁链吗？六芒星不是发光吗？照下来那一刻，放这个 BGM。」（原来荒原暂用「彼岸 · 古埙古筝」lib_r428_x7）
+  // 平时：06「魔气漫野」。第一次到荒原的演出：05「锁链将断」，演出一开始从高潮前 20 秒淡入；
+  //   读完第一段旁白、镜头从塔顶天阵往下摇（锁链、血光柱照进画面）的那一刻，把 05 对到「摇镜头开始后 1 秒正好砸下高潮第一下」——
+  //   读得快读得慢都对得上：差得多就另开一个播放器、按拍子对齐交叉淡化过去（不是硬跳）。
+  //   演出完 3 秒交叉淡化回 06。之后再来荒原只放 06。两首都是无缝循环版（r428m/base05.mp3、base06.mp3）。
+  const BGM = 'lib_r428_base06', CINE = 'lib_r428_base05';
+  const C05 = { hit: 43.65, from: 23.7, lead: 1.0, fin: 2.5, xin: .9, end: 3,
+    // 05 无缝循环版里 8～106 秒的拍点（librosa 测的，AI 生成的曲子速度有点飘，所以存实测值，不用固定拍长）——对位置时保持在拍子上
+    beats: [8.42, 8.92, 9.45, 10.08, 10.61, 11.20, 11.76, 12.29, 12.82, 13.40, 13.97, 14.49, 15.05, 15.59, 16.16, 16.71, 17.19, 17.71, 18.23, 18.72, 19.25, 19.74, 20.31, 20.92, 21.55, 22.11, 22.67, 23.21, 23.78, 24.33, 24.87, 25.44, 26.04, 26.61, 27.20, 27.68, 28.20, 28.79, 29.43, 29.99, 30.56, 31.06, 31.63, 32.16, 32.73, 33.26, 33.79, 34.41, 34.99, 35.53, 36.07, 36.66, 37.13, 37.74, 38.27, 38.79, 39.29, 39.79, 40.38, 40.90, 41.45, 42.03, 42.63, 43.19, 43.67, 44.19, 44.77, 45.38, 45.92, 46.46, 47.03, 47.57, 48.13, 48.67, 49.21, 49.83, 50.46, 50.92, 51.39, 51.85, 52.35, 52.95, 53.46, 54.01, 54.59, 55.18, 55.90, 56.48, 56.98, 57.45, 57.96, 58.50, 59.05, 59.64, 60.24, 60.78, 61.38, 61.94, 62.50, 63.01, 63.56, 64.12, 64.74, 65.27, 65.82, 66.33, 66.86, 67.42, 67.96, 68.50, 69.07, 69.64, 70.16, 70.72, 71.27, 71.78, 72.31, 72.88, 73.38, 73.92, 74.44, 75.01, 75.57, 76.14, 76.66, 77.18, 77.72, 78.26, 78.87, 79.37, 79.92, 80.43, 81.00, 81.49, 82.02, 82.50, 83.00, 83.55, 84.32, 84.79, 85.36, 85.89, 86.46, 87.07, 87.60, 88.14, 88.71, 89.23, 89.79, 90.36, 90.94, 91.52, 92.08, 92.64, 93.16, 93.69, 94.20, 94.75, 95.27, 95.82, 96.50, 97.09, 97.66, 98.24, 98.78, 99.36, 99.92, 100.46, 101.00, 101.56, 102.07, 102.62, 103.17, 103.74, 104.27, 104.80, 105.30, 105.82] };
+  let MUS = null;   // 演出时点名放的曲子（null = 平时的 06）
+  const musOk = () => !(typeof battle !== 'undefined' && battle) && typeof AUD !== 'undefined' && AUD.mode && !AUD.muted && window.BGM29 && BGM29.play && window.BGM_LIB;
+  const CM = {
+    // 演出开始：等载入画面收起来，05 从高潮前 20 秒淡入
+    // （进图那一刻 tileSetMap 里就先记下 MUS = 05、wait = 1：载入画面期间不让平时的 06 先响起来）
+    hold() { if (window.BGM_LIB && BGM_LIB.tracks[CINE]) { MUS = CINE; CM.wait = 1; CM.w0 = performance.now(); } },
+    start() { MUS = CINE; if (!window.BGM_LIB || !BGM_LIB.tracks[CINE]) { MUS = null; CM.wait = 0; return; } CM.wait = 1; CM.w0 = CM.t0 = performance.now();
+      (async () => { for (let i = 0; i < 300 && typeof MAP_LOADING === 'function' && MAP_LOADING(); i++) await sleep(100);
+        CM.wait = 0; if (MUS === CINE && here() && musOk()) { BGM29.play(CINE, { at: C05.from, fin: C05.fin, fout: 1.5 }); if (BGM29.prep) { BGM29.prep(CINE); BGM29.prep(BGM); } } })(); },   // 05 的备用播放器、06 先缓冲好：对高潮、演出完换曲时不用等下载
+    // 镜头开始往下摇：让高潮第一下落在 lead 秒后
+    sync() { try { if (MUS !== CINE || !musOk()) return; const s = BGM29.state(); if (s.name !== CINE || s.t == null || s.paused) return;
+      const want = C05.hit - C05.lead; CM.at = s.t; if (Math.abs(s.t - want) < .5) return;
+      const B = C05.beats, near = t => B.reduce((x, y) => Math.abs(y - t) < Math.abs(x - t) ? y : x);
+      // 现在离最近的拍点差多少，跳过去以后也差这么多——拍子不乱；超出测过拍点的范围（读得特别久）就直接对到目标
+      const inB = s.t >= B[0] - .3 && s.t <= B[B.length - 1] + .3, ph = inB ? s.t - near(s.t) : 0, q = (inB ? near(want) : want) + ph;
+      CM.jump = [s.t, +q.toFixed(2)]; BGM29.play(CINE, { at: q, fin: C05.xin }); } catch (e) {} },
+    // 演出完：交叉淡化回 06
+    end() { if (MUS !== CINE) return; MUS = null; CM.wait = 0; try { if (here() && musOk() && BGM_LIB.tracks[BGM]) BGM29.play(BGM, { fin: C05.end, fout: C05.end }); } catch (e) {} } };
+  function music() { try { if (!here() || (typeof battle !== 'undefined' && battle) || typeof AUD === 'undefined' || !AUD.mode || AUD.muted || !window.BGM29 || !window.BGM_LIB) return; if (MUS && CM.wait) { if (performance.now() - CM.w0 < 40000) return; MUS = null; CM.wait = 0; }   // 记下了要放 05 却一直没开演（不是从正门进来的）：放回平时的 06
+    const k = MUS || BGM; if (!BGM_LIB.tracks[k]) return; if (AUD.bgmName !== k || !AUD.bgm) BGM29.audition(k); } catch (e) {} }
   if (typeof playBgm === 'function') playBgm = (orig => function (n) { try { const T = window.BGM29 && BGM29.T || {}; if (here() && window.BGM_LIB && BGM_LIB.tracks[BGM] && !(typeof battle !== 'undefined' && battle) && n !== T.battle && n !== T.boss) { music(); return; } } catch (e) {} return orig.apply(this, arguments); })(playBgm);
   setInterval(music, 1000);
 
   // ---------- 测试面板 ----------
-  try { const add = () => { const p = document.getElementById('dbgPanel'); if (!p || p.querySelector('[data-r472]')) return; const h = document.createElement('h4'); h.textContent = '11-28 新加 · 万妖塔 · 塔下荒原（进塔的地图：点碑选层）'; h.setAttribute('data-r472', '1');
+  try { const add = () => { const p = document.getElementById('dbgPanel'); if (!p || p.querySelector('[data-r472]')) return; const h = document.createElement('h4'); h.textContent = '11-28 新加 · 万妖塔 · 塔下荒原（进塔的地图：点碑选层；11-29 配乐：平时小云雀 06，初到演出 05）'; h.setAttribute('data-r472', '1');
       const row = document.createElement('div'); row.className = 'row';
-      const hide = () => { try { p.style.display = 'none'; } catch (e) {} };
+      const hide = () => { try { p.hidden = true; p.style.display = ''; } catch (e) {} };   // 用 hidden 关（style.display 关了「测试」按钮就再也打不开面板，见 r473_inner.js）
       const b = document.createElement('button'); b.textContent = '去塔下荒原'; b.onclick = () => { hide(); goWasteland(); }; row.appendChild(b);
-      const b2 = document.createElement('button'); b2.textContent = '再看一遍初到荒原'; b2.onclick = () => { delete F().tw_wl_seen; hide(); goWasteland(); }; row.appendChild(b2);
+      const b2 = document.createElement('button'); b2.textContent = '重看塔下荒原初到演出'; b2.title = '清掉「看过初到演出」的记号再送到荒原：镜头看塔 + 配乐 05「锁链将断」，演出完交叉淡化到 06'; b2.onclick = () => { delete F().tw_wl_seen; hide(); goWasteland(); }; row.appendChild(b2);
       // 设已通层数（改存档：tw_clear_1..n 记上、后面的清掉），然后送到荒原，当面看第 n 层亮起来的演出
       const lab = document.createElement('div'); lab.textContent = '设已通层数（改存档，回荒原看那一层亮起来）：'; lab.style.cssText = 'margin:6px 0 4px;font-size:13px;opacity:.85';
       const row3 = document.createElement('div'); row3.className = 'row';
@@ -448,6 +477,8 @@
       const row2 = document.createElement('div'); row2.className = 'row';
       for (const n of [null, 0, 1, 3, 6, 9]) { const c = document.createElement('button'); c.textContent = n == null ? '塔按存档亮' : '塔亮 ' + n + ' 层'; c.onclick = () => { PREVIEW = n; if (TW.st === 2) TOWER3D.setLit(dispLit()); toast(n == null ? '塔按存档里镇住的层数亮' : '预览：塔亮 ' + n + ' 层（不改存档）', 1800); }; row2.appendChild(c); }
       p.appendChild(h); p.appendChild(row); p.appendChild(lab); p.appendChild(row3); p.appendChild(lab2); p.appendChild(row2); };
-    if (document.getElementById('dbgPanel')) add(); else { const mo = new MutationObserver(() => { if (document.getElementById('dbgPanel')) { add(); mo.disconnect(); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
-  window.R472 = { ID, OY, P, PIERS, stele, door, pad, enterFloor, goWasteland, arrive, look, lookBack, setZoom, lit, enterPick, get pick() { return PICK; }, pkSel, pkDone, pkRows, get preview() { return PREVIEW; }, set preview(v) { PREVIEW = v; if (TW.st === 2) TOWER3D.setLit(dispLit()); }, TW, CAM, SNAP };
+    // 面板每次打开都会整个重画（innerHTML）：一直盯着它，我们这几行没了就再补上（11-29 发现原来点开面板后这一栏不见了）
+    const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r472]')) add(); }).observe(p, { childList: true }); };
+    if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
+  window.R472 = { ID, OY, P, PIERS, stele, door, pad, enterFloor, goWasteland, arrive, look, lookBack, setZoom, lit, enterPick, get pick() { return PICK; }, pkSel, pkDone, pkRows, get preview() { return PREVIEW; }, set preview(v) { PREVIEW = v; if (TW.st === 2) TOWER3D.setLit(dispLit()); }, TW, CAM, SNAP, CM, C05, get mus() { return MUS; } };
 })();

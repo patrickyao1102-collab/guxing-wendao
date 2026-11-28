@@ -58,20 +58,67 @@
     const lp = LIBT[n] && LIBT[n].loop;
     if (lp) { o.loop = lp; a.addEventListener('timeupdate', () => { if (a.currentTime >= lp[1] - .05) { try { a.currentTime = lp[0]; } catch (e) {} } }); a.addEventListener('ended', () => { try { a.currentTime = lp[0]; a.play(); } catch (e) {} }); }
     try { if (typeof AC !== 'undefined' && AC && AUD.musicGain) { const src = AC.createMediaElementSource(a); o.g = AC.createGain(); o.g.gain.value = 0; src.connect(o.g); o.g.connect(AUD.musicGain); } } catch (e) { o.g = null; }
+    if (LIBT[n] && LIBT[n].seam) { o.seam = LIBT[n].seam; a.loop = false; seamWire(n, o, a); }
     return o;
+  }
+  // ---- 无缝循环（11-29 塔下荒原配乐起用）----
+  // <audio loop> 放到尾巴回开头那一下，Chrome 实测会断 8～18 毫秒，铺底长音的曲子听得出“咯”的一下。
+  // 库里标了 seam:[一圈长, 尾巴多接的秒数] 的曲子：文件在「一圈」后面又接了一小段和开头一模一样的内容。
+  // 放进这一小段后，另开一个播放器从对应位置接着放、0.3 秒交叉淡化过去，再停掉旧的——两边放的是同一段音乐，听不出接缝。
+  // 另一个播放器起不来（被浏览器拦下 / 出错）时退回老办法：旧的往回跳一圈接着放。
+  function seamWire(n, o, a) {
+    a.addEventListener('timeupdate', () => { try { if (o.a !== a || o.busy || !(AUD.bgm && AUD.bgm.a === a) || a.paused) return; const L = o.seam[0];
+      if (a.currentTime >= L + .1) handoff(n, o, () => a.currentTime - L, .3, () => { try { a.currentTime -= L; } catch (e) {} }); } catch (e) {} });
+    a.addEventListener('ended', () => { try { if (o.a === a && AUD.bgm && AUD.bgm.a === a) { a.currentTime = o.seam[1]; a.play().catch(() => {}); } } catch (e) {} });
+  }
+  // 给同一首曲子再开一个播放器（交叉淡化用）
+  function spare(n, o) {
+    const a = new Audio(src(n)); a.loop = !o.seam; a.preload = 'auto'; a.crossOrigin = 'anonymous'; const s = { a, g: null };
+    try { if (o.g) { const m = AC.createMediaElementSource(a); s.g = AC.createGain(); s.g.gain.value = 0; m.connect(s.g); s.g.connect(AUD.musicGain); } } catch (e) { s.g = null; }
+    if (o.seam) seamWire(n, o, a); return s;
+  }
+  // 音量曲线：等功率（淡入 sin、淡出 cos），交叉淡化时中间不塌下去
+  const FADES = new Map();
+  function fadeTo(P, v0, v1, sec) {
+    const up = v1 > v0, top = Math.max(v0, v1), curve = u => top * (up ? Math.sin(u * Math.PI / 2) : Math.cos(u * Math.PI / 2));
+    if (P.g) { const t = AC.currentTime, N = 32, c = new Float32Array(N); for (let i = 0; i < N; i++) c[i] = Math.max(0, curve(i / (N - 1)));
+      try { P.g.gain.cancelScheduledValues(t); P.g.gain.setValueAtTime(v0, t); P.g.gain.setValueCurveAtTime(c, t + .01, Math.max(.05, sec)); } catch (e) { try { P.g.gain.cancelScheduledValues(t); P.g.gain.setValueAtTime(v1, t); } catch (e2) {} } return; }
+    clearInterval(FADES.get(P.a)); const t0 = performance.now(), id = setInterval(() => { const u = Math.min(1, (performance.now() - t0) / (sec * 1000)); P.a.volume = Math.max(0, Math.min(1, curve(u))); if (u >= 1) clearInterval(id); }, 30); FADES.set(P.a, id);
+  }
+  // 同一首曲子换个位置接着放：备用播放器从 pos 起放，sec 秒交叉淡化过去。pos 可以是函数（真正开放那一刻再算，无缝循环用）
+  function handoff(n, o, pos, sec, fail) {
+    if (o.busy) return false; if (!o.alt) o.alt = spare(n, o);
+    const A = { a: o.a, g: o.g }, B = o.alt, lvl = A.g ? VOL(n) : .45 * VOL(n);   // 新的淡到这首该有的音量（旧的可能还在淡入半路，不能照抄它眼下的音量）
+    const tok = o.busy = (o.busy || 0) + 1 + Math.random(), bad = () => { if (o.busy === tok) o.busy = 0; if (fail) fail(); };
+    setTimeout(() => { if (o.busy === tok && o.a === A.a) { try { B.a.pause(); } catch (e) {} o.busy = 0; } }, 5000);   // 备用的一直没起来（手机上偶尔这样）：别卡住，下回再试
+    try { B.a.pause(); if (B.g) { B.g.gain.cancelScheduledValues(AC.currentTime); B.g.gain.setValueAtTime(0, AC.currentTime); B.a.volume = 1; } else B.a.volume = 0; } catch (e) {}
+    const p0 = typeof pos === 'function' ? pos() : pos;   // Chrome 实测：备用播放器起放时两边只差 0～40 毫秒（o.lag），不用预先多走
+    try { B.a.currentTime = Math.max(0, p0); } catch (e) {}
+    B.a.play().then(() => {
+      if (o.busy !== tok || !(AUD.bgm && AUD.bgm.a === A.a)) { B.a.pause(); if (o.busy === tok) o.busy = 0; return; }   // 这期间已经换了别的曲子（或者等太久已经作废）
+      o.lag = typeof pos === 'function' ? +(pos() - B.a.currentTime).toFixed(3) : 0;   // 记下两边差了多少（测试看）
+      fadeTo(A, A.g ? A.g.gain.value : A.a.volume, 0, sec); fadeTo(B, 0, lvl, sec);
+      o.a = B.a; o.g = B.g; o.alt = A; AUD.bgm.a = B.a; o.jumps = (o.jumps || 0) + 1;
+      setTimeout(() => { if (o.a !== A.a) A.a.pause(); if (o.busy === tok) o.busy = 0; }, sec * 1000 + 120);
+    }, bad);
+    return true;
   }
   // 作者 11-07：手机开局没有背景音乐、而且很卡 —— 以前第一次点屏幕会把曲库里全部 170 多首曲子同时建好、静音播放一下来“解锁”，
   // 等于一口气下载几百 MB 的 mp3，手机网络和解码全被占满，真正该放的那首反而出不来。
   // 现在不再批量解锁：只放当前该放的那一首；如果浏览器因为“不是点击触发”拦下了播放，下一次点屏幕时在点击里补放（手机上走路本来就要点屏幕）。
   // App 版（iOS / 安卓）本身就允许自动播放，不受影响。
   window.addEventListener('pointerdown', () => { try { if (!AUD.mode || AUD.muted) return; const b = AUD.bgm && AUD.bgm.a; if (b && b.paused && !b.__stopped) b.play().then(() => { const o = EL[AUD.bgmName]; if (o) o.blocked = 0; }, () => {}); } catch (e) {} }, { capture: true });
-  function playNew(k, force) {
+  // opt（可不传，不传和原来一样）：at 从第几秒起放；fin 淡入几秒；fout 上一首淡出几秒。同一首曲子只换位置时，另开播放器交叉淡化过去，不硬跳
+  function playNew(k, force, opt) {
     AUD.want = k; if (!AUD.mode) return;
     if (AUD.bgmName === k && !force && AUD.bgm) return;
-    stopBgm(.8); AUD.bgmName = k; if (AUD.muted) return;
-    const o = el(k), a = o.a; a.volume = o.g ? 1 : 0; try { a.currentTime = o.loop ? o.loop[0] : 0; } catch (e) {}
+    opt = opt || {};
+    if (opt.at != null && AUD.bgmName === k && AUD.bgm && EL[k] && AUD.bgm.a === EL[k].a && !AUD.muted && !EL[k].a.paused && handoff(k, EL[k], opt.at, opt.fin || 1.2)) return;
+    stopBgm(opt.fout || .8); AUD.bgmName = k; if (AUD.muted) return;
+    const o = el(k), a = o.a; a.volume = o.g ? 1 : 0; try { a.currentTime = opt.at != null ? opt.at : o.loop ? o.loop[0] : 0; } catch (e) {}
     o.blocked = 0; a.play().then(() => { o.blocked = 0; }, () => { o.blocked = 1; });   // 被浏览器拦下（不是点击触发）：载入画面不再等它，下次点屏幕补放
-    if (o.g) { const t = AC.currentTime; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(0, t); o.g.gain.linearRampToValueAtTime(VOL(k), t + 1.2); }
+    if (opt.fin) { if (o.g) o.g.gain.setValueAtTime(0, AC.currentTime); fadeTo(o, 0, o.g ? VOL(k) : .45 * VOL(k), opt.fin); }
+    else if (o.g) { const t = AC.currentTime; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(0, t); o.g.gain.linearRampToValueAtTime(VOL(k), t + 1.2); }
     else { const t0 = performance.now(), id = setInterval(() => { const k2 = Math.min(1, (performance.now() - t0) / 1200); a.volume = .45 * VOL(k) * k2; if (k2 >= 1) clearInterval(id); }, 50); }
     AUD.bgm = { a };
   }
@@ -128,7 +175,7 @@
   { let lastT = -1, still = 0;
     setInterval(() => { try { const b = AUD.bgm, a = b && b.a; if (!a || AUD.muted || !AUD.mode || document.visibilityState === 'hidden' || a.__pend) { still = 0; return; }
       const o = EL[AUD.bgmName];
-      if (a.paused) { if (a.ended || (a.duration && a.currentTime >= a.duration - .3)) { try { a.currentTime = o && o.loop ? o.loop[0] : 0; } catch (e) {} } a.play().catch(() => {}); still = 0; lastT = a.currentTime; return; }
+      if (a.paused) { if (a.ended || (a.duration && a.currentTime >= a.duration - .3)) { try { a.currentTime = o && o.loop ? o.loop[0] : o && o.seam ? o.seam[1] : 0; } catch (e) {} } a.play().catch(() => {}); still = 0; lastT = a.currentTime; return; }
       if (window.AUDIO_BLOB && Math.abs(a.currentTime - lastT) < .01) { if (++still >= 3) { still = 0; const t = a.currentTime; try { const s0 = a.getAttribute('src') || a.src; a.src = s0; a.currentTime = t; a.play().catch(() => {}); } catch (e) {} } } else still = 0;
       lastT = a.currentTime; } catch (e) {} }, 2000); }
   let quiet = 0; setInterval(() => { try { const free = typeof battle !== 'undefined' && !battle && world && world.map && S.scene === drawMap && !world.locked && !dialog && !choice && !(window.CINE_PAUSE);
@@ -148,7 +195,14 @@
     pick(slot, k) { PICK[slot] = k; save(); if (slot in DEF) { T[slot] = k; NEW.add(k); if (slot === 'title' && (typeof S === 'undefined' || !S.started)) playBgm(k, true); else sync(); } else loadOne(slot); },
     unpick(slot) { delete PICK[slot]; save(); if (slot in DEF) { T[slot] = DEF[slot]; sync(); } else loadOne(slot); },
     reset() { for (const k in PICK) delete PICK[k]; save(); Object.assign(T, DEF); sync(); loadJingles(); },
-    audition(k) { playNew(k, true); }, stop() { stopBgm(.3); AUD.bgmName = ''; }, resume() { AUD.bgmName = ''; if (typeof S !== 'undefined' && !S.started) playBgm('bgm_title', true); else sync(); } };
+    audition(k) { playNew(k, true); },
+    // 11-29：指定起点 / 淡入淡出秒数放一首（塔下荒原初到演出用），见 playNew 的 opt
+    play(k, opt) { playNew(k, true, opt); },
+    // 先把这首（连同交叉淡化用的备用播放器）建好、开始缓冲，到时候起放不用等下载
+    prep(k) { try { if (!AUD.mode || AUD.muted || !LIBT[k]) return; const o = el(k); if (!o.alt) o.alt = spare(k, o); } catch (e) {} },
+    // 测试看：现在放的是哪首、放到第几秒、音量多少（作者不用管）
+    state() { try { const k = AUD.bgmName, o = EL[k], a = AUD.bgm && AUD.bgm.a; return { name: k, t: a ? +a.currentTime.toFixed(2) : null, paused: a ? a.paused : null, gain: o && o.g ? +o.g.gain.value.toFixed(3) : null, vol: a ? +a.volume.toFixed(3) : null, jumps: o ? o.jumps || 0 : 0, lag: o ? o.lag : null, busy: !!(o && o.busy), others: Object.keys(EL).filter(n => n !== k && [EL[n].a, EL[n].alt && EL[n].alt.a].some(x => x && !x.paused)) }; } catch (e) { return {}; } },
+    stop() { stopBgm(.3); AUD.bgmName = ''; }, resume() { AUD.bgmName = ''; if (typeof S !== 'undefined' && !S.started) playBgm('bgm_title', true); else sync(); } };
   function save() { try { localStorage.setItem('bgm29_pick', JSON.stringify(PICK)); } catch (e) {} }
   // 升级 / 胜利的小段音效换成即梦曲子的开头（清光升 / 宗风·二），解码成 AudioBuffer 直接顶替原来合成的叮叮叮
   // 配乐库里也可以把任何短曲 / 音效指定给某个音效名（PICK[音效名] = 库 id），同样解码顶替
