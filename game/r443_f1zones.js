@@ -155,7 +155,8 @@
       if (p.decoy) { used()[padKey(z, p)] = 1; tz = z; tc = START[z]; } else [tz, tc] = p.to;
       await fadeOut(200);
       const [tx, ty] = ctr(...tc);
-      if (tz !== z) tileSetMap(MAPN(tz), ...P(tx, ty), 'down'); else { pl.x = tx; pl.y = ty; world.cam = null; }
+      // 作者 11-29 04:18：「插画没看见，内苑外苑都没有」——换苑原来直接换图、不走载入画面；现在换到别的苑走 goMap，载入画面带这一苑的插画和来历
+      if (tz !== z) { if (typeof goMap === 'function') await goMap(MAPN(tz), ...P(tx, ty), 'down'); else tileSetMap(MAPN(tz), ...P(tx, ty), 'down'); } else { pl.x = tx; pl.y = ty; world.cam = null; }
       const p2 = world.player; p2.x = tx; p2.y = ty; p2.hidden = false; MUST.on = true; MUST.x = tx; MUST.y = ty;
       FX.arrive = { z: tz, x: tx, y: ty, t0: performance.now() + 150 }; await fadeIn(260);
       const T7 = ST(); T7.tpTold = T7.tpTold || {};

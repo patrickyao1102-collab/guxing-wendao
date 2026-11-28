@@ -260,7 +260,7 @@
       const st = ST(n); if (p.k === 'decoy') st.used[z + p.c.join('_')] = 1;
       const [tz, tc0] = p.to, tc = land(n, tc0); await fadeOut(200); FX.go = null;
       const [tx, ty] = ctr(...tc);
-      if (tz !== z) tileSetMap(MAPN(n, tz), ...P(tx, ty), 'down');
+      if (tz !== z) { if (typeof goMap === 'function') await goMap(MAPN(n, tz), ...P(tx, ty), 'down'); else tileSetMap(MAPN(n, tz), ...P(tx, ty), 'down'); }   // 换苑走载入画面（插画 + 来历），作者 11-29
       settle(tx, ty); const p2 = world.player; p2.hidden = false; MUST.on = true; MUST.x = tx; MUST.y = ty; LAST.k = tz + tc;
       FX.arrive = { n, z: tz, x: tx, y: ty, t0: performance.now() + 150 }; await fadeIn(260);
       const told = st.told;
