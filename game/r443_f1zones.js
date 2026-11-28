@@ -84,7 +84,7 @@
         objs.push({ id: 'r427_obj', uid: 'r443_wen', img: K(z, 'base'), r427: { n: 1, name: 'wen' }, x: wx - 80, y: wy - 240, w: 160, h: 240, sy: wy + 2, flat: false, flip: false, noBlock: true, noPre: true }); }
       if (pond) spot('忘川泉', pond.bx, pond.by - 20, R427.pond, 90); }
     const S0 = ctr(...START[z]);
-    TMAPS[MAPN(z)] = { title: '万妖塔 · 第一层 · ' + ZNAME[z], name: MAPN(z), indoor: false, leaves: false, chests: CHEST[z].map(([cc, rr, items]) => ({ c: (cc + .5) * TSZ / 64 - .5, r: ((rr + .5) * TSZ + 50) / 64 - 1, items }))   /* 宝箱按 64 像素一格记 */, npcs, start: P(S0[0], S0[1]),
+    TMAPS[MAPN(z)] = { title: '彼岸花海 · ' + ZNAME[z] /* 作者 11-29 04:55：地图名叫「彼岸花海外苑 / 中苑 / 内苑」 */, name: MAPN(z), indoor: false, leaves: false, chests: CHEST[z].map(([cc, rr, items]) => ({ c: (cc + .5) * TSZ / 64 - .5, r: ((rr + .5) * TSZ + 50) / 64 - 1, items }))   /* 宝箱按 64 像素一格记 */, npcs, start: P(S0[0], S0[1]),
       baked: { ground: K(z, 'base'), w: M.w, h: M.h, cs: CS, cols, rows, blocked: bl.join(''), objs },
       // 明雷（作者 11-28 12:58：「不要暗雷，做明雷」）：地图上飘鬼火，碰到才开打。起点、首领台、传送阵附近不刷
       mobs: { n: MOBN[z], get types() { return TXT.mobs.flat().filter((t, i, A) => A.indexOf(t) === i && typeof MOB_DB !== 'undefined' && MOB_DB[t]); }, bg: 'bg_tw1', lv: 4, lvR: [12, 13], tower: 1,
