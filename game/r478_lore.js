@@ -11,7 +11,7 @@
 (function () {
   if (typeof S === 'undefined' || typeof ctx === 'undefined') return;
   let LORE = {}, ILLU = { maps: {}, files: {} };
-  { const p1 = fetch('r478/lore.json?v=5').then(r => r.json()).then(j => { LORE = j || {}; }).catch(() => {});
+  { const p1 = fetch('r478/lore.json?v=6').then(r => r.json()).then(j => { LORE = j || {}; }).catch(() => {});
     const p2 = fetch('r478/illu.json?v=1').then(r => r.json()).then(j => { ILLU = j && j.maps ? j : ILLU; }).catch(() => {});
     try { if (window.PRELOAD) { PRELOAD('地图来历', p1); PRELOAD('专属插画表', p2); } } catch (e) {} }
 
@@ -28,7 +28,7 @@
   setTimeout(() => { try { if (world && world.mapName) preloadNear(world.mapName); } catch (e) {} }, 3000);
   window.R478_ART = { art, artKey, get loaded() { return Object.keys(ART).filter(k => ART[k].ok); } };
   // 字体：载入画面要用之前装好（装不上就退回游戏里的楷体）
-  const FF = [['R478Lore', 'r478/lore.woff?v=4'], ['R478Title', 'r478/title.woff?v=2']];
+  const FF = [['R478Lore', 'r478/lore.woff?v=5'], ['R478Title', 'r478/title.woff?v=2']];
   for (const [n, u] of FF) { try { const f = new FontFace(n, `url(${u})`); const p = f.load().then(x => document.fonts.add(x)).catch(() => {}); if (window.PRELOAD) PRELOAD('来历字体', p); } catch (e) {} }
   const BODY = '"R478Lore","GuxingKai","R201WK",' + (typeof FONT !== 'undefined' ? FONT : 'serif');
   const HEAD = '"R478Title","R201MS",' + (typeof BRUSH !== 'undefined' ? BRUSH : 'serif');
