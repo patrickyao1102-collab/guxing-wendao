@@ -77,7 +77,30 @@
   const lib = window.BGM_LIB && BGM_LIB.tracks;
   if (lib) { if (BGM_LIB.groups && !BGM_LIB.groups.includes(G)) BGM_LIB.groups.splice(Math.max(0, BGM_LIB.groups.indexOf('戊 · 战斗')), 0, G);
     let i = 0; for (const k in BGM_HAVE) { const [w, n] = k.split('_'); lib['lib_r481_' + k] = { no: '战' + String(++i).padStart(2, '0'), name: (WHO[w] || w) + ' · 第' + n + '版', group: G, kind: 'bgm', file: 'r481/bgm/' + k + '.mp3', vol: .75, desc: '小云雀 Seed Audio 1.0 · ' + (WHO[w] || w) + (w === 'towermob' ? '（万妖塔里打小怪）' : '的首领战') + '第 ' + n + ' 版', dur: BGM_HAVE[k] }; } }
-  const versions = w => Object.keys(BGM_HAVE).filter(k => k.split('_')[0] === w).sort();
+  const versions = (w, inn) => Object.keys(BGM_HAVE).filter(k => { const a = k.split('_'); return a[0] === w && (inn ? a[1] === 'in' : a[1] !== 'in'); }).sort();
+  // ---------- 首领出场曲（作者 03:25：「出场动画的时候是不是有那种高潮……BOSS 战有高潮，出场也有高潮，他们的 BGM 都是不一样的」）----------
+  // 出场曲前几秒蓄势、然后爆发；BGM_IN[键] = 爆发点秒数。爆发那一下对准首领「现身」的那一刻：
+  //   绛蘅：现身演出开始就放（从爆发点前 6 秒起），掩唇笑那一下（配音挂点 jh_appear）还没到爆发就交叉淡化跳到爆发点；
+  //   玄锋：他转过身来喝「胡言乱语」那一句；霁月：星旋那句「潮要涨了」。这两位没有现身演出，所以直接从爆发点前 1 秒放，一开口就炸。
+  // 出场曲放着的时候，塔里每秒把地图曲换回来的那段（r428）先停手（R428_HOLD），开打以后换成首领战曲。
+  const BGM_IN = Object.assign({}, window.R481_BGM_IN || {});   // { 'jiangheng_in_01': 爆发点秒数, … }
+  const INN = { on: false, w: null, k: null, at: 0 };
+  window.R428_HOLD = () => INN.on && !(typeof battle !== 'undefined' && battle);
+  const inFor = w => { const vs = Object.keys(BGM_IN).filter(k => k.startsWith(w + '_in_')).sort(); if (!vs.length) return null; const k = vs.includes(PICK[w + '_in']) ? PICK[w + '_in'] : vs[0]; return k; };
+  function entrance(w, lead) { try { const k = inFor(w); if (!k || !window.BGM29 || off()) return; const c = BGM_IN[k]; INN.on = true; INN.w = w; INN.k = k; INN.at = performance.now() / 1000;
+      BGM29.play('lib_r481_' + k, { at: Math.max(0, c - lead), fin: lead > 2 ? 1.5 : .2, fout: .8 }); } catch (e) {} }
+  function burst() { try { if (!INN.on || !INN.k) return; const a = AUD.bgm && AUD.bgm.a, c = BGM_IN[INN.k]; if (a && a.currentTime < c - .4) BGM29.play('lib_r481_' + INN.k, { at: c - .15, fin: .25 }); } catch (e) {} }
+  // 开打或离开塔就收
+  setInterval(() => { if (INN.on && ((typeof battle !== 'undefined' && battle) || !inTower())) INN.on = false; }, 500);
+  // 绛蘅现身：R463 演出 / 代码版演出一开始就放；看配音挂点记录（R473.VO_LOG）等掩唇笑那一下
+  { let was = false, n0 = 0; setInterval(() => { try { const on = !!((window.R463 && R463.C && R463.C.on) || (R473 && R473.APPEAR && R473.APPEAR.on));
+      if (on && !was) { n0 = R473 ? R473.VO_LOG.length : 0; entrance('jiangheng', 6); }
+      if (on && R473 && R473.VO_LOG.length > n0) { const L = R473.VO_LOG.slice(n0); n0 = R473.VO_LOG.length; if (L.some(x => x[0] === 'jh_appear')) burst(); }
+      was = on; } catch (e) {} }, 100); }
+  if (typeof say === 'function') say = (o => function (who, text) { try { const n = String(text || '').replace(/（[^）]*）/g, '').replace(/[^一-鿿]/g, '');
+      if (who === '玄锋' && n.startsWith('胡言乱语')) entrance('xuanfeng', 1);
+      else if (who === '星旋' && n.startsWith('小子当心潮要涨了') && /^wyt_f3/.test((world && world.mapName) || '')) entrance('jiyue', 1); } catch (e) {} return o.apply(this, arguments); })(say);
+  for (const k in BGM_IN) { if (!lib) break; const w = k.split('_')[0]; lib['lib_r481_' + k] = { no: '登' + k.split('_')[2], name: (WHO[w] || w) + ' · 出场 第' + k.split('_')[2] + '版', group: G, kind: 'bgm', file: 'r481/bgm/' + k + '.mp3', vol: .8, desc: '小云雀 Seed Audio 1.0 · ' + (WHO[w] || w) + '出场曲（爆发点 ' + BGM_IN[k] + ' 秒）', dur: 40 }; }
   const trackFor = w => { const vs = versions(w); if (!vs.length) return null; const k = vs.includes(PICK[w]) ? PICK[w] : vs[0]; return 'lib_r481_' + k; };
   if (typeof startBattle === 'function') startBattle = (orig => function (cfg) { const r = orig.apply(this, arguments);
     try { let w = null; if (cfg && cfg.tower && cfg.boss) { const e = (cfg.enemies || []).find(u => u && u._tw) || (typeof battle !== 'undefined' && battle && battle.enemies.find(u => u._tw)); w = idOf(e); if (w && w !== 'jiangheng') setTimeout(() => bvo(w + '_cry'), 700); }
