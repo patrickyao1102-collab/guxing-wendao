@@ -315,7 +315,8 @@
       const e = b._yw;
       if (e && e.alive) { const pl = art('boss_plate'), sc = .78, x0 = 452, y0 = 148; ctx.save();
         const k = Math.max(0, e.hp / e.maxhp), brk = e._break > 0; e._hpShow = e._hpShow == null ? k : e._hpShow + (k - e._hpShow) * .12;
-        if (pl) { ctx.translate(x0, y0); ctx.scale(sc, sc); const f = art(brk ? 'boss_bar_fill_break' : 'boss_bar_fill');
+        if (e._tw && window.R482_TWBAR && R482_TWBAR(e, k, brk)) { /* R482：万妖塔首领换 Codex R421 的专用血条（r482_icons_chests.js 画），不画下面的通用名牌 */ }
+        else if (pl) { ctx.translate(x0, y0); ctx.scale(sc, sc); const f = art(brk ? 'boss_bar_fill_break' : 'boss_bar_fill');
           ctx.fillStyle = 'rgba(20,6,4,.78)'; ctx.fillRect(124, 60, 520, 22);
           ctx.fillStyle = 'rgba(255,230,160,.55)'; ctx.fillRect(124, 60, 520 * Math.max(k, e._hpShow), 22);
           if (f) ctx.drawImage(f, 0, 0, f.width * k, f.height, 124, 60, 520 * k, 22); else { ctx.fillStyle = brk ? '#b06aff' : '#c8281e'; ctx.fillRect(124, 60, 520 * k, 22); }

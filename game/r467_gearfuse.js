@@ -773,13 +773,13 @@
       cellText('after', 8, a.fail ? '没合好' : a.newLy ? '多了灵韵！' : '合成了', a.fail ? C.red : a.newLy ? '#ffd75a' : C.green, 16); }
     else if (main) { const r = recLike(main.id), tier = Math.max(1, G6.tierOf(main.id) || 1), sr = subs.map(recLike), Tk = Math.min(3, r.k || 0) + sr.reduce((a, q) => a + Math.min(3, q.k || 0), 0);
       const g0 = gradeOf(main.id); cellText('before', 0, GRADES[g0][0] + '装 · ' + socksOf(main.id) + ' 窍', GRADES[g0][1]);
-      if (!linesOf(main.id).length) cellText('before', 1, '没有副属性', C.dim); lineCells('before', 1, linesOf(main.id), ln => isTop(ln, tier) ? ['极 ', '#ffd75a'] : null);   // 极品那条挂个「极」字（合成时一定留下）
+      if (!linesOf(main.id).length) cellText('before', 1, '没有副属性', C.dim); lineCells('before', 1, linesOf(main.id), ln => isTop(ln, tier) ? ['最大 ', '#ffd75a'] : null);   // 极品那条挂个「极」字（合成时一定留下）
       if (r.ly && LYI[r.ly]) cellText('before', 7, '灵韵' + LYI[r.ly].n, '#ffd75a');
       if (!subs.length) { cellText('after', 0, '待合成', C.dim); cellText('after', 1, '先放副装备', C.dim); }
       else { const pf = failP(sr), pool = {}; for (const q of sr) for (const l of q.s || []) { const [k, v] = CR.parse(l); if (CR.allow(ITEM_DB[main.id].slot, l)) pool[k] = Math.max(pool[k] || 0, v); }
         cellText('after', 0, '这一炉', C.sub); cellText('after', 1, '成功约' + '零一二三四五六七八九十'[Math.floor((1 - pf) * 10 + 1e-9)] + '成', pf >= .3 ? C.red : pf >= .15 ? '#d9b46a' : C.green);
         cellText('after', 2, '灵窍合计 ' + Tk, '#cfe0f0'); cellText('after', 3, '最多合出三窍', C.sub, 13); cellText('after', 4, '带来 ' + Object.keys(pool).length + ' 条副属性', C.text);
-        cellText('after', 5, f.ward ? '护灵符保原有' : linesOf(main.id).some(l => isTop(l, tier)) ? '「极」的必留' : '每条都要摇', f.ward ? '#ffd75a' : C.sub); } }
+        cellText('after', 5, f.ward ? '护灵符保原有' : linesOf(main.id).some(l => isTop(l, tier)) ? '「最大」的必留' : '每条都要摇', f.ward ? '#ffd75a' : C.sub); } }
     // 6. 左下：铸剑师的话 / 提示 / 价钱
     { const sy = K.saying(now), fee = main ? FUSE.FEE[Math.min(2, Math.max(1, G6.tierOf(main.id) || 1))] : 0;
       const tip = sy ? K.smith() + '：' + UI.say : !main ? '点中间的大格子选一件主装备，再点下面三个小格子放同部位的副装备（一到三件）。副属性、灵窍有机会合到主装备上，最多五属三窍；合砸了会丢东西。' : !subs.length ? '点下面三个小格子放副装备。副装备越好、越多，越不容易合砸。点主装备那格可以换。' : '这一炉要 ' + fee + ' 灵石炭火钱。点副装备那格可以拿下来。';
@@ -813,7 +813,7 @@
     T('每回：剥灵砂 ×1（身上 ' + ns + '）　灵石 ' + fee + '（身上 ' + ng + '）', SP.x + 34, SP.y + 160, 16, ns > 0 && ng >= fee ? C.green : C.red, KAI(), 600);
     if (!ls.length) T('这一件没有副属性可抽。', SP.x + SP.w / 2, SP.y + 260, 19, C.sub, KAI(), 500, 'center');
     ls.slice(0, 5).forEach((ln, i) => { const r = spR(i), on = f.sx === ln; D(on ? 'card_s_9' : 'card_n_9', r.x, r.y, r.w, r.h); const top = isTop(ln, t);
-      T(CR.lineText(ln), r.x + 22, r.y + r.h / 2, 18, lineCol(ln), KAI(), 700); if (top) { ctx.font = `700 18px ${KAI()}`; T('极品', r.x + 40 + ctx.measureText(CR.lineText(ln)).width, r.y + r.h / 2 + 1, 15, '#ffd75a', KAI(), 700); }   // 「极品」紧跟在那一条后面
+      T(CR.lineText(ln), r.x + 22, r.y + r.h / 2, 18, lineCol(ln), KAI(), 700); if (top) { ctx.font = `700 18px ${KAI()}`; T('最大', r.x + 40 + ctx.measureText(CR.lineText(ln)).width, r.y + r.h / 2 + 1, 15, '#ffd75a', KAI(), 700); }   // 「极品」紧跟在那一条后面
       if (on) T('抽掉这一条 → ' + GRADES[gradeByCount(countOf(id) - 1)][0] + '装', r.x + r.w - 18, r.y + r.h / 2, 16, C.gold2, KAI(), 600, 'right'); });
     if (K.saying(now)) { ctx.font = `500 15px ${KAI()}`; T(fitW(K.smith() + '：' + UI.say, SP.w - 68), SP.x + 34, SP.y + 438, 15, C.gold2, KAI(), 500); }
     const ok = f.sx && ns > 0 && ng >= fee, ar = armed('strip');

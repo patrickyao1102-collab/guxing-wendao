@@ -9,7 +9,7 @@
 // 从上到下七个区（没有的区整个不画），区与区之间一条淡淡的分隔线：
 //   1 抬头：图标 + 名字（按品级上色）+「+5」；第二行小字：部位 · 境界档 + 品级字样
 //   2 主属性：大一号的白字，一条一行；和身上那件比的 ▲▼ 写在每行右边（绿涨红跌）
-//   3 副属性：一条一行，淡蓝；特殊类（吸血、反震、定心、先机、怒意、克制）淡紫；极品那条行尾挂一个小「极」字
+//   3 副属性：一条一行，淡蓝；特殊类（吸血、反震、定心、先机、怒意、克制）淡紫；摇到上限的那条行尾挂一个小「最大」（作者 11-29 05:05：原来写「极」）
 //   4 灵窍：小标题「灵窍 3」，每个窍一行，前面小圆点按五行上色；空窍「○ 空窍」灰色
 //   5 强化：「强化 +3」（作者 23:31：不用星星，直接写几级）+ 下一行强化带来的那一条
 //   6 灵韵（只有金装有）：金色小标题「灵韵 · 连斩」+ 金色说明
@@ -93,7 +93,7 @@
 
   // 一句话的简介：放在只有一两行地方的（行囊下面那一条、获得物品框、装备面板下面那一栏）
   function brief(id) { const M = model(id, { cmp: null }); if (!M) return ''; const a = [];
-    if (M.head.gw) a.push(M.head.gw); a.push(M.subs.length ? '副属性 ' + M.subs.length + ' 条' : M.note ? '随机带一两样' : '没有副属性');
+    a.push(M.subs.length ? '副属性 ' + M.subs.length + ' 条' : M.note ? '随机带一两样' : '没有副属性');
     if (M.socks.length) a.push('灵窍 ' + M.socks.length); if (M.lv) a.push('强化 +' + M.lv); if (M.ly) a.push('灵韵「' + M.ly.n + '」');
     return a.join(' · '); }
 
@@ -115,7 +115,7 @@
       if (M.cmp) R.push({ h: 22, draw(x, y) { txt('▲▼ 和' + (M.cmpWho ? M.cmpWho : '') + '身上的「' + baseName(M.cmpName) + '」比', x + w, y + 10, F(14, 500), COL.dim, 'right'); } }); }
     // 3 副属性
     if (M.subs.length || M.note) { sec();
-      for (const s of M.subs) R.push({ h: 27, draw(x, y) { const c = y + 13, tw = txt(s.t, x, c, F(19, 600), s.sp ? COL.sp : COL.sub); if (s.top) badge('极', x + tw + 8, c, COL.top, '#2a1a06'); } });
+      for (const s of M.subs) R.push({ h: 27, draw(x, y) { const c = y + 13, tw = txt(s.t, x, c, F(19, 600), s.sp ? COL.sp : COL.sub); if (s.top) badge('最大', x + tw + 8, c, COL.top, '#2a1a06');   /* 作者 11-29 05:05：「极」改「最大」——这一条摇到了当前这件装备的上限（以后高档装备上限更高） */ } });
       if (M.note) for (const l of wrapLines(M.note, w, F(17, 500))) R.push({ h: 25, draw(x, y) { txt(l, x, y + 12, F(17, 500), COL.sub); } }); }
     // 4 灵窍
     if (M.socks.length) { sec();
@@ -150,7 +150,7 @@
     const h = M.head; ctx.font = F(30, 400, 0, BR()); let nm = h.name; const lim = w - 84 - (M.lv ? 46 : 0); while (nm.length > 2 && ctx.measureText(nm).width > lim) nm = nm.slice(0, -1); if (nm !== h.name) nm = nm.slice(0, -1) + '…';
     const nw = txt(nm, x + 80, y + 27, F(30, 400, 0, BR()), h.col); if (M.lv) txt('+' + M.lv, x + 88 + nw, y + 28, F(24, 700, 0, NUM()), COL.star);
     let sx = x + 81; const s1 = [h.slot, h.tier].filter(Boolean).join(' · '); sx += txt(s1, sx, y + 63, F(17, 500), COL.head2);
-    if (h.gw) { sx += 14; sx += txt(h.gw, sx, y + 63, F(17, 800), h.col); }
+    // 作者 11-29 05:05：「把『金装』两个字去掉……金、紫、蓝体现在装备名字的颜色上面」→ 品级不再写字，只看名字的颜色
     if (h.only) { sx += 10; txt('· 叶孤星专属', sx, y + 63, F(15, 500), COL.head2); } }
 
   // =====================================================================================================
