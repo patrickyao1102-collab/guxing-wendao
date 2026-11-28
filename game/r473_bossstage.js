@@ -349,7 +349,7 @@
     ctx.restore(); } catch (er) {} } };
   S.overlay.push(exLayer);
   // 表情变的时候顺带出声（配音挂点）
-  function onExpr(e, st) { const id = BOSSID[e._tw.name]; if (!id) return; if (st === 'angry') vo(id + '_turn'); }
+  function onExpr(e, st) { const id = BOSSID[e._tw.name]; if (!id) return; if (st === 'angry' && !e._turnVo) { e._turnVo = 1; vo(id + '_turn'); } }   // 换形态那句只说一次（蓄力放完又回到 angry 时别再说）
   // 首领倒下：先让她（他）说完最后一句（「被打败」立绘），再收场
   const DEFEAT = { 1: [['绛蘅', '……花根已断，梦境要散了。……原来，真的没有人在等我……']], 2: [['玄锋', '虎卫听令……随本将……再守最后一阵……北关……不破……']] };
   endBattle = (orig => async function (win) { try { const b = battle; if (win && b && b.cfg && b.cfg.tower && b.cfg.boss && !b._r473d) { b._r473d = 1; const e = (b.enemies || []).find(u => u._tw); const L = DEFEAT[b.cfg.tower];

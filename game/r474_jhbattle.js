@@ -77,6 +77,9 @@
   function src(key) { let o = SRC.get(key); if (o === undefined) { const [f, a, i] = key.split('|'), F = M.forms[f], A = F && F.acts[a], fr = A && A.fr[+i]; o = fr ? { im: pim(F.pages[fr[0]][0]), fr, sc: CS(f) } : null; SRC.set(key, o); } return o; }
 
   const isJH = u => !!(ON && u && u.side === 'enemy' && u._tw && u._tw.n === 1);
+  // R486（第四轮「花冢本体」，r486_huazhong.js）接手时让开：ext486 = 这一招 / 形态二归它管；body486 = 本体由它画
+  const ext486 = e => { try { return !!(window.R486HZ && R486HZ.owns(e)); } catch (er) { return false; } };
+  const body486 = u => { try { return !!(window.R486HZ && R486HZ.body(u)); } catch (er) { return false; } };
   const formOf = u => (u._ph2 ? 'f2' : 'f1');
   function state(u) {   // 和名牌头像同一个判断（R473）：normal / smirk（蓄力）/ angry（形态二）/ defeat
     try { if (window.R473 && R473.stateOf) return R473.stateOf(u); } catch (e) {}
@@ -110,7 +113,7 @@
   // ---------- 接进引擎的 drawUnit：影子、血条、名字、R377 的光轮照旧，本体换成定稿图 / 动作图 ----------
   const JKEY = 'jh474_body'; let CUR = null;
   drawUnit = (orig => function (u) {
-    if (!isJH(u) || !ready(formOf(u))) return orig.apply(this, arguments);
+    if (!isJH(u) || !ready(formOf(u)) || body486(u)) return orig.apply(this, arguments);
     const now = clk(), j = J(u), st = state(u);
     if (st === 'defeat') {   // 死：定稿图停住，再从脚往头化成花瓣飘散；散完连影子都不画
       if (j.gone) return; const D = u._ps && u._ps.diss;
@@ -210,7 +213,7 @@
   const HIT = (form, act) => { const A = M.forms[form].acts[act]; return A ? ((A.hit || A.n) - 1) / A.fps : 1; };
   const busyUntil = e => Math.max(PO.busyTill(e), e._jWait || 0);
   async function settle(e, cap = 2.2) { const w = Math.min(cap, busyUntil(e) - clk() - .2); if (w > 0) await sleep(w * 1000); }
-  const can = e => isJH(e) && ready(formOf(e));
+  const can = e => isJH(e) && ready(formOf(e)) && !ext486(e);
 
   if (H.charge) H.charge = (o => async function (e) { if (!can(e)) return o.apply(this, arguments); return muted(() => o.apply(this, arguments)); })(H.charge);
 
@@ -240,7 +243,7 @@
   // 花开：r421 先喊「花开」再半秒后召唤——喊招名的那一刻起手，召出来的花魇先藏着，等花开到头再显出来
   let BLOOM = null;
   function bloom(e, t0) { const hT = HIT('f2', 'atk_huakai'); move(e, 'huakai', t0, t0 + hT - .05, t0 + hT + .65); dimBg(t0, t0 + hT - .05); setTimeout(() => freeze(.12), hT * 1000); if (fxReady('huakai')) fxHuakai(t0); }
-  if (H.big) H.big = (o => function (t) { try { const b = typeof battle !== 'undefined' && battle; if (t === '花开' && b) { const e = (b.enemies || []).find(u => u.alive && isJH(u) && u._ph2); if (e && ready('f2')) { const t0 = clk(); bloom(e, t0); BLOOM = { e, t0 }; snd('jh_huakai_cast'); snd('jh_huakai_hit', HIT('f2', 'atk_huakai')); } } } catch (er) {} return o.apply(this, arguments); })(H.big);
+  if (H.big) H.big = (o => function (t) { try { const b = typeof battle !== 'undefined' && battle; if (t === '花开' && b) { const e = (b.enemies || []).find(u => u.alive && can(u) && u._ph2); if (e && ready('f2')) { const t0 = clk(); bloom(e, t0); BLOOM = { e, t0 }; snd('jh_huakai_cast'); snd('jh_huakai_hit', HIT('f2', 'atk_huakai')); } } } catch (er) {} return o.apply(this, arguments); })(H.big);
   if (H.summon) H.summon = (o => function (b, e) {
     if (!can(e)) return o.apply(this, arguments);
     const n0 = b.enemies.length; let r;

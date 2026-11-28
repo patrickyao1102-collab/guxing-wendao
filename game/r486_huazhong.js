@@ -1,0 +1,328 @@
+// ================= R486 · 绛蘅（万妖塔一层首领）第四轮：Codex R472「花冢本体与血仆转场」定稿接进战斗（只进测试版）=================
+// 素材：Codex交付/R472_绛蘅战斗建模重画/第四轮_花冢本体与血仆转场/定稿（说明见那里的「时间轴说明.md」）。
+//   tools/r486_build.py → game/r486/*.webp（裁透明边、按屏幕上的大小缩过）+ game/r486_meta.js（window.R486_META：尺寸表、五招每帧拍数、两条时间轴）。
+// 坐标：战场 1280×720，她的脚点 (335,615)，队伍在右。人物定稿 1600×1200 画布、脚点 (760,1080)；花中人按 0.38 画（浮空），花冢按 0.9 画（根盘落地）。
+//
+// 这个文件管的事（画法仍是 R474 那套「定稿图 + 动作图」，画法本身在 r474_pose.js）：
+//   ① 形态一「花中人」：三张图——定稿站姿（平时）/ 入梦（双臂扬起）/ 花开（一手前送）。蓄力 = 花开那张 + 身上的光一明一暗；
+//      花刃：扬臂（入梦图）→ 前送（花开图），特效仍是第三轮那套从她手里飞出去的花刃（r474_jhbattle.js 放，这里只换她身上的图）；
+//      入梦：用第四轮新画的「入梦」整屏特效（大网罩住我方、脚下花影），起手是花开图、第 11 帧换入梦图。
+//   ② 形态二「花冢」：九张图——定稿全貌（平时）/ 起手蓄力 / 花刃 / 入梦 / 花开 / 吸梦 / 花葬 / 发怒（血剩三成半以下的平时）/ 消散。
+//      五招特效都是整屏 1280×720 的 back（画在人物后面）/ front（画在人物前面）两层，各 24 张，每张按 anim.json 的拍数（24 Hz）停留；
+//      第 1～10 帧她是「起手蓄力」，第 11 帧换成这招的出招图，第 22 帧回到定稿全貌；伤害跳字正好落在命中帧（hitFrame）。
+//        刀瓣（r421 形态二的普攻，连砍两下）→ 花刃特效（第二下从第 8 帧起、开头 0.2 秒淡入，免得两遍一模一样）；
+//        花葬 → 花葬（中段整屏换景，散了交回原战场）；花开 → 花开（两朵巨花破土，末帧停住，花魇慢慢显出来接替它们）；
+//        吸梦 → 吸梦（第 18 帧回血，和 r421 的「吸梦 +xx」跳字对齐）；入梦（形态二没有这招，测试面板挨个放时能看到）。
+//      音效：R474SND 的 jh_<招>_cast（起手）/ jh_<招>_hit（命中帧），文件在 r481/sfx（r481_toweraudio.js 登记）；台词配音走 r473 的挂钩（照常响）。
+//   ③ 一转二过场 7.25 秒：r421 的 become() 换形态那一手，照「过场/timeline.json」逐件拼（每秒 12 个采样，相邻采样之间位置 / 透明度插值、换件交叉淡入，不跳）：
+//      花中人站姿 → 放出血仆 → 血仆甲乙各三只爬出、梦丝牵着 → 吸精气、回吸红丝 → 六只依次被抽干化灰 → 花苞破土 → 盛放 → 花心睁眼 → 花冢定稿。
+//      放的时候战斗停住（那一手没放完谁都不动），背景压暗一点；配音 jiangheng_turn 在开头放（r473 表情一变成「怒」就放）；「花冢」两个大字挪到花心睁眼之后。
+//   ④ 死：照「消散/timeline.json」4 秒——先停在本体，0.44 秒换低垂的消散姿势，冠缘和根梢飘出刃瓣碎灰、根梢炭屑，再让位给细灰，3.85 秒清场；散完才收场说最后那句。
+//   ⑤ 作者的规矩：缓、不闪白、不震屏、不鬼畜抖动（她出手 / 换形态 / 倒下时，老的代码特效、震屏、闪白、粒子都关掉；挨打不抖，只微微一晃 + 一圈淡白边）。
+// 新 / 旧：总开关还是 R474 那个（gx_r474_jh：新 = R472 真画 / 旧 = R460）；新里面再分「第四轮花冢（默认）/ 第三轮」（gx_r486_jh）。
+// 测试面板：第四轮 / 第三轮切换、「绛蘅：看一转二过场」、「绛蘅：形态二五招挨个放」（R474 的「直接开打绛蘅」「直接看形态二」照用，开关在第四轮时看到的就是新的）。
+// 接口：window.R486HZ = { on(), set(on), owns(e), body(u), demo(name), turnDemo(), M, … }。owns / body 给 r474_jhbattle.js 问「这只归不归你」。
+(function () {
+  const M = window.R486_META, PO = window.R474POSE, JH = window.R474JH, H = window.R370_H, AI = window.R370_AI;
+  if (!M || !PO || !JH || !H || !AI || !window.TOWER || typeof drawUnit !== 'function' || typeof S === 'undefined') return;
+  const LSK = 'gx_r486_jh';
+  const LSG = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+  const LSS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  let MINE = LSG(LSK, '1') !== '0';
+  const ON = () => { try { return MINE && JH.on(); } catch (e) { return false; } };
+  const DIR = 'r486/', VER = '?v=1';
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const sm = v => { v = clamp01(v); return v * v * (3 - 2 * v); };
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const nowR = () => performance.now() / 1000;          // 真实时间：特效、过场、消散
+  const clkP = () => { try { return JH.clk(); } catch (e) { return nowR(); } };   // R474 的时钟（命中会定格一下）：动作图的切换跟它走
+  const FOOT = M.foot, AX = M.anchor[0], AY = M.anchor[1];
+  const snd = (k, delay = 0) => { const go = () => { try { if (window.R474SND) R474SND.play(k); } catch (e) {} }; if (delay > 0) setTimeout(go, delay * 1000); else go(); };
+  const until = (f, cap = 30) => new Promise(res => { const t0 = nowR(); const k = () => { if (f() || nowR() - t0 > cap) res(); else requestAnimationFrame(k); }; k(); });
+  const wait = s => (s > 0 ? sleep(s * 1000) : Promise.resolve());
+
+  // ---------- 图 ----------
+  const IM = {};
+  const ok = im => im && im.complete && im.naturalWidth;
+  function pim(path) { let im = IM[path]; if (!im) { im = IM[path] = new Image(); im.decoding = 'async'; im.src = DIR + path + '.webp' + VER; } return im; }
+  const dec = im => { try { if (im.decode) im.decode().catch(() => {}); } catch (e) {} };
+  const POSES = { f1: ['f1/idle', 'f1/rumeng', 'f1/huakai'], f2: ['f2/idle', 'f2/charge', 'f2/huaren', 'f2/rumeng', 'f2/huakai', 'f2/ximeng', 'f2/huazang', 'f2/anger', 'f2/defeat'] };
+  const TLIMG = T => T.assets.map(a => a.img);
+  const poseReady = f => POSES[f].every(n => ok(pim(n)));
+  const tlReady = T => TLIMG(T).every(n => ok(pim(n)));
+  // 五招特效：fx/<招>/b01.webp（back）、f01.webp（front）；全透明的帧没有文件（尺寸表里记 0）
+  const fxPath = (k, L, i) => 'fx/' + k + '/' + L + String(i + 1).padStart(2, '0');
+  const fxIm = (k, L, i) => (M.fx[k][L][i] ? pim(fxPath(k, L, i)) : null);
+  function fxLoad(k) { const X = M.fx[k]; for (const L of ['b', 'f']) for (let i = 0; i < X.n; i++) { const im = fxIm(k, L, i); if (im) dec(im); } }
+  const fxReady = k => { const X = M.fx[k]; for (const L of ['b', 'f']) for (let i = 0; i < X.n; i++) { const im = fxIm(k, L, i); if (im && !ok(im)) return false; } return true; };
+  // 每招每帧的开始时刻（秒）：T[i] = 第 i+1 帧开始，T[n] = 放完
+  const TT = {}; for (const k in M.fx) { const a = [0]; for (const d of M.fx[k].ticks) a.push(a[a.length - 1] + d / 24); TT[k] = a; }
+  let LOADED = false;
+  function loadAll() {
+    if (LOADED) return; LOADED = true;
+    for (const f of ['f1', 'f2']) for (const n of POSES[f]) dec(pim(n));
+    for (const T of [M.turn, M.diss]) for (const n of TLIMG(T)) dec(pim(n));
+    // 特效一共 240 张整屏图：先下形态一会用的「入梦」，其余等她的本体图到齐了再一招一招接着下（不和开场抢）
+    fxLoad('rumeng');
+    const rest = ['huaren', 'huazang', 'huakai', 'ximeng']; let i = 0;
+    const next = () => { if (i >= rest.length) return; if (!poseReady('f1') || (i && !fxReady(rest[i - 1]))) { setTimeout(next, 400); return; } fxLoad(rest[i++]); setTimeout(next, 300); };
+    setTimeout(next, 600); }
+  async function ensureFx(k, cap = 2.5) { fxLoad(k); await until(() => fxReady(k), cap); }
+
+  // 一张图 → R474POSE 要的 { im, fr, sc }：fr = [页, sx, sy, w, h, ox, oy]（ox, oy 是图左上角相对脚点、按图片像素），sc = 图片像素 → 屏幕
+  const PSCALE = n => (n.startsWith('f1/') ? M.scale.f1 : M.scale.f2);
+  const SRCC = new Map();
+  function srcImg(n) { let o = SRCC.get(n); if (o === undefined) { const m = M.img[n]; if (!m) { SRCC.set(n, null); return null; } const [, , x, y, w, h, s] = m;
+      o = { im: pim(n), fr: [0, 0, 0, Math.round(w * s), Math.round(h * s), (x - AX) * s, (y - AY) * s], sc: PSCALE(n) / s }; SRCC.set(n, o); } return o; }
+  // R474 形态一出招写的是它自己的帧名（f1|atk_huaren|7 这种）：换成花中人的三张图
+  function map474(key) { const [f, a, i] = key.split('|');
+    if (f === 'f2') return a === 'charge' ? 'f2/charge' : 'f2/idle';
+    if (a === 'charge') return 'f1/huakai';
+    if (a === 'atk_huaren') return +i >= 11 ? 'f1/huakai' : 'f1/rumeng';    // 花刃：扬臂 → 前送
+    if (a === 'atk_rumeng') return +i >= 15 ? 'f1/rumeng' : 'f1/huakai';
+    return 'f1/idle'; }
+  const src = key => srcImg(key.startsWith('h|') ? key.slice(2) : map474(key));
+
+  // ---------- 她是谁、归不归我 ----------
+  const isBoss = u => !!(u && u.side === 'enemy' && u._tw && u._tw.n === 1);
+  const formOf = u => (u._ph2 ? 'f2' : 'f1');
+  let TURN = null;   // 正在放一转二过场：{ e, t0, demo }
+  const body = u => !!(ON() && isBoss(u) && (poseReady(formOf(u)) || (TURN && TURN.e === u) || (u._hz && u._hz.diss)));
+  const owns = e => !!(ON() && isBoss(e) && (e._ph2 || e._r486own) && poseReady('f2'));
+  function state(u) { try { if (window.R473 && R473.stateOf) return R473.stateOf(u); } catch (e) {} return !u.alive || u.hp <= 0 || u._defeat ? 'defeat' : u._charge ? 'smirk' : u._ph2 ? 'angry' : 'normal'; }
+  const HZ = u => u._hz || (u._hz = { lastHurt: -9, sway: -9, diss: null });
+  function baseKey(u, st) {
+    if (formOf(u) === 'f1') return st === 'smirk' ? 'h|f1/huakai' : 'h|f1/idle';
+    if (st === 'smirk') return 'h|f2/charge';
+    return u.hp < u.maxhp * .35 ? 'h|f2/anger' : 'h|f2/idle'; }   // 血剩三成半以下：平时换成发怒那张
+  const BODYH = { f1: 330, f2: 420 };   // 引擎用 u.h 算伤害跳字、影子的位置（花冢的花心大约在脚点上方 0.7 × 420）
+
+  // ---------- 她出手 / 换形态 / 倒下时：老特效、震屏、闪白、粒子、背景压暗都关掉 ----------
+  let MUTE = 0, NODIM = 0;
+  const MUTED = new Set(['fx_tw_rumeng', 'fx_tw_huazang', 'fx3_burst_red', 'fx3_slash_gold', 'fx3_orb_violet', 'fx_tw_none']);
+  if (typeof fx === 'function') fx = (o => function (name) { if (MUTE > 0 && MUTED.has(name)) return addFx({ life: 0, layer: 1, draw() {} }); return o.apply(this, arguments); })(fx);
+  if (typeof particleBurst === 'function') particleBurst = (o => function () { if (MUTE > 0) return; return o.apply(this, arguments); })(particleBurst);
+  try { for (const k of ['shake', 'flash']) { const d = Object.getOwnPropertyDescriptor(S, k); let v = d && !d.get ? d.value : 0;
+      const get = d && d.get ? () => d.get.call(S) : () => v, set = d && d.set ? x => d.set.call(S, x) : x => { v = x; };
+      Object.defineProperty(S, k, { configurable: true, enumerable: true, get, set(x) { if (MUTE > 0 && x > (get() || 0)) return; set(x); } }); } } catch (e) {}
+  if (typeof dimTo === 'function') dimTo = (o => function (v, ms) { if (NODIM > 0 && v > .12) return o.call(this, .12, ms); return o.apply(this, arguments); })(dimTo);   // 特效的 back 层自带压暗，引擎那一层别再叠
+  async function muted(fn) { MUTE++; try { return await fn(); } finally { MUTE--; } }
+
+  // ---------- 五招整屏特效 ----------
+  let FXEND = 0;   // 正在放的特效什么时候放完（真实时间）
+  const fxIdle = () => until(() => nowR() >= FXEND - .08, 4);
+  // 放第 k 招：从第 first 帧（从 1 起）放到末帧；hold = 末帧停多久，fade = 停完淡出多久，fadeIn = 开头淡入（从中间起放时用）
+  function playFx(k, o = {}) {
+    const X = M.fx[k], T = TT[k], first = o.first || 1, base = T[first - 1], t0 = o.t0 || nowR(), run = T[X.n] - base, hold = o.hold || 0, fade = o.fade == null ? .25 : o.fade, fadeIn = o.fadeIn || 0;
+    const end = t0 + run + hold + fade; FXEND = Math.max(FXEND, end);
+    const at = () => { const t = nowR() - t0; if (t < 0 || t > run + hold + fade) return null; let a = fadeIn > 0 ? sm(t / fadeIn) : 1; const tt = base + Math.min(t, run - 1e-4);
+      let i = first - 1; while (i < X.n - 1 && T[i + 1] <= tt) i++;
+      if (t > run + hold) a *= 1 - sm((t - run - hold) / Math.max(.01, fade));
+      return { i, a, fr: (tt - T[i]) / (T[i + 1] - T[i]), last: i === X.n - 1 }; };
+    const blit = (L, i, a) => { const r = X[L][i], im = fxIm(k, L, i); if (!r || !ok(im) || a <= .003) return false; ctx.save(); ctx.globalAlpha *= Math.min(1, a); ctx.drawImage(im, r[0], r[1], r[2], r[3]); ctx.restore(); return true; };
+    const layer = (L, lay) => addFx({ life: run + hold + fade + Math.max(0, t0 - nowR()) + .3, layer: lay, draw() { const s = at(); if (!s) return;
+        // 末帧这一层是空的（花葬、花刃的 back 最后一张全透明）：把上一张在这一帧里慢慢淡掉，不一下子跳回原战场
+        if (s.last && !X[L][s.i] && s.i > 0) { blit(L, s.i - 1, s.a * (1 - sm(s.fr))); return; }
+        blit(L, s.i, s.a); } });
+    return { back: layer('b', 0), front: layer('f', 1), t0, end, hitT: T[X.hit - 1] - base, poseT: Math.max(0, T[X.pose - 1] - base), idleT: T[X.idle - 1] - base, healT: X.heal ? T[X.heal - 1] - base : 0 }; }
+  // 出招时她身上的图：起手蓄力（形态一用花开图）→ 第 11 帧换这招的出招图 → 第 22 帧回平时
+  const CAST = { f2: { huaren: 'f2/huaren', rumeng: 'f2/rumeng', huakai: 'f2/huakai', ximeng: 'f2/ximeng', huazang: 'f2/huazang' }, f1: { rumeng: 'f1/rumeng', huaren: 'f1/huakai' } };
+  function poseMove(e, k, P) {
+    const f = formOf(e), c = clkP(), cast = (CAST[f][k] || CAST[f].huaren || 'f1/huakai'), wind = f === 'f2' ? 'f2/charge' : 'f1/huakai';
+    const steps = P.poseT > .05 ? [[c, 'h|' + wind, .18], [c + P.poseT, 'h|' + cast, .12]] : [[c, 'h|' + cast, .15]];
+    PO.act(e, { t0: c, ts: c + P.hitT - .06, te: c + P.idleT, L: f === 'f2' ? 8 : 22, S: f === 'f2' ? .012 : .05, steps }); }
+  function move(e, k, o = {}) { const P = playFx(k, o); poseMove(e, k, P); return P; }
+
+  // 刀瓣（形态二普攻，一手连砍两下）→ 花刃
+  if (H.strike) H.strike = (o => async function (e, b, P, name, mult, fxName) {
+    if (!owns(e) || !P) return o.apply(this, arguments);
+    await fxIdle(); await ensureFx('huaren');
+    const first = name ? 1 : 8, X = move(e, 'huaren', { first, fadeIn: first > 1 ? .2 : 0 }), a = [...arguments]; a[5] = 'fx_tw_none';
+    snd('jh_daoban_cast'); snd('jh_daoban_hit', X.hitT);
+    e._jHold = nowR() + X.hitT;   // r474 的 dashTo 认这个：她不冲过去，原地等到命中帧再落伤害
+    try { return await muted(() => o.apply(this, a)); }
+    finally { e._jHold = 0; } })(H.strike);
+
+  // 入梦 / 花葬（群攻）：引擎的 aoe 从调用到落伤害约 0.75 秒（喊招名、压暗）——提前起手，让伤害正好落在命中帧
+  if (H.aoe) H.aoe = (o => async function (e, b, name, fxName) {
+    const k = name === '入梦' ? 'rumeng' : name === '花葬' ? 'huazang' : null;
+    if (!k || !ON() || !isBoss(e) || !poseReady(formOf(e))) return o.apply(this, arguments);
+    e._r486own = 1; MUTE++; NODIM++;
+    try { await fxIdle(); await ensureFx(k); const X = move(e, k), a = [...arguments]; a[3] = 'fx_tw_none';
+      snd('jh_' + k + '_cast'); snd('jh_' + k + '_hit', X.hitT);
+      await wait(X.hitT - .75); return await o.apply(this, a); }
+    finally { e._r486own = 0; MUTE--; NODIM--; } })(H.aoe);
+
+  // 蓄力（花葬前一手）：老的紫球、震屏关掉，身上换起手蓄力图（state = smirk 自己会换）
+  if (H.charge) H.charge = (o => async function (e) { if (!owns(e)) return o.apply(this, arguments); return muted(() => o.apply(this, arguments)); })(H.charge);
+
+  // 花开：r421 先喊「花开」、半秒后召花魇——喊招名那一刻起手；花魇先藏着，特效末帧停住、慢慢淡掉时它们再显出来
+  let BLOOM = null;
+  const BLOOM_HOLD = .45, BLOOM_FADE = .6;
+  if (H.big) H.big = (o => function (t) {
+    try { const b = typeof battle !== 'undefined' && battle;
+      if (TURN && !TURN.demo && TURN.e && t === TURN.e._tw.f2name) { const w = TURN.t0 + 6.62 - nowR(), args = arguments; if (w > 0) { setTimeout(() => o.apply(this, args), w * 1000); return; } }   // 「花冢」大字挪到花心睁眼之后
+      if (t === '花开' && b) { const e = (b.enemies || []).find(u => u.alive && owns(u)); if (e) { fxLoad('huakai'); const X = move(e, 'huakai', { hold: BLOOM_HOLD, fade: BLOOM_FADE }); BLOOM = { e, X }; snd('jh_huakai_cast'); snd('jh_huakai_hit', X.hitT); } } } catch (er) {}
+    return o.apply(this, arguments); })(H.big);
+  if (H.summon) H.summon = (o => function (b, e) {
+    if (!owns(e)) return o.apply(this, arguments);
+    const n0 = b.enemies.length; let r; MUTE++; try { r = o.apply(this, arguments); } finally { MUTE--; }
+    try { const X = BLOOM && BLOOM.e === e ? BLOOM.X : null, end = X ? X.t0 + TT.huakai[M.fx.huakai.n] + BLOOM_HOLD + .1 : nowR() + .2, show = clkP() + (end - nowR());
+      for (const u of b.enemies.slice(n0)) u._jShow = show;   // r474 的 drawUnit 认 _jShow：到点之前不画，之后 0.5 秒慢慢显出来
+      BLOOM = null; } catch (er) {}
+    return r; })(H.summon);
+
+  // ---------- 一转二过场 / 消散：时间轴逐件拼 ----------
+  // 一个采样里的每一件：[件号, at.x, at.y, 宽, 锚点 u, v, 透明度, 角度]；丝线：[件号, from.x, from.y, to.x, to.y, 透明度]
+  const isLine = r => r.length === 6;
+  function piece(T, r, a) {
+    const A = T.assets[r[0]], m = M.img[A.img], im = pim(A.img); if (!m || !ok(im) || a <= .003) return;
+    const [W0, H0, x0, y0, cw, ch] = m; ctx.save(); ctx.globalAlpha *= Math.min(1, a);
+    if (isLine(r)) { const [p0, p1] = A.uv, P0 = [p0[0] * W0, p0[1] * H0], P1 = [p1[0] * W0, p1[1] * H0], dx = r[3] - r[1], dy = r[4] - r[2], L = Math.hypot(dx, dy), L0 = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]);
+      if (L < 1) { ctx.restore(); return; } const k = L / L0;
+      ctx.translate(r[1], r[2]); ctx.rotate(Math.atan2(dy, dx) - Math.atan2(P1[1] - P0[1], P1[0] - P0[0])); ctx.scale(k, k); ctx.drawImage(im, x0 - P0[0], y0 - P0[1], cw, ch); }
+    else { const k = r[3] / W0; ctx.translate(r[1], r[2]); if (r[7]) ctx.rotate(-r[7] * Math.PI / 180);   // 角度：逆时针为正（屏幕 y 朝下，所以取负）
+      ctx.drawImage(im, (x0 - r[4] * W0) * k, (y0 - r[5] * H0) * k, cw * k, ch * k); }
+    ctx.restore(); }
+  // 相邻两个采样之间：同一件（同件号、第几次出现）位置、大小、透明度插值；只在一边有的件交叉淡入淡出（不跳帧）
+  const near = (p, q) => isLine(p) ? Math.hypot(p[1] - q[1], p[2] - q[2]) < 60 && Math.hypot(p[3] - q[3], p[4] - q[4]) < 60 : Math.hypot(p[1] - q[1], p[2] - q[2]) < 50 && Math.abs(p[3] - q[3]) < p[3] * .35 + 2;
+  function tag(S) { const c = {}; return S.map(r => { const n = c[r[0]] = (c[r[0]] || 0) + 1; return r[0] + '#' + n; }); }
+  function drawTL(T, t, alpha = 1) {
+    const q = Math.max(0, t) * T.rate, i = Math.floor(q), f = q - i, N = T.s.length;
+    if (i >= N - 1) { for (const r of T.s[N - 1]) piece(T, r, r[isLine(r) ? 5 : 6] * alpha); return; }
+    const A = T.s[i], B = T.s[i + 1], ta = tag(A), tb = tag(B), mA = new Map(ta.map((k, j) => [k, A[j]])), used = new Set();
+    const ops = r => r[isLine(r) ? 5 : 6];
+    // 先画只在前一个采样里有的（正在淡出）
+    const gone = []; B.forEach((r, j) => { const p = mA.get(tb[j]); if (p && near(p, r)) used.add(tb[j]); });
+    A.forEach((r, j) => { if (!used.has(ta[j])) gone.push(r); });
+    for (const r of gone) piece(T, r, ops(r) * (1 - f * f) * alpha);
+    B.forEach((r, j) => { const p = used.has(tb[j]) ? mA.get(tb[j]) : null;
+      if (p) { const o = r.map((v, n) => (n === 0 ? v : lerp(p[n], v, f))); if (!isLine(r)) { o[4] = r[4]; o[5] = r[5]; } piece(T, o, o[isLine(o) ? 5 : 6] * alpha); }
+      else piece(T, r, ops(r) * sm(f) * alpha); }); }
+
+  // 一转二：r421 的 become()（换形态那一手）外面包一层，过场放完这一手才算完——这期间战斗停着
+  const TURN_DUR = M.turn.dur;
+  function bgDim(t0, dur, peak = .3) {   // 只压背景（fx 第 0 层画在背景之上、人物之下），缓进缓出
+    return addFx({ life: dur + .2, layer: 0, draw() { const t = nowR() - t0, a = peak * sm(t / .6) * (1 - sm((t - dur + .8) / .8)); if (a <= .004) return; ctx.save(); ctx.fillStyle = `rgba(16,2,8,${a})`; ctx.fillRect(0, 0, W, H); ctx.restore(); } }); }
+  async function playTurn(e, b, demo, inner) {
+    loadAll(); await until(() => tlReady(M.turn), 3);
+    TURN = { e, t0: nowR(), demo }; if (demo) { try { R473.vo('jiangheng_turn'); } catch (er) {} } const hide0 = b && b._cineHide; if (b) b._cineHide = 1; bgDim(TURN.t0, TURN_DUR + .3);
+    try { const r = inner ? await muted(inner) : true; await until(() => nowR() - TURN.t0 >= TURN_DUR + .25, 12); return r; }
+    finally { TURN = null; if (b) b._cineHide = hide0; e.x = FOOT[0]; e.y = FOOT[1]; e.h = BODYH[formOf(e)]; e._ps = null; } }   // 过场的最后一件就是花冢定稿：接上平时那张，不再交叉淡入
+
+  // r421 的出手：换形态那一手放过场；形态二满足回血条件先放吸梦；每一手收尾等特效放完
+  if (AI.tw_bianhua) AI.tw_bianhua = (o => async function (e, b) {
+    if (!ON() || !isBoss(e) || !poseReady(formOf(e))) return o.apply(this, arguments);
+    if (e._turnNow && !e._ph2) { const args = arguments, me = this; return playTurn(e, b, false, () => o.apply(me, args)); }
+    try { if (owns(e) && !e._turnNow && !e._burnt) { const fl = H.addsAlive(b, e), cap = Math.round(e.maxhp * .5);   // 和 r421 回血的条件一样
+        if (fl.length && e.hp < cap) { await fxIdle(); await ensureFx('ximeng'); const X = move(e, 'ximeng'); snd('jh_ximeng_cast'); snd('jh_ximeng_hit', X.hitT); await wait(X.healT); } } } catch (er) {}   // 第 18 帧回血：r421 的「吸梦 +xx」这时才跳
+    const r = await o.apply(this, arguments);
+    if (isBoss(e)) { e.h = BODYH[formOf(e)]; await fxIdle(); }
+    return r; })(AI.tw_bianhua);
+
+  // 倒下：消散放完（3.85 秒清场）再收场、说最后那句（r473）；r474_pose 那边的「等消散」对她来说已经等过了
+  if (typeof applyDamage === 'function') applyDamage = (o => function (t) { if (!body(t) || !t.alive) return o.apply(this, arguments); MUTE++; try { return o.apply(this, arguments); } finally { MUTE--; } })(applyDamage);
+  if (typeof endBattle === 'function') endBattle = (orig => async function (win) {
+    try { const b = typeof battle !== 'undefined' && battle; const e = win && b && (b.enemies || []).find(u => isBoss(u) && body(u));
+      if (e) { await until(() => e._hz && e._hz.diss, 1.5); const D = e._hz && e._hz.diss; if (D) await until(() => nowR() - D.t0 >= 3.85, 5); } } catch (er) {}
+    return orig.apply(this, arguments); })(endBattle);
+  function dissStart(u) { const j = HZ(u); if (j.diss) return j.diss; const cur = u._ps && u._ps.cur ? u._ps.cur.key : baseKey(u, 'normal');
+    j.diss = { t0: nowR(), from: cur };
+    try { const s = PO.ST(u); s.act = null; s.diss = { r0: j.diss.t0 + 3.85 - PO.DUR - .5 }; } catch (e) {}   // r474_pose 的 left(b) 按这个算：她这边自己等，那边不再多等
+    return j.diss; }
+
+  // ---------- 画本体 ----------
+  // 绕身的花瓣：花中人几片慢慢绕；花冢从冠缘慢慢飘落几片（慢、不闪）
+  const AUR = []; { let sd = 9; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 16; i++) AUR.push({ a0: r() * 6.283, r: .75 + r() * .45, h: r(), sz: 3 + r() * 2.4, rot: r() * 6.28, vr: (r() - .5) * 2.4, col: r(), sp: .8 + r() * .4, x: r(), d: r() }); }
+  const PCOL = ['#e8283e', '#c81428', '#ff5a6e'];
+  function petal(x, y, s, rot, col, a) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha *= a; ctx.fillStyle = PCOL[Math.floor(col * 2.99)];
+    ctx.beginPath(); ctx.moveTo(0, -s * 1.6); ctx.quadraticCurveTo(s * .42, -s * .2, 0, s * 1.2); ctx.quadraticCurveTo(-s * .42, -s * .2, 0, -s * 1.6); ctx.fill(); ctx.restore(); }
+  function aura(front, now, f) {
+    if (f === 'f1') { const Hh = BODYH.f1; for (let i = 0; i < 8; i++) { const p = AUR[i], ang = p.a0 + now * .45 * p.sp, s = Math.sin(ang); if ((s > 0) !== front) continue;
+        petal(Math.cos(ang) * 120 * p.r, -Hh * (.18 + .62 * p.h) + s * 26 + Math.sin(now * .9 + i) * 6, p.sz * (front ? 1.8 : 1.4), p.rot + now * p.vr, p.col, front ? .7 : .45); } return; }
+    if (!front) return;
+    for (let i = 0; i < 12; i++) { const p = AUR[i], per = 7 + p.d * 4, k = ((now / per) + p.d) % 1;   // 从冠缘往右下飘落、慢慢淡掉
+      const x = -260 + p.x * 600 + k * 140 + Math.sin(now * .7 + i) * 18, y = -470 + p.h * 180 + k * 300;
+      petal(x, y, p.sz * 1.5, p.rot + now * p.vr * .5, p.col, Math.sin(Math.PI * k) * .6); } }
+  const GLOW = { normal: [[255, 108, 128], .4], smirk: [[255, 96, 110], .95], angry: [[255, 60, 80], .55] };
+  function drawBody(u, now, st) {
+    const f = formOf(u), j = HZ(u), [x, y] = [u.x + (u.ox || 0), u.y + (u.oy || 0)], [glow, p0] = GLOW[st] || GLOW.normal;
+    let power = st === 'smirk' ? p0 * (.75 + .25 * Math.sin(now * 3)) : p0; if (f === 'f2') power *= .55;
+    if (f === 'f1') { PO.draw(u, now, src, x, y, { glow, power, float: 3, back: () => aura(false, now, f), front: () => aura(true, now, f) }); return; }
+    // 花冢：根盘落地，不浮；整株以脚点为轴极轻地「呼吸」（纵向 ±0.6%）；挨打不往后仰，只微微一晃 + 一圈淡白边
+    const hk = nowR() - j.sway, sway = hk >= 0 && hk < .6 ? Math.sin(Math.PI * hk / .6) : 0, br = Math.sin(now * 1.1) * .006;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-.01 * sway); ctx.scale(1, 1 + br);
+    PO.draw(u, now, src, 0, 0, { glow: sway > .05 ? [255, 236, 230] : glow, power: sway > .05 ? Math.max(power, .5 * sway) : power, float: 0, front: () => aura(true, now, f) });
+    ctx.restore(); }
+
+  // 接进引擎的 drawUnit：影子 / 血条 / 名字照旧（引擎画），本体换成这里的图；过场、消散时整个换成时间轴
+  const MYKEY = 'jh486_body'; let CUR = null;
+  drawUnit = (orig => function (u) {
+    if (!body(u)) return orig.apply(this, arguments);
+    if (u.x !== FOOT[0] || u.y !== FOOT[1]) { u.x = FOOT[0]; u.y = FOOT[1]; }   // 按定稿说明的脚点摆（r421 换形态会挪她）
+    const now = clkP(), st = state(u), j = HZ(u);
+    if (TURN && TURN.e === u) { try { drawTL(M.turn, nowR() - TURN.t0); } catch (e) {} return; }
+    if (st === 'defeat' || j.diss) { const D = dissStart(u), t = nowR() - D.t0; if (t > 4) return;
+      try { drawTL(M.diss, t); if (t < .4) { const C = src(D.from); if (C && ok(C.im) && !/idle$/.test(D.from)) { ctx.save(); ctx.globalAlpha *= 1 - sm(t / .4); const fr = C.fr; ctx.drawImage(C.im, u.x + fr[5] * C.sc, u.y + fr[6] * C.sc, fr[3] * C.sc, fr[4] * C.sc); ctx.restore(); } } } catch (e) {}
+      return; }
+    if (u.hurt > .85 && now - j.lastHurt > .35) { j.lastHurt = now; if (formOf(u) === 'f1') PO.hit(u, now); else j.sway = nowR(); }
+    const f = formOf(u); if (j.form && j.form !== f) { u._ps = null; } j.form = f;
+    PO.pick(u, now, baseKey(u, st));
+    const k0 = u.key, vk0 = u._vk, hu = u.hurt, h0 = u.h, br0 = u._break;
+    u.key = MYKEY; u._vk = undefined; u.hurt = 0; u.h = BODYH.f1; if (br0 > 0) u._break = 0; CUR = { u, now, st, done: false };   // hurt = 0：引擎挨打时的 brightness(2.2) 闪白、左右抖都不要
+    try { orig.apply(this, arguments); }
+    finally { const c = CUR; CUR = null; u.key = k0; u._vk = vk0; u.hurt = hu; u.h = h0; u._break = br0; if (!c || !c.done) { try { drawBody(u, now, st); } catch (e) {} } } })(drawUnit);
+  drawSprite = (orig => function (key) { if (key === MYKEY) { if (CUR && !CUR.done) { CUR.done = true; try { drawBody(CUR.u, CUR.now, CUR.st); } catch (e) {} } return; } return orig.apply(this, arguments); })(drawSprite);
+
+  // ---------- 开打：先下本体图；召唤位排在她根盘前面 ----------
+  const SLOTS = [[600, 690], [790, 640], [470, 700], [880, 700]];
+  if (typeof startBattle === 'function') startBattle = (orig => function (cfg) {
+    const on = (() => { try { return ON() && cfg && cfg.tower === 1 && cfg.boss; } catch (e) { return false; } })();
+    if (on) loadAll();
+    const r = orig.apply(this, arguments);
+    try { if (on && typeof battle !== 'undefined' && battle) for (const e of battle.enemies) if (isBoss(e) && e._yw) e._yw.sslots = SLOTS.map(s => s.slice()); } catch (e) {}
+    return r; })(startBattle);
+  if (typeof window.VS_BATTLE_READY === 'function') window.VS_BATTLE_READY = (o => function (b) { const r = o.apply(this, arguments); try { if (ON() && b && (b.enemies || []).some(isBoss)) return r && poseReady('f1'); } catch (e) {} return r; })(window.VS_BATTLE_READY);
+
+  // ---------- 测试 / 录预览：不扣血，只放画面和音效 ----------
+  const bossOf = b => b && (b.enemies || []).find(u => isBoss(u) && u.alive);
+  async function demo(name, b = typeof battle !== 'undefined' && battle) {
+    const e = bossOf(b); if (!e) return; const k = { 刀瓣: 'huaren', 花刃: 'huaren' }[name] || name; if (!M.fx[k]) return;
+    await fxIdle(); await ensureFx(k); const X = move(e, k, k === 'huakai' ? { hold: BLOOM_HOLD, fade: BLOOM_FADE } : {});
+    const sk = formOf(e) === 'f2' && k === 'huaren' ? 'daoban' : k; snd('jh_' + sk + '_cast'); snd('jh_' + sk + '_hit', X.hitT);
+    await wait(X.end - nowR()); }
+  async function pauseDuring(b, fn) { const s0 = b.state; if (s0 === 'run' || s0 === 'menu') { b.state = 'act'; b.menu = null; } try { return await fn(); } finally { if (b === battle && b.state === 'act') b.state = 'run'; } }
+  async function fiveDemo() {
+    const b = await openBoss(); if (!b) return; const e = bossOf(b); if (!e) return;
+    await pauseDuring(b, async () => {
+      if (!e._ph2) { const B = e._tw, f2 = TOWER.FORM && TOWER.FORM[B.f2]; e._ph2 = 1; e._charge = null; if (f2) e.key = f2.key; e.h = BODYH.f2; e.name = B.ep + ' · ' + B.name + '「' + B.f2name + '」 Lv' + e.lv; e._ps = null; await sleep(800); }
+      for (const n of ['huaren', 'rumeng', 'huakai', 'ximeng', 'huazang']) { try { toast('绛蘅 · 形态二 · ' + M.fx[n].name, 1600); } catch (er) {} await demo(n, b); await sleep(700); } }); }
+  async function openBoss() {
+    try { const q = document.getElementById('dbgPanel'); if (q) q.hidden = true; } catch (e) {}
+    if (!(typeof battle !== 'undefined' && battle)) TOWER.fightBoss(1);
+    for (let i = 0; i < 150 && !(typeof battle !== 'undefined' && battle && battle.enemies && bossOf(battle) && poseReady('f1')); i++) await sleep(100);
+    return typeof battle !== 'undefined' && battle; }
+  // 看一转二：她还在形态一就压到半血、下一手立刻换形态（真走 r421 的 become）；已经是形态二就把过场单独再放一遍
+  async function turnDemo() {
+    const b = await openBoss(); if (!b) return; const e = bossOf(b); if (!e) return;
+    if (e._ph2) return pauseDuring(b, () => playTurn(e, b, true, null));
+    await sleep(600); e.hp = Math.round(e.maxhp * .5); e._turnNow = 1; e.gauge = 999;
+    if (b.state === 'menu') { b.state = 'run'; b.menu = null; if (b.active) b.active.gauge = 0; } }
+
+  // ---------- 测试面板 ----------
+  let row = null;
+  function mark() { if (row) for (const bt of row.querySelectorAll('button[data-v]')) bt.className = (bt.dataset.v === '1') === MINE ? 'on' : ''; }
+  function set(on) { MINE = !!on; LSS(LSK, MINE ? '1' : '0'); if (MINE) loadAll(); mark(); try { toast('绛蘅战斗：' + (MINE ? '第四轮（花冢本体 · 血仆转场）' : '第三轮（R474）') + (JH.on() ? '' : '——总开关还在「旧（R460）」，先点上面的「新」'), 2400); } catch (e) {} }
+  try { const add = () => { const p = document.getElementById('dbgPanel'); if (!p || p.querySelector('[data-r486]')) return;
+      const h = document.createElement('h4'); h.textContent = '11-29 新加 · 绛蘅第四轮（花中人三姿 / 花冢九姿 / 一转二过场 / 消散，记在本机）'; h.setAttribute('data-r486', '1');
+      row = document.createElement('div'); row.className = 'row';
+      for (const [v, t] of [['1', '绛蘅：第四轮花冢（新）'], ['0', '绛蘅：第三轮（R474）']]) { const bt = document.createElement('button'); bt.textContent = t; bt.dataset.v = v; bt.onclick = () => set(v === '1'); row.appendChild(bt); }
+      const t1 = document.createElement('button'); t1.textContent = '绛蘅：看一转二过场'; t1.onclick = () => { turnDemo(); }; row.appendChild(t1);
+      const t2 = document.createElement('button'); t2.textContent = '绛蘅：形态二五招挨个放'; t2.onclick = () => { fiveDemo(); }; row.appendChild(t2);
+      p.appendChild(h); p.appendChild(row); mark(); };
+    // 面板每次打开整个重画：一直盯着，我们这几行没了就补上（和 r474 一样）
+    const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r486]')) add(); }).observe(p, { childList: true }); };
+    if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
+
+  window.R486HZ = { on: ON, set, owns, body, demo, fiveDemo, turnDemo, playTurn, drawTL, M, TT, loadAll, poseReady, fxReady, ensureFx, state: () => ({ TURN, FXEND, MUTE }) };
+})();
