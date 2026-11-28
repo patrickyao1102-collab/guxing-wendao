@@ -8,7 +8,7 @@
   const F = () => (S.flags = S.flags || {});
   const ART = {}; function art(src) { let a = ART[src]; if (!a) { a = ART[src] = { im: new Image(), ok: false }; a.im.onload = () => { a.ok = true; }; a.im.onerror = () => { a.bad = true; }; a.im.src = src; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(a.im); } catch (e) {} } return a.ok ? a.im : null; }
   const SCROLL = (n, open) => 'r416/floor' + n + (open ? '_open' : '_sealed') + '.webp?v=1';
-  const STORYPIC = (n, k) => 'r419/f' + n + '_story_' + k + '.webp?v=2';
+  const STORYPIC = (n, k) => 'r419/f' + n + '_story_' + k + '.webp?v=3';
   const NAME = ['', '彼岸花精 · 绛蘅', '白虎之魂 · 玄锋', '沉渊龙女 · 霁月', '堕凰 · 焚羽', '负山古龟 · 玄岳', '幽冥帝君 · 殷无赦', '', '', ''];
   const RIDDLE = ['', '花开不见叶，梦里有人等。', '北关不破，十九碗酒倒扣雪中。', '沉渊之下，有一轮不照人间的月。', '焚尽一身羽，只为再飞一回。', '负山万载，背上是谁的家国？', '幽冥有帝，赦与不赦，只在一念。', '封印未启，其名不可知。', '封印未启，其名不可知。', '塔顶没有门，只有一道光。'];
   // ---------- 故事（[画, 谁, 话]：画 = 's' 卷轴画像 / 数字 = 第几张故事画 / null = 不换） ----------
