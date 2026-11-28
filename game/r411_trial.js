@@ -100,6 +100,7 @@
     if (part) { for (let i = 0; i < part; i++) add(pick(ms)); add(Lx.q, 1); return got; }   // 半路输了：打过几场给几件料
     for (let i = 0; i < nm; i++) add(pick(ms)); const rare = matsOf(el, 3); for (let i = 0; i < Lx.rare; i++) add(rare.length ? pick(rare) : 'm_neidan');
     add(Lx.q, ri(Lx.qn[0], Lx.qn[1]));
+    try { const FU = window.GEARFUSE && GEARFUSE.FUSE; if (FU && L >= 2) { add(FU.DP, 1); if (L === 3 || Math.random() < .3) add(FU.UNDO, 1); } } catch (e) {}   // r498：合成辅助道具（定魄香、溯洄玉）
     if (Math.random() < Lx.gem) add(L === 3 && Math.random() < .3 ? CR.gemId(el, 2) : CR.gemId(el, 1));
     if (Math.random() < Lx.gear) add(rollGear(el, Lx.tier, Lx.rw));
     if (stars >= 3) { if (Math.random() < .5) add(rollGear(el, Lx.tier, Lx.rw)); add(Lx.q, 2); if (L === 3 && Math.random() < .08) add(famedRoll(el)); }

@@ -75,7 +75,7 @@
   // =====================================================================================================
   const SLOTS = ['weapon', 'wrist', 'armor', 'shoe', 'acc'];
   // 每个部位想要的五条副属性（按叶孤星的打法排：兵器、饰品偏攻，衣、鞋偏守和先手）；不在这个部位能开的里面的跳过，用能开的补齐
-  const WANT = { weapon: ['atkP', 'crit', 'cd', 'pj', 'heal'], wrist: ['atkP', 'crit', 'xx', 'pj', 'ke'], armor: ['hpP', 'defP', 'fz', 'dx', 'hpF'], shoe: ['spdP', 'xj', 'hpP', 'defP', 'dx'], acc: ['cd', 'crit', 'atkP', 'ny', 'spdP'] };
+  const WANT = { weapon: ['atkP', 'crit', 'cd', 'pj', 'atkF']   /* r498（作者 11-29 07:04）：叶孤星的兵器不要「治疗」，换成固定攻击 */, wrist: ['atkP', 'crit', 'atkF', 'pj', 'ke'] /* r498：护腕满配不要吸血 */, armor: ['hpP', 'defP', 'fz', 'dx', 'hpF'], shoe: ['spdP', 'xj', 'hpP', 'defP', 'dx'], acc: ['cd', 'crit', 'atkP', 'ny', 'spdP'] };
   const score = it => (it.atk || 0) + (it.def || 0) + (it.maxhp || 0) / 8 + (it.maxmp || 0) / 10 + (it.spd || 0) * 1.5;
   // 凝丹档里最好的那件：只在四字顶尖件（rk 3，什么副属性都能开）和仙器里挑，按主属性打分
   const owned = id => { const h = S.hero || {}; return (h.equip || {})[ITEM_DB[id].slot] === id || (h.bag || {})[id] > 0; };
