@@ -470,7 +470,8 @@
     const subRecs = subs.map(snapRec), before = snapRec(id); before.gems = ((h.gems || {})[id] || []).slice();
     const subSave = subs.map(s => ({ id: s, fg: h.fg && h.fg[s] ? JSON.parse(JSON.stringify(h.fg[s])) : null, gems: h.gems && h.gems[s] ? h.gems[s].slice() : null, refine: h.refine && h.refine[s] != null ? JSON.parse(JSON.stringify(h.refine[s])) : null }));   // r498 溯洄玉要原样退回
     for (const s of subs) eat(s);
-    const res = fuseRoll(before, slot, tier, subRecs, ward, dp), back = applyRes(id, res); const f = F(); f.fused = (f.fused || 0) + 1;
+    let res = fuseRoll(before, slot, tier, subRecs, ward, dp); try { if (window.R499_FUSE) res = R499_FUSE({ id, slot, tier, subs, before, res }) || res; } catch (e) { console.warn('R499 fuse', e); }   // r499：星痕剑教学，合成结果按脚本走
+    const back = applyRes(id, res); const f = F(); f.fused = (f.fused || 0) + 1;
     return { id, res, before, snap: { id, slot, tier, before, subRecs, ward, dp, back, used: false, subs: subs.slice(), subSave, who: main.who } }; }
   // r498 溯洄玉：把刚才那一炉整个撤回——主装备回到合成前（副属性、窍、珠子、灵韵），副装备连同它们窍里的珠子原样退回行囊；炭火钱、护灵符、定魄香不退
   function undo(snap) { const h = H(); if (!snap || snap.undone) return { err: 'used' }; if (have(FUSE.UNDO) <= 0) return { err: 'undo' };
@@ -486,7 +487,8 @@
   function redo(snap) { if (!snap || snap.used) return { err: 'used' }; const mid = rareFor(false); if (!mid) return { err: 'rare' };
     for (const t of snap.back) if (!takeTok(t)) return { err: 'back' };
     CR.take(mid, 1); snap.used = true; const r = recOf(snap.id); r.s = snap.before.s.slice(); r.k = snap.before.k; r.ly = snap.before.ly; const G = (H().gems = H().gems || {}); G[snap.id] = snap.before.gems.slice(); if (!G[snap.id].length) delete G[snap.id];
-    const res = fuseRoll(snap.before, snap.slot, snap.tier, snap.subRecs, snap.ward, snap.dp); snap.back = applyRes(snap.id, res); return { id: snap.id, res, mat: mid }; }
+    let res = fuseRoll(snap.before, snap.slot, snap.tier, snap.subRecs, snap.ward, snap.dp); try { if (window.R499_FUSE) res = R499_FUSE({ id: snap.id, slot: snap.slot, tier: snap.tier, subs: snap.subs, before: snap.before, res }) || res; } catch (e) { console.warn('R499 redo', e); }   // r499
+    snap.back = applyRes(snap.id, res); return { id: snap.id, res, mat: mid }; }
   // 护灵符：铸剑师那儿用灵石买
   if (!ITEM_DB[FUSE.WARD]) ITEM_DB[FUSE.WARD] = { name: '护灵符', price: FUSE.WARD_PRICE, sell: 60, cat: '材料', r467: 1, desc: '铸剑师画的一道黄符。合成时贴在主装备上：主装备原有的副属性一条不丢（合砸了也不丢）；副装备上数值到了「最大」的那几条，也一定合得进来。一回用一张。剑炉「合成」那一页能买。' };
   ITEM_DB[FUSE.WARD].desc = '铸剑师画的一道黄符。合成时贴在主装备上：主装备原有的副属性一条不丢（合砸了也不丢）；副装备上数值到了「最大」的那几条，也一定合得进来。一回用一张。剑炉「合成」那一页能买。';

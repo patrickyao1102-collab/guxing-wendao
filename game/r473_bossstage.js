@@ -311,7 +311,7 @@
     if (one) return [one, FACE[id] || [.6, .25, .3], false]; return [null]; }
   const stateOf = e => !e.alive || e.hp <= 0 || e._defeat ? 'defeat' : e._charge ? 'smirk' : e._ph2 ? 'angry' : 'normal';   // 没有「力竭」这一档（见文件头 ④）
   const EX = { e: null, cur: 'normal', prev: null, t0: 0, pulse: 0 };
-  const MED = { x: 396, y: 186, r: 50 };
+  const MED = { x: 396, y: 186, r: 50, off: true };
   function face(g, id, st, a, now) { const [im, fc, drawn] = srcFor(id, st); if (!im || a <= .01) return;
     const R = MED.r, s = fc[2] * im.width, sx = fc[0] * im.width - s / 2, sy = fc[1] * im.height - s / 2;
     // 轻微的姿态：冷笑 抬一点、侧一点；怒 前压、放大（缓、不抖）
@@ -338,6 +338,7 @@
     const now = performance.now() / 1000; if (EX.e !== e) { EX.e = e; EX.cur = stateOf(e); EX.prev = null; EX.t0 = now - 1; }
     const st = stateOf(e); if (st !== EX.cur) { EX.prev = EX.cur; EX.cur = st; EX.t0 = now; EX.pulse = now; onExpr(e, st); }
     if (b.state === 'end' && !e._defeat) return;
+    if (MED.off) return;   // 作者 11-29：血条旁边的头像不要了（表情切换、配音照旧走上面）
     const k = sm((now - EX.t0) / .45), R = MED.r, pk = Math.max(0, 1 - (now - EX.pulse) / .9);
     ctx.save();
     // 外圈光：状态的颜色，蓄力时一明一暗地亮（提醒防御），换表情时柔柔地鼓一下

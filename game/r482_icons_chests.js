@@ -57,7 +57,7 @@
   // ---------- 三、万妖塔首领血条 ----------
   // twbar_frame 1040×120：血槽 (136,52) 起 858×34；左端纹章圆心 (75,60)、圆半径约 48。画到屏幕上缩成 .58（约 600 宽）。
   // 最左边那枚会换表情的首领头像是 r473 画的（圆心 396,186、半径 50），血条整条挪到它右边、和它一样高，纹章紧挨着头像，不叠。
-  const FX = 452, FY = 151, SC = .58, TX = 136, TY = 52, TW = 858, TH = 34;
+  const FX = 60, FY = 56, SC = .58   /* 作者 11-29：头像去掉，整条往左上挪，别挡人物（原 452,151） */, TX = 136, TY = 52, TW = 858, TH = 34;
   const EMB = { 1: 'emblem_1', 2: 'emblem_2' };
   let brkC = null;   // 力竭（破绽）时血条染成紫色，染一次存着
   const fillBreak = f => { if (brkC) return brkC; const c = document.createElement('canvas'); c.width = f.width; c.height = f.height; const g = c.getContext('2d'); g.drawImage(f, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(150,80,240,.62)'; g.fillRect(0, 0, c.width, c.height); return brkC = c; };
