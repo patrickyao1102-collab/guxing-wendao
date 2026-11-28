@@ -277,20 +277,21 @@
     if (C.L.some(c => eq(c, cell))) return run(() => mech(n, z, cell, tapped));
     if (n === 2 && z === 'c' && eq(cell, GUARD.c) && window.R427 && !T7().hu) return run(() => guard());
     if (C.B.some(c => eq(c, cell))) return run(() => boss(n)); }
+  const X = (k, d, f) => { try { if (window.R481 && R481.HAVE.has(k)) R481.sfx(k, d || 0, .9); else f(); } catch (e) {} };   // 机关音效：r481 小云雀那几条到了就用它，没有照旧
   async function pearl(n, z) { const st = ST(n); if (st.pearl[z]) return; st.pearl[z] = 1; try { playSnd('sfx_star', .6); } catch (e) {}
     if (!st.told.pick) { st.told.pick = 1; await narrate(CFG[n].pick); } toast('拾得镇水明珠——送回本苑的珠座', 2200); }
   async function mech(n, z, cell, tapped) { const st = ST(n), cfg = CFG[n];
     if (n === 2) { const o = M(n, z).objs.find(o2 => eq(o2.cell, cell) && /^L\d$/.test(o2.id)); if (!o) return;
       if (st.win[o.id]) { if (tapped) await narrate(cfg.mech + '已经转开了。'); return; }
       if (o.requires_event === 'guard' && window.R427 && !T7().hu) { await guard(); if (!T7().hu) return; }
-      st.win[o.id] = 1; try { playSnd('sfx_boom', .6); } catch (e) {} S.shake = 8; const k = Object.keys(st.win).length;
-      await narrate(MZ.TXT[2].mechLines[Math.min(k, 3) - 1]); applyGates(); try { playSnd('sfx_charge', .5); } catch (e) {} toast('铁闸开了 ' + k + ' / 3', 1800); return; }
+      st.win[o.id] = 1; X('mech_jiaopan', 0, () => playSnd('sfx_boom', .6)); S.shake = 8; const k = Object.keys(st.win).length;
+      await narrate(MZ.TXT[2].mechLines[Math.min(k, 3) - 1]); applyGates(); X('mech_zha', 0, () => playSnd('sfx_charge', .5)); toast('铁闸开了 ' + k + ' / 3', 1800); return; }
     if (st.act[z]) { if (tapped) await narrate(cfg.mech + (n === 3 ? '已经归座了。' : n === 4 ? '已经封上了。' : n === 5 ? '已经挂回去了。' : '已经点亮了。')); return; }
     if (n === 3 && st.pearl[z] !== 1) { toast(cfg.noPearl, 2200); return; }
     if (n === 3) st.pearl[z] = 2;
-    st.act[z] = 1; try { playSnd(n === 4 ? 'sfx_boom' : 'sfx_buff', .6); } catch (e) {} S.flash = .3; S.flashColor = cfg.flash;
+    st.act[z] = 1; if (n === 3) X('mech_pearl', 0, () => playSnd('sfx_buff', .6)); else try { playSnd(n === 4 ? 'sfx_boom' : 'sfx_buff', .6); } catch (e) {} S.flash = .3; S.flashColor = cfg.flash;
     const k = ZS.filter(x => st.act[x]).length; await narrate(cfg.act[Math.min(k, 3) - 1]);
-    if (k >= 3 && !st.gate) { st.gate = 1; applyGates(); try { playSnd('sfx_charge', .6); } catch (e) {} S.shake = 10; toast('首领门开了', 2000); }
+    if (k >= 3 && !st.gate) { st.gate = 1; applyGates(); X('mech_bossgate', 0, () => playSnd('sfx_charge', .6)); S.shake = 10; toast('首领门开了', 2000); }
     else toast(M(n, z).name + '的' + cfg.mech + '解开了（' + k + ' / 3）· 出口法阵亮了', 2400); }
   async function guard() { if (!window.R427 || T7().hu) return; const p = world.player, back = [PREV.x, PREV.y]; await R427.hu(); if (!T7().hu && p) settle(back[0], back[1]); }
   async function shut(n) { await narrate(CFG[n].gateShut); await say('星旋', CFG[n].gateHint); }
