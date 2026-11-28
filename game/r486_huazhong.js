@@ -187,13 +187,42 @@
   // 相邻两个采样之间：同一件（同件号、第几次出现）位置、大小、透明度插值；只在一边有的件交叉淡入淡出（不跳帧）
   const near = (p, q) => isLine(p) ? Math.hypot(p[1] - q[1], p[2] - q[2]) < 60 && Math.hypot(p[3] - q[3], p[4] - q[4]) < 60 : Math.hypot(p[1] - q[1], p[2] - q[2]) < 50 && Math.abs(p[3] - q[3]) < p[3] * .35 + 2;
   function tag(S) { const c = {}; return S.map(r => { const n = c[r[0]] = (c[r[0]] || 0) + 1; return r[0] + '#' + n; }); }
+  // r486b（作者 11-29 早：一转二过场「不够流畅」）：原时间轴里换姿势（花中人→放血仆→吸干→花苞→盛放→睁眼→花冢）、血仆化灰都是 1/12 秒硬切，
+  //   中间几张定格不动。这里在载入时把时间轴改一遍：① 每次换件，新旧两张重叠约 0.5 秒交叉淡入淡出；② 定格的那几张（花苞 / 盛放 / 睁眼）缓缓推近 4%、微微上浮，不再像幻灯片。
+  //   只改内存里的 M.turn，画法不变；配对改成「同一件里找最近的那张」，插进来的重叠件不会把别的件配错。
+  (function smoothTurn(T) {
+    if (!T || !T.s || T._smooth) return; T._smooth = 1;
+    const BODY = new Set([11, 14, 2, 7, 13, 3, 12]), PUP = { 0: 1, 4: 5 }, HOLD = new Set([7, 13, 3]), Wn = 3, N = T.s.length;
+    const S0 = T.s.map(a => a.map(r => r.slice())), add = T.s.map(() => []), al = r => (r.length === 6 ? 5 : 6);
+    const smf = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+    const bodyAt = k => { const j = S0[k].findIndex(r => BODY.has(r[0])); return j < 0 ? null : j; };
+    // ① 身子换件
+    for (let k = 1; k < N; k++) { const ja = bodyAt(k - 1), jb = bodyAt(k); if (ja == null || jb == null) continue;
+      const P = S0[k - 1][ja], Q = S0[k][jb]; if (P[0] === Q[0]) continue;
+      for (let i = Math.max(0, k - Wn); i < Math.min(N, k + Wn); i++) { const f = smf((i - (k - Wn) + .5) / (2 * Wn)), jj = bodyAt(i); if (jj == null) continue;
+        const cur = T.s[i][jj], g = Math.max(.75, Math.min(1.4, Math.sqrt(Q[3] / P[3]))), wp = 1 + (g - 1) * f, wq = 1 / g + (1 - 1 / g) * f;   // 大小差得多的（花苞→盛放→睁眼）旧的跟着长、新的从小一点长到位，不跳个
+        if (i < k) { cur[6] *= (1 - f); cur[3] *= wp; add[i].push({ at: jj + 1, r: Object.assign(Q.slice(), { 6: Q[6] * f, 3: Q[3] * wq }) }); }
+        else { cur[6] *= f; cur[3] *= wq; add[i].push({ at: jj, r: Object.assign(P.slice(), { 6: P[6] * (1 - f), 3: P[3] * wp }) }); } } }
+    // ② 血仆化灰（同一个位置 a → a_ash、b → b_ash）
+    for (let k = 1; k < N; k++) { const A = S0[k - 1], B = S0[k];
+      for (let j = 0; j < Math.min(A.length, B.length); j++) { if (PUP[A[j][0]] !== B[j][0]) continue; const P = A[j], Q = B[j];
+        for (let i = Math.max(0, k - Wn); i < Math.min(N, k + Wn); i++) { const f = smf((i - (k - Wn) + .5) / (2 * Wn)), cur = T.s[i][j]; if (!cur) continue;
+          if (i < k && cur[0] === P[0]) { cur[6] *= (1 - f); add[i].push({ at: j + 1, r: Object.assign(Q.slice(), { 6: Q[6] * f }) }); }
+          else if (i >= k && cur[0] === Q[0]) { cur[6] *= f; add[i].push({ at: j, r: Object.assign(P.slice(), { 6: P[6] * (1 - f) }) }); } } } }
+    // ③ 定格的花苞 / 盛放 / 睁眼：整段推近 4%、上浮 6 像素（按这一件出现的头尾算，交叉淡入那几帧也跟着动）
+    const span = {}; S0.forEach((a, k) => a.forEach(r => { if (HOLD.has(r[0])) { const o = span[r[0]] = span[r[0]] || [k, k]; o[1] = k; } }));
+    const grow = (r, k) => { const sp = span[r[0]]; if (!sp) return; const u = Math.max(0, Math.min(1, (k - sp[0] + Wn) / (sp[1] - sp[0] + 2 * Wn))); r[3] *= 1 + .04 * u; r[2] -= 6 * u; };
+    T.s.forEach((a, k) => { const ins = add[k].sort((x, y) => y.at - x.at); for (const o of ins) a.splice(o.at, 0, o.r); a.forEach(r => { if (!(r.length === 6) && HOLD.has(r[0])) grow(r, k); }); });
+  })(M.turn);
   function drawTL(T, t, alpha = 1) {
     const q = Math.max(0, t) * T.rate, i = Math.floor(q), f = q - i, N = T.s.length;
     if (i >= N - 1) { for (const r of T.s[N - 1]) piece(T, r, r[isLine(r) ? 5 : 6] * alpha); return; }
-    const A = T.s[i], B = T.s[i + 1], ta = tag(A), tb = tag(B), mA = new Map(ta.map((k, j) => [k, A[j]])), used = new Set();
+    const A = T.s[i], B = T.s[i + 1], tb = B.map((r, j) => 'b' + j), mA = new Map(), used = new Set(), ta = A.map((r, j) => 'a' + j);
+    { const free = A.map((r, j) => j); B.forEach((r, j) => { let best = -1, bd = 1e9; for (const ja of free) { const p = A[ja]; if (p[0] !== r[0] || p.length !== r.length || !near(p, r)) continue; const d = Math.hypot(p[1] - r[1], p[2] - r[2]); if (d < bd) { bd = d; best = ja; } }
+      if (best >= 0) { free.splice(free.indexOf(best), 1); mA.set(tb[j], A[best]); ta[best] = tb[j]; } }); }
     const ops = r => r[isLine(r) ? 5 : 6];
     // 先画只在前一个采样里有的（正在淡出）
-    const gone = []; B.forEach((r, j) => { const p = mA.get(tb[j]); if (p && near(p, r)) used.add(tb[j]); });
+    const gone = []; B.forEach((r, j) => { if (mA.has(tb[j])) used.add(tb[j]); });
     A.forEach((r, j) => { if (!used.has(ta[j])) gone.push(r); });
     for (const r of gone) piece(T, r, ops(r) * (1 - f * f) * alpha);
     B.forEach((r, j) => { const p = used.has(tb[j]) ? mA.get(tb[j]) : null;
