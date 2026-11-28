@@ -11,9 +11,17 @@
 //   · 首领战配乐：三位首领各 5 版、塔里小怪战斗曲 5 版，进配乐库「万妖塔首领战（小云雀 11-29）」；开打时换成选定的那首（测试面板可换版本，记在本机）。
 // 静音 / 关了配音（r227_vo_off）都不放。
 (function () {
-  const HAVE = new Set(window.R481_HAVE || []);            // r481/vo、r481/sfx 里已经有的文件（键名，不带 .mp3）
-  const BOSS_VO = new Set(window.R481_BOSS_VO || []);      // r473/vo 里新到的首领 / 我方台词键名
-  const BGM_HAVE = Object.assign({}, window.R481_BGM || {}); // { 'jiangheng_01': 秒数, … } r481/bgm/ 里已经有的曲子
+  // ---- 到货清单（tools/r481_sync.py 按小云雀代理的 files.json 重写这一段，别手改）----
+  // <<DATA
+  const D = {"bossvo": {"jh_appear": ["绛蘅", "呵呵……"], "jh_meet_1": ["绛蘅", "嘘——轻些。他正梦见老伴呢，在给她梳头，别吵醒他。"], "jh_meet_2": ["绛蘅", "可他们外头已经没有家了呀。在我的梦里，妻儿团圆，衣食无忧，过完快活的一生，不好吗？"], "jh_meet_3": ["绛蘅", "你心里也藏着个想见的人吧？我送你去见一面，可好？"], "jh_meet_4": ["绛蘅", "真是位不解风情的剑客。既然不肯乖乖入梦，那就——两个一起留下来做花肥吧。"], "jh_retry": ["绛蘅", "既然不肯乖乖入梦，那就——两个一起留下来做花肥吧。"], "jiangheng_burnt": ["绛蘅", "不……我的花！"], "jiangheng_charge_huazang": ["绛蘅", "花落成冢……这一次，谁也别想醒。"], "jiangheng_charge_rumeng": ["绛蘅", "乖，闭上眼……梦里什么都有。"], "jiangheng_daoban": ["绛蘅", "碎吧！"], "jiangheng_defeat": ["绛蘅", "……花根已断，梦境要散了。……原来，真的没有人在等我……"], "jiangheng_huakai": ["绛蘅", "开吧……我的孩子们。"], "jiangheng_huaren": ["绛蘅", "花刃。"], "jiangheng_huazang": ["绛蘅", "花葬！"], "jiangheng_rumeng": ["绛蘅", "入梦吧。"], "jiangheng_turn": ["绛蘅", "……竟还不肯睡？也罢，既然不愿做梦，那便化作花肥，留在这儿吧。"], "jiangheng_ximeng": ["绛蘅", "你们的梦……真甜。"]}, "have": [], "txt": {}, "bgm": {}, "bgmin": {}};
+  // DATA>>
+  const HAVE = new Set([...(D.have || []), ...(window.R481_HAVE || [])]);          // r481/vo、r481/sfx 里已经有的文件（键名，不带 .mp3）
+  const BOSS_VO = new Set([...Object.keys(D.bossvo || {}), ...(window.R481_BOSS_VO || [])]);   // r473/vo 里到了的首领 / 我方台词键名（都有 _b 候选）
+  const BGM_HAVE = Object.assign({}, D.bgm || {}, window.R481_BGM || {});          // { 'jiangheng_01': 秒数, … } r481/bgm/ 里的首领战曲
+  // 配乐库「声音测试」里列出每一句的两个候选（默认 / _b），作者听了想换哪句告诉 Claude
+  try { const L = window.VOICE_LAB || (window.VOICE_LAB = []); const BV = D.bossvo || {};
+    for (const k in BV) { const [who, t] = BV[k]; for (const alt of ['', '_b']) L.push({ group: '万妖塔配音 · ' + who + '（小云雀 11-29，默认 / 候选 b）', name: (alt ? 'b ' : '默认 ') + t.slice(0, 14) + (t.length > 14 ? '…' : ''), desc: who + '：' + t, src: 'r473/vo/' + k + alt + '.mp3' }); }
+    for (const k of (D.have || [])) { const t = (D.txt || {})[k]; if (t) L.push({ group: '万妖塔' + (/^mob_/.test(k) ? '小怪喊话' : '技能音效') + '（小云雀 11-29）', name: k, desc: t, src: 'r481/' + (/^mob_|^tw\d_/.test(k) ? 'vo/' : 'sfx/') + k + '.mp3' }); } } catch (e) {}
   const V = '?v=1';
   const R473 = window.R473, SND = window.R474SND, H = window.R370_H;
   const off = () => { try { if (typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode)) return true; } catch (e) {} return false; };
@@ -83,7 +91,7 @@
   //   绛蘅：现身演出开始就放（从爆发点前 6 秒起），掩唇笑那一下（配音挂点 jh_appear）还没到爆发就交叉淡化跳到爆发点；
   //   玄锋：他转过身来喝「胡言乱语」那一句；霁月：星旋那句「潮要涨了」。这两位没有现身演出，所以直接从爆发点前 1 秒放，一开口就炸。
   // 出场曲放着的时候，塔里每秒把地图曲换回来的那段（r428）先停手（R428_HOLD），开打以后换成首领战曲。
-  const BGM_IN = Object.assign({}, window.R481_BGM_IN || {});   // { 'jiangheng_in_01': 爆发点秒数, … }
+  const BGM_IN = Object.assign({}, D.bgmin || {}, window.R481_BGM_IN || {});   // { 'jiangheng_in_01': 爆发点秒数, … }
   const INN = { on: false, w: null, k: null, at: 0 };
   window.R428_HOLD = () => INN.on && !(typeof battle !== 'undefined' && battle);
   const inFor = w => { const vs = Object.keys(BGM_IN).filter(k => k.startsWith(w + '_in_')).sort(); if (!vs.length) return null; const k = vs.includes(PICK[w + '_in']) ? PICK[w + '_in'] : vs[0]; return k; };
