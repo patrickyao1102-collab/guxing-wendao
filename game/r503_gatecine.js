@@ -27,9 +27,14 @@
     A_ignite: { ...A, n: 30, fps: 20, cols: 25 }, A_open: { ...A, n: 24, fps: 16, cols: 24, loop: true }, A_fade: { ...A, n: 16, fps: 20, cols: 16 },
     B_wake: { ...B, n: 28, fps: 24, cols: 28 }, B_loop: { ...B, n: 24, fps: 24, cols: 24, loop: true },
     C_rise: { ...C, n: 16, fps: 20, cols: 16 }, C_take: { ...C, n: 24, fps: 20, cols: 24, peak: 9 }, C_arrive: { ...C, n: 20, fps: 20, cols: 20, peak: 8 },
+    // R508（Codex 11-30「星宿回环」）只拿它新画的白色星环 / 星点 / 光柱一闪 / 飘散碎光，叠在原来这套阵纹、剑光、光幕上面
+    // （作者 11-30 08:54：「之前那个剑跟阵面亮起的光芒挺明显、挺贴合……你结合一下」——原来的不换，新的加上去）
+    S_open: { ...A, n: 24, fps: 16, cols: 25, loop: true, layers: ['front'], src: 'r508/A_open', g: 'S' }, S_fade: { ...A, n: 16, fps: 20, cols: 25, layers: ['front'], src: 'r508/A_fade', g: 'S' },
+    S_rise: { ...C, n: 16, fps: 20, cols: 25, src: 'r508/C_rise', g: 'S' }, S_take: { ...C, n: 24, fps: 20, cols: 25, src: 'r508/C_take', g: 'S' }, S_arrive: { ...C, n: 20, fps: 20, cols: 25, src: 'r508/C_arrive', g: 'S' },
   };
+  const PAIR = { A_open: 'S_open', A_fade: 'S_fade', C_rise: 'S_rise', C_take: 'S_take', C_arrive: 'S_arrive' };
   // 叠放次序（Codex 说明）：地面 → A 底 → C 后半圈 → B 后 → 地图上的剑 / 人物 → B 前 → A 前 → C 前半圈
-  const ORDER = { back: ['A', 'C', 'B'], front: ['B', 'A', 'C'] };
+  const ORDER = { back: ['A', 'C', 'S', 'B'], front: ['B', 'A', 'C', 'S'] };
   // 守剑长老掐剑诀（D）：整张人物图，脚底对准长老站的位置；放的时候把地图上的长老藏起来
   const DSEQ = { D_raise: { n: 12, fps: 18, cols: 12 }, D_hold: { n: 12, fps: 18, cols: 12, loop: true }, D_lower: { n: 10, fps: 18, cols: 10 } };
   const DW = 164, DH = 240;
@@ -37,13 +42,13 @@
   const ORDER_ = 0;
   // 白天 / 夜里两套光色（作者 11-30 07:12：「白天跟晚上用两套光效」）：白天月白青辉（towergate/），夜里淡金白玉（towergate/night/）
   const NIGHT = () => { try { return !!(window.TOD && TOD() === 'night'); } catch (e) { return false; } };
-  const img = (id, ly) => { const v = NIGHT() ? 'night/' : '', k = v + id + '_' + ly; if (IMGS[k] !== undefined) return IMGS[k]; IMGS[k] = null; const im = new Image(); im.onload = () => { IMGS[k] = im; }; im.src = 'towergate/' + k + '.webp?v=2'; return null; };
+  const img = (id, ly) => { const v = NIGHT() ? 'night/' : '', k = v + ((SEQ[id] && SEQ[id].src) || id) + '_' + ly; if (IMGS[k] !== undefined) return IMGS[k]; IMGS[k] = null; const im = new Image(); im.onload = () => { IMGS[k] = im; }; im.src = 'towergate/' + k + '.webp?v=2'; return null; };
   const live = [];   // 正在放的 { id, t0, at, alpha }
-  function play(id, o = {}) { const q = SEQ[id]; if (!q) return null; for (const ly of q.layers) img(id, ly); const e = { id, t0: performance.now(), at: o.at || q.at, alpha: o.alpha == null ? 1 : o.alpha }; live.push(e); return e; }
-  function stop(e) { const i = live.indexOf(e); if (i >= 0) live.splice(i, 1); }
+  function play(id, o = {}) { const q = SEQ[id]; if (!q) return null; for (const ly of q.layers) img(id, ly); const e = { id, t0: performance.now(), at: o.at || q.at, alpha: o.alpha == null ? 1 : o.alpha }; live.push(e); if (PAIR[id] && !o.solo) { const s2 = play(PAIR[id], { at: o.at, alpha: o.alpha, solo: 1 }); if (s2) e.pair = s2; } return e; }
+  function stop(e) { if (e && e.pair) stop(e.pair); const i = live.indexOf(e); if (i >= 0) live.splice(i, 1); }
   const durMs = id => SEQ[id] ? SEQ[id].n / SEQ[id].fps * 1000 : 0;
   function drawLayer(ly, now) { if (world.mapName !== MAP) return;
-    const ord = ORDER[ly]; const L = live.slice().sort((a, b) => ord.indexOf(a.id[0]) - ord.indexOf(b.id[0]));
+    const ord = ORDER[ly]; const L = live.slice().sort((a, b) => ord.indexOf((SEQ[a.id] && SEQ[a.id].g) || a.id[0]) - ord.indexOf((SEQ[b.id] && SEQ[b.id].g) || b.id[0]));
     for (const e of L) { const i = live.indexOf(e), q = SEQ[e.id]; if (!q) { live.splice(i, 1); continue; }
       let f = Math.floor((now - e.t0) / 1000 * q.fps); if (f >= q.n) { if (q.loop) f %= q.n; else { if (ly === 'front') live.splice(i, 1); continue; } }
       if (!q.layers.includes(ly)) continue; const im = img(e.id, ly); if (!im) continue;
