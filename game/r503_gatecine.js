@@ -7,7 +7,7 @@
 //   4. 外圈升起光幕罩住整座台（C_rise），最满那一帧人被带走，光被吸回悬剑（C_take）；淡白，切塔下荒原。
 //   回程：荒原法坛「回演武广场」落在悬剑正前方（不再落在石阶顶），悬剑一闪、光幕撑开把人送回（C_arrive），阵纹余光熄掉（A_fade）。
 //   第二次起只放短版（不走 A_ignite / B_wake 的完整一遍）。
-// 素材：Codex R503（交付前这里的帧表是空的，演出照走，只是没有光——只有走位、剑鸣、淡白）。
+// 素材：Codex R503（towergate/ 图集；没载完的那段不画，演出照走）。
 //   到货后把帧拼成横排图集放进 towergate/，在 SEQ 里登记 { n: 帧数, fps, cols, w, h, ax, ay, layers: ['back','front'] }，
 //   w/h/ax/ay 都是游戏里的显示尺寸（Codex 画的是 2 倍，图集按 1 倍或 2 倍存都行，scale 写在 s 里）。
 (function () {
@@ -21,19 +21,43 @@
 
   // ---------- 帧动画 ----------
   // 每段：back 画在人物脚下（tileAmbientLow），front 画在人物上面（tileAmbientHigh）。
-  const SEQ = {};   // R503 到货后登记，例如 SEQ.A_open = { n: 24, fps: 18, loop: true, cols: 8, w: 640, h: 640, ax: 320, ay: 512, s: .5, at: RING, layers: ['back', 'front'] }
+  // Codex R503（11-30 交付，第一版金色；配色方案作者在挑，挑定后同名覆盖 towergate/ 里的图集即可）。帧表照 Codex 说明.md；图集已缩成 1 倍。
+  const A = { w: 640, h: 640, ax: 320, ay: 512, at: RING, layers: ['back', 'front'] }, B = { w: 320, h: 704, ax: 160, ay: 640, at: SWORD, layers: ['back', 'front'] }, C = { w: 640, h: 960, ax: 320, ay: 832, at: RING, layers: ['back', 'front'] };
+  const SEQ = {
+    A_ignite: { ...A, n: 30, fps: 20, cols: 25 }, A_open: { ...A, n: 24, fps: 16, cols: 24, loop: true }, A_fade: { ...A, n: 16, fps: 20, cols: 16 },
+    B_wake: { ...B, n: 28, fps: 24, cols: 28 }, B_loop: { ...B, n: 24, fps: 24, cols: 24, loop: true },
+    C_rise: { ...C, n: 16, fps: 20, cols: 16 }, C_take: { ...C, n: 24, fps: 20, cols: 24, peak: 9 }, C_arrive: { ...C, n: 20, fps: 20, cols: 20, peak: 8 },
+  };
+  // 叠放次序（Codex 说明）：地面 → A 底 → C 后半圈 → B 后 → 地图上的剑 / 人物 → B 前 → A 前 → C 前半圈
+  const ORDER = { back: ['A', 'C', 'B'], front: ['B', 'A', 'C'] };
+  // 守剑长老掐剑诀（D）：整张人物图，脚底对准长老站的位置；放的时候把地图上的长老藏起来
+  const DSEQ = { D_raise: { n: 12, fps: 18, cols: 12 }, D_hold: { n: 12, fps: 18, cols: 12, loop: true }, D_lower: { n: 10, fps: 18, cols: 10 } };
+  const DW = 164, DH = 240;
   const IMGS = {};
+  const ORDER_ = 0;
   const img = (id, ly) => { const k = id + '_' + ly; if (IMGS[k] !== undefined) return IMGS[k]; IMGS[k] = null; const im = new Image(); im.onload = () => { IMGS[k] = im; }; im.src = 'towergate/' + k + '.webp'; return null; };
   const live = [];   // 正在放的 { id, t0, at, alpha }
   function play(id, o = {}) { const q = SEQ[id]; if (!q) return null; for (const ly of q.layers) img(id, ly); const e = { id, t0: performance.now(), at: o.at || q.at, alpha: o.alpha == null ? 1 : o.alpha }; live.push(e); return e; }
   function stop(e) { const i = live.indexOf(e); if (i >= 0) live.splice(i, 1); }
   const durMs = id => SEQ[id] ? SEQ[id].n / SEQ[id].fps * 1000 : 0;
   function drawLayer(ly, now) { if (world.mapName !== MAP) return;
-    for (let i = live.length - 1; i >= 0; i--) { const e = live[i], q = SEQ[e.id]; if (!q) { live.splice(i, 1); continue; }
+    const ord = ORDER[ly]; const L = live.slice().sort((a, b) => ord.indexOf(a.id[0]) - ord.indexOf(b.id[0]));
+    for (const e of L) { const i = live.indexOf(e), q = SEQ[e.id]; if (!q) { live.splice(i, 1); continue; }
       let f = Math.floor((now - e.t0) / 1000 * q.fps); if (f >= q.n) { if (q.loop) f %= q.n; else { if (ly === 'front') live.splice(i, 1); continue; } }
       if (!q.layers.includes(ly)) continue; const im = img(e.id, ly); if (!im) continue;
       const s = q.s || 1, sw = q.w / s, sh = q.h / s;
-      ctx.save(); ctx.globalAlpha *= e.alpha; ctx.drawImage(im, (f % q.cols) * sw, Math.floor(f / q.cols) * sh, sw, sh, e.at[0] - q.ax, e.at[1] - q.ay, q.w, q.h); ctx.restore(); } }
+      ctx.save(); ctx.globalAlpha *= e.alpha; ctx.drawImage(im, (f % q.cols) * sw, Math.floor(f / q.cols) * sh, sw, sh, e.at[0] - q.ax, e.at[1] - q.ay, q.w, q.h); ctx.restore(); }
+    if (ly === 'front') drawElder(now); }
+  // ---------- 长老掐诀 ----------
+  const DIM = {}; const dimg = id => { if (DIM[id] !== undefined) return DIM[id]; DIM[id] = null; const im = new Image(); im.onload = () => { DIM[id] = im; }; im.src = 'towergate/' + id + '.webp'; return null; };
+  let elderAnim = null;   // { id, t0, a }
+  const elder = () => (world.actors || []).find(a => a.npc && a.npc.key === 'n_scholar');
+  function elderPlay(id) { const a = elder(); if (!a || !DSEQ[id]) return 0; dimg(id); if (!dimg(id)) return 0; elderAnim = { id, t0: performance.now(), a }; a.hidden = true; return DSEQ[id].n / DSEQ[id].fps * 1000; }
+  function elderStop() { if (elderAnim && elderAnim.a) elderAnim.a.hidden = false; elderAnim = null; }
+  function drawElder(now) { const e = elderAnim; if (!e) return; const q = DSEQ[e.id], im = dimg(e.id); if (!im) return;
+    let f = Math.floor((now - e.t0) / 1000 * q.fps); if (f >= q.n) f = q.loop ? f % q.n : q.n - 1;
+    const sc = (window.R503 && R503.DSC) || .5, w = DW * sc, h = DH * sc;   // 地图上的人物按 160×240 帧缩一半画（drawActorT：80×120，脚底往下 4）
+    ctx.drawImage(im, f * DW * (im.height / DH), 0, DW * (im.height / DH), im.height, e.a.x - w / 2, e.a.y + 4 - h, w, h); }
   if (typeof tileAmbientLow === 'function') tileAmbientLow = (o => function (T, cam, now) { const r = o.apply(this, arguments); try { drawLayer('back', performance.now()); } catch (e) {} return r; })(tileAmbientLow);
   if (typeof tileAmbientHigh === 'function') tileAmbientHigh = (o => function (T, cam, now) { const r = o.apply(this, arguments); try { drawLayer('front', performance.now()); } catch (e) {} return r; })(tileAmbientHigh);
 
@@ -56,8 +80,11 @@
     await Promise.all([go(p, SPOT[0][0], Math.max(SPOT[0][1], Math.min(p.y, 1440))).then(() => go(p, SPOT[0][0], SPOT[0][1])),
       ...fs.slice(0, 2).map((f, i) => go(f, SPOT[i + 1][0], Math.max(SPOT[i + 1][1], Math.min(f.y, 1440)), 210).then(() => go(f, SPOT[i + 1][0], SPOT[i + 1][1], 210)))]);
     for (const a of party()) if (a) a.face = 'up';
+    preload(); for (let k = 0; k < 40 && !allReady(); k++) await wait(100);   // 图集最多等 4 秒，没到的段跳过
     await wait(first ? 350 : 150);
-    // 2～3. 阵纹亮、悬剑醒
+    // 2. 长老掐剑诀
+    const dr = elderPlay('D_raise'); if (dr) { await wait(dr); elderPlay('D_hold'); }
+    // 3. 阵纹亮、悬剑醒
     snd('sfx_sword_ring', .8);
     if (SEQ.A_ignite && first) { play('A_ignite'); if (SEQ.B_wake) play('B_wake'); await wait(Math.max(durMs('A_ignite'), durMs('B_wake'))); }
     const aOpen = play('A_open'), bLoop = play('B_loop');
@@ -69,6 +96,7 @@
     if (SEQ.C_take) { const q = SEQ.C_take; play('C_take'); await wait(q.peak / q.fps * 1000); setHidden(true); took = true; snd('sfx_beam', .8); await wait(durMs('C_take') - q.peak / q.fps * 1000); }
     if (!took) { snd('sfx_beam', .8); }
     stop(aOpen); stop(bLoop);
+    if (elderAnim) { const dl = elderPlay('D_lower'); setTimeout(elderStop, dl || 0); }
     await whiteOut(took ? 260 : 520);
     setHidden(false); unhold(fs);
   }
@@ -89,7 +117,9 @@
   // 荒原法坛「回演武广场」→ 落点改到悬剑正前方，进图后放落地演出
   R502.HOME_AT = SPOT[0].slice(); R502.HOME[1] = SPOT[0][0] / 64 - .5; R502.HOME[2] = SPOT[0][1] / 64 - .8;
   goMap = (o => async function (name, c, r, face) { try { if (name === MAP && world && world.mapName === WASTE) ARRIVE = true; } catch (e) {} return o.apply(this, arguments); })(goMap);
-  updateMap = (o => function (dt) { const r = o.apply(this, arguments);
+  let PRE = false; const preload = () => { if (PRE) return; PRE = true; for (const id in SEQ) for (const ly of SEQ[id].layers) img(id, ly); for (const id in DSEQ) dimg(id); };
+  const allReady = () => Object.keys(SEQ).every(id => SEQ[id].layers.every(ly => IMGS[id + '_' + ly])) && Object.keys(DSEQ).every(id => DIM[id]);
+  updateMap = (o => function (dt) { const r = o.apply(this, arguments); try { if (world.mapName === MAP) preload(); } catch (e) {}
     try { if (ARRIVE && world.mapName === MAP && S.scene === drawMap && !(window.MAP_LOADING && MAP_LOADING()) && !(S.fade > .05)) { ARRIVE = false; arriveCine().catch(e => { console.warn('R503 arrive', e); world.locked = false; }); } } catch (e) {}
     return r; })(updateMap);
 
@@ -97,7 +127,10 @@
   const E0 = TOWER.enter;
   TOWER.enter = async function () {
     if (!BUSY && world && world.mapName === MAP && world.player && Math.hypot(world.player.x - SWORD[0], world.player.y - SWORD[1]) < 420) {
-      BUSY = true; try { await enterCine(); } catch (e) { console.warn('R503 enter', e); try { setHidden(false); unhold(world.followers || []); } catch (e2) {} } finally { BUSY = false; } }
+      BUSY = true;
+      // r472 那两句兜底的话（没跟长老说过话就进塔才有）要在开阵之前说完，不然人已经被光带走了长老才开口
+      if (!F().tw_told) { F().tw_told = 1; await say('守剑长老', '这柄悬剑底下镇着一座塔，九层，层层镇着凶戾之物。老夫守这柄剑，也守这道门。'); await say('守剑长老', '老夫送你们去塔下。进哪一层，碑上自有分晓；打不过就退回荒原，那些东西出不了塔。'); }
+      try { await enterCine(); } catch (e) { console.warn('R503 enter', e); try { setHidden(false); unhold(world.followers || []); } catch (e2) {} } finally { BUSY = false; } }
     return E0.apply(this, arguments); };
 
   // ---------- 悬剑台：点剑本身的说明，知道了塔以后多一句 ----------
@@ -113,5 +146,5 @@
     const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r503]')) add(); }).observe(p, { childList: true }); };
     if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
 
-  window.R503 = { SEQ, play, stop, enterCine, arriveCine, SPOT, RING, SWORD };
+  window.R503 = { SEQ, DSEQ, play, stop, enterCine, arriveCine, elderPlay, elderStop, SPOT, RING, SWORD, DSC: .5 };
 })();
