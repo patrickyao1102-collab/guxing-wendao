@@ -54,9 +54,11 @@
   const DIM = {}; const dimg = id => { if (DIM[id] !== undefined) return DIM[id]; DIM[id] = null; const im = new Image(); im.onload = () => { DIM[id] = im; }; im.src = 'towergate/' + id + '.webp'; return null; };
   let elderAnim = null;   // { id, t0, a }
   const elder = () => (world.actors || []).find(a => a.npc && a.npc.key === 'n_scholar');
-  function elderPlay(id) { const a = elder(); if (!a || !DSEQ[id]) return 0; dimg(id); if (!dimg(id)) return 0; elderAnim = { id, t0: performance.now(), a }; a.hidden = true; return DSEQ[id].n / DSEQ[id].fps * 1000; }
-  function elderStop() { if (elderAnim && elderAnim.a) elderAnim.a.hidden = false; elderAnim = null; }
-  function drawElder(now) { const e = elderAnim; if (!e) return; const q = DSEQ[e.id], im = dimg(e.id); if (!im) return;
+  // R507 到了以后，掐诀改用 R507 的正面新形象（在长老本人身上换帧，不再藏人另画）；R507 没载到才退回 R503 的 D
+  function elderPlay(id) { if (window.R507 && R507.ready()) { const ms = R507.play('n_scholar', id); if (ms) { elderAnim = { id, r507: 1 }; return ms; } }
+    const a = elder(); if (!a || !DSEQ[id]) return 0; dimg(id); if (!dimg(id)) return 0; elderAnim = { id, t0: performance.now(), a }; a.hidden = true; return DSEQ[id].n / DSEQ[id].fps * 1000; }
+  function elderStop() { if (elderAnim && elderAnim.r507) { try { R507.idle('n_scholar'); } catch (e) {} } else if (elderAnim && elderAnim.a) elderAnim.a.hidden = false; elderAnim = null; }
+  function drawElder(now) { const e = elderAnim; if (!e || e.r507) return; const q = DSEQ[e.id], im = dimg(e.id); if (!im) return;
     let f = Math.floor((now - e.t0) / 1000 * q.fps); if (f >= q.n) f = q.loop ? f % q.n : q.n - 1;
     const sc = (window.R503 && R503.DSC) || .5, w = DW * sc, h = DH * sc;   // 地图上的人物按 160×240 帧缩一半画（drawActorT：80×120，脚底往下 4）
     ctx.drawImage(im, f * DW * (im.height / DH), 0, DW * (im.height / DH), im.height, e.a.x - w / 2, e.a.y + 4 - h, w, h); }
@@ -131,8 +133,8 @@
   // 荒原法坛「回演武广场」→ 落点改到悬剑正前方，进图后放落地演出
   R502.HOME_AT = SPOT[0].slice(); R502.HOME[1] = SPOT[0][0] / 64 - .5; R502.HOME[2] = SPOT[0][1] / 64 - .8;
   goMap = (o => async function (name, c, r, face) { try { if (name === MAP && world && world.mapName === WASTE) ARRIVE = true; } catch (e) {} return o.apply(this, arguments); })(goMap);
-  let PRE = ''; const preload = () => { const v = NIGHT() ? 'n' : 'd'; if (PRE === v) return; PRE = v; for (const id in SEQ) for (const ly of SEQ[id].layers) img(id, ly); for (const id in DSEQ) dimg(id); };
-  const allReady = () => Object.keys(SEQ).every(id => SEQ[id].layers.every(ly => img(id, ly))) && Object.keys(DSEQ).every(id => DIM[id]);
+  let PRE = ''; const preload = () => { const v = NIGHT() ? 'n' : 'd'; if (PRE === v) return; PRE = v; for (const id in SEQ) for (const ly of SEQ[id].layers) img(id, ly); if (!window.R507) for (const id in DSEQ) dimg(id); };
+  const allReady = () => Object.keys(SEQ).every(id => SEQ[id].layers.every(ly => img(id, ly))) && (window.R507 ? R507.ready() : Object.keys(DSEQ).every(id => DIM[id]));
   updateMap = (o => function (dt) { const r = o.apply(this, arguments); try { if (world.mapName === MAP) preload(); } catch (e) {}
     try { if (ARRIVE && world.mapName === MAP && S.scene === drawMap && !(window.MAP_LOADING && MAP_LOADING()) && !(S.fade > .05)) { ARRIVE = false; arriveCine().catch(e => { console.warn('R503 arrive', e); world.locked = false; }); } } catch (e) {}
     return r; })(updateMap);
