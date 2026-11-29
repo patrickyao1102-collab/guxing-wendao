@@ -220,7 +220,11 @@
     ctx.fillStyle = 'rgba(24,17,10,.92)'; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.fill(); ctx.strokeStyle = 'rgba(214,176,96,.85)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(bx + bw - 120, by + 1); ctx.lineTo(bx + bw - 108, by - 11); ctx.lineTo(bx + bw - 96, by + 1); ctx.closePath(); ctx.fillStyle = 'rgba(24,17,10,.92)'; ctx.fill();
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f5e8cc'; lines.forEach((l, i) => ctx.fillText(l, bx + 18, by + 24 + i * 27)); ctx.restore(); }
-  if (typeof drawMapHud === 'function') drawMapHud = (o => function () { if (!CLEAN) { QR = QI = null; return o.apply(this, arguments); }
+  // 作者 11-30 07:27：「任务系统之前做过很多……怎么感觉又回到从前了？好像都没怎么看到任务系统能在主屏幕上显示」→ 清爽模式也不再把任务卡收成一行，
+  //   右上照 R287 那张卡显示（主线 + 正在跟的支线，每条：任务名 / 现在该做什么 / 在哪）；队伍小头像、镜头这些清爽模式的其它部分不变。
+  //   测试面板「任务栏：完整卡 / 收成一行」可以切回去（localStorage r509_qline）。
+  const QLINE = () => LS('r509_qline') === 'on';
+  if (typeof drawMapHud === 'function') drawMapHud = (o => function () { if (!CLEAN || !QLINE()) { QR = QI = null; return o.apply(this, arguments); }
     const f = F(), keep = f.qt_min; f.qt_min = 1; let r; try { r = o.apply(this, arguments); } finally { if (keep === undefined) delete f.qt_min; else f.qt_min = keep; }
     try { QR = null; QI = (window.R287 && R287.HUD && R287.HUD.rect) || null; if (S.hud === false || S.menu || !world.map || S.scene !== drawMap || !window.R287) return r;
       const A = R287.all(), it = A.doing.find(x => x.kind === 'main') || A.doing[0]; if (!it) return r;
@@ -229,7 +233,7 @@
       ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = `700 14px ${FONT}`; ctx.fillStyle = it.kind === 'main' ? '#ff9a7a' : '#8fc8ff'; ctx.fillText(head, x0 + 6, y + h / 2 + 1); ctx.font = `600 18px ${FONT}`; ctx.fillStyle = (window.QUEST_NAV && QUEST_NAV.on) ? '#ffe27a' : '#f5ead0'; ctx.fillText(t, x0 + 46, y + h / 2 + 1); ctx.restore();
       QR = { x: x0 - 10, y, w: w + 10, h, it }; qtip(); } catch (e) {}
     return r; })(drawMapHud);
-  try { cv.addEventListener('pointerdown', e => { if (!CLEAN || (!QR && !QI) || S.menu || world.locked || (typeof dialog !== 'undefined' && dialog) || (typeof choice !== 'undefined' && choice)) return; const p = toLogical(e);
+  try { cv.addEventListener('pointerdown', e => { if (!CLEAN || !QLINE() || (!QR && !QI) || S.menu || world.locked || (typeof dialog !== 'undefined' && dialog) || (typeof choice !== 'undefined' && choice)) return; const p = toLogical(e);
       const inq = QR && p.x >= QR.x && p.x <= QR.x + QR.w && p.y >= QR.y - 12 && p.y <= QR.y + QR.h + 14, ini = QI && p.x >= QI[0] && p.x <= QI[0] + QI[2] && p.y >= QI[1] && p.y <= QI[1] + QI[3]; if (!inq && !ini) return;
       e.stopImmediatePropagation(); e.preventDefault(); try { input.tapped = null; playSnd('ui_click'); } catch (er) {}
       try { if (ini) { if (window.QBOOK_OPEN) QBOOK_OPEN(); } else if (QR.it.id === '__main') R140Q.goMain(); else R140Q.goSide(QR.it.id); } catch (er) { console.warn('R380 quest', er); } }, true); } catch (e) {}
