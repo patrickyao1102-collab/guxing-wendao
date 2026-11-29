@@ -5,7 +5,7 @@
 //   GEAR_TIP.open(id, 选项)      弹出的详情框（深色描金底，和原来行囊里那款一样；内容多了自动变高，再多就能上下滑，不缩字）
 //   GEAR_TIP.inline(id, x, y, w, h, 选项)   嵌在别的面板里（铁匠铺右边那一栏），排法、颜色一模一样，只是没有外框
 //   GEAR_TIP.brief(id)           一句话的简介（行囊下面那一条、获得物品框里那一行用：「红装 · 副属性 5 条 · 灵窍 3 · +5」）
-//   GEAR_TIP.hot(id, 方框, 选项)  在这一帧登记「这里画着一件装备」：长按（手机）/ 右键（电脑）弹详情；选项 tap:true 时点一下就弹
+//   GEAR_TIP.hot(id, 方框, 选项)  在这一帧登记「这里画着一件装备」：按住 0.35 秒（手机，松手就收）/ 悬停 0.35 秒（电脑，挪开就收）看属性，右键（电脑）弹带「关闭」的详情；选项 tap:true 时点一下就弹
 // 从上到下七个区（没有的区整个不画），区与区之间一条淡淡的分隔线：
 //   1 抬头：图标 + 名字（按品级上色）+「+5」；第二行小字：部位 · 境界档 + 品级字样
 //   2 主属性：大一号的白字，一条一行；和身上那件比的 ▲▼ 写在每行右边（绿涨红跌）
@@ -69,7 +69,7 @@
     M.subs = []; M.note = '';
     try { if (f && cr) { const t = f.tierOfId ? f.tierOfId(id) : 1;
       for (const ln of f.linesOf(id)) { const [k, v] = cr.parse(ln); M.subs.push({ t: cr.subText(k, v), sp: !!SPECIAL[k], top: f.isTop ? f.isTop(ln, t) : false }); } } } catch (e) {}
-    if (it.r467shop) M.note = '买到手随机带一两样：副属性或者灵窍（到手才知道）';
+    if (it.r467shop) M.note = '买到手随机带一两样：副属性或者孔（到手才知道）';
     // 4 灵窍
     M.socks = [];
     try { if (f && f.socksOf(id)) { for (const tok of f.gemsOf(id)) { if (!tok) { M.socks.push(null); continue; }
@@ -95,7 +95,7 @@
   // 一句话的简介：放在只有一两行地方的（行囊下面那一条、获得物品框、装备面板下面那一栏）
   function brief(id) { const M = model(id, { cmp: null }); if (!M) return ''; const a = [];
     a.push(M.subs.length ? '副属性 ' + M.subs.length + ' 条' : M.note ? '随机带一两样' : '没有副属性');
-    if (M.socks.length) a.push('灵窍 ' + M.socks.length); if (M.lv) a.push('强化 +' + M.lv); if (M.ly) a.push('灵韵「' + M.ly.n + '」');
+    if (M.socks.length) a.push('孔 ' + M.socks.length); if (M.lv) a.push('强化 +' + M.lv); if (M.ly) a.push('灵韵「' + M.ly.n + '」');
     return a.join(' · '); }
 
   // =====================================================================================================
@@ -120,11 +120,11 @@
       if (M.note) for (const l of wrapLines(M.note, w, F(17, 500))) R.push({ h: 25, draw(x, y) { txt(l, x, y + 12, F(17, 500), COL.sub); } }); }
     // 4 灵窍
     if (M.socks.length) { sec();
-      R.push({ h: 26, draw(x, y) { txt('灵窍 ' + M.socks.length, x, y + 12, F(16, 700), COL.title); const n = M.socks.filter(Boolean).length; txt(n < M.socks.length ? '镶了 ' + n + ' 个' : '镶满了', x + w, y + 12, F(14, 500), COL.dim, 'right'); } });
+      R.push({ h: 26, draw(x, y) { txt('孔 ' + M.socks.length, x, y + 12, F(16, 700), COL.title); const n = M.socks.filter(Boolean).length; txt(n < M.socks.length ? '镶了 ' + n + ' 个' : '镶满了', x + w, y + 12, F(14, 500), COL.dim, 'right'); } });
       for (const s of M.socks) { const hw = s && s.hint ? (ctx.font = F(18, 600), Math.max(ctx.measureText(s.name).width + 16, 86) + ctx.measureText(s.eff).width + 24) : 0;   // r491：灰字提示放得下就跟在那一行后面，放不下另起一行
         const hNext = s && s.hint ? (ctx.font = F(14, 500), hw + ctx.measureText(s.hint).width + 10 > w) : false;
         R.push({ h: 27, draw(x, y) { const c = y + 13;
-        if (!s) { ctx.save(); ctx.strokeStyle = COL.dim; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x + 8, c, 6, 0, 7); ctx.stroke(); ctx.restore(); txt('空窍', x + 24, c, F(18, 500), COL.dim); return; }
+        if (!s) { ctx.save(); ctx.strokeStyle = COL.dim; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x + 8, c, 6, 0, 7); ctx.stroke(); ctx.restore(); txt('空孔', x + 24, c, F(18, 500), COL.dim); return; }
         let col = s.col || ELC[s.el] || '#e0c070'; ctx.save(); if (s.el === 'wx') { const cs = ['#f2cf4a', '#6fd36a', '#58a8ff', '#ff5b45', '#b98a55']; for (let i = 0; i < 5; i++) { const a0 = -Math.PI / 2 + i * Math.PI * .4; ctx.beginPath(); ctx.moveTo(x + 8, c); ctx.arc(x + 8, c, 6.5, a0, a0 + Math.PI * .4); ctx.closePath(); ctx.fillStyle = cs[i]; ctx.fill(); } col = '#ffd75a'; }   // 五行灵珠：五色小圆点
         else { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x + 8, c, 6.5, 0, 7); ctx.fill(); } ctx.beginPath(); ctx.arc(x + 8, c, 6.5, 0, 7); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke(); ctx.restore();
         const nw = txt(s.name, x + 24, c, F(18, 600), '#e4ddc9'), ex = x + 24 + Math.max(nw + 16, 86), ew = txt(s.eff, ex, c, F(18, 600), s.hint ? COL.dim : col);
@@ -164,7 +164,8 @@
   // =====================================================================================================
   const BOX_W = 500, PAD = 26, BTN_H = 48, TOP = 14;
   let TIP = null;   // { id, o, sc, drag }
-  function open(id, o) { if (!ITEM_DB[id] || !ITEM_DB[id].slot) return false; TIP = { id, o: o || {}, sc: 0, t0: performance.now() }; try { playSnd('ui_click'); } catch (e) {} try { input.tapped = null; } catch (e) {} return true; }
+  function open(id, o) { if (!ITEM_DB[id] || !ITEM_DB[id].slot) return false; TIP = { id, o: o || {}, sc: 0, t0: performance.now() }; if (TIP.o.peek) return true;   // 11-29：按住 / 悬停看一眼（peek）不出声、不吃掉别的点按
+    try { playSnd('ui_click'); } catch (e) {} try { input.tapped = null; } catch (e) {} return true; }
   function close() { const t = TIP; TIP = null; if (t && t.o.onClose) try { t.o.onClose(); } catch (e) {} }
   function layout() { const M = model(TIP.id, TIP.o); if (!M) return null; const cw = BOX_W - PAD * 2, R = rows(M, cw), ch = R.reduce((a, r) => a + r.h, 0);
     const btn = TIP.o.btns && TIP.o.btns.length ? BTN_H + 22 : 16, maxH = H - 16, h = Math.min(maxH, TOP + HEAD_H + 6 + ch + 8 + btn);
@@ -188,7 +189,7 @@
   const GLOW = (ph, x, y, w, h, id, o) => { try { if (window.GEAR_GLOW) GEAR_GLOW.box(ph, x, y, w, h, id, o); } catch (e) {} };   // 外框按品级发光（r489；没有那个文件就什么都不画）
   function drawModal() { if (!TIP) return; const L = layout(); if (!L) { TIP = null; return; } LAST = L; TIP.sc = Math.max(0, Math.min(L.max, TIP.sc));
     const k = Math.min(1, (performance.now() - TIP.t0) / 140);
-    ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = 'rgba(3,7,11,.55)'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.globalAlpha = k; if (!TIP.o.peek) { ctx.fillStyle = 'rgba(3,7,11,.55)'; ctx.fillRect(0, 0, W, H); }   // 按住看一眼的不压暗底下
     GLOW(0, L.x, L.y, BOX_W, L.h, L.M.id); frame(L.x, L.y, BOX_W, L.h); GLOW(1, L.x, L.y, BOX_W, L.h, L.M.id); drawHead(L.M, L.x + PAD - 6, L.y + TOP, BOX_W - PAD * 2 + 6);   // 11-29 作者「这个框也要发金光」：按品级给外框加光（r489_goldgear.js；金 > 红 > 橙 > 紫，蓝绿白不加）
     ctx.fillStyle = COL.line; ctx.fillRect(L.x + PAD, L.y + TOP + HEAD_H + 1, BOX_W - PAD * 2, 1);
     ctx.save(); ctx.beginPath(); ctx.rect(L.x + 8, L.vy, BOX_W - 16, L.vh); ctx.clip(); drawBody(L, TIP.sc); fades(L.x + 8, L.vy, BOX_W - 16, L.vh, TIP.sc, L.max); ctx.restore();
@@ -198,7 +199,7 @@
 
   // ---- 弹框开着时，所有点按都归它：点按钮、框里上下拖、框外点一下关掉 ----
   const inR = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
-  let downP = null, lp = null;
+  let downP = null;
   function onDownModal(p) { const L = LAST; if (!L) { close(); return; }
     for (const b of L.bs) if (inR(p, b.r)) { if (b.ok === false) { try { playSnd('ui_cancel'); } catch (e) {} if (b.no) try { b.no(); } catch (e) {} return; } const t = TIP; TIP = null; try { playSnd('ui_click'); } catch (e) {} if (b.on) try { b.on(); } catch (e) { console.warn('R477 btn', e); } if (t && t.o.onClose) try { t.o.onClose(); } catch (e) {} return; }
     if (inR(p, { x: L.x, y: L.y, w: BOX_W, h: L.h })) { TIP.drag = { y0: p.y, s0: TIP.sc }; return; }
@@ -207,23 +208,56 @@
   const SC = {}; let REG = [];
   let HOT = [];
   function hit(p) { for (let i = HOT.length - 1; i >= 0; i--) if (inR(p, HOT[i].r)) return HOT[i]; return null; }
-  window.addEventListener('pointerdown', e => { if (e.button === 2) return; let p; try { p = toLogical(e); } catch (er) { return; }
-    if (TIP) { e.stopImmediatePropagation(); e.preventDefault(); onDownModal(p); return; }
-    const h = hit(p); if (h && h.o.tap) { e.stopImmediatePropagation(); e.preventDefault(); openHot(h); return; }
+  // ---- 11-29 作者：「打造、合成完中间那件装备，手指按住 / 鼠标悬停要能看到属性」----
+  //   手机（触屏）：按在登记过的装备格子上，先不把这一下交给游戏；
+  //     · 0.35 秒内松手、没挪 → 原样补一下「点」给游戏（轻点照旧：选主装备、换副装备、选中……；tap:true 的照旧弹详情框）
+  //     · 按住满 0.35 秒 → 在格子旁边弹属性框（peek：不压暗、没按钮），松手就收；按住滑到别的装备格上，框跟着换
+  //     · 按下后挪开超过 12 像素 → 当成拖动，什么都不做
+  //   电脑（鼠标）：停在格子上 0.35 秒弹属性框，挪开就收；左键点照旧（立刻交给游戏）；右键照旧弹带「关闭」的详情框
+  const PEEK_MS = 350;
+  let PK = null, replaying = false, lastPT = 'mouse', MOUSE = null, HOV = null;
+  function peek(h, how) { if (TIP && !TIP.o.peek) return; if (TIP && TIP.id === h.id && TIP.o.anchor && TIP.o.anchor.x === h.r.x && TIP.o.anchor.y === h.r.y) return;
+    const t0 = TIP ? TIP.t0 : null; open(h.id, Object.assign({ anchor: h.r, cmp: 'auto' }, h.o.tip || {}, { btns: [], peek: how })); if (t0 != null && TIP) TIP.t0 = t0 - 200; }
+  const closePeek = () => { if (TIP && TIP.o.peek) close(); };
+  function replay(k) { replaying = true; try { cv.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, composed: true, clientX: k.cx, clientY: k.cy, pointerId: k.pid, pointerType: k.pt, isPrimary: true, button: 0, buttons: 1 })); } catch (e) { console.warn('R477 replay', e); } finally { replaying = false; } }
+  window.addEventListener('pointerdown', e => { if (replaying) return; lastPT = e.pointerType || 'mouse'; if (e.button === 2) return; let p; try { p = toLogical(e); } catch (er) { return; }
+    if (TIP && TIP.o.peek) closePeek();   // 悬停看的那个框开着时点一下：收掉，这一下照常交给游戏
+    else if (TIP) { e.stopImmediatePropagation(); e.preventDefault(); onDownModal(p); return; }
+    HOV = null; const h = hit(p);
+    if (h && lastPT !== 'mouse' && e.target === cv && !PK) { e.stopImmediatePropagation(); e.preventDefault();
+      const k = PK = { h, x: p.x, y: p.y, cx: e.clientX, cy: e.clientY, pid: e.pointerId, pt: e.pointerType, shown: false, moved: false };
+      k.tm = setTimeout(() => { if (PK === k && !k.moved && !TIP) { k.shown = true; peek(k.h, 'touch'); } }, PEEK_MS);
+      downP = { x: p.x, y: p.y, moved: false }; const g = REG.find(q => inR(p, q.r) && q.max > 0); if (g) downP.reg = { key: g.key, y0: p.y, s0: SC[g.key] || 0, max: g.max }; return; }
+    if (h && h.o.tap) { e.stopImmediatePropagation(); e.preventDefault(); openHot(h); return; }
     downP = { x: p.x, y: p.y, moved: false };
-    if (h) { clearTimeout(lp); lp = setTimeout(() => { if (downP && !downP.moved && !TIP) openHot(h); }, 430); }
     const g = REG.find(q => inR(p, q.r) && q.max > 0); if (g) downP.reg = { key: g.key, y0: p.y, s0: SC[g.key] || 0, max: g.max }; }, true);
-  window.addEventListener('pointermove', e => { let p; try { p = toLogical(e); } catch (er) { return; }
+  window.addEventListener('pointermove', e => { if (replaying) return; let p; try { p = toLogical(e); } catch (er) { return; }
+    if ((e.pointerType || 'mouse') === 'mouse') { lastPT = 'mouse'; MOUSE = p; }
     if (TIP && TIP.drag) { TIP.sc = Math.max(0, Math.min(LAST ? LAST.max : 0, TIP.drag.s0 + (TIP.drag.y0 - p.y))); return; }
-    if (downP) { if (Math.hypot(p.x - downP.x, p.y - downP.y) > 12) { downP.moved = true; clearTimeout(lp); } const g = downP.reg; if (g) SC[g.key] = Math.max(0, Math.min(g.max, g.s0 + (g.y0 - p.y))); } }, true);
-  window.addEventListener('pointerup', () => { if (TIP) TIP.drag = null; downP = null; clearTimeout(lp); }, true);
-  window.addEventListener('pointercancel', () => { if (TIP) TIP.drag = null; downP = null; clearTimeout(lp); }, true);
+    if (PK && e.pointerId === PK.pid) { if (PK.shown) { const h2 = hit(p); if (h2) peek(h2, 'touch'); return; }   // 按住了在几个格子之间滑：框跟着换
+      if (Math.hypot(p.x - PK.x, p.y - PK.y) > 12) { PK.moved = true; clearTimeout(PK.tm); } }
+    if (downP) { if (Math.hypot(p.x - downP.x, p.y - downP.y) > 12) downP.moved = true; const g = downP.reg; if (g) SC[g.key] = Math.max(0, Math.min(g.max, g.s0 + (g.y0 - p.y))); } }, true);
+  function endPK(e, cancel) { const k = PK; if (!k || (e.pointerId != null && e.pointerId !== k.pid)) return false; PK = null; clearTimeout(k.tm);
+    if (k.shown) { closePeek(); e.stopImmediatePropagation(); return true; }   // 看完松手：框收掉，这一下不算点
+    if (!cancel && !k.moved) { if (k.h.o.tap) openHot(k.h); else replay(k); } return true; }
+  window.addEventListener('pointerup', e => { if (replaying) return; endPK(e, false); if (TIP) TIP.drag = null; downP = null; }, true);
+  window.addEventListener('pointercancel', e => { endPK(e, true); if (TIP) TIP.drag = null; downP = null; }, true);
   window.addEventListener('wheel', e => { let p; try { p = toLogical(e); } catch (er) { return; }
+    if (TIP && TIP.o.peek) { closePeek(); HOV = null; }
     if (TIP) { TIP.sc = Math.max(0, Math.min(LAST ? LAST.max : 0, TIP.sc + e.deltaY * .6)); e.preventDefault(); e.stopImmediatePropagation(); return; }
     const g = REG.find(q => inR(p, q.r) && q.max > 0); if (g) { SC[g.key] = Math.max(0, Math.min(g.max, (SC[g.key] || 0) + e.deltaY * .6)); e.preventDefault(); } }, { capture: true, passive: false });
-  window.addEventListener('keydown', e => { if (!TIP) return; if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { close(); try { playSnd('ui_click'); } catch (er) {} }
+  window.addEventListener('keydown', e => { if (!TIP || TIP.o.peek) return; if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { close(); try { playSnd('ui_click'); } catch (er) {} }
     if (e.key === 'ArrowDown') TIP.sc += 60; if (e.key === 'ArrowUp') TIP.sc -= 60; e.stopImmediatePropagation(); e.preventDefault(); }, true);
-  try { cv.addEventListener('contextmenu', e => { let p; try { p = toLogical(e); } catch (er) { return; } const h = hit(p); if (h || TIP) e.preventDefault(); if (h && !TIP) openHot(h); }); } catch (e) {}
+  try { cv.addEventListener('contextmenu', e => { if (lastPT !== 'mouse' || PK) { e.preventDefault(); return; }   // 手机长按会冒出 contextmenu：不再弹带按钮的框（按住那套已经管了）
+      let p; try { p = toLogical(e); } catch (er) { return; } const h = hit(p); if (h || TIP) e.preventDefault(); if (TIP && TIP.o.peek) closePeek(); if (h && !TIP) openHot(h); }); } catch (e) {}
+  try { cv.addEventListener('pointerleave', e => { if ((e.pointerType || 'mouse') === 'mouse') { MOUSE = null; HOV = null; if (TIP && TIP.o.peek === 'hover') closePeek(); } }); } catch (e) {}
+  // 每一帧画完（这一帧的格子都登记好了）看一眼鼠标：停在哪件装备上满 0.35 秒就弹，离开那一格就收
+  function hoverTick() { if (lastPT !== 'mouse' || !MOUSE || PK) { if (TIP && TIP.o.peek === 'hover') closePeek(); HOV = null; return; }
+    const h = hit(MOUSE), now = performance.now();
+    if (TIP && TIP.o.peek === 'hover') { if (!h || h.id !== TIP.id) { closePeek(); HOV = h ? { id: h.id, t0: now } : null; } else if (h.r.x !== TIP.o.anchor.x || h.r.y !== TIP.o.anchor.y) peek(h, 'hover'); return; }
+    if (TIP) return;
+    if (!h) { HOV = null; return; } if (!HOV || HOV.id !== h.id) { HOV = { id: h.id, t0: now }; return; }
+    if (now - HOV.t0 >= PEEK_MS) peek(h, 'hover'); }
   function openHot(h) { open(h.id, Object.assign({ anchor: h.r, cmp: 'auto', btns: [{ label: '关　闭' }] }, h.o.tip || {})); }
 
   // =====================================================================================================
@@ -245,6 +279,7 @@
 
   // 每一帧：开头清掉上一帧登记的格子；最后把弹框画在所有东西上面
   if (typeof frameInner === 'function') frameInner = (o => function () { HOT = []; REG = []; const r = o.apply(this, arguments);
+    try { hoverTick(); } catch (e) {} if (TIP && TIP.o.peek === 'touch' && !PK) TIP = null;   // 11-29：悬停 / 按住看一眼
     if (TIP) { try { drawModal(); } catch (e) { console.warn('R477 tip', e); TIP = null; } } return r; })(frameInner);
 
   // =====================================================================================================

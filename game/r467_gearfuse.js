@@ -193,12 +193,12 @@
     return { el, need, hint, off: !!hint, name: tokName(tok), eff: l ? CR.subText(l[0], l[1]) : '', short: l ? CR.subText(l[0], l[1], true) : '', col: FIXG[tokEl(tok)] && !isMatTok(tok) ? FIXG[tokEl(tok)][4] : null }; }
   // 物品：五行灵珠一颗；固定值宝石三样各五级（一级在王铁匠店里买，两颗合一颗往上走，规矩同灵珠）
   ITEM_DB[WXG] = ITEM_DB[WXG] || { name: '五行灵珠', price: 0, sell: 4000, gem: 'wx', glv: 6, rare: 1, r491: 1,
-    desc: '金、木、水、火、土五颗五级灵珠在剑炉里并成的一颗，五色流转。镶进灵窍：兵器、护腕、饰品上「五行伤害 +' + WXG_V.dmg + '%」——带五行的招都吃得到，不挑本命；衣甲、鞋履上「受到所有五行伤害 -' + WXG_V.res + '%」。' };
+    desc: '金、木、水、火、土五颗五级灵珠在剑炉里并成的一颗，五色流转。镶进孔里：兵器、护腕、饰品上「五行伤害 +' + WXG_V.dmg + '%」——带五行的招都吃得到，不挑本命；衣甲、鞋履上「受到所有五行伤害 -' + WXG_V.res + '%」。' };
   const CN5 = '一二三四五', FIX_FROM = ['王铁匠的铺子里有卖一级的', '万妖塔一、二层的妖物偶尔掉，塔里的宝箱也开得出', '万妖塔三、四层的妖物、宝箱偶尔有，那两层的首领必掉', '只有万妖塔五、六层的首领身上有'];
   const UPT = [null, { fee: 1000, mat: 'rare', n: 1 }, { fee: 2000, mat: 'tower', n: 1 }, { fee: 5000, mat: 'tower', n: 2 }];   // 升阶：三颗五级 + 料 + 灵石 → 高一阶的一级（UPT[目标阶]）
   for (const el of FIX_ORDER) for (let lv = 1; lv <= 5; lv++) { const id = CR.gemId(el, lv), q = FIXG[el], t = q[5], kn = FIX_KIND[q[6]][0]; const it = ITEM_DB[id] || (ITEM_DB[id] = {});
     Object.assign(it, { name: q[0] + '（' + CN5[lv - 1] + '级）', price: t === 0 && lv === 1 ? 360 : 0, sell: Math.round(120 * (1 << (lv - 1)) * [1, 2.5, 6, 15][t]), gem: el, glv: lv, gtier: t, r491: 1, rare: t >= 2 ? 1 : it.rare,
-      desc: kn + ' · 第' + CN5[t] + '阶。镶进' + (q[2] === 'atk' ? '兵器、护腕、饰品' : '衣甲、鞋履') + '的灵窍：「' + CR.subText(q[1], q[3][lv - 1]) + '」，直接加在人身上，什么招都吃得到，不带五行。'
+      desc: kn + ' · 第' + CN5[t] + '阶。镶进' + (q[2] === 'atk' ? '兵器、护腕、饰品' : '衣甲、鞋履') + '的孔里：「' + CR.subText(q[1], q[3][lv - 1]) + '」，直接加在人身上，什么招都吃得到，不带五行。'
         + (lv < 5 ? '两颗一样的能合成高一级的' + (lv >= 2 ? '（还要一样珍稀料' + (lv === 4 ? '，五级要万妖塔里的料' : '') + '）' : '') + '。' : t < 3 ? '已是这一阶最高一级；三颗能在剑炉里升成一颗「' + FIXG[fixKey(q[6], t + 1)][0] + '（一级）」。' : '已是最高一级。')
         + FIX_FROM[t] + '。' }); }
   // 一阶一级的固定值宝石：放进卖剥灵砂、淬灵砂的那几家店（王铁匠）
@@ -206,7 +206,7 @@
   // 老规矩里灵珠加主属性的那一层（r394 的 gemWrap）：把它认的主属性改成一个不存在的名字，它就只加 0
   for (const el of ORDER) if (CR.GEM[el]) CR.GEM[el][1] = '_gf467';
   for (const el of ORDER) for (let lv = 1; lv <= 5; lv++) { const it = ITEM_DB[CR.gemId(el, lv)]; if (!it) continue;
-    it.desc = (lv > 1 ? '两颗' + (lv > 2 ? '低一级的' : '') + elN(el) + '灵珠合成的' + '一二三四五'[lv - 1] + '级灵珠。' : '五枚' + elN(el) + '精炼成的一颗珠子。') + '镶进装备的灵窍：兵器、护腕、饰品上是「' + elN(el) + '系伤害 +' + GEM_V.dmg[lv - 1] + '%」——只有' + elN(el) + '行的招吃得到（本命属' + elN(el) + '的人；叶孤星看手里剑的五行；纳月·吞噬这种没五行的招吃不到）；衣甲、鞋履上是「受到' + elN(el) + '系伤害 -' + GEM_V.res[lv - 1] + '%」。'
+    it.desc = (lv > 1 ? '两颗' + (lv > 2 ? '低一级的' : '') + elN(el) + '灵珠合成的' + '一二三四五'[lv - 1] + '级灵珠。' : '五枚' + elN(el) + '精炼成的一颗珠子。') + '镶进装备的孔里：兵器、护腕、饰品上是「' + elN(el) + '系伤害 +' + GEM_V.dmg[lv - 1] + '%」——只有' + elN(el) + '行的招吃得到（本命属' + elN(el) + '的人；叶孤星看手里剑的五行；纳月·吞噬这种没五行的招吃不到）；衣甲、鞋履上是「受到' + elN(el) + '系伤害 -' + GEM_V.res[lv - 1] + '%」。'
       + (lv < 5 ? '两颗一样的能合成高一级的' + (lv >= 2 ? '（还要一样珍稀料' + (lv === 4 ? '，五级要万妖塔里的料' : '') + '）' : '') + '。' : '已是最高一级。'); }
   const RARE = () => Object.keys(MAT).filter(id => MAT[id].g >= 3 && ITEM_DB[id]);
   const TOWER_MATS = ['m_qnhantie'];   // 万妖塔里才有的料（r427）：合五级灵珠要它
@@ -237,7 +237,7 @@
     const it = ITEM_DB[id], r = recOf(id), ls = subsLong(id), k = socksOf(id), out = [];
     out.push('【' + gradeWord(id) + (XIAN[id] ? ' · 仙器' : '') + '】');
     out.push(ls.length ? '副属性：' + ls.join('，') + '。' : '没有副属性。');
-    if (k) out.push('灵窍 ' + k + '：' + sockText(id) + '。');
+    if (k) out.push('孔 ' + k + '：' + sockText(id) + '。');
     if (refLv(id) >= 5) { const [pk, pv] = PLUS5(it.slot); out.push('强化 +5：' + CR.subText(pk, pv) + '。'); }
     if (r && r.ly && LYI[r.ly]) out.push('灵韵「' + LYI[r.ly].n + '」：' + LYI[r.ly].d + '。');
     if (r && r.leg) { const t = KEYS.filter(k => r.leg[k]).map(k => K.STAT_NAME[k] + ' +' + r.leg[k]).join('、'); if (t) out.push('旧珠余韵：' + t + '（老存档里镶过的灵珠、高出十成的成色，力道化进了这件装备，已算在上面的数里）。'); }
@@ -280,8 +280,8 @@
     for (const k of KEYS) { const v = st[k] || 0, d = Object.getOwnPropertyDescriptor(it, k); if (d && (d.get || d.set)) it[k] = v; else if (v) it[k] = v; else delete it[k]; }
     try { if (window.REFINE_WRAP) REFINE_WRAP(); } catch (e) {} }
   window.XH_FOLD = 1;   // index.html 里叶孤星战斗 / 属性面板的「佩剑 +12」看这个，不再另加（并进剑身了）
-  if (ITEM_DB.w_xinghen) { setRaw('w_xinghen', { atk: 40 }); ITEM_DB.w_xinghen.desc = '叶孤星专属 · 专为九曜剑典打造的仙器。九曜剑典剑招威力 +30%，杀招每战多 1 次。原来的「佩剑 +12」已经并进剑身（攻击 40），强化也吃得到；剑上开着两个灵窍'; }
-  if (ITEM_DB.w_xinghen2) { setRaw('w_xinghen2', { atk: 48 }); ITEM_DB.w_xinghen2.desc = '叶孤星专属 · 星痕剑升为中品玄器。九曜剑典剑招威力 +30%，杀招每战多 1 次。「佩剑 +12」已并进剑身（攻击 48）；两个灵窍'; }
+  if (ITEM_DB.w_xinghen) { setRaw('w_xinghen', { atk: 40 }); ITEM_DB.w_xinghen.desc = '叶孤星专属 · 专为九曜剑典打造的仙器。九曜剑典剑招威力 +30%，杀招每战多 1 次。原来的「佩剑 +12」已经并进剑身（攻击 40），强化也吃得到；剑上开着两个孔'; }
+  if (ITEM_DB.w_xinghen2) { setRaw('w_xinghen2', { atk: 48 }); ITEM_DB.w_xinghen2.desc = '叶孤星专属 · 星痕剑升为中品玄器。九曜剑典剑招威力 +30%，杀招每战多 1 次。「佩剑 +12」已并进剑身（攻击 48）；两个孔'; }
   // 九、前期过强的剧情装：拉回本档（名字不改）。竹影法衣、青竹劲装 → 练气档衣服；照胆镜 → 凝丹档饰品；妖王战袍 → 凝丹档衣服
   const STORY = { a_qz_jinzhuang: { def: 11, maxhp: 70, spd: 1 }, a_qz_zhuying: { def: 14, maxhp: 95, maxmp: 25 }, acc_zhaodan: { atk: 7, spd: 2 }, a_yaowang: { def: 20, maxhp: 145, atk: 3 } };
   for (const id in STORY) setRaw(id, STORY[id]);
@@ -294,7 +294,7 @@
   // 读数看「已经算到人身上的那一份」（flags.gf_lyv），升了级由下面的钟点去把差额补到人身上——这样穿上、脱下用的永远是同一个数
   const lyCur = () => { try { return F().gf_lyv || { def: 22, maxhp: 160 }; } catch (e) { return { def: 22, maxhp: 160 }; } };
   if (ITEM_DB.a_liuyun) { const L = ITEM_DB.a_liuyun; for (const k of ['def', 'maxhp']) Object.defineProperty(L, k, { configurable: true, enumerable: true, get: () => lyCur()[k] + legOf('a_liuyun', k), set() {} });
-    L.desc = '爹给的「极品灵器」——其实是一件极品仙器，可随意幻化模样。不用强化：防御、气血跟着叶孤星的修为自己长，永远是同一档最好的衣服。开着两个灵窍'; L.heroOnly = true; }
+    L.desc = '爹给的「极品灵器」——其实是一件极品仙器，可随意幻化模样。不用强化：防御、气血跟着叶孤星的修为自己长，永远是同一档最好的衣服。开着两个孔'; L.heroOnly = true; }
   setInterval(() => { try { const h = H(); if (!h || !ITEM_DB.a_liuyun || typeof h.lv !== 'number') return; const t = lyTarget(h.lv), c = lyCur(); if (t.def === c.def && t.maxhp === c.maxhp) return;
       if (h.equip && h.equip.armor === 'a_liuyun') { h.def += t.def - c.def; h.maxhp += t.maxhp - c.maxhp; h.hp = Math.max(1, Math.min(h.hp, h.maxhp)); } F().gf_lyv = t; } catch (e) {} }, 500);
   for (const id in XIAN) if (ITEM_DB[id]) decorate(id);
@@ -594,7 +594,7 @@
   function rollLoot(base, src) { const P = LOOT[src], r = rnd(); if (!P || r >= P.g + P.b) return null; return rollAffix(base, r < P.b ? 4 : (rnd() < .6 ? 1 : 2)); }
   const SHOP_SFX = '@g', isShopG = id => typeof id === 'string' && id.endsWith(SHOP_SFX);
   function shopG(base) { const v = base + SHOP_SFX, B = ITEM_DB[base]; if (!B) return null; if (!ITEM_DB[v]) { const o = { name: baseName(base), slot: B.slot, price: Math.round((B.price || 100) * SHOP_G.mul / 10) * 10, sell: 0, lvReq: B.lvReq, wx: B.wx, base, fg: 1, grade: 1, r467shop: 1 };
-      for (const k of KEYS) if (B[k]) o[k] = B[k]; if (B.heroOnly) o.heroOnly = true; Object.defineProperty(o, 'desc', { configurable: true, enumerable: true, get: () => '【绿装】买到手随机带一两样：副属性或者灵窍（是哪样，到手才知道）。' + String(ITEM_DB[base].desc || ''), set() {} });
+      for (const k of KEYS) if (B[k]) o[k] = B[k]; if (B.heroOnly) o.heroOnly = true; Object.defineProperty(o, 'desc', { configurable: true, enumerable: true, get: () => '【绿装】买到手随机带一两样：副属性或者孔（是哪样，到手才知道）。' + String(ITEM_DB[base].desc || ''), set() {} });
       ITEM_DB[v] = o; if (WX5.GEAR[base]) WX5.GEAR[v] = WX5.GEAR[base]; } return v; }
   // 买「绿装」那一份、打怪掉落、开野外宝箱都走 addItem：在这里换成独一份的那件
   if (typeof addItem === 'function') addItem = (orig => function (id, n) { n = n == null ? 1 : n;
@@ -709,7 +709,7 @@
   let backShowing = false;
   setInterval(() => { try { const f = F(); if (backShowing || !f.gf467b_back || !S.started || typeof drawMap === 'undefined' || S.scene !== drawMap || !S.hud || world.locked || dialog || choice || sysPanel || (typeof battle !== 'undefined' && battle) || !window.itemGet) return;
       const cnt = {}; for (const id of f.gf467b_back) cnt[id] = (cnt[id] || 0) + 1; delete f.gf467b_back; backShowing = true;
-      Promise.resolve(itemGet(Object.keys(cnt).filter(id => ITEM_DB[id]).map(id => ({ icon: 'item:' + id, name: ITEM_DB[id].name, count: '×' + cnt[id], desc: '装备上的老副属性换成新规矩时，没有对应新条目的那几条（某系伤害如今归灵窍），折成这一样退给你。' })), '副属性换新 · 退还')).finally(() => { backShowing = false; }); } catch (e) { backShowing = false; } }, 2500);
+      Promise.resolve(itemGet(Object.keys(cnt).filter(id => ITEM_DB[id]).map(id => ({ icon: 'item:' + id, name: ITEM_DB[id].name, count: '×' + cnt[id], desc: '装备上的老副属性换成新规矩时，没有对应新条目的那几条（某系伤害如今改由孔里镶的灵珠来加），折成这一样退给你。' })), '副属性换新 · 退还')).finally(() => { backShowing = false; }); } catch (e) { backShowing = false; } }, 2500);
 
   // ---- 剥离：花灵石 + 一颗剥灵砂，指定抽掉一条副属性。不会失败，一回一条；主属性、灵韵抽不了。抽掉后颜色重算，空出来的位置合成时能继承新的 ----
   const STRIP = { FEE: { 1: 120, 2: 300 } };
@@ -759,7 +759,7 @@
     ctx.font = `500 16px ${KAI()}`; T(fitW((g ? WX[g].n + '性 · ' : '') + (SLOT_CN[it.slot] || '') + (G6.tierOf(id) ? ' · ' + G6.TIER_CN[G6.tierOf(id)] : '') + '　' + statText(id), mw), tx, GD.y + 72, 16, C.text);
     const sub = subsFit(id, mw, 15); T(sub || '没有副属性', tx, GD.y + 98, 15, sub ? C.green : C.sub, KAI(), 600);
     const k = socksOf(id), r = recOf(id), lyT = r && r.ly && LYI[r.ly] ? '灵韵「' + LYI[r.ly].n + '」' : '';
-    ctx.font = `600 15px ${KAI()}`; const skT = fitW(k ? '灵窍 ' + k + '：' + sockText(id, true) : '没有灵窍', lyT ? mw - 150 : mw); T(skT, tx, GD.y + 122, 15, k ? '#cfe0f0' : C.dim, KAI(), 600);
+    ctx.font = `600 15px ${KAI()}`; const skT = fitW(k ? '孔 ' + k + '：' + sockText(id, true) : '没有孔', lyT ? mw - 150 : mw); T(skT, tx, GD.y + 122, 15, k ? '#cfe0f0' : C.dim, KAI(), 600);
     if (lyT) { const lx = tx + ctx.measureText(skT).width + 14, li = art('ly_' + r.ly); if (li) ctx.drawImage(li, lx, GD.y + 108, 28, 28); T(lyT, lx + (li ? 32 : 0), GD.y + 122, 15, '#ffd75a', KAI(), 700); } }   // 灵韵：Codex 的小图 + 名字
   const infoWrap = (s, y, n) => { ctx.font = `500 17px ${KAI()}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.sub; wrap(s, GD.x + 26, y, GD.w - 52, 28, n || 6); };
 
@@ -778,7 +778,7 @@
     if (K.saying(now)) { ctx.font = `500 15px ${KAI()}`; T(fitW(K.smith() + '：' + UI.say, 440), CX, topY, 15, C.gold2, KAI(), 500, 'center'); } else if (res) T('出　炉', CX, topY, 16, C.sub, KAI(), 600, 'center');
     if (res && ITEM_DB[res.id]) { const it = ITEM_DB[res.id]; ctx.font = `400 25px ${BR()}`; const nm = fitW(it.name, 300), gw = it.slot ? gradeWord(res.id) : ''; ctx.font = `400 25px ${BR()}`; const w1 = ctx.measureText(nm).width; ctx.font = `700 16px ${KAI()}`; const w2 = gw ? ctx.measureText(gw).width + 10 : 0;
       T(nm, CX - (w1 + w2) / 2, 581, 25, window.GEAR_COL(res.id) || C.gold2, BR(), 400); if (gw) T(gw, CX - (w1 + w2) / 2 + w1 + 10, 583, 16, window.GEAR_COL(res.id), KAI(), 700);
-      const k = socksOf(res.id), s0 = it.slot ? subsFit(res.id, 300, 15) : '', sub = it.slot ? (s0 || '没带出副属性') + (k ? '　· 灵窍 ' + k : '') : statText(res.id);
+      const k = socksOf(res.id), s0 = it.slot ? subsFit(res.id, 300, 15) : '', sub = it.slot ? (s0 || '没带出副属性') + (k ? '　· 孔 ' + k : '') : statText(res.id);
       ctx.font = `600 15px ${KAI()}`; T(fitW(sub, 440), CX, 607, 15, s0 || k ? C.green : C.sub, KAI(), 600, 'center');
       if (it.slot && window.GEAR_TIP) { GEAR_TIP.hot(res.id, { x: CX - 230, y: 562, w: 460, h: 58 }, { tap: true }); GEAR_TIP.hot(res.id, { x: CX - 70, y: K.CY - 70, w: 140, h: 140 }); }   // r477：点名字那两行（或长按炉心）看详情
     }
@@ -800,12 +800,12 @@
     if (!rs.length) T('秘籍上还是空的。', RB.x + 16, RB.y + 110, 16, C.sub);
     ctx.font = `500 14px ${KAI()}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.sub; wrap('五样出兵器或衣甲，四样出护腕或鞋，三样出饰品或鞋。料越多、越绿，越容易出好的。', RB.x + 16, RB.y + RB.h - 44, RB.w - 32, 20, 2); }
   function forgeSpeech(r, a) { const it = ITEM_DB[r.id], g = it.slot ? gradeOf(r.id) : -1;
-    if (it.gem) return '五枚精炼成一颗「' + it.name + '」。到镶嵌那一页，镶进装备的灵窍里。';
+    if (it.gem) return '五枚精炼成一颗「' + it.name + '」。到镶嵌那一页，镶进装备的孔里。';
     if (a.kind === 'recipe') return '成了。「' + baseName(r.id) + '」——这一件只认它的主人。';
     const best = r.rank === 3 ? '「' + baseName(r.base) + '」——这一路料里最好的一件，' + (a.n < 5 ? '料这么少也出来了，运气。' : '十炉也未必出一回。') : '';
-    const gw = g >= 3 ? '三属三窍都齐了，紫装。' : g === 2 ? '' : '';
+    const gw = g >= 3 ? '三属三孔都齐了，紫装。' : g === 2 ? '' : '';
     if (a.kind === 'fixed') return '五样同出一源，稳当。' + (r.lines.length ? '头一样料上的那一条，带进去了。' : '');
-    return best + (g >= 3 ? gw : r.lines.length + r.k >= 3 ? '带出 ' + r.lines.length + ' 条副属性' + (r.k ? '、开了 ' + r.k + ' 个窍' : '') + '，不错。' : r.lines.length || r.k ? '带出点东西，留着当合成的料也好。' : (a.nk > a.ns ? '五行相克，什么也没留住。下回把相生的两样挨着摆。' : a.n < 5 ? '料少，能成就不错了。' : '成了。中规中矩。')); }
+    return best + (g >= 3 ? gw : r.lines.length + r.k >= 3 ? '带出 ' + r.lines.length + ' 条副属性' + (r.k ? '、开了 ' + r.k + ' 个孔' : '') + '，不错。' : r.lines.length || r.k ? '带出点东西，留着当合成的料也好。' : (a.nk > a.ns ? '五行相克，什么也没留住。下回把相生的两样挨着摆。' : a.n < 5 ? '料少，能成就不错了。' : '成了。中规中矩。')); }
   function tapSynth(tp) { const m = K.tapMats(tp, null, true);
     if (m && m.id) { const i = UI.slots.indexOf(null); if (i < 0) { speak('五格都放满了。点阵盘上的料可以拿下来。'); snd('ui_cancel'); return; } const used = UI.slots.filter(u => u && u.id === m.id && (u.ln || '') === (m.ln || '')).length; if (m.n - used <= 0) { snd('ui_cancel'); return; } UI.slots[i] = { id: m.id, ln: m.ln || null }; UI.res = null; UI.arm = null; UI.say = ''; snd('ui_click'); return; }
     if (m) return;
@@ -863,7 +863,7 @@
       if (e.who) textOutline(e.who === 'hero' ? '叶' : CR.whoName(e.who).slice(0, 1), r.x + 14, r.y + 14, C.green, 'rgba(6,14,19,.92)', 4); else if (e.n > 1) textOutline('×' + e.n, r.x + 18, r.y + 14, C.text, 'rgba(6,14,19,.92)', 4);
       const rl = refLv(e.id); if (rl) { ctx.font = `700 15px ${NUM()}`; ctx.textAlign = 'right'; textOutline('+' + rl, r.x + r.w - 8, r.y + 14, C.gold2, 'rgba(6,14,19,.92)', 4); }
       ctx.font = `600 15px ${KAI()}`; T(fitW(baseName(e.id), r.w - 8), r.x + r.w / 2, r.y + 104, 15, window.GEAR_COL(e.id) || C.text, KAI(), 600, 'center');
-      T(gradeWord(e.id) + (socksOf(e.id) ? ' · ' + socksOf(e.id) + '窍' : ''), r.x + r.w / 2, r.y + 122, 12, C.sub, KAI(), 500, 'center'); });
+      T(gradeWord(e.id) + (socksOf(e.id) ? ' · ' + socksOf(e.id) + '孔' : ''), r.x + r.w / 2, r.y + 122, 12, C.sub, KAI(), 500, 'center'); });
     if (np > 1) { btn(PK_PREV, '上一页', f.pp > 0 ? 'n' : 'd', 16); btn(PK_NEXT, '下一页', f.pp < np - 1 ? 'n' : 'd', 16); T((f.pp + 1) + ' / ' + np, PK.x + 312, PK_PREV.y + 22, 16, C.sub, NUM(), 600); }
     btn(PK_CLOSE, '不选了', 'n', 17); }
   function tapPicker(tp, f) { const list = pickList(f), np = Math.max(1, Math.ceil(list.length / PPER));
@@ -901,23 +901,24 @@
       T(on ? '已点 · 砸的机会减半' : nD ? '点一支' : armed('buyd') ? '再点 · 买' : FUSE.DP_PRICE + ' 灵石', c.x, DPR.y + DPR.h + 32, 12, on ? '#ffb98a' : armed('buyd') ? C.gold2 : C.dim || C.sub, KAI(), 500, 'center'); }
     // 5. 结果对比表
     if (f.res) { const R0 = f.res, b = R0.before, a = R0.res, gB = XIAN[R0.id] ? 6 : gradeByCount(b.s.length + b.k + (b.ly ? 1 : 0)), gA = gradeOf(R0.id), tier = Math.max(1, G6.tierOf(R0.id) || 1);
-      cellText('before', 0, GRADES[gB][0] + '装 · ' + b.k + ' 窍', GRADES[gB][1]); cellText('after', 0, GRADES[gA][0] + '装 · ' + a.k + ' 窍' + (a.k !== b.k ? (a.k > b.k ? ' ▲' : ' ▼') : ''), GRADES[gA][1]);
+      if (window.GEAR_TIP && ITEM_DB[R0.id]) GEAR_TIP.hot(R0.id, { x: L4.after[0], y: L4.after[1] - 34, w: L4.after[2], h: L4.after[3] + 34 });   // 11-29：合完右边「合成后」那一栏，按住 / 悬停也看得到这件的属性
+      cellText('before', 0, GRADES[gB][0] + '装 · ' + b.k + ' 孔', GRADES[gB][1]); cellText('after', 0, GRADES[gA][0] + '装 · ' + a.k + ' 孔' + (a.k !== b.k ? (a.k > b.k ? ' ▲' : ' ▼') : ''), GRADES[gA][1]);
       if (!b.s.length) cellText('before', 1, '没有副属性', C.dim); lineCells('before', 1, b.s, ln => a.lost.includes(ln) ? ['✕ ', C.red] : null);
       if (!a.s.length) cellText('after', 1, '没有副属性', C.dim); const gl = a.gained.slice(), seen = {}; lineCells('after', 1, a.s, ln => { seen[ln] = (seen[ln] || 0) + 1; const tot = a.s.filter(x => x === ln).length, gn = gl.filter(x => x === ln).length; return seen[ln] > tot - gn ? ['＋ ', C.green] : isTop(ln, tier) ? ['极 ', '#ffd75a'] : null; });
       if (a.ly && LYI[a.ly]) { const li = art('ly_' + a.ly), q = cell('after', 7); if (li) ctx.drawImage(li, q.x - 2, q.y - 15, 30, 30); cellText('after', 7, (li ? '　　' : '') + '灵韵' + LYI[a.ly].n, '#ffd75a'); }
       cellText('after', 8, a.fail ? '没合好' : a.newLy ? '多了灵韵！' : '合成了', a.fail ? C.red : a.newLy ? '#ffd75a' : C.green, 16); }
     else if (main) { const r = recLike(main.id), tier = Math.max(1, G6.tierOf(main.id) || 1), sr = subs.map(recLike), Tk = Math.min(3, r.k || 0) + sr.reduce((a, q) => a + Math.min(3, q.k || 0), 0);
-      const g0 = gradeOf(main.id); cellText('before', 0, GRADES[g0][0] + '装 · ' + socksOf(main.id) + ' 窍', GRADES[g0][1]);
+      const g0 = gradeOf(main.id); cellText('before', 0, GRADES[g0][0] + '装 · ' + socksOf(main.id) + ' 孔', GRADES[g0][1]);
       if (!linesOf(main.id).length) cellText('before', 1, '没有副属性', C.dim); lineCells('before', 1, linesOf(main.id), ln => isTop(ln, tier) ? ['最大 ', '#ffd75a'] : null);   // 极品那条挂个「极」字（合成时一定留下）
       if (r.ly && LYI[r.ly]) cellText('before', 7, '灵韵' + LYI[r.ly].n, '#ffd75a');
       if (!subs.length) { cellText('after', 0, '待合成', C.dim); cellText('after', 1, '先放副装备', C.dim); }
       else { const pf = failP(sr, f.dp && have(FUSE.DP) > 0), pool = {}; for (const q of sr) for (const l of q.s || []) { const [k, v] = CR.parse(l); if (CR.allow(ITEM_DB[main.id].slot, l)) pool[k] = Math.max(pool[k] || 0, v); }
         cellText('after', 0, '这一炉', C.sub); cellText('after', 1, '成功约' + '零一二三四五六七八九十'[Math.floor((1 - pf) * 10 + 1e-9)] + '成', pf >= .3 ? C.red : pf >= .15 ? '#d9b46a' : C.green);
-        cellText('after', 2, '灵窍合计 ' + Tk, '#cfe0f0'); cellText('after', 3, '最多合出三窍', C.sub, 13); cellText('after', 4, '带来 ' + Object.keys(pool).length + ' 条副属性', C.text);
+        cellText('after', 2, '孔合计 ' + Tk, '#cfe0f0'); cellText('after', 3, '最多合出三孔', C.sub, 13); cellText('after', 4, '带来 ' + Object.keys(pool).length + ' 条副属性', C.text);
         cellText('after', 5, f.ward ? '护灵符：原有不丢、最大必进' : linesOf(main.id).some(l => isTop(l, tier)) ? '「最大」的必留' : '每条都要摇', f.ward ? '#ffd75a' : C.sub); } }
     // 6. 左下：铸剑师的话 / 提示 / 价钱
     { const sy = K.saying(now), fee = main ? FUSE.FEE[Math.min(2, Math.max(1, G6.tierOf(main.id) || 1))] : 0;
-      const tip = sy ? K.smith() + '：' + UI.say : !main ? '点中间的大格子选一件主装备，再点下面三个小格子放同部位的副装备（一到三件）。副属性、灵窍有机会合到主装备上，最多五属三窍；合砸了会丢东西。' : !subs.length ? '点下面三个小格子放副装备。副装备越好、越多，越不容易合砸。点主装备那格可以换。' : '这一炉要 ' + fee + ' 灵石炭火钱。点副装备那格可以拿下来。';
+      const tip = sy ? K.smith() + '：' + UI.say : !main ? '点中间的大格子选一件主装备，再点下面三个小格子放同部位的副装备（一到三件）。副属性和孔都有机会合到主装备上，最多五属三孔；合砸了会丢东西。' : !subs.length ? '点下面三个小格子放副装备。副装备越好、越多，越不容易合砸。点主装备那格可以换。' : '这一炉要 ' + fee + ' 灵石炭火钱。点副装备那格可以拿下来。';
       ctx.font = `500 ${sy ? 17 : 16}px ${KAI()}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = sy ? C.gold2 : C.sub; wrap(tip, 74, 510, 300, 26, 4);
       // 剥离（11-28 夜）：左下角一个按钮，点开一张单子挑抽哪一条
       if (main) btn(B_STRIP, '剥离副属性', linesOf(main.id).length ? 'n' : 'd', 16); }
@@ -938,7 +939,7 @@
   // ---- 剥离的单子 ----
   const B_STRIP = { x: 84, y: 620, w: 236, h: 46 }, SP = { x: 290, y: 132, w: 700, h: 520 };
   const spR = i => ({ x: SP.x + 40, y: SP.y + 182 + i * 48, w: SP.w - 80, h: 42 }), SP_GO = { x: SP.x + 40, y: SP.y + SP.h - 62, w: 320, h: 46 }, SP_CLOSE = { x: SP.x + SP.w - 190, y: SP.y + SP.h - 62, w: 150, h: 46 };
-  function drawStrip(now, f) { const id = f.main.id, ls = linesOf(id), t = tierOfId(id), fee = stripFee(id), ns = have(SAND), ng = H().gold || 0; if (f.sx && !ls.includes(f.sx)) f.sx = null;
+  function drawStrip(now, f) { const id = f.main.id, ls = linesOf(id), t = tierOfId(id), fee = stripFee(id), ns = have(SAND), ng = H().gold || 0; if (f.sx && !ls.includes(f.sx)) f.sx = null; if (window.GEAR_TIP) GEAR_TIP.hotClear();   // 11-29：抽副属性那一层盖住了底下的格子，底下登记的不算
     ctx.save(); ctx.fillStyle = 'rgba(3,8,12,.74)'; ctx.fillRect(0, TOPY, 1280, 720 - TOPY); ctx.restore();
     ctx.save(); ctx.fillStyle = 'rgba(9,17,23,.97)'; ctx.fillRect(SP.x + 4, SP.y + 4, SP.w - 8, SP.h - 8); ctx.restore();   // 底下先垫一层实色：面板图是半透明的，后面合成页的字会透上来
     D('panel_well_9', SP.x, SP.y, SP.w, SP.h); ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(214,180,110,.7)'; ctx.strokeRect(SP.x + 3, SP.y + 3, SP.w - 6, SP.h - 6); ctx.restore();
@@ -965,12 +966,12 @@
     speak('抽掉了「' + CR.lineText(r.ln) + '」。' + (r.g1 < r.g0 ? GRADES[r.g0][0] + '装落到' + GRADES[r.g1][0] + '装。' : '') + '空位合成时能接一条新的。');
     if (!linesOf(r.id).length) f.strip = false; }
   function fuseSpeech(r) { const a = r.res, g = gradeOf(r.id);
-    if (a.fail) return (a.lost.length || a.lostK ? '火候没压住——' + (a.lost.length ? '「' + CR.lineText(a.lost[0]) + '」散了' : '') + (a.lost.length && a.lostK ? '，' : '') + (a.lostK ? '还闭了一个窍' : '') + '。' : '火候没压住，白烧了一炉，好在主装备没伤着。') + '副装备好些、多放几件，就不容易砸。';
-    if (a.newLy) return '……五属三窍合齐那一下，炉里多出一缕灵韵「' + LYI[a.ly].n + '」。金装。这辈子我也没见过几回。';
-    if (g === 5) return '五属三窍，红装。再往上，就看天意了。';
+    if (a.fail) return (a.lost.length || a.lostK ? '火候没压住——' + (a.lost.length ? '「' + CR.lineText(a.lost[0]) + '」散了' : '') + (a.lost.length && a.lostK ? '，' : '') + (a.lostK ? '还闭了一个孔' : '') + '。' : '火候没压住，白烧了一炉，好在主装备没伤着。') + '副装备好些、多放几件，就不容易砸。';
+    if (a.newLy) return '……五属三孔合齐那一下，炉里多出一缕灵韵「' + LYI[a.ly].n + '」。金装。这辈子我也没见过几回。';
+    if (g === 5) return '五属三孔，红装。再往上，就看天意了。';
     // 同一条数值涨了的（比如副装备上那条更高，取了高的）也说一声，不然「没合进新的」听着像白合
     const up = recOf(r.id) ? linesOf(r.id).filter(ln => { const [k, v] = CR.parse(ln), o = (r.before.s || []).find(x => CR.parse(x)[0] === k); return o && v > CR.parse(o)[1]; }).length : 0;
-    return (a.gained.length ? '合进来 ' + a.gained.length + ' 条' : '没合进新的') + (up ? '，' + up + ' 条数值往上涨了' : '') + (a.lost.length ? '，散了 ' + a.lost.length + ' 条' : '') + (a.k > (r.before.k || 0) ? '，多开了 ' + (a.k - r.before.k) + ' 个窍' : a.k < (r.before.k || 0) ? '，闭了 ' + (r.before.k - a.k) + ' 个窍' : '') + '。' + (a.lost.length && !r.snap.ward ? '想稳当，下回贴张护灵符。' : ''); }
+    return (a.gained.length ? '合进来 ' + a.gained.length + ' 条' : '没合进新的') + (up ? '，' + up + ' 条数值往上涨了' : '') + (a.lost.length ? '，散了 ' + a.lost.length + ' 条' : '') + (a.k > (r.before.k || 0) ? '，多开了 ' + (a.k - r.before.k) + ' 个孔' : a.k < (r.before.k || 0) ? '，闭了 ' + (r.before.k - a.k) + ' 个孔' : '') + '。' + (a.lost.length && !r.snap.ward ? '想稳当，下回贴张护灵符。' : ''); }
   const fxOf = (r) => ({ ok: !r.res.fail, g: Math.max(0, gradeOf(r.id)), t: performance.now() });
   function tapFuse(tp) { const f = FU(), main = f.main && ITEM_DB[f.main.id] ? f.main : null;
     if (f.pick != null) { tapPicker(tp, f); return; }
@@ -1064,14 +1065,14 @@
     drawList('镶哪一件', { sel: e => e.id === sel && e.who == UI.gwho, badge: e => { const k = socksOf(e.id); return k ? gemsOf(e.id).filter(Boolean).length + '/' + k : ''; }, dim: e => !socksOf(e.id) });
     D('panel_well_9', GD.x, GD.y, GD.w, GD.h); const st = invList(slot), np = Math.max(1, Math.ceil(st.length / GPER)); UI.gmp = Math.min(UI.gmp || 0, np - 1); const cur = st.find(q => q.tok === UI.gsk) || null; if (!cur) UI.gsk = null;
     let curTok = null;
-    if (!sel) infoWrap('点左边一件有灵窍的装备（右上角写着「镶了几颗 / 几个窍」），再点下面的一颗宝石，按「镶上」。攻击、气血、防御三种宝石（各分四阶、每阶一到五级）直接加在人身上，什么招都吃；五行灵珠在兵器、护腕、饰品上是「某系伤害」（只有那一行的招吃得到），在衣甲、鞋履上是「受到某系伤害」少几成；五颗五级灵珠能并成一颗五行灵珠。珍稀料把它身上那一条副属性带进去。换下来的退回行囊。', GD.y + 40, 5);
+    if (!sel) infoWrap('点左边一件有孔的装备（右上角写着「镶了几颗 / 几个孔」），再点下面的一颗宝石，按「镶上」。攻击、气血、防御三种宝石（各分四阶、每阶一到五级）直接加在人身上，什么招都吃；五行灵珠在兵器、护腕、饰品上是「某系伤害」（只有那一行的招吃得到），在衣甲、鞋履上是「受到某系伤害」少几成；五颗五级灵珠能并成一颗五行灵珠。珍稀料把它身上那一条副属性带进去。换下来的退回行囊。', GD.y + 40, 5);
     else { head(sel); const k = socksOf(sel), gs = gemsOf(sel);
-      if (!k) { T('这一件没有灵窍。', GD.x + 30, GD.y + 176, 19, C.gold2, KAI(), 600); infoWrap('打造时有机会开窍（料多、相生多，开得多）；也可以拿它当主装备去「合成」，把副装备的窍合过来。', GD.y + 212, 2); }
+      if (!k) { T('这一件没有孔。', GD.x + 30, GD.y + 176, 19, C.gold2, KAI(), 600); infoWrap('打造时有机会开孔（料多、相生多，开得多）；也可以拿它当主装备去「合成」，把副装备的孔合过来。', GD.y + 212, 2); }
       else { UI.sock = Math.min(UI.sock || 0, k - 1); curTok = gs[UI.sock];
         for (let i = 0; i < k; i++) { const r = skR(i), on = UI.sock === i, g = gs[i]; D(on ? 'card_s_9' : 'card_n_9', r.x, r.y, r.w, r.h);
           if (g) { try { itemIcon(tokItem(g), r.x + r.w / 2, r.y + 44, 30); } catch (e) {} const q = tokInfo(g, sel); ctx.font = `600 15px ${KAI()}`; T(fitW(q.eff && ctx.measureText(q.eff).width > r.w - 8 && q.short ? q.short : (q.eff || '—'), r.w - 8), r.x + r.w / 2, r.y + 96, 15, q.off ? C.sub : C.green, KAI(), 600, 'center');
             if (q.hint) { ctx.font = `500 12px ${KAI()}`; T(fitW(q.hint, r.w - 8), r.x + r.w / 2, r.y + 114, 12, C.dim, KAI(), 500, 'center'); } }   // r491：跟穿戴者本命对不上的「X系伤害」，灰一点、底下一行小字
-          else { const se = art('socket_empty') || R.art('socket_empty'); if (se) ctx.drawImage(se, r.x + r.w / 2 - 34, r.y + 14, 68, 68); else { ctx.save(); ctx.strokeStyle = 'rgba(194,173,120,.5)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.arc(r.x + r.w / 2, r.y + 48, 28, 0, 7); ctx.stroke(); ctx.restore(); } T('空窍', r.x + r.w / 2, r.y + 102, 15, C.sub, KAI(), 600, 'center'); } }
+          else { const se = art('socket_empty') || R.art('socket_empty'); if (se) ctx.drawImage(se, r.x + r.w / 2 - 34, r.y + 14, 68, 68); else { ctx.save(); ctx.strokeStyle = 'rgba(194,173,120,.5)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.arc(r.x + r.w / 2, r.y + 48, 28, 0, 7); ctx.stroke(); ctx.restore(); } T('空孔', r.x + r.w / 2, r.y + 102, 15, C.sub, KAI(), 600, 'center'); } }
         if (curTok) btn(B_OFF, isMatTok(curTok) ? '取下这一样' : '取下这一颗', 'n', 16); } }
     T('行囊里能镶的' + (st.length ? '（点一颗选中）' : '') + (slot ? (ATK_SLOT[slot] ? '　攻击位：攻击宝石 / 灵珠' : '　防御位：气血、防御宝石 / 灵珠') : ''), GD.x + 30, GD.y + 294, 15, C.sub);
     if (!st.length) T('一颗灵珠都没有。五枚同一行的精，到「打造」那一页炼一颗。', GD.x + 30, GD.y + 340, 16, C.sub);
@@ -1093,7 +1094,7 @@
         btn(B_MERGE, lack || (armed('up') ? '再点一次 · 升阶' : '三颗升阶 · 灵石 ' + UPT[FIXG[cur.el][5] + 1].fee), lack ? 'd' : armed('up') ? 'p' : 'n', 16); }
       else if (!cur.mat && !cur.fix && !cur.top && cur.lv === 5) { const miss = WX_MISS(), lack = miss.length ? '还缺' + miss.map(elN).join('') + '五级' : ng < WX_FEE ? '灵石不够（要 ' + WX_FEE + '）' : '';   // r491：五色合一
         btn(B_MERGE, lack || (armed('wx5') ? '再点一次 · 五色合一' : '五色合一 · 灵石 ' + WX_FEE), lack ? 'd' : armed('wx5') ? 'p' : 'n', 16); }
-      if (sel && socksOf(sel)) btn(B_SET, curTok === cur.tok ? '窍里就是这一颗' : curTok ? '换上这一' + (cur.mat ? '样' : '颗') : '镶　上', curTok === cur.tok ? 'd' : 'n', 18); } }
+      if (sel && socksOf(sel)) btn(B_SET, curTok === cur.tok ? '孔里就是这一颗' : curTok ? '换上这一' + (cur.mat ? '样' : '颗') : '镶　上', curTok === cur.tok ? 'd' : 'n', 18); } }
   function setTok(id, i, tok) { const G = (H().gems = H().gems || {}), a = gemsOf(id), old = a[i]; a[i] = tok || null; G[id] = a; if (!a.some(Boolean)) delete G[id]; if (old) giveTok(old); return old; }
   function tapInlay(tp) { const e = tapList(tp); if (e && e !== true) { if (UI.gsel !== e.id || UI.gwho != e.who) { UI.gsel = e.id; UI.gwho = e.who; UI.sock = 0; UI.arm = null; UI.say = ''; snd('ui_click'); } return; } if (e === true) return;
     const sel = UI.gsel && ITEM_DB[UI.gsel] ? UI.gsel : null, slot = sel ? ITEM_DB[sel].slot : null, k = sel ? socksOf(sel) : 0, st = invList(slot), np = Math.max(1, Math.ceil(st.length / GPER));
@@ -1151,7 +1152,7 @@
   // 头一回在新规矩下见铸剑师：把变了的几条说一遍
   { const o = R.talk; R.talk = async function () { const f = F(); if (f.forge3_met && !f.gf467_met) { f.gf467_met = 1; const sm = '铸剑师';
       await say(sm, '炉子我改过了。如今三样料就能开炉：五样出兵器或衣甲，四样出护腕或鞋，三样出饰品或鞋。料少省事，出的东西也差些。');
-      await say(sm, '打出来的东西看颜色：副属性、灵窍越多，颜色越往上走——白、绿、蓝、紫，紫是炉子里打得出的顶了。');
+      await say(sm, '打出来的东西看颜色：副属性越多、孔越多，颜色越往上走——白、绿、蓝、紫，紫是炉子里打得出的顶了。');
       await say(sm, '再往上的橙、红、金，得去「合成」那一页：拿一件当主装备，把同部位的副装备合进去。会合砸，护灵符能保住原有的。'); }
     return o.apply(this, arguments); }; }
 
