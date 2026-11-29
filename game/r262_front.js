@@ -10,7 +10,7 @@
     { k: 'lin_gatekeeper', map: 'qy_town', name: '林府门房' },
     // R273（作者 11-13 晚：「管事为什么还是侧脸朝着那边」）：府中管事、城主府主簿、宝库守阁人、林府管事 / 老管事、老管家、青竹小院管家
     // 共用的那个管事，凡是站着不走动的，都换成正面站、双手拢袖。据点长老、执事长老另有样子，不动。
-    { k: 'steward_front', map: '*', match: n => (n.key === 'steward_elder' || n.cx === 'steward_elder') && !['据点长老', '执事长老'].includes(n.name) },
+    { k: 'steward_front', map: '*', match: n => (n.key === 'steward_elder' || n.cx === 'steward_elder') && !['据点长老', '执事长老', '守剑长老'].includes(n.name) },   // r502：执事长老改名守剑长老（r502_towergate.js），照旧不动
   ];
   const hit = (s, n) => s.match ? s.match(n) : n.name === s.name;
   const FR = {}, BLANK = document.createElement('canvas'); BLANK.width = BLANK.height = 1;   // 图还没到：先什么都不画（不要出占位小人）

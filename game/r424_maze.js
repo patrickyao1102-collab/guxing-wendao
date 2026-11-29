@@ -3,14 +3,14 @@
 // 地图是 Codex R418 用素材一件件拼的（tools/r424_build.py 转成 r424/）：底图 + 按行切开的前景（人从墙后走过会被挡住）+ 会换态的机关和门。
 // 玩法：迷宫里有三处机关（一层照魂灯 / 二层绞盘），三处都开了，首领那道门才开；路上散着遗物，点了有一段话（剧本作者看过）；
 //       走着走着会撞上塔里的怪（像仙剑锁妖塔一样是暗雷），比外面的凶、经验多五成；门开了去找首领，打赢放故事、收进镇妖图卷。
-// 入口：云海后庭淬剑潭边的铸剑师（r394：点他选「进万妖塔」）。塔下荒原（Codex R412）到了以后改成先到荒原、再从塔门选层。
+// 入口：天剑宗演武广场悬剑台旁的守剑长老（r502，作者 11-29 改；原来是云海后庭淬剑潭边的铸剑师）。先到塔下荒原（r472），再从镇妖碑 / 塔门选层。
 (function () {
   const META = window.R424_META; if (!META || !window.TOWER || typeof TMAPS === 'undefined' || typeof IMG === 'undefined') return;
   // 作者 11-28 手机上玩：「地上的香炉、椅子不知道为什么放在那里」——一层这几样随手摆的小摆件先撤掉（一层整个在按 R436 / R439 重做）
   try { if (META.f1) META.f1.objs = META.f1.objs.filter(o => !/^r424_(incense|table|fallen_screen)/.test(o.name)); } catch (e) {}
   const F = () => (S.flags = S.flags || {}), TS64 = 64, CS = 40, P = (x, y) => [x / TS64 - .5, y / TS64 - .8];
   const ST = n => { const t = F().tw || (F().tw = {}); return t['f' + n] || (t['f' + n] = { mech: [], relic: [], gate: 0, seen: 0, chest: 0 }); };
-  const BACK = ['qingzhu_upper_pavilion', ...P(-200, 640)];   // 出塔回到铸剑师身边
+  const BACK = ['qingzhu_upper_pavilion', ...P(-200, 640)];   // 出塔回到铸剑师身边（r472 认这个地点，改送回塔下荒原的法坛；r502 法坛再回演武广场）
   const NEED_LV = { 1: 1, 2: 1 };   // 作者 11-28 13:04：不设等级门槛，能跟铸剑师说上话就能进；打不过就多练练
   // ---------- 各层的话（剧本：Claude 写、Gemini 润色、作者看过） ----------
   const TXT = {
@@ -128,13 +128,13 @@
       const pr = TOWER.fightMobs(n, set); await fadeIn(260); const win = await pr; S.scene = drawMap;
       if (!win) { partyRevive(.3); const p = world.player, E = META['f' + n].entrance.center; p.x = E[0]; p.y = E[1] - 70; toast('败下阵来……回到入口', 2600); }
       await fadeIn(240); } catch (e) { console.warn('R424 enc', e); } finally { STEP.busy = false; world.locked = false; } }
-  // ---------- 进塔：铸剑师那里选层 ----------
+  // ---------- 进塔：选层（老入口，r469 / r472 已经换掉，留着当后备；r502 说话的人改成守剑长老）----------
   async function enter() { const lv = (S.hero && S.hero.lv) || 1;
     const opts = [1, 2].map(n => { const ok = n === 1 || TOWER_STORY.cleared(n - 1); return '第' + '一二'[n - 1] + '层 · ' + (n === 1 ? '彼岸花海' : '北关雪城') + (TOWER_STORY.cleared(n) ? '（已镇）' : ok ? '' : '（封印未启）'); });
     const i = await choose('万妖塔', [...opts, '算了']); if (i < 0 || i >= 2) return; const n = i + 1;
-    if (n > 1 && !TOWER_STORY.cleared(n - 1)) { await say('铸剑师', '第' + '一二三'[n - 2] + '层还镇着东西，上不去。'); return; }
-    if (lv < NEED_LV[n]) { await say('铸剑师', '这身骨头进去，只够给里头的东西添点花肥。到 ' + NEED_LV[n] + ' 级再来。'); return; }
-    if (!F().tw_told) { F().tw_told = 1; await say('铸剑师', '潭底下压着一座塔，九层，层层镇着上古的凶物。我守这潭，也守这道门。'); await say('铸剑师', '进去了，生死自理。打不过就往回跑——入口那块地方，它们不敢靠近。'); }
+    if (n > 1 && !TOWER_STORY.cleared(n - 1)) { await say('守剑长老', '第' + '一二三'[n - 2] + '层还镇着东西，上不去。'); return; }
+    if (lv < NEED_LV[n]) { await say('守剑长老', '这身骨头进去，只够给里头的东西添点花肥。到 ' + NEED_LV[n] + ' 级再来。'); return; }
+    if (!F().tw_told) { F().tw_told = 1; await say('守剑长老', '这柄悬剑底下镇着一座塔，九层，层层镇着凶戾之物。老夫守这柄剑，也守这道门。'); await say('守剑长老', '进去了，生死自理。打不过就往回跑——入口那块地方，它们不敢靠近。'); }
     const M = META['f' + n], E = M.entrance.center; await goMap('wyt_f' + n, ...P(E[0], E[1] - 70), 'up');
     if (!ST(n).seen) { ST(n).seen = 1; world.locked = true; try { await lines(TXT[n].intro); } finally { world.locked = false; } } }
   TOWER.enter = enter; TOWER.MAZE = { ST, TXT, META, build, MECH, key, ld, lines, curN, P };

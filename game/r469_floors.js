@@ -8,7 +8,8 @@
 //   · 明雷：地图上飘鬼火（代码画，r200 那一套），碰到才开打；塔里不要暗雷。
 //   · 首领：走进内苑 B 格（首领台）→ 对话 → 开战（二层玄锋、三层霁月、四层焚羽）。五、六层首领还没有战斗数据，台前先立一块「镇魔碑」，不开打。
 //   · M 键地图：全黑，只亮首领台，红点是自己（跟一层一样，路要自己找）。
-// 入口：铸剑师那里「进万妖塔」的选层（原来在 r424 的 TOWER.enter，这里换成一到六层都能选；测试版不设等级门槛、也不要求先打过上一层）。
+// 入口：「进万妖塔」的选层（原来在 r424 的 TOWER.enter，这里换成一到六层都能选；测试版不设等级门槛、也不要求先打过上一层）。
+//   r472 又在前面加了塔下荒原（选层改在镇妖碑）；r502（11-29）起「进万妖塔」在演武广场守剑长老那里，不再是铸剑师。
 // 旧的二层单张迷宫（r424 的 wyt_f2）还留着当回退：测试面板能切回去（记在本机）。
 (function () {
   const MZ = window.TOWER && TOWER.MAZE, META = window.R469_META;
@@ -347,13 +348,13 @@
     if (big) { ctx.save(); ctx.font = `600 16px ${typeof FONT !== 'undefined' ? FONT : 'serif'}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#0a0606'; ctx.fillRect(0, cy + R + 46, W, 44); ctx.fillStyle = '#e8c9c0'; ctx.fillText('红点是你，红光处是首领。路，要自己找。' + (typeof GX_TOUCH !== 'undefined' && GX_TOUCH ? '　点任意处关闭' : '　点任意处或按 M 键关闭'), cx, cy + R + 66); ctx.restore(); } }
   // 作者 11-29 04:18：这一层首领打过（tw_clear_N）以后不再全黑，小地图 / M 键地图照常画（再来时能看全景）
   drawMapHud = (orig => function () { orig.apply(this, arguments); try { if (cur() && !(S.flags && S.flags['tw_clear_' + cur()[0]]) && S.hud !== false && !S.menu && !dialog && !choice) drawTowerMap(); } catch (e) {} })(drawMapHud);
-  // ---------- 铸剑师那里选层：一到六层（测试版不设门槛） ----------
+  // ---------- 选层：一到六层（测试版不设门槛；r472 起由荒原镇妖碑选层，这里留作后备；r502 说话的人改成守剑长老） ----------
   const NAME = { 1: '彼岸花海', 2: '北关雪城', 3: '沉渊龙宫', 4: '焚羽丹房', 5: '山神古城', 6: '阴兵宫城' };
   const enterOld = TOWER.enter;
   async function enter() { const ns = [1, ...FLOORS];
     const opts = ns.map(n => '第' + CN[n - 1] + '层 · ' + NAME[n] + (window.TOWER_STORY && TOWER_STORY.cleared(n) ? '（已镇）' : ''));
     const i = await choose('万妖塔', [...opts, '算了']); if (i < 0 || i >= ns.length) return; const n = ns[i];
-    if (!F().tw_told) { F().tw_told = 1; await say('铸剑师', '潭底下压着一座塔，九层，层层镇着上古的凶物。我守这潭，也守这道门。'); await say('铸剑师', '进去了，生死自理。打不过就往回跑——入口那块地方，它们不敢靠近。'); }
+    if (!F().tw_told) { F().tw_told = 1; await say('守剑长老', '这柄悬剑底下镇着一座塔，九层，层层镇着凶戾之物。老夫守这柄剑，也守这道门。'); await say('守剑长老', '进去了，生死自理。打不过就往回跑——入口那块地方，它们不敢靠近。'); }
     if (n === 1 || (n === 2 && OLD2)) { const Mo = MZ.META['f' + n], E = Mo.entrance.center; await goMap('wyt_f' + n, ...P(E[0], E[1] - 70), 'up');
       if (!MZ.ST(n).seen) { MZ.ST(n).seen = 1; world.locked = true; try { await lines(MZ.TXT[n].intro); } finally { world.locked = false; } } return; }
     const [x, y] = ctr(...land(n, M(n, 'a').entry)); await goMap(MAPN(n, 'a'), ...P(x, y - 20), 'up');

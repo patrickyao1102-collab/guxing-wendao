@@ -95,7 +95,7 @@
   // 花墙（内苑 G 格）开没开
   function applyGate() { try { if (curZ() !== 'c') return; const T = world.map.T, M = Z('c'); M.grid.forEach((row, R) => [...row].forEach((ch, C) => { if (ch !== 'G') return;
       for (let r = R * TSZ / CS; r < (R + 1) * TSZ / CS; r++) for (let c = C * TSZ / CS; c < (C + 1) * TSZ / CS; c++) if (T.block[r]) T.block[r][c] = ST().gate ? 0 : 1; })); } catch (e) {} }
-  // 进塔：铸剑师那里选了第一层 → 外苑
+  // 进塔：选了第一层 → 外苑（r502：进塔的人现在是演武广场的守剑长老，经塔下荒原选层）
   goMap = (orig => async function (name, c, r, face) { if (name === 'wyt_f1') { const s = ctr(...START.a); return orig.call(this, MAPN('a'), ...P(s[0], s[1] + 60), 'up'); } return orig.apply(this, arguments); })(goMap);
   tileSetMap = (orig => function (m) { const prev = world && world.mapName, z = zoneOf(m); if (z) { loadCore(z); loadRest(z); }
     const res = orig.apply(this, arguments);
