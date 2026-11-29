@@ -1001,7 +1001,7 @@
     f.main = { id: r.id, who: main.who }; f.subs = [null, null, null]; if (f.ward && have(FUSE.WARD) <= 0) f.ward = false; if (f.dp && have(FUSE.DP) <= 0) f.dp = false; f.res = { id: r.id, res: r.res, before: r.before, snap: r.snap }; f.snap = r.snap; f.fx = fxOf(f.res);
     if (r.res.fail) { try { S.flash = .2; S.flashColor = '#7a2a1a'; S.shake = 6; playSnd('sfx_hurt', .5); } catch (e) {} }
     else { if (gradeOf(r.id) >= 5) K.burst(MC.x, MC.y, 'jin', 1.4); try { S.flash = .18; S.flashColor = '#ffe9b8'; playSnd('jingle_levelup', .45); } catch (e) {} snd('sfx_sword_ring', .6); }
-    speak(fuseSpeech(f.res) + (have(FUSE.UNDO) > 0 && !F().r498_utip ? (F().r498_utip = 1, '不满意的话，可以撤回重来。') : '')); }
+    speak(fuseSpeech(f.res) + (have(FUSE.UNDO) > 0 && !F().r498_utip ? (F().r498_utip = 1, '若是不合心意，用溯洄玉撤回重来便是。') : '')); }
   const FUSE_UI = { MCR, SCR, WR, B_FUSE, B_REDO, B_UNDO, DPR, PK, pkR, PK_CLOSE, pickList: () => pickList(FU()), FU };   // 给测试脚本点格子用
 
 
