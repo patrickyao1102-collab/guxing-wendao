@@ -70,6 +70,17 @@
   const setHidden = v => { for (const a of party()) if (a) a.hidden = v; };
   async function whiteOut(ms) { S.flashColor = '#fff7e2'; const t0 = performance.now(); while (performance.now() - t0 < ms) { S.flash = Math.min(1, (performance.now() - t0) / ms) + .05; await wait(16); } S.flash = 1.05; }
 
+  // ---------- 配乐（小云雀 11-30，作者：「这两个配乐都好好听」）----------
+  //   B 版 20 秒 → 开阵专用（lib_r503_kaizhen）；A 版 25 秒 → 留作激动人心的时刻（重大喜事、主角受人称赞等），先进配乐库（lib_r503_jiang），以后剧情要用直接调
+  try { const lib = window.BGM_LIB && BGM_LIB.tracks, G = '开阵 / 激昂（小云雀 11-30）';
+    if (lib) { if (BGM_LIB.groups && !BGM_LIB.groups.includes(G)) BGM_LIB.groups.push(G);
+      lib.lib_r503_kaizhen = { no: '阵1', name: '开阵（悬剑台入塔）', group: G, kind: 'bgm', file: 'r503/bgm/kaizhen.mp3', vol: .8, desc: '小云雀 Seed Audio 1.0 · 20 秒，古琴剑鸣起势、十五秒全奏爆发；悬剑台开阵演出用' };
+      lib.lib_r503_jiang = { no: '阵2', name: '激昂（大喜事 / 受人称赞）', group: G, kind: 'bgm', file: 'r503/bgm/jiang.mp3', vol: .8, desc: '小云雀 Seed Audio 1.0 · 25 秒，第一版开阵曲；作者定为激动人心的时刻备用' }; } } catch (e) {}
+  const KZ_AT = 8.5;   // 从第 8.5 秒放起：光幕升起那一下正好接上全奏爆发（第 15 秒前后）
+  const music = () => { try { if (!(window.BGM29 && BGM_LIB && BGM_LIB.tracks.lib_r503_kaizhen)) return; BGM29.play('lib_r503_kaizhen', { at: KZ_AT, fin: .5 });
+    // 第一次放时文件还没载完，seek 不生效：载到能 seek 了再跳到 KZ_AT（照 r481 seekWhenReady）
+    let n = 0; const id = setInterval(() => { try { const a = AUD.bgm && AUD.bgm.a; if (++n > 60 || AUD.bgmName !== 'lib_r503_kaizhen') return clearInterval(id); if (a && a.readyState >= 1) { if (a.currentTime < KZ_AT - .6) a.currentTime = KZ_AT; clearInterval(id); } } catch (e) { clearInterval(id); } }, 50); } catch (e) {} };
+
   // ---------- 开阵入塔 ----------
   let BUSY = false;
   async function enterCine() { const first = !F().r503_seen; F().r503_seen = 1;
@@ -82,6 +93,7 @@
     for (const a of party()) if (a) a.face = 'up';
     preload(); for (let k = 0; k < 40 && !allReady(); k++) await wait(100);   // 图集最多等 4 秒，没到的段跳过
     await wait(first ? 350 : 150);
+    music();
     // 2. 长老掐剑诀
     const dr = elderPlay('D_raise'); if (dr) { await wait(dr); elderPlay('D_hold'); }
     // 3. 阵纹亮、悬剑醒
@@ -146,5 +158,6 @@
     const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r503]')) add(); }).observe(p, { childList: true }); };
     if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
 
+  window.R503_MUSIC = music;
   window.R503 = { SEQ, DSEQ, play, stop, enterCine, arriveCine, elderPlay, elderStop, SPOT, RING, SWORD, DSC: .5 };
 })();
