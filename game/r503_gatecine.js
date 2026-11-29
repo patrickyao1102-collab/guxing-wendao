@@ -21,7 +21,7 @@
 
   // ---------- 帧动画 ----------
   // 每段：back 画在人物脚下（tileAmbientLow），front 画在人物上面（tileAmbientHigh）。
-  // Codex R503（11-30 交付，第一版金色；配色方案作者在挑，挑定后同名覆盖 towergate/ 里的图集即可）。帧表照 Codex 说明.md；图集已缩成 1 倍。
+  // Codex R503（11-30 交付）帧表照 Codex 说明.md；图集已缩成 1 倍。第一版是金色，作者嫌厚重：白天先换成月白青辉、夜里淡金白玉（Claude 按 Codex 四套配色方案的色调从金色版调色，Codex 重新设计的光效到了再整套覆盖）。
   const A = { w: 640, h: 640, ax: 320, ay: 512, at: RING, layers: ['back', 'front'] }, B = { w: 320, h: 704, ax: 160, ay: 640, at: SWORD, layers: ['back', 'front'] }, C = { w: 640, h: 960, ax: 320, ay: 832, at: RING, layers: ['back', 'front'] };
   const SEQ = {
     A_ignite: { ...A, n: 30, fps: 20, cols: 25 }, A_open: { ...A, n: 24, fps: 16, cols: 24, loop: true }, A_fade: { ...A, n: 16, fps: 20, cols: 16 },
@@ -35,7 +35,9 @@
   const DW = 164, DH = 240;
   const IMGS = {};
   const ORDER_ = 0;
-  const img = (id, ly) => { const k = id + '_' + ly; if (IMGS[k] !== undefined) return IMGS[k]; IMGS[k] = null; const im = new Image(); im.onload = () => { IMGS[k] = im; }; im.src = 'towergate/' + k + '.webp'; return null; };
+  // 白天 / 夜里两套光色（作者 11-30 07:12：「白天跟晚上用两套光效」）：白天月白青辉（towergate/），夜里淡金白玉（towergate/night/）
+  const NIGHT = () => { try { return !!(window.TOD && TOD() === 'night'); } catch (e) { return false; } };
+  const img = (id, ly) => { const v = NIGHT() ? 'night/' : '', k = v + id + '_' + ly; if (IMGS[k] !== undefined) return IMGS[k]; IMGS[k] = null; const im = new Image(); im.onload = () => { IMGS[k] = im; }; im.src = 'towergate/' + k + '.webp?v=2'; return null; };
   const live = [];   // 正在放的 { id, t0, at, alpha }
   function play(id, o = {}) { const q = SEQ[id]; if (!q) return null; for (const ly of q.layers) img(id, ly); const e = { id, t0: performance.now(), at: o.at || q.at, alpha: o.alpha == null ? 1 : o.alpha }; live.push(e); return e; }
   function stop(e) { const i = live.indexOf(e); if (i >= 0) live.splice(i, 1); }
@@ -129,8 +131,8 @@
   // 荒原法坛「回演武广场」→ 落点改到悬剑正前方，进图后放落地演出
   R502.HOME_AT = SPOT[0].slice(); R502.HOME[1] = SPOT[0][0] / 64 - .5; R502.HOME[2] = SPOT[0][1] / 64 - .8;
   goMap = (o => async function (name, c, r, face) { try { if (name === MAP && world && world.mapName === WASTE) ARRIVE = true; } catch (e) {} return o.apply(this, arguments); })(goMap);
-  let PRE = false; const preload = () => { if (PRE) return; PRE = true; for (const id in SEQ) for (const ly of SEQ[id].layers) img(id, ly); for (const id in DSEQ) dimg(id); };
-  const allReady = () => Object.keys(SEQ).every(id => SEQ[id].layers.every(ly => IMGS[id + '_' + ly])) && Object.keys(DSEQ).every(id => DIM[id]);
+  let PRE = ''; const preload = () => { const v = NIGHT() ? 'n' : 'd'; if (PRE === v) return; PRE = v; for (const id in SEQ) for (const ly of SEQ[id].layers) img(id, ly); for (const id in DSEQ) dimg(id); };
+  const allReady = () => Object.keys(SEQ).every(id => SEQ[id].layers.every(ly => img(id, ly))) && Object.keys(DSEQ).every(id => DIM[id]);
   updateMap = (o => function (dt) { const r = o.apply(this, arguments); try { if (world.mapName === MAP) preload(); } catch (e) {}
     try { if (ARRIVE && world.mapName === MAP && S.scene === drawMap && !(window.MAP_LOADING && MAP_LOADING()) && !(S.fade > .05)) { ARRIVE = false; arriveCine().catch(e => { console.warn('R503 arrive', e); world.locked = false; }); } } catch (e) {}
     return r; })(updateMap);
