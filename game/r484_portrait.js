@@ -6,8 +6,8 @@
 // 开战时右边划进来的大立绘（r434/cut_jiangheng）本来就好看，不动。
 (function () {
   if (typeof IMG === 'undefined') return;
-  const LSK = 'gx_r484_jh', NAME = { A: 'A 回眸浅笑', B: 'B 朱瞳侧望', C: 'C 抬眼含笑', old: '旧版' };
-  let MODE = 'B'; try { const v = localStorage.getItem(LSK); if (v && NAME[v]) MODE = v; } catch (e) {}
+  const LSK = 'gx_r484_jh', NAME = { D: 'D R487 定稿（新）', A: 'A 回眸浅笑', B: 'B 朱瞳侧望', C: 'C 抬眼含笑', old: '旧版' };
+  let MODE = 'D'; try { const v = localStorage.getItem(LSK + '_2'); if (v && NAME[v]) MODE = v; } catch (e) {}   // 作者 11-30 08:52「立绘讲过多少遍了，要换」→ 默认换成 Codex R487 定稿（D）；旧的记号作废，改存 _2
   const NEW = {};
   const want = v => { if (v === 'old' || NEW[v]) return; const im = new Image(); im.src = 'r484/p_jiangheng_' + v + '.webp?v=1'; NEW[v] = im; };
   want(MODE);
@@ -16,14 +16,14 @@
     try { Object.defineProperty(IMG, key, { configurable: true, enumerable: true, set(x) { old = x; },
       get() { if (MODE === 'old') return old; const im = NEW[MODE]; return im && im.complete && im.naturalWidth ? im : old; } }); } catch (e) {}
   }
-  function set(v) { MODE = v; want(v); try { localStorage.setItem(LSK, v); } catch (e) {} mark(); }
+  function set(v) { MODE = v; want(v); try { localStorage.setItem(LSK + '_2', v); } catch (e) {} mark(); }
   // ---------- 测试面板 ----------
   let row = null;
   function mark() { if (row) for (const b of row.querySelectorAll('button[data-v]')) b.className = b.dataset.v === MODE ? 'on' : ''; }
   try { const add = () => { const p = document.getElementById('dbgPanel'); if (!p || p.querySelector('[data-r484]')) return;
       const h = document.createElement('h4'); h.textContent = '11-29 新加 · 绛蘅对话立绘（Codex R468 新画，记在本机）'; h.setAttribute('data-r484', '1');
       row = document.createElement('div'); row.className = 'row';
-      for (const v of ['A', 'B', 'C', 'old']) { const b = document.createElement('button'); b.textContent = '绛蘅立绘：' + NAME[v]; b.dataset.v = v; b.onclick = () => { set(v); try { say('绛蘅', '嘘——轻些。他正梦见老伴呢，在给她梳头，别吵醒他。'); } catch (e) {} }; row.appendChild(b); }
+      for (const v of ['D', 'A', 'B', 'C', 'old']) { const b = document.createElement('button'); b.textContent = '绛蘅立绘：' + NAME[v]; b.dataset.v = v; b.onclick = () => { set(v); try { say('绛蘅', '嘘——轻些。他正梦见老伴呢，在给她梳头，别吵醒他。'); } catch (e) {} }; row.appendChild(b); }
       p.appendChild(h); p.appendChild(row); mark(); };
     const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r484]')) add(); }).observe(p, { childList: true }); };
     if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
