@@ -14,7 +14,7 @@
   const CFG = { a: { text: '#F4E9D3', narr: '#E6D9BE', name: '#F5E7BF', ff: '#EBDDBC', ffOn: '#FFE9A8' }, b: { text: '#2E2218', narr: '#4A3A2A', name: '#35261A', ff: '#3A2A1C', ffOn: '#8C2F22' } };
   if (MODE !== 'off') { let n = 0; const iv = setInterval(() => { if (ok(MODE) || MODE === 'off' || ++n > 30) return clearInterval(iv); load(MODE); }, 3000); }
   // 立绘真正有画的左右范围（透明边不算）；跨域读不了像素就当整张都有画
-  const TX_P = 250, PSC = { r525_p_chen: .8 };   // 陈伯立绘只到腰、人画得满，同样高度显得大一圈——缩到和别人头身一样
+  const TX_P = 84, PSC = { r525_p_chen: .8 };   // 陈伯立绘只到腰、人画得满，同样高度显得大一圈——缩到和别人头身一样
   const BB = new WeakMap();
   function bbox(im) { let r = BB.get(im); if (r) return r; r = { l: 0, r: 1 };
     try { const w = 64, h = Math.max(1, Math.round(64 * im.height / im.width)), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(im, 0, 0, w, h); const px = g.getImageData(0, 0, w, h).data; let mn = w, mx = -1;
