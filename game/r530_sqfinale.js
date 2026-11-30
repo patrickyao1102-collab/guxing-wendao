@@ -24,3 +24,12 @@
     return orig.apply(this, arguments);
   })(say);
 })();
+
+// ---- 收尾配音（R227 那套：说话人 + 台词开头几个字 → r227/vo/<id>.mp3）----
+// 11-30 晚：同心剑穗结尾——裴昭、沈知微（小云雀 Seed Audio 1.5，各一个新音色，一人连说一条再切开，逐句语音识别核过）
+(function () {
+  const add = () => { const R = window.R227VO; if (!R || R._r530) return !!R; R._r530 = 1;
+    R.V.push(['裴昭', '知微醒醒', 'pz_1'], ['裴昭', '听见了就好', 'pz_2'], ['裴昭', '叶道友救命之恩', 'pz_3'],
+      ['沈知微', '阿昭', 'zw_1'], ['沈知微', '我知道师尊已经兵解', 'zw_2'], ['沈知微', '你一直在外头唤我', 'zw_3'], ['沈知微', '多谢几位道友', 'zw_4']); return true; };
+  if (!add()) { const t = setInterval(() => { if (add()) clearInterval(t); }, 500); }
+})();
