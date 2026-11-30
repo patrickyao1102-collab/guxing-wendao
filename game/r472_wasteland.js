@@ -124,7 +124,7 @@
   function loadTower() { if (TW.st) return; TW.st = 1;
     const ok = () => { try { TOWER3D.ready.then(() => { TW.st = 2; TOWER3D.setLit(dispLit(), true); }, e => { console.warn('R472 塔贴图', e); TW.st = 3; }); } catch (e) { TW.st = 3; } };
     if (window.TOWER3D) return ok();
-    const s = document.createElement('script'); s.src = 'r472/tower3d.js?v=1'; s.onload = ok; s.onerror = () => { TW.st = 3; }; document.head.appendChild(s); }
+    const s = document.createElement('script'); s.src = 'r472/tower3d.js?v=2'; s.onload = ok; s.onerror = () => { TW.st = 3; }; document.head.appendChild(s); }
   { const o = window.MAP_EXTRA_READY; window.MAP_EXTRA_READY = m => { let a = 1; try { a = o ? o(m) : 1; } catch (e) {} if (a == null) a = 1; if (m !== ID) return a;
       loadCore(); loadRest(); loadTower(); const ks = CORE.map(K); const n = ks.filter(k => got[k]).length + (TW.st >= 2 ? 1 : 0); return Math.min(a, n / (ks.length + 1)); }; }
 
@@ -197,7 +197,8 @@
   const frameAt = (fr, ms, t, ph) => { const n = fr.length, f = (t * 1000 / ms + ph) % n, i = Math.floor(f); return [fr[i], fr[(i + 1) % n], f - i]; };
   function blend(fr, ms, t, ph, x, y, w, h, a) { const [f0, f1, u] = frameAt(fr, ms, t, ph), i0 = IMG[K(f0)], i1 = IMG[K(f1)]; if (!i0) return; const s = u * u * (3 - 2 * u);
     const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * a; ctx.drawImage(i0, x, y, w, h); if (i1 && s > .01) { ctx.globalAlpha = a0 * a * s; ctx.drawImage(i1, x, y, w, h); } ctx.globalAlpha = a0; }
-  const STELE_GLOW = { a: 0 };
+  const STELE_GLOW = { a: 0 }, PADG = { a: 0, armed: false, busy: false };
+  const padOn = p => { const dx = (p.x - PAD[0]) / 175, dy = (p.y - OY - (PAD[1] + 40)) / 82; return dx * dx + dy * dy < 1; };
   drawBaked = (orig => function (o, now) { if (!o || o.id !== 'r472_obj') return orig.apply(this, arguments);
     const d = o.r472, kind = d[1];
     if (kind === 'tower') { if (TW.st === 2) try { TOWER3D.draw(ctx, TX, TY + OY, TSC, now); } catch (e) { if (!TW.err) { TW.err = 1; console.warn('R472 塔', e); } } return; }
@@ -205,7 +206,17 @@
     if (kind === 'rift') return blend(fr, 900, now, ph, o.x, o.y, o.w, o.h, 1);                                   // 地裂：暗红脉动，原来 310 毫秒一跳，放慢成一呼一吸
     if (kind === 'mist') { const dx = Math.sin(now * .09 + d[2] * .01) * 26; return blend(fr, 1100, now, ph, o.x + dx, o.y, o.w, o.h, .92); }   // 崖下血雾：慢慢翻、慢慢漂
     if (kind === 'haze') { const dx = Math.sin(now * .07) * 40; return blend(fr, 1300, now, ph, o.x + dx, o.y, o.w, o.h, .5); }               // 塔身半腰一层薄血雾
-    if (kind === 'pad') return blend(fr, 650, now, ph, o.x, o.y, o.w, o.h, 1);
+    if (kind === 'pad') { blend(fr, 650, now, ph, o.x, o.y, o.w, o.h, 1);
+      // 11-30 作者：传送阵要有发光的阵纹——阵面本身叠一层「变亮」慢慢呼吸，盘心一团青光，阵纹上浮起几点光；人站上去更亮
+      const p = world.player, on = p && padOn(p), k = .5 + .5 * Math.sin(now * 1.6); PADG.a += ((on ? 1 : 0) - PADG.a) * .06;
+      const [f0] = frameAt(fr, 650, now, ph), im = IMG[K(f0)], cx = PAD[0], cy = o.y + o.h * .44 + 0;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      if (im) { ctx.globalAlpha = .22 + .2 * k + .3 * PADG.a; ctx.drawImage(im, o.x, o.y, o.w, o.h); }
+      const rr = o.w * (.42 + .04 * k), g = ctx.createRadialGradient(cx, cy, 4, cx, cy, rr); g.addColorStop(0, `rgba(150,255,230,${.34 + .2 * k + .25 * PADG.a})`); g.addColorStop(.45, `rgba(70,210,190,${.16 + .1 * k})`); g.addColorStop(1, 'rgba(40,160,150,0)');
+      ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.save(); ctx.translate(cx, cy); ctx.scale(1, .5); ctx.translate(-cx, -cy); ctx.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); ctx.restore();
+      for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + now * .25, life = ((now * .45 + i * .37) % 1), x = cx + Math.cos(a) * o.w * .36, y = cy + Math.sin(a) * o.w * .18 - life * 70, al = Math.sin(life * Math.PI) * (.55 + .4 * PADG.a);
+        const gg = ctx.createRadialGradient(x, y, 0, x, y, 6); gg.addColorStop(0, `rgba(200,255,240,${al})`); gg.addColorStop(1, 'rgba(120,230,210,0)'); ctx.fillStyle = gg; ctx.fillRect(x - 6, y - 6, 12, 12); }
+      ctx.restore(); return; }
     if (kind === 'tree') { const n = fr.length, i = Math.floor(now * 1000 / 210 + ph) % (n * 2 - 2), j = i < n ? i : n * 2 - 2 - i, im = IMG[K(fr[j])]; if (im) ctx.drawImage(im, o.x, o.y, o.w, o.h); return; }   // 枯树上的符幡来回飘
     if (kind === 'stele') { const i0 = IMG[K(fr[0])], i1 = IMG[K(fr[1])]; if (i0) ctx.drawImage(i0, o.x, o.y, o.w, o.h);
       // 碑：人走近（或在选层）时，碑上的朱篆慢慢亮起来
@@ -397,6 +408,13 @@
     const H = (window.R502 && R502.HOME) || BACK, i = await choose('传送法坛', [window.R502 ? '回演武广场（悬剑台前）' : '回云海后庭（铸剑师那里）', '留在荒原']);
     if (i === 0) await goMap(H[0], H[1], H[2], window.R502 ? 'up' : 'down');
   }
+  // 11-30 作者：传送阵「应该也可以传送」——走上阵心就问去不去（刚传送落在阵上那一下不算，走下去再走上来才问）
+  updateMap = (orig => function (dt) { const r = orig.apply(this, arguments);
+    try { if (!here() || PADG.busy) return r; const p = world.player; if (!p) return r; const on = padOn(p);
+      if (!on) PADG.armed = true;
+      else if (PADG.armed && !world.locked && !dialog && !choice && !(typeof battle !== 'undefined' && battle) && (typeof sysPanel === 'undefined' || !sysPanel)) { PADG.armed = false; PADG.busy = true; try { world.path = null; } catch (e) {} pad().finally(() => { PADG.busy = false; }); }
+    } catch (e) {} return r; })(updateMap);
+  tileSetMap = (orig => function (m) { if (m === ID) { PADG.armed = false; } return orig.apply(this, arguments); })(tileSetMap);
   // 进第 n 层（入口跟 r469 选层一样：一层 → 外苑；二到六层 → 各层外苑；旧二层单张迷宫照旧）
   async function enterFloor(n) {
     const MZ = TOWER.MAZE, R = window.R469; setZoom(Z0);

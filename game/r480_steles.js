@@ -13,7 +13,7 @@
   const OY = R.OY, TX = 1304, TY = 410, TSC = 0.84 / 0.47;
   const F = () => (S.flags = S.flags || {});
   // [键, 名, 锁柱局部坐标, 柱脚→碑脚偏移]（Codex R480 四角落点.json）
-  const DEF = [['qing', '青璧镇锁碑', [345, -91], [-32, 44]], ['chi', '赤焰镇锁碑', [351, 112.5], [-32, 44]], ['bai', '白圭镇锁碑', [-352, 106], [32, 44]], ['xuan', '玄镜镇锁碑', [-340, -97], [32, 44]]];
+  const DEF = [['qing', '青璧镇锁碑', [345, -91], [-74, 40]], ['chi', '赤焰镇锁碑', [351, 112.5], [-74, 40]], ['bai', '白圭镇锁碑', [-352, 106], [74, 40]], ['xuan', '玄镜镇锁碑', [-340, -97], [74, 40]]];   // 11-30 作者：碑和锁柱重叠了——碑往塔这边挪开一截（原来 ∓32, 44）
   const ST = DEF.map(([k, name, p, o]) => ({ k, name, fx: Math.round(TX + (p[0] + o[0]) * TSC), fy: Math.round(TY + (p[1] + o[1]) * TSC), a: 0, on: 0 }));
   const K = (k, s) => 'r480_' + k + '_' + s;
   for (const s of ST) for (const v of ['idle', 'glow']) { const im = new Image(); im.onload = () => { IMG[K(s.k, v)] = im; }; im.src = 'r480/stele_' + s.k + '_' + v + '.webp?v=1'; }

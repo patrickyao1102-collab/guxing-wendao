@@ -402,7 +402,7 @@ const TowerBody = (() => {
     if (opacity <= 0 || width <= 0 || height <= 0) return;
     let sprite = glows.get(type);
     if (!sprite) {
-      const colors = { rust: ['244,80,27', '185,30,10'], flame: ['255,188,91', '235,70,20'], shadow: ['10,7,13', '18,10,19'] };
+      const colors = { blood: ['255,52,58', '150,6,22'], rust: ['244,80,27', '185,30,10'], flame: ['255,188,91', '235,70,20'], shadow: ['10,7,13', '18,10,19'] };
       const [hot, cool] = typeof type === 'number'
         ? [TowerPalette[type].light.join(','), TowerPalette[type].mid.join(',')]
         : colors[type];
@@ -531,7 +531,19 @@ const TowerBody = (() => {
     stamp(ctx,artwork.pillar,p.x-w/2,p.y-p.height,w,p.height,p.rear ? .95 : 1);
     glow(ctx,'rust',p.x,p.y-p.height*.49,w*.12,p.height*.2,energy*.39);
     glow(ctx,'flame',p.x-w*.02,p.y-p.height*.48,w*.054,p.height*.13,energy*.32);
+    // 11-30 作者：锁柱上的阵纹要发出血色光芒——把柱子图里偏红的那些笔画单独抠出来，叠一层「变亮」慢慢呼吸，再罩一圈血光
+    const runes = pillarRunes(), t = performance.now() / 1000, k = .55 + .45 * Math.sin(t * 1.7 + p.x * .013);
+    glow(ctx,'blood',p.x,p.y-p.height*.5,w*.42,p.height*.4,.32+.26*k);
+    if (runes) { const a = ctx.globalAlpha, op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a * (.5 + .5 * k); ctx.drawImage(runes, p.x-w/2, p.y-p.height, w, p.height);
+      ctx.globalAlpha = a * (.25 + .3 * k); ctx.drawImage(runes, p.x-w/2-1.2, p.y-p.height-1.2, w+2.4, p.height+2.4);
+      ctx.globalAlpha = a; ctx.globalCompositeOperation = op; }
   }
+  let RUNES = null;
+  function pillarRunes() { if (RUNES !== null) return RUNES || null; const im = artwork.pillar; if (!im) return null;
+    try { const c = surface(im.naturalWidth || im.width, im.naturalHeight || im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), q = d.data;
+      for (let i = 0; i < q.length; i += 4) { const r = q[i], gg = q[i + 1], b = q[i + 2], red = r - Math.max(gg, b); if (red > 38 && r > 110) { const v = Math.min(1, (red - 38) / 80); q[i] = 255; q[i + 1] = 70 + 60 * v; q[i + 2] = 60; q[i + 3] = q[i + 3] * (.35 + .65 * v); } else q[i + 3] = 0; }
+      g.putImageData(d, 0, 0); RUNES = c; } catch (e) { RUNES = false; } return RUNES || null; }
 
   function point(c, u) {
     return {
