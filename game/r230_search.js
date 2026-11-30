@@ -73,6 +73,20 @@
   }
   // 提示（作者 11-12 晚定）：电脑——鼠标移到能翻 / 能对话的东西上变小手；手机——走近了头顶冒一只小手；
   // 不做「一键全亮」：让玩家自己找（作者 11-12 晚定）。小手只说明「这里能翻」，不保证有东西——有的地方翻了是空的。
+  // 作者 12-01：「那个手也不亮……如果我不是作者，我肯定不知道那个手是什么东西……第一次可以大一点，提示明显一点」
+  // 小手统一画法：头三回翻找之前画大一号、外圈呼吸发亮、底下写「点一下 · 翻找」；翻过三回以后回到小号。
+  // （Codex 在画一只会一握一抓的手的动画帧，画好以后这里换成那套帧）
+  // 画的时候记下它在屏幕上的位置，等地图 HUD 那层再画——放在地图层里会被后面的夜色、光照压暗（作者 12-01：「那个手也不亮」）
+  const HQ = [];
+  window.SEARCH_HAND = function (x, y, t, label) { try { const m = ctx.getTransform(), sx = m.a * x + m.c * y + m.e, sy = m.b * x + m.d * y + m.f, dpr = (typeof cv !== 'undefined' && cv.width / W) || 1; HQ.push([sx / dpr, sy / dpr, t, label, Math.min(1.25, Math.max(.8, m.a / dpr))]); } catch (e) {} };
+  function drawHand(x, y, t, label, z) { try { const f = (S.flags = S.flags || {}), big = (f.r536_hn || 0) < 3, r = (big ? 26 : 17) * z, k = .5 + .5 * Math.sin(t * 4.2);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const R = r * (big ? 2.7 : 1.9), g = ctx.createRadialGradient(x, y, r * .5, x, y, R); g.addColorStop(0, `rgba(255,214,120,${(big ? .6 : .32) * (.6 + .4 * k)})`); g.addColorStop(1, 'rgba(255,214,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.fillStyle = 'rgba(52,32,10,.94)'; ctx.strokeStyle = big ? `rgba(255,226,150,${.8 + .2 * k})` : '#e8c878'; ctx.lineWidth = big ? 3 : 2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.font = Math.round((big ? 30 : 20) * z) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff1c8'; ctx.fillText('☝', x, y + 1);
+      if (big) { const txt = label || '点一下 · 翻找'; ctx.font = `700 16px ${typeof FONT !== 'undefined' ? FONT : 'sans-serif'}`; const w = ctx.measureText(txt).width + 20; ctx.fillStyle = 'rgba(20,12,4,.88)'; ctx.strokeStyle = 'rgba(232,196,120,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y + r + 7, w, 26, 13) : ctx.rect(x - w / 2, y + r + 7, w, 26); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffe3a0'; ctx.fillText(txt, x, y + r + 20.5); }
+      ctx.restore(); } catch (e) {} }
+  if (typeof drawMapHud === 'function') drawMapHud = (o => function () { try { for (const h of HQ) drawHand(...h); } catch (e) {} HQ.length = 0; return o.apply(this, arguments); })(drawMapHud);
+  window.SEARCH_HAND_USED = () => { try { const f = (S.flags = S.flags || {}); f.r536_hn = (f.r536_hn || 0) + 1; } catch (e) {} };
   let reveal = 0;
   const spots = () => (world.actors || []).filter(a => a.npc && a.npc.r230);   // 作者 11-12 晚：翻过的地方小手照样出现，再翻只说「已经翻过了」
   if (typeof tileAmbientHigh === 'function') tileAmbientHigh = (orig => function () { const r = orig.apply(this, arguments);
@@ -80,8 +94,7 @@
       for (const a of spots()) { const near = Math.hypot(a.x - p.x, a.y - p.y) < 170; if (!near && !rv) continue;
         const bob = Math.sin(t * 3 + a.x * .01) * 3, x = a.x, y = a.y - 96 + bob; ctx.save();
         if (rv) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(a.x, a.y - 58, 0, a.x, a.y - 58, 46); g.addColorStop(0, 'rgba(255,236,170,.55)'); g.addColorStop(1, 'rgba(255,236,170,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(a.x, a.y - 58, 46, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
-        ctx.fillStyle = 'rgba(40,26,10,.82)'; ctx.strokeStyle = '#e8c878'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 15, 0, 7); ctx.fill(); ctx.stroke();
-        ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('☝', x, y + 1); ctx.restore(); } } catch (e) {}
+        ctx.restore(); SEARCH_HAND(x, y, t); } } catch (e) {}
     return r; })(tileAmbientHigh);
   try { const cv = document.querySelector('canvas');
     cv.addEventListener('mousemove', e => { try { if (S.scene !== drawMap || world.locked || dialog || choice || S.menu) { cv.style.cursor = ''; return; }

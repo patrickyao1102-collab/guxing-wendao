@@ -60,21 +60,21 @@
     if (dk) LXo.ready = false; try { r = orig.apply(this, arguments); } finally { if (dk) LXo.ready = true; }
     try { if (world.mapName !== 'tj_forbidden' || !F().lib_ch1) return r; const p = world.player, mw = TT.mw || 1728, mh = TT.mh || 1296, K = 4;
       // 点灯那一下：从黑慢慢褪掉
-      let a = DARK() ? .86 : 0; if (st() === 2 && gt0) { const k = (performance.now() - gt0) / 2600; a = Math.max(0, .86 * (1 - k)); }
+      let a = DARK() ? .74 : 0; if (st() === 2 && gt0) { const k = (performance.now() - gt0) / 2600; a = Math.max(0, .74 * (1 - k)); }   // 作者 12-01：「藏经阁那个找物太黑了」——夜色从 .86 减到 .74
       if (a > 0.01) {
         if (!off) { off = document.createElement('canvas'); off.width = Math.ceil(mw / K); off.height = Math.ceil(mh / K); }
         const g = off.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, off.width, off.height); g.fillStyle = 'rgba(4,6,16,' + (a * .93) + ')'; g.fillRect(0, 0, off.width, off.height);
         g.globalCompositeOperation = 'destination-out';
         const hole = (x, y, rad, k) => { const gr = g.createRadialGradient(x / K, y / K, 0, x / K, y / K, rad / K); gr.addColorStop(0, 'rgba(0,0,0,' + k + ')'); gr.addColorStop(.6, 'rgba(0,0,0,' + k * .6 + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x / K, y / K, rad / K, 0, 7); g.fill(); };
-        if (p) hole(p.x, p.y - 50, st() === 1 ? 250 : 200, 1);   // 身边一圈（拿着火折子亮一点）
+        if (p) hole(p.x, p.y - 50, st() === 1 ? 330 : 290, 1);   // 身边一圈放大（原来 250 / 200）
+        if (st() === 0) for (const sp of SPOTS) hole(sp.at[0], sp.at[1] - 40, 130, .45); else if (st() === 1) for (const l of LAMPS) hole(l.x, l.y + 20, 110, .35);   // 能翻的书架柜子、能点的灯各自透一点微光，远远就看得见   // 身边一圈（拿着火折子亮一点）
         if (st() === 2) { const n = Math.min(LAMPS.length, Math.floor((performance.now() - gt0) / 260) + 1); for (let i = 0; i < n; i++) hole(LAMPS[i].x, LAMPS[i].y + 40, 320, 1); }
         ctx.drawImage(off, 0, 0, mw, mh);
       }
       // 走近了冒小手（和别处能翻的东西一个样子）
       if (here() && st() <= 1 && p) { const t = performance.now() / 1000, list = st() === 0 ? SPOTS.map(s => [s.hand, s.at]) : LAMPS.map(l => [[l.x, l.y - 30], l.at]);
         for (const [h, at] of list) { if (Math.hypot(at[0] - p.x, at[1] - p.y) > 175) continue; const x = h[0], y = h[1] + Math.sin(t * 3 + x * .01) * 3;
-          ctx.save(); ctx.fillStyle = 'rgba(40,26,10,.85)'; ctx.strokeStyle = '#e8c878'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 15, 0, 7); ctx.fill(); ctx.stroke();
-          ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe9b0'; ctx.fillText('☝', x, y + 1); ctx.restore(); } }
+          if (window.SEARCH_HAND) SEARCH_HAND(x, y, t, st() === 1 ? '点一下 · 点灯' : null); } }
     } catch (e) {} return r; })(tileAmbientHigh);
 
   // 灯芯是凉的：黑着的时候，落地灯的灯焰光晕不画

@@ -68,3 +68,9 @@
       }); } } catch (e) {}
     return r; })(tileSetMap);
 })();
+
+// ---------- 翻找小手：真点过三回以后才变回小号（SEARCH_HAND 在 r230_search.js）----------
+(function () {
+  if (typeof doInteract !== 'function') return;
+  doInteract = (o => function (h) { try { if (h && h.type === 'npc' && h.a && h.a.npc && (h.a.npc.r230 || h.a.npc.r316) && window.SEARCH_HAND_USED) SEARCH_HAND_USED(); } catch (e) {} return o.apply(this, arguments); })(doInteract);
+})();
