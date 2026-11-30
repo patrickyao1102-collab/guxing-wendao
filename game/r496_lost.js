@@ -30,7 +30,8 @@
   const OLD_Q = ['r496_geng', 'r496_tong', 'r496_zan'];
   const OLD_ACC = { c_r496_gengqian: { spd: 3, maxhp: 50, def: 2 }, c_r496_hongsheng: { maxhp: 70, def: 3 }, c_r496_kulian: { maxmp: 40, def: 3, spd: 2 } };
   function migrate() { try { if (typeof S === 'undefined' || !S.flags) return; const f = S.flags;
-      if (f.sq) for (const id of OLD_Q) if (f.sq[id]) delete f.sq[id];
+      if (f.sq) for (const id of OLD_Q.concat(['r496_song'])) if (f.sq[id]) delete f.sq[id];
+      try { if (S.hero && S.hero.bag && S.hero.bag[ZAN]) delete S.hero.bag[ZAN]; } catch (e) {}
       if (f.r496 && !f.r496.v2) f.r496 = { v2: 1 };
       const h = S.hero; if (!h) return; let gold = 0;
       if (h.bag) for (const id in OLD_ACC) if (h.bag[id]) { gold += 120 * h.bag[id]; delete h.bag[id]; }
@@ -66,7 +67,7 @@
     reward: { items: [['bk_yunting_jifeng', 1]], gold: 300, exp: 500 },
     desc: '成亲那夜，宋知远的新娘婉娘被梦丝牵进花海，他攥着梦丝跟了进来。婉娘那支衔珠银燕簪，如今插在绛蘅的鬓边。' };
   Object.defineProperty(QC, 'goal', { enumerable: true, get() { return itemCount(ZAN) >= 1 ? '把银簪带回内苑西边，交给宋知远' : '打赢花树下的绛蘅，拿回她鬓边的银簪'; } });
-  SQ_DEFS.push(QA, QC);
+  SQ_DEFS.push(QA);   // 11-30（r522）：内苑宋知远那条换成「同心剑穗」，QC 不再挂
   const ready = q => q.type === 'kill' ? st(q.id).n >= q.n : itemCount(q.item) >= q.n;
 
   async function accept(q) { const k = await choose('支线 · ' + q.name.replace(/^【[^】]*】/, ''), ['接下', '先不管']); if (k !== 0) return false;
@@ -138,7 +139,7 @@
   const calm = () => S.hero && world.map && !battle && !dialog && !choice && !world.locked && !S.menu && S.hud !== false && (typeof sysPanel === 'undefined' || !sysPanel) && S.fade === 0 && (!window.LOADING_SHOWN || LOADING_SHOWN() === 0);
   let giving = false;
   setInterval(async () => { migrate();
-    if (giving) return; try { const s = (F().sq || {})[QC.id]; if (!s || s.s !== 1 || !cleared() || R().zanGot || !calm()) return;
+    if (giving) return; try { const s = null; if (!s || s.s !== 1 || !cleared() || R().zanGot || !calm()) return;
       giving = true; await giveZan('绛蘅鬓边'); } catch (e) { console.warn('R496 zan', e); } giving = false; }, 900);
 
   // =====================================================================================
@@ -146,7 +147,7 @@
   // =====================================================================================
   //   外苑 (11,13)：入口东边那格死胡同（只通入口，不挡路）；内苑 (5,8)：西边 3×2 空地（北边一行照样走得过去）
   const POS = { a: [2790, 3240], c: [1250, 2000] };
-  const NPC = { a: { cx: 'library_elder', name: '打更的老人', talk: talkA, dir: -1 }, c: { cx: 'scribe', name: '醒着的书生', talk: talkC, dir: 1 } };
+  const NPC = { a: { cx: 'library_elder', name: '打更的老人', talk: talkA, dir: -1 } };   // 11-30：宋知远撤掉（r522 同心剑穗顶替）
   function npcs(m) { const z = zoneOf(m), def = TMAPS[m]; if (!z || !def) return; def.npcs = (def.npcs || []).filter(n => !n.r496);
     const o = NPC[z]; if (!o) return; const [c, r] = P(POS[z][0], POS[z][1]);
     def.npcs.push({ key: 'none', cx: o.cx, c, r, name: o.name, h: 118, wander: false, dir: o.dir, r496: z, _sq: [() => false], talk: async () => { try { await o.talk(); } catch (e) { console.warn('R496', e); world.locked = false; } return true; } }); }
@@ -157,7 +158,7 @@
     if (id === QA.id) { if (ready(QA)) return undefined; if (z) return { side: true, map: world.mapName, msg: '碰上地上飘着的花魇就打（' + s.n + ' / ' + NEED + '）' }; return undefined; }
     if (id === QC.id) { if (ready(QC)) return undefined; if (z) return { side: true, map: world.mapName, msg: '绛蘅在内苑尽头的花树下，打赢她就能拿回银簪' }; return undefined; } }
   function install() { const Q2 = window.R140Q; if (!Q2 || !Q2.GO) return false;
-    for (const id of [QA.id, QC.id]) if (!Object.getOwnPropertyDescriptor(Q2.GO, id)) Object.defineProperty(Q2.GO, id, { configurable: true, enumerable: true, get() { try { return goal(id); } catch (e) { return undefined; } } });
+    for (const id of [QA.id]) if (!Object.getOwnPropertyDescriptor(Q2.GO, id)) Object.defineProperty(Q2.GO, id, { configurable: true, enumerable: true, get() { try { return goal(id); } catch (e) { return undefined; } } });
     return true; }
   if (!install()) { const iv = setInterval(() => { if (install()) clearInterval(iv); }, 500); setTimeout(() => clearInterval(iv), 60000); }
 
@@ -173,7 +174,7 @@
       const h = document.createElement('h4'); h.textContent = '11-29 新加 · 万妖塔一层两个迷路人（陈伯 / 宋知远）'; h.setAttribute('data-r496', '1');
       const row = document.createElement('div'); row.className = 'row';
       const mk = (t, fn) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { pan.hidden = true; try { fn(); } catch (e) { console.warn('R496 test', e); } }; row.appendChild(b); };
-      mk('迷路人：传到外苑（陈伯）', () => tp('a')); mk('迷路人：传到内苑（宋知远）', () => tp('c')); mk('迷路人：两个任务重置', reset);
+      mk('迷路人：传到外苑（陈伯）', () => tp('a')); mk('迷路人：两个任务重置', reset);
       pan.appendChild(h); pan.appendChild(row); };
     const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r496]')) add(); }).observe(p, { childList: true }); };
     if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
