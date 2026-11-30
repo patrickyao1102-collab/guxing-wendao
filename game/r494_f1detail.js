@@ -151,7 +151,7 @@
   const DMAP = {}; for (const [a, m, id, ft] of L.D || []) DMAP[m + id] = { a, ft };
   const LIT = {}, PREV = {};
   function drawLayers(Ls, now) { for (const l of Ls) { if (Array.isArray(l)) img(l[0], l[1], l[2]); else anim(l.an, now + (l.x % 7), l.ms, l.x, l.y); } }
-  function drawProp(d, now) { const t = now + d.ph; if (IMD[d.n] && IMD[d.n][3]) anim(d.n, t, d.ms || 200, d.x, d.y); else img(d.n, d.x, d.y); if (d.g) img(d.g.f[0], d.g.f[1], d.g.f[2]); }
+  function drawProp(d, now) { try { if (window.R525_PROP && R525_PROP(d, now)) return; } catch (e) {} /* 11-30（r525）：宫廷石灯换彼岸花石灯 */ const t = now + d.ph; if (IMD[d.n] && IMD[d.n][3]) anim(d.n, t, d.ms || 200, d.x, d.y); else img(d.n, d.x, d.y); if (d.g) img(d.g.f[0], d.g.f[1], d.g.f[2]); }
   const COC = { l: 'd_cocoon_1_sway', m: 'd_cocoon_2_sway', s: 'd_cocoon_3_sway' }, COC_W = { l: 84, m: 75, s: 53 };
   function drawCocoon(o, now) { const d = o.r492, k = (/cocoon_([lms])/.exec(d.src) || [])[1]; if (!k) return false; const s = o.w / COC_W[k], fx = o.x + o.w / 2, fy = o.sy, x = fx - 90 * s, y = fy - 351 * s, w = 180 * s, h = 366 * s, t = now + d.ph * 3;
     if (!pic(COC[k])) return false;

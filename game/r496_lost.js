@@ -150,7 +150,7 @@
   const NPC = { a: { cx: 'library_elder', name: '打更的老人', talk: talkA, dir: -1 } };   // 11-30：宋知远撤掉（r522 同心剑穗顶替）
   function npcs(m) { const z = zoneOf(m), def = TMAPS[m]; if (!z || !def) return; def.npcs = (def.npcs || []).filter(n => !n.r496);
     const o = NPC[z]; if (!o) return; const [c, r] = P(POS[z][0], POS[z][1]);
-    def.npcs.push({ key: 'none', cx: o.cx, c, r, name: o.name, h: 118, wander: false, dir: o.dir, r496: z, _sq: [() => false], talk: async () => { try { await o.talk(); } catch (e) { console.warn('R496', e); world.locked = false; } return true; } }); }
+    def.npcs.push({ key: 'none', cx: o.cx, c, r, name: o.name, h: 118, wander: false, dir: o.dir, r496: z, hidden: !!(window.R525_META && z === 'a'),   /* 11-30：陈伯换 Codex R515 新画，r525 自己画 */ _sq: [() => false], talk: async () => { try { await o.talk(); } catch (e) { console.warn('R496', e); world.locked = false; } return true; } }); }
   tileSetMap = (orig => function (m) { if (zoneOf(m)) { try { migrate(); npcs(m); } catch (e) { console.warn('R496', e); } } return orig.apply(this, arguments); })(tileSetMap);
 
   // ---------- 右上任务栏：「去办」这一步的带路 ----------
