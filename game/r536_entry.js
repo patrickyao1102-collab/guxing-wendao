@@ -46,24 +46,19 @@
       for (let i = 0; i < own.length; i++) { const r = chipR(i, own.length); if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) { e.stopImmediatePropagation(); e.preventDefault(); WX5.XH().cur = own[i]; try { playSnd('ui_confirm', .6); } catch (er) {} return; } } } catch (er) {} }, true); } catch (e) {}
 })();
 
-// ================= 万妖塔一层：难度降一档 + 进门先看敌情 =================
+// ================= 万妖塔一层：进门先看敌情（推荐等级、推荐装备）=================
 // 作者 12-01 07:14：「夯不啷当进了万妖塔，也不说推荐等级，也不说推荐什么装备……第一只小怪我打了很久很久很久。」
-// 原来一层小怪按 12～13 级、再加 4 级强度刷（花魇约 830 血 / 70 攻），刚进塔的两人队伍一只要打二三十下。
-// 作者 11-28 定过：一层要「觉得难但打得完」，真正的难从二层开始 → 一层按 8～10 级刷、只加 1 级强度，小怪血和攻击也降一截。
+// 作者 08:37 改口：难是对的，不要降难度；要告诉玩家什么等级去刷、配什么装备。一层小怪按 12～13 级刷（花魇约 830 血 / 70 攻），原样不动。
 (function () {
   if (typeof MOB_DB === 'undefined' || typeof TMAPS === 'undefined') return;
   const F = () => (S.flags = S.flags || {});
-  const tune = () => { try {
-    if (MOB_DB.tw_huayan) Object.assign(MOB_DB.tw_huayan, { hp: 380, atk: 36, def: 9 });
-    if (MOB_DB.tw_mengkui) Object.assign(MOB_DB.tw_mengkui, { hp: 420, atk: 33, def: 11 });
-    for (const k of Object.keys(TMAPS)) { const m = TMAPS[k]; if (/^wyt_f1/.test(k) && m && m.mobs && m.mobs.tower === 1) { m.mobs.lv = 1; m.mobs.lvR = [8, 10]; } }
-  } catch (e) {} };
+  const tune = () => {};   // 作者 12-01 08:37：「难是对的」——一层难度不动，只告诉玩家几级去、配什么装备
   tune(); setTimeout(tune, 3000); setTimeout(tune, 10000);
   // 第一次从塔下荒原进一层：先弹敌情
   if (typeof tileSetMap === 'function') tileSetMap = (o => function (name) { const prev = world && world.mapName, r = o.apply(this, arguments);
     try { tune(); if (/^wyt_f1/.test(name) && prev === 'wyt_base' && !F().r536_f1intel && window.SAY_LATER) { F().r536_f1intel = 1;
       SAY_LATER(async () => {
-        await showPanel('万妖塔 · 第一层 · 彼岸花海', ['!推荐等级：10 级以上（不够也能进，打不过就回去练）', '这一层的妖：花魇、梦傀——都属木', '克制：金克木（星痕剑金纹）、火次克木（云霆）', '首领：绛蘅（木），在花海最深处', '这一层能找到：灵草、炼器材料、一两本秘籍、几件装备', '打不过随时可以从入口的法阵回塔下荒原']);
+        await showPanel('万妖塔 · 第一层 · 彼岸花海', ['!推荐等级：12 级以上（不够也能进，打不动就回去练）', '这一层的妖：花魇、梦傀——都属木', '克制：金克木（星痕剑金纹）、火次克木（云霆）', '首领：绛蘅（木），在花海最深处', '这一层能找到：灵草、炼器材料、一两本秘籍、几件装备', '推荐装备：凝丹档（11 级）兵器、衣甲各一件以上，金性兵器最好；回春丹带足']);
         await say('星旋', '记着：这层的东西全是木性，你那星痕剑换成金纹再走。打不动就退，塔又不会跑。');
       }); } } catch (e) {}
     return r; })(tileSetMap);
