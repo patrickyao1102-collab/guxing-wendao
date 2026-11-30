@@ -172,20 +172,44 @@
     if (hold && i >= Q.n - 1) f = 0;
     const a = ims[i], b = i + 1 < Q.n ? ims[i + 1] : null; g.save(); g.globalAlpha = alpha; if (ok(a)) g.drawImage(a, Q.x, Q.y, Q.w, Q.h);
     if (b && ok(b) && f > .02) { g.globalAlpha = alpha * sm(f); g.drawImage(b, Q.x, Q.y, Q.w, Q.h); } g.restore(); }
+  // ---------- R520：Codex R513 绛蘅出场第二版（四段 24 fps，按层画：花冠亮色 / 阴影 / 身后花瓣潮 / 人（树洞前沿遮罩）/ 压在身前的花枝 / 身前花瓣潮）----------
+  // 作者 11-30 15:07 看过第二版说「可以」→ 有这套帧就用它，没到齐（最多等 6 秒）才退回 R476 / 代码版。
+  const AP2 = window.R520_AP || null, A2 = {}, A2L = ['a', 'm', 'c', 'r', 's', 'b', 'f'];
+  let A2want = false;
+  function a2Load() { if (!AP2 || A2want) return; A2want = true;
+    for (const k of AP2.order) { const C = AP2.clips[k]; A2[k] = {}; for (const L of A2L) A2[k][L] = C[L].map((r, i) => r ? pic('r520/' + k + '/' + L + String(i + 1).padStart(3, '0') + '.webp?v=1') : null); } }
+  const a2Ready = () => !!AP2 && A2want && AP2.order.every(k => A2[k] && A2L.every(L => A2[k][L].every(im => !im || ok(im))));
+  const A2DUR = k => AP2.clips[k].n / AP2.clips[k].fps;
+  const A2T = () => { const o = {}; let t = 0; for (const k of AP2.order) { if (k === 'idle') break; o[k] = t; t += A2DUR(k); } o.end = t; return o; };
+  let A2C = null;   // 离屏画布：人物减掉树洞前沿
+  function a2Frame(g, k, i, alpha = 1) { const C = AP2.clips[k], I = A2[k]; if (!C || !I) return; i = Math.max(0, Math.min(C.n - 1, i));
+    const blit = L => { const r = C[L][i], im = I[L][i]; if (!r || !ok(im)) return; g.drawImage(im, r[0], r[1], r[2], r[3]); };
+    g.save(); g.globalAlpha *= alpha; blit('c'); blit('s'); blit('b');
+    const ra = C.a[i], ia = I.a[i];
+    if (ra && ok(ia)) { const rm = C.m[i], im = I.m[i];
+      if (rm && ok(im)) { const w = Math.ceil(ra[2]), h = Math.ceil(ra[3]); if (!A2C) A2C = document.createElement('canvas'); if (A2C.width !== w || A2C.height !== h) { A2C.width = w; A2C.height = h; }
+        const q = A2C.getContext('2d'); q.clearRect(0, 0, w, h); q.globalCompositeOperation = 'source-over'; q.drawImage(ia, 0, 0, ra[2], ra[3]);
+        q.globalCompositeOperation = 'destination-out'; q.drawImage(im, rm[0] - ra[0], rm[1] - ra[1], rm[2], rm[3]); q.globalCompositeOperation = 'source-over';
+        g.drawImage(A2C, ra[0], ra[1], ra[2], ra[3]); }
+      else g.drawImage(ia, ra[0], ra[1], ra[2], ra[3]); }
+    blit('r'); blit('f'); g.restore(); }
+  // 演出里第 t 秒（从人物那段开始算）：按段落画
+  function a2At(g, t) { const T = A2T(); for (const k of AP2.order) { if (k === 'idle') { a2Frame(g, 'idle', Math.floor((t - T.end) * 24) % AP2.clips.idle.n); return; }
+      if (t < T[k] + A2DUR(k)) { a2Frame(g, k, Math.floor((t - T[k]) * AP2.clips[k].fps)); return; } } }
   const T_IN = 2.6, T_FALL = 4.0, T_LAUGH = () => T_FALL + seqDur('fall'), T_END = () => T_LAUGH() + seqDur('laugh');
   // 她出了树洞以后：树洞那一层（R466 定版 B）不再画；地图上画「掩袖而笑」最后一帧当立像（r473_inner 来问）
-  APPEAR.out = () => kfReady();
-  APPEAR.standee = (g, now) => { if (!kfReady() || APPEAR.on) return false; const Q = KF.laugh, im = KIM.laugh[Q.n - 1]; if (!ok(im)) return false;
+  APPEAR.out = () => a2Ready() || kfReady();
+  APPEAR.standee = (g, now) => { if (APPEAR.on) return false; if (a2Ready()) { a2Frame(g, 'idle', Math.floor(now * 24) % AP2.clips.idle.n); return true; } if (!kfReady()) return false; const Q = KF.laugh, im = KIM.laugh[Q.n - 1]; if (!ok(im)) return false;
     const b = Math.sin(now * 1.1) * .012;   // 呼吸：身子极轻地一起一伏（以脚底为轴缩放，不晃位置）
     g.save(); g.translate(Q.foot[0], Q.foot[1]); g.scale(1, 1 + b); g.translate(-Q.foot[0], -Q.foot[1]); g.drawImage(im, Q.x, Q.y, Q.w, Q.h); g.restore(); return true; };
-  APPEAR.foot = () => (KF ? KF.laugh.foot : null);
+  APPEAR.foot = () => (a2Ready() ? AP2.stand : KF ? KF.laugh.foot : null);
   const AP_PET = []; function apPetals() { AP_PET.length = 0; let sd = 11; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 220; i++) AP_PET.push({ a0: r() * 6.283, r0: 520 + r() * 820, d: r() * 1.3, sp: .7 + r() * .7, sz: 3.6 + r() * 4, rot: r() * 6.28, vr: (r() - .5) * 3, col: r(), glow: r() < .15, bang: r() * 6.283, bsp: 120 + r() * 260, fall: 60 + r() * 120 }); }
   function apPetal(g, x, y, s, rot, col, a, glow) { g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = a; g.fillStyle = col < .5 ? '#d81a30' : col < .8 ? '#b50f22' : '#f04a5c';
     g.beginPath(); g.moveTo(0, -s * 1.6); g.quadraticCurveTo(s * .42, -s * .2, 0, s * 1.2); g.quadraticCurveTo(-s * .42, -s * .2, 0, -s * 1.6); g.fill();
     if (glow) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * .25; g.fillStyle = '#ff5064'; g.beginPath(); g.ellipse(0, 0, s * .6, s * 1.4, 0, 0, 7); g.fill(); } g.restore(); }
   // 节点（秒）：有关键帧 / 代码版各一套
-  const TL = () => APPEAR.kf ? { burst: 5.0, land: T_FALL + 3.1, title: T_LAUGH() + .8, glowOut: [5.5, 8], dur: T_END() + 1.3 } : { burst: 6.0, land: 6.2, title: 7.4, glowOut: [6.2, 8.4], dur: 10.8 };
+  const TL = () => APPEAR.r520 ? (T => ({ burst: 99, land: T_IN + T.A_laugh - .2, title: T_IN + T.A_laugh + .6, glowOut: [T_IN + .8, T_IN + 2.6], dur: T_IN + T.end + 1.6 }))(A2T()) : APPEAR.kf ? { burst: 5.0, land: T_FALL + 3.1, title: T_LAUGH() + .8, glowOut: [5.5, 8], dur: T_END() + 1.3 } : { burst: 6.0, land: 6.2, title: 7.4, glowOut: [6.2, 8.4], dur: 10.8 };
   // 树洞的光涨落（r473_inner 画树时来问）：0～1
   APPEAR.glow = () => { if (!APPEAR.on) return 0; const t = APPEAR.T != null ? APPEAR.T : APPEAR.t, L = TL(); return sm(seg(t, 1, 4.5)) * (1 - .7 * sm(seg(t, L.glowOut[0], L.glowOut[1]))); };
   const SIL = {};   // 染成暗红的剪影（每张图做一次）
@@ -202,11 +226,12 @@
         let x = hx + Math.cos(ang) * r, y = hy + Math.sin(ang) * r * .55, a = clamp01(seg(t, p.d * .6, .8 + p.d * .6)) * (1 - sm(seg(kin, .82, 1)) * .9);
         const out = sm(seg(t, L.burst + p.d * .25, L.burst + 3.6)); if (out > 0) { a = Math.sin(Math.PI * Math.min(1, out * 1.2)) * .9; x = hx + Math.cos(p.bang) * p.bsp * out; y = hy + Math.sin(p.bang) * p.bsp * .5 * out + p.fall * out * out * 2.2; }
         return [p, x, y, a, Math.sin(ang) > 0]; });
-      for (const [p, x, y, a, f] of pts) if (!f && a > .01) apPetal(ctx, x, y, p.sz, p.rot + t * p.vr, p.col, a, p.glow);
+      if (!APPEAR.r520) for (const [p, x, y, a, f] of pts) if (!f && a > .01) apPetal(ctx, x, y, p.sz, p.rot + t * p.vr, p.col, a, p.glow);
       // 树洞口一道细光：洞「醒」过来（缓起缓落）
       { const k = Math.sin(Math.PI * seg(t, 2.2, 4.4)); if (k > .01) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const lg = ctx.createLinearGradient(hx - 16, 0, hx + 16, 0); lg.addColorStop(0, 'rgba(255,150,120,0)'); lg.addColorStop(.5, `rgba(255,220,190,${.45 * k})`); lg.addColorStop(1, 'rgba(255,150,120,0)'); ctx.fillStyle = lg; ctx.fillRect(hx - 16, hy - 62 * k, 32, 124 * k); ctx.restore(); } }
       // 人物
-      if (APPEAR.kf) {
+      if (APPEAR.r520) { if (t >= T_IN) a2At(ctx, t - T_IN); else { ctx.save(); ctx.globalAlpha = sm(seg(t, 1.2, T_IN)); a2Frame(ctx, 'A_wake', 0); ctx.restore(); } }
+      else if (APPEAR.kf) {
         const ks = sm(seg(t, T_IN, T_IN + .8)), kc = sm(seg(t, T_IN + .5, T_FALL)), F0 = KF.fall;
         if (t < T_FALL) { if (ks > .01) emerge(ctx, KIM.fall[0], F0.x, F0.y, F0.w, F0.h, ks, kc); }
         else { const tl = T_LAUGH(), x = sm(seg(t, tl - .1, tl + .15));   // 两段交接：0.25 秒交叉淡过去
@@ -221,7 +246,7 @@
       }
       // 地上一圈花光荡开（她落地的地方 / 御台前沿）
       { const k = seg(t, L.land, L.land + 2.6); if (k > 0 && k < 1) { const e = sm(k), r = 50 + 420 * e, a = (1 - e) * .5, fx = APPEAR.kf ? KF.fall.foot[0] : hx, gy = APPEAR.kf ? KF.fall.foot[1] : 820; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(fx, gy); ctx.scale(1, .32); const rg = ctx.createRadialGradient(0, 0, r * .72, 0, 0, r); rg.addColorStop(0, 'rgba(255,60,90,0)'); rg.addColorStop(.85, `rgba(255,90,110,${a})`); rg.addColorStop(1, 'rgba(255,60,90,0)'); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.restore(); } }
-      for (const [p, x, y, a, f] of pts) if (f && a > .01) apPetal(ctx, x, y, p.sz * 1.1, p.rot + t * p.vr, p.col, a, p.glow);
+      if (!APPEAR.r520) for (const [p, x, y, a, f] of pts) if (f && a > .01) apPetal(ctx, x, y, p.sz * 1.1, p.rot + t * p.vr, p.col, a, p.glow);
       ctx.restore();
       // 名号：慢慢淡入、亮一会儿、淡出（不闪）
       const tk = sm(seg(t, L.title, L.title + 1.2)) * (1 - sm(seg(t, L.dur - .8, L.dur))); if (tk > 0) { const B = (window.TOWER && TOWER.BOSS && TOWER.BOSS[1]) || { name: '绛蘅', title: '彼岸花精' };
@@ -233,12 +258,18 @@
     } catch (e) {} } };
   // 放一遍现身（等它放完再 resolve）；镜头停在她身前，交给后面的对白
   async function appearHollow() {
-    const [hx, hy] = HC(); kfLoad(); for (let i = 0; i < 40 && KF && !kfReady(); i++) await sleep(100);   // 帧还没到齐就再等一会儿（最多 4 秒），到不齐就用代码版
+    const [hx, hy] = HC(); a2Load(); kfLoad(); for (let i = 0; i < 60 && AP2 && !a2Ready(); i++) await sleep(100); for (let i = 0; i < 40 && !a2Ready() && KF && !kfReady(); i++) await sleep(100);
+    APPEAR.r520 = a2Ready();   // 帧还没到齐就再等一会儿（最多 4 秒），到不齐就用代码版
     APPEAR.kf = kfReady(); apPetals(); APPEAR.t = 0; APPEAR.FF = false; APPEAR.on = true; AVO = false; APPEAR.DUR = TL().dur;
     if (!S.overlay.includes(apLayer)) S.overlay.unshift(apLayer);
     S.hud = false; camStart();
     camTo(hx, hy + 200, .78, 2.6, { zoom: [0, .7], pan: [.1, 1] });            // 拉远成广角、滑到花树前
-    if (APPEAR.kf) { const ft = KF.fall.foot;
+    if (APPEAR.r520) { const T = A2T(), ft = AP2.stand;
+      await until(() => APPEAR.t >= T_IN + T.A_descend + .3 || !APPEAR.on);
+      camTo(ft[0], ft[1] - 160, .92, 3.4);                                     // 跟着她从树洞里旋落下来
+      await until(() => APPEAR.t >= T_IN + T.A_laugh - .2 || !APPEAR.on);
+      camTo(ft[0], ft[1] - 80, 1.25, 2.4);                                     // 落定后慢慢推近（掩袖而笑）
+    } else if (APPEAR.kf) { const ft = KF.fall.foot;
       await until(() => APPEAR.t >= T_FALL + .4 || !APPEAR.on);
       camTo(ft[0], ft[1] - 150, .95, 3.4);                                     // 跟着她往下飘
       await until(() => APPEAR.t >= T_LAUGH() - .3 || !APPEAR.on);
@@ -249,7 +280,7 @@
     }
     await until(() => APPEAR.t >= APPEAR.DUR || !APPEAR.on);
     ST1().jhSeen = 1; APPEAR.on = false; const i = S.overlay.indexOf(apLayer); if (i >= 0) S.overlay.splice(i, 1); }
-  tileSetMap = (orig => function (m) { const r = orig.apply(this, arguments); try { if (m === 'wyt_f1c' && NEWI()) kfLoad(); } catch (e) {} return r; })(tileSetMap);
+  tileSetMap = (orig => function (m) { const r = orig.apply(this, arguments); try { if (m === 'wyt_f1c' && NEWI()) { a2Load(); kfLoad(); } } catch (e) {} return r; })(tileSetMap);
 
   // ---------- ③ 进院子：现身 → 对白 → 开打 ----------
   let ARM = true, FF = false, AVO = true;
