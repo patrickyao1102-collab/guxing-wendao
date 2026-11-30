@@ -7,17 +7,17 @@
 (function () {
   if (typeof TMAPS === 'undefined') return;
   const HAVE = new Set(['w_wood', 'w_hantie', 'w_zidian', 'w_qiushui', 'w_yujin', 'w_kurong']);
-  const V = 1, IM = {}, pic = k => { let o = IM[k]; if (!o) { o = IM[k] = new Image(); o.src = 'r531/' + k + '.webp?v=' + V; } return o.complete && o.naturalWidth ? o : null; };
+  const V = 2, IM = {}, pic = k => { let o = IM[k]; if (!o) { o = IM[k] = new Image(); o.src = 'r531/' + k + '.webp?v=' + V; } return o.complete && o.naturalWidth ? o : null; };
   // 背包图标：R490 读 r490i/<id>.webp 的地方，这 6 把改读新图
   try { const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'), RX = /(^|\/)(?:r490i|r406i|r389i|r290i|r370i|r400i|r366i)\/(w_[a-z0-9_]+)\.webp(\?.*)?$/;
     if (d && d.set) Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, enumerable: d.enumerable, get: d.get,
       set(v) { try { if (typeof v === 'string') { const m = v.match(RX); if (m && HAVE.has(m[2])) v = 'r531i/' + m[2] + '.webp?v=' + V; } } catch (e) {} return d.set.call(this, v); } }); } catch (e) {}
-  const A = { canvas: [544, 1419], grip: [120, 739], rot: 195 * Math.PI / 180, wsc: .67, wgrip: [128, 820] };
+  const A = { canvas: [777, 1462], grip: [174, 752], rot: 197 * Math.PI / 180, wsc: .85, wgrip: [128, 820] };   // 11-30 22:5x 第二版站姿（作者嫌第一版太秀气）
   const GLOW = { jin: '#fff1b8', mu: '#9dff9a', shui: '#8fd8ff', huo: '#ff9a5a', tu: '#ffd27a' };
   window.R531_DRAW = function (cx, foot, wid) {
     const body = pic('yegx_body'), hand = pic('yegx_hand'); if (!body || !hand) return false;
     const key = wid && HAVE.has(wid) ? wid : 'w_hantie', sw = pic(key);
-    const s = 410 / A.canvas[1], x0 = cx - A.canvas[0] * s / 2, y0 = foot - A.canvas[1] * s;
+    const s = 417 / A.canvas[1], x0 = cx - A.canvas[0] * s / 2 + 18, y0 = foot - A.canvas[1] * s;
     ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(body, x0, y0, A.canvas[0] * s, A.canvas[1] * s);
     if (sw) { let lv = 0; try { lv = window.REFINE_FX && wid ? REFINE_FX.lvOf(wid) : 0; } catch (e) {}
