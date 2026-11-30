@@ -44,7 +44,8 @@
     //   人高 360、脚底离下沿留一截；剑尖和飘起的头发压到两边格子底下。队友的图本来就是竖的，照旧按 290×420 放，只把脚底一起抬一点。
     if (full && full.width) { const bb = trim(full), hero = UI.who === 'hero', foot = LEFT.y + 436; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(cx, foot - 2, 96, 12, 0, 0, 7); ctx.fill();
-      if (hero) { const s = 360 / bb[3], w = bb[2] * s, hh = bb[3] * s, body = .457, x0 = cx - body * w;   // body：翻过来以后身子正中在整张图从左数的几成处
+      if (hero && window.R531_DRAW && R531_DRAW(cx, foot, eq().weapon)) {}   // R531（测试版）：新站姿 + 手里拿身上那把剑
+      else if (hero) { const s = 360 / bb[3], w = bb[2] * s, hh = bb[3] * s, body = .457, x0 = cx - body * w;   // body：翻过来以后身子正中在整张图从左数的几成处
         ctx.save(); ctx.translate(x0 + w, 0); ctx.scale(-1, 1); ctx.drawImage(full, bb[0], bb[1], bb[2], bb[3], 0, foot - hh, w, hh); ctx.restore(); }
       else { const s = Math.min(290 / bb[2], 420 / bb[3]), w = bb[2] * s, hh = bb[3] * s; ctx.drawImage(full, bb[0], bb[1], bb[2], bb[3], cx - w / 2, foot - hh, w, hh); } }
     else { const im = IMG[mi.p]; if (im && im.width) { const s = h / im.height, w = im.width * s; ctx.drawImage(im, cx - w / 2, top, w, h); } }
