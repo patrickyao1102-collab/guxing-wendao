@@ -78,6 +78,27 @@
     ctx.restore(); return true;
   };
 
+
+  // 作者 12-01：「黄色的卷轴……你得根据事件的重要性，或者标题，有个颜色的区分，字体大小粗细的区分」（测试版）
+  // 标题：大一号毛笔字 + 下面一道朱红细线；「!」开头的要紧行：朱红、加粗、大一号、底下垫一抹淡红；
+  // 「名目：内容」：名目用深赭红粗体，内容用墨色；「」里的专名用青黛色加粗；（括号里的补充）小一号、淡褐色。
+  function runs(str) { const out = []; let m, re = /「[^」]*」/g, last = 0; while ((m = re.exec(str))) { if (m.index > last) out.push([str.slice(last, m.index), 0]); out.push([m[0], 1]); last = m.index + m[0].length; } if (last < str.length) out.push([str.slice(last), 0]); return out; }
+  function richLine(str, cx, cy, size, base, weight, maxW) {
+    const lab = /^(.{1,7}?[：:])\s*(.+)$/.exec(str), parts = [];
+    if (lab) { parts.push([lab[1], `700 ${Math.round(size * .92)}px ${HEAD}`, '#8a2f1f']); for (const [t, k] of runs(lab[2])) parts.push([t, k ? `700 ${size}px ${BODY}` : `${weight} ${size}px ${BODY}`, k ? '#24566a' : base]); }
+    else for (const [t, k] of runs(str)) parts.push([t, k ? `700 ${size}px ${BODY}` : `${weight} ${size}px ${BODY}`, k ? '#24566a' : base]);
+    let tw = 0; for (const q of parts) { ctx.font = q[1]; q[3] = ctx.measureText(q[0]).width; tw += q[3]; }
+    const sc = tw > maxW ? maxW / tw : 1; ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc); let xx = -tw / 2; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (const q of parts) { ctx.font = q[1]; ctx.fillStyle = q[2]; ctx.fillText(q[0], xx, 0); xx += q[3]; } ctx.restore(); return tw * sc; }
+  function richScroll(p, lines, x, y, w, lh) {
+    midText(p.title, W / 2, y + 84, fitFont(p.title, '#px ' + HEAD, 46, w - 240, 26), '#3f2a1c');
+    { ctx.save(); const tw = 220, ly = y + 114, g = ctx.createLinearGradient(W / 2 - tw, 0, W / 2 + tw, 0); g.addColorStop(0, 'rgba(160,48,36,0)'); g.addColorStop(.5, 'rgba(160,48,36,.75)'); g.addColorStop(1, 'rgba(160,48,36,0)'); ctx.fillStyle = g; ctx.fillRect(W / 2 - tw, ly, tw * 2, 2); ctx.restore(); }
+    lines.forEach((l, i) => { const hl = l.startsWith('!'), s0 = hl ? l.slice(1) : l, note = /^[（(].*[）)]$/.test(s0), cy = y + 150 + i * lh;
+      if (hl) { ctx.save(); const bw = Math.min(w - 200, 40 + (() => { ctx.font = `700 30px ${BODY}`; return ctx.measureText(s0).width; })()); const g = ctx.createLinearGradient(W / 2 - bw / 2, 0, W / 2 + bw / 2, 0); g.addColorStop(0, 'rgba(168,56,43,0)'); g.addColorStop(.15, 'rgba(168,56,43,.10)'); g.addColorStop(.85, 'rgba(168,56,43,.10)'); g.addColorStop(1, 'rgba(168,56,43,0)'); ctx.fillStyle = g; ctx.fillRect(W / 2 - bw / 2, cy - 19, bw, 38); ctx.restore();
+        richLine(s0, W / 2, cy, 30, '#a3301f', 700, w - 220); }
+      else if (note) richLine(s0, W / 2, cy, 21, '#8a6c52', 400, w - 220);
+      else richLine(s0, W / 2, cy, 26, '#3e2c1f', 500, w - 220); });
+  }
   // ---------------- 系统面板：星旋 / 玉佩 → 墨玉传音；其余 → 宣纸卷轴 ----------------
   const JADE = p => !p._nojade && !window.R208_NOJADE && /星旋|玉佩|传音|黑玉/.test(String(p.title || ''));
   window.R169_DRAWPANEL = function (p, k) {
@@ -94,8 +115,9 @@
     } else {
       const w = 880, h = Math.max(308, 224 + lines.length * lh), x = W / 2 - w / 2, y = H / 2 - h / 2;   // 11-11：底下多留一行，「点按继续」不再压着最后一行
       part('paper_scroll', x, y, w, h);
+      if (window.R535) richScroll(p, lines, x, y, w, lh); else {
       midText(p.title, W / 2, y + 86, fitFont(p.title, '#px ' + HEAD, 39, w - 240, 24), '#513a29');
-      lines.forEach((l, i) => { const hl = l.startsWith('!'), s = hl ? l.slice(1) : l; midText(s, W / 2, y + 146 + i * lh, fitFont(s, '#px ' + BODY, 27, w - 220, 16), hl ? '#a8382b' : '#513a29'); });
+      lines.forEach((l, i) => { const hl = l.startsWith('!'), s = hl ? l.slice(1) : l; midText(s, W / 2, y + 146 + i * lh, fitFont(s, '#px ' + BODY, 27, w - 220, 16), hl ? '#a8382b' : '#513a29'); }); }
       if (p.t > .4) { ctx.globalAlpha = k * (.55 + .3 * Math.sin(performance.now() / 300)); midText('点按继续', W / 2, y + h - 64, '19px ' + BODY, '#8a6c52'); }
     }
     ctx.restore(); return true;

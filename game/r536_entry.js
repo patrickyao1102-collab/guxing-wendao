@@ -88,6 +88,6 @@
     if (/^fb_/.test(id)) return '用途：剑炉打专属套装的稀有料';
     return ''; };
   const idOf = it => it && (it.id || (/^item:/.test(String(it.icon || '')) ? String(it.icon).slice(5) : ''));
-  window.itemGet = (o => function (items, title) { try { for (const it of items || []) { const id = idOf(it), u = id && USE(id); if (u) it.desc = u; } } catch (e) {} return o.apply(this, arguments); })(window.itemGet);
+  window.itemGet = (o => function (items, title) { try { for (const it of items || []) { const id = idOf(it), u = id && ITEM_DB[id] && (!it.name || String(it.name).indexOf(ITEM_DB[id].name) >= 0) && USE(id); if (u) it.desc = u;   // 名字对得上才写（有的框只借了别的东西的图标） } } catch (e) {} return o.apply(this, arguments); })(window.itemGet);
   window.ITEM_USE = USE;
 })();

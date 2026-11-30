@@ -20,15 +20,16 @@
   // 把面板的行拆成物理行（已按字体宽度折好）
   function rows(p) { if (p._g208) return p._g208; const R = [];
     for (const raw of (p.lines || []).filter(Boolean)) { const s0 = String(raw), hl = s0.startsWith('!'), s = hl ? s0.slice(1) : s0, hint = /^[（(].*[）)]$/.test(s);
-      const size = hl ? 28 : hint ? 21 : 25, col = hl ? C.gold : hint ? (/星旋/.test(p.title) ? C.special : C.hint) : C.body;
-      ctx.save(); ctx.font = `${BW} ${size}px ${BF}`; for (const l of wrap(s, 420)) R.push({ t: l, size, col }); ctx.restore(); }
+      const NEW = !!window.R535, size = NEW ? (hl ? 31 : hint ? 23 : 28) : (hl ? 28 : hint ? 21 : 25), col = hl ? C.gold : hint ? (/星旋/.test(p.title) ? C.special : C.hint) : C.body;
+      ctx.save(); ctx.font = `${BW} ${size}px ${BF}`; for (const l of wrap(s, NEW ? 470 : 420)) R.push({ t: l, size, col, hl }); ctx.restore(); }
     return (p._g208 = R); }
-  const pages = p => Math.max(1, Math.ceil(rows(p).length / 4));
+  const PER = () => window.R535 ? 5 : 4, LH = () => window.R535 ? 44 : 38;   // 作者 12-01：「九曜剑典一开始那个蓝色的提示框，我看的好费力」——测试版：字放大、行距拉开、正文垫一层深色底、描边，一页 5 行
+  const pages = p => Math.max(1, Math.ceil(rows(p).length / PER()));
   const prev = window.R169_DRAWPANEL;
   window.R169_DRAWPANEL = function (p, k) {
     if (p && WANT(p) && !ok()) p._nojade = true;
     if (!p || !WANT(p) || !ok()) return prev ? prev.apply(this, arguments) : false;
-    const R = rows(p), pg = p._g208p || 0, cur = R.slice(pg * 4, pg * 4 + 4), nl = Math.max(1, cur.length), h = 186 + 38 * nl, w = 720, x = (W - w) / 2, y = (H - h) / 2;
+    const R = rows(p), pg = p._g208p || 0, cur = R.slice(pg * PER(), pg * PER() + PER()), nl = Math.max(1, cur.length), h = 186 + LH() * nl, w = window.R535 ? 800 : 720, x = (W - w) / 2, y = (H - h) / 2;
     ctx.save(); ctx.fillStyle = `rgba(0,0,0,${.38 * k})`; ctx.fillRect(0, 0, W, H);
     ctx.globalAlpha = k; ctx.translate(W / 2, H / 2); const z = .94 + .06 * k; ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
     nine(IM.mist_panel_9, x, y, w, h, 90, 90, 90, 85);
@@ -37,16 +38,17 @@
       try { SKILL_ICON(p._g208icon, ix, iy, r * .8, { glow: false }); } catch (e) {} ctx.lineWidth = 3; ctx.strokeStyle = '#d9b46a'; ctx.beginPath(); ctx.arc(ix, iy, r, 0, 7); ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(241,204,135,.5)'; ctx.beginPath(); ctx.arc(ix, iy, r + 6, 0, 7); ctx.stroke(); ctx.restore(); }
     else ctx.drawImage(IM.astrolabe, x + 40, y + (h - 192) / 2 + bob, 144, 192);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = '#04090E'; ctx.shadowBlur = 2; ctx.shadowOffsetY = 1;
-    const cx = x + 220 + 210;
+    const cx = x + 220 + (window.R535 ? 250 : 210);
+    if (window.R535) { ctx.save(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.fillStyle = 'rgba(5,10,24,.62)'; const bx = x + 214, bw2 = w - 262, byy = y + 104, bh2 = LH() * nl + 14; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, byy, bw2, bh2, 14) : ctx.rect(bx, byy, bw2, bh2); ctx.fill(); ctx.strokeStyle = 'rgba(241,204,135,.28)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore(); }
     ctx.font = `44px ${TF}`; ctx.fillStyle = C.title; ctx.fillText(String(p.title || ''), cx, y + 48 + 21);
     /* 作者 11-12：要有层次 —— 标题（毛笔大字）→ 细金线分隔 → 每行「名目：」小号淡色 + 内容正常字号亮色 */
     { const tw = Math.min(300, ctx.measureText(String(p.title || '')).width + 60), ly = y + 48 + 50; ctx.save(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; const g = ctx.createLinearGradient(cx - tw / 2, 0, cx + tw / 2, 0); g.addColorStop(0, 'rgba(241,204,135,0)'); g.addColorStop(.5, 'rgba(241,204,135,.75)'); g.addColorStop(1, 'rgba(241,204,135,0)'); ctx.fillStyle = g; ctx.fillRect(cx - tw / 2, ly, tw, 1.2); ctx.translate(cx, ly + .6); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#F1CC87'; ctx.fillRect(-3, -3, 6, 6); ctx.restore(); }
-    cur.forEach((r, i) => { const yy = y + 112 + i * 38 + 17, m = /^(.{1,8}?[：:])\s*(.+)$/.exec(r.t);
+    cur.forEach((r, i) => { const yy = y + 112 + i * LH() + (window.R535 ? 20 : 17), m = /^(.{1,8}?[：:])\s*(.+)$/.exec(r.t);
       if (m) { const ls = Math.round(r.size * .8); ctx.font = `${ls}px ${BF}`; const lw = ctx.measureText(m[1]).width; ctx.font = `${BW} ${r.size}px ${BF}`; const vw = ctx.measureText(m[2]).width, x0 = cx - (lw + 6 + vw) / 2;
-        ctx.textAlign = 'left'; ctx.font = `${ls}px ${BF}`; ctx.fillStyle = C.hint; ctx.fillText(m[1], x0, yy + 1); ctx.font = `${BW} ${r.size}px ${BF}`; ctx.fillStyle = r.col === C.hint ? C.body : r.col; ctx.fillText(m[2], x0 + lw + 6, yy); ctx.textAlign = 'center'; }
-      else { ctx.font = `${BW} ${r.size}px ${BF}`; ctx.fillStyle = r.col; ctx.fillText(r.t, cx, yy); } });
+        ctx.textAlign = 'left'; ctx.font = `${ls}px ${BF}`; ctx.fillStyle = window.R535 ? C.gold : C.hint; ctx.fillText(m[1], x0, yy + 1); ctx.font = `${BW} ${r.size}px ${BF}`; ctx.fillStyle = r.col === C.hint ? C.body : r.col; if (window.R535) { ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(3,6,14,.85)'; ctx.strokeText(m[2], x0 + lw + 6, yy); } ctx.fillText(m[2], x0 + lw + 6, yy); ctx.textAlign = 'center'; }
+      else { ctx.font = `${window.R535 && r.hl ? 700 : BW} ${r.size}px ${BF}`; ctx.fillStyle = window.R535 && r.hl ? '#FFD98A' : r.col; if (window.R535) { ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(3,6,14,.85)'; ctx.strokeText(r.t, cx, yy); } ctx.fillText(r.t, cx, yy); } });
     ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-    if (p.t > .4) { const by = y + 108 + nl * 38; ctx.globalAlpha = k * (.75 + .25 * Math.sin(performance.now() / 300)); ctx.drawImage(IM.continue_normal, x + 372, by, 160, 40);
+    if (p.t > .4) { const by = y + 108 + nl * LH() + (window.R535 ? 10 : 0); ctx.globalAlpha = k * (.75 + .25 * Math.sin(performance.now() / 300)); ctx.drawImage(IM.continue_normal, window.R535 ? cx - 80 : x + 372, by, 160, 40);
       if (pages(p) > 1) { ctx.globalAlpha = k * .8; ctx.font = `18px ${BF}`; ctx.fillStyle = C.hint; ctx.fillText((pg + 1) + ' / ' + pages(p), x + w - 90, by + 20); } }
     ctx.restore(); return true;
   };
