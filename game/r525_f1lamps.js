@@ -61,6 +61,7 @@
         if (!anim('lamp', 'hang_glow', t, o.x, o.y, o.w, o.h, d.ph)) anim('lamp', 'hang_on', t, o.x, o.y, o.w, o.h); ctx.restore();
         const cx = d.hx, cy = d.hy + 26, k = .7 + .3 * Math.sin(t * 1.6 + d.ph), r = 40; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, r); g.addColorStop(0, `rgba(255,130,100,${.35 * k})`); g.addColorStop(1, 'rgba(255,60,60,0)'); ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); ctx.restore(); return; }
       if (d.k === 'chen') { const A = M.chen[CH.pose] || M.chen.idle, sc = .6, w = A.w * sc, h = A.h * sc, x = CHEN[0], y = CHEN[1] + 4;
+        if (window.R534_CHEN && R534_CHEN(x, y, sc, t)) return;   // R534：倒地叫醒那一段由 r534 画
         let im; if (CH.pose === 'idle') { const f = t * 8, i = Math.floor(f) % A.n, u = sm(f - Math.floor(f)); im = pic('chen/idle_' + String(i + 1).padStart(2, '0'));
           const im2 = pic('chen/idle_' + String((i + 1) % A.n + 1).padStart(2, '0'));
           ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.26)'; ctx.beginPath(); ctx.ellipse(x, y - 3, 26, 7, 0, 0, 7); ctx.fill(); ctx.restore();
