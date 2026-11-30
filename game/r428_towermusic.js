@@ -31,7 +31,7 @@
   const want = () => { try { const mm = /^wyt_f(\d)[abc]?$/.exec((world && world.mapName) || ''); if (!mm) return null; let k = PICK[+mm[1]]; if (!k || !lib['lib_r428_' + k]) return null; return k ? 'lib_r428_' + k : null; } catch (e) { return null; } };
   function apply() { try { if (typeof battle !== 'undefined' && battle) return; if (window.R428_HOLD && R428_HOLD()) return;   /* 首领出场曲在放（r481），别把地图曲换回来 */ if (!AUD.mode || AUD.muted) return; const k = want(); if (!k) return; if (AUD.bgmName !== k || !AUD.bgm) BGM29.audition(k); } catch (e) {} }
   // 底层进图时按地图类型放通用曲——塔里的图有自己的曲子，直接换成它（不先放一下通用曲再换）
-  if (typeof playBgm === 'function') playBgm = (orig => function (n) { try { if (window.R428_HOLD && R428_HOLD()) return; const k = want(); const T = BGM29.T || {}; if (k && !(typeof battle !== 'undefined' && battle) && n !== T.battle && n !== T.boss) { if (AUD.bgmName === k && AUD.bgm) return; BGM29.audition(k); return; } } catch (e) {} return orig.apply(this, arguments); })(playBgm);
+  if (typeof playBgm === 'function') playBgm = (orig => function (n) { try { if (window.R428_HOLD && R428_HOLD()) return; const k = want(); const T = BGM29.T || {}; if (k && !(typeof battle !== 'undefined' && battle) && n !== T.battle && n !== T.boss && n !== 'bgm_battle' && n !== 'bgm_boss') {   /* 11-30：开打时底层喊的是 bgm_battle / bgm_boss，别吞掉（一层战斗要放平时的战斗曲） */ if (AUD.bgmName === k && AUD.bgm) return; BGM29.audition(k); return; } } catch (e) {} return orig.apply(this, arguments); })(playBgm);
   if (typeof tileSetMap === 'function') tileSetMap = (orig => function () { const r = orig.apply(this, arguments); setTimeout(apply, 0); setTimeout(apply, 400); return r; })(tileSetMap);
   setInterval(apply, 1000);
   window.R428 = { TR, PICK, apply };

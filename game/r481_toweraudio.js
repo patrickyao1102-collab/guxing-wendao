@@ -118,6 +118,7 @@
   if (typeof startBattle === 'function') startBattle = (orig => function (cfg) { const r = orig.apply(this, arguments);
     try { let w = null; if (cfg && cfg.tower && cfg.boss) { const e = (cfg.enemies || []).find(u => u && u._tw) || (typeof battle !== 'undefined' && battle && battle.enemies.find(u => u._tw)); w = idOf(e); if (w === 'xuanfeng') setTimeout(() => bvo(w + '_cry'), 700);   /* 绛蘅、霁月开战那句和见面最后一句重了，不再喊 */ }
       else if (/^wyt_f[1-3]/.test((world && world.mapName) || '')) w = 'towermob';
+      if (w === 'jiangheng' || /^wyt_f1/.test((world && world.mapName) || '')) w = null;   // 11-30 作者：彼岸花海（一层）的战斗照平时的战斗曲，绛蘅也用平时的首领战曲
       const k = w && trackFor(w); if (k && window.BGM29) setTimeout(() => { try { if (typeof battle !== 'undefined' && battle) BGM29.audition(k); } catch (e) {} }, 0); } catch (e) {}
     return r; })(startBattle);
 
