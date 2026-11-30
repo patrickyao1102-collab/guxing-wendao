@@ -14,7 +14,8 @@
       set(v) { try { if (typeof v === 'string') { const m = v.match(RX); if (m && HAVE.has(m[2])) v = 'r531i/' + m[2] + '.webp?v=' + V; } } catch (e) {} return d.set.call(this, v); } }); } catch (e) {}
   const A = { canvas: [777, 1462], grip: [174, 752], rot: 197 * Math.PI / 180, wsc: .85, wgrip: [128, 820] };   // 11-30 22:5x 第二版站姿（作者嫌第一版太秀气）
   const GLOW = { jin: '#fff1b8', mu: '#9dff9a', shui: '#8fd8ff', huo: '#ff9a5a', tu: '#ffd27a' };
-  window.R531_DRAW = function (cx, foot, wid) {
+  const ON = false;   // 11-30 23:03 作者：第二版站姿也不行，先关掉、装备栏用回原来的图；新站姿挑定了再打开
+  window.R531_DRAW = function (cx, foot, wid) { if (!ON) return false;
     const body = pic('yegx_body'), hand = pic('yegx_hand'); if (!body || !hand) return false;
     const key = wid && HAVE.has(wid) ? wid : 'w_hantie', sw = pic(key);
     const s = 417 / A.canvas[1], x0 = cx - A.canvas[0] * s / 2 + 18, y0 = foot - A.canvas[1] * s;
