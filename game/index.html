@@ -2515,7 +2515,7 @@ function tileUpdate(dt) {
   tileMobs(dt, T, free);
   // 镜头
   const VWd = W / VZ(), VHd = H / VZ(), tx = T.mw <= VWd ? (T.mw - VWd) / 2 : clamp(p.x - VWd / 2, T.x0 || 0, T.mw - VWd), ty = T.mh <= VHd ? (T.mh - VHd) / 2 : clamp(p.y - VHd * .55, 0, T.mh - VHd);
-  if (!world.cam) world.cam = { x: tx, y: ty }; else { world.cam.x = lerp(world.cam.x, tx, Math.min(1, dt * 8)); world.cam.y = lerp(world.cam.y, ty, Math.min(1, dt * 8)); }
+  if (!world.cam) world.cam = { x: tx, y: ty }; else { const ck = Math.min(1, dt * (window.R535_CAM || 8)); world.cam.x = lerp(world.cam.x, tx, ck); world.cam.y = lerp(world.cam.y, ty, ck); }
 }
 // ---- 交互：NPC / 宝箱 ----
 function pickInteract(wx, wy) {
@@ -8258,7 +8258,7 @@ function walkFinalDraw(a, now) {
   const w = a._wl || (a._wl = { ph: 0, t: now, dir });
   const dt = Math.max(0, Math.min(.25, now - w.t)); w.t = now;
   if (dir !== w.dir) w.dir = dir;   // 换方向不重置步子相位（原来归零，拐弯就像重新迈步）
-  if (a.moving) { w.ph = (w.ph + dt / (6 * WALK_FRAME_S)) % 1; w.mt = now; } else if (!(now - (w.mt || 0) < .12)) w.ph = 0;   // 停下不到 0.12 秒（路点/碰一下墙）不算停。步频用 WALK_FRAME_S（原来写死 .17，导致 131ms 从没生效、步速加快后滑步更重）
+  if (a.moving) { w.ph = (w.ph + dt / (6 * WALK_FRAME_S) * (a === world.player && window.R535_PH || 1)) % 1; w.mt = now; } else if (!(now - (w.mt || 0) < .12)) w.ph = 0;   // 停下不到 0.12 秒（路点/碰一下墙）不算停。步频用 WALK_FRAME_S（原来写死 .17，导致 131ms 从没生效、步速加快后滑步更重）
   const mv = !!a.moving || (now - (w.mt || 0) < .12);
   ctx.save(); ctx.globalAlpha *= a.alpha ?? 1;
   try { WalkLab.draw(ctx, 'classic', kind, dir, w.ph, mv, a.x, a.y, 95); }
@@ -15898,7 +15898,7 @@ const R69_BLOB = {"g_ly_cave": "f1d532d8bd81811d94d0a7efbe00693a", "l_ly_cave_da
   let loading = null;
   function load(url) { return new Promise((resolve, reject) => { const im = new Image(); im.onload = () => resolve(im); im.onerror = () => reject(new Error('R68 material failed: ' + url)); im.src = url; }); }
   function phase(t, seed) { const p = ((t * 5.2 + seed * .413) % 4 + 4) % 4, i = Math.floor(p); return [i, (i + 1) % 4, smooth(p - i)]; }
-  function cacheTexture(key, make) { if (cache.has(key)) return cache.get(key); const value = make(); cache.set(key, value); if (cache.size > 96) cache.delete(cache.keys().next().value); return value; }
+  function cacheTexture(key, make) { if (cache.has(key)) return cache.get(key); const value = make(); cache.set(key, value); if (cache.size > (window.R535_XLQ ? 160 : 96)) cache.delete(cache.keys().next().value); return value; }
   function energyCell(im, i, size, center, crop) {
     const cw = Math.floor(im.width / 2), ch = Math.floor(im.height / 2), cv = canvas(size, size), g = cv.getContext('2d');
     const ox = i % 2 * cw, oy = Math.floor(i / 2) * ch;
@@ -15935,27 +15935,27 @@ const R69_BLOB = {"g_ly_cave": "f1d532d8bd81811d94d0a7efbe00693a", "l_ly_cave_da
   }
   function glow(c, x, y, rx, ry, a, color = '255,200,109') {
     if (a <= 0 || rx <= 0 || ry <= 0) return;
-    c.save(); c.globalCompositeOperation = 'screen'; c.translate(x, y); c.scale(rx, ry);
+    c.save(); c.globalCompositeOperation = (window.R535_XLQ ? 'lighter' : 'screen'); c.translate(x, y); c.scale(rx, ry);
     const gr = c.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, 'rgba(' + color + ',' + clamp(a) + ')'); gr.addColorStop(.24, 'rgba(' + color + ',' + clamp(a * .66) + ')'); gr.addColorStop(.6, 'rgba(' + color + ',' + clamp(a * .19) + ')'); gr.addColorStop(1, 'rgba(' + color + ',0)'); c.fillStyle = gr; c.fillRect(-1, -1, 2, 2); c.restore();
   }
   function node(c, x, y, r, a, cool = false) {
     glow(c, x, y, r * 3.2, r * 3.2, a * .42, cool ? '125,190,255' : '255,174,62');
-    c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = clamp(a); c.fillStyle = cool ? '#e5f5ff' : '#fff7da'; c.beginPath(); c.arc(x, y, Math.max(.6, r * .38), 0, TAU); c.fill(); c.restore();
+    c.save(); c.globalCompositeOperation = (window.R535_XLQ ? 'lighter' : 'screen'); c.globalAlpha = clamp(a); c.fillStyle = cool ? '#e5f5ff' : '#fff7da'; c.beginPath(); c.arc(x, y, Math.max(.6, r * .38), 0, TAU); c.fill(); c.restore();
   }
   function array(c, t, o) {
     if (!data.ready || !o || o.a <= 0) return;
     const { x, y, rx, ry, a } = o, angles = [t * TAU / 14, -t * TAU / 11, t * TAU / 19, -t * TAU / 7.8];
     glow(c, x, y, rx * 1.13, ry * 1.3, a * .10, '255,193,103');
     for (const [i, r, alpha] of [[3, 1.07, .24], [0, 1, .90], [1, .76, .79], [2, .43, .87]]) {
-      c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = clamp(a * alpha * (.93 + .07 * Math.sin(t * 2.8 + i))); c.translate(x, y); c.scale(rx * r, ry * r); c.rotate(angles[i]); c.drawImage(data.arrays[i], -1, -1, 2, 2); c.restore();
+      c.save(); c.globalCompositeOperation = (window.R535_XLQ ? 'lighter' : 'screen'); c.globalAlpha = clamp(a * alpha * (.93 + .07 * Math.sin(t * 2.8 + i))); c.translate(x, y); c.scale(rx * r, ry * r); c.rotate(angles[i]); c.drawImage(data.arrays[i], -1, -1, 2, 2); c.restore();
     }
     // Bright current packets run along each engraved ring, independently of the rings.
     for (let ring = 0; ring < 3; ring++) {
       const r = [1, .76, .43][ring], rotation = angles[ring];
       for (let j = 0; j < 3; j++) {
         const head = t * (ring === 1 ? -.81 : .63) + j * TAU / 3 + rotation;
-        c.save(); c.globalCompositeOperation = 'screen'; c.translate(x, y); c.scale(1, ry / rx); c.lineCap = 'round';
-        for (let k = 0; k < 14; k++) { const an = head - k * .022; c.globalAlpha = a * .38 * (1 - k / 14); c.strokeStyle = ring === 2 ? '#d4ecff' : '#fff1c2'; c.lineWidth = 2.0 + 1.9 * (1 - k / 14); c.beginPath(); c.arc(0, 0, rx * r * .90, an - .025, an); c.stroke(); }
+        c.save(); c.globalCompositeOperation = (window.R535_XLQ ? 'lighter' : 'screen'); c.translate(x, y); c.scale(1, ry / rx); c.lineCap = 'round';
+        for (let k = 0; k < 14; k += (window.R535_XLQ ? 3 : 1)) { const an = head - k * .022; c.globalAlpha = a * .38 * (1 - k / 14); c.strokeStyle = ring === 2 ? '#d4ecff' : '#fff1c2'; c.lineWidth = 2.0 + 1.9 * (1 - k / 14); c.beginPath(); c.arc(0, 0, rx * r * .90, an - .025, an); c.stroke(); }
         c.restore();
       }
     }
@@ -15963,6 +15963,7 @@ const R69_BLOB = {"g_ly_cave": "f1d532d8bd81811d94d0a7efbe00693a", "l_ly_cave_da
     for (let j = 0; j < 31; j++) { const r = [.43, .76, .97][j % 3], an = j * 2.39996 + angles[j % 3] + t * .11; node(c, x + Math.cos(an) * rx * r, y + Math.sin(an) * ry * r, 1.5 + rand(j + 4) * 1.9, a * .48, j % 7 === 0); }
   }
   function fieldTexture(t, seed, type) {
+    if (window.R535_XLQ) { t = (Math.floor(t * 12) % 10) / 12; seed = Math.abs(Math.round(seed)) % 3; }   /* 作者 12-01：手机上初级星落还是卡——流光贴图按时间无限往下算、每颗种子各算一套，缓存永远命中不了；测试版改成 10 张一循环、3 套种子，算过一次就复用 */
     t = Math.round(t * 24) / 24;   /* 作者 11-03 卡顿：流星/剑芒的流光贴图每颗每帧现算 512×160 逐像素，帧率被拖垮；贴图内部流光按每秒 24 张更新（动画片帧率），位置、大小仍每帧走 */
     const key = type + ':' + t.toFixed(5) + ':' + seed;
     return cacheTexture(key, () => {
@@ -16001,7 +16002,7 @@ const R69_BLOB = {"g_ly_cave": "f1d532d8bd81811d94d0a7efbe00693a", "l_ly_cave_da
   function projectile(c, t, x, y, len, width, angle, a, seed, isBlade) {
     if (!data.ready || a <= 0 || len <= 0 || width <= 0) return;
     const tex = fieldTexture(t, seed, isBlade ? 'blade' : 'meteor');
-    c.save(); c.globalCompositeOperation = 'screen'; c.translate(x, y); c.rotate(angle); c.globalAlpha = clamp(a * .38); c.filter = 'blur(6px)'; c.drawImage(tex, -len * 1.02, -width * .77, len * 1.02, width * 1.54); c.filter = 'none';
+    c.save(); c.globalCompositeOperation = (window.R535_XLQ ? 'lighter' : 'screen'); c.translate(x, y); c.rotate(angle); c.globalAlpha = clamp(a * .38); c.filter = 'blur(6px)'; c.drawImage(tex, -len * 1.02, -width * .77, len * 1.02, width * 1.54); c.filter = 'none';
     c.globalAlpha = clamp(a); c.drawImage(tex, -len, -width / 2, len, width);
     // The textured luminous head closes the body; it does not become an icon.
     glow(c, -len * .075, 0, width * .36, width * .28, a * .64, isBlade ? '213,238,255' : '255,238,195');
@@ -16010,6 +16011,7 @@ const R69_BLOB = {"g_ly_cave": "f1d532d8bd81811d94d0a7efbe00693a", "l_ly_cave_da
   function blade(c, t, x, y, len, width, angle, a = 1, seed = 0) { projectile(c, t, x, y, len, width, angle, a, seed, true); }
   function meteor(c, t, x, y, len, width, angle, a = 1, seed = 0) { projectile(c, t, x, y, len, width, angle, a, seed, false); }
   function orbTexture(t, seed) {
+    if (window.R535_XLQ) { t = (Math.floor(t * 12) % 10) / 12; seed = Math.abs(Math.round(seed)) % 3; }
     t = Math.round(t * 24) / 24;   /* 同上：星珠贴图 192×192 逐像素，按每秒 24 张更新 */
     return cacheTexture('orb:' + t.toFixed(5) + ':' + seed, () => {
       const n = 192, cv = canvas(n, n), g = cv.getContext('2d'), out = g.createImageData(n, n), d = out.data, p = phase(t, seed);
@@ -16028,11 +16030,11 @@ const R69_BLOB = {"g_ly_cave": "f1d532d8bd81811d94d0a7efbe00693a", "l_ly_cave_da
   }
   function orb(c, t, x, y, r, a = 1, seed = 0) {
     if (!data.ready || r <= 0 || a <= 0) return;
-    glow(c, x, y, r * 2.3, r * 2.3, a * .25); c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = clamp(a); c.drawImage(orbTexture(t, seed), x - r * 1.16, y - r * 1.16, r * 2.32, r * 2.32); c.restore();
+    glow(c, x, y, r * 2.3, r * 2.3, a * .25); c.save(); c.globalCompositeOperation = (window.R535_XLQ ? 'lighter' : 'screen'); c.globalAlpha = clamp(a); c.drawImage(orbTexture(t, seed), x - r * 1.16, y - r * 1.16, r * 2.32, r * 2.32); c.restore();
   }
   function ring(c, x, y, rx, ry, a, width, t, seed, cool = false) {
     if (a <= 0 || rx <= 0 || ry <= 0) return;
-    c.save(); c.globalCompositeOperation = 'screen'; c.translate(x, y); c.scale(1, ry / rx); c.lineCap = 'round';
+    c.save(); c.globalCompositeOperation = (window.R535_XLQ ? 'lighter' : 'screen'); c.translate(x, y); c.scale(1, ry / rx); c.lineCap = 'round';
     const color = cool ? '#aedfff' : '#ffcf79';
     for (let j = 0; j < 72; j++) {
       const an = j * TAU / 72, flow = .56 + .44 * Math.sin(an * 5 - t * 8 + seed) ** 2, r = rx * (1 + .006 * Math.sin(an * 9 + t * 11));
@@ -16054,7 +16056,7 @@ const R69_BLOB = {"g_ly_cave": "f1d532d8bd81811d94d0a7efbe00693a", "l_ly_cave_da
       const life = .42 + rand(j + seed * 7) * .51, q = age / life; if (q >= 1) continue;
       const an = j * 2.39996 + seed * .49, v = r * (1.0 + rand(j + 23) * 2.5), d = v * age, px = x + Math.cos(an) * d, py = y + Math.sin(an) * d * .62 - age * r * .23 + age * age * r * .85;
       const alpha = a * Math.sin(Math.min(1, q * 2.4) * Math.PI / 2) * (1 - q) * .9, size = 2.0 + rand(j + 56) * 3.8;
-      c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = clamp(alpha); c.strokeStyle = j % 8 ? '#ffe6ad' : '#c0e8ff'; c.lineWidth = size; c.lineCap = 'round'; c.beginPath(); c.moveTo(px, py); c.lineTo(px - Math.cos(an) * (5 + 14 * (1 - q)), py - Math.sin(an) * (5 + 14 * (1 - q)) * .62); c.stroke(); c.restore();
+      c.save(); c.globalCompositeOperation = (window.R535_XLQ ? 'lighter' : 'screen'); c.globalAlpha = clamp(alpha); c.strokeStyle = j % 8 ? '#ffe6ad' : '#c0e8ff'; c.lineWidth = size; c.lineCap = 'round'; c.beginPath(); c.moveTo(px, py); c.lineTo(px - Math.cos(an) * (5 + 14 * (1 - q)), py - Math.sin(an) * (5 + 14 * (1 - q)) * .62); c.stroke(); c.restore();
     }
   }
   window.R68Material = { preload, array, orb, blade, meteor, impact, glow, ring, node, version: '2.0.0', inspect: () => ({ ready: data.ready, fourPhaseSources: data.sword.length, compositing: 'screen plus caller bloom', continuousUVFlow: true, source: 'Qunxing v6 four phase atlases; Shaxing v11 flow field method' }) };
@@ -16173,7 +16175,7 @@ const R69_BLOB = {"g_ly_cave": "f1d532d8bd81811d94d0a7efbe00693a", "l_ly_cave_da
     c.save(); c.translate(tipX, tipY); c.rotate(angle + Math.PI);
     c.filter = 'none'; c.globalCompositeOperation = 'source-over'; c.globalAlpha = a;
     c.drawImage(body, 0, -height / 2, length, height);
-    c.globalCompositeOperation = 'screen'; c.globalAlpha = a * .40;
+    c.globalCompositeOperation = (window.R535_XLQ ? 'lighter' : 'screen'); c.globalAlpha = a * .40;
     c.drawImage(emission, 0, -height / 2, length, height);
     c.filter = 'blur(1.6px)'; c.globalAlpha = a * .18;
     c.drawImage(emission, -length * .002, -height * .56, length * 1.004, height * 1.12);
@@ -16321,8 +16323,8 @@ const R69_BLOB = {"g_ly_cave": "f1d532d8bd81811d94d0a7efbe00693a", "l_ly_cave_da
   function localAge(e, z = t) { const a = z - e.hit, hold = (e.holdFrames || 4) / 30; return a < 0 ? a : a < 2 / 30 ? a : a < 2 / 30 + hold ? 2 / 30 : a - hold; }
   function clock() { const e = events().find(e => e.main), a = t - e.hit; return a < 0 ? t : t - Math.min(Math.max(0, a - 2 / 30), (e.holdFrames || 4) / 30); }
   function pose(p, z = t) { const q = C((z - p.launch) / (p.hit - p.launch)), v = .36 * q + .64 * q * q; const u = 1 - v, a = p.start, b = p.control1, d = p.control2, e = p.end, x = u * u * u * a.x + 3 * u * u * v * b.x + 3 * u * v * v * d.x + v * v * v * e.x, y = u * u * u * a.y + 3 * u * u * v * b.y + 3 * u * v * v * d.y + v * v * v * e.y, dx = 3 * u * u * (b.x - a.x) + 6 * u * v * (d.x - b.x) + 3 * v * v * (e.x - d.x), dy = 3 * u * u * (b.y - a.y) + 6 * u * v * (d.y - b.y) + 3 * v * v * (e.y - d.y); return { x, y, q, angle: Math.atan2(dy, dx) }; }
-  function glow(g, x, y, rx, ry, a, col = '255,222,140') { if (a <= 0) return; g.save(); g.translate(x, y); g.scale(rx, ry); g.globalCompositeOperation = 'screen'; const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, 'rgba(' + col + ',' + C(a) + ')'); gr.addColorStop(.35, 'rgba(' + col + ',' + C(a * .55) + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = gr; g.fillRect(-1, -1, 2, 2); g.restore(); }
-  function line(a, b, w, alpha, col = '#ffeab6') { if (alpha <= 0) return; c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = C(alpha); c.strokeStyle = col; c.lineCap = 'round'; c.lineWidth = w; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); c.restore(); }
+  function glow(g, x, y, rx, ry, a, col = '255,222,140') { if (a <= 0) return; g.save(); g.translate(x, y); g.scale(rx, ry); g.globalCompositeOperation = (window.R535_XLQ ? 'lighter' : 'screen'); const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, 'rgba(' + col + ',' + C(a) + ')'); gr.addColorStop(.35, 'rgba(' + col + ',' + C(a * .55) + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = gr; g.fillRect(-1, -1, 2, 2); g.restore(); }
+  function line(a, b, w, alpha, col = '#ffeab6') { if (alpha <= 0) return; c.save(); c.globalCompositeOperation = (window.R535_XLQ ? 'lighter' : 'screen'); c.globalAlpha = C(alpha); c.strokeStyle = col; c.lineCap = 'round'; c.lineWidth = w; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); c.restore(); }
   function flowingLink(a, b, z, alpha, w = 3, seed = 0) { line(a, b, w * 2, alpha * .12, '#6fa8db'); line(a, b, w, alpha * .29); for (let j = 0; j < 8; j++) { const q = (z * .45 + j / 8 + seed * .17) % 1, prev = Math.max(0, q - .045); line({ x: L(a.x, b.x, prev), y: L(a.y, b.y, prev) }, { x: L(a.x, b.x, q), y: L(a.y, b.y, q) }, w * .75, alpha * .55, '#fff9e0'); } }
   function arrayPose() {
     if (skill === 'dianxing') { const p = pointPlan(), gate = pointGateAt(), op = E(t, .04, .34), snap = 1 - .35 * E(t, .70, p.launch); return { x: gate.x, y: gate.y, rx: L(7, 26, op) * snap * 1.3, ry: L(10, 57, op) * snap * 1.3, a: E(t, .03, .19) * (1 - E(t, p.launch, p.launch + .10)), rotation: p.angle - Math.PI }; }
@@ -16363,10 +16365,10 @@ const R69_BLOB = {"g_ly_cave": "f1d532d8bd81811d94d0a7efbe00693a", "l_ly_cave_da
     const age = localAge(p), core = 1 - E(age, .055, .24), spread = .28 + .72 * (1 - Math.exp(-age * 27)), fade = 1 - E(age, .18, .46), x = p.end.x, y = p.end.y;
     M.glow(c, x, y, 96, 70, core * .78, '255,255,255'); M.glow(c, x, y, 28 + 13 * spread, 22 + 10 * spread, core * .98, '255,255,255');
     for (let j = 0; j < 13; j++) { const an = j * 2.399 + .19, len = (36 + R(j + 12) * 62) * spread, a = fade * (.55 + R(j) * .42), start = 5 + 11 * spread;
-      c.save(); c.globalCompositeOperation = 'screen'; c.translate(x, y); c.scale(1, .8); c.rotate(an); const w = j % 3 === 0 ? 6 : 3, g = c.createLinearGradient(start, 0, len, 0); g.addColorStop(0, 'rgba(255,255,255,' + a + ')'); g.addColorStop(.52, 'rgba(255,255,255,' + (a * .7) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g;
+      c.save(); c.globalCompositeOperation = (window.R535_XLQ ? 'lighter' : 'screen'); c.translate(x, y); c.scale(1, .8); c.rotate(an); const w = j % 3 === 0 ? 6 : 3, g = c.createLinearGradient(start, 0, len, 0); g.addColorStop(0, 'rgba(255,255,255,' + a + ')'); g.addColorStop(.52, 'rgba(255,255,255,' + (a * .7) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g;
       c.beginPath(); c.moveTo(start, -w); c.lineTo(len, 0); c.lineTo(start, w); c.closePath(); c.fill(); c.restore(); }
     for (let ring = 0; ring < 2; ring++) { const elapsed = age - ring * .045; if (elapsed < 0) continue; const q = 1 - Math.exp(-elapsed * 19), r = 16 + (ring ? 62 : 90) * q, alpha = (1 - E(elapsed, .12, .40)) * (ring ? .45 : .72);
-      c.save(); c.globalCompositeOperation = 'screen'; c.translate(x, y); c.scale(1, .68); c.strokeStyle = '#ffffff'; c.lineCap = 'round';
+      c.save(); c.globalCompositeOperation = (window.R535_XLQ ? 'lighter' : 'screen'); c.translate(x, y); c.scale(1, .68); c.strokeStyle = '#ffffff'; c.lineCap = 'round';
       for (let j = 0; j < 5; j++) { const an = j * TAU / 5 + ring * .24 + age * .5; c.globalAlpha = alpha * .20; c.lineWidth = 8; c.beginPath(); c.arc(0, 0, r, an, an + .94); c.stroke(); c.globalAlpha = alpha; c.lineWidth = ring ? 2 : 3.4; c.stroke(); } c.restore(); }
     for (let j = 0; j < 26; j++) { const a = Math.max(0, age - .008), life = .25 + R(j + 21) * .20; if (a > life) continue; const an = j * 2.399 + .2, dist = (70 + R(j + 32) * 155) * (1 - Math.exp(-a * 9)), px = x + Math.cos(an) * dist, py = y + Math.sin(an) * dist * .70 + a * a * 85, alpha = E(a, 0, .015) * (1 - E(a, .07, life));
       line({ x: px - Math.cos(an) * (10 + R(j) * 9), y: py - Math.sin(an) * (7 + R(j) * 7) }, { x: px, y: py }, 2.1 + R(j) * 1.9, alpha * .86, '#ffffff'); }
@@ -16377,7 +16379,7 @@ const R69_BLOB = {"g_ly_cave": "f1d532d8bd81811d94d0a7efbe00693a", "l_ly_cave_da
     const a = E(t, 1.3, 2.65) * (1 - E(t, 4.8, 5.4)); glow(main, P.x, P.y + 2, 85, 19, a * .12);
   }
   function beginFx() { if (!fx) { fx = mk(W, H); fxc = fx.getContext('2d'); bloom = mk(320, 180); bg = bloom.getContext('2d'); bloom2 = mk(160, 90); bg2 = bloom2.getContext('2d'); } fxc.setTransform(1, 0, 0, 1, 0, 0); fxc.clearRect(0, 0, W, H); c = fxc; }
-  function finishFx() { bg.clearRect(0, 0, 320, 180); bg.filter = 'blur(3px)'; bg.drawImage(fx, 0, 0, 320, 180); bg.filter = 'none'; bg2.clearRect(0, 0, 160, 90); bg2.filter = 'blur(4px)'; bg2.drawImage(fx, 0, 0, 160, 90); bg2.filter = 'none'; c = main; main.save(); main.globalCompositeOperation = 'screen'; main.globalAlpha = 1; main.drawImage(fx, 0, 0); main.globalCompositeOperation = 'lighter'; main.globalAlpha = .23; main.drawImage(bloom, 0, 0, W, H); main.globalAlpha = .11; main.drawImage(bloom2, 0, 0, W, H); main.restore(); }
+  function finishFx() { bg.clearRect(0, 0, 320, 180); bg.filter = 'blur(3px)'; bg.drawImage(fx, 0, 0, 320, 180); bg.filter = 'none'; bg2.clearRect(0, 0, 160, 90); bg2.filter = 'blur(4px)'; bg2.drawImage(fx, 0, 0, 160, 90); bg2.filter = 'none'; c = main; main.save(); main.globalCompositeOperation = (window.R535_XLQ ? 'lighter' : 'screen'); main.globalAlpha = 1; main.drawImage(fx, 0, 0); main.globalCompositeOperation = 'lighter'; main.globalAlpha = .23; main.drawImage(bloom, 0, 0, W, H); main.globalAlpha = .11; main.drawImage(bloom2, 0, 0, W, H); main.restore(); }
   const TITLE = {}; function title() { if (skill === 'dianxing') return; const a = E(t, .35, .65) * (1 - E(t, 1.25, 1.5)); if (a <= .003) return; let cv = TITLE.xl; if (!cv) { cv = TITLE.xl = mk(340, 190); const g = cv.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#bc873c'; g.shadowBlur = 5; g.strokeStyle = '#171820'; g.lineWidth = 3; g.font = '600 21px ' + FONT; g.strokeText('叶孤星', 170, 42); g.fillStyle = '#e5c78f'; g.fillText('叶孤星', 170, 42); g.font = '900 56px ' + FONT; g.strokeText('星落', 170, 96); g.fillStyle = '#fff0cd'; g.fillText('星落', 170, 96); } main.save(); main.globalAlpha = a; main.drawImage(cv, 90, 62); main.restore(); }   // 让开右上角队伍血条
 
   // 一次施法：返回 Promise；hits(e) 在每颗星 / 剑芒命中那一帧回调
@@ -16843,7 +16845,7 @@ window.MarketEffects = (() => {
 <script src="r134_nayue.js"></script>
 <script src="levelup_panel.js?v=2"></script>
 <script src="lvpanel.js?v=2"></script>
-<script src="joystick.js?v=2"></script><script src="mobile_zoom.js"></script>
+<script src="joystick.js?v=3"></script><script src="mobile_zoom.js"></script>
 <script src="companions8.js"></script>
 <script src="dialog_face.js"></script>
 <!-- story_vo.js 另一窗口 11-07 已从线上撤下（配音文件也删了），这里跟着停用 -->
@@ -16906,7 +16908,7 @@ window.MarketEffects = (() => {
 <script src="r393_wxjing.js?v=6"></script><script src="r392_data.js?v=1"></script><script src="r392_luoxing.js?v=2"></script><script src="r395_pingjing.js?v=1"></script><script src="r396_hs12fix.js?v=1"></script>
 <script src="r389_gear.js?v=13"></script><script src="r389_panel.js?v=15"></script><script src="r398_chests.js?v=1"></script><script src="r399_meta.js?v=1"></script><script src="r399_minis.js?v=2"></script><script src="r406_items.js?v=6"></script><script src="r407_refine_fx.js?v=3"></script><script src="r400_craft.js?v=8"></script><script src="r394_forge.js?v=16"></script><script src="r402_shop.js?v=8"></script><script src="r482_icons_chests.js?v=3"></script><script src="r467_gearfuse.js?v=14"></script><script src="r397_testbtn.js?v=5"></script>
 <script src="r349/data.js?v=6"></script><script src="r349_chehome.js?v=11"></script><script src="r352_chehome_ext.js?v=4"></script><script src="r354_scaletest.js?v=1"></script><script src="r355_indoor_scale.js?v=1"></script><script src="r357/tl.js?v=1"></script><script src="r357_memory.js?v=1"></script>
-<script src="r405_level.js?v=1"></script><script src="r411_trial.js?v=5"></script><script src="r419_wxbook.js?v=5"></script><script src="r415_meta.js?v=11"></script><script src="r421_tower.js?v=12"></script><script src="r423_westcourt.js?v=4"></script><script src="r422_scroll.js?v=5"></script><script src="r425_chests.js?v=2"></script><script src="r426_search.js?v=4"></script><script src="r424_meta.js?v=5"></script><script src="r424_maze.js?v=10"></script><script src="r427_meta.js?v=1"></script><script src="r427_towerside.js?v=7"></script><script src="r429_tower34.js?v=2"></script><script src="r430_towerextra.js?v=6"></script><script src="r461_towerfx.js?v=1"></script><script src="r443_meta.js?v=3"></script><script src="r457_flowers.js?v=2"></script><script src="r443_f1zones.js?v=19"></script><script src="r469_meta.js?v=1"></script><script src="r469_dyn.js?v=1"></script><script src="r469_floors.js?v=5"></script><script src="r458_teaser.js?v=2"></script><script src="r463_appear.js?v=2"></script><script src="r470_getfix.js?v=2"></script><script src="r471_atmos.js?v=5"></script><script src="r472_wasteland.js?v=5"></script><script src="r480_steles.js?v=2"></script><script src="r473_inner_meta.js?v=2"></script><script src="r473_inner.js?v=2"></script><script src="r476_meta.js?v=1"></script><script src="r520_meta.js?v=1"></script><script src="r473_bossstage.js?v=7"></script><script src="r474_pose.js?v=1"></script><script src="r474_jhbattle.js?v=5"></script><script src="r474n_meta.js?v=1"></script><script src="r474_neiyuan.js?v=2"></script><script src="r497_mapmobs.js?v=4"></script><script src="r428_towermusic.js?v=8"></script><script src="r481_toweraudio.js?v=8"></script><script src="r484_portrait.js?v=2"></script><script src="r486_meta.js?v=1"></script><script src="r518_meta.js?v=1"></script><script src="r519_meta.js?v=1"></script><script src="r486_huazhong.js?v=3"></script><script src="r492_f1polish.js?v=1"></script><script src="r490_icons.js?v=2"></script><script src="r496_lost.js?v=7"></script><script src="r522_meta.js?v=1"></script><script src="r522_jiansui.js?v=4"></script><script src="r523_tjscale.js?v=1"></script><script src="r524_towertitle.js?v=1"></script><script src="r525_meta.js?v=1"></script><script src="r525_f1lamps.js?v=2"></script><script src="r526_dlgfix.js?v=5"></script><script src="r528_sqturnin.js?v=1"></script><script src="r529_yxfix.js?v=1"></script><script src="r530_sqfinale.js?v=3"></script><script src="r531_eqtachie.js?v=6"></script><script src="r532_guide.js?v=5"></script><script src="r533_jhpose.js?v=2"></script><script src="r534_chenwake.js?v=2"></script><script src="r494_f1detail.js?v=2"></script><script src="r495_f1life.js?v=5"></script><script src="r493_storyvid.js?v=1"></script>
+<script src="r405_level.js?v=1"></script><script src="r411_trial.js?v=5"></script><script src="r419_wxbook.js?v=5"></script><script src="r415_meta.js?v=11"></script><script src="r421_tower.js?v=12"></script><script src="r423_westcourt.js?v=4"></script><script src="r422_scroll.js?v=5"></script><script src="r425_chests.js?v=2"></script><script src="r426_search.js?v=4"></script><script src="r424_meta.js?v=5"></script><script src="r424_maze.js?v=10"></script><script src="r427_meta.js?v=1"></script><script src="r427_towerside.js?v=7"></script><script src="r429_tower34.js?v=2"></script><script src="r430_towerextra.js?v=6"></script><script src="r461_towerfx.js?v=1"></script><script src="r443_meta.js?v=3"></script><script src="r457_flowers.js?v=2"></script><script src="r443_f1zones.js?v=19"></script><script src="r469_meta.js?v=1"></script><script src="r469_dyn.js?v=1"></script><script src="r469_floors.js?v=5"></script><script src="r458_teaser.js?v=2"></script><script src="r463_appear.js?v=2"></script><script src="r470_getfix.js?v=2"></script><script src="r471_atmos.js?v=5"></script><script src="r472_wasteland.js?v=5"></script><script src="r480_steles.js?v=2"></script><script src="r473_inner_meta.js?v=2"></script><script src="r473_inner.js?v=2"></script><script src="r476_meta.js?v=1"></script><script src="r520_meta.js?v=1"></script><script src="r473_bossstage.js?v=7"></script><script src="r474_pose.js?v=1"></script><script src="r474_jhbattle.js?v=5"></script><script src="r474n_meta.js?v=1"></script><script src="r474_neiyuan.js?v=2"></script><script src="r497_mapmobs.js?v=4"></script><script src="r428_towermusic.js?v=8"></script><script src="r481_toweraudio.js?v=8"></script><script src="r484_portrait.js?v=2"></script><script src="r486_meta.js?v=1"></script><script src="r518_meta.js?v=1"></script><script src="r519_meta.js?v=1"></script><script src="r486_huazhong.js?v=3"></script><script src="r492_f1polish.js?v=1"></script><script src="r490_icons.js?v=2"></script><script src="r496_lost.js?v=7"></script><script src="r522_meta.js?v=1"></script><script src="r522_jiansui.js?v=4"></script><script src="r523_tjscale.js?v=1"></script><script src="r524_towertitle.js?v=1"></script><script src="r525_meta.js?v=1"></script><script src="r525_f1lamps.js?v=2"></script><script src="r526_dlgfix.js?v=5"></script><script src="r528_sqturnin.js?v=1"></script><script src="r529_yxfix.js?v=1"></script><script src="r530_sqfinale.js?v=3"></script><script src="r531_eqtachie.js?v=6"></script><script src="r532_guide.js?v=5"></script><script src="r533_jhpose.js?v=2"></script><script src="r534_chenwake.js?v=2"></script><script src="r535_feel.js?v=3"></script><script src="r536_entry.js?v=2"></script><script src="r494_f1detail.js?v=2"></script><script src="r495_f1life.js?v=5"></script><script src="r493_storyvid.js?v=1"></script>
 <script src="r477_geartip.js?v=7"></script><script src="r489_goldgear.js?v=2"></script><script src="r498_goldtune.js?v=1"></script><script src="r499_xhteach.js?v=6"></script><script src="r502_towergate.js?v=4"></script><script src="r503_gatecine.js?v=8"></script><script src="r504_fonts.js?v=1"></script><script src="r505_choicebox.js?v=1"></script><script src="r507_elders.js?v=1"></script><script src="r510_sjvo.js?v=1"></script><script src="r511_towerlog.js?v=1"></script><script src="r512_jhp2.js?v=2"></script><script src="r517_storypic.js?v=1"></script>
 <script src="r478_lore.js?v=8"></script>
 <script src="r479_titles.js?v=2"></script>

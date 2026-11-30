@@ -9,20 +9,28 @@
   let pid = null, kx = 0, ky = 0, shown = 0, act = 0;
   const free = () => typeof S !== 'undefined' && S.hud && S.scene === drawMap && !battle && !dialog && !choice && !sysPanel && world && world.map && !world.locked && !window.CINE_PAUSE;
   const toL = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+  const C0 = { x: C.x, y: C.y }; let sec = -1;   // R535（测试版）：浮动圆心 + 八向吸附用
+  const FEEL = () => !!(window.R535 && R535.on);
   function setVec(p) { let dx = p.x - C.x, dy = p.y - C.y; const d = Math.hypot(dx, dy); if (d > R) { dx = dx / d * R; dy = dy / d * R; } kx = dx; ky = dy;
-    const m = Math.min(1, d / R); input.joy = m < .18 ? null : { x: dx / (Math.hypot(dx, dy) || 1), y: dy / (Math.hypot(dx, dy) || 1), m }; }
+    const m = Math.min(1, d / R);
+    if (FEEL()) {   // 作者 12-01：手机摇杆「滑」——360° 任意方向走，人物只有八个朝向的走路帧，脚步和位移对不上。方向吸附到八向（带 12° 回差，不来回抖）
+      if (m < .18) { input.joy = null; sec = -1; return; }
+      const ang = Math.atan2(dy, dx), s8 = Math.round(ang / (Math.PI / 4)), cur = sec < 0 ? s8 : sec, cen = cur * Math.PI / 4;
+      let df = Math.abs(((ang - cen + Math.PI * 3) % (Math.PI * 2)) - Math.PI); if (df > Math.PI / 8 + .21) sec = ((s8 % 8) + 8) % 8; else sec = ((cur % 8) + 8) % 8;
+      const a = sec * Math.PI / 4; input.joy = { x: Math.cos(a), y: Math.sin(a), m: m < .62 ? .55 : 1 }; return; }
+    input.joy = m < .18 ? null : { x: dx / (Math.hypot(dx, dy) || 1), y: dy / (Math.hypot(dx, dy) || 1), m }; }
   // 抢在画布自己的点击（点哪走哪）之前接住：按在圆盘范围里就归摇杆
   // 作者 11-15：「有些 NPC 站在摇杆的位置，人就没法跟他说话」——按在摇杆范围里、正好按在一个能说话的人（或能点的东西）身上时：
   // 先不推摇杆；手指一拖开（超过 12 像素）或者按住超过 0.25 秒，才当摇杆用；很快松手 = 点了那个人，照常走过去说话。
   const hitAt = p => { try { if (typeof pickInteract !== 'function') return null; const cam = world.cam || { x: 0, y: 0 }; return pickInteract(p.x / VZ() + cam.x, p.y / VZ() + cam.y); } catch (er) { return null; } };
   let tap0 = null;
   window.addEventListener('pointerdown', e => { if (pid !== null || !free() || e.target !== cv) return; const p = toL(e); if (Math.hypot(p.x - C.x, p.y - C.y) > R + 40) return;
-    pid = e.pointerId; act = 1; e.stopPropagation(); e.preventDefault(); try { cv.setPointerCapture(pid); } catch (er) {} if (world) { world.path = null; world.walkTarget = null; world.pending = null; }
+    pid = e.pointerId; act = 1; e.stopPropagation(); e.preventDefault(); if (FEEL()) { C.x = Math.max(C0.x - 40, Math.min(C0.x + 40, p.x)); C.y = Math.max(C0.y - 40, Math.min(C0.y + 40, p.y)); sec = -1; }   // 浮动圆心：手指按哪，圆心就挪过去（最多挪 40），不会一按就带着方向冲出去 try { cv.setPointerCapture(pid); } catch (er) {} if (world) { world.path = null; world.walkTarget = null; world.pending = null; }
     tap0 = hitAt(p) ? { p, t: performance.now() } : null; if (!tap0) setVec(p); }, { capture: true });
   window.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; e.stopPropagation(); const p = toL(e);
     if (tap0 && (Math.hypot(p.x - tap0.p.x, p.y - tap0.p.y) > 12 || performance.now() - tap0.t > 250)) tap0 = null; if (!tap0) setVec(p); }, { capture: true });
   setInterval(() => { if (tap0 && pid !== null && performance.now() - tap0.t > 250) tap0 = null; }, 50);
-  const end = e => { if (e.pointerId !== pid) return; e.stopPropagation(); const t = tap0; tap0 = null; pid = null; kx = ky = 0; input.joy = null; act = 0;
+  const end = e => { if (e.pointerId !== pid) return; e.stopPropagation(); const t = tap0; tap0 = null; pid = null; kx = ky = 0; input.joy = null; act = 0; C.x = C0.x; C.y = C0.y; sec = -1;
     if (t && performance.now() - t.t <= 250) input.tapped = t.p; };
   window.addEventListener('pointerup', end, { capture: true }); window.addEventListener('pointercancel', end, { capture: true });
   // 进剧情 / 对话 / 战斗时立刻松开，免得角色一直走
