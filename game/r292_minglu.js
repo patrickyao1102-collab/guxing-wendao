@@ -457,7 +457,7 @@
   const nightCap = () => lock(async () => { F().ml_nightcap = 1; await fadeOut(400); try { await caption('入夜 · 玄天城东南 · 黑市', 2000); } catch (e) {} await fadeIn(400); toast('花婆家在城东南城墙边', 2200); });
   // ---------------- 什么时候开始；没结案不出南城门 ----------------
   const eligible = () => { const f = F(); return S.started && f.ch3_report && f.qingxiao && !f.ch3_forest && !f.ch3_forest_done && st().s === 0; };
-  const DOOR_YL = [1120, 2160];
+  const DOOR_YL = window.R292_DOOR_YL = [1120, 2160];   // R504 新布局把云来客栈挪了，进城时就地改这两个数
   updateMap = (o => function (dt) { const r = o.apply(this, arguments);
     try { if (world.mapName === 'xt_city' && ready()) {
       if (eligible()) { const s = st(); s.s = 1; s.n = 0; F().ml_notes = []; snd('ui_confirm'); toast('主线 · 名录', 2200); }
