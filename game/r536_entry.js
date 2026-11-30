@@ -74,3 +74,25 @@
   if (typeof doInteract !== 'function') return;
   doInteract = (o => function (h) { try { if (h && h.type === 'npc' && h.a && h.a.npc && (h.a.npc.r230 || h.a.npc.r316) && window.SEARCH_HAND_USED) SEARCH_HAND_USED(); } catch (e) {} return o.apply(this, arguments); })(doInteract);
 })();
+
+// ================= 获得物品框：写「用途」=================
+// 作者 12-01：「获得之后，玩家根本不知道那是什么东西……捡到一大堆材料也不知道该怎么用」
+// 获得物品框里装备那一行本来就写简介（点开看详情）；其余东西原来写一句来历，现在改成写一句「用途」——拿去哪、做什么。来历留在行囊里看。
+(function () {
+  if (typeof window.itemGet !== 'function' || typeof ITEM_DB === 'undefined') return;
+  const FORGE = '云海大亭剑炉';
+  const USE = id => { const it = ITEM_DB[id]; if (!it || it.slot) return '';
+    if (/^m_wx_/.test(id)) return '用途：云海大亭剑炉打装备、点星纹';
+    if (/^m_/.test(id)) return '用途：云海大亭剑炉打造装备的料';
+    if (/^q_/.test(id)) return '用途：剑炉强化装备（+1～+5）';
+    if (/^g_(jin|mu|shui|huo|tu)\d?$/.test(id)) return '用途：剑炉镶嵌进装备的灵窍';
+    if (/^g_/.test(id)) return '用途：剑炉镶嵌进装备，加属性';
+    if (/^h_/.test(id)) return '用途：炼丹用的灵草，先收着';
+    if (/^(jp|bk)_|^juan\d|^yujian$/.test(id)) return '用途：行囊里点开，参悟招式';
+    if (/^p_|^cook_|^x_|^moon_/.test(id)) return '用途：战斗中点「道具」服下';
+    if (/^fb_/.test(id)) return '用途：剑炉打专属套装的稀有料';
+    return ''; };
+  const idOf = it => it && (it.id || (/^item:/.test(String(it.icon || '')) ? String(it.icon).slice(5) : ''));
+  window.itemGet = (o => function (items, title) { try { for (const it of items || []) { const id = idOf(it), u = id && USE(id); if (u) it.desc = u; } } catch (e) {} return o.apply(this, arguments); })(window.itemGet);
+  window.ITEM_USE = USE;
+})();
