@@ -116,7 +116,7 @@
       ['叶孤星', '（将青色剑穗递给裴昭）你的剑穗。'],
       ['裴昭', '（双手接过，半跪在沈知微身侧，将剑穗重新系回她佩剑的剑柄上）知微，醒醒。师尊都看见了，你的剑，练成了。', async () => { await walkTo('guC', POS.shen[0] + 58, 360); ACT.shen.hide = true; ACT.guC.hide = true; actor('pair', 'gu', 'kneel_tie_pair'); }],
       ['', '（剑穗轻轻一晃，微光流转，沈知微的睫毛颤了颤，缓缓睁开眼。）', () => { GLINT.t = performance.now(); }],
-      ['沈知微', '……长庚？'],
+      ['沈知微', '……阿昭？'],
       ['沈知微', '我知道师尊已经兵解了。我只是……不甘心，想再练最后一次给她看。'],
       ['沈知微', '你一直在外头唤我，我都听见了。'],
       ['裴昭', '（扶她起身，揽入怀中）听见了就好。往后的剑，我陪你一起练。', async () => { pose('pair', 'kneel_tie_pair_to_embrace_pair', 'embrace_pair'); await wait('pair'); }],
