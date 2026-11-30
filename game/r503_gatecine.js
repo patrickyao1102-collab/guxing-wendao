@@ -99,7 +99,8 @@
     const p = world.player, fs = (world.followers || []).slice(); world.locked = true; world.path = null; world.walkTarget = null;
     // 1. 走上台：先到石阶口中线，再上台站定（同伴各自走到左右）
     hold(fs);
-    const go = (a, x, y, spd) => moveActor(a, x, y, spd || 200);
+    // 11-30 作者：从守剑长老那里进塔黑屏——人本来就站在台上时 moveActor 走 0 距离，tween(0 毫秒) 那一帧坐标算成 NaN，镜头跟着变 NaN 再也回不来。已经到了就不走
+    const go = (a, x, y, spd) => { if (!a || Math.hypot(a.x - x, a.y - y) < 2) { if (a) { a.x = x; a.y = y; } return Promise.resolve(); } return moveActor(a, x, y, spd || 200); };
     await Promise.all([go(p, SPOT[0][0], Math.max(SPOT[0][1], Math.min(p.y, 1440))).then(() => go(p, SPOT[0][0], SPOT[0][1])),
       ...fs.slice(0, 2).map((f, i) => go(f, SPOT[i + 1][0], Math.max(SPOT[i + 1][1], Math.min(f.y, 1440)), 210).then(() => go(f, SPOT[i + 1][0], SPOT[i + 1][1], 210)))]);
     for (const a of party()) if (a) a.face = 'up';
@@ -143,7 +144,7 @@
   goMap = (o => async function (name, c, r, face) { try { if (name === MAP && world && world.mapName === WASTE) ARRIVE = true; } catch (e) {} return o.apply(this, arguments); })(goMap);
   let PRE = ''; const preload = () => { const v = NIGHT() ? 'n' : 'd'; if (PRE === v) return; PRE = v; for (const id in SEQ) if (SEQ[id].g !== 'S' || MIX()) for (const ly of SEQ[id].layers) img(id, ly); if (!window.R507) for (const id in DSEQ) dimg(id); };
   const allReady = () => Object.keys(SEQ).filter(id => SEQ[id].g !== 'S' || MIX()).every(id => SEQ[id].layers.every(ly => img(id, ly))) && (window.R507 ? R507.ready() : Object.keys(DSEQ).every(id => DIM[id]));
-  updateMap = (o => function (dt) { const r = o.apply(this, arguments); try { if (world.mapName === MAP) preload(); } catch (e) {}
+  updateMap = (o => function (dt) { const r = o.apply(this, arguments); try { if (world.cam && !(isFinite(world.cam.x) && isFinite(world.cam.y))) world.cam = null; } catch (e) {} try { if (world.mapName === MAP) preload(); } catch (e) {}
     try { if (ARRIVE && world.mapName === MAP && S.scene === drawMap && !(window.MAP_LOADING && MAP_LOADING()) && !(S.fade > .05)) { ARRIVE = false; arriveCine().catch(e => { console.warn('R503 arrive', e); world.locked = false; }); } } catch (e) {}
     return r; })(updateMap);
 
