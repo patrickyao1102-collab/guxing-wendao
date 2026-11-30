@@ -82,6 +82,12 @@
       await lines(L.again); await TOWER.enter(); return true;
     } catch (e) { console.warn('R502 talk', e); return true; } finally { BUSY = false; } }
 
+  // ---------- 11-30 作者：牌楼屋顶前（y≈1563）那两盏白玉灯「老是挡着路」，去掉；它们脚下的碰撞格一并放开 ----------
+  try { const B = TMAPS[MAP].baked; if (B && !B._r502lamp) { B._r502lamp = 1; const gone = o => o && o.id === 'front_v7_bronze_lantern' && Math.abs(o.y - 1563) < 6 && (Math.abs(o.x - 1465) < 6 || Math.abs(o.x - 2025) < 6);
+      const hit = B.objs.filter(gone); B.objs = B.objs.filter(o => !gone(o));
+      if (hit.length) { const cs = B.cs, a = B.blocked.split(''); for (const o of hit) { const c0 = Math.floor(o.x / cs), c1 = Math.floor((o.x + o.w) / cs), r0 = Math.floor((o.y + o.h - 64) / cs), r1 = Math.floor((o.y + o.h - 36) / cs);
+          for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) a[r * B.cols + c] = '0'; } B.blocked = a.join(''); } } } catch (e) { console.warn('R502 lamp', e); }
+
   // ---------- 原来的执事长老 → 守剑长老 ----------
   const M = TMAPS[MAP]; M.npcs = M.npcs || [];
   const elder = M.npcs.find(n => n.r502) || M.npcs.find(n => n.name === OLD && !n.hidden);
