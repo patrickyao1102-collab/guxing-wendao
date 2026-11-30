@@ -61,6 +61,11 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
     override func viewDidLoad() {
         super.viewDidLoad()
         webView.load(URLRequest(url: URL(string: "\(WebAppScheme.scheme)://\(WebAppScheme.host)/boot.html")!))
+        // 作者 11-30：上国区的离线版——全部内容装在包里，不联网、不拉更新，打开直接进游戏（Info.plist 的 GXOffline = YES）
+        if (Bundle.main.object(forInfoDictionaryKey: "GXOffline") as? Bool) == true {
+            try? FileManager.default.removeItem(at: updateDir)   // 以前装过联网版留下的更新缓存也不用
+            startGame(); return
+        }
         updater = Updater(webRoot: webRoot, updateDir: updateDir,
             onStatus: { [weak self] text, done, total, bytes in
                 self?.callBoot(text, done, total, bytes)

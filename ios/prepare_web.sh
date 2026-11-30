@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."                      # 仓库根目录
 VER="$(git rev-parse --short HEAD 2>/dev/null || date +%Y%m%d-%H%M)"
 
 echo "[1/3] 构建加扰正式版 release/ …"
-python3 tools/build_release.py release
+python3 tools/build_release.py release --keep-test   # 11-30：离线完整版——测试版里定稿的内容全进包（测试面板照样去掉）
 
 echo "[2/3] 生成更新清单 version.json（版本 $VER）…"
 python3 tools/make_manifest.py release "$VER"
