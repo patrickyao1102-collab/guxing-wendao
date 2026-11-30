@@ -47,7 +47,7 @@ def strip_test_panel(html):
     out = html[:i] + '/* 测试面板：正式版已移除 */ window.GX_TRIAL = true;' + html[j + len('\n})();'):]
     # 作者 11-16：正式版关掉种地 / 钓鱼（r330_lock.js 等看这个标记）；要在所有脚本之前设好
     assert out.count('<head>') >= 1, '找不到 <head>'
-    return out.replace('<head>', '<head><script>window.GX_RELEASE = true;</script>', 1)
+    return out.replace('<head>', '<head><script>window.GX_RELEASE = true;' + (' window.GX_FULL = true;' if KEEP_TEST else '') + '</script>', 1)   # 12-01：完整安装包（--keep-test）另打 GX_FULL，测试版才有的改动（西院新地面、五人成长）照样生效
 
 def xor_bytes(data):
     n = len(data)

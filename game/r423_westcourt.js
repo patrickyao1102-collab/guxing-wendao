@@ -3,7 +3,7 @@
 // Codex R417 照原布局把西院地面按两倍重画（缩回 1664×1792 用），三种花圃重画、都比原来小三成（花圃图留两倍，手机上清楚）。
 // 正式版的 r136_west.js 不动：这里只在测试版把图换掉、把花圃摆小，花圃原来那一大块挡路改成新花台底下那一小块。
 (function () {
-  if (window.GX_RELEASE || !window.R136W_ON || typeof IMG === 'undefined' || typeof TMAPS === 'undefined' || !TMAPS.qingzhu_court) return;
+  if ((window.GX_RELEASE && !window.GX_FULL) || !window.R136W_ON || typeof IMG === 'undefined' || typeof TMAPS === 'undefined' || !TMAPS.qingzhu_court) return;
   const COURT = 'qingzhu_court', OX = 1664;
   // 换图：西院地面这个名字以后不管谁来设，取出来的都是新图（新图没载好之前先给旧图）
   const NEW = {}, IMS = []; const ld = (k, src) => { const im = new Image(); im.onload = () => { NEW[k] = im; }; im.src = src; IMS.push(im); };

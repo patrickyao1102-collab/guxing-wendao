@@ -69,7 +69,8 @@
   // 作者 11-16：「后面省略号看不见，应该是再次点击这个支线，就会看见完整的提示」
   const cardKey = it => it.id || it.kind || it.name;
   function tapCard(it) { const k = cardKey(it); let on = false; try { const nid = R().navId && R().navId(), nav = window.QUEST_NAV && QUEST_NAV.on; on = !!nav && ((it.id === '__main' && !nid) || it.id === nid); } catch (e) {}
-    if (on || HUD.full === k) { HUD.full = HUD.full === k ? null : k; return; } HUD.full = null; go(it); }
+    go(it); }   // 作者 12-01：「点一下展开、点两下带路」会误点 → 点卡片永远是带路；看全文改点卡片右边单独的小箭头（toggleFull）
+  function toggleFull(it) { const k = cardKey(it); HUD.full = HUD.full === k ? null : k; }
 
   // ---------------- 画字的小工具 ----------------
   const fnt = (sz, w) => `${w || 400} ${sz}px ${FONT}`;
@@ -108,7 +109,7 @@
       HUD.rect = [x - 4, y - 4, s + 8, s + 8]; HUD.hits.push({ a: 'max', r: HUD.rect }); return; }
     // 作者 11-15 23:29：「全部」不是开新界面——就在这个任务栏里原地展开，所有任务都列出来，长了按住往下拉；再点收回
     const ALL = !!F().qt_all; if (ALL) rows = A.doing.concat(A.avail);
-    ctx.font = fnt(14.5); const EXT = rows.map(it => { if (HUD.full !== cardKey(it)) return null; const a = lines(it.step, 272, 8); ctx.font = fnt(12.5); const R3 = rw(it), lw = 142 + (R3.xs > 0 ? 0 : 82) + (R3.books[0] ? 0 : 28), b = it.where ? lines(it.where, lw, 3) : []; ctx.font = fnt(14.5); return { a, b, h: 84 + (a.length - 1) * 20 + (b.length > 1 ? (b.length - 1) * 17 : 0) + 6 }; });
+    ctx.font = fnt(14.5); const EXT = rows.map(it => { if (HUD.full !== cardKey(it)) return null; const a = lines(it.step, 240, 8); ctx.font = fnt(12.5); const R3 = rw(it), lw = 142 + (R3.xs > 0 ? 0 : 82) + (R3.books[0] ? 0 : 28), b = it.where ? lines(it.where, lw, 3) : []; ctx.font = fnt(14.5); return { a, b, h: 84 + (a.length - 1) * 20 + (b.length > 1 ? (b.length - 1) * 17 : 0) + 6 }; });
     const HH = EXT.map(e => e ? e.h : 84), YY = []; { let y = 0; for (const h of HH) { YY.push(y); y += h + 8; } }
     const N = rows.length, C = HH.reduce((a, b) => a + b, 0) + 8 * (N - 1), maxH = Math.max(176, (H - 12 - 118) / k), H0 = Math.min(92 + C, ALL ? maxH : 1e9), x0 = W - 12 - 340 * k, y0 = 12;
     HUD.maxS = Math.max(0, 92 + C - H0); HUD.scroll = ALL ? Math.max(0, Math.min(HUD.maxS, HUD.scroll || 0)) : 0;
@@ -125,7 +126,12 @@
       img('card', 10, cy, 320, ch); if (on) { ctx.fillStyle = 'rgba(255,211,106,.09)'; rr(12, cy + 2, 316, ch - 4, 6); ctx.fill(); }
       img('strip_' + sealK(it), 12, cy + 10, 3, ch - 20); seal(it, 18, cy + 8, 24);
       txt(ell(it.name, 272 - (on ? 52 : 0)), 50, cy + 18, 17, '#ffe3a3', 700); if (on) txt('带路中', 322, cy + 18, 12.5, '#ffd36a', 700, 'right');
-      ctx.font = fnt(14.5); if (X) X.a.forEach((l, j) => txt(l, 50, cy + 43 + j * 20, 14.5, '#f2ead8')); else txt(ell(it.step, 272), 50, cy + 43, 14.5, '#f2ead8');
+      const bk0 = R2.books[0], locW0 = 142 + (R2.xs > 0 ? 0 : 82) + (bk0 ? 0 : 28); ctx.font = fnt(14.5); const cutA = ctx.measureText(String(it.step || '')).width > 272; ctx.font = fnt(12.5); const cutB = !!it.where && ctx.measureText(String(it.where)).width > locW0;
+      const EXB = !!X || cutA || cutB, SW = EXB ? 240 : 272;   // 写不全才有小箭头；有箭头时这一行让出右边
+      ctx.font = fnt(14.5); if (X) X.a.forEach((l, j) => txt(l, 50, cy + 43 + j * 20, 14.5, '#f2ead8')); else txt(ell(it.step, SW), 50, cy + 43, 14.5, '#f2ead8');
+      if (EXB) { const bx = 310, by = cy + 40, pr = press.k === 'full' && performance.now() - press.t < 160; ctx.save(); ctx.fillStyle = pr ? 'rgba(90,70,36,.95)' : 'rgba(20,22,28,.85)'; ctx.beginPath(); ctx.arc(bx, by, 12, 0, 7); ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(232,201,138,.9)'; ctx.stroke();
+        ctx.strokeStyle = '#ffe3a3'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); const d = X ? -1 : 1; ctx.moveTo(bx - 5, by - 2.5 * d); ctx.lineTo(bx, by + 2.5 * d); ctx.lineTo(bx + 5, by - 2.5 * d); ctx.stroke(); ctx.restore();
+        const fy1 = Math.max(top, cy + 22), fy2 = Math.min(bot, cy + 62); if (fy2 > fy1) HUD.hits.unshift({ a: 'full', it, r: S2(282, fy1, 52, fy2 - fy1) }); }   // 点击范围比箭头大一圈（52×40），手机上好点、不会碰到带路
       const bk = R2.books[0], hasXs = R2.xs > 0, locW = 142 + (hasXs ? 0 : 82) + (bk ? 0 : 28), ly = cy + dy - (X && X.b.length > 1 ? (X.b.length - 1) * 17 : 0);
       if (it.where) { img('ic_loc', 50, ly + 59, 16, 16); ctx.font = fnt(12.5); if (X && X.b.length) X.b.forEach((l, j) => txt(l, 68, ly + 68 + j * 17, 12.5, '#a9b9c8')); else txt(ell(it.where, locW), 68, ly + 68, 12.5, '#a9b9c8'); }
       if (bk) img(bookIc(bk[0]), hasXs ? 218 : 296, cy + dy + 54, 24, 24);
@@ -300,7 +306,7 @@
       if (h && h.a === 'go' && HUD.body && inR(t.x, t.y, HUD.body)) { if (!input.down) { try { playSnd('ui_click'); } catch (e) {} tapCard(h.it); } else HUD.pending = h; return; }   // 手指已经抬起（点得很快）就直接算点   // 展开后的列表：松手时没拖动才算点（按下就带路会和拖动打架）
       if (h) { try { playSnd('ui_click'); } catch (e) {}
         press.k = h.a; press.t = performance.now();
-        if (h.a === 'max') F().qt_min = 0; else if (h.a === 'min') { F().qt_min = 1; F().qt_all = 0; } else if (h.a === 'all') { F().qt_all = F().qt_all ? 0 : 1; HUD.scroll = 0; } else if (h.a === 'book') openSolo('book'); else if (h.a === 'go') tapCard(h.it); }
+        if (h.a === 'max') F().qt_min = 0; else if (h.a === 'min') { F().qt_min = 1; F().qt_all = 0; } else if (h.a === 'all') { F().qt_all = F().qt_all ? 0 : 1; HUD.scroll = 0; } else if (h.a === 'book') openSolo('book'); else if (h.a === 'go') tapCard(h.it); else if (h.a === 'full') toggleFull(h.it); }
       return; }
     return o.apply(this, arguments);
   })(updateMap);
