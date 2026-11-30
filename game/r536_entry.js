@@ -22,7 +22,7 @@
   } catch (e) {} } }); } catch (e) {}
   R389.open = (o => function () { try { F().r536_opened = 1; } catch (e) {} return o.apply(this, arguments); })(R389.open);
   // 头像点击是 r389 自己在 pointerdown 里直接调内部 open 的，这里另听一下，只为记「打开过」
-  try { cv.addEventListener('pointerdown', e => { try { if (!hudOn()) return; const p = toLogical(e), pl = partyList(); for (let i = 0; i < pl.length; i++) { const a = AV(i); if (Math.hypot(p.x - a.x, p.y - a.y) <= a.r + 4) { F().r536_opened = 1; return; } } } catch (er) {} }, true); } catch (e) {}
+  try { window.addEventListener('pointerdown', e => { try { if (!hudOn() || e.target !== cv) return; const p = toLogical(e), pl = partyList(); for (let i = 0; i < pl.length; i++) { const a = AV(i); if (Math.hypot(p.x - a.x, p.y - a.y) <= a.r) { F().r536_opened = 1; return; } } } catch (er) {} }, true); } catch (e) {}
 
   // ---------- 2) 第一次有东西可换：星旋提一句 ----------
   const spare = () => { try { const b = S.hero.bag || {}; for (const id in b) { const it = typeof ITEM_DB !== 'undefined' && ITEM_DB[id]; if (it && /weapon|armor|shoe|acc|wrist/.test(it.slot || it.kind || it.type || '')) return true; } } catch (e) {} return false; };
@@ -58,7 +58,7 @@
   if (typeof tileSetMap === 'function') tileSetMap = (o => function (name) { const prev = world && world.mapName, r = o.apply(this, arguments);
     try { tune(); if (/^wyt_f1/.test(name) && prev === 'wyt_base' && !F().r536_f1intel && window.SAY_LATER) { F().r536_f1intel = 1;
       SAY_LATER(async () => {
-        await showPanel('万妖塔 · 第一层 · 彼岸花海', ['!推荐等级：12 级以上（不够也能进，打不动就回去练）', '这一层的妖：花魇、梦傀——都属木', '克制：金克木（星痕剑金纹）、火次克木（云霆）', '首领：绛蘅（木），在花海最深处', '这一层能找到：灵草、炼器材料、一两本秘籍、几件装备', '推荐装备：凝丹档（11 级）兵器、衣甲各一件以上，金性兵器最好；回春丹带足']);
+        await showPanel('万妖塔 · 第一层 · 彼岸花海', ['!推荐等级：12 级以上（不够也能进，打不动就回去练）', '本层怪物：花魇、梦傀、血蝶魂、花缚石狻猊（多属木）', '克制：金克木（星痕剑金纹）、火次克木（云霆）', '首领：绛蘅（木），在花海最深处', '这一层能找到：灵草、炼器材料、一两本秘籍、几件装备', '推荐装备：凝丹档（11 级）兵器、衣甲各一件以上，金性兵器最好；回春丹带足']);
         await say('星旋', '记着：这层的东西全是木性，你那星痕剑换成金纹再走。打不动就退，塔又不会跑。');
       }); } } catch (e) {}
     return r; })(tileSetMap);
@@ -67,7 +67,9 @@
 // ---------- 翻找小手：真点过三回以后才变回小号（SEARCH_HAND 在 r230_search.js）----------
 (function () {
   if (typeof doInteract !== 'function') return;
-  doInteract = (o => function (h) { try { if (h && h.type === 'npc' && h.a && h.a.npc && (h.a.npc.r230 || h.a.npc.r316) && window.SEARCH_HAND_USED) SEARCH_HAND_USED(); } catch (e) {} return o.apply(this, arguments); })(doInteract);
+  // Codex R530 会诊：反复点同一个空柜不该算三回 → 只数「不同的」翻找处；点下去时小手猛地一握
+  doInteract = (o => function (h) { try { if (h && h.type === 'npc' && h.a && h.a.npc && (h.a.npc.r230 || h.a.npc.r316)) { const f = (S.flags = S.flags || {}), key = (world.mapName || '') + ':' + (h.a.npc.r230 || h.a.npc.name || ''); f.r536_hs = f.r536_hs || {};
+      if (window.SEARCH_HAND_PRESS) SEARCH_HAND_PRESS(); if (!f.r536_hs[key]) { f.r536_hs[key] = 1; if (window.SEARCH_HAND_USED) SEARCH_HAND_USED(); } } } catch (e) {} return o.apply(this, arguments); })(doInteract);
 })();
 
 // ================= 获得物品框：写「用途」=================
@@ -88,6 +90,6 @@
     if (/^fb_/.test(id)) return '用途：剑炉打专属套装的稀有料';
     return ''; };
   const idOf = it => it && (it.id || (/^item:/.test(String(it.icon || '')) ? String(it.icon).slice(5) : ''));
-  window.itemGet = (o => function (items, title) { try { for (const it of items || []) { const id = idOf(it), u = id && ITEM_DB[id] && (!it.name || String(it.name).indexOf(ITEM_DB[id].name) >= 0) && USE(id); if (u) it.desc = u;   // 名字对得上才写（有的框只借了别的东西的图标） } } catch (e) {} return o.apply(this, arguments); })(window.itemGet);
+  window.itemGet = (o => function (items, title) { try { for (const it of items || []) { const id = idOf(it), u = id && ITEM_DB[id] && (!it.name || String(it.name).indexOf(ITEM_DB[id].name) >= 0) && USE(id); if (u) it.desc = u; } } catch (e) {} return o.apply(this, arguments); })(window.itemGet);   // 名字对得上才写用途（有的框只借了别的东西的图标）
   window.ITEM_USE = USE;
 })();

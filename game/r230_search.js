@@ -79,7 +79,18 @@
   // 画的时候记下它在屏幕上的位置，等地图 HUD 那层再画——放在地图层里会被后面的夜色、光照压暗（作者 12-01：「那个手也不亮」）
   const HQ = [];
   window.SEARCH_HAND = function (x, y, t, label) { try { const m = ctx.getTransform(), sx = m.a * x + m.c * y + m.e, sy = m.b * x + m.d * y + m.f, dpr = (typeof cv !== 'undefined' && cv.width / W) || 1; HQ.push([sx / dpr, sy / dpr, t, label, Math.min(1.25, Math.max(.8, m.a / dpr))]); } catch (e) {} };
+  // Codex R529：一握一抓的真手（循环 12 帧 0.9 秒；点中时猛地一握 6 帧）。帧没到之前仍画圆片 + ☝
+  const HF = { loop: [], press: [], ld: false, pressT: -1e9 };
+  try { fetch('r529_meta.json?v=1').then(r => r.json()).then(j => { for (const k of ['loop', 'press']) for (const fr of (j.animations[k] && j.animations[k].frames) || []) { const im = new Image(); im.src = 'r529/' + fr.file.replace(/^frames\//, '') + '?v=1'; HF[k].push({ im, d: fr.durationMs || 60 }); } HF.ld = true; }).catch(() => {}); } catch (e) {}
+  const pickF = (arr, ms, loop) => { const tot = arr.reduce((a, b) => a + b.d, 0) || 1; let m = loop ? ms % tot : Math.min(ms, tot - 1); for (const f of arr) { if (m < f.d) return f.im; m -= f.d; } return arr[arr.length - 1].im; };
+  window.SEARCH_HAND_PRESS = () => { HF.pressT = performance.now(); };
   function drawHand(x, y, t, label, z) { try { const f = (S.flags = S.flags || {}), big = (f.r536_hn || 0) < 3, r = (big ? 26 : 17) * z, k = .5 + .5 * Math.sin(t * 4.2);
+      const now = performance.now(), pr = now - HF.pressT < 330, arr = pr ? HF.press : HF.loop, im = HF.ld && arr.length ? pickF(arr, pr ? now - HF.pressT : now, !pr) : null;
+      if (im && im.complete && im.naturalWidth) { const sz = (big ? 80 : 58) * z;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; const R = sz * (big ? .95 : .7), g = ctx.createRadialGradient(x, y, sz * .15, x, y, R); g.addColorStop(0, `rgba(255,214,120,${(big ? .45 : .22) * (.6 + .4 * k)})`); g.addColorStop(1, 'rgba(255,214,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); ctx.restore();
+        ctx.drawImage(im, x - sz / 2, y - sz / 2, sz, sz);
+        if (big) { const txt = label || '点一下 · 翻找'; ctx.save(); ctx.font = `700 16px ${typeof FONT !== 'undefined' ? FONT : 'sans-serif'}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(txt).width + 20, ty = y + sz * .48 + 4; ctx.fillStyle = 'rgba(20,12,4,.88)'; ctx.strokeStyle = 'rgba(232,196,120,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, ty, w, 26, 13) : ctx.rect(x - w / 2, ty, w, 26); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffe3a0'; ctx.fillText(txt, x, ty + 13.5); ctx.restore(); }
+        return; }
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; const R = r * (big ? 2.7 : 1.9), g = ctx.createRadialGradient(x, y, r * .5, x, y, R); g.addColorStop(0, `rgba(255,214,120,${(big ? .6 : .32) * (.6 + .4 * k)})`); g.addColorStop(1, 'rgba(255,214,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); ctx.restore();
       ctx.save(); ctx.fillStyle = 'rgba(52,32,10,.94)'; ctx.strokeStyle = big ? `rgba(255,226,150,${.8 + .2 * k})` : '#e8c878'; ctx.lineWidth = big ? 3 : 2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
       ctx.font = Math.round((big ? 30 : 20) * z) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff1c8'; ctx.fillText('☝', x, y + 1);

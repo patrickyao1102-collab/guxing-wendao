@@ -730,13 +730,13 @@
   catDef.talk = async () => {
     const a = (world.actors || []).find(x => x.npc && x.npc.r139cat); const f = F();
     if (a && a._cat && a._cat.st === 'sleep' && !night()) { await narrate(catName() + '蜷成一团睡得正香，肚皮一起一伏。少爷没舍得吵它。'); return; }
-    if (!f.cat_met) { f.cat_met = 1;
+    if (!f.cat_met) { if (!window.R535) f.cat_met = 1;   // 测试版（Codex R530）：起完名字才算见过，半路切出去回来还能接着起名
       await narrate('一只橘白小猫从花圃边钻出来，绕着少爷的脚边转了一圈，仰头「喵」了一声。');
       await say('侍女小桃·惊喜', '呀，它又溜进来了！少爷，这是前些日子从墙头跳进西院的小野猫，我们几个……偷偷喂着它。');
       await say('小厮阿福·得意', '它可乖了，从来不偷厨房的鱼！……就偷过一回。');
       await say('侍女小桃·羞', '少爷，能把它留下吗？它好像很喜欢您。');
       const i = await choose('给小猫起个名字', ['团子', '阿橘', '馒头', '雪团']);
-      f.cat_name = ['团子', '阿橘', '馒头', '雪团'][i] || '团子'; try { if (IMG.p_r139_cat) SPEAKERS[f.cat_name].p = 'p_r139_cat'; } catch (e) {}
+      f.cat_name = ['团子', '阿橘', '馒头', '雪团'][i] || '团子'; f.cat_met = 1; try { if (IMG.p_r139_cat) SPEAKERS[f.cat_name].p = 'p_r139_cat'; } catch (e) {}
       await say('侍女小桃', '「' + f.cat_name + '」！好听！' + f.cat_name + '，以后你就是青竹小院的猫啦。');
       await say(f.cat_name, '喵～');
       await say('星旋', '（……这院子里，连猫都比你招人疼。）');

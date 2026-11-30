@@ -1,0 +1,113 @@
+{
+  "size": {
+    "width": 160,
+    "height": 160
+  },
+  "anchor": {
+    "x": 0.5,
+    "y": 0.5,
+    "unit": "normalized",
+    "origin": "top-left",
+    "reference": "palm"
+  },
+  "drawSizePx": 74,
+  "timing": "Use durationMs per frame. fps is the mean playback rate.",
+  "animations": {
+    "loop": {
+      "frameCount": 12,
+      "fps": 13.33333,
+      "durationMs": 900,
+      "loop": true,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "frames": [
+        {
+          "file": "frames/loop_01.webp",
+          "durationMs": 250
+        },
+        {
+          "file": "frames/loop_02.webp",
+          "durationMs": 50
+        },
+        {
+          "file": "frames/loop_03.webp",
+          "durationMs": 50
+        },
+        {
+          "file": "frames/loop_04.webp",
+          "durationMs": 50
+        },
+        {
+          "file": "frames/loop_05.webp",
+          "durationMs": 50
+        },
+        {
+          "file": "frames/loop_06.webp",
+          "durationMs": 150
+        },
+        {
+          "file": "frames/loop_07.webp",
+          "durationMs": 50
+        },
+        {
+          "file": "frames/loop_08.webp",
+          "durationMs": 50
+        },
+        {
+          "file": "frames/loop_09.webp",
+          "durationMs": 50
+        },
+        {
+          "file": "frames/loop_10.webp",
+          "durationMs": 50
+        },
+        {
+          "file": "frames/loop_11.webp",
+          "durationMs": 50
+        },
+        {
+          "file": "frames/loop_12.webp",
+          "durationMs": 50
+        }
+      ]
+    },
+    "press": {
+      "frameCount": 6,
+      "fps": 20.33898,
+      "durationMs": 295,
+      "loop": false,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "frames": [
+        {
+          "file": "frames/press_01.webp",
+          "durationMs": 30
+        },
+        {
+          "file": "frames/press_02.webp",
+          "durationMs": 35
+        },
+        {
+          "file": "frames/press_03.webp",
+          "durationMs": 55
+        },
+        {
+          "file": "frames/press_04.webp",
+          "durationMs": 65
+        },
+        {
+          "file": "frames/press_05.webp",
+          "durationMs": 55
+        },
+        {
+          "file": "frames/press_06.webp",
+          "durationMs": 55
+        }
+      ]
+    }
+  }
+}
