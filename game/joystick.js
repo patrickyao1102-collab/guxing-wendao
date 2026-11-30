@@ -25,7 +25,7 @@
   const hitAt = p => { try { if (typeof pickInteract !== 'function') return null; const cam = world.cam || { x: 0, y: 0 }; return pickInteract(p.x / VZ() + cam.x, p.y / VZ() + cam.y); } catch (er) { return null; } };
   let tap0 = null;
   window.addEventListener('pointerdown', e => { if (pid !== null || !free() || e.target !== cv) return; const p = toL(e); if (Math.hypot(p.x - C.x, p.y - C.y) > R + 40) return;
-    pid = e.pointerId; act = 1; e.stopPropagation(); e.preventDefault(); if (FEEL()) { C.x = Math.max(C0.x - 40, Math.min(C0.x + 40, p.x)); C.y = Math.max(C0.y - 40, Math.min(C0.y + 40, p.y)); sec = -1; }   // 浮动圆心：手指按哪，圆心就挪过去（最多挪 40），不会一按就带着方向冲出去 try { cv.setPointerCapture(pid); } catch (er) {} if (world) { world.path = null; world.walkTarget = null; world.pending = null; }
+    pid = e.pointerId; act = 1; e.stopPropagation(); e.preventDefault(); if (FEEL()) { C.x = Math.max(C0.x - 40, Math.min(C0.x + 40, p.x)); C.y = Math.max(C0.y - 40, Math.min(C0.y + 40, p.y)); sec = -1; }   /* 浮动圆心：手指按哪，圆心就挪过去（最多挪 40），不会一按就带着方向冲出去 */ try { cv.setPointerCapture(pid); } catch (er) {} if (world) { world.path = null; world.walkTarget = null; world.pending = null; }
     tap0 = hitAt(p) ? { p, t: performance.now() } : null; if (!tap0) setVec(p); }, { capture: true });
   window.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; e.stopPropagation(); const p = toL(e);
     if (tap0 && (Math.hypot(p.x - tap0.p.x, p.y - tap0.p.y) > 12 || performance.now() - tap0.t > 250)) tap0 = null; if (!tap0) setVec(p); }, { capture: true });
