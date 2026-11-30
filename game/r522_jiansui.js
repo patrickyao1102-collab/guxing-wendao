@@ -1,10 +1,10 @@
 // ================= R522 · 万妖塔一层支线「同心剑穗」+ 一层剧情演出关键帧（只进测试版）=================
 // 作者 11-30：一层的建筑、剧情点要和支线有关系、讲故事不猜谜；剧情演出用关键帧（不用多，但要自然），可以立绘对话、也可以头顶冒气泡。
 //   剧情：Claude 写大纲和初稿，Gemini 润色（定稿：孤星问道/交接/笔记/一层支线_同心剑穗_台词定稿.md）。替换掉原来内苑宋知远那条（r496 里删了）。
-//   图：Codex R516（顾长庚 / 沈知微 / 梦中师尊 / 断剑 / 梦中仙府 / 头顶气泡 / 温行舟关键姿势），tools/r522_build.py → r522/ + r522_meta.js。
-//   ① 外苑断剑旁：散修顾长庚靠着断剑坐着 → 接下支线（自动接，叶孤星答应「好」）
+//   图：Codex R516（裴昭 / 沈知微 / 梦中师尊 / 断剑 / 梦中仙府 / 头顶气泡 / 温行舟关键姿势），tools/r522_build.py → r522/ + r522_meta.js。
+//   ① 外苑断剑旁：散修裴昭靠着断剑坐着 → 接下支线（自动接，叶孤星答应「好」）
 //   ② 内苑梦中仙府：沈知微睡在花丛里，头顶浮着她的梦——小仙府里师尊陪她练剑。走近自动演一段
-//   ③ 打赢绛蘅：剑穗从她腕上落下（itemGet）→ 回仙府前和顾长庚说话：仙府散雾、系回剑穗、沈知微醒来、断剑飞回、两人行礼并肩离开
+//   ③ 打赢绛蘅：剑穗从她腕上落下（itemGet）→ 回仙府前和裴昭说话：仙府散雾、系回剑穗、沈知微醒来、断剑飞回、两人行礼并肩离开
 //   温行舟（中苑，r427 那条）照旧，只是换成 R516 的关键姿势：缠丝盘坐 → 入梦时整屏换成两张梦境图 → 梦丝崩断、醒来、立剑、行礼、走远。
 // 位置：外苑断剑小广场、内苑仙府空地等 Codex R521 的新地图到了再挪（POS 一处改）。
 (function () {
@@ -20,8 +20,8 @@
   const JS = 'k_r522_jiansui', QID = 'r522_jiansui';
   // ---------- 位置（世界像素，脚底）——R521 新地图到了改这里 ----------
   const POS = {
-    sword: [2520, 1884], guA: [2612, 1890],                       // 外苑：断剑、顾长庚（靠着断剑坐）
-    abode: [1540, 2800], shen: [1700, 2878], guC: [1930, 2872],   // 内苑：仙府（底边中点）、沈知微（睡在仙府前）、顾长庚（站在旁边守着）
+    sword: [2520, 1884], guA: [2612, 1890],                       // 外苑：断剑、裴昭（靠着断剑坐）
+    abode: [1540, 2800], shen: [1700, 2878], guC: [1930, 2872],   // 内苑：仙府（底边中点）、沈知微（睡在仙府前）、裴昭（站在旁边守着）
   };
   const SC = .6;   // 人物在地图上的缩放（R516 显示尺寸 164×240 的 0.66 ≈ 和叶孤星一般高）
 
@@ -36,7 +36,7 @@
     return null; }
   function preload(who) { const M = MT[who]; for (const k in M.a) pic(who + '/' + k); for (const k in M.n) for (let i = 1; i <= M.n[k].n; i++) pic(who + '/' + k + '/' + String(i).padStart(2, '0')); }
   // 立绘
-  for (const [who, key, color] of [['顾长庚', 'gu', '#bfd8e6'], ['沈知微', 'shen', '#eadfcf']]) { const k = 'r522_p_' + key;
+  for (const [who, key, color] of [['裴昭', 'gu', '#bfd8e6'], ['沈知微', 'shen', '#eadfcf']]) { const k = 'r522_p_' + key;
     try { let v = null; Object.defineProperty(IMG, k, { configurable: true, enumerable: true, set(x) { v = x; }, get() { return v || pic(key + '/portrait') || undefined; } }); } catch (e) {}
     try { SPEAKERS[who] = Object.assign({}, SPEAKERS[who] || {}, { p: k, color }); } catch (e) {} }
   try { SPEAKERS['师尊'] = SPEAKERS['师尊'] || { p: '', color: '#e6d6ee' }; } catch (e) {}
@@ -84,51 +84,51 @@
   const TX = {
     s1: [
       ['', '（路边斜插着一柄断成两截的飞剑，剑身缠满赤红梦丝。一名青衫剑修背靠断剑坐着，手里攥着半截剑柄，眼里全是血丝。）'],
-      ['顾长庚', '留步。你们是进塔的修士，还是这花海幻化出来的东西？', () => pose('guA', 'guard_to_stand_alert', 'stand_alert')],
+      ['裴昭', '留步。你们是进塔的修士，还是这花海幻化出来的东西？', () => pose('guA', 'guard_to_stand_alert', 'stand_alert')],
       ['叶孤星', '天剑宗叶孤星，入塔除妖。阁下怎么称呼？'],
-      ['顾长庚', '……是天剑宗的人。（松了口气）在下散修顾长庚。'],
+      ['裴昭', '……是天剑宗的人。（松了口气）在下散修裴昭。'],
       ['星旋', '小子，他这本命剑是被梦丝硬生生绞断的。本命剑折损，神识受创还能硬撑着不入梦，倒是个心志坚韧的剑修。'],
-      ['叶孤星', '顾道友为何伤成这样？'],
-      ['顾长庚', '我道侣沈知微三日前闭关，入定时神魂被一缕红丝勾进了万妖塔。我循着她的气息追进来，本命剑一路被梦丝缠蚀，到这儿就彻底断了。'],
-      ['顾长庚', '她就在花海深处沉睡，我怎么唤都唤不醒，自己也不敢合眼——这花海邪门，一闭眼就再也醒不过来了。'],
-      ['顾长庚', '叶道友，我远远见过那花妖，她腕上系着一枚青色剑穗，是知微的贴身之物。我们结为道侣那日互换了剑穗，见剑穗如见人。', () => pose('guA', 'stand_alert_to_plead', 'plead')],
-      ['顾长庚', '你们若去会那花妖，可否替我把剑穗取回来？'],
+      ['叶孤星', '裴道友为何伤成这样？'],
+      ['裴昭', '我道侣沈知微三日前闭关，入定时神魂被一缕红丝勾进了万妖塔。我循着她的气息追进来，本命剑一路被梦丝缠蚀，到这儿就彻底断了。'],
+      ['裴昭', '她就在花海深处沉睡，我怎么唤都唤不醒，自己也不敢合眼——这花海邪门，一闭眼就再也醒不过来了。'],
+      ['裴昭', '叶道友，我远远见过那花妖，她腕上系着一枚青色剑穗，是知微的贴身之物。我们结为道侣那日互换了剑穗，见剑穗如见人。', () => pose('guA', 'stand_alert_to_plead', 'plead')],
+      ['裴昭', '你们若去会那花妖，可否替我把剑穗取回来？'],
       ['叶孤星', '好。你守住灵台，千万别睡。'],
       ['云霆', '……走。', () => pose('guA', 'stand_alert')]],
-    // 打赢绛蘅以后才第一次见到顾长庚：剑穗已经在身上
+    // 打赢绛蘅以后才第一次见到裴昭：剑穗已经在身上
     s1had: [['叶孤星', '那花妖已经被我斩了，这枚剑穗是从她腕上落下的。']],
-    s1again: [['顾长庚', '知微就在内苑深处。叶道友，拜托了。']],
+    s1again: [['裴昭', '知微就在内苑深处。叶道友，拜托了。']],
     s2: [
       ['', '（花海深处凭空浮着一座云雾缭绕的小仙府。府前竹影摇动，一名素衣女修正一招一式地练剑，身边一位白发女冠含笑看着，不时伸手替她扶正剑锋。）'],
-      ['顾长庚', '知微……', () => { pose('guC', 'stand_alert'); }],
+      ['裴昭', '知微……', () => { pose('guC', 'stand_alert'); }],
       ['星旋', '别过去！这方寸仙府是她的梦境，你强行闯进去，梦境反噬，伤的是她的神魂。'],
-      ['顾长庚', '那位白发女冠……是她的师尊。三年前护她渡劫，力竭兵解了。知微常说，此生最大的遗憾，就是没能再陪师尊好好练一次剑。'],
+      ['裴昭', '那位白发女冠……是她的师尊。三年前护她渡劫，力竭兵解了。知微常说，此生最大的遗憾，就是没能再陪师尊好好练一次剑。'],
       ['师尊', '剑意稳了。微儿，往后师尊不在，你的剑也要这般稳。', () => { DREAM.lesson = 'focus'; }],
       ['沈知微', '（笑着落泪）师尊，您看，弟子练成了。弟子哪儿也不去了，就留在这儿陪您。'],
       ['星旋', '那位师尊，是花妖绛蘅用梦丝幻化出来的。她给人编织最放不下的美梦，再取走对方最珍视的东西作引子——那枚剑穗，就是这么被拿走的。', () => { DREAM.lesson = 'on'; }],
       ['星旋', '花妖不除，这场梦就破不了。'],
-      ['叶孤星', '顾道友，你在此处守着她，莫要妄动。我去斩了那花妖。']],
+      ['叶孤星', '裴道友，你在此处守着她，莫要妄动。我去斩了那花妖。']],
     s2solo: [['', '（花海深处凭空浮着一座云雾缭绕的小仙府。府前竹影摇动，一名素衣女修正一招一式地练剑，身边一位白发女冠含笑看着，不时伸手替她扶正剑锋。）'],
       ['星旋', '别过去！这方寸仙府是她的梦境，你强行闯进去，梦境反噬，伤的是她的神魂。']],
-    s2again: [['顾长庚', '我就守在这儿。叶道友，那花妖就在内苑尽头。']],
+    s2again: [['裴昭', '我就守在这儿。叶道友，那花妖就在内苑尽头。']],
     s3: [
       ['', '（花海退去，仙府如雾气般散开。沈知微伏在花丛里，眉头轻轻蹙着，像是还没挣脱梦境。）', async () => { DREAM.dissolve = performance.now(); }],
-      ['叶孤星', '（将青色剑穗递给顾长庚）你的剑穗。'],
-      ['顾长庚', '（双手接过，半跪在沈知微身侧，将剑穗重新系回她佩剑的剑柄上）知微，醒醒。师尊都看见了，你的剑，练成了。', async () => { await walkTo('guC', POS.shen[0] + 58, 360); ACT.shen.hide = true; ACT.guC.hide = true; actor('pair', 'gu', 'kneel_tie_pair'); }],
+      ['叶孤星', '（将青色剑穗递给裴昭）你的剑穗。'],
+      ['裴昭', '（双手接过，半跪在沈知微身侧，将剑穗重新系回她佩剑的剑柄上）知微，醒醒。师尊都看见了，你的剑，练成了。', async () => { await walkTo('guC', POS.shen[0] + 58, 360); ACT.shen.hide = true; ACT.guC.hide = true; actor('pair', 'gu', 'kneel_tie_pair'); }],
       ['', '（剑穗轻轻一晃，微光流转，沈知微的睫毛颤了颤，缓缓睁开眼。）', () => { GLINT.t = performance.now(); }],
       ['沈知微', '……长庚？'],
       ['沈知微', '我知道师尊已经兵解了。我只是……不甘心，想再练最后一次给她看。'],
       ['沈知微', '你一直在外头唤我，我都听见了。'],
-      ['顾长庚', '（扶她起身，揽入怀中）听见了就好。往后的剑，我陪你一起练。', async () => { pose('pair', 'kneel_tie_pair_to_embrace_pair', 'embrace_pair'); await wait('pair'); }],
-      ['', '（外苑那柄断剑忽然发出一声清越剑鸣，两截剑身受主人心意牵引，凌空合拢，化作一道青光飞回顾长庚手中。）', () => { R().swordBack = 1; STREAK.t = performance.now(); try { playSnd('sfx_star', .6); } catch (e) {} }],
-      ['顾长庚', '叶道友，救命之恩，顾某铭记于心。他日但凡用得着在下的地方，只管传讯，顾某的剑随时听候差遣。', () => { ACT.pair.hide = true; Object.assign(ACT.guC, { hide: false, dx: 0 }); ACT.guC.x0 = POS.shen[0] + 70; pose('guC', 'embrace_to_bow', 'bow'); ACT.guC.flip = true; Object.assign(ACT.shen, { hide: false, x0: POS.shen[0] - 20 }); pose('shen', 'wake_to_bow', 'bow'); }],
+      ['裴昭', '（扶她起身，揽入怀中）听见了就好。往后的剑，我陪你一起练。', async () => { pose('pair', 'kneel_tie_pair_to_embrace_pair', 'embrace_pair'); await wait('pair'); }],
+      ['', '（外苑那柄断剑忽然发出一声清越剑鸣，两截剑身受主人心意牵引，凌空合拢，化作一道青光飞回裴昭手中。）', () => { R().swordBack = 1; STREAK.t = performance.now(); try { playSnd('sfx_star', .6); } catch (e) {} }],
+      ['裴昭', '叶道友，救命之恩，裴某铭记于心。他日但凡用得着在下的地方，只管传讯，裴某的剑随时听候差遣。', () => { ACT.pair.hide = true; Object.assign(ACT.guC, { hide: false, dx: 0 }); ACT.guC.x0 = POS.shen[0] + 70; pose('guC', 'embrace_to_bow', 'bow'); ACT.guC.flip = true; Object.assign(ACT.shen, { hide: false, x0: POS.shen[0] - 20 }); pose('shen', 'wake_to_bow', 'bow'); }],
       ['沈知微', '（郑重行了一礼）多谢几位道友相助。'],
       ['', '（两人相互搀扶着，并肩走出了花海。）', () => { LEAVE.t = performance.now(); }]],
     after: '（花丛里还留着两个人坐过的压痕。）' };
-  // 顾长庚 / 沈知微的谢礼：《疾风》（云霆的身法，原来宋知远那条给的）+ 灵石 300 + 修为 500
+  // 裴昭 / 沈知微的谢礼：《疾风》（云霆的身法，原来宋知远那条给的）+ 灵石 300 + 修为 500
   const REWARD = { items: [['bk_yunting_jifeng', 1]], gold: 300, exp: 500 };
 
-  ITEM_DB[JS] = { name: '青色剑穗', price: 0, sell: 0, desc: '一枚青色剑穗，穗头结着同心结，丝线被梦丝浸得微微发红。是沈知微和顾长庚结为道侣那日互换的贴身之物。' };
+  ITEM_DB[JS] = { name: '青色剑穗', price: 0, sell: 0, desc: '一枚青色剑穗，穗头结着同心结，丝线被梦丝浸得微微发红。是沈知微和裴昭结为道侣那日互换的贴身之物。' };
   if (typeof itemIcon === 'function') itemIcon = (orig => function (id, x, y, r) { if (id !== JS) return orig.apply(this, arguments); const im = pic('shen/item_jiansui');
     ctx.save(); const g = ctx.createRadialGradient(x - r * .3, y - r * .3, 1, x, y, r); g.addColorStop(0, '#3a4c4a'); g.addColorStop(1, '#121b1c'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#b8955a'; ctx.stroke();
     if (im) { ctx.beginPath(); ctx.arc(x, y, r - 1, 0, 7); ctx.clip(); ctx.drawImage(im, x - r * .95, y - r * .95, r * 1.9, r * 1.9); } ctx.restore(); })(itemIcon);
@@ -137,16 +137,16 @@
   // 任务记录（支线表：行囊 · 任务页 / 右上任务栏）
   // =====================================================================================
   const st = () => ((F().sq = F().sq || {})[QID] = F().sq[QID] || { s: 0, n: 0 });
-  const Q = { id: QID, name: '【万妖塔】同心剑穗', giver: [MAPN('a'), '顾长庚'], where: '万妖塔一层 · 彼岸花海外苑 · 断剑旁 · 顾长庚', type: 'item', item: JS, n: 1, r522: 1, reward: REWARD,
-    desc: '散修顾长庚追着道侣沈知微的神魂闯进万妖塔，本命剑在外苑折断。沈知微沉睡在内苑深处，她的青色剑穗系在花妖绛蘅的腕上。' };
-  Object.defineProperty(Q, 'goal', { enumerable: true, get() { return itemCount(JS) >= 1 ? '把剑穗带回内苑的梦中仙府，交给顾长庚' : R().s2 ? '打赢花树下的绛蘅，取回她腕上的剑穗' : '去内苑深处找沈知微'; } });
+  const Q = { id: QID, name: '【万妖塔】同心剑穗', giver: [MAPN('a'), '裴昭'], where: '万妖塔一层 · 彼岸花海外苑 · 断剑旁 · 裴昭', type: 'item', item: JS, n: 1, r522: 1, reward: REWARD,
+    desc: '散修裴昭追着道侣沈知微的神魂闯进万妖塔，本命剑在外苑折断。沈知微沉睡在内苑深处，她的青色剑穗系在花妖绛蘅的腕上。' };
+  Object.defineProperty(Q, 'goal', { enumerable: true, get() { return itemCount(JS) >= 1 ? '把剑穗带回内苑的梦中仙府，交给裴昭' : R().s2 ? '打赢花树下的绛蘅，取回她腕上的剑穗' : '去内苑深处找沈知微'; } });
   SQ_DEFS.push(Q);
   async function gain(title, items, gold, exp) { const h = S.hero, lv0 = h.lv, show = [];
     for (const [id, n] of items) { if (!ITEM_DB[id]) continue; addItem(id, n); const it = ITEM_DB[id]; show.push({ icon: 'item:' + id, id, name: it.name, count: '×' + n, desc: it.desc || '' }); }
     if (gold) { h.gold = (h.gold || 0) + gold; show.push({ icon: 'gold', name: '灵石', count: '×' + gold }); }
     if (show.length && window.itemGet) await itemGet(show, title);
     if (exp) { const ups = typeof gainExp === 'function' ? gainExp(exp) : 0; toast('修为 +' + exp, 1800); if (ups && typeof levelUpShow === 'function') await levelUpShow(lv0); } }
-  async function giveJS(title) { const r = R(); if (r.jsGot) return; r.jsGot = 1; await gain(title, [[JS, 1]], 0, 0); toast('支线 · 同心剑穗：回内苑的梦中仙府找顾长庚', 2600); }
+  async function giveJS(title) { const r = R(); if (r.jsGot) return; r.jsGot = 1; await gain(title, [[JS, 1]], 0, 0); toast('支线 · 同心剑穗：回内苑的梦中仙府找裴昭', 2600); }
 
   // =====================================================================================
   // 梦中仙府：师尊陪沈知微练剑（R516 的 lessonComposition：空仙府 + 两人练剑 + 脚下云气）
@@ -173,7 +173,7 @@
         const g = ctx.createRadialGradient(x, y, 1, x, y, 46); g.addColorStop(0, `rgba(220,255,250,${.9 * a})`); g.addColorStop(1, 'rgba(120,220,210,0)'); ctx.fillStyle = g; ctx.fillRect(x - 46, y - 46, 92, 92); ctx.restore(); } } }
 
   // =====================================================================================
-  // 走两步（顾长庚过去半跪）
+  // 走两步（裴昭过去半跪）
   // =====================================================================================
   function walkTo(id, x, speed) { const A = ACT[id]; if (!A) return Promise.resolve(); const x0 = (A.x0 != null ? A.x0 : 0) + A.dx; return new Promise(res => { const t0 = performance.now(), d = x - (A.x0 || 0) - A.dx, T = Math.abs(d) / speed * 1000, dx0 = A.dx;
       A.flip = d < 0; const iv = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / Math.max(1, T)); A.dx = dx0 + d * k; if (k >= 1) { clearInterval(iv); res(); } }, 16); }); }
@@ -181,7 +181,7 @@
   // =====================================================================================
   // 摆进地图
   // =====================================================================================
-  // 外苑：断剑 + 顾长庚；内苑：仙府 + 沈知微 + 顾长庚
+  // 外苑：断剑 + 裴昭；内苑：仙府 + 沈知微 + 裴昭
   function state() { const s = st().s, r = R(); return { s, r, met: s >= 1, done: s === 3 }; }
   function setupActors(z) { const { s, r } = state();
     if (z === 'a') { preload('gu'); preload('sword'); if (!ACT.guA) actor('guA', 'gu', s >= 1 ? 'stand_alert' : 'idle', { x0: POS.guA[0] }); ACT.guA.flip = true; }
@@ -200,14 +200,14 @@
     if (itemCount(JS) < 1) { if (!r.s2 && !cleared()) { await scene2(); return true; } await L(TX.s2again); return true; }
     world.locked = true; try { await L(TX.s3); await sleep(1600);
       st().s = 3; st().n = 1; const h = S.hero; h.bag[JS] = (h.bag[JS] || 0) - 1; if (h.bag[JS] <= 0) delete h.bag[JS]; r.s3 = 1;
-      await gain('顾长庚与沈知微的谢礼', REWARD.items, REWARD.gold, REWARD.exp); } finally { world.locked = false; } return true; }
+      await gain('裴昭与沈知微的谢礼', REWARD.items, REWARD.gold, REWARD.exp); } finally { world.locked = false; } return true; }
   function build(m) { const z = zoneOf(m), def = TMAPS[m]; if (!z || !def || !def.baked) return; def.npcs = (def.npcs || []).filter(n => !n.r522); const objs = def.baked.objs = (def.baked.objs || []).filter(o => o.id !== 'r522_obj');
     const spot = (name, x, y, talk, cond, h = 120) => { const [c, r] = P(x, y); def.npcs.push({ key: 'none', c, r, name, hidden: true, h, wander: false, r522: z, cond, talk: async () => { try { await talk(); } catch (e) { console.warn('R522', e); world.locked = false; } return true; } }); };
     const ob = (k, x, y, w, h, sy) => objs.push({ id: 'r522_obj', uid: 'r522_' + z + '_' + k, img: def.baked.ground, r522: { z, k }, x: x - w / 2, y: y - h, w, h, sy: sy == null ? y : sy, flat: false, flip: false, noBlock: true, noPre: true });
     if (z === 'a') { ob('sword', POS.sword[0], POS.sword[1], 180, 185, POS.sword[1] - 4); ob('guA', POS.guA[0], POS.guA[1], 200, 240);
-      spot('顾长庚', POS.guA[0], POS.guA[1], talkA, () => st().s < 3 && !R().gone); }
+      spot('裴昭', POS.guA[0], POS.guA[1], talkA, () => st().s < 3 && !R().gone); }
     if (z === 'c') { ob('abode', POS.abode[0], POS.abode[1], 600, 420, POS.abode[1] - 200); ob('shen', POS.shen[0], POS.shen[1], 300, 240); ob('guC', POS.guC[0], POS.guC[1], 300, 240);
-      spot('沈知微', POS.shen[0], POS.shen[1], talkC, () => st().s < 3, 100); spot('顾长庚', POS.guC[0], POS.guC[1], talkC, () => st().s >= 1 && st().s < 3); }
+      spot('沈知微', POS.shen[0], POS.shen[1], talkC, () => st().s < 3, 100); spot('裴昭', POS.guC[0], POS.guC[1], talkC, () => st().s >= 1 && st().s < 3); }
     ob('bub', def.baked.w / 2, def.baked.h, def.baked.w, def.baked.h, 1e7); }   // 气泡、光：最后画，压在所有东西上面
   tileSetMap = (orig => function (m) { const z = zoneOf(m); if (z) { try { build(m); setupActors(z); if (z === 'b') preload('wen'); } catch (e) { console.warn('R522 build', e); } } return orig.apply(this, arguments); })(tileSetMap);
 
@@ -240,7 +240,7 @@
 
   // ---------- 右上任务栏 ----------
   function goal() { const s = st(); if (s.s !== 1) return undefined; const z = curZ(); if (!z) return undefined;
-    if (itemCount(JS) >= 1) return z === 'c' ? { side: true, map: world.mapName, msg: '回仙府前，把剑穗交给顾长庚' } : { side: true, map: world.mapName, msg: '剑穗带回内苑的梦中仙府' };
+    if (itemCount(JS) >= 1) return z === 'c' ? { side: true, map: world.mapName, msg: '回仙府前，把剑穗交给裴昭' } : { side: true, map: world.mapName, msg: '剑穗带回内苑的梦中仙府' };
     if (!R().s2) return { side: true, map: world.mapName, msg: z === 'c' ? '沈知微睡在内苑的仙府前' : '去内苑深处找沈知微' };
     return { side: true, map: world.mapName, msg: '绛蘅在内苑尽头的花树下，剑穗系在她腕上' }; }
   (function install() { const Q2 = window.R140Q; if (!Q2 || !Q2.GO) return setTimeout(install, 500); if (!Object.getOwnPropertyDescriptor(Q2.GO, QID)) Object.defineProperty(Q2.GO, QID, { configurable: true, enumerable: true, get() { try { return goal(); } catch (e) { return undefined; } } }); })();
@@ -286,7 +286,7 @@
       const h = document.createElement('h4'); h.textContent = '11-30 新加 · 万妖塔一层「同心剑穗」'; h.setAttribute('data-r522', '1');
       const row = document.createElement('div'); row.className = 'row';
       const mk = (t, fn) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { pan.hidden = true; try { fn(); } catch (e) { console.warn('R522 test', e); } }; row.appendChild(b); };
-      mk('剑穗：传到外苑（顾长庚）', () => tp('a')); mk('剑穗：传到内苑（仙府）', () => tp('c'));
+      mk('剑穗：传到外苑（裴昭）', () => tp('a')); mk('剑穗：传到内苑（仙府）', () => tp('c'));
       mk('剑穗：直接算打赢绛蘅', () => { F().tw_clear_1 = 1; toast('已算作打赢绛蘅', 1500); }); mk('剑穗：重置', reset);
       pan.appendChild(h); pan.appendChild(row); };
     const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r522]')) add(); }).observe(p, { childList: true }); };
