@@ -51,7 +51,7 @@
   const poseReady = f => POSES[f].every(n => ok(pim(n)));
   const tlReady = T => TLIMG(T).every(n => ok(pim(n)));
   // 五招特效：fx/<招>/b01.webp（back）、f01.webp（front）；全透明的帧没有文件（尺寸表里记 0）
-  const fxPath = (k, L, i) => 'fx/' + k + '/' + L + String(i + 1).padStart(2, '0');
+  const fxPath = (k, L, i) => (M.fx[k].dir || 'fx/') + k + '/' + L + String(i + 1).padStart(M.fx[k].pad || 2, '0');   // R518 新三招在 r518/fx/、三位编号
   const fxIm = (k, L, i) => (M.fx[k][L][i] ? pim(fxPath(k, L, i)) : null);
   function fxLoad(k) { const X = M.fx[k]; for (const L of ['b', 'f']) for (let i = 0; i < X.n; i++) { const im = fxIm(k, L, i); if (im) dec(im); } }
   const fxReady = k => { const X = M.fx[k]; for (const L of ['b', 'f']) for (let i = 0; i < X.n; i++) { const im = fxIm(k, L, i); if (im && !ok(im)) return false; } return true; };
@@ -124,6 +124,9 @@
         // 末帧这一层是空的（花葬、花刃的 back 最后一张全透明）：把上一张在这一帧里慢慢淡掉，不一下子跳回原战场
         if (s.last && !X[L][s.i] && s.i > 0) { blit(L, s.i - 1, s.a * (1 - sm(s.fr))); return; }
         blit(L, s.i, s.a); } });
+    // R518：Codex R512 新三招带每帧的「压暗」（backgroundRGB 折算）：特效底下先铺一层黑，先压暗再发光
+    if (X.dark) addFx({ life: run + hold + fade + Math.max(0, t0 - nowR()) + .3, layer: 0, draw() { const s = at(); if (!s) return; const d = (X.dark[s.i] || 0) * s.a; if (d <= .004) return;
+        ctx.save(); ctx.globalAlpha = Math.min(.8, d); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1280, 720); ctx.restore(); } });
     return { back: layer('b', 0), front: layer('f', 1), t0, end, hitT: T[X.hit - 1] - base, poseT: Math.max(0, T[X.pose - 1] - base), idleT: T[X.idle - 1] - base, healT: X.heal ? T[X.heal - 1] - base : 0 }; }
   // 出招时她身上的图：起手蓄力（形态一用花开图）→ 第 11 帧换这招的出招图 → 第 22 帧回平时
   const CAST = { f2: { huaren: 'f2/huaren', rumeng: 'f2/rumeng', huakai: 'f2/huakai', ximeng: 'f2/ximeng', huazang: 'f2/huazang' }, f1: { rumeng: 'f1/rumeng', huaren: 'f1/huakai' } };
