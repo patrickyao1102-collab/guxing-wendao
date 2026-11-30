@@ -775,12 +775,12 @@
     return [(a.ns === 5 ? '一圈全绿 · 五行流转' : gr ? gr + '　·　绿越多越好' : '五行平和') + more, a.n < 5 && !gr ? C.text : col]; }
   function drawSynth(now) { const a = CR.analyze(UI.slots); K.drawMats('材料', null, null, true); K.drawDisc(now, a);
     const res = UI.res, CX = K.CX, topY = K.CY - K.DISC / 2 - 15;
-    if (K.saying(now)) { ctx.font = `500 15px ${KAI()}`; T(fitW(K.smith() + '：' + UI.say, 440), CX, topY, 15, C.gold2, KAI(), 500, 'center'); } else if (res) T('出　炉', CX, topY, 16, C.sub, KAI(), 600, 'center');
+    if (K.saying(now)) { ctx.font = `500 15px ${KAI()}`; T(fitW(K.smith() + '：' + UI.say, 440), CX, topY, 15, C.gold2, KAI(), 500, 'center'); } else if (res) T(ITEM_DB[res.id] && ITEM_DB[res.id].slot ? '出　炉　·　点兵器看孔位和属性' : '出　炉', CX, topY, 16, C.sub, KAI(), 600, 'center');
     if (res && ITEM_DB[res.id]) { const it = ITEM_DB[res.id]; ctx.font = `400 25px ${BR()}`; const nm = fitW(it.name, 300), gw = it.slot ? gradeWord(res.id) : ''; ctx.font = `400 25px ${BR()}`; const w1 = ctx.measureText(nm).width; ctx.font = `700 16px ${KAI()}`; const w2 = gw ? ctx.measureText(gw).width + 10 : 0;
       T(nm, CX - (w1 + w2) / 2, 581, 25, window.GEAR_COL(res.id) || C.gold2, BR(), 400); if (gw) T(gw, CX - (w1 + w2) / 2 + w1 + 10, 583, 16, window.GEAR_COL(res.id), KAI(), 700);
       const k = socksOf(res.id), s0 = it.slot ? subsFit(res.id, 300, 15) : '', sub = it.slot ? (s0 || '没带出副属性') + (k ? '　· 孔 ' + k : '') : statText(res.id);
       ctx.font = `600 15px ${KAI()}`; T(fitW(sub, 440), CX, 607, 15, s0 || k ? C.green : C.sub, KAI(), 600, 'center');
-      if (it.slot && window.GEAR_TIP) { GEAR_TIP.hot(res.id, { x: CX - 230, y: 562, w: 460, h: 58 }, { tap: true }); GEAR_TIP.hot(res.id, { x: CX - 70, y: K.CY - 70, w: 140, h: 140 }); }   // r477：点名字那两行（或长按炉心）看详情
+      if (it.slot && window.GEAR_TIP) { GEAR_TIP.hot(res.id, { x: CX - 230, y: 562, w: 460, h: 58 }, { tap: true }); GEAR_TIP.hot(res.id, { x: CX - 80, y: K.CY - 80, w: 160, h: 160 }, { tap: true }); }   // r477：点名字那两行看详情；11-30 作者：手机上手指点在刚出炉的兵器上，直接弹详情（孔位、属性）
     }
     else { const h = hints(a); ctx.font = `600 16px ${KAI()}`; T(fitW(h[0], 440), CX, 590, 16, h[1], KAI(), 600, 'center'); }
     btn(K.B_CLEAR, '清　空', a.n ? 'n' : 'd', 17);
@@ -901,7 +901,7 @@
       T(on ? '已点 · 砸的机会减半' : nD ? '点一支' : armed('buyd') ? '再点 · 买' : FUSE.DP_PRICE + ' 灵石', c.x, DPR.y + DPR.h + 32, 12, on ? '#ffb98a' : armed('buyd') ? C.gold2 : C.dim || C.sub, KAI(), 500, 'center'); }
     // 5. 结果对比表
     if (f.res) { const R0 = f.res, b = R0.before, a = R0.res, gB = XIAN[R0.id] ? 6 : gradeByCount(b.s.length + b.k + (b.ly ? 1 : 0)), gA = gradeOf(R0.id), tier = Math.max(1, G6.tierOf(R0.id) || 1);
-      if (window.GEAR_TIP && ITEM_DB[R0.id]) GEAR_TIP.hot(R0.id, { x: L4.after[0], y: L4.after[1] - 34, w: L4.after[2], h: L4.after[3] + 34 });   // 11-29：合完右边「合成后」那一栏，按住 / 悬停也看得到这件的属性
+      if (window.GEAR_TIP && ITEM_DB[R0.id]) GEAR_TIP.hot(R0.id, { x: L4.after[0], y: L4.after[1] - 34, w: L4.after[2], h: L4.after[3] + 34 }, { tap: true });   // 11-30：手机点一下就弹   // 11-29：合完右边「合成后」那一栏，按住 / 悬停也看得到这件的属性
       cellText('before', 0, GRADES[gB][0] + '装 · ' + b.k + ' 孔', GRADES[gB][1]); cellText('after', 0, GRADES[gA][0] + '装 · ' + a.k + ' 孔' + (a.k !== b.k ? (a.k > b.k ? ' ▲' : ' ▼') : ''), GRADES[gA][1]);
       if (!b.s.length) cellText('before', 1, '没有副属性', C.dim); lineCells('before', 1, b.s, ln => a.lost.includes(ln) ? ['✕ ', C.red] : null);
       if (!a.s.length) cellText('after', 1, '没有副属性', C.dim); const gl = a.gained.slice(), seen = {}; lineCells('after', 1, a.s, ln => { seen[ln] = (seen[ln] || 0) + 1; const tot = a.s.filter(x => x === ln).length, gn = gl.filter(x => x === ln).length; return seen[ln] > tot - gn ? ['＋ ', C.green] : isTop(ln, tier) ? ['极 ', '#ffd75a'] : null; });

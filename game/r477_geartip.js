@@ -71,7 +71,7 @@
       for (const ln of f.linesOf(id)) { const [k, v] = cr.parse(ln); M.subs.push({ t: cr.subText(k, v), sp: !!SPECIAL[k], top: f.isTop ? f.isTop(ln, t) : false }); } } } catch (e) {}
     if (it.r467shop) M.note = '买到手随机带一两样：副属性或者孔（到手才知道）';
     // 4 灵窍
-    M.socks = [];
+    M.socks = []; M.sock0 = !!it.slot && !/星痕剑/.test(it.name || '');   // 11-30：没开孔也写「孔 0」（星痕剑点星纹，不写）
     try { if (f && f.socksOf(id)) { for (const tok of f.gemsOf(id)) { if (!tok) { M.socks.push(null); continue; }
         const s = String(tok), l = f.tokLine(s, it.slot), mat = s.startsWith('m:'), gid = mat ? s.split(':')[1] : (f.tokItem ? f.tokItem(s) : cr.gemId(s.replace(/\d+$/, ''), +((/(\d+)$/.exec(s) || [])[1] || 1)));
         let el = mat ? ((/^(?:el|res)_(\w+)$/.exec(l ? l[0] : '') || [])[1] || (window.WX5 && WX5.GEAR && WX5.GEAR[gid]) || ((cr.MAT || {})[gid] || {}).wx) : s.replace(/\d+$/, '');
@@ -118,6 +118,8 @@
     if (M.subs.length || M.note) { sec();
       for (const s of M.subs) R.push({ h: 27, draw(x, y) { const c = y + 13, tw = txt(s.t, x, c, F(19, 600), s.sp ? COL.sp : COL.sub); if (s.top) badge('最大', x + tw + 8, c, COL.top, '#2a1a06');   /* 作者 11-29 05:05：「极」改「最大」——这一条摇到了当前这件装备的上限（以后高档装备上限更高） */ } });
       if (M.note) for (const l of wrapLines(M.note, w, F(17, 500))) R.push({ h: 25, draw(x, y) { txt(l, x, y + 12, F(17, 500), COL.sub); } }); }
+    // 4 灵窍（11-30 作者：刚出炉的兵器一点就要看得到孔——没开孔也写明「孔 0」，免得以为没显示）
+    if (!M.socks.length && M.sock0) { sec(); R.push({ h: 26, draw(x, y) { txt('孔 0', x, y + 12, F(16, 700), COL.title); txt('这件没有开孔', x + w, y + 12, F(14, 500), COL.dim, 'right'); } }); }
     // 4 灵窍
     if (M.socks.length) { sec();
       R.push({ h: 26, draw(x, y) { txt('孔 ' + M.socks.length, x, y + 12, F(16, 700), COL.title); const n = M.socks.filter(Boolean).length; txt(n < M.socks.length ? '镶了 ' + n + ' 个' : '镶满了', x + w, y + 12, F(14, 500), COL.dim, 'right'); } });
