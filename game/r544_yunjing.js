@@ -9,7 +9,7 @@
   if (!D || typeof TMAPS === 'undefined' || !TMAPS.tj_houshan || typeof IMG === 'undefined') return;
   const F = () => (S.flags = S.flags || {});
   const P = (x, y) => [x / 64 - .5, y / 64 - .8];
-  const V = '?v=5', IDS = { B: 'tj_yj_b', C: 'tj_yj_c' }, LX = 'tj_luoxing';
+  const V = '?v=6', IDS = { B: 'tj_yj_b', C: 'tj_yj_c' }, LX = 'tj_luoxing';
   const IMS = [];
   const load = (k, s) => { if (IMG[k]) return; const im = new Image(); im.onload = () => { try { IMG[k] = im; } catch (e) {} }; im.src = s; IMS.push(im); };
   const lazy = key => { const d = D[key]; load('r544g_' + key, 'r544/' + key + '/g.webp' + V); load('r544a_' + key, 'r544/' + key + '/a.webp' + V); if (d.anims.some(a => a.over)) load('r544o_' + key, 'r544/' + key + '/over.webp' + V);
@@ -60,7 +60,6 @@
     if (o.id === 'r544an' && o._a.over) { const im = IMG['r544o_' + k]; if (im) ctx.drawImage(im, 0, 0, d.w, d.h); return; }
     if (o.id === 'r544an') { const a = o._a; const st = a.states.bright && lit() ? 'bright' : 'idle'; const n = a.states[st] || a.states.idle; const s = d.sheets[n]; if (!s) return;
       if (a.xfade) return;   // 作者 12-02：湖面整片扭动看着晕 → 用烘进地面的静态水面，只留代码加的点点波光
-      if (n === 'sect_banner') { blit(k, n, s, 0, o.x, o.y, o.w, o.h); return; }   // 旗子帧是整面扭的，先静止，等 Codex 重画
       if (false) { const t = now * s.fps + a.ph, f0 = Math.floor(t) % s.n, f1 = (f0 + 1) % s.n, m = t - Math.floor(t);
         if (blit(k, n, s, f0, o.x, o.y, o.w, o.h)) blit(k, n, s, f1, o.x, o.y, o.w, o.h, m); return; }
       blit(k, n, s, frameOf(s, a.ph, now), o.x, o.y, o.w, o.h); return; }
