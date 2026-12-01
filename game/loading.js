@@ -148,7 +148,8 @@
       COVER.on = false; }
     let r = force != null ? Math.min(.97, force) : readiness();
     if (LB.hold && performance.now() < LB.hold && forced !== world.mapName) r = Math.min(r, .99);   // 作者 11-11：星落襁褓（藏经阁回青竹那一次）停 5～6 秒
-    if (LB.qz && LB.qz.min && LB.qz.ok && performance.now() - t0 < LB.qz.min && forced !== world.mapName) r = Math.min(r, .99);   // 作者 11-08：从外面走进青竹，专属载入图至少露个脸
+    if (LB.qz && LB.qz.min && LB.qz.ok && performance.now() - t0 < LB.qz.min && forced !== world.mapName) r = Math.min(r, .99);
+    if (LB.qz && LB.qz.need && !LB.qz.ok && !LB.qz.bad && performance.now() - t0 < 12000 && forced !== world.mapName) r = Math.min(r, .99);   // 作者 12-02（测试版 R478 设 need）：演武广场、万妖塔各层的专属插画没下好之前不放行，免得一闪而过还是旧图   // 作者 11-08：从外面走进青竹，专属载入图至少露个脸
     // 兜底：只要这一帧地面画的还是绿色占位（不管哪条剧情路径进的图），就盖上载入画面
     if (window.__GPH && performance.now() - window.__GPH < 250 && forced !== world.mapName) r = Math.min(r, .6);
     // 11-10 作者：后庭钓鱼收竿后「跳到云海大亭、什么都没有」——同一次进图已经准备好过，中途某样东西（懒加载的图、占位地面、配乐）掉回 < 1 时，

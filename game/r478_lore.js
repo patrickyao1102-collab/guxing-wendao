@@ -21,7 +21,9 @@
   const ART = {};
   function art(key) { let a = ART[key]; if (!a) { a = ART[key] = { im: new Image(), ok: false, swap: 1, key, use() {} }; a.im.onload = () => { a.ok = true; }; a.im.onerror = () => { a.bad = true; }; a.im.src = 'r478/illu/' + key + '.webp?v=1'; } return a; }
   const artKey = m => (ILLU.maps || {})[m] || null;
-  window.LOADING_MAP_ART = to => { const k = artKey(to); if (!k) return null; const a = art(k); return a.bad ? null : a; };
+  // 作者 12-02：录引流视频用（正式玩不用）——window.R_PROMO 打开时，演武广场、万妖塔（塔下荒原、各层各苑）的专属插画至少停 5 秒，没下好之前也不放行（loading.js 认 min / need）
+  const LONG = m => !!window.R_PROMO && (m === 'tj_front' || /^wyt_/.test(m || ''));
+  window.LOADING_MAP_ART = to => { const k = artKey(to); if (!k) return null; const a = art(k); if (a.bad) return null; if (LONG(to)) { a.min = 5000; a.need = 1; } else { a.min = 0; a.need = 0; } return a; };
   // 11-30 作者：进万妖塔看到的还是人物插画——塔里的图不是走出口进的（碑选层 / 守剑长老传送），上面那套「顺手下相邻的」够不着，
   //   专属插画没下好就先拿 R157 人物图垫着了。在演武广场 / 塔下荒原 / 塔里时，把塔下荒原和各层的插画都先下好。
   const TOWER_ART = () => Object.keys(ILLU.maps || {}).filter(m => /^wyt_/.test(m));
