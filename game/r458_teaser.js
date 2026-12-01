@@ -41,7 +41,7 @@
   }
   // 头一回进这一层：等能走了再放
   updateMap = (orig => function (dt) { const r = orig.apply(this, arguments);
-    try { const n = floorOf(world.mapName); if (!n || busy || !CUE[n]) return r; const k = 'tw_teaser_' + n; if (F()[k]) return r;
+    try { const n = floorOf(world.mapName); if (!n || busy || !CUE[n] || n === 1) return r;   /* 作者 12-02：彼岸花海一进来就看见绛蘅不对——她只在内苑出场，一层不放进图预告 */ const k = 'tw_teaser_' + n; if (F()[k]) return r;
       if (world.locked || dialog || choice || (typeof sysPanel !== 'undefined' && sysPanel) || (typeof battle !== 'undefined' && battle) || S.fade > .05) return r;
       if (window.MAP_LOADING && MAP_LOADING()) return r;
       F()[k] = 1; play(n); } catch (e) {} return r; })(updateMap);

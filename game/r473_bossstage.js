@@ -123,7 +123,7 @@
     BUSY = true; const hud0 = S.hud; lockAll();
     try { const g = GATE(), p = world.player; await sleep(700);   // 让刚点亮的灯先亮一会儿
       S.hud = false; camStart();
-      await camTo(g.bx, g.by - 60, .6, 2.8, { zoom: [0, .55], pan: [.15, 1] });   // 先拉远成广角，再滑到门前
+      await camTo(g.bx, g.by - 60, .45, 2.8, { zoom: [0, .55], pan: [.15, 1] });   // 先拉远成广角，再滑到门前
       await camTo(g.bx, g.by - 40, 1.12, 1.6);                                    // 再缓缓推近，门看得清
       await sleep(350);
       WARD.t0 = performance.now() / 1000; try { playSnd('sfx_star', .55); } catch (e) {}
@@ -263,7 +263,7 @@
     APPEAR.kf = kfReady(); apPetals(); APPEAR.t = 0; APPEAR.FF = false; APPEAR.on = true; AVO = false; APPEAR.DUR = TL().dur;
     if (!S.overlay.includes(apLayer)) S.overlay.unshift(apLayer);
     S.hud = false; camStart();
-    camTo(hx, hy + 200, .78, 2.6, { zoom: [0, .7], pan: [.1, 1] });            // 拉远成广角、滑到花树前
+    camTo(hx, hy + 200, .55, 2.6, { zoom: [0, .7], pan: [.1, 1] });            // 拉远成广角、滑到花树前
     if (APPEAR.r520) { const T = A2T(), ft = AP2.stand;
       await until(() => APPEAR.t >= T_IN + T.A_descend + .3 || !APPEAR.on);
       camTo(ft[0], ft[1] - 160, .92, 3.4);                                     // 跟着她从树洞里旋落下来
