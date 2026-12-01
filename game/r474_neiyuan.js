@@ -171,6 +171,25 @@
     if (fxReady(key)) fxOne(e, P, t0);
     await waitUntil(t0 + hT); if (P.alive) { hitOne(e, P, 1); SND.play('ny_' + key + '_hit'); }
     await waitUntil(te); return true; }
+  // R551（12-02）：Codex R547 正式「千丝坠」分层序列帧（暗场 / 牵引 / 三束梦丝 / 三处缚结 / 碎丝花雨 + 招名字图）；没载好就退回下面代码画的梦丝
+  const QS = { meta: null, im: {}, name: null };
+  const qsLoad = () => { if (QS.meta || QS.busy) return; QS.busy = 1; fetch('r551/meta.json?v=1').then(r => r.json()).then(m => { QS.meta = m; for (const L of m.layers) { const im = new Image(); im.src = 'r551/' + L.file + '?v=1'; QS.im[L.file] = im; } const n = new Image(); n.src = 'r551/name.webp?v=1'; QS.name = n; }).catch(() => { QS.busy = 0; }); };
+  const qsReady = () => QS.meta && QS.meta.layers.every(L => QS.im[L.file] && QS.im[L.file].complete && QS.im[L.file].naturalWidth);
+  try { if (typeof tileSetMap === 'function') tileSetMap = (o => function (m) { if (m === 'wyt_f1c') qsLoad(); return o.apply(this, arguments); })(tileSetMap); } catch (e) {}
+  function codexSilk(e, hs) { const M = QS.meta, T0 = performance.now(), D = M.dur * 1000, tg = {}; const ord = hs.slice().sort((a, b) => a.y - b.y);
+    ['rear', 'middle', 'front'].forEach((k, i) => { const P = ord[i]; if (P) tg[k] = [P.x + (P.ox || 0), P.y + (P.oy || 0) - (P.h || 200) * .55]; });
+    let shook = false;
+    addFx({ life: 99, layer: 1, draw(f) { const t = (performance.now() - T0) / 1000; if (t * 1000 >= D) { f.t = f.life; return; }
+      const fx = t * M.fps, i0 = Math.min(M.n - 1, Math.floor(fx)), i1 = Math.min(M.n - 1, i0 + 1), mix = fx - Math.floor(fx);
+      ctx.save();
+      for (const L of M.layers) { const im = QS.im[L.file]; if (!im) continue; let pos = L.pos;
+        if (L.target) { if (!tg[L.target]) continue; pos = tg[L.target]; } else if (/牵引/.test(L.id)) pos = [e.x + (e.ox || 0) + 7, e.y + (e.oy || 0) + 20];
+        const x = pos[0] - L.anchor[0], y = pos[1] - L.anchor[1];
+        const one = (i, a) => { if (a <= 0) return; ctx.globalAlpha = a; ctx.drawImage(im, (i % L.cols) * L.fw, Math.floor(i / L.cols) * L.fh, L.fw, L.fh, x, y, L.w, L.h); };
+        one(i0, 1); if (i1 !== i0) one(i1, mix); }
+      if (QS.name && QS.name.naturalWidth) { const a = Math.min(1, t / .2) * Math.min(1, (M.dur - t) / .3), w = 300, h = w * QS.name.naturalHeight / QS.name.naturalWidth; ctx.globalAlpha = a; ctx.drawImage(QS.name, 26, 40, w, h); }
+      ctx.restore();
+      if (!shook && t >= M.hit) { shook = true; S.shake = Math.max(S.shake || 0, 8); } } }); }
   function bigSilk(hs, hT) { const T0 = performance.now(), D = (hT + 1.1) * 1000, N = 34, L = [];
     for (let i = 0; i < N; i++) L.push({ x: 560 + Math.random() * 720, d: Math.random() * .35, w: 1 + Math.random() * 2.2, sw: Math.random() * 6.28 });
     let shook = false;
@@ -188,11 +207,11 @@
     const k = e._ny, key = FXOF[k], SK = SKILL[k]; e._charge = null;
     if (k !== 'meng_kui_shou') { J(e).chg = nowS() + .85; await sleep(850); }   // 小怪：先亮一下蓄力图（身上红光）再放
     const hs = heroes(b); if (!hs.length) return true;
-    try { H.big(SK.name, SK.color, 62); } catch (er) {}
+    try { if (!(k === 'meng_kui_shou' && qsReady())) H.big(SK.name, SK.color, 62); } catch (er) {}
     // 作者 12-02：「入梦者不得归」这么霸气的喊话要配霸气的招——梦傀首放千丝坠时一边喊一边出手：满场压暗、天上垂下数十道血红梦丝勒向我方、落下那一下震屏
-    if (k === 'meng_kui_shou') { try { window.R481 && R481.mob && R481.mob('mob_mengguishou_cast'); } catch (er) {} try { bigSilk(hs, hT); } catch (er) {} }
+    if (k === 'meng_kui_shou') { try { window.R481 && R481.mob && R481.mob('mob_mengguishou_cast'); } catch (er) {} try { if (qsReady()) codexSilk(e, hs); else bigSilk(hs, hT); } catch (er) {} }
     const t0 = nowS(), hT = HIT(k), te = t0 + hT + .55; move(e, t0, t0 + hT - .08, te); SND.play('ny_' + key + '_cast');
-    if (fxReady(key)) fxWide(e, hs, t0);
+    if (fxReady(key) && !(k === 'meng_kui_shou' && qsReady())) fxWide(e, hs, t0);
     await waitUntil(t0 + hT);
     b._aoe = 1; try { for (const P of heroes(b)) { const d = hitOne(e, P, SK.mult); if (P.alive && d > 0) try { EFF[SK.eff](P); } catch (er) {} } } finally { b._aoe = 0; }
     SND.play('ny_' + key + '_hit');
