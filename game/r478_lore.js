@@ -148,3 +148,15 @@
   { const o = window.MAP_EXTRA_READY; window.MAP_EXTRA_READY = m => { let a = 1; try { a = o ? o(m) : 1; } catch (e) {} if (a == null) a = 1;
       try { if (holding(m)) return Math.min(a, .99); } catch (e) {} return a; }; }
 })();
+// 作者 12-02：录屏前想先把万妖塔、彼岸花海的载入插画都下好，免得过图时先露出旧的人物插画 → 测试面板一键预载（塔下荒原 + 各层各苑 + 演武广场）
+(function () {
+  try { const add = () => { const p = document.getElementById('dbgPanel'); if (!p || p.querySelector('[data-r478pre]')) return; if (!window.LOADING_MAP_ART) return;
+      const row = document.createElement('div'); row.className = 'row'; row.setAttribute('data-r478pre', '1'); const b = document.createElement('button'); b.textContent = '预载万妖塔 / 彼岸花海载入插画（录屏前点）';
+      b.onclick = async () => { let ILL = {}; try { ILL = await fetch('r478/illu.json?v=1').then(r => r.json()); } catch (e) {}
+        const ms = Object.keys((ILL && ILL.maps) || {}).filter(m => /^wyt_/.test(m) || m === 'tj_front'); const arts = [...new Set(ms.map(m => LOADING_MAP_ART(m)).filter(Boolean))];
+        if (!arts.length) { toast('没找到万妖塔的载入插画', 1800); return; }
+        for (let i = 0; i < 600; i++) { const ok = arts.filter(a => a.ok || a.bad).length; b.textContent = '预载中… ' + ok + ' / ' + arts.length; if (ok >= arts.length) break; await new Promise(r => setTimeout(r, 100)); }
+        const ok = arts.filter(a => a.ok).length; b.textContent = '万妖塔载入插画已下好 ' + ok + ' / ' + arts.length + '（可以录屏了）'; toast('万妖塔 / 彼岸花海载入插画已下好 ' + ok + ' 张', 2200); };
+      row.appendChild(b); p.appendChild(row); };
+    if (document.getElementById('dbgPanel')) add(); else { const mo = new MutationObserver(() => { if (document.getElementById('dbgPanel')) { add(); mo.disconnect(); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
+})();
