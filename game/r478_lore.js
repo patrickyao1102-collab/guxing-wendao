@@ -157,6 +157,6 @@
         if (!arts.length) { toast('没找到万妖塔的载入插画', 1800); return; }
         for (let i = 0; i < 600; i++) { const ok = arts.filter(a => a.ok || a.bad).length; b.textContent = '预载中… ' + ok + ' / ' + arts.length; if (ok >= arts.length) break; await new Promise(r => setTimeout(r, 100)); }
         const ok = arts.filter(a => a.ok).length; b.textContent = '万妖塔载入插画已下好 ' + ok + ' / ' + arts.length + '（可以录屏了）'; toast('万妖塔 / 彼岸花海载入插画已下好 ' + ok + ' 张', 2200); };
-      row.appendChild(b); p.appendChild(row); };
+      b.style.cssText = 'background:#7a1f1f;color:#ffe9b0;font-weight:bold'; row.appendChild(b); p.insertBefore(row, p.firstChild); };
     if (document.getElementById('dbgPanel')) add(); else { const mo = new MutationObserver(() => { if (document.getElementById('dbgPanel')) { add(); mo.disconnect(); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
 })();
