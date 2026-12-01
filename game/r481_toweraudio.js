@@ -72,7 +72,7 @@
   if (typeof applyDamage === 'function') applyDamage = (orig => function (t) { const was = t && t.alive; const r = orig.apply(this, arguments);
     try { if (was && t && !t.alive && t.side === 'enemy' && !t._ny && MOBDIE[t.key]) setTimeout(() => mob('mob_' + MOBDIE[t.key] + '_die', .7), 120); } catch (e) {} return r; })(applyDamage);
   // 内苑新画的梦傀三种（r474_neiyuan.js）：起手 / 倒下的挂钩键 → 喊话；绛蘅、梦傀技能音效的键 → 文件
-  const NYVO = { ny_qiansi_cast: 'mob_mengpu_cast', ny_rumengxiang_cast: 'mob_menggui_cast', ny_qiansizhui_charge: 'mob_mengguishou_cast',
+  const NYVO = { ny_qiansi_cast: 'mob_mengpu_cast', ny_rumengxiang_cast: 'mob_menggui_cast',   /* 12-02：梦傀首的「入梦者——不得归！」改在放千丝坠那一下喊（r474_neiyuan.js），蓄力时不喊 */
     ny_meng_pu_defeat: 'mob_mengpu_die', ny_meng_kui_defeat: 'mob_menggui_die', ny_meng_kui_shou_defeat: 'mob_mengguishou_die' };
   if (SND) {
     for (const k of HAVE) if (/^(jh|ny)_/.test(k)) SND.map[k] = 'r481/sfx/' + k + '.mp3';   // 不带 ?v：R474SND 按 .mp3 结尾认文件

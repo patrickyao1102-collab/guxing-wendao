@@ -171,11 +171,26 @@
     if (fxReady(key)) fxOne(e, P, t0);
     await waitUntil(t0 + hT); if (P.alive) { hitOne(e, P, 1); SND.play('ny_' + key + '_hit'); }
     await waitUntil(te); return true; }
+  function bigSilk(hs, hT) { const T0 = performance.now(), D = (hT + 1.1) * 1000, N = 34, L = [];
+    for (let i = 0; i < N; i++) L.push({ x: 560 + Math.random() * 720, d: Math.random() * .35, w: 1 + Math.random() * 2.2, sw: Math.random() * 6.28 });
+    let shook = false;
+    addFx({ life: 99, layer: 1, draw(f) { const u = (performance.now() - T0) / D; if (u >= 1) { f.t = f.life; return; }
+      const a = Math.min(1, u / .15) * Math.min(1, (1 - u) / .2); ctx.save(); ctx.fillStyle = `rgba(20,0,8,${.55 * a})`; ctx.fillRect(0, 0, W, H);
+      const g = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, W * .75); g.addColorStop(0, 'rgba(120,0,20,0)'); g.addColorStop(1, `rgba(140,0,30,${.5 * a})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter'; const hit = hT * 1000 / D;
+      for (const s of L) { const k = Math.max(0, Math.min(1, (u - s.d * hit) / (hit * (1 - s.d) + .001))); if (k <= 0) continue; const tgt = hs[Math.floor(s.sw * 10) % hs.length] || hs[0], tx = tgt ? tgt.x : 900, ty = tgt ? tgt.y - (tgt.h || 200) * .6 : 400;
+        const ex = s.x + (tx - s.x) * k, ey = -20 + (ty + 20) * k, sway = Math.sin(performance.now() / 180 + s.sw) * 14 * (1 - k);
+        ctx.strokeStyle = `rgba(255,60,90,${.75 * a})`; ctx.lineWidth = s.w; ctx.beginPath(); ctx.moveTo(s.x, -20); ctx.quadraticCurveTo((s.x + ex) / 2 + sway, ey * .4, ex, ey); ctx.stroke();
+        ctx.fillStyle = `rgba(255,200,210,${.9 * a})`; ctx.beginPath(); ctx.arc(ex, ey, s.w + 1.5, 0, 7); ctx.fill(); }
+      if (!shook && u >= hit) { shook = true; S.shake = Math.max(S.shake || 0, 9); for (const P of hs) try { floatText(P.x, P.y - P.h - 60, '缚', '#ff5a78', 44); } catch (er) {} }
+      ctx.restore(); } }); }
   async function skill(e, b) {
     const k = e._ny, key = FXOF[k], SK = SKILL[k]; e._charge = null;
     if (k !== 'meng_kui_shou') { J(e).chg = nowS() + .85; await sleep(850); }   // 小怪：先亮一下蓄力图（身上红光）再放
     const hs = heroes(b); if (!hs.length) return true;
     try { H.big(SK.name, SK.color, 62); } catch (er) {}
+    // 作者 12-02：「入梦者不得归」这么霸气的喊话要配霸气的招——梦傀首放千丝坠时一边喊一边出手：满场压暗、天上垂下数十道血红梦丝勒向我方、落下那一下震屏
+    if (k === 'meng_kui_shou') { try { window.R481 && R481.mob && R481.mob('mob_mengguishou_cast'); } catch (er) {} try { bigSilk(hs, hT); } catch (er) {} }
     const t0 = nowS(), hT = HIT(k), te = t0 + hT + .55; move(e, t0, t0 + hT - .08, te); SND.play('ny_' + key + '_cast');
     if (fxReady(key)) fxWide(e, hs, t0);
     await waitUntil(t0 + hT);
