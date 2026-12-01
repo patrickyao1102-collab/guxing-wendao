@@ -5,9 +5,10 @@
 //   宣纸卷轴（showPanel 的「万妖塔 · 第一层已镇」这类提示）作者说保留，不动。
 // 切法照 Codex 交付的 切法说明.md：源图 2 倍，游戏里显示一半；选项条 460×70，左右固定 67.5，文字内边距 75；标题牌 360×56，左右固定 65。
 (function () {
-  const IM = {}; const KEYS = ['choice_title', 'choice_btn', 'choice_btn_on'];
-  for (const k of KEYS) { const im = new Image(); im.onload = () => { IM[k] = im; }; im.src = 'r505ui/' + k + '.webp?v=1'; }
-  const ready = () => KEYS.every(k => IM[k]);
+  const IM = {}, RAW = {}; const KEYS = ['choice_title', 'choice_btn', 'choice_btn_on'];
+  for (const k of KEYS) { const im = RAW[k] = new Image(); im.onload = () => { IM[k] = im; }; im.src = 'r505ui/' + k + '.webp?v=1'; }
+  // 作者 12-01：手机上选项框「颜色浅了好多」——乌金框的图还在开局排队里没下完，先顶上的是旧的浅色框。现在：这三张开局马上下（img_guard 里列为急件），万一还没到，一用到就插队。
+  const ready = () => { const ok = KEYS.every(k => IM[k]); if (!ok && window.IMG_GUARD) for (const k of KEYS) if (!IM[k]) try { IMG_GUARD.bump(RAW[k]); } catch (e) {} return ok; };
   const HEAD = '"GuxingDF",' + BRUSH, BODY = '"GuxingWKB",' + FONT;
   const isSave = o => /^(自动存档|存档 \d)/.test(String(o));
   // 三段切（左头 / 中段拉伸 / 右头），L、R 为显示像素

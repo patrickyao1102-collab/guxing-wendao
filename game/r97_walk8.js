@@ -16,12 +16,21 @@
   let on = true, hits = 0; try { on = localStorage.getItem('walk8') !== '0'; } catch (e) {}
   const ROW = { down: [0, 0], down_left: [1, 0], left: [2, 0], up_left: [3, 0], up: [4, 0], right: [2, 1], down_right: [1, 1], up_right: [3, 1] };
   const FRAME_MS = 160;
-  let t0 = 0, wasMoving = false, lastCall = 0;
+  let t0 = 0, wasMoving = false, lastCall = 0, wasMv = false; const D = { acc: 0, x: null, y: null };
   function raw(c, dir, moving, x, y, height) {
     const r = ROW[dir] || ROW.down, now = performance.now();
     if (moving && (!wasMoving || now - lastCall > 300)) t0 = now;   // 起步从第 1 帧开始；转向不重置
     wasMoving = !!moving; lastCall = now;
-    const f = moving ? Math.floor((now - t0) / FRAME_MS) % 8 : 8;
+    let f = moving ? Math.floor((now - t0) / FRAME_MS) % 8 : 8;
+    // 作者 12-01：手机上「还是滑」——走路帧按时间翻（160ms 一帧），人慢下来（摇杆推一半、起步加速、贴墙蹭着走）脚还按原速倒腾，像在冰上溜。
+    // 测试版（手感改进开着时）：按真走出去的路程翻帧——全速时一帧 = 全速 0.16 秒走的距离，和原来一模一样；走慢了脚就跟着慢。
+    if (window.R535 && R535.on) { const pl = typeof world !== 'undefined' && world.player;
+      if (pl) { if (!moving) { D.acc = 0; D.x = pl.x; D.y = pl.y; f = 8; }
+        else { if (D.x == null || !wasMv) { D.x = pl.x; D.y = pl.y; } const d = Math.min(40, Math.hypot(pl.x - D.x, pl.y - D.y)); D.x = pl.x; D.y = pl.y;
+          const full = (typeof WALK_FINAL_SPEED !== 'undefined' ? WALK_FINAL_SPEED : 146) * (typeof AZ === 'function' ? AZ() : 1) * ((window.MAP_SPEED && MAP_SPEED[world.mapName]) || 1) * FRAME_MS / 1000;
+          D.acc += d / Math.max(1, full); f = Math.floor(D.acc) % 8;
+          if (d < .05) { if (!D.s) D.s = now; if (now - D.s > 150) f = 8; } else D.s = 0; } } }   // 顶着墙走不动：停步站好，不定格在半步上
+    wasMv = !!moving;
     const sc = 0.44 * height / 95;
     c.save(); c.translate(x, y); if (r[1]) c.scale(-1, 1); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
     c.drawImage(curIm(), f * 224, r[0] * 240, 224, 240, -112 * sc, -232 * sc, 224 * sc, 240 * sc); c.restore(); hits++;
