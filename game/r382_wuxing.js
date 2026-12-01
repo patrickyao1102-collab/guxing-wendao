@@ -74,7 +74,7 @@
     try { const b = battle, att = b && b.active; if (on(b) && t && t.alive && t.side === 'hero' && att && att.side === 'enemy' && !(opts && opts.noWx)) { const a = unitWx(att), e = unitWx(t);
         const rr = rel(a, e); if (rr > 0) { arguments[1] = d = Math.max(1, Math.round(d * (rr >= 1 ? KE_MULT : CIKE_MULT)));
           const an = b._actNo || 0; if (t._wxBeiAct !== an) { t._wxBeiAct = an; const x = t.x + (t.ox || 0) + 8, y = t.y - Math.min(t.h || 200, 340) - 50; pop('txt_beike', rr >= 1 ? '被克' : '被次克', x, y, '#ff9a8a', 120); }
-          const f = F(); if (!f.wx_tip_bei) { f.wx_tip_bei = 1; b._wxTip = { t0: performance.now(), s: WX[a].n + (rr >= 1 ? '克' : '次克') + WX[e].n + ' —— 它打' + (t.name || '你') + '也更疼。换一把克它的剑，它就克不着你；衣甲、鞋上的「化克」能少挨这一截' }; } } } } catch (e) { console.warn('R382 bei', e); }
+          const f = F(); if (!f.wx_tip_bei) { f.wx_tip_bei = 1; b._wxTip = { t0: performance.now(), s: WX[a].n + (rr >= 1 ? '克' : '次克') + WX[e].n + ' —— 它打' + (t.name || '你') + '也更疼。换一把克它的剑，它就克不着你；衣甲、鞋上的「调和」能少挨这一截' }; } } } } catch (e) { console.warn('R382 bei', e); }
     return orig.apply(this, arguments); })(applyDamage);
   function mark(b, att, t, r, a, e) { const an = b._actNo || 0, st = ST(), f = F();
     if (t._wxAct !== an) { t._wxAct = an; const x = t.x + (t.ox || 0) + 8, y = t.y - Math.min(t.h || 200, 340) - 62; if (r >= 1) { pop('txt_ke', '克', x, y, '#ffe9a0', 116); try { sfx('crit'); } catch (e2) {} } else if (r > 0) pop('r413/txt_cike', '次克', x, y + 6, '#ffd9a0', 150); else pop('txt_sheng', '生', x, y + 10, '#b9d8bf', 84); }
