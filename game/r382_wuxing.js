@@ -18,7 +18,7 @@
   // 出手的属性 a 打 目标属性 t：1 克、.5 次克、-1 生、0 平。
   //   次克（作者 11-27 22:54 定的「游戏自己的理念」，出自「子盗母气」）：谁生谁，被生的那一行反过来次克生它的——木生火，所以火次克木；金生水，所以水次克金。
   const rel = (a, t) => !a || !t ? 0 : KE[a] === t ? 1 : SHENG[t] === a ? .5 : SHENG[a] === t ? -1 : 0;
-  const KE_MULT = 1.3, CIKE_MULT = 1.15, SHENG_MULT = .7;
+  const KE_MULT = 1.5, CIKE_MULT = 1.2, SHENG_MULT = .7;   // 作者 12-01：克 1.3→1.5，次克 1.15→1.2
   // 本命灵根（云霆的雷：出手按火；装备和套装上金也算合，见 r389）
   const ROOT = { yunting: 'huo', linxue: 'shui', shenle: 'mu', luochen: 'tu' }, ROOT2 = { yunting: 'jin' };
   // 装备的五行（没列的 = 无属性）。按名字和来历定：寒、霜、雪 = 水；雷、电、火、霞 = 火；木、藤、丝、风 = 木；铁、钢、鳞、金 = 金；皮、骨、岩、牙 = 土
@@ -66,10 +66,20 @@
     try { const b = battle, att = b && b.active; if (on(b) && t && t.alive && t.side === 'enemy' && att && att.side === 'hero' && !(opts && opts.noWx)) { const a = unitWx(att), e = unitWx(t), r = rel(a, e);
         if (r) { arguments[1] = d = Math.max(1, Math.round(d * (r >= 1 ? KE_MULT : r > 0 ? CIKE_MULT : SHENG_MULT))); mark(b, att, t, r, a, e); } } } catch (e) { console.warn('R382', e); }
     return orig.apply(this, arguments); })(applyDamage);
+  // ---------- 妖兽打我方：它克你，你更疼（作者 12-01：「也应该加入怪物对玩家的克制」）----------
+  // 和我方打它同一套倍数：克 ×1.5、次克 ×1.2（相生减伤只算我方出手，妖兽这边不算）。
+  // 我方的五行：叶孤星看手里的剑，同伴看本命五行（云霆火、林雪水、神乐木、洛尘土）。
+  // 五行克是一圈：你拿克它的剑，它就一定克不到你——挑对剑，攻守都占便宜。
+  applyDamage = (orig => function (t, d, crit, opts) {
+    try { const b = battle, att = b && b.active; if (on(b) && t && t.alive && t.side === 'hero' && att && att.side === 'enemy' && !(opts && opts.noWx)) { const a = unitWx(att), e = unitWx(t);
+        const rr = rel(a, e); if (rr > 0) { arguments[1] = d = Math.max(1, Math.round(d * (rr >= 1 ? KE_MULT : CIKE_MULT)));
+          const an = b._actNo || 0; if (t._wxBeiAct !== an) { t._wxBeiAct = an; const x = t.x + (t.ox || 0) + 8, y = t.y - Math.min(t.h || 200, 340) - 50; pop('txt_beike', rr >= 1 ? '被克' : '被次克', x, y, '#ff9a8a', 120); }
+          const f = F(); if (!f.wx_tip_bei) { f.wx_tip_bei = 1; b._wxTip = { t0: performance.now(), s: WX[a].n + (rr >= 1 ? '克' : '次克') + WX[e].n + ' —— 它打' + (t.name || '你') + '也更疼。换一把克它的剑，它就克不着你；衣甲、鞋上的「化克」能少挨这一截' }; } } } } catch (e) { console.warn('R382 bei', e); }
+    return orig.apply(this, arguments); })(applyDamage);
   function mark(b, att, t, r, a, e) { const an = b._actNo || 0, st = ST(), f = F();
     if (t._wxAct !== an) { t._wxAct = an; const x = t.x + (t.ox || 0) + 8, y = t.y - Math.min(t.h || 200, 340) - 62; if (r >= 1) { pop('txt_ke', '克', x, y, '#ffe9a0', 116); try { sfx('crit'); } catch (e2) {} } else if (r > 0) pop('r413/txt_cike', '次克', x, y + 6, '#ffd9a0', 150); else pop('txt_sheng', '生', x, y + 10, '#b9d8bf', 84); }
-    if (r > 0 && r < 1) { if (!f.wx_tip3) { f.wx_tip3 = 1; b._wxTip = { t0: performance.now(), s: WX[a].n + '次克' + WX[e].n + ' —— ' + WX[e].n + '生' + WX[a].n + '，被生的反过来耗它，伤害多一成半' }; } return; }
-    if (r > 0) { if (b._wxKeAct !== an) { b._wxKeAct = an; st.ke = (st.ke || 0) + 1; b._keN = (b._keN || 0) + 1; } t._keHit = an; f.wx_last = [a, e, att.name, String(t.name || '').replace(/\s*Lv\s*\d+$/, ''), att.ally ? 0 : 1]; if (!f.wx_tip1) { f.wx_tip1 = 1; b._wxTip = { t0: performance.now(), s: WX[a].n + '克' + WX[e].n + ' —— 用克它的属性去打，伤害多三成' }; } }
+    if (r > 0 && r < 1) { if (!f.wx_tip3) { f.wx_tip3 = 1; b._wxTip = { t0: performance.now(), s: WX[a].n + '次克' + WX[e].n + ' —— ' + WX[e].n + '生' + WX[a].n + '，被生的反过来耗它，伤害多两成' }; } return; }
+    if (r > 0) { if (b._wxKeAct !== an) { b._wxKeAct = an; st.ke = (st.ke || 0) + 1; b._keN = (b._keN || 0) + 1; } t._keHit = an; f.wx_last = [a, e, att.name, String(t.name || '').replace(/\s*Lv\s*\d+$/, ''), att.ally ? 0 : 1]; if (!f.wx_tip1) { f.wx_tip1 = 1; b._wxTip = { t0: performance.now(), s: WX[a].n + '克' + WX[e].n + ' —— 用克它的属性去打，伤害多五成' }; } }
     else if (!f.wx_tip2) { f.wx_tip2 = 1; b._wxTip = { t0: performance.now(), s: WX[a].n + '生' + WX[e].n + ' —— 这一下等于给它添了力气，伤害少三成' }; } }
 
   // ---------- 名字旁边的徽记；轮到我方时，敌人徽记旁标出 ▲ / ▼ ----------

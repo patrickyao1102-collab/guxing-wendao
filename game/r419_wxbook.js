@@ -15,8 +15,8 @@
   const SOCK = { jin: [280, 90], shui: [461, 221], mu: [392, 434], huo: [168, 434], tu: [99, 221] };
   const S_ORDER = ['jin', 'shui', 'mu', 'huo', 'tu'];
   const KINDS = [
-    { k: 'ke', n: '相克', col: '#F0B070', rows: ['jin', 'mu', 'tu', 'shui', 'huo'].map(a => [a, W5.KE[a]]), note: '伤害 × 1.3' },
-    { k: 'cike', n: '次克', col: '#F4A35A', rows: S_ORDER.map(b => [W5.SHENG[b], b]), note: '伤害 × 1.15' },
+    { k: 'ke', n: '相克', col: '#F0B070', rows: ['jin', 'mu', 'tu', 'shui', 'huo'].map(a => [a, W5.KE[a]]), note: '伤害 × 1.5' },
+    { k: 'cike', n: '次克', col: '#F4A35A', rows: S_ORDER.map(b => [W5.SHENG[b], b]), note: '伤害 × 1.2' },
     { k: 'sheng', n: '相生', col: '#A8D8A0', rows: S_ORDER.map(a => [a, W5.SHENG[a]]), note: '伤害 × 0.7' }];
   const COL = i => ({ x: 600 + i * 198, y: 116, w: 190 });
   let open = false, sel = null, pressT = 0;
@@ -54,7 +54,7 @@
       T('绿越多，出的东西越好；红的照样能合，只是差一些。', nx + 10, ny + 64, 17, '#E4DDC9', KAI(), 500);
       T('照 金 → 水 → 木 → 火 → 土 围一圈，一圈全绿。', nx + 10, ny + 98, 17, '#A8D8A0', KAI(), 600);
       T('点哪里都能关上', WH.x + WH.s / 2, P.y + P.h - 22, 15, '#667375', KAI(), 500, 'center'); ctx.restore(); return; }
-    T('你打它：「克」伤害多三成，「次克」多一成半，「生」少三成。', nx + 10, ny + 28, 17, '#E4DDC9', KAI(), 500);
+    T('你打它：克多五成，次克多两成，生少三成；它克你也一样。', nx + 10, ny + 28, 17, '#E4DDC9', KAI(), 500);
     T('次克：被生的那一行，反过来次克生它的——', nx + 10, ny + 62, 17, '#E4DDC9', KAI(), 500);
     T('金生水，所以水打金是次克（子盗母气）。', nx + 10, ny + 90, 17, '#E4DDC9', KAI(), 500);
     T('人物头顶的小徽记，就是他是哪一行。点上面的签，只看一种。', nx + 10, ny + 124, 15, '#A6AEA6', KAI(), 500);

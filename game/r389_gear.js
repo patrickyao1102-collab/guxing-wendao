@@ -113,7 +113,7 @@
     try { const eq = eqOf(who), sub = {}; for (const sl of SLOTS) { const it = ITEM_DB[eq[sl]], f = it && it.fx5; if (f) for (const k in f) sub[k] = (sub[k] || 0) + f[k]; }
       for (const k in sub) fx[k] = (fx[k] || 0) + Math.min(sub[k], SUB_CAP[k] || (/^(el|res)_/.test(k) ? .3 : 9)); } catch (e) {}   // 四件装备的副属性加起来有个顶，免得叠出格
     return fx; };
-  const SUB_CAP = { crit: .2, ke: .3, guard: .2, regen: .05, mpRegen: 8, xj: .5, tx: .3, jc: .5, wu: .5, cd: .5, pj: .5, fz: .25, dx: .5, xb: .5, ny: 50 };   // 后六样是 11-27 夜里添的：暴伤、破甲、反震、定心、寻宝、怒意（某系抗性和某系攻击一样，各自三成封顶）
+  const SUB_CAP = { crit: .2, ke: .3, guard: .2, regen: .05, mpRegen: 8, xj: .5, tx: .3, jc: .5, wu: .5, cd: .5, pj: .5, fz: .25, dx: .5, xb: .5, ny: 50, hk: .6 };   // 后六样是 11-27 夜里添的：暴伤、破甲、反震、定心、寻宝、怒意（某系抗性和某系攻击一样，各自三成封顶）
 
   // 队友：不合灵根的装备打折（在 r101 把装备属性加上去之后，把差额减回来）
   allyStats = (orig => function (k) { const o = orig.apply(this, arguments);
@@ -144,6 +144,7 @@
           if (k !== 1) arguments[1] = Math.max(1, Math.round(d * k)); }
         else if (t.side === 'hero') { const fx = fxOf(t), foe = att && att.side === 'enemy' && att.alive ? att : null; let k = 1; if (fx.guard) k *= 1 - fx.guard;
           if (foe) { const el = WX5.unitWx(foe), rs = el && fx['res_' + el]; if (rs) k *= 1 - rs; }   // 某系抗性：打你的是那一行的，少掉几成
+          if (foe && fx.hk) { const r = WX5.rel(WX5.unitWx(foe), WX5.unitWx(t)); if (r > 0) { const m = r >= 1 ? WX5.KE_MULT : WX5.CIKE_MULT, m2 = 1 + (m - 1) * (1 - Math.min(.6, fx.hk)); k *= m2 / m; } }   // 化克：被克时多挨的那一截少掉几成（最多六成）
           if (k !== 1) arguments[1] = Math.max(1, Math.round(d * k));
           // 反震：把这一下的几成震回去。不会把对方震死（留一点血），免得它一套招没出完人先没了
           if (foe && fx.fz && arguments[1] > 0 && foe.hp > 1) { const back = Math.min(foe.hp - 1, Math.max(1, Math.round(arguments[1] * fx.fz))); if (back > 0) { foe.hp -= back; foe.hurt = 1; try { floatText(foe.x, foe.y - foe.h * .7 - 30, '反震 ' + back, '#d8c8ff', 30); } catch (e) {} } } } } } catch (e) {}
