@@ -24,6 +24,10 @@ for mid in ['B_中峰', 'C_上峰']:
     can = RL.ground(d, L, 0)
     rank = {s: i for i, s in enumerate(L['draw_order'])}
     flat_anim, actors_static, actors_anim = [], [], []
+    # 作者 12-02：流云仙衣在原后山的九曜锁灵阵里，这里不能再摆一件 → 锁灵阵铃、丝线、仙衣都不要
+    DROP = ('seal_anchor', 'contact_seal_anchor', 'seal_threads', 'cloud_vestment')
+    L['objects'] = [o for o in L['objects'] if not o['id'].startswith(DROP)]
+    L['story_points'] = [p for p in L['story_points'] if p['id'] != 'seal']
     for o in sorted(L['objects'], key=lambda o: (rank[o['layer']], o['sort_y'], o.get('tie', 0))):
         a = L['assets'][o['asset']]
         if o['layer'] != 'actors':

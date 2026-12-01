@@ -9,7 +9,7 @@
   if (!D || typeof TMAPS === 'undefined' || !TMAPS.tj_houshan || typeof IMG === 'undefined') return;
   const F = () => (S.flags = S.flags || {});
   const P = (x, y) => [x / 64 - .5, y / 64 - .8];
-  const V = '?v=3', IDS = { B: 'tj_yj_b', C: 'tj_yj_c' }, LX = 'tj_luoxing';
+  const V = '?v=5', IDS = { B: 'tj_yj_b', C: 'tj_yj_c' }, LX = 'tj_luoxing';
   const IMS = [];
   const load = (k, s) => { if (IMG[k]) return; const im = new Image(); im.onload = () => { try { IMG[k] = im; } catch (e) {} }; im.src = s; IMS.push(im); };
   const lazy = key => { const d = D[key]; load('r544g_' + key, 'r544/' + key + '/g.webp' + V); load('r544a_' + key, 'r544/' + key + '/a.webp' + V); if (d.anims.some(a => a.over)) load('r544o_' + key, 'r544/' + key + '/over.webp' + V);
@@ -59,14 +59,16 @@
     if (o.id === 'r544') { const im = IMG[o.img]; if (!im) return; const s = o._s; ctx.drawImage(im, s[0], s[1], s[2], s[3], o.x, o.y, o.w, o.h); return; }
     if (o.id === 'r544an' && o._a.over) { const im = IMG['r544o_' + k]; if (im) ctx.drawImage(im, 0, 0, d.w, d.h); return; }
     if (o.id === 'r544an') { const a = o._a; const st = a.states.bright && lit() ? 'bright' : 'idle'; const n = a.states[st] || a.states.idle; const s = d.sheets[n]; if (!s) return;
-      if (a.xfade) { const t = now * s.fps + a.ph, f0 = Math.floor(t) % s.n, f1 = (f0 + 1) % s.n, m = t - Math.floor(t);
+      if (a.xfade) return;   // 作者 12-02：湖面整片扭动看着晕 → 用烘进地面的静态水面，只留代码加的点点波光
+      if (n === 'sect_banner') { blit(k, n, s, 0, o.x, o.y, o.w, o.h); return; }   // 旗子帧是整面扭的，先静止，等 Codex 重画
+      if (false) { const t = now * s.fps + a.ph, f0 = Math.floor(t) % s.n, f1 = (f0 + 1) % s.n, m = t - Math.floor(t);
         if (blit(k, n, s, f0, o.x, o.y, o.w, o.h)) blit(k, n, s, f1, o.x, o.y, o.w, o.h, m); return; }
       blit(k, n, s, frameOf(s, a.ph, now), o.x, o.y, o.w, o.h); return; }
     if (o.id === 'r544fx') {   // 湖面高光 + 云影
       const lake = d.anims.find(a => a.xfade);
       if (lake) { ctx.save(); ctx.beginPath(); ctx.ellipse(lake.x + lake.w / 2, lake.y + lake.h * .52, lake.w * .43, lake.h * .4, 0, 0, 7); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
-        for (let i = 0; i < 7; i++) { const t = now * (.035 + rnd(i) * .03) + rnd(i + 9), x = lake.x + ((t % 1) * 1.3 - .15) * lake.w, y = lake.y + lake.h * (.25 + rnd(i + 3) * .55) + Math.sin(now * .7 + i) * 8;
-          const g = ctx.createRadialGradient(x, y, 2, x, y, 90 + rnd(i + 5) * 70); g.addColorStop(0, 'rgba(255,255,240,.16)'); g.addColorStop(1, 'rgba(255,255,240,0)'); ctx.fillStyle = g; ctx.save(); ctx.translate(x, y); ctx.scale(1.8, .55); ctx.translate(-x, -y); ctx.beginPath(); ctx.arc(x, y, 160, 0, 7); ctx.fill(); ctx.restore(); }
+        for (let i = 0; i < 40; i++) { const life = 1.6 + rnd(i) * 1.8, t = ((now + rnd(i + 1) * life) % life) / life, x = lake.x + lake.w * (.1 + rnd(i + 2) * .8), y = lake.y + lake.h * (.15 + rnd(i + 3) * .7), al = Math.sin(t * Math.PI) * .7, L = 3 + rnd(i + 4) * 5;
+          ctx.fillStyle = `rgba(255,255,245,${al})`; ctx.fillRect(x - L, y - .7, L * 2, 1.4); }
         ctx.restore(); }
       ctx.save(); ctx.globalCompositeOperation = 'multiply';
       for (let i = 0; i < 3; i++) { const t = (now * .012 + rnd(i + 20)) % 1, x = -400 + t * (d.w + 800), y = d.h * (.2 + rnd(i + 30) * .6) + Math.sin(now * .05 + i) * 30, r = 260 + rnd(i + 40) * 160;
