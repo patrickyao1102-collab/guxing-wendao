@@ -70,6 +70,7 @@
     for (const [a, m, x, y, sy] of L.C || []) { if (m !== z || a === 'flower_band') continue; const n = 'c_' + a, [w, h] = sz(n); P.objs.push({ x, y, w, h, sy: sy || y + h, d: { k: 'img', L: [[n, x, y]] } }); }
     // —— E：内苑（清残件补花 → 平铺层；断柱 / 龙纹石按脚底排；断栏花根、补栏、宫门收头在行后）——
     if (z === 'c') for (const e of L.E || []) {
+      if (e[2] > 1330 && e[2] < 3340 && e[3] > 1760 && e[3] < 2980) continue;   // R546（12-02）：R521 仙府空地那一片已经整块重画（渐变梦境区），这里给旧布局补的残件、补花不要再盖上去
       if (e[0] === 'patch') { const [, a, x, y, sy, layer] = e, n = 'e_' + a, [w, h] = sz(n);
         if (layer === 'base_retouch_before_row') P.flat.push([n, x, y]); else P.objs.push({ x, y, w, h, sy: sy || y + h, d: { k: 'img', L: [[n, x, y]] } }); continue; }
       const [, a, x, y, [fx, fy], gr] = e, n = 'e_' + a, [w, h] = sz(n), id = a + '_' + fx + '_' + fy;

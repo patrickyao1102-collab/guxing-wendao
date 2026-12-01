@@ -21,7 +21,8 @@
   // ---------- 位置（世界像素，脚底）——R521 新地图到了改这里 ----------
   const POS = {
     sword: [2520, 1884], guA: [2612, 1890],                       // 外苑：断剑、裴昭（靠着断剑坐）
-    abode: [1540, 2800], shen: [1700, 2878], guC: [1930, 2872],   // 内苑：仙府（底边中点）、沈知微（睡在仙府前）、裴昭（站在旁边守着）
+    abode: [2284, 2469], shen: [2565, 2650], guC: [1998, 2592],   // 内苑（R521 定稿，12-02 接入）：仙府（底边中点，画在 1690,1776 起 1188×693）、沈知微（睡在院前东南的残花边）、裴昭（院前西侧守着）
+    court: [2290, 2528],   // 院前石坪中心：梦里师尊陪她练剑的那一对站在这儿（和叶孤星一般高）
   };
   const SC = .6;   // 人物在地图上的缩放（R516 显示尺寸 164×240 的 0.66 ≈ 和叶孤星一般高）
 
@@ -153,19 +154,22 @@
   // =====================================================================================
   const DREAM = { lesson: 'on', dissolve: 0 };
   const GLINT = { t: 0 }, STREAK = { t: 0 }, LEAVE = { t: 0 };
-  function drawAbode(now) { const r = R(); if (r.s3) return; const [bx, by] = POS.abode, M = MT.abode, LC = M.lessonComposition, W0 = 564, H0 = 376, x0 = bx - W0 / 2, y0 = by - H0, t = now / 1000;
-    let a = 1, im = pic('abode/dream_abode_empty');
-    if (DREAM.dissolve) { const k = (now - DREAM.dissolve) / 1000; const f = frame('abode', 'mist_dissolve', k); if (f && f.done) return; if (f && f.im) { ctx.drawImage(f.im, x0, y0, W0, H0); } return; }
-    const bob = Math.sin(t * .8) * 4;
-    ctx.save(); ctx.globalAlpha *= a * (.9 + .1 * Math.sin(t * 1.3)); if (im) ctx.drawImage(im, x0, y0 + bob, W0, H0);
-    // 两人练剑：脚落在仙府台面上
-    const fx = x0 + LC.footAt[0] / 2, fy = y0 + bob + LC.footAt[1] / 2, dw = LC.drawWidth / 2;
-    const fr = frame('shizun', DREAM.lesson === 'focus' ? 'practice_1_to_practice_3' : 'sword_lesson', DREAM.lesson === 'focus' ? Math.min(.4, t % 3) : t);
-    if (fr && fr.im) { const h = fr.h * dw / fr.w; ctx.drawImage(fr.im, fx - dw / 2, fy - h, dw, h); }
-    const cl = frame('shizun', 'cloud_idle', t); if (cl && cl.im) { const h = cl.h * dw / cl.w; ctx.drawImage(cl.im, fx - dw / 2, fy - h, dw, h); }
-    ctx.restore();
+  // R546（12-02）：仙府换 R521 定稿——按人的尺度放大（门洞约 175 像素），云台压低和地面接上，四周的地面已经在内苑底图里一层层过渡成青石白玉；
+  //   院前石坪上两人练剑（和叶孤星一般高）；雾单独一层压在人前面。梦散：仙府和雾 1.6 秒淡去，旧的散雾帧放大叠在上面。
+  const AB = { x: 1690, y: 1776, w: 1188, h: 693 }, AM = { x: 1344, y: 2339, w: 1995, h: 637 };
+  const dreamA = now => { if (!DREAM.dissolve) return 1; return Math.max(0, 1 - (now - DREAM.dissolve) / 1600); };
+  function drawAbode(now) { const r = R(); if (r.s3 && !DREAM.dissolve) return; const t = now / 1000, a = dreamA(now);
+    const im = pic('abode/r521_abode');
+    if (a > 0) { ctx.save(); ctx.globalAlpha *= a * (.94 + .06 * Math.sin(t * 1.3)); if (im) ctx.drawImage(im, AB.x, AB.y, AB.w, AB.h);
+      const [fx, fy] = POS.court, fr = frame('shizun', DREAM.lesson === 'focus' ? 'practice_1_to_practice_3' : 'sword_lesson', DREAM.lesson === 'focus' ? Math.min(.4, t % 3) : t);
+      if (fr && fr.im) { const w = fr.w * SC, h = fr.h * SC; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(fx, fy - 3, w * .3, 8, 0, 0, 7); ctx.fill(); ctx.drawImage(fr.im, fx - w / 2, fy - h, w, h);
+        const cl = frame('shizun', 'cloud_idle', t); if (cl && cl.im) ctx.drawImage(cl.im, fx - w / 2, fy - h, w, h); }
+      ctx.restore(); }
+    if (DREAM.dissolve) { const f = frame('abode', 'mist_dissolve', (now - DREAM.dissolve) / 1000); if (f && f.im && !f.done) ctx.drawImage(f.im, AB.x - 60, AB.y - 40, AB.w + 120, AB.h + 80); return; }
     // 一缕淡红的梦丝从仙府垂到沈知微身上
-    const [sx, sy] = POS.shen; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,120,140,${.22 + .12 * Math.sin(t * 2)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx + 40, by - 20 + bob); ctx.bezierCurveTo(bx + 90, by + 10, sx - 40, sy - 70, sx - 6, sy - 26); ctx.stroke(); ctx.restore(); }
+    const [sx, sy] = POS.shen, bx = POS.abode[0], by = POS.abode[1]; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,120,140,${.22 + .12 * Math.sin(t * 2)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx + 160, by - 60); ctx.bezierCurveTo(bx + 260, by + 10, sx - 40, sy - 70, sx - 6, sy - 26); ctx.stroke(); ctx.restore(); }
+  function drawAbodeMist(now) { const r = R(); if (r.s3 && !DREAM.dissolve) return; const a = dreamA(now); if (a <= 0) return; const im = pic('abode/r521_mist'); if (!im) return; const t = now / 1000;
+    ctx.save(); ctx.globalAlpha *= a * (.85 + .15 * Math.sin(t * .7)); ctx.drawImage(im, AM.x + Math.sin(t * .25) * 10, AM.y, AM.w, AM.h); ctx.restore(); }
   // 剑穗微光 / 断剑化作的青光
   function drawGlow(now) { if (GLINT.t) { const k = (now - GLINT.t) / 1600; if (k < 1) { const [x, y] = [POS.shen[0] + 10, POS.shen[1] - 30], rr = 30 + 50 * k; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 1, x, y, rr); g.addColorStop(0, `rgba(170,255,220,${.6 * (1 - k)})`); g.addColorStop(1, 'rgba(120,220,200,0)'); ctx.fillStyle = g; ctx.fillRect(x - rr, y - rr, rr * 2, rr * 2); ctx.restore(); } }
     if (STREAK.t) { const k = (now - STREAK.t) / 1400; if (k < 1.3) { const tx = POS.shen[0] + 40, ty = POS.shen[1] - 110, sx = tx + 900, sy = ty - 700, e = Math.min(1, k), x = sx + (tx - sx) * e, y = sy + (ty - sy) * e;
@@ -185,7 +189,7 @@
   function state() { const s = st().s, r = R(); return { s, r, met: s >= 1, done: s === 3 }; }
   function setupActors(z) { const { s, r } = state();
     if (z === 'a') { preload('gu'); preload('sword'); if (!ACT.guA) actor('guA', 'gu', s >= 1 ? 'stand_alert' : 'idle', { x0: POS.guA[0] }); ACT.guA.flip = true; }
-    if (z === 'c') { preload('gu'); preload('shen'); preload('shizun'); preload('abode');
+    if (z === 'c') { preload('gu'); preload('shen'); preload('shizun'); preload('abode'); pic('abode/r521_abode'); pic('abode/r521_mist');
       if (!ACT.shen || r.s3) actor('shen', 'shen', 'idle', { x0: POS.shen[0] });
       if (!ACT.guC || r.s3) actor('guC', 'gu', 'stand_alert', { x0: POS.guC[0], flip: true }); } }
   async function talkA() { const { s, r } = state();
@@ -206,7 +210,7 @@
     const ob = (k, x, y, w, h, sy) => objs.push({ id: 'r522_obj', uid: 'r522_' + z + '_' + k, img: def.baked.ground, r522: { z, k }, x: x - w / 2, y: y - h, w, h, sy: sy == null ? y : sy, flat: false, flip: false, noBlock: true, noPre: true });
     if (z === 'a') { ob('sword', POS.sword[0], POS.sword[1], 180, 185, POS.sword[1] - 4); ob('guA', POS.guA[0], POS.guA[1], 200, 240);
       spot('裴昭', POS.guA[0], POS.guA[1], talkA, () => st().s < 3 && !R().gone); }
-    if (z === 'c') { ob('abode', POS.abode[0], POS.abode[1], 600, 420, POS.abode[1] - 200); ob('shen', POS.shen[0], POS.shen[1], 300, 240); ob('guC', POS.guC[0], POS.guC[1], 300, 240);
+    if (z === 'c') { ob('abode', POS.abode[0], POS.abode[1], AB.w, AB.h, 2376); ob('amist', AM.x + AM.w / 2, AM.y + AM.h, AM.w, AM.h, 3290); ob('shen', POS.shen[0], POS.shen[1], 300, 240); ob('guC', POS.guC[0], POS.guC[1], 300, 240);
       spot('沈知微', POS.shen[0], POS.shen[1], talkC, () => st().s < 3, 100); spot('裴昭', POS.guC[0], POS.guC[1], talkC, () => st().s >= 1 && st().s < 3); }
     ob('bub', def.baked.w / 2, def.baked.h, def.baked.w, def.baked.h, 1e7); }   // 气泡、光：最后画，压在所有东西上面
   tileSetMap = (orig => function (m) { const z = zoneOf(m); if (z) { try { build(m); setupActors(z); if (z === 'b') preload('wen'); } catch (e) { console.warn('R522 build', e); } } return orig.apply(this, arguments); })(tileSetMap);
@@ -217,6 +221,7 @@
       if (k === 'sword') { if (r.swordBack) return; const f = frame('sword', 'broken_sword'); if (f && f.im) ctx.drawImage(f.im, POS.sword[0] - 90, POS.sword[1] - 185, 180, 185); return; }
       if (k === 'guA') { if (s >= 1) return; drawActor(ACT.guA, POS.guA[0], POS.guA[1], ms); return; }
       if (k === 'abode') { drawAbode(ms); return; }
+      if (k === 'amist') { drawAbodeMist(ms); return; }
       if (r.s3 && !LEAVE.t) return;   // 走了以后
       const lv = LEAVE.t ? Math.min(1, (ms - LEAVE.t) / 2600) : 0; if (lv >= 1) return;
       if (k === 'shen') { const A = ACT.shen; if (!A) return; A.a = 1 - lv; drawActor(A, A.x0, POS.shen[1], ms); }

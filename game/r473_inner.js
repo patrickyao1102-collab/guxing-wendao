@@ -18,7 +18,7 @@
   const LSG = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const LSS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const clamp01 = v => Math.max(0, Math.min(1, v)), sm = v => { v = clamp01(v); return v * v * (3 - 2 * v); };
-  const DIR = 'r473/inner/', VER = 2;   // 2：封花宫门重做（灰瓦灰石门楼）+ 首领花树重画 + 门前灰石铺地
+  const DIR = 'r473/inner/', VER = 3;   // 2：封花宫门重做（灰瓦灰石门楼）+ 首领花树重画 + 门前灰石铺地
   let ON = LSG('gx_r473_inner', '1') !== '0';
   // 地面版本（作者 11-28 最后定的）：默认「灰石血纹」——地面克制，花树才显得邪异；暗红版（def）留在测试面板当备选。
   //   以后 Codex 再交别的版本（比如压暗一点的灰石）：tools/r473_build.py --ground <名字> <目录>，这里 GNAME 加一行名字就能在面板里切。
@@ -31,7 +31,7 @@
   // 法阵：入口旁那座花纹阵回中苑；西边 (4,9) 和东边 (20,6) 两座剑纹阵是一对（西边点完灯，一步到东北角那盏灯）；
   //       (15,10) 那座就在出发的大路边上，最勾人——是假阵。
   const NEW = {
-    pads: [{ c: [9, 12], to: ['b', [15, 1]], g: 'flower', ret: 1 }, { c: [3, 8], to: ['c', [19, 5]], g: 'sword' }, { c: [19, 5], to: ['c', [3, 8]], g: 'sword' }, { c: [14, 9], decoy: 1, g: 'moon' }],
+    pads: [{ c: [12, 12], to: ['b', [15, 1]], g: 'flower', ret: 1 }, { c: [3, 8], to: ['c', [19, 5]], g: 'sword' }, { c: [19, 5], to: ['c', [3, 8]], g: 'sword' }, { c: [14, 9], decoy: 1, g: 'moon' }],
     start: [10, 13],
     chestAt: [[19, 6], [16, 11], [1, 13], [3, 3]] };   // 两个死胡同、西南角、西北灯厅
   const OLD = { pads: R443.PADS.c, start: R443.START.c, chest: R443.CHEST && R443.CHEST.c };
@@ -63,9 +63,13 @@
     // 精英梦傀首：占一个物件位（画法、位置每帧由下面的 ELITE 决定）
     if (M0.extra) m.objs.push({ id: 'x_elite', type: '梦傀首', x: 2700, y: 1050, w: 240, h: 320, bx: 2814, by: 1344, cell: [11, 5] });
     return m; })();
-  const meta = () => (GRS[GROUND] ? Object.assign({}, M1, { ov: GRS[GROUND].ov }) : M1);
-  const key = name => 'r473i_' + (name === 'base' ? GROUND + '_base' : name);
-  const src = name => DIR + (name === 'base' && GRS[GROUND] && GRS[GROUND].base ? GROUND + '/base' : name) + '.webp?v=' + VER;
+  // R546（12-02）：R521 定稿的仙府空地已经画进灰石血纹地面；同心剑穗做完（梦散）以后换「梦散之后」那版地面和行走格（下次进内苑生效）
+  const dreamOver = () => { try { return !!(window.R522 && R522.R && R522.R().s3); } catch (e) { return false; } };
+  const GEFF = () => (GROUND === 'gray' && GRS.after && dreamOver() ? 'after' : GROUND);
+  const meta = () => { const g = GEFF(); return GRS[g] ? Object.assign({}, M1, { ov: GRS[g].ov }, g === 'after' && M0.afterGrid ? { grid: M0.afterGrid } : {}) : M1; };
+  const key = name => 'r473i_' + (name === 'base' ? GEFF() + '_base' : name);
+  const src = name => DIR + (name === 'base' && GRS[GEFF()] && GRS[GEFF()].base ? GEFF() + '/base' : name) + '.webp?v=' + VER;
+  let LASTG = null; tileSetMap = (o => function (name) { if (name === 'wyt_f1c' && ON && LASTG !== null && GEFF() !== LASTG) apply(); return o.apply(this, arguments); })(tileSetMap);
   window.R443_OVR = window.R443_OVR || {};
   R443_OVR.c = { on: () => ON, meta, key, src };
 
@@ -75,7 +79,7 @@
 
   function apply() {
     R443.PADS.c = ON ? NEW.pads : OLD.pads; R443.START.c = ON ? NEW.start : OLD.start; if (R443.CHEST && OLD.chest) R443.CHEST.c = ON ? NEW.chest : OLD.chest;
-    syncChests(); R443.buildAll();
+    syncChests(); LASTG = GEFF(); R443.buildAll();
     try { const T = TMAPS.wyt_f1c; if (T && T.mobs) { T.mobs.look = ON ? 'menggui' : null;   // 内苑小怪：显示为梦傀（美术到了自动换上）
       // 新画里梦傀不刷在：北庭（门没开也看得见，免得隔着门游荡）、宫门前（门前是精英梦傀首的地盘，也别挡演出）、梦傀首旁边
       const z0 = T.mobs._z0 || (T.mobs._z0 = T.mobs.zone); T.mobs.zone = !ON ? z0 : (c, r) => { const x = (c + .5) * 40, y = (r + .5) * 40;
