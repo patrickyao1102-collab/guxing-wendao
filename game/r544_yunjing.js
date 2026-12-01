@@ -9,10 +9,10 @@
   if (!D || typeof TMAPS === 'undefined' || !TMAPS.tj_houshan || typeof IMG === 'undefined') return;
   const F = () => (S.flags = S.flags || {});
   const P = (x, y) => [x / 64 - .5, y / 64 - .8];
-  const V = '?v=1', IDS = { B: 'tj_yj_b', C: 'tj_yj_c' }, LX = 'tj_luoxing';
+  const V = '?v=3', IDS = { B: 'tj_yj_b', C: 'tj_yj_c' }, LX = 'tj_luoxing';
   const IMS = [];
   const load = (k, s) => { if (IMG[k]) return; const im = new Image(); im.onload = () => { try { IMG[k] = im; } catch (e) {} }; im.src = s; IMS.push(im); };
-  const lazy = key => { const d = D[key]; load('r544g_' + key, 'r544/' + key + '/g.webp' + V); load('r544a_' + key, 'r544/' + key + '/a.webp' + V);
+  const lazy = key => { const d = D[key]; load('r544g_' + key, 'r544/' + key + '/g.webp' + V); load('r544a_' + key, 'r544/' + key + '/a.webp' + V); if (d.anims.some(a => a.over)) load('r544o_' + key, 'r544/' + key + '/over.webp' + V);
     for (const n in d.sheets) load('r544s_' + key + '_' + n, 'r544/' + key + '/' + d.sheets[n].file + V); };
   const near = (d, x, y) => { const ok = (px, py) => { const c = Math.floor(px / d.cs), r = Math.floor(py / d.cs); return c >= 0 && r >= 0 && c < d.cols && r < d.rows && d.blocked[r * d.cols + c] === '0'; };
     if (ok(x, y)) return [x, y]; for (let r = 8; r < 200; r += 8) for (let a = 0; a < 6.28; a += .35) { const nx = x + Math.cos(a) * r, ny = y + Math.sin(a) * r; if (ok(nx, ny)) return [Math.round(nx), Math.round(ny)]; } return [x, y]; };
@@ -57,6 +57,7 @@
     if (!o || !o._k) return orig.apply(this, arguments);
     const k = o._k, d = D[k];
     if (o.id === 'r544') { const im = IMG[o.img]; if (!im) return; const s = o._s; ctx.drawImage(im, s[0], s[1], s[2], s[3], o.x, o.y, o.w, o.h); return; }
+    if (o.id === 'r544an' && o._a.over) { const im = IMG['r544o_' + k]; if (im) ctx.drawImage(im, 0, 0, d.w, d.h); return; }
     if (o.id === 'r544an') { const a = o._a; const st = a.states.bright && lit() ? 'bright' : 'idle'; const n = a.states[st] || a.states.idle; const s = d.sheets[n]; if (!s) return;
       if (a.xfade) { const t = now * s.fps + a.ph, f0 = Math.floor(t) % s.n, f1 = (f0 + 1) % s.n, m = t - Math.floor(t);
         if (blit(k, n, s, f0, o.x, o.y, o.w, o.h)) blit(k, n, s, f1, o.x, o.y, o.w, o.h, m); return; }

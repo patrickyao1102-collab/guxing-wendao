@@ -78,6 +78,10 @@ for mid in ['B_中峰', 'C_上峰']:
     anims = [anim_obj(o, True) for o in flat_anim] + [anim_obj(o, False) for o in actors_anim]
     for g in L['ground']['day']:   # 地面层里的动画（星湖水面）
         if 'asset' in g and L['assets'][g['asset']]['frames'] > 1:
+            # 水面之上的地面层（岸土、草、压边石、地砖）另出一张透明图，盖在动画水面上，岸线才圆顺
+            import copy; L2 = copy.deepcopy(L); L2['ground']['day'] = [x for x in L['ground']['day'] if x['order'] > g['order']]
+            ov = RL.ground(d, L2, 0).resize((w2, h2), R); ov.save(od / 'over.webp', quality=90, method=6)
+            anims.insert(0, dict(id='over', over=True, states={}, x=0, y=0, w=w2, h=h2, sy=0.5, tie=0, ph=0, flat=True))
             sheet(g['asset'], LAKE_STEP); x0, y0 = g['position']; gw, gh = g['size']
             anims.insert(0, dict(id=g['id'], states={'idle': g['asset']}, x=round(x0 * K, 1), y=round(y0 * K, 1), w=round(gw * K, 1), h=round(gh * K, 1), sy=0, tie=0, ph=0, flat=True, xfade=True))
     # ---- 碰撞 ----
