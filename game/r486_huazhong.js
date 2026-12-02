@@ -60,6 +60,7 @@
   let LOADED = false;
   function loadAll() {
     if (LOADED) return; LOADED = true;
+    setTimeout(() => { try { r557load(); } catch (e) {} }, 5000);   // R557 逐帧变身：开打几秒后在后台慢慢下
     for (const f of ['f1', 'f2']) for (const n of POSES[f]) dec(pim(n));
     for (const T of [M.turn, M.diss]) for (const n of TLIMG(T)) dec(pim(n));
     // 特效一共 240 张整屏图：先下形态一会用的「入梦」，其余等她的本体图到齐了再一招一招接着下（不和开场抢）
@@ -213,7 +214,7 @@
   const BLOOM_HOLD = .45, BLOOM_FADE = .6;
   if (H.big) H.big = (o => function (t) {
     try { const b = typeof battle !== 'undefined' && battle;
-      if (TURN && !TURN.demo && TURN.e && t === TURN.e._tw.f2name) { const w = TURN.t0 + wallOf(6.62) - nowR(), args = arguments; if (w > 0) { setTimeout(() => o.apply(this, args), w * 1000); return; } }   // 「花冢」大字挪到花心睁眼之后
+      if (TURN && !TURN.demo && TURN.e && t === TURN.e._tw.f2name) { const w = TURN.t0 + (TURN.fb ? 6.3 : wallOf(6.62)) - nowR(), args = arguments; if (w > 0) { setTimeout(() => o.apply(this, args), w * 1000); return; } }   // 「花冢」大字挪到花心睁眼之后
       if (t === '花开' && b) { const e = (b.enemies || []).find(u => u.alive && owns(u)); if (e) { fxLoad('huakai'); const X = move(e, 'huakai', { hold: BLOOM_HOLD, fade: BLOOM_FADE }); BLOOM = { e, X }; snd('jh_huakai_cast'); snd('jh_huakai_hit', X.hitT); } } } catch (er) {}
     return o.apply(this, arguments); })(H.big);
   if (H.summon) H.summon = (o => function (b, e) {
@@ -282,12 +283,24 @@
       else piece(T, r, ops(r) * sm(f) * alpha); }); }
 
   // 一转二：r421 的 become()（换形态那一手）外面包一层，过场放完这一手才算完——这期间战斗停着
-  const TURN_DUR = wallOf(M.turn.dur);
+  // R557（Codex 12-02）：一转二换成逐帧真动画——24fps、162 帧、6.75 秒，三层 fx（全屏天色/倒伏花海/花瓣风暴/血纹/冲击波）、body（她和六个血仆）、front（近景掠瓣）。
+  //   终帧本体和花冢待机图逐像素对齐（Codex 按 0.618 配准，游戏里是 0.9×0.68=0.612，以脚点为中心缩 0.99 对上）。
+  //   这一转一开打就在后台下（一共 400 多张，裁过边的 webp）；到换形态时没下完，就退回原来的拼图版过场。
+  const R557 = { meta: null, im: { fx: [], body: [], front: [] }, started: false, K: .612 / .618 };
+  try { fetch('r557/meta.json?v=1').then(r => r.json()).then(j => { R557.meta = j; }).catch(() => {}); } catch (e) {}
+  function r557load() { const m = R557.meta; if (!m || R557.started) return; R557.started = true;
+    let i = 0; const L = ['fx', 'body', 'front'], next = () => { for (let k = 0; k < 18 && i < m.n * 3; k++, i++) { const l = L[i % 3], f = Math.floor(i / 3); if (!m.rects[l][f]) continue; const im = new Image(); im.decoding = 'async'; im.src = 'r557/' + l + '/' + String(f + 1).padStart(3, '0') + '.webp?v=1'; R557.im[l][f] = im; } if (i < m.n * 3) setTimeout(next, 120); }; next(); }
+  const r557ready = () => { const m = R557.meta; if (!m || !R557.started) return false; for (const l of ['fx', 'body', 'front']) for (let f = 0; f < m.n; f++) if (m.rects[l][f] && !ok(R557.im[l][f])) return false; return true; };
+  function r557draw(t) { const m = R557.meta, f = Math.max(0, Math.min(m.n - 1, Math.floor(t * m.fps))); ctx.save(); ctx.translate(FOOT[0], FOOT[1]); ctx.scale(R557.K, R557.K); ctx.translate(-FOOT[0], -FOOT[1]);
+    for (const l of ['fx', 'body', 'front']) { const r = m.rects[l][f], im = R557.im[l][f]; if (r && ok(im)) ctx.drawImage(im, r[0], r[1], r[2], r[3]); } ctx.restore(); }
+  const TURN_DUR0 = wallOf(M.turn.dur);
+  let TURN_DUR = TURN_DUR0;
   function bgDim(t0, dur, peak = .3) {   // 只压背景（fx 第 0 层画在背景之上、人物之下），缓进缓出
     return addFx({ life: dur + .2, layer: 0, draw() { const t = nowR() - t0, a = peak * sm(t / .6) * (1 - sm((t - dur + .8) / .8)); if (a <= .004) return; ctx.save(); ctx.fillStyle = `rgba(16,2,8,${a})`; ctx.fillRect(0, 0, W, H); ctx.restore(); } }); }
   async function playTurn(e, b, demo, inner) {
     loadAll(); await until(() => tlReady(M.turn), 3);
-    TURN = { e, t0: nowR(), demo }; if (demo) { try { R473.vo('jiangheng_turn'); } catch (er) {} } const hide0 = b && b._cineHide; if (b) b._cineHide = 1; bgDim(TURN.t0, TURN_DUR + .3);
+    r557load(); await until(() => r557ready(), 1.5); const fb = r557ready(); TURN_DUR = fb ? R557.meta.n / R557.meta.fps : TURN_DUR0;
+    TURN = { e, t0: nowR(), demo, fb }; if (demo) { try { R473.vo('jiangheng_turn'); } catch (er) {} } const hide0 = b && b._cineHide; if (b) b._cineHide = 1; bgDim(TURN.t0, TURN_DUR + .3);
     try { const r = inner ? await muted(inner) : true; await until(() => nowR() - TURN.t0 >= TURN_DUR + .25, 12); return r; }
     finally { TURN = null; if (b) b._cineHide = hide0; e.x = FOOT[0]; e.y = FOOT[1]; e.h = BODYH[formOf(e)]; e._ps = null; } }   // 过场的最后一件就是花冢定稿：接上平时那张，不再交叉淡入
 
@@ -345,7 +358,7 @@
     if (!body(u)) return orig.apply(this, arguments);
     if (u.x !== FOOT[0] || u.y !== FOOT[1]) { u.x = FOOT[0]; u.y = FOOT[1]; }   // 按定稿说明的脚点摆（r421 换形态会挪她）
     const now = clkP(), st = state(u), j = HZ(u);
-    if (TURN && TURN.e === u) { try { const tl = tlOf(nowR() - TURN.t0); zAt(turnZ(tl), () => drawTL(M.turn, tl)); } catch (e) {} return; }
+    if (TURN && TURN.e === u) { try { if (TURN.fb) { r557draw(nowR() - TURN.t0); return; } const tl = tlOf(nowR() - TURN.t0); zAt(turnZ(tl), () => drawTL(M.turn, tl)); } catch (e) {} return; }
     if (st === 'defeat' || j.diss) { const D = dissStart(u), t = nowR() - D.t0; if (t > 4) return;
       try { zAt(ZS, () => drawTL(M.diss, t)); if (t < .4) { const C = src(D.from); if (C && ok(C.im) && !/idle$/.test(D.from)) { ctx.save(); ctx.translate(FOOT[0], FOOT[1]); ctx.scale(ZS, ZS); ctx.translate(-FOOT[0], -FOOT[1]); ctx.globalAlpha *= 1 - sm(t / .4); const fr = C.fr; ctx.drawImage(C.im, u.x + fr[5] * C.sc, u.y + fr[6] * C.sc, fr[3] * C.sc, fr[4] * C.sc); ctx.restore(); } } } catch (e) {}
       return; }
