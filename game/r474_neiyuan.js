@@ -45,19 +45,24 @@
   const lerp = (a, b, k) => a + (b - a) * k;
   const nowS = () => performance.now() / 1000;
 
-  const KINDS = ['meng_pu', 'meng_kui', 'meng_kui_shou'];
-  const CN = { meng_pu: '梦仆', meng_kui: '梦傀', meng_kui_shou: '梦傀首' };
-  const FXOF = { meng_pu: 'qiansi', meng_kui: 'rumengxiang', meng_kui_shou: 'qiansizhui' };
+  // R562 梦仆首的配音（小云雀，r473/vo/mps_*.mp3）：单独一条声道，静音 / 关配音时不放；两招音效走 R474SND（r481/sfx/ny_siren_hit、ny_wansiqianhun_hit）
+  let MVA = null; const mvo = k => { try { if (typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode)) return; try { if (localStorage.getItem('r227_vo_off') === '1') return; } catch (e) {} if (MVA) MVA.pause(); MVA = new Audio('r473/vo/' + k + '.mp3?v=1'); MVA.volume = .95; MVA.play().catch(() => {}); } catch (e) {} };
+  try { SND.map.ny_siren_hit = 'r481/sfx/ny_siren_hit.mp3'; SND.map.ny_wansiqianhun_hit = 'r481/sfx/ny_wansiqianhun_hit.mp3'; } catch (e) {}
+  const KINDS = ['meng_pu', 'meng_kui', 'meng_kui_shou', 'meng_pu_shou'];   // R562（12-03）加精英梦仆首
+  const CN = { meng_pu: '梦仆', meng_kui: '梦傀', meng_kui_shou: '梦傀首', meng_pu_shou: '梦仆首' };
+  const FXOF = { meng_pu: 'qiansi', meng_kui: 'rumengxiang', meng_kui_shou: 'qiansizhui', meng_pu_shou: 'wansiqianhun' };
+  const FXN = k => (k === 'meng_pu_shou' ? 'siren' : FXOF[k]);   // 普通一下用的特效（梦仆首普攻是「丝刃」，招牌技才是万丝牵魂）
   const SKILL = {   // 招牌技：名字、倍率、附带效果、名字颜色
     meng_pu: { name: '牵丝', mult: .72, color: '#ff8a9a', eff: 'bind' },
     meng_kui: { name: '入梦香', mult: .66, color: '#ffb0d0', eff: 'mist' },
-    meng_kui_shou: { name: '千丝坠', mult: 1.05, color: '#ff5a6a', eff: 'bind' } };
+    meng_kui_shou: { name: '千丝坠', mult: 1.05, color: '#ff5a6a', eff: 'bind' },
+    meng_pu_shou: { name: '万丝牵魂', mult: 1.0, color: '#ff4a6a', eff: 'bind' } };
   // 特效里「打中的地方」（参考画面坐标，1600×1200 画布、参考视口 0,150,1600,900），对到我方身上哪一处
-  const PT = { qiansi: [[1190, 600], 'chest'], rumengxiang: [[1150, 610], 'chest'], qiansizhui: [[1150, 945], 'feet'] };
+  const PT = { qiansi: [[1190, 600], 'chest'], rumengxiang: [[1150, 610], 'chest'], qiansizhui: [[1150, 945], 'feet'], siren: [[1022, 662], 'chest'], wansiqianhun: [[1185, 577], 'chest'] };
   // 出手那一帧她手的位置（原画像素），招牌技的特效从这里撒出去
-  const HAND = { meng_pu: [1236, 400], meng_kui: [1392, 420], meng_kui_shou: [1245, 330] };
+  const HAND = { meng_pu: [1236, 400], meng_kui: [1392, 420], meng_kui_shou: [1245, 330], meng_pu_shou: [1080, 560] };
   // 名牌 / 行动条小头像用的头部中心（原画像素）
-  const HEAD = { meng_pu: [772, 270], meng_kui: [745, 318], meng_kui_shou: [751, 215] };
+  const HEAD = { meng_pu: [772, 270], meng_kui: [745, 318], meng_kui_shou: [751, 215], meng_pu_shou: [760, 230] };
   const REF_ACTOR = [392, 952];
   const AX = 760, AY = 1080;   // 人物画布的锚点（脚底）
 
@@ -71,7 +76,7 @@
   const IM = {};
   const ok = im => im && im.complete && im.naturalWidth;
   function pim(name) { let im = IM[name]; if (!im) { im = IM[name] = new Image(); im.src = DIR + name + VER; } return im; }
-  const pagesOf = k => M.forms[k].pages.map(p => p[0]).concat(M.fx[FXOF[k]].pages.map(p => p[0]));
+  const pagesOf = k => M.forms[k].pages.map(p => p[0]).concat(M.fx[FXOF[k]].pages.map(p => p[0]), FXN(k) !== FXOF[k] ? M.fx[FXN(k)].pages.map(p => p[0]) : []);
   function load(k) { for (const n of pagesOf(k)) { const im = pim(n); try { if (im.decode) im.decode().catch(() => {}); } catch (e) {} } }
   const ready = k => pagesOf(k).every(n => ok(pim(n)));
   const fxReady = key => M.fx[key].pages.every(p => ok(pim(p[0])));
@@ -83,7 +88,8 @@
   const POSE = {
     meng_pu: { still: ['idle', 0], charge: ['charge', 12], wind: ['atk', 8], strike: ['atk', 13] },          // 书生：垂手而立 / 抬腕牵丝 / 袖举过头 → 广袖平甩
     meng_kui: { still: ['idle', 0], charge: ['charge', 13], wind: ['atk', 7], strike: ['atk', 14] },         // 宫侍：侧身含笑 / 拈袖 / 广袖掩身 → 长袖横扫
-    meng_kui_shou: { still: ['idle', 0], charge: ['charge', 13], wind: ['atk', 8], strike: ['atk', 12] } };  // 梦傀首：张臂立定 / 双手举过头顶 / 双臂上扬 → 弓步一手前探
+    meng_kui_shou: { still: ['idle', 0], charge: ['charge', 13], wind: ['atk', 8], strike: ['atk', 12] },
+    meng_pu_shou: { still: ['idle', 0], charge: ['charge', 12], wind: ['atk', 8], strike: ['atk', 15] } };   // 梦仆首：垂手牵线 / 十指张开 / 双手前伸 → 猛地回拽  // 梦傀首：张臂立定 / 双手举过头顶 / 双臂上扬 → 弓步一手前探
   const KEY = a => a[0] + '|' + a[1];
   const dead = u => !u.alive || u.hp <= 0;
   function J(u) { return u._nj || (u._nj = { lastHurt: -9 }); }
@@ -96,8 +102,8 @@
   function srcOf(k) { const C = SRC[k] || (SRC[k] = new Map()); return key => { let o = C.get(key); if (o === undefined) { const [a, i] = key.split('|'), A = M.forms[k].acts[a], fr = A && A.fr[+i]; o = fr ? { im: pim(M.forms[k].pages[fr[0]][0]), fr, sc: CS() } : null; C.set(key, o); } return o; }; }
   function drawBody(u, now) {
     const k = u._ny, x = u.x + (u.ox || 0), y = u.y + (u.oy || 0), chg = u._charge || J(u).chg > now;
-    const rage = k === 'meng_kui_shou' && u.hp < u.maxhp * .5;   // 梦傀首血掉一半：发怒，光更足
-    const power = chg ? .85 + .15 * Math.sin(now * 3) : rage ? .65 : k === 'meng_kui_shou' ? .3 : 0;
+    const rage = (k === 'meng_kui_shou' || k === 'meng_pu_shou') && u.hp < u.maxhp * .5;   // 梦傀首血掉一半：发怒，光更足
+    const power = chg ? .85 + .15 * Math.sin(now * 3) : rage ? .65 : (k === 'meng_kui_shou' || k === 'meng_pu_shou') ? .3 : 0;
     PO.draw(u, now, srcOf(k), x, y, { glow: [255, 70, 96], power, float: 2 }); }
 
   // ---------- 接进 drawUnit：影子、血条、名字照旧，本体换成真画帧 ----------
@@ -106,12 +112,12 @@
     if (!isNY(u) || !ready(u._ny)) return orig.apply(this, arguments);
     const now = nowS(), j = J(u);
     if (dead(u)) {   // 死：定稿图停住，从脚往头化成梦丝和灰色光点飘散；散完连影子都不画
-      if (!j.deadSnd) { j.deadSnd = 1; SND.play('ny_' + u._ny + '_defeat'); }
+      if (!j.deadSnd) { j.deadSnd = 1; SND.play('ny_' + u._ny + '_defeat'); if (u._ny === 'meng_pu_shou') mvo('mps_defeat'); }
       if (j.gone) return; const D = u._ps && u._ps.diss;
       if (!D || now - D.t0 < PO.DUR * .5) { const k0 = u.key, vk0 = u._vk; u.key = NKEY; u._vk = undefined; CUR = { done: true }; try { orig.apply(this, arguments); } catch (e) {} finally { u.key = k0; u._vk = vk0; CUR = null; } }   // 只要影子：老梦傀的倒下别画出来
       if (!PO.dissolve(u, now, srcOf(u._ny), KEY(POSE[u._ny].still), u.x + (u.ox || 0), u.y + (u.oy || 0), 'dream')) j.gone = 1;
       return; }
-    if (u.hurt > .85 && now - j.lastHurt > .35) { j.lastHurt = now; PO.hit(u, now); SND.play('ny_' + u._ny + '_hurt'); }
+    if (u.hurt > .85 && now - j.lastHurt > .35) { j.lastHurt = now; PO.hit(u, now); SND.play('ny_' + u._ny + '_hurt'); if (u._ny === 'meng_pu_shou' && !j.hv && u.hp < u.maxhp * .6) { j.hv = 1; mvo('mps_hurt'); } }
     PO.pick(u, now, baseKey(u));
     const k0 = u.key, vk0 = u._vk, hu = u.hurt, h0 = u.h;
     u.key = NKEY; u._vk = undefined; u.hurt = 0; u.h = BODY(u._ny) + 6; CUR = { u, now, done: false };
@@ -146,7 +152,7 @@
   const handOf = e => { const k = e._ny, [hx, hy] = HAND[k], s = CSRC(k); return [e.x + (hx - AX) * s, e.y + (hy - AY) * s]; };
   const refHand = k => { const [hx, hy] = HAND[k]; return [REF_ACTOR[0] + (hx - AX) / 1.6, REF_ACTOR[1] + (hy - AY) / 1.6]; };   // 参考画面里人物是特效画布的 1/1.6
   // 普通一下：特效按建议比例落在那个人身上
-  function fxOne(e, P, t0) { const key = FXOF[e._ny], [pt, w] = PT[key], q = spot(P, w);
+  function fxOne(e, P, t0) { const key = FXN(e._ny), [pt, w] = PT[key], q = spot(P, w);
     return runFx(key, t0, { ax: q[0], ay: q[1], px: pt[0], py: pt[1], k: KFX(e._ny) }, .95); }
   // 招牌技：整片铺开——从她手里一路撒到我方整队
   function fxWide(e, hs, t0) { const k = e._ny, key = FXOF[k], [pt, w] = PT[key];
@@ -166,7 +172,7 @@
     const b = battle, q0 = b && b.quietCrit, sh = S.shake; if (b) b.quietCrit = 1; try { applyDamage(P, d, crit); } finally { if (b) b.quietCrit = q0; S.shake = Math.min(S.shake, sh); } try { if (typeof playSnd === 'function') playSnd('sfx_hurt'); } catch (er) {} return d; }
   async function waitUntil(t) { const w = t - nowS(); if (w > 0) await sleep(w * 1000); }
   async function normal(e, b) {
-    const hs = heroes(b); if (!hs.length) return true; const P = hs[Math.floor(Math.random() * hs.length)], k = e._ny, key = FXOF[k];
+    const hs = heroes(b); if (!hs.length) return true; const P = hs[Math.floor(Math.random() * hs.length)], k = e._ny, key = FXN(k); if (k === 'meng_pu_shou') mvo('mps_sidao');
     const t0 = nowS(), hT = HIT(k), te = t0 + hT + .5; move(e, t0, t0 + hT - .08, te); SND.play('ny_' + key + '_cast');
     if (fxReady(key)) fxOne(e, P, t0);
     await waitUntil(t0 + hT); if (P.alive) { hitOne(e, P, 1); SND.play('ny_' + key + '_hit'); }
@@ -205,7 +211,8 @@
       ctx.restore(); } }); }
   async function skill(e, b) {
     const k = e._ny, key = FXOF[k], SK = SKILL[k]; e._charge = null;
-    if (k !== 'meng_kui_shou') { J(e).chg = nowS() + .85; await sleep(850); }   // 小怪：先亮一下蓄力图（身上红光）再放
+    if (k !== 'meng_kui_shou' && k !== 'meng_pu_shou') { J(e).chg = nowS() + .85; await sleep(850); }
+    if (k === 'meng_pu_shou') mvo('mps_qianhun');   // 小怪：先亮一下蓄力图（身上红光）再放
     const hs = heroes(b); if (!hs.length) return true;
     try { if (!(k === 'meng_kui_shou' && qsReady())) H.big(SK.name, SK.color, 62); } catch (er) {}
     // 作者 12-02：「入梦者不得归」这么霸气的喊话要配霸气的招——梦傀首放千丝坠时一边喊一边出手：满场压暗、天上垂下数十道血红梦丝勒向我方、落下那一下震屏
@@ -221,6 +228,10 @@
     if (!isNY(e) || !ready(e._ny)) return false;   // 没加载好（或切回旧版）：交回原来的打法
     if (e._nyN == null) e._nyN = e._ny === 'meng_kui_shou' ? 0 : -Math.floor(Math.random() * 2);   // 小怪的招牌技错开一手，别几只同一轮一起放
     e._nyN++; const n = e._nyN, tr = w => { TRACE.push(e._ny + '#' + n + ':' + w); if (TRACE.length > 60) TRACE.shift(); };
+    if (e._ny === 'meng_pu_shou') {   // 梦仆首：和梦傀首一样，每三手蓄一手、下一手放「万丝牵魂」
+      if (e._charge) { tr('skill'); return skill(e, b); }
+      if (n % 3 === 2) { tr('charge'); e._charge = '他十指一张，红线已经系上你们的心口——「万丝牵魂」，防御！'; mvo('mps_charge'); await sleep(1100); return true; }
+      tr('normal'); return normal(e, b); }
     if (e._ny === 'meng_kui_shou') {
       if (e._charge) { tr('skill'); return skill(e, b); }
       if (n % 3 === 2) { tr('charge'); e._charge = '她十指一收，满苑的梦丝都绷紧了——「千丝坠」，防御！'; SND.play('ny_qiansizhui_charge'); await sleep(1100); return true; }
@@ -258,8 +269,9 @@
   function make(kind, lvB = 4) {
     const m = makeEnemy('tw_mengkui', lvB); m._ny = kind; m._wx = 'mu';
     if (kind === 'meng_pu') { m.name = '梦仆'; m.hp = m.maxhp = Math.round(m.maxhp * .9); m.atk = Math.round(m.atk * 1.08); m.spd += 1; }
+    if (kind === 'meng_pu_shou') { m.name = '精英·梦仆首'; m.hp = m.maxhp = Math.round(m.maxhp * 2.4); m.atk = Math.round(m.atk * 1.25); m.lv = 13; }
     if (kind === 'meng_kui_shou') { m.name = '精英·梦傀首'; m.hp = m.maxhp = Math.round(m.maxhp * 2.4); m.atk = Math.round(m.atk * 1.2); m.lv = 13; }
-    m.name += ' Lv' + (kind === 'meng_kui_shou' ? 13 : 12); m.h = BODY(kind); return m; }
+    m.name += ' Lv' + (kind === 'meng_kui_shou' || kind === 'meng_pu_shou' ? 13 : 12); m.h = BODY(kind); return m; }
   async function fight(kinds, o = {}) {
     const ens = kinds.map(k => make(k)); for (const k of kinds) load(k);
     const pr = startBattle({ title: o.title || ('万妖塔 · 第一层 · ' + (o.elite ? '梦傀首' : '内苑')), bg: o.bg || 'bg_tw1', enemies: ens, exp: Math.round(ens.reduce((s, e) => s + e.maxhp, 0) * .27), gold: o.elite ? 220 : 40 * ens.length, tower: 1, ny: 1 });
@@ -286,5 +298,5 @@
   async function demo(e, w = 'normal') { const b = battle; if (!b || !isNY(e)) return false;
     if (w === 'charge') { e._charge = '「千丝坠」'; await sleep(1100); return true; }
     return w === 'skill' ? skill(e, b) : normal(e, b); }
-  window.R474NY = { TRACE, demo, on: () => ON, set, make, fight, fromMapMob, kindOf, act: u => (u && u._ps && u._ps.cur ? u._ps.cur.key.split('|')[0] : null), move, POSE, ready, load, M, KINDS, SKILL, SETS };
+  window.R474NY = { mvo, TRACE, demo, on: () => ON, set, make, fight, fromMapMob, kindOf, act: u => (u && u._ps && u._ps.cur ? u._ps.cur.key.split('|')[0] : null), move, POSE, ready, load, M, KINDS, SKILL, SETS };
 })();

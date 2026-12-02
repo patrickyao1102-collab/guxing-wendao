@@ -537,6 +537,6 @@
     if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
 
   // R556 第三阶段出招用：起残忍形态出招图 + 放整屏特效，返回命中时刻（hitT，秒）
-  async function p3fx(e, k) { p3load(); CAST6 = nowR(); if (!M.fx[k]) return null; await fxIdle(); await ensureFx(k, 2); const X = move(e, k, { zs: 1 }); return X; }
+  async function p3fx(e, k) { p3load(); CAST6 = nowR(); if (!M.fx[k]) return null; await fxIdle(); await ensureFx(k, 6); const X = move(e, k, { zs: 1 }); return X; }
   window.R486HZ = { blood61, lock61, r561ok, kill6, r560ok, weak: e => { WEAK6 = nowR(); }, devour, p3fx, p3Ready, p3load, playP3Turn, p9Ready, R559, on: ON, set, owns, body, demo, fiveDemo, turnDemo, playTurn, drawTL, M, TT, loadAll, poseReady, fxReady, ensureFx, state: () => ({ TURN, FXEND, MUTE }) };
 })();

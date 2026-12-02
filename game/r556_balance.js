@@ -15,22 +15,22 @@
 (function () {
   const AI = window.R370_AI, H = window.R370_H; if (!AI || !H || !AI.tw_bianhua) return;
   const isBoss = u => !!(u && (u.boss || u._tw));
-  const isElite = u => !!(u && !isBoss(u) && (u.elite || u._ny === 'meng_kui_shou' || u.tier === 'purple' || /^精英/.test(u.name || '')));
+  const isElite = u => !!(u && !isBoss(u) && (u.elite || u._ny === 'meng_kui_shou' || u._ny === 'meng_pu_shou' || u.tier === 'purple' || /^精英/.test(u.name || '')));
   window.CTRL_RESIST = u => { try { if (!u || u.side === 'hero') return false; if (isBoss(u)) return true; if (isElite(u)) return Math.random() < .75; } catch (e) {} return false; };
 
   const JH = u => u && u._tw && u._tw.n === 1;
   // 第三阶段配音（小云雀 Seed Audio 1.5，挂绛蘅原配音当参考音，同一个声音、更阴冷凶厉）：文件 r473/vo/<键>.mp3
-  const P3VO = ['jiangheng_p3_enter', 'jiangheng_qianren', 'jiangheng_charge_shixin', 'jiangheng_shixin', 'jiangheng_p3_drain', 'jh_p3_devour1', 'jh_p3_devour2', 'jh_p3_devour3', 'jh_p3_kill', 'jh_p3_survive', 'jh_p3_cut', 'jh_p3_weak', 'jh_p3_death'];   // jh_p3_*：作者 12-02 22:38 定稿台词（狠厉、带重音），小云雀同音色
+  const P3VO = ['jiangheng_p3_enter', 'jiangheng_qianren', 'jiangheng_charge_shixin', 'jiangheng_shixin', 'jiangheng_p3_drain', 'jh_p3_devour1', 'jh_p3_devour2', 'jh_p3_devour3', 'jh_p3_kill', 'jh_p3_survive', 'jh_p3_cut', 'jh_p3_weak', 'jh_p3_death', 'jiangheng_huafu', 'jiangheng_xuegenji'];   // jh_p3_*：作者 12-02 22:38 定稿台词（狠厉、带重音），小云雀同音色
   const regVO = () => { try { if (window.R473 && R473.VO_HAVE) for (const k of P3VO) R473.VO_HAVE.add(k); } catch (e) {} };
   regVO(); window.addEventListener('load', regVO);
   // 作者 23:00：「配音赶来赶去……养我的花那句根本没出来」——每句配音记下要念多久，下一手出招前先等她念完（最多等 4.5 秒），不再一句顶一句
-  const VOD = { jiangheng_p3_enter: 11.0, jiangheng_qianren: 2.9, jiangheng_charge_shixin: 3.5, jiangheng_shixin: 2.0, jiangheng_p3_drain: 3.6, jh_p3_devour1: 5.6, jh_p3_devour2: 4.4, jh_p3_devour3: 4.0, jh_p3_kill: 3.9, jh_p3_survive: 2.2, jh_p3_cut: 1.9, jh_p3_weak: 3.6, jh_p3_death: 4.2 };
+  const VOD = { jiangheng_p3_enter: 11.0, jiangheng_qianren: 2.9, jiangheng_charge_shixin: 3.5, jiangheng_shixin: 2.0, jiangheng_p3_drain: 3.6, jh_p3_devour1: 5.6, jh_p3_devour2: 4.4, jh_p3_devour3: 4.0, jh_p3_kill: 3.9, jh_p3_survive: 2.2, jh_p3_cut: 1.9, jh_p3_weak: 3.6, jh_p3_death: 4.2, jiangheng_huafu: 3.4, jiangheng_xuegenji: 3.4 };
   let VOB = 0; const voIdle = async (cap = 4500) => { const w = Math.min(cap, VOB - performance.now()); if (w > 0) await sleep(w); };
   const VO = k => { try { VOB = Math.max(VOB, performance.now() + (VOD[k] || 0) * 1000); window.R473 && R473.vo && R473.vo(k); } catch (e) {} };
   // 两招音效（小云雀 Seed Audio 1.0 出的，r481/sfx/jh_p3_qianren / jh_p3_shixin）：交给 R474SND 播（静音、关音效时它自己不放）
   const SFX = k => { try { const S5 = window.R474SND; if (!S5) return; S5.map[k] = S5.map[k] || 'r481/sfx/' + k + '.mp3'; S5.play(k); } catch (e) {} };
   // ② 开打时：血 ×1.5、速度 +2
-  startBattle = (o => function (cfg) { try { for (const u of (cfg && cfg.enemies) || []) if (JH(u) && !u._r556) { u._r556 = 1; u.maxhp = Math.round(u.maxhp * 1.5); u.hp = u.maxhp; u.spd = (u.spd || 10) + 2; setTimeout(() => { try { window.R486HZ && R486HZ.p3load && R486HZ.p3load(); } catch (er) {} }, 8000); } } catch (e) {} return o.apply(this, arguments); })(startBattle);
+  startBattle = (o => function (cfg) { try { for (const u of (cfg && cfg.enemies) || []) if (JH(u) && !u._r556) { u._r556 = 1; u.maxhp = Math.round(u.maxhp * 1.5); u.hp = u.maxhp; u.spd = (u.spd || 10) + 2; u.atk = Math.round(u.atk * 1.5); /* 作者 12-03：有来有回——她一下要打掉一人约两成血 */ setTimeout(() => { try { window.R486HZ && R486HZ.p3load && R486HZ.p3load(); } catch (er) {} }, 8000); } } catch (e) {} return o.apply(this, arguments); })(startBattle);
 
   const alive = b => b.heroes.filter(u => u.alive);
   const sumHp = b => b.heroes.reduce((s, u) => s + (u.alive ? u.hp : 0), 0);
@@ -44,7 +44,7 @@
   applyDamage = (o => function (t, d) { try { if (JH(t) && t._ph2 && !t._p3 && !t._p3go && t.alive) { const lim = Math.round(t.maxhp * .1); if (t.hp - d < lim) { arguments[1] = Math.max(0, t.hp - lim); t._p3go = 1; t.gauge = 999; } } } catch (e) {} return o.apply(this, arguments); })(applyDamage);
 
   // 残忍形态被打死：先喊最后一句（之后 r473 的收场对话照旧）
-  applyDamage = (o => function (t) { const was = t && t.alive; const r = o.apply(this, arguments); try { if (was && JH(t) && !t.alive) { if (t._p3 && !t._p3dead) { t._p3dead = 1; VO('jh_p3_death'); }   // 她一死，召出来的梦仆一起枯倒（不然战斗还得接着打小怪）
+  applyDamage = (o => function (t) { const was = t && t.alive; const r = o.apply(this, arguments); try { if (was && JH(t) && !t.alive) { if (t._p3 && !t._p3dead) { t._p3dead = 1; VO('jh_p3_death'); SFX('jh_p3death'); }   // 她一死，召出来的梦仆一起枯倒（不然战斗还得接着打小怪）
           try { const b = typeof battle !== 'undefined' && battle; if (b) for (const u of b.enemies) if (u !== t && u.alive) { u.hp = 0; u.alive = false; try { particleBurst(u.x, u.y - u.h / 2, 30, ['#ff4a5a', '#3a0a10', '#fff'], 260, .9, 6, -40); } catch (er) {} floatText(u.x, u.y - u.h - 20, '枯萎', '#c8a0a0', 34); } } catch (er) {} } } catch (e) {} return r; })(applyDamage);
   async function enterP3(e, b) { try { window.R486HZ && R486HZ.p3load && R486HZ.p3load(); } catch (er) {} e._p3 = 1; e._p3go = 0; e._cap = 6; e._p3k = 0; world && (S.shake = 26); S.flash = .7; S.flashColor = '#5a0010';
     try { playSnd('sfx_ult', .9); } catch (er) {} bgmP3();
@@ -75,7 +75,7 @@
   let SCR = null; const scream = k => { try { if (typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode)) return; try { if (localStorage.getItem('r227_vo_off') === '1') return; } catch (e) {} if (SCR) SCR.pause(); SCR = new Audio('r473/vo/jh_cap' + (k + 1) + '.mp3?v=1'); SCR.volume = .9; SCR.play().catch(() => {}); } catch (e) {} };
   const CAPN = ['老翁', '挑夫', '书生', '茶衣妇人', '蓝衣女修', '药铺学徒'];
   async function devour(e, b) { await voIdle(); const k = 6 - e._cap; e._cap--; e._p3k = k + 1;
-    H.big('噬枝', '#ff2a3a', 62); if (k % 2 === 0) setTimeout(() => VO('jh_p3_devour' + (k / 2 % 3 + 1)), 900); try { playSnd('sfx_ult', .5); } catch (er) {}
+    H.big('噬枝', '#ff2a3a', 62); SFX('jh_shizhi'); if (k % 2 === 0) setTimeout(() => VO('jh_p3_devour' + (k / 2 % 3 + 1)), 900); try { playSnd('sfx_ult', .5); } catch (er) {}
     try { if (window.R486HZ && R486HZ.devour) await R486HZ.devour(e, k); else { S.flash = .35; S.flashColor = '#5a0010'; S.shake = 12; await sleep(900); } } catch (er) {}
     floatText(e.x + 90, e.y - e.h * .55, '枝上的' + CAPN[k] + '被吸干了', '#e8b0a8', 30);
     const heal = Math.min(Math.round(e.maxhp * .03), e.maxhp - e.hp); if (heal > 0) { e.hp += heal; floatText(e.x, e.y - e.h * .85, '噬枝 +' + heal, '#ff4a5a', 46); }
@@ -83,7 +83,7 @@
     floatText(e.x, e.y - e.h, '剩 ' + e._cap + ' 人', '#ff9aa0', 34); await sleep(700);
     }
   async function weaken(e, b) { await voIdle(); e._weak = 1; e.atk = Math.round(e.atk * .5); e.def = Math.round((e.def || 0) * .5); e.spd = Math.max(4, (e.spd || 10) - 5);
-    S.flash = .4; S.flashColor = '#222'; H.big('枯萎 · 虚弱', '#9a8a8a', 64); VO('jh_p3_weak'); try { window.R486HZ && R486HZ.weak && R486HZ.weak(e); } catch (er) {}
+    S.flash = .4; S.flashColor = '#222'; H.big('枯萎 · 虚弱', '#9a8a8a', 64); SFX('jh_weak'); VO('jh_p3_weak'); try { window.R486HZ && R486HZ.weak && R486HZ.weak(e); } catch (er) {}
     floatText(e.x, e.y - e.h * .9, '攻击↓ 防御↓ 速度↓ 不再吸血', '#c8c0c0', 34); await sleep(600);
     await sleep(2600); }   // 「……不够……还不够……」由配音念（不再弹对话框）
   const QIANREN = async (e, b) => { await voIdle(); H.big('千刃血华', '#ff2a3a', 70); VO('jiangheng_qianren');
@@ -92,7 +92,7 @@
       await sleep(450); for (let i = 0; i < 5; i++) { const hs = alive(b); if (!hs.length) break; await drain(e, b, .6, () => H.strike(e, b, pick(hs), null, .42, 'fx3_slash_gold')); S.shake = 10; } };
   // 噬心·锁定：先盯上人，她蓄力；这一手不打人——留给玩家一回合（攒满怒气的大招、或者硬扛）
   const LOCK = async (e, b) => { await voIdle(); const hs = alive(b); if (!hs.length) return; const P = hs.slice().sort((a, c) => c.hp - a.hp)[0]; e._mark = P;
-      e._charge = '噬心'; e.pose = null; e._va = null; try { e._lockOff && e._lockOff(); e._lockOff = window.R486HZ && R486HZ.lock61 ? R486HZ.lock61(P) : null; } catch (er) {} try { playSnd('sfx_charge'); } catch (er) {} VO('jiangheng_charge_shixin'); H.big('噬心 · 锁定', '#ff2a3a', 56); floatText(P.x, P.y - P.h - 40, '被盯上了', '#ff4a5a', 40); S.flash = .25; S.flashColor = '#5a0010';
+      e._charge = '噬心'; e.pose = null; e._va = null; SFX('jh_lock'); try { e._lockOff && e._lockOff(); e._lockOff = window.R486HZ && R486HZ.lock61 ? R486HZ.lock61(P) : null; } catch (er) {} try { playSnd('sfx_charge'); } catch (er) {} VO('jiangheng_charge_shixin'); H.big('噬心 · 锁定', '#ff2a3a', 56); floatText(P.x, P.y - P.h - 40, '被盯上了', '#ff4a5a', 40); S.flash = .25; S.flashColor = '#5a0010';
       floatText(e.x + 60, e.y - e.h * .9, '把你的心……给我。', '#ff8a9a', 30); await sleep(1700);
       try { await narr('她盯上了' + (P.name || '一人') + '——下一手就是噬心：攒好的大招现在放，或者用撼山、缚打断她。'); } catch (er) {} };
   // 秒杀伤害：目标气血上限 ×1.4，防御 30 以上按 50/(50+1.5×超出) 递减（防御 60 约剩 0.74 倍，扛得住；防御 100 约 0.45 倍）；正常打出来更高就按正常
@@ -102,7 +102,7 @@
       if (!e._charge) { try { e._lockOff && e._lockOff(); } catch (er) {} e._lockOff = null; floatText(e.x, e.y - e.h * .9, '噬心被打断', '#ffe27a', 44); VO('jh_p3_cut'); try { await narr('蓄力被打断——这一手噬心落空了。'); } catch (er) {} return; }   // 撼山 / 缚 能把蓄力打断（r370 的 _charge）
       e._charge = null; try { e._lockOff && e._lockOff(); } catch (er) {} e._lockOff = null;
       // R561 血柱：第 22 帧砸下＝命中，第 40 帧心飞到树的心核＝吸血
-      if (window.R486HZ && R486HZ.r561ok && R486HZ.r561ok()) { H.big('噬心', '#ff2a3a', 76); VO('jiangheng_shixin'); SFX('jh_p3_shixin'); const t0 = performance.now(), X = R486HZ.blood61(P);
+      if (window.R486HZ && R486HZ.r561ok && R486HZ.r561ok()) { H.big('噬心', '#ff2a3a', 76); VO('jiangheng_shixin'); SFX('jh_pillar'); const t0 = performance.now(), X = R486HZ.blood61(P);
         if (X) { await atT(t0, X.hitT); S.flash = .7; S.flashColor = '#ff1a2a'; S.shake = 18; try { playSnd('sfx_hit_heavy', 1); } catch (er) {} const d = P.alive ? lethal(e, P) : 0; if (d) applyDamage(P, d, false, { pierce: true }); setTimeout(() => VO(P.alive ? 'jh_p3_survive' : 'jh_p3_kill'), 900); if (P.alive) floatText(P.x, P.y - P.h - 60, '扛住了', '#9fd3ff', 44);
           await atT(t0, X.heartT); S.shake = 10; await drainN(e, d, 1, true); await atT(t0, X.dur); return; } }
       if (!P || !P.alive) { const hs = alive(b); if (!hs.length) return; P = hs.slice().sort((a, c) => c.hp - a.hp)[0]; }
@@ -115,7 +115,10 @@
   // ⑥ 配乐（作者 12-03 00:11：「P2 开始放 boss 战音乐，P3 你想想有没有更加激情的」）：
   //   一阶段照平时的战斗曲；一转二那一手切首领战曲；进三阶段切小云雀新出的决战曲《残花·噬心》（r556/p3_bgm.mp3，没有就留着首领战曲）
   try { if (window.BGM_LIB && BGM_LIB.tracks) BGM_LIB.tracks.lib_r556_p3 = { no: '决01', name: '绛蘅 · 残花噬心（三阶段决战）', group: BGM_LIB.groups && BGM_LIB.groups[0] || '', kind: 'bgm', file: 'r556/p3_bgm.mp3', vol: .8, desc: '小云雀 Seed Audio 1.0 · 竹笛二胡齐奏主旋律、战鼓琵琶扫弦，150 拍，燃', dur: 110 }; } catch (e) {}
-  const bgmP2 = e => { if (e._bgm2) return; e._bgm2 = 1; try { playBgm('bgm_boss', true); } catch (er) {} };
+  // 作者 12-03 01:37：「P2 身体还是横向的太大了，梦仆梦傀根本看不清」——她召出来的小怪不再塞在花冢身上，站到她身前、离我方近一点的空地
+  const JSLOT = [[690, 625], [700, 455], [640, 540], [760, 545]];
+  try { const s0 = H.summon; H.summon = function (b, e) { if (JH(e)) { const y0 = e._yw; e._yw = Object.assign({}, y0 || {}, { sslots: JSLOT }); try { return s0.apply(this, arguments); } finally { e._yw = y0; } } return s0.apply(this, arguments); }; } catch (e) {}
+  const bgmP2 = e => { if (e._bgm2) return; e._bgm2 = 1; try { playBgm('bgm_boss', true); } catch (er) {} try { window.R486HZ && R486HZ.p3load && R486HZ.p3load(); } catch (er) {} };   // 进二阶段就开始下三阶段的图和千刃 / 噬心特效
   const bgmP3 = () => { try { window.BGM29 && BGM29.audition && BGM29.audition('lib_r556_p3'); } catch (er) {} };
   startBattle = (o => function (cfg) { const r = o.apply(this, arguments); try { if ((cfg && cfg.enemies || []).some(JH)) setTimeout(() => { try { playBgm('bgm_battle', true); } catch (er) {} }, 60); } catch (e) {} return r; })(startBattle);
   const orig = AI.tw_bianhua;
@@ -133,11 +136,20 @@
         return true; }
       // 形态一：t===1 那手换成花缚
       if (!e._ph2 && !e._turnNow && e.turn % 4 === 1) { const hs = alive(b); if (hs.length) { const P = pick(hs);
-          await H.strike(e, b, P, '花缚', .8, 'fx3_slash_gold');
+          VO('jiangheng_huafu'); SFX('jh_huafu'); await H.strike(e, b, P, '花缚', .8, 'fx3_slash_gold');
           if (P.alive) { P.gauge = Math.min(P.gauge, -100); floatText(P.x, P.y - P.h - 30, '花缚', '#ff8aa0', 38); } return true; } }
+      // 形态二第二次花开（血剩四分之一）：召出两只精英——梦傀首，和梦仆首（R562 美术到了才出，没到先出梦仆）
+      if (e._ph2 && !e._p3 && e._bl1 && !e._bl2 && e.hp < e.maxhp * .25 && window.R474NY && R474NY.make) { const fl = H.addsAlive(b, e);
+        if (fl.length < 2) { e._bl2 = 1; H.big('花开 · 双首', '#ff4a5a', 64); try { playSnd('sfx_ult', .6); } catch (er) {} await sleep(500);
+          const kinds = ['meng_kui_shou', (R474NY.KINDS || []).includes('meng_pu_shou') ? 'meng_pu_shou' : 'meng_pu'];
+          const slots = JSLOT, used = b.enemies.filter(x => x.alive).map(x => [x.x, x.y]);
+          for (const k of kinds) { const sl = slots.find(q => used.every(u => Math.hypot(u[0] - q[0], u[1] - q[1]) > 110)); if (!sl) break; used.push(sl);
+            try { R474NY.load(k); } catch (er) {} const m = R474NY.make(k); m._add = e._id; const u = unit(Object.assign({ side: 'enemy' }, m)); u.x = sl[0]; u.y = sl[1]; u.gauge = 20;
+            b.enemies.push(u); b.units.push(u); try { particleBurst(u.x, u.y - u.h / 2, 36, ['#ff4a5a', '#fff'], 320, .9, 7); } catch (er) {} if (k === 'meng_pu_shou') try { R474NY.mvo('mps_start'); } catch (er) {} await sleep(300); }
+          await sleep(400); return true; } }
       // 形态二：t===1 那手换成血根汲（花开优先，照原来走）
       if (e._ph2 && e.turn % 4 === 1 && !e._r556bl) { const fl = H.addsAlive(b, e), bloom = (!e._bl1 && e.turn === 1) || (!e._bl2 && e._bl1 && e.hp < e.maxhp * .25);
-        if (!(bloom && fl.length < 2)) { await drain(e, b, .5, () => H.aoe(e, b, '血根汲', 'fx3_burst_red', .75, '#ff3a4a')); return true; } }
+        if (!(bloom && fl.length < 2)) { VO('jiangheng_xuegenji'); SFX('jh_xuegenji'); await drain(e, b, .5, () => H.aoe(e, b, '血根汲', 'fx3_burst_red', .75, '#ff3a4a')); return true; } }
     } catch (er) { console.warn('R556', er); }
     return orig.apply(this, arguments); };
 
