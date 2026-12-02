@@ -40,6 +40,9 @@
     let heal = Math.round(dealt * k); if (e._p3) { heal = Math.min(heal, Math.round(e.maxhp * .06), Math.max(0, Math.round(e.maxhp * .35) - (e._p3heal || 0))); e._p3heal = (e._p3heal || 0) + heal; }
     heal = Math.min(heal * capK, e.maxhp - e.hp); if (heal > 0 && e.alive) { e.hp += heal; floatText(e.x, e.y - e.h * .85, '吸血 +' + heal, '#ff4a5a', 46); try { playSnd('sfx_heal', .6); } catch (er) {} await sleep(350); } return r; }
 
+  // ⑦ 作者 12-03 03:07：「场内如果没有清除他召唤的小怪，他自身受到免伤效果百分之六十」——二阶段（花冢）只要她召出来的小怪还有活着的，她挨的伤害只吃四成
+  applyDamage = (o => function (t, d) { try { if (JH(t) && t._ph2 && !t._p3 && t.alive && d > 0 && typeof battle !== 'undefined' && battle && battle.enemies.some(u => u !== t && u.alive && u._add === t._id)) {
+        arguments[1] = Math.max(1, Math.round(d * .4)); const n = performance.now(); if (!t._guardT || n - t._guardT > 2500) { t._guardT = n; floatText(t.x + 40, t.y - t.h * .95, '梦仆护主 · 免伤六成', '#ffb0c0', 30); } } } catch (e) {} return o.apply(this, arguments); })(applyDamage);
   // ④ 一成血：先停在一成，下一手变
   applyDamage = (o => function (t, d) { try { if (JH(t) && t._ph2 && !t._p3 && !t._p3go && t.alive) { const lim = Math.round(t.maxhp * .1); if (t.hp - d < lim) { arguments[1] = Math.max(0, t.hp - lim); t._p3go = 1; t.gauge = 999; } } } catch (e) {} return o.apply(this, arguments); })(applyDamage);
 
@@ -138,9 +141,9 @@
       if (!e._ph2 && !e._turnNow && e.turn % 4 === 1) { const hs = alive(b); if (hs.length) { const P = pick(hs);
           VO('jiangheng_huafu'); SFX('jh_huafu'); await H.strike(e, b, P, '花缚', .8, 'fx3_slash_gold');
           if (P.alive) { P.gauge = Math.min(P.gauge, -100); floatText(P.x, P.y - P.h - 30, '花缚', '#ff8aa0', 38); } return true; } }
-      // 形态二第二次花开（血剩四分之一）：召出两只精英——梦傀首，和梦仆首（R562 美术到了才出，没到先出梦仆）
-      if (e._ph2 && !e._p3 && e._bl1 && !e._bl2 && e.hp < e.maxhp * .25 && window.R474NY && R474NY.make) { const fl = H.addsAlive(b, e);
-        if (fl.length < 2) { e._bl2 = 1; H.big('花开 · 双首', '#ff4a5a', 64); try { playSnd('sfx_ult', .6); } catch (er) {} await sleep(500);
+      // 形态二第二次花开（血剩四成）：召出两只精英——梦傀首，和梦仆首（R562 美术到了才出，没到先出梦仆）
+      if (e._ph2 && !e._p3 && e._bl1 && !e._bl2 && e.hp < e.maxhp * .4 && window.R474NY && R474NY.make) { const fl = H.addsAlive(b, e);   // 二阶段掉到四成：两只精英一定出（前一波小怪还在也出，最多同时四只）
+        if (fl.length < 3) { e._bl2 = 1; H.big('花开 · 双首', '#ff4a5a', 64); try { playSnd('sfx_ult', .6); } catch (er) {} await sleep(500);
           const kinds = ['meng_kui_shou', (R474NY.KINDS || []).includes('meng_pu_shou') ? 'meng_pu_shou' : 'meng_pu'];
           const slots = JSLOT, used = b.enemies.filter(x => x.alive).map(x => [x.x, x.y]);
           for (const k of kinds) { const sl = slots.find(q => used.every(u => Math.hypot(u[0] - q[0], u[1] - q[1]) > 110)); if (!sl) break; used.push(sl);
