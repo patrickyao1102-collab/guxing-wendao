@@ -72,7 +72,7 @@
     const heal = Math.min(Math.round(e.maxhp * .03), e.maxhp - e.hp); if (heal > 0) { e.hp += heal; floatText(e.x, e.y - e.h * .85, '噬枝 +' + heal, '#ff4a5a', 46); }
     e.atk = Math.round(e.atk0p3 * (1 + .06 * e._p3k)); if (k % 2 === 1) setTimeout(() => VO('jiangheng_p3_drain'), 200);
     floatText(e.x, e.y - e.h, '剩 ' + e._cap + ' 人', '#ff9aa0', 34); await sleep(700);
-    if (!e._cap && e.alive) await weaken(e, b); }
+    }
   async function weaken(e, b) { e._weak = 1; e.atk = Math.round(e.atk * .5); e.def = Math.round((e.def || 0) * .5); e.spd = Math.max(4, (e.spd || 10) - 5);
     S.flash = .4; S.flashColor = '#222'; H.big('枯萎 · 虚弱', '#9a8a8a', 64); try { window.R486HZ && R486HZ.weak && R486HZ.weak(e); } catch (er) {}
     floatText(e.x, e.y - e.h * .9, '攻击↓ 防御↓ 速度↓ 不再吸血', '#c8c0c0', 34); await sleep(600);
@@ -104,8 +104,9 @@
       // 第三阶段
       if (e._ph2 && (e._p3go || e._p3)) { if (!e._p3) await enterP3(e, b);
         if (e._weak) { await WEAKHIT(e, b); return true; }
-        if (e._cap > 0) { await devour(e, b); await sleep(300); if (e._weak) return true; }
+        if (e._cap > 0) { await devour(e, b); await sleep(300); }
         if (e.alive && alive(b).length) { const i = (e._p3i = (e._p3i || 0) + 1) - 1; await CYCLE[i % 3](e, b); }
+        if (!e._cap && e.alive && !e._weak) { await sleep(500); await weaken(e, b); }   // 最后一个人的血撑完这一手，她才垮
         return true; }
       // 形态一：t===1 那手换成花缚
       if (!e._ph2 && !e._turnNow && e.turn % 4 === 1) { const hs = alive(b); if (hs.length) { const P = pick(hs);
