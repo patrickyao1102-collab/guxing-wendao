@@ -91,15 +91,20 @@
       await sleep(450); for (let i = 0; i < 5; i++) { const hs = alive(b); if (!hs.length) break; await drain(e, b, .6, () => H.strike(e, b, pick(hs), null, .42, 'fx3_slash_gold')); S.shake = 10; } };
   // 噬心·锁定：先盯上人，她蓄力；这一手不打人——留给玩家一回合（攒满怒气的大招、或者硬扛）
   const LOCK = async (e, b) => { await voIdle(); const hs = alive(b); if (!hs.length) return; const P = hs.slice().sort((a, c) => c.hp - a.hp)[0]; e._mark = P;
-      e._charge = '噬心'; e.pose = null; e._va = null; try { playSnd('sfx_charge'); } catch (er) {} VO('jiangheng_charge_shixin'); H.big('噬心 · 锁定', '#ff2a3a', 56); floatText(P.x, P.y - P.h - 40, '被盯上了', '#ff4a5a', 40); S.flash = .25; S.flashColor = '#5a0010';
+      e._charge = '噬心'; e.pose = null; e._va = null; try { e._lockOff && e._lockOff(); e._lockOff = window.R486HZ && R486HZ.lock61 ? R486HZ.lock61(P) : null; } catch (er) {} try { playSnd('sfx_charge'); } catch (er) {} VO('jiangheng_charge_shixin'); H.big('噬心 · 锁定', '#ff2a3a', 56); floatText(P.x, P.y - P.h - 40, '被盯上了', '#ff4a5a', 40); S.flash = .25; S.flashColor = '#5a0010';
       floatText(e.x + 60, e.y - e.h * .9, '把你的心……给我。', '#ff8a9a', 30); await sleep(1700);
       try { await narr('她盯上了' + (P.name || '一人') + '——下一手就是噬心：攒好的大招现在放，或者用撼山、缚打断她。'); } catch (er) {} };
   // 秒杀伤害：目标气血上限 ×1.4，防御 30 以上按 50/(50+1.5×超出) 递减（防御 60 约剩 0.74 倍，扛得住；防御 100 约 0.45 倍）；正常打出来更高就按正常
   function lethal(e, P) { const r = 1.4 * 50 / (50 + Math.max(0, (P.def || 0) - 30) * 1.5); let d = Math.round(Math.max(P.maxhp * r, dmgCalc(e, P, 2.2, 0).d));
     const g = H.guard(P); if (g < 1) d = Math.round(d * .8); return d; }
   const SHIXIN = async (e, b) => { await voIdle(); let P = e._mark; e._mark = null;
-      if (!e._charge) { floatText(e.x, e.y - e.h * .9, '噬心被打断', '#ffe27a', 44); VO('jh_p3_cut'); try { await narr('蓄力被打断——这一手噬心落空了。'); } catch (er) {} return; }   // 撼山 / 缚 能把蓄力打断（r370 的 _charge）
-      e._charge = null; if (!P || !P.alive) { const hs = alive(b); if (!hs.length) return; P = hs.slice().sort((a, c) => c.hp - a.hp)[0]; }
+      if (!e._charge) { try { e._lockOff && e._lockOff(); } catch (er) {} e._lockOff = null; floatText(e.x, e.y - e.h * .9, '噬心被打断', '#ffe27a', 44); VO('jh_p3_cut'); try { await narr('蓄力被打断——这一手噬心落空了。'); } catch (er) {} return; }   // 撼山 / 缚 能把蓄力打断（r370 的 _charge）
+      e._charge = null; try { e._lockOff && e._lockOff(); } catch (er) {} e._lockOff = null;
+      // R561 血柱：第 22 帧砸下＝命中，第 40 帧心飞到树的心核＝吸血
+      if (window.R486HZ && R486HZ.r561ok && R486HZ.r561ok()) { H.big('噬心', '#ff2a3a', 76); VO('jiangheng_shixin'); SFX('jh_p3_shixin'); const t0 = performance.now(), X = R486HZ.blood61(P);
+        if (X) { await atT(t0, X.hitT); S.flash = .7; S.flashColor = '#ff1a2a'; S.shake = 18; try { playSnd('sfx_hit_heavy', 1); } catch (er) {} const d = P.alive ? lethal(e, P) : 0; if (d) applyDamage(P, d, false, { pierce: true }); setTimeout(() => VO(P.alive ? 'jh_p3_survive' : 'jh_p3_kill'), 900); if (P.alive) floatText(P.x, P.y - P.h - 60, '扛住了', '#9fd3ff', 44);
+          await atT(t0, X.heartT); S.shake = 10; await drainN(e, d, 1, true); await atT(t0, X.dur); return; } }
+      if (!P || !P.alive) { const hs = alive(b); if (!hs.length) return; P = hs.slice().sort((a, c) => c.hp - a.hp)[0]; }
       const k6 = async () => { try { if (window.R486HZ && R486HZ.kill6 && R486HZ.kill6(P)) await sleep(8 / 24 * 1000); } catch (er) {} };   // R560 kill：第 8 帧血刺贯胸，伤害落在那一帧
       const go = () => { const d = P.alive ? lethal(e, P) : 0; if (d) applyDamage(P, d, false, { pierce: true }); setTimeout(() => VO(P.alive ? 'jh_p3_survive' : 'jh_p3_kill'), 700); return d; };
       if (HZ()) { H.big('噬心', '#ff2a3a', 76); VO('jiangheng_shixin'); SFX('jh_p3_shixin'); const t0 = performance.now(), X = await R486HZ.p3fx(e, 'shixin'); if (X) { await atT(t0, Math.max(0, X.hitT + .05 - 8 / 24)); await k6(); S.flash = .6; S.flashColor = '#8a0012'; const d = go(); S.shake = 26; if (P.alive) floatText(P.x, P.y - P.h - 60, '扛住了', '#9fd3ff', 44); await atT(t0, X.idleT); await drainN(e, d, 1, true); return; } }

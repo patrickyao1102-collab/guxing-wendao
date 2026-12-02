@@ -105,7 +105,7 @@
   try { fetch(P3D + 'fx.json' + P3V).then(r => r.json()).then(J => { for (const [k, hit, n] of [['qianren', 6, 23], ['shixin', 12, 22]]) { if (!J[k]) continue;
       M.fx[k] = { name: k, n, ticks: Array(n).fill(1), hit, pose: 4, idle: n - 1, heal: null, cast: [430, 448], charge: [430, 448], party: M.fx.huaren.party, b: J[k].b, f: J[k].f, dir: '../r558/fx/', pad: 2 };
       const a = [0]; for (const d of M.fx[k].ticks) a.push(a[a.length - 1] + d / 24); TT[k] = a; } }).catch(() => {}); } catch (e) {}
-  const p3load = () => { ['idle', 'cast', 'charge', 'idle_loop'].forEach(n => { dec(p9im(n)); dec(p3im(n)); }); try { seqLoad(R559); } catch (e) {} try { r560load(); } catch (e) {} for (const k of ['qianren', 'shixin']) if (M.fx[k]) fxLoad(k); };
+  const p3load = () => { ['idle', 'cast', 'charge', 'idle_loop'].forEach(n => { dec(p9im(n)); dec(p3im(n)); }); try { seqLoad(R559); } catch (e) {} try { r560load(); } catch (e) {} try { r561load(); } catch (e) {} for (const k of ['qianren', 'shixin']) if (M.fx[k]) fxLoad(k); };
 
   // ---------- 她是谁、归不归我 ----------
   const isBoss = u => !!(u && u.side === 'enemy' && u._tw && u._tw.n === 1);
@@ -406,6 +406,41 @@
     addFx({ life: v.frame_count / 24 + .1, layer: 2, draw() { const i = Math.floor((nowR() - t0) * 24); if (i >= v.frame_count) return; const r = v.rects_xywh_px[i]; if (empty6(r)) return; const im = im6('kill', i); if (!ok(im)) return;
       ctx.save(); if (i >= 12) { ctx.translate(ch[0], ch[1]); ctx.rotate(a1 - a0); ctx.translate(-ch[0], -ch[1]); } ctx.drawImage(im, tx - 200 + r[0], ty - 460 + r[1], r[2], r[3]); ctx.restore(); } }); return true; }
 
+  // ================= R561（Codex 12-02）噬心·血柱：作者 22:58「大招特效不明显，可以有红色光柱……显得很厉害」 =================
+  //   四拍：蓄（心核血光冲天）→ 裂（天顶裂口、目标脚下法阵）→ 落（第 22 帧血柱砸下＝命中）→ 夺（心从柱里被扯出，32–40 帧飞回树的心核）→ 散。
+  //   三层：screen（整屏压暗，垫在人物下面）/ core（树这边，R559 坐标、按 K 缩）/ pillar（目标脚点为原点，640×1000，脚点 320,940）；另有 lock 16 帧预告法阵。
+  const R561 = { meta: null, im: {}, started: false, ok: false };
+  try { fetch('r561/meta.json?v=1').then(r => r.json()).then(j => { R561.meta = j; }).catch(() => {}); } catch (e) {}
+  const q61 = n => R561.meta && R561.meta.sequences[n];
+  function im61(n, i) { const k = n + '|' + i; let im = R561.im[k]; if (!im) { im = R561.im[k] = new Image(); im.decoding = 'async'; im.src = 'r561/' + q61(n).webp_pattern.replace('%04d', String(i + 1).padStart(4, '0')) + '?v=1'; } return im; }
+  function r561load() { const m = R561.meta; if (!m || R561.started) return; R561.started = true; for (const [k, v] of Object.entries(m.sequences)) for (let i = 0; i < v.frame_count; i++) if (!empty6(v.rects_xywh_px[i])) im61(k, i); }
+  function r561ok() { if (R561.ok) return true; const m = R561.meta; if (!m || !R561.started) return false; for (const [k, v] of Object.entries(m.sequences)) for (let i = 0; i < v.frame_count; i++) if (!empty6(v.rects_xywh_px[i]) && !ok(im61(k, i))) return false; return (R561.ok = true); }
+  const CORE61 = () => [FOOT[0] + (430 - FOOT[0]) * R560.K, FOOT[1] + (448 - FOOT[1]) * R560.K];
+  const PC = document.createElement('canvas');
+  function pillar61(i, fx, fy) { const v = q61('pillar'), r = v.rects_xywh_px[i]; if (empty6(r)) return; const im = im61('pillar', i); if (!ok(im)) return; const ox = fx - 320, oy = fy - 940;
+    const H = R561.meta.heart_flight, hf = H.frames.find(o => o.frame === i + 1);
+    if (!hf) { ctx.drawImage(im, ox + r[0], oy + r[1], r[2], r[3]); return; }
+    // 32–40 帧：心和血线从柱图里抠出来，柱照画；心沿弧线飞向树的心核（参考方向朝左，转到真实方向）
+    if (PC.width !== r[2] || PC.height !== r[3]) { PC.width = r[2]; PC.height = r[3]; } const g = PC.getContext('2d'); g.clearRect(0, 0, r[2], r[3]); g.drawImage(im, 0, 0);
+    const hr = hf.rect_xywh_px, tr = hf.tether && hf.tether.rect_xywh_px; g.clearRect(hr[0] - r[0], hr[1] - r[1], hr[2], hr[3]); if (tr) g.clearRect(tr[0] - r[0], tr[1] - r[1], tr[2], tr[3]);
+    ctx.drawImage(PC, ox + r[0], oy + r[1]);
+    const S0 = [ox + H.flight_from_px[0], oy + H.flight_from_px[1]], T = CORE61(), D = [T[0] - S0[0], T[1] - S0[1]], L = Math.hypot(D[0], D[1]) || 1, N = [-D[1] / L, D[0] / L], k = Math.sqrt(L / 115);
+    const P = i + 1 >= 40 ? T : [S0[0] + hf.u * D[0] + N[0] * hf.arc_height_px * k, S0[1] + hf.u * D[1] + N[1] * hf.arc_height_px * k];
+    const w = Math.min(1, Math.max(0, (i + 1 - 32) / 2)), ang = (Math.atan2(D[1], D[0]) - Math.PI) * w, c = hf.center_px;
+    if (tr) { const tt = hf.tether, A0 = [tt.source_attach_px[0] - c[0], tt.source_attach_px[1] - c[1]], ca = Math.cos(ang), sa = Math.sin(ang), A = [P[0] + A0[0] * ca - A0[1] * sa, P[1] + A0[0] * sa + A0[1] * ca];
+      const Tip = [A[0] + tt.reach * (T[0] - A[0]), A[1] + tt.reach * (T[1] - A[1])], len = Math.hypot(Tip[0] - A[0], Tip[1] - A[1]);
+      if (len > 1) { ctx.save(); ctx.translate(A[0], A[1]); ctx.rotate(Math.atan2(Tip[1] - A[1], Tip[0] - A[0]) - Math.PI); ctx.drawImage(im, tr[0] - r[0], tr[1] - r[1], tr[2], tr[3], 0, -tr[3] / 2, len, tr[3]); ctx.restore(); } }
+    ctx.save(); ctx.translate(P[0], P[1]); ctx.rotate(ang); ctx.drawImage(im, hr[0] - r[0], hr[1] - r[1], hr[2], hr[3], hr[0] - c[0], hr[1] - c[1], hr[2], hr[3]); ctx.restore(); }
+  // 放一次噬心血柱：返回命中时刻、心到心核时刻、总时长（秒，从现在算）
+  function blood61(Pt) { if (!r561ok() || !Pt) return null; const t0 = nowR(), n = R561.meta.main_frame_count, fx = Pt.x, fy = Pt.y, fi = () => Math.floor((nowR() - t0) * 24);
+    addFx({ life: n / 24 + .1, layer: 0, draw() { const i = fi(); if (i >= n) return; const v = q61('screen'), r = v.rects_xywh_px[i]; if (empty6(r)) return; const im = im61('screen', i); if (ok(im)) ctx.drawImage(im, r[0], r[1], r[2], r[3]); } });
+    addFx({ life: n / 24 + .1, layer: 2, draw() { const i = fi(); if (i >= n) return; const v = q61('core'), r = v.rects_xywh_px[i]; if (!empty6(r)) { const im = im61('core', i); if (ok(im)) k6(() => ctx.drawImage(im, r[0], r[1], r[2], r[3])); } pillar61(i, fx, fy); } });
+    CAST6 = nowR(); const E = R561.meta.events; return { hitT: (E.hit - 1) / 24, heartT: (E.heart_fly_end - 1) / 24, dur: n / 24 }; }
+  // 噬心·锁定：目标脚下慢转的预告法阵，直到 stop() 或 12 秒
+  function lock61(Pt) { if (!r561ok() || !Pt) return () => {}; let on = true; const t0 = nowR();
+    addFx({ life: 12, layer: 0, draw() { if (!on || !Pt.alive) return; const i = Math.floor((nowR() - t0) * 24) % 16, v = q61('lock'), r = v.rects_xywh_px[i]; if (empty6(r)) return; const im = im61('lock', i); if (ok(im)) ctx.drawImage(im, Pt.x - 320 + r[0], Pt.y - 940 + r[1], r[2], r[3]); } });
+    return () => { on = false; }; }
+
   // R556 噬枝（R560 拆层美术到之前的顶替）：被吞掉的人那一块按原图重画一遍，压成灰褐干尸色；正在吞的那个从活人色慢慢褪成干尸色、一抽一抽地抖
   //   六人在 R559 整屏画布里的位置（左上、右上、左中、右中、左下、右下），心核 (430,448)
   //   每个人一张遮罩（按 idle 图里浅色衣袍 + 肤色抠的，r559/pose/cap1..6.webp），框是 R559 整屏坐标
@@ -503,5 +538,5 @@
 
   // R556 第三阶段出招用：起残忍形态出招图 + 放整屏特效，返回命中时刻（hitT，秒）
   async function p3fx(e, k) { p3load(); CAST6 = nowR(); if (!M.fx[k]) return null; await fxIdle(); await ensureFx(k, 2); const X = move(e, k, { zs: 1 }); return X; }
-  window.R486HZ = { kill6, r560ok, weak: e => { WEAK6 = nowR(); }, devour, p3fx, p3Ready, p3load, playP3Turn, p9Ready, R559, on: ON, set, owns, body, demo, fiveDemo, turnDemo, playTurn, drawTL, M, TT, loadAll, poseReady, fxReady, ensureFx, state: () => ({ TURN, FXEND, MUTE }) };
+  window.R486HZ = { blood61, lock61, r561ok, kill6, r560ok, weak: e => { WEAK6 = nowR(); }, devour, p3fx, p3Ready, p3load, playP3Turn, p9Ready, R559, on: ON, set, owns, body, demo, fiveDemo, turnDemo, playTurn, drawTL, M, TT, loadAll, poseReady, fxReady, ensureFx, state: () => ({ TURN, FXEND, MUTE }) };
 })();
