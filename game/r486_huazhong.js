@@ -85,10 +85,19 @@
   // R558（Codex 12-02）残花·噬心：第三阶段整套换成残忍形态——同画布、同脚点，直接顶替花冢定稿；平时站姿是 12 帧血光呼吸循环
   const P3D = 'r558/', P3V = '?v=1', P3IM = {};
   const p3im = n => { let im = P3IM[n]; if (!im) { im = P3IM[n] = new Image(); im.decoding = 'async'; im.src = P3D + 'pose/' + n + '.webp' + P3V; } return im; };
-  const p3Ready = () => ['idle', 'cast', 'charge', 'idle_loop'].every(n => ok(p3im(n)));
+  // R559（Codex 12-02）降临·噬心：残忍形态换成竖直悬枝凶树（六个修士吊在枝上，血囊搏动）。整屏 1280×720 坐标、脚点 (335,615)，按 R557 的 0.618 配准；
+  //   姿态裁成公共框 520×545（左上 80,70），待机是 16 帧 24fps 的摇晃循环（人在晃、血囊在跳）。R559 没下完就退回 R558。
+  const ZS0 = .68, P9D = 'r559/', P9V = '?v=1', P9IM = {}, P9ROI = [80, 70, 520, 545], P9SC = (.612 / .618) / ZS0;
+  const p9im = n => { let im = P9IM[n]; if (!im) { im = P9IM[n] = new Image(); im.decoding = 'async'; im.src = P9D + 'pose/' + n + '.webp' + P9V; } return im; };
+  const p9Ready = () => ['idle', 'cast', 'charge', 'idle_loop'].every(n => ok(p9im(n)));
+  const p3Ready = () => p9Ready() || ['idle', 'cast', 'charge', 'idle_loop'].every(n => ok(p3im(n)));
   let P3NOW = false;
   const P3MAP = n => (n === 'f2/defeat' ? null : n === 'f2/charge' ? ['charge', 'f2/charge'] : (n === 'f2/idle' || n === 'f2/anger') ? ['idle', 'f2/idle'] : ['cast', 'f2/huaren']);
-  function p3src(n) { const m = P3MAP(n); if (!m) return null; const b = srcImg(m[1]); if (!b) return null;
+  function p3src(n) { const m = P3MAP(n); if (!m) return null;
+    if (p9Ready()) { const [x, y, w, h] = P9ROI, dx = x - FOOT[0], dy = y - FOOT[1];
+      if (m[0] === 'idle') { const i = Math.floor(nowR() * 24) % 16; return { im: p9im('idle_loop'), fr: [0, 0, i * h, w, h, dx, dy], sc: P9SC }; }
+      return { im: p9im(m[0]), fr: [0, 0, 0, w, h, dx, dy], sc: P9SC }; }
+    const b = srcImg(m[1]); if (!b) return null;
     if (m[0] === 'idle') { const i = Math.floor(nowR() * 12) % 12, f = b.fr; return { im: p3im('idle_loop'), fr: [0, i * f[3], 0, f[3], f[4], f[5], f[6]], sc: b.sc }; }
     return { im: p3im(m[0]), fr: b.fr, sc: b.sc }; }
   const src = key => { const n = key.startsWith('h|') ? key.slice(2) : map474(key); if (P3NOW && p3Ready()) { const o = p3src(n); if (o) return o; } return srcImg(n); };
@@ -96,7 +105,7 @@
   try { fetch(P3D + 'fx.json' + P3V).then(r => r.json()).then(J => { for (const [k, hit, n] of [['qianren', 6, 23], ['shixin', 12, 22]]) { if (!J[k]) continue;
       M.fx[k] = { name: k, n, ticks: Array(n).fill(1), hit, pose: 4, idle: n - 1, heal: null, cast: [430, 448], charge: [430, 448], party: M.fx.huaren.party, b: J[k].b, f: J[k].f, dir: '../r558/fx/', pad: 2 };
       const a = [0]; for (const d of M.fx[k].ticks) a.push(a[a.length - 1] + d / 24); TT[k] = a; } }).catch(() => {}); } catch (e) {}
-  const p3load = () => { ['idle', 'cast', 'charge', 'idle_loop'].forEach(n => dec(p3im(n))); for (const k of ['qianren', 'shixin']) if (M.fx[k]) fxLoad(k); };
+  const p3load = () => { ['idle', 'cast', 'charge', 'idle_loop'].forEach(n => { dec(p9im(n)); dec(p3im(n)); }); try { seqLoad(R559); } catch (e) {} for (const k of ['qianren', 'shixin']) if (M.fx[k]) fxLoad(k); };
 
   // ---------- 她是谁、归不归我 ----------
   const isBoss = u => !!(u && u.side === 'enemy' && u._tw && u._tw.n === 1);
@@ -293,6 +302,19 @@
   const r557ready = () => { const m = R557.meta; if (!m || !R557.started) return false; for (const l of ['fx', 'body', 'front']) for (let f = 0; f < m.n; f++) if (m.rects[l][f] && !ok(R557.im[l][f])) return false; return true; };
   function r557draw(t) { const m = R557.meta, f = Math.max(0, Math.min(m.n - 1, Math.floor(t * m.fps))); ctx.save(); ctx.translate(FOOT[0], FOOT[1]); ctx.scale(R557.K, R557.K); ctx.translate(-FOOT[0], -FOOT[1]);
     for (const l of ['fx', 'body', 'front']) { const r = m.rects[l][f], im = R557.im[l][f]; if (r && ok(im)) ctx.drawImage(im, r[0], r[1], r[2], r[3]); } ctx.restore(); }
+  // R559 降临：通用的逐帧序列（和 R557 同一套：三层裁边 webp，按脚点缩 K 画）
+  const R559 = { dir: 'r559/', meta: null, im: { fx: [], body: [], front: [] }, started: false, K: .612 / .618 };
+  try { fetch('r559/meta.json?v=1').then(r => r.json()).then(j => { R559.meta = j; }).catch(() => {}); } catch (e) {}
+  function seqLoad(Q) { const m = Q.meta; if (!m || Q.started) return; Q.started = true;
+    let i = 0; const L = ['fx', 'body', 'front'], next = () => { for (let k = 0; k < 18 && i < m.n * 3; k++, i++) { const l = L[i % 3], f = Math.floor(i / 3); if (!m.rects[l][f]) continue; const im = new Image(); im.decoding = 'async'; im.src = Q.dir + l + '/' + String(f + 1).padStart(3, '0') + '.webp?v=1'; Q.im[l][f] = im; } if (i < m.n * 3) setTimeout(next, 120); }; next(); }
+  const seqReady = Q => { const m = Q.meta; if (!m || !Q.started) return false; for (const l of ['fx', 'body', 'front']) for (let f = 0; f < m.n; f++) if (m.rects[l][f] && !ok(Q.im[l][f])) return false; return true; };
+  function seqDraw(Q, t) { const m = Q.meta, f = Math.max(0, Math.min(m.n - 1, Math.floor(t * m.fps))); ctx.save(); ctx.translate(FOOT[0], FOOT[1]); ctx.scale(Q.K, Q.K); ctx.translate(-FOOT[0], -FOOT[1]);
+    for (const l of ['fx', 'body', 'front']) { const r = m.rects[l][f], im = Q.im[l][f]; if (r && ok(im)) ctx.drawImage(im, r[0], r[1], r[2], r[3]); } ctx.restore(); }
+  // 进第三阶段时放：等最多 wait 秒没下完就不放（直接换形态）；放的这 7 秒战斗停着，她的本体整个换成序列
+  async function playP3Turn(e, b, wait = 2, onT) { try { seqLoad(R559); } catch (er) {} await until(() => seqReady(R559), wait); if (!seqReady(R559)) return false;
+    const dur = R559.meta.n / R559.meta.fps; TURN = { e, t0: nowR(), seq: R559 }; const hide0 = b && b._cineHide; if (b) b._cineHide = 1; bgDim(TURN.t0, dur + .3, .2);
+    try { if (onT) onT(TURN.t0); await until(() => nowR() - TURN.t0 >= dur, 10); return true; }
+    finally { TURN = null; if (b) b._cineHide = hide0; e.x = FOOT[0]; e.y = FOOT[1]; } }
   const TURN_DUR0 = wallOf(M.turn.dur);
   let TURN_DUR = TURN_DUR0;
   function bgDim(t0, dur, peak = .3) {   // 只压背景（fx 第 0 层画在背景之上、人物之下），缓进缓出
@@ -349,8 +371,31 @@
     if (u._p3) { const pr = .75 + .25 * Math.sin(nowR() * 5.2), g = ctx.createRadialGradient(x, y - 190, 20, x, y - 190, 330); g.addColorStop(0, `rgba(255,20,45,${.42 * pr})`); g.addColorStop(.55, `rgba(150,0,25,${.22 * pr})`); g.addColorStop(1, 'rgba(80,0,10,0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - 340, y - 520, 680, 600); ctx.restore(); }   // R556 残花·噬心：身后翻涌的血光
     ctx.save(); if (u._p3 && !p3art) ctx.filter = 'saturate(1.55) brightness(.8) contrast(1.22) hue-rotate(-8deg)';   // 残忍形态图还没到时的临时调色   // R556：暗血色调（正式残忍形态美术之后换）
     ctx.translate(x, y); ctx.rotate(-.01 * sway); ctx.scale(ZS, ZS * (1 + br));
-    try { PO.draw(u, now, src, 0, 0, { glow: sway > .05 ? [255, 236, 230] : glow, power: sway > .05 ? Math.max(power, .5 * sway) : power, float: 0, front: () => aura(true, now, f) }); } finally { P3NOW = false; }
+    if (u._weak && p3art) ctx.filter = 'saturate(.45) brightness(.72) contrast(1.05)';   // R556 枯萎·虚弱（R560 正式虚弱形态到之前先压色）
+    try { PO.draw(u, now, src, 0, 0, { glow: sway > .05 ? [255, 236, 230] : glow, power: sway > .05 ? Math.max(power, .5 * sway) : power, float: 0, front: () => aura(true, now, f) }); if (P3NOW && p9Ready() && (u._p3k || DEV)) husks(u, now); } finally { P3NOW = false; }
     ctx.restore(); }
+  // R556 噬枝（R560 拆层美术到之前的顶替）：被吞掉的人那一块按原图重画一遍，压成灰褐干尸色；正在吞的那个从活人色慢慢褪成干尸色、一抽一抽地抖
+  //   六人在 R559 整屏画布里的位置（左上、右上、左中、右中、左下、右下），心核 (430,448)
+  //   每个人一张遮罩（按 idle 图里浅色衣袍 + 肤色抠的，r559/pose/cap1..6.webp），框是 R559 整屏坐标
+  const CAPB = [[258, 258, 62, 116], [456, 276, 53, 107], [313, 323, 66, 117], [424, 353, 59, 84], [274, 371, 70, 173], [463, 388, 59, 156]];
+  const CAPM = CAPB.map((_, k) => { const im = new Image(); im.src = P9D + 'pose/cap' + (k + 1) + '.webp' + P9V; return im; }), CAPC = CAPB.map(() => document.createElement('canvas'));
+  let DEV = null;   // { k, t0 }：正在被吞的那个
+  function husks(u, now) { const S0 = src(u._ps && u._ps.cur && u._ps.cur.key || 'h|f2/idle'); if (!S0 || !ok(S0.im)) return; const n = u._p3k || 0, r = S0.fr;
+    for (let k = 0; k < 6; k++) { let a = k < n ? 1 : 0, jit = 0; if (DEV && DEV.k === k) { const t = nowR() - DEV.t0; a = Math.min(1, Math.max(0, (t - .3) / 1.0)); jit = t < 1.3 ? Math.sin(t * 55) * (1 - t / 1.3) * 4 : 0; }
+      if (a <= .01 || !ok(CAPM[k])) continue; const [bx, by, bw, bh] = CAPB[k], c = CAPC[k]; if (c.width !== bw) { c.width = bw; c.height = bh; } const g = c.getContext('2d');
+      // 当前帧里这个人那一块（idle 图在 ROI 里的偏移：bx-80, by-70），压成灰褐干尸色，再按遮罩抠出来
+      g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, bw, bh); g.filter = 'grayscale(.9) sepia(.7) brightness(.5) contrast(1.4)'; g.drawImage(S0.im, r[1] + bx - 80, r[2] + by - 70, bw, bh, 0, 0, bw, bh); g.filter = 'none';
+      g.globalCompositeOperation = 'destination-in'; g.drawImage(CAPM[k], 0, 0); g.globalCompositeOperation = 'source-over';
+      ctx.save(); ctx.globalAlpha *= a; ctx.drawImage(c, (bx - FOOT[0]) * P9SC + jit, (by - FOOT[1]) * P9SC, bw * P9SC, bh * P9SC); ctx.restore(); } }
+  // 吞一个：1.6 秒——那人一抽一抽地挣、血丝顺枝回流到心核、血囊一跳
+  async function devour(e, k) { DEV = { k, t0: nowR() }; const [bx, by, bw, bh] = CAPB[k], K = .612 / .618, P = p => [FOOT[0] + (p[0] - FOOT[0]) * K, FOOT[1] + (p[1] - FOOT[1]) * K];
+    const A = P([bx + bw / 2, by + bh * .35]), C = P([430, 448]); S.shake = 10; S.flash = .25; S.flashColor = '#4a0008';
+    try { playSnd('sfx_hit_heavy', .8); } catch (er) {}
+    const t0 = nowR(); addFx({ life: 1.7, layer: 2, draw() { const t = nowR() - t0; if (t < .25 || t > 1.5) return; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 14; i++) { const q = ((t - .25) * 1.3 + i / 14) % 1, x = A[0] + (C[0] - A[0]) * q + Math.sin(q * 9 + i) * 6, y = A[1] + (C[1] - A[1]) * q - Math.sin(q * 3.14) * 18;
+        ctx.fillStyle = `rgba(255,${30 + i * 4},40,${.75 * Math.sin(q * 3.14)})`; ctx.beginPath(); ctx.arc(x, y, 3.2 + 2 * Math.sin(q * 3.14), 0, 6.283); ctx.fill(); } ctx.restore(); } });
+    await wait(1.2); S.shake = 14; try { playSnd('sfx_heal', .7); } catch (er) {}
+    try { particleBurst(C[0], C[1], 26, ['#ff2a3a', '#8a0012', '#ffb0b0'], 220, .7, 5); } catch (er) {} await wait(.5); DEV = null; }
 
   // 接进引擎的 drawUnit：影子 / 血条 / 名字照旧（引擎画），本体换成这里的图；过场、消散时整个换成时间轴
   const MYKEY = 'jh486_body'; let CUR = null;
@@ -358,7 +403,7 @@
     if (!body(u)) return orig.apply(this, arguments);
     if (u.x !== FOOT[0] || u.y !== FOOT[1]) { u.x = FOOT[0]; u.y = FOOT[1]; }   // 按定稿说明的脚点摆（r421 换形态会挪她）
     const now = clkP(), st = state(u), j = HZ(u);
-    if (TURN && TURN.e === u) { try { if (TURN.fb) { r557draw(nowR() - TURN.t0); return; } const tl = tlOf(nowR() - TURN.t0); zAt(turnZ(tl), () => drawTL(M.turn, tl)); } catch (e) {} return; }
+    if (TURN && TURN.e === u) { try { if (TURN.seq) { seqDraw(TURN.seq, nowR() - TURN.t0); return; } if (TURN.fb) { r557draw(nowR() - TURN.t0); return; } const tl = tlOf(nowR() - TURN.t0); zAt(turnZ(tl), () => drawTL(M.turn, tl)); } catch (e) {} return; }
     if (st === 'defeat' || j.diss) { const D = dissStart(u), t = nowR() - D.t0; if (t > 4) return;
       try { zAt(ZS, () => drawTL(M.diss, t)); if (t < .4) { const C = src(D.from); if (C && ok(C.im) && !/idle$/.test(D.from)) { ctx.save(); ctx.translate(FOOT[0], FOOT[1]); ctx.scale(ZS, ZS); ctx.translate(-FOOT[0], -FOOT[1]); ctx.globalAlpha *= 1 - sm(t / .4); const fr = C.fr; ctx.drawImage(C.im, u.x + fr[5] * C.sc, u.y + fr[6] * C.sc, fr[3] * C.sc, fr[4] * C.sc); ctx.restore(); } } } catch (e) {}
       return; }
@@ -423,5 +468,5 @@
 
   // R556 第三阶段出招用：起残忍形态出招图 + 放整屏特效，返回命中时刻（hitT，秒）
   async function p3fx(e, k) { p3load(); if (!M.fx[k]) return null; await fxIdle(); await ensureFx(k, 2); const X = move(e, k, { zs: 1 }); return X; }
-  window.R486HZ = { p3fx, p3Ready, p3load, on: ON, set, owns, body, demo, fiveDemo, turnDemo, playTurn, drawTL, M, TT, loadAll, poseReady, fxReady, ensureFx, state: () => ({ TURN, FXEND, MUTE }) };
+  window.R486HZ = { devour, p3fx, p3Ready, p3load, playP3Turn, p9Ready, R559, on: ON, set, owns, body, demo, fiveDemo, turnDemo, playTurn, drawTL, M, TT, loadAll, poseReady, fxReady, ensureFx, state: () => ({ TURN, FXEND, MUTE }) };
 })();

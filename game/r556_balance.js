@@ -40,35 +40,72 @@
   // ④ 一成血：先停在一成，下一手变
   applyDamage = (o => function (t, d) { try { if (JH(t) && t._ph2 && !t._p3 && !t._p3go && t.alive) { const lim = Math.round(t.maxhp * .1); if (t.hp - d < lim) { arguments[1] = Math.max(0, t.hp - lim); t._p3go = 1; t.gauge = 999; } } } catch (e) {} return o.apply(this, arguments); })(applyDamage);
 
-  async function enterP3(e, b) { try { window.R486HZ && R486HZ.p3load && R486HZ.p3load(); } catch (er) {} e._p3 = 1; e._p3go = 0; world && (S.shake = 26); S.flash = .7; S.flashColor = '#5a0010';
+  async function enterP3(e, b) { try { window.R486HZ && R486HZ.p3load && R486HZ.p3load(); } catch (er) {} e._p3 = 1; e._p3go = 0; e._cap = 6; e._p3k = 0; world && (S.shake = 26); S.flash = .7; S.flashColor = '#5a0010';
     try { playSnd('sfx_ult', .9); } catch (er) {}
-    H.big('残花 · 噬心', '#ff2a3a', 76); VO('jiangheng_p3_enter'); await sleep(900);   // 冷笑：小云雀两次都没念出来，先不放
+    VO('jiangheng_p3_enter');
+    // R559 降临：7 秒逐帧变身（死寂→枯焚→结萼→拔枝悬魂→睁眼噬心→降临），第 140 帧黑瓣扫屏时打出「残花 · 噬心」；没下完就直接换形态
+    let played = false; try { played = window.R486HZ && R486HZ.playP3Turn && await R486HZ.playP3Turn(e, b, 2.5, t0 => { setTimeout(() => { H.big('残花 · 噬心', '#ff2a3a', 76); S.shake = 18; }, 140 / 24 * 1000); setTimeout(() => { S.flash = .5; S.flashColor = '#7a0010'; }, 143 / 24 * 1000); }); } catch (er) {}
+    if (!played) { H.big('残花 · 噬心', '#ff2a3a', 76); await sleep(900); }
     try { await say('绛蘅', '……都要醒？好，那就一个都别走——你们的血，正好养我的花。'); } catch (er) {}
-    e.atk = Math.round(e.atk * 1.25); e.spd = (e.spd || 10) + 3; e.def = Math.round((e.def || 0) * 1.1);
-    floatText(e.x, e.y - e.h * .9, '攻击↑ 速度↑ 吸血↑', '#ff7a8a', 38); await sleep(500); }
+    e.atk = Math.round(e.atk * 1.25); e.atk0p3 = e.atk; e.spd = (e.spd || 10) + 3; e.def = Math.round((e.def || 0) * 1.1);
+    floatText(e.x, e.y - e.h * .9, '攻击↑ 速度↑ 吸血↑', '#ff7a8a', 38); await sleep(500);
+    try { await narr('枝上吊着六个人——她每吞一个，就更强一分。趁她还没吞完，把怒气攒起来。'); } catch (er) {} }
 
   // R558 到了：两招用 Codex 画的整屏特效（千刃血华五刀落在第 6/8/10/12/14 帧，噬心在第 12 帧抽心）；没到就退回原来借花刃的打法
   const HZ = () => window.R486HZ && R486HZ.p3fx && R486HZ.M && R486HZ.M.fx.qianren && R486HZ.M.fx.shixin;
   const atT = async (t0, s) => { const w = t0 + s * 1000 - performance.now(); if (w > 0) await sleep(w); };
   function hit(e, P, mult) { let { d, crit } = dmgCalc(e, P, mult, .08); d = Math.round(d * H.guard(P)); applyDamage(P, d, crit); return d; }
-  async function drainN(e, dealt, k) { let heal = Math.round(dealt * k); heal = Math.min(heal, Math.round(e.maxhp * .06), Math.max(0, Math.round(e.maxhp * .35) - (e._p3heal || 0))); e._p3heal = (e._p3heal || 0) + heal;
+  async function drainN(e, dealt, k) { if (e._weak) return; let heal = Math.round(dealt * k); heal = Math.min(heal, Math.round(e.maxhp * .06), Math.max(0, Math.round(e.maxhp * .35) - (e._p3heal || 0))); e._p3heal = (e._p3heal || 0) + heal;
     heal = Math.min(heal, e.maxhp - e.hp); if (heal > 0 && e.alive) { if ((e._p3dv = (e._p3dv || 0) + 1) % 2 === 1) setTimeout(() => VO('jiangheng_p3_drain'), 250); e.hp += heal; floatText(e.x, e.y - e.h * .85, '吸血 +' + heal, '#ff4a5a', 46); try { playSnd('sfx_heal', .6); } catch (er) {} await sleep(350); } }
-  const P3_MOVES = [
-    async (e, b) => { H.big('千刃血华', '#ff2a3a', 70); VO('jiangheng_qianren');
+  // ⑤ 作者 12-02 22:03/22:04：「终帧之后进入战斗也应该是动态模式，人是晃的；攻击是抽取一个人的肉体，枯萎，然后发动大招直接秒杀一个人。
+  //    如果装备足够好，或者防御足够高，可以抗住。10% 血就等于是玩家要提前开始攒大招了。」
+  //   「吞噬树枝上的人，那个人会特别痛苦。树枝上的人吞噬完毕，boss 还没死，就会进入虚弱状态。一般玩家都扛不住……防御装备特别好，没准就会遇到这种情况。」
+  //   每回合两手：第一手必是「噬枝」——吞一个枝上的人（回 3% 血、攻击 +6%，叠满 6 层）；
+  //   第二手轮着来：千刃血华 → 噬心·锁定（盯上血最多的人，中间留玩家一回合）→ 噬心（秒杀：按目标气血算，防御越高伤得越少，护体罩挡不住，格挡只减两成）。
+  //   六个人吞完她还活着 → 「枯萎·虚弱」：攻防减半、慢下来、不再吸血、每回合只出一手。
+  const narr = async t => { try { toast(t, 2800); } catch (e) {} await sleep(1200); };
+  const CAPN = ['老翁', '挑夫', '书生', '茶衣妇人', '蓝衣女修', '药铺学徒'];
+  async function devour(e, b) { const k = 6 - e._cap; e._cap--; e._p3k = k + 1;
+    H.big('噬枝', '#ff2a3a', 62); try { playSnd('sfx_ult', .5); } catch (er) {}
+    try { if (window.R486HZ && R486HZ.devour) await R486HZ.devour(e, k); else { S.flash = .35; S.flashColor = '#5a0010'; S.shake = 12; await sleep(900); } } catch (er) {}
+    floatText(e.x + 90, e.y - e.h * .55, '枝上的' + CAPN[k] + '被吸干了', '#e8b0a8', 30);
+    const heal = Math.min(Math.round(e.maxhp * .03), e.maxhp - e.hp); if (heal > 0) { e.hp += heal; floatText(e.x, e.y - e.h * .85, '噬枝 +' + heal, '#ff4a5a', 46); }
+    e.atk = Math.round(e.atk0p3 * (1 + .06 * e._p3k)); if (k % 2 === 1) setTimeout(() => VO('jiangheng_p3_drain'), 200);
+    floatText(e.x, e.y - e.h, '剩 ' + e._cap + ' 人', '#ff9aa0', 34); await sleep(700);
+    if (!e._cap && e.alive) await weaken(e, b); }
+  async function weaken(e, b) { e._weak = 1; e.atk = Math.round(e.atk * .5); e.def = Math.round((e.def || 0) * .5); e.spd = Math.max(4, (e.spd || 10) - 5);
+    S.flash = .4; S.flashColor = '#222'; H.big('枯萎 · 虚弱', '#9a8a8a', 64); try { window.R486HZ && R486HZ.weak && R486HZ.weak(e); } catch (er) {}
+    floatText(e.x, e.y - e.h * .9, '攻击↓ 防御↓ 速度↓ 不再吸血', '#c8c0c0', 34); await sleep(600);
+    try { await say('绛蘅', '……不够……还不够……'); } catch (er) {} }
+  const QIANREN = async (e, b) => { H.big('千刃血华', '#ff2a3a', 70); VO('jiangheng_qianren');
       if (HZ()) { SFX('jh_p3_qianren'); const t0 = performance.now(), X = await R486HZ.p3fx(e, 'qianren'); if (X) { let dealt = 0; for (const f of [6, 8, 10, 12, 14]) { await atT(t0, (f - 1) / 24 + .05); const hs = alive(b); if (!hs.length) break; dealt += hit(e, pick(hs), .42); try { playSnd('sfx_hit_heavy', .7); } catch (er) {} S.shake = 9; }
           await atT(t0, X.idleT); await drainN(e, dealt, .6); return; } }
-      await sleep(450); for (let i = 0; i < 5; i++) { const hs = alive(b); if (!hs.length) break; await drain(e, b, .6, () => H.strike(e, b, pick(hs), null, .42, 'fx3_slash_gold')); S.shake = 10; } },
-    async (e, b) => { const hs = alive(b); if (!hs.length) return; const P = hs.slice().sort((a, c) => c.hp - a.hp)[0];
-      VO('jiangheng_charge_shixin'); floatText(e.x + 60, e.y - e.h * .9, '把你的心……给我。', '#ff8a9a', 30); await sleep(1700);
-      if (HZ()) { H.big('噬心', '#ff2a3a', 70); VO('jiangheng_shixin'); SFX('jh_p3_shixin'); const t0 = performance.now(), X = await R486HZ.p3fx(e, 'shixin'); if (X) { await atT(t0, X.hitT + .05); S.flash = .45; S.flashColor = '#8a0012'; const d = P.alive ? hit(e, P, 2.2) : 0; S.shake = 22; await atT(t0, X.idleT); await drainN(e, d, 1); return; } }
-      S.flash = .5; S.flashColor = '#8a0012'; await drain(e, b, 1, () => H.strike(e, b, P, '噬心', 2.2, 'fx3_burst_red')); S.shake = 22; } ];
+      await sleep(450); for (let i = 0; i < 5; i++) { const hs = alive(b); if (!hs.length) break; await drain(e, b, .6, () => H.strike(e, b, pick(hs), null, .42, 'fx3_slash_gold')); S.shake = 10; } };
+  // 噬心·锁定：先盯上人，她蓄力；这一手不打人——留给玩家一回合（攒满怒气的大招、或者硬扛）
+  const LOCK = async (e, b) => { const hs = alive(b); if (!hs.length) return; const P = hs.slice().sort((a, c) => c.hp - a.hp)[0]; e._mark = P;
+      e._charge = '噬心'; e.pose = null; e._va = null; try { playSnd('sfx_charge'); } catch (er) {} VO('jiangheng_charge_shixin'); H.big('噬心 · 锁定', '#ff2a3a', 56); floatText(P.x, P.y - P.h - 40, '被盯上了', '#ff4a5a', 40); S.flash = .25; S.flashColor = '#5a0010';
+      floatText(e.x + 60, e.y - e.h * .9, '把你的心……给我。', '#ff8a9a', 30); await sleep(1700);
+      try { await narr('她盯上了' + (P.name || '一人') + '——下一手就是噬心：攒好的大招现在放，或者用撼山、缚打断她。'); } catch (er) {} };
+  // 秒杀伤害：目标气血上限 ×1.4，防御 30 以上按 50/(50+1.5×超出) 递减（防御 60 约剩 0.74 倍，扛得住；防御 100 约 0.45 倍）；正常打出来更高就按正常
+  function lethal(e, P) { const r = 1.4 * 50 / (50 + Math.max(0, (P.def || 0) - 30) * 1.5); let d = Math.round(Math.max(P.maxhp * r, dmgCalc(e, P, 2.2, 0).d));
+    const g = H.guard(P); if (g < 1) d = Math.round(d * .8); return d; }
+  const SHIXIN = async (e, b) => { let P = e._mark; e._mark = null;
+      if (!e._charge) { floatText(e.x, e.y - e.h * .9, '噬心被打断', '#ffe27a', 44); try { await narr('蓄力被打断——这一手噬心落空了。'); } catch (er) {} return; }   // 撼山 / 缚 能把蓄力打断（r370 的 _charge）
+      e._charge = null; if (!P || !P.alive) { const hs = alive(b); if (!hs.length) return; P = hs.slice().sort((a, c) => c.hp - a.hp)[0]; }
+      const go = () => { const d = P.alive ? lethal(e, P) : 0; if (d) applyDamage(P, d, false, { pierce: true }); return d; };
+      if (HZ()) { H.big('噬心', '#ff2a3a', 76); VO('jiangheng_shixin'); SFX('jh_p3_shixin'); const t0 = performance.now(), X = await R486HZ.p3fx(e, 'shixin'); if (X) { await atT(t0, X.hitT + .05); S.flash = .6; S.flashColor = '#8a0012'; const d = go(); S.shake = 26; if (P.alive) floatText(P.x, P.y - P.h - 60, '扛住了', '#9fd3ff', 44); await atT(t0, X.idleT); await drainN(e, d, 1); return; } }
+      H.big('噬心', '#ff2a3a', 76); await sleep(500); S.flash = .6; S.flashColor = '#8a0012'; const d = go(); S.shake = 26; if (P.alive) floatText(P.x, P.y - P.h - 60, '扛住了', '#9fd3ff', 44); await sleep(600); await drainN(e, d, 1); };
+  const WEAKHIT = async (e, b) => { const hs = alive(b); if (!hs.length) return; await H.strike(e, b, pick(hs), '残瓣', .7, 'fx3_slash_gold'); };
+  const CYCLE = [QIANREN, LOCK, SHIXIN];
 
   const orig = AI.tw_bianhua;
   AI.tw_bianhua = async function (e, b) {
     try {
       // 第三阶段
       if (e._ph2 && (e._p3go || e._p3)) { if (!e._p3) await enterP3(e, b);
-        for (let k = 0; k < 2 && e.alive && alive(b).length; k++) { e._p3i = (e._p3i || 0) + 1; await P3_MOVES[e._p3i % 2](e, b); await sleep(300); }
+        if (e._weak) { await WEAKHIT(e, b); return true; }
+        if (e._cap > 0) { await devour(e, b); await sleep(300); if (e._weak) return true; }
+        if (e.alive && alive(b).length) { const i = (e._p3i = (e._p3i || 0) + 1) - 1; await CYCLE[i % 3](e, b); }
         return true; }
       // 形态一：t===1 那手换成花缚
       if (!e._ph2 && !e._turnNow && e.turn % 4 === 1) { const hs = alive(b); if (hs.length) { const P = pick(hs);
@@ -81,5 +118,5 @@
     return orig.apply(this, arguments); };
 
   // 残忍形态：先用暗血色调顶着（R486 画本体时套滤镜 + 身后一圈翻涌的红光）
-  window.R556 = { isBoss, isElite, JH, enterP3 };
+  window.R556 = { isBoss, isElite, JH, enterP3, devour, weaken, lethal };
 })();
