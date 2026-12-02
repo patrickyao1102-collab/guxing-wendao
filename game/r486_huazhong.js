@@ -94,8 +94,24 @@
   function baseKey(u, st) {
     if (formOf(u) === 'f1') return st === 'smirk' ? 'h|f1/huakai' : 'h|f1/idle';
     if (st === 'smirk') return 'h|f2/charge';
-    return u.hp < u.maxhp * .35 ? 'h|f2/anger' : 'h|f2/idle'; }   // 血剩三成半以下：平时换成发怒那张
-  const BODYH = { f1: 330, f2: 420 };   // 引擎用 u.h 算伤害跳字、影子的位置（花冢的花心大约在脚点上方 0.7 × 420）
+    return 'h|f2/idle'; }   // R554（作者 12-02：花刃放完「脸变得很狰狞」）：血剩三成半以下原来换「发怒」那张（皱眉瞪眼），停用——一直用定稿全貌，怒意由身上更足的红光表达
+  // R554（作者 12-02）：花冢「体积太大了……召唤小怪都看不见了，适当缩小一点点」→ 形态二整株（本体、五招特效、消散）以脚点为中心缩到 0.82；
+  //   一转二过场从花苞那段起慢慢从 1 缩到 0.82，接上平时那张不跳。
+  const ZS = .82;
+  const BODYH = { f1: 330, f2: Math.round(420 * ZS) };
+  const zAt = (zs, fn) => { if (zs === 1) return fn(); ctx.save(); ctx.translate(FOOT[0], FOOT[1]); ctx.scale(zs, zs); ctx.translate(-FOOT[0], -FOOT[1]); try { return fn(); } finally { ctx.restore(); } };
+  // 作者 12-02：「小怪突然就出来了，然后突然就吸收了，这过程太短了……吸收完之后应该是变成花苞，再变成巨大的花妖」
+  //   → 一转二过场分段放慢：放出血仆 / 血仆爬出、站定牵丝 ×2.2；吸精气、化灰 ×2；花苞 ×2；盛放、睁眼照旧。段落按时间轴里第一次出现的那件找（crawl / absorb / bud / open）。
+  const WARP = (() => { const T = M.turn, first = id => { const k = T.s.findIndex(a => a.some(r => r[0] === id)); return k < 0 ? null : k / T.rate; };
+    const ids = {}; T.assets.forEach((a, i) => { ids[a.img] = i; });
+    const tc = first(ids['cut/crawl_a']), ta = first(ids['cut/absorb']), tb = first(ids['cut/bud']), to = first(ids['cut/open']);
+    if ([tc, ta, tb, to].some(v => v == null)) return null;
+    const seg = [[0, Math.max(0, tc - .1), 1], [Math.max(0, tc - .1), ta, 2.2], [ta, tb, 2], [tb, to, 2], [to, 1e9, 1]];
+    const toWall = tl => { let w = 0; for (const [a, b, f] of seg) { if (tl <= a) break; w += (Math.min(tl, b) - a) * f; } return w; };
+    const toTL = w => { let acc = 0; for (const [a, b, f] of seg) { const d = (b - a) * f; if (w <= acc + d) return a + (w - acc) / f; acc += d; } return w; };
+    return { toWall, toTL, tb, tf: first(ids['f2/idle']) || T.dur }; })();
+  const tlOf = w => (WARP ? WARP.toTL(w) : w), wallOf = tl => (WARP ? WARP.toWall(tl) : tl);
+  const turnZ = tl => (WARP ? lerp(1, ZS, sm((tl - WARP.tb) / Math.max(.3, WARP.tf - WARP.tb))) : ZS);   // 引擎用 u.h 算伤害跳字、影子的位置（花冢的花心大约在脚点上方 0.7 × 420）
 
   // ---------- 她出手 / 换形态 / 倒下时：老特效、震屏、闪白、粒子、背景压暗都关掉 ----------
   let MUTE = 0, NODIM = 0;
@@ -112,6 +128,25 @@
   let FXEND = 0;   // 正在放的特效什么时候放完（真实时间）
   const fxIdle = () => until(() => nowR() >= FXEND - .08, 4);
   // 放第 k 招：从第 first 帧（从 1 起）放到末帧；hold = 末帧停多久，fade = 停完淡出多久，fadeIn = 开头淡入（从中间起放时用）
+  // 形态二缩小后，整屏特效（1280×720）也以脚点缩 0.82——缩完四周会露出没铺到的一条：把图最边上那一列 / 一行拉伸补满（边上只是压暗的底色），看不出框
+  function blitZ(im, r, zs) {
+    const F0 = FOOT[0], F1 = FOOT[1], x0 = F0 + zs * (r[0] - F0), y0 = F1 + zs * (r[1] - F1), w = r[2] * zs, h = r[3] * zs;
+    const edge = r[0] <= 2 || r[1] <= 2 || r[0] + r[2] >= 1278 || r[1] + r[3] >= 718;
+    if (!edge) { ctx.drawImage(im, x0, y0, w, h); return; }
+    // 碰到画面边的那几张：缩完四周会露出一圈没铺到的硬边——在离屏画布上画，再乘一张「贴着缩后边界往里 90 像素慢慢淡掉」的遮罩
+    const C = blitZ.c || (blitZ.c = document.createElement('canvas')); if (C.width !== 1280) { C.width = 1280; C.height = 720; }
+    const g = C.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 1280, 720); g.drawImage(im, x0, y0, w, h);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(maskOf(x0, y0, x0 + w, y0 + h), 0, 0); g.globalCompositeOperation = 'source-over';
+    ctx.drawImage(C, 0, 0); }
+  const MASKS = new Map();
+  function maskOf(x0, y0, x1, y1) {
+    const k = [x0, y0, x1, y1].map(v => Math.round(v)).join(','); let m = MASKS.get(k); if (m) return m;
+    m = document.createElement('canvas'); m.width = 1280; m.height = 720; const g = m.getContext('2d'), D = g.createImageData(1280, 720), d = D.data, F = 90;
+    const ax = x => Math.max(0, Math.min(1, x0 > 1 ? (x - x0) / F : 1)) * Math.max(0, Math.min(1, x1 < 1279 ? (x1 - x) / F : 1));
+    const ay = y => Math.max(0, Math.min(1, y0 > 1 ? (y - y0) / F : 1)) * Math.max(0, Math.min(1, y1 < 719 ? (y1 - y) / F : 1));
+    const AX = new Float32Array(1280); for (let x = 0; x < 1280; x++) { const v = ax(x); AX[x] = v * v * (3 - 2 * v); }
+    for (let y = 0; y < 720; y++) { let v = ay(y); v = v * v * (3 - 2 * v); for (let x = 0; x < 1280; x++) d[(y * 1280 + x) * 4 + 3] = Math.round(255 * v * AX[x]); }
+    g.putImageData(D, 0, 0); if (MASKS.size > 8) MASKS.clear(); MASKS.set(k, m); return m; }
   function playFx(k, o = {}) {
     const X = M.fx[k], T = TT[k], first = o.first || 1, base = T[first - 1], t0 = o.t0 || nowR(), run = T[X.n] - base, hold = o.hold || 0, fade = o.fade == null ? .25 : o.fade, fadeIn = o.fadeIn || 0;
     const end = t0 + run + hold + fade; FXEND = Math.max(FXEND, end);
@@ -119,7 +154,7 @@
       let i = first - 1; while (i < X.n - 1 && T[i + 1] <= tt) i++;
       if (t > run + hold) a *= 1 - sm((t - run - hold) / Math.max(.01, fade));
       return { i, a, fr: (tt - T[i]) / (T[i + 1] - T[i]), last: i === X.n - 1 }; };
-    const blit = (L, i, a) => { const r = X[L][i], im = fxIm(k, L, i); if (!r || !ok(im) || a <= .003) return false; ctx.save(); ctx.globalAlpha *= Math.min(1, a); ctx.drawImage(im, r[0], r[1], r[2], r[3]); ctx.restore(); return true; };
+    const zs = o.zs || 1, blit = (L, i, a) => { const r = X[L][i], im = fxIm(k, L, i); if (!r || !ok(im) || a <= .003) return false; ctx.save(); ctx.globalAlpha *= Math.min(1, a); if (zs !== 1) { blitZ(im, r, zs); ctx.restore(); return true; } ctx.drawImage(im, r[0], r[1], r[2], r[3]); ctx.restore(); return true; };
     const layer = (L, lay) => addFx({ life: run + hold + fade + Math.max(0, t0 - nowR()) + .3, layer: lay, draw() { const s = at(); if (!s) return;
         // 末帧这一层是空的（花葬、花刃的 back 最后一张全透明）：把上一张在这一帧里慢慢淡掉，不一下子跳回原战场
         if (s.last && !X[L][s.i] && s.i > 0) { blit(L, s.i - 1, s.a * (1 - sm(s.fr))); return; }
@@ -134,7 +169,7 @@
     const f = formOf(e), c = clkP(), cast = (CAST[f][k] || CAST[f].huaren || 'f1/huakai'), wind = f === 'f2' ? 'f2/charge' : 'f1/huakai';
     const steps = P.poseT > .05 ? [[c, 'h|' + wind, .18], [c + P.poseT, 'h|' + cast, .12]] : [[c, 'h|' + cast, .15]];
     PO.act(e, { t0: c, ts: c + P.hitT - .06, te: c + P.idleT, L: f === 'f2' ? 8 : 22, S: f === 'f2' ? .012 : .05, steps }); }
-  function move(e, k, o = {}) { const P = playFx(k, o); poseMove(e, k, P); return P; }
+  function move(e, k, o = {}) { if (formOf(e) === 'f2' && o.zs == null) o = Object.assign({}, o, { zs: ZS }); const P = playFx(k, o); poseMove(e, k, P); return P; }
 
   // 刀瓣（形态二普攻，一手连砍两下）→ 花刃
   if (H.strike) H.strike = (o => async function (e, b, P, name, mult, fxName) {
@@ -164,7 +199,7 @@
   const BLOOM_HOLD = .45, BLOOM_FADE = .6;
   if (H.big) H.big = (o => function (t) {
     try { const b = typeof battle !== 'undefined' && battle;
-      if (TURN && !TURN.demo && TURN.e && t === TURN.e._tw.f2name) { const w = TURN.t0 + 6.62 - nowR(), args = arguments; if (w > 0) { setTimeout(() => o.apply(this, args), w * 1000); return; } }   // 「花冢」大字挪到花心睁眼之后
+      if (TURN && !TURN.demo && TURN.e && t === TURN.e._tw.f2name) { const w = TURN.t0 + wallOf(6.62) - nowR(), args = arguments; if (w > 0) { setTimeout(() => o.apply(this, args), w * 1000); return; } }   // 「花冢」大字挪到花心睁眼之后
       if (t === '花开' && b) { const e = (b.enemies || []).find(u => u.alive && owns(u)); if (e) { fxLoad('huakai'); const X = move(e, 'huakai', { hold: BLOOM_HOLD, fade: BLOOM_FADE }); BLOOM = { e, X }; snd('jh_huakai_cast'); snd('jh_huakai_hit', X.hitT); } } } catch (er) {}
     return o.apply(this, arguments); })(H.big);
   if (H.summon) H.summon = (o => function (b, e) {
@@ -233,7 +268,7 @@
       else piece(T, r, ops(r) * sm(f) * alpha); }); }
 
   // 一转二：r421 的 become()（换形态那一手）外面包一层，过场放完这一手才算完——这期间战斗停着
-  const TURN_DUR = M.turn.dur;
+  const TURN_DUR = wallOf(M.turn.dur);
   function bgDim(t0, dur, peak = .3) {   // 只压背景（fx 第 0 层画在背景之上、人物之下），缓进缓出
     return addFx({ life: dur + .2, layer: 0, draw() { const t = nowR() - t0, a = peak * sm(t / .6) * (1 - sm((t - dur + .8) / .8)); if (a <= .004) return; ctx.save(); ctx.fillStyle = `rgba(16,2,8,${a})`; ctx.fillRect(0, 0, W, H); ctx.restore(); } }); }
   async function playTurn(e, b, demo, inner) {
@@ -283,7 +318,7 @@
     if (f === 'f1') { PO.draw(u, now, src, x, y, { glow, power, float: 3, back: () => aura(false, now, f), front: () => aura(true, now, f) }); return; }
     // 花冢：根盘落地，不浮；整株以脚点为轴极轻地「呼吸」（纵向 ±0.6%）；挨打不往后仰，只微微一晃 + 一圈淡白边
     const hk = nowR() - j.sway, sway = hk >= 0 && hk < .6 ? Math.sin(Math.PI * hk / .6) : 0, br = Math.sin(now * 1.1) * .006;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(-.01 * sway); ctx.scale(1, 1 + br);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-.01 * sway); ctx.scale(ZS, ZS * (1 + br));
     PO.draw(u, now, src, 0, 0, { glow: sway > .05 ? [255, 236, 230] : glow, power: sway > .05 ? Math.max(power, .5 * sway) : power, float: 0, front: () => aura(true, now, f) });
     ctx.restore(); }
 
@@ -293,9 +328,9 @@
     if (!body(u)) return orig.apply(this, arguments);
     if (u.x !== FOOT[0] || u.y !== FOOT[1]) { u.x = FOOT[0]; u.y = FOOT[1]; }   // 按定稿说明的脚点摆（r421 换形态会挪她）
     const now = clkP(), st = state(u), j = HZ(u);
-    if (TURN && TURN.e === u) { try { drawTL(M.turn, nowR() - TURN.t0); } catch (e) {} return; }
+    if (TURN && TURN.e === u) { try { const tl = tlOf(nowR() - TURN.t0); zAt(turnZ(tl), () => drawTL(M.turn, tl)); } catch (e) {} return; }
     if (st === 'defeat' || j.diss) { const D = dissStart(u), t = nowR() - D.t0; if (t > 4) return;
-      try { drawTL(M.diss, t); if (t < .4) { const C = src(D.from); if (C && ok(C.im) && !/idle$/.test(D.from)) { ctx.save(); ctx.globalAlpha *= 1 - sm(t / .4); const fr = C.fr; ctx.drawImage(C.im, u.x + fr[5] * C.sc, u.y + fr[6] * C.sc, fr[3] * C.sc, fr[4] * C.sc); ctx.restore(); } } } catch (e) {}
+      try { zAt(ZS, () => drawTL(M.diss, t)); if (t < .4) { const C = src(D.from); if (C && ok(C.im) && !/idle$/.test(D.from)) { ctx.save(); ctx.translate(FOOT[0], FOOT[1]); ctx.scale(ZS, ZS); ctx.translate(-FOOT[0], -FOOT[1]); ctx.globalAlpha *= 1 - sm(t / .4); const fr = C.fr; ctx.drawImage(C.im, u.x + fr[5] * C.sc, u.y + fr[6] * C.sc, fr[3] * C.sc, fr[4] * C.sc); ctx.restore(); } } } catch (e) {}
       return; }
     if (u.hurt > .85 && now - j.lastHurt > .35) { j.lastHurt = now; if (formOf(u) === 'f1') PO.hit(u, now); else j.sway = nowR(); }
     const f = formOf(u); if (j.form && j.form !== f) { u._ps = null; } j.form = f;

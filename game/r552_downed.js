@@ -5,7 +5,7 @@
 // 图：云霆 r193/yt_injured.webp（R196），叶孤星、林雪 Codex R549（同规格：9 帧 384×300，原画布 640×500、底边中点对齐站位）。
 (function () {
   if (typeof drawUnit !== 'function') return;
-  const SRC = { b_yegx: 'r552/yg_injured.webp?v=1', b_linxue: 'r552/lx_injured.webp?v=1', b_yunting: 'r193/yt_injured.webp' };
+  const SRC = { b_yegx: 'r552/yg_injured.webp?v=2', b_linxue: 'r552/lx_injured.webp?v=1', b_yunting: 'r193/yt_injured.webp' };
   const IM = {}; const pic = k => { let o = IM[k]; if (!o) { o = IM[k] = new Image(); o.src = SRC[k]; } return o.complete && o.naturalWidth ? o : null; };
   const DUR = [80, 70, 90, 70, 70, 80, 100, 120, 120], FW = 384, FH = 300;
   function draw(u) { const im = pic(u.key); if (!im) return false;
