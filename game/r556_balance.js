@@ -24,7 +24,7 @@
   const regVO = () => { try { if (window.R473 && R473.VO_HAVE) for (const k of P3VO) R473.VO_HAVE.add(k); } catch (e) {} };
   regVO(); window.addEventListener('load', regVO);
   // 作者 23:00：「配音赶来赶去……养我的花那句根本没出来」——每句配音记下要念多久，下一手出招前先等她念完（最多等 4.5 秒），不再一句顶一句
-  const VOD = { jiangheng_p3_enter: 11.5, jiangheng_qianren: 2.9, jiangheng_charge_shixin: 3.5, jiangheng_shixin: 2.0, jiangheng_p3_drain: 3.6, jh_p3_devour1: 5.6, jh_p3_devour2: 4.4, jh_p3_devour3: 4.0, jh_p3_kill: 3.9, jh_p3_survive: 2.2, jh_p3_cut: 1.9, jh_p3_weak: 3.6, jh_p3_death: 4.2 };
+  const VOD = { jiangheng_p3_enter: 11.0, jiangheng_qianren: 2.9, jiangheng_charge_shixin: 3.5, jiangheng_shixin: 2.0, jiangheng_p3_drain: 3.6, jh_p3_devour1: 5.6, jh_p3_devour2: 4.4, jh_p3_devour3: 4.0, jh_p3_kill: 3.9, jh_p3_survive: 2.2, jh_p3_cut: 1.9, jh_p3_weak: 3.6, jh_p3_death: 4.2 };
   let VOB = 0; const voIdle = async (cap = 4500) => { const w = Math.min(cap, VOB - performance.now()); if (w > 0) await sleep(w); };
   const VO = k => { try { VOB = Math.max(VOB, performance.now() + (VOD[k] || 0) * 1000); window.R473 && R473.vo && R473.vo(k); } catch (e) {} };
   // 两招音效（小云雀 Seed Audio 1.0 出的，r481/sfx/jh_p3_qianren / jh_p3_shixin）：交给 R474SND 播（静音、关音效时它自己不放）
@@ -44,9 +44,10 @@
   applyDamage = (o => function (t, d) { try { if (JH(t) && t._ph2 && !t._p3 && !t._p3go && t.alive) { const lim = Math.round(t.maxhp * .1); if (t.hp - d < lim) { arguments[1] = Math.max(0, t.hp - lim); t._p3go = 1; t.gauge = 999; } } } catch (e) {} return o.apply(this, arguments); })(applyDamage);
 
   // 残忍形态被打死：先喊最后一句（之后 r473 的收场对话照旧）
-  applyDamage = (o => function (t) { const was = t && t.alive; const r = o.apply(this, arguments); try { if (was && JH(t) && t._p3 && !t.alive && !t._p3dead) { t._p3dead = 1; VO('jh_p3_death'); } } catch (e) {} return r; })(applyDamage);
+  applyDamage = (o => function (t) { const was = t && t.alive; const r = o.apply(this, arguments); try { if (was && JH(t) && !t.alive) { if (t._p3 && !t._p3dead) { t._p3dead = 1; VO('jh_p3_death'); }   // 她一死，召出来的梦仆一起枯倒（不然战斗还得接着打小怪）
+          try { const b = typeof battle !== 'undefined' && battle; if (b) for (const u of b.enemies) if (u !== t && u.alive) { u.hp = 0; u.alive = false; try { particleBurst(u.x, u.y - u.h / 2, 30, ['#ff4a5a', '#3a0a10', '#fff'], 260, .9, 6, -40); } catch (er) {} floatText(u.x, u.y - u.h - 20, '枯萎', '#c8a0a0', 34); } } catch (er) {} } } catch (e) {} return r; })(applyDamage);
   async function enterP3(e, b) { try { window.R486HZ && R486HZ.p3load && R486HZ.p3load(); } catch (er) {} e._p3 = 1; e._p3go = 0; e._cap = 6; e._p3k = 0; world && (S.shake = 26); S.flash = .7; S.flashColor = '#5a0010';
-    try { playSnd('sfx_ult', .9); } catch (er) {}
+    try { playSnd('sfx_ult', .9); } catch (er) {} bgmP3();
     VO('jiangheng_p3_enter');   // 开头两声笑（作者 23:02：笑得更狂妄）+ 狠话；前面 1.75 秒倒吸气，正好压在变身里
     // R559 降临：7 秒逐帧变身（死寂→枯焚→结萼→拔枝悬魂→睁眼噬心→降临），第 140 帧黑瓣扫屏时打出「残花 · 噬心」；没下完就直接换形态
     let played = false; try { played = window.R486HZ && R486HZ.playP3Turn && await R486HZ.playP3Turn(e, b, 2.5, t0 => { setTimeout(() => { H.big('残花 · 噬心', '#ff2a3a', 76); S.shake = 18; }, 140 / 24 * 1000); setTimeout(() => { S.flash = .5; S.flashColor = '#7a0010'; }, 143 / 24 * 1000); }); } catch (er) {}
@@ -110,16 +111,24 @@
       if (HZ()) { H.big('噬心', '#ff2a3a', 76); VO('jiangheng_shixin'); SFX('jh_p3_shixin'); const t0 = performance.now(), X = await R486HZ.p3fx(e, 'shixin'); if (X) { await atT(t0, Math.max(0, X.hitT + .05 - 8 / 24)); await k6(); S.flash = .6; S.flashColor = '#8a0012'; const d = go(); S.shake = 26; if (P.alive) floatText(P.x, P.y - P.h - 60, '扛住了', '#9fd3ff', 44); await atT(t0, X.idleT); await drainN(e, d, 1, true); return; } }
       H.big('噬心', '#ff2a3a', 76); await sleep(500); await k6(); S.flash = .6; S.flashColor = '#8a0012'; const d = go(); S.shake = 26; if (P.alive) floatText(P.x, P.y - P.h - 60, '扛住了', '#9fd3ff', 44); await sleep(600); await drainN(e, d, 1, true); };
   const WEAKHIT = async (e, b) => { await voIdle(); const hs = alive(b); if (!hs.length) return; await H.strike(e, b, pick(hs), '残瓣', .7, 'fx3_slash_gold'); };
-  const CYCLE = [QIANREN, LOCK, SHIXIN];
 
+  // ⑥ 配乐（作者 12-03 00:11：「P2 开始放 boss 战音乐，P3 你想想有没有更加激情的」）：
+  //   一阶段照平时的战斗曲；一转二那一手切首领战曲；进三阶段切小云雀新出的决战曲《残花·噬心》（r556/p3_bgm.mp3，没有就留着首领战曲）
+  try { if (window.BGM_LIB && BGM_LIB.tracks) BGM_LIB.tracks.lib_r556_p3 = { no: '决01', name: '绛蘅 · 残花噬心（三阶段决战）', group: BGM_LIB.groups && BGM_LIB.groups[0] || '', kind: 'bgm', file: 'r556/p3_bgm.mp3', vol: .8, desc: '小云雀 Seed Audio 1.0 · 竹笛二胡齐奏主旋律、战鼓琵琶扫弦，150 拍，燃', dur: 110 }; } catch (e) {}
+  const bgmP2 = e => { if (e._bgm2) return; e._bgm2 = 1; try { playBgm('bgm_boss', true); } catch (er) {} };
+  const bgmP3 = () => { try { window.BGM29 && BGM29.audition && BGM29.audition('lib_r556_p3'); } catch (er) {} };
+  startBattle = (o => function (cfg) { const r = o.apply(this, arguments); try { if ((cfg && cfg.enemies || []).some(JH)) setTimeout(() => { try { playBgm('bgm_battle', true); } catch (er) {} }, 60); } catch (e) {} return r; })(startBattle);
   const orig = AI.tw_bianhua;
   AI.tw_bianhua = async function (e, b) {
+    try { if (JH(e) && (e._turnNow || e._ph2)) bgmP2(e); } catch (er) {}
     try {
       // 第三阶段
       if (e._ph2 && (e._p3go || e._p3)) { if (!e._p3) await enterP3(e, b);
         if (e._weak) { await WEAKHIT(e, b); return true; }
         if (e._cap > 0) { await devour(e, b); await sleep(900); }
-        if (e.alive && alive(b).length) { const i = (e._p3i = (e._p3i || 0) + 1) - 1; await CYCLE[i % 3](e, b); }
+        // 作者 12-03 00:14：「吸收一个，开始蓄力，也会释放攻击；吸收第二个，开始释放大招」——两回合一轮：
+        //   单数回合：噬枝 → 千刃血华 → 噬心·锁定（开始蓄力，盯上一人）；双数回合：噬枝 → 噬心（被撼山 / 缚打断就落空，下回合重来）
+        if (e.alive && alive(b).length) { if (e._mark) await SHIXIN(e, b); else { await QIANREN(e, b); await sleep(700); if (e.alive && alive(b).length) await LOCK(e, b); } }
         if (!e._cap && e.alive && !e._weak) { await sleep(500); await weaken(e, b); }   // 最后一个人的血撑完这一手，她才垮
         return true; }
       // 形态一：t===1 那手换成花缚
