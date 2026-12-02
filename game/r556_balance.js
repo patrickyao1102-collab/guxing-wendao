@@ -24,6 +24,8 @@
   const regVO = () => { try { if (window.R473 && R473.VO_HAVE) for (const k of P3VO) R473.VO_HAVE.add(k); } catch (e) {} };
   regVO(); window.addEventListener('load', regVO);
   const VO = k => { try { window.R473 && R473.vo && R473.vo(k); } catch (e) {} };
+  // 两招音效（小云雀 Seed Audio 1.0 出的，r481/sfx/jh_p3_qianren / jh_p3_shixin）：交给 R474SND 播（静音、关音效时它自己不放）
+  const SFX = k => { try { const S5 = window.R474SND; if (!S5) return; S5.map[k] = S5.map[k] || 'r481/sfx/' + k + '.mp3'; S5.play(k); } catch (e) {} };
   // ② 开打时：血 ×1.5、速度 +2
   startBattle = (o => function (cfg) { try { for (const u of (cfg && cfg.enemies) || []) if (JH(u) && !u._r556) { u._r556 = 1; u.maxhp = Math.round(u.maxhp * 1.5); u.hp = u.maxhp; u.spd = (u.spd || 10) + 2; setTimeout(() => { try { window.R486HZ && R486HZ.p3load && R486HZ.p3load(); } catch (er) {} }, 8000); } } catch (e) {} return o.apply(this, arguments); })(startBattle);
 
@@ -53,12 +55,12 @@
     heal = Math.min(heal, e.maxhp - e.hp); if (heal > 0 && e.alive) { if ((e._p3dv = (e._p3dv || 0) + 1) % 2 === 1) setTimeout(() => VO('jiangheng_p3_drain'), 250); e.hp += heal; floatText(e.x, e.y - e.h * .85, '吸血 +' + heal, '#ff4a5a', 46); try { playSnd('sfx_heal', .6); } catch (er) {} await sleep(350); } }
   const P3_MOVES = [
     async (e, b) => { H.big('千刃血华', '#ff2a3a', 70); VO('jiangheng_qianren');
-      if (HZ()) { const t0 = performance.now(), X = await R486HZ.p3fx(e, 'qianren'); if (X) { let dealt = 0; for (const f of [6, 8, 10, 12, 14]) { await atT(t0, (f - 1) / 24 + .05); const hs = alive(b); if (!hs.length) break; dealt += hit(e, pick(hs), .42); try { playSnd('sfx_hit_heavy', .7); } catch (er) {} S.shake = 9; }
+      if (HZ()) { SFX('jh_p3_qianren'); const t0 = performance.now(), X = await R486HZ.p3fx(e, 'qianren'); if (X) { let dealt = 0; for (const f of [6, 8, 10, 12, 14]) { await atT(t0, (f - 1) / 24 + .05); const hs = alive(b); if (!hs.length) break; dealt += hit(e, pick(hs), .42); try { playSnd('sfx_hit_heavy', .7); } catch (er) {} S.shake = 9; }
           await atT(t0, X.idleT); await drainN(e, dealt, .6); return; } }
       await sleep(450); for (let i = 0; i < 5; i++) { const hs = alive(b); if (!hs.length) break; await drain(e, b, .6, () => H.strike(e, b, pick(hs), null, .42, 'fx3_slash_gold')); S.shake = 10; } },
     async (e, b) => { const hs = alive(b); if (!hs.length) return; const P = hs.slice().sort((a, c) => c.hp - a.hp)[0];
       VO('jiangheng_charge_shixin'); floatText(e.x + 60, e.y - e.h * .9, '把你的心……给我。', '#ff8a9a', 30); await sleep(1700);
-      if (HZ()) { H.big('噬心', '#ff2a3a', 70); VO('jiangheng_shixin'); const t0 = performance.now(), X = await R486HZ.p3fx(e, 'shixin'); if (X) { await atT(t0, X.hitT + .05); S.flash = .45; S.flashColor = '#8a0012'; const d = P.alive ? hit(e, P, 2.2) : 0; S.shake = 22; await atT(t0, X.idleT); await drainN(e, d, 1); return; } }
+      if (HZ()) { H.big('噬心', '#ff2a3a', 70); VO('jiangheng_shixin'); SFX('jh_p3_shixin'); const t0 = performance.now(), X = await R486HZ.p3fx(e, 'shixin'); if (X) { await atT(t0, X.hitT + .05); S.flash = .45; S.flashColor = '#8a0012'; const d = P.alive ? hit(e, P, 2.2) : 0; S.shake = 22; await atT(t0, X.idleT); await drainN(e, d, 1); return; } }
       S.flash = .5; S.flashColor = '#8a0012'; await drain(e, b, 1, () => H.strike(e, b, P, '噬心', 2.2, 'fx3_burst_red')); S.shake = 22; } ];
 
   const orig = AI.tw_bianhua;
