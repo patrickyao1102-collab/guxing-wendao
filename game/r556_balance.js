@@ -20,7 +20,7 @@
 
   const JH = u => u && u._tw && u._tw.n === 1;
   // 第三阶段配音（小云雀 Seed Audio 1.5，挂绛蘅原配音当参考音，同一个声音、更阴冷凶厉）：文件 r473/vo/<键>.mp3
-  const P3VO = ['jiangheng_p3_enter', 'jiangheng_qianren', 'jiangheng_charge_shixin', 'jiangheng_shixin', 'jiangheng_p3_drain'];
+  const P3VO = ['jiangheng_p3_enter', 'jiangheng_qianren', 'jiangheng_charge_shixin', 'jiangheng_shixin', 'jiangheng_p3_drain', 'jh_p3_devour1', 'jh_p3_devour2', 'jh_p3_devour3', 'jh_p3_kill', 'jh_p3_survive', 'jh_p3_cut', 'jh_p3_weak', 'jh_p3_death', 'jh_p3_laugh'];   // jh_p3_*：作者 12-02 22:38 定稿台词（狠厉、带重音），小云雀同音色
   const regVO = () => { try { if (window.R473 && R473.VO_HAVE) for (const k of P3VO) R473.VO_HAVE.add(k); } catch (e) {} };
   regVO(); window.addEventListener('load', regVO);
   const VO = k => { try { window.R473 && R473.vo && R473.vo(k); } catch (e) {} };
@@ -40,12 +40,15 @@
   // ④ 一成血：先停在一成，下一手变
   applyDamage = (o => function (t, d) { try { if (JH(t) && t._ph2 && !t._p3 && !t._p3go && t.alive) { const lim = Math.round(t.maxhp * .1); if (t.hp - d < lim) { arguments[1] = Math.max(0, t.hp - lim); t._p3go = 1; t.gauge = 999; } } } catch (e) {} return o.apply(this, arguments); })(applyDamage);
 
+  // 残忍形态被打死：先喊最后一句（之后 r473 的收场对话照旧）
+  applyDamage = (o => function (t) { const was = t && t.alive; const r = o.apply(this, arguments); try { if (was && JH(t) && t._p3 && !t.alive && !t._p3dead) { t._p3dead = 1; VO('jh_p3_death'); } } catch (e) {} return r; })(applyDamage);
   async function enterP3(e, b) { try { window.R486HZ && R486HZ.p3load && R486HZ.p3load(); } catch (er) {} e._p3 = 1; e._p3go = 0; e._cap = 6; e._p3k = 0; world && (S.shake = 26); S.flash = .7; S.flashColor = '#5a0010';
     try { playSnd('sfx_ult', .9); } catch (er) {}
-    VO('jiangheng_p3_enter');
+    VO('jh_p3_laugh');   // 作者 22:42：转阶段那声笑要狂妄魔性——变身一开始就放狂笑，狠话留到变完再说
     // R559 降临：7 秒逐帧变身（死寂→枯焚→结萼→拔枝悬魂→睁眼噬心→降临），第 140 帧黑瓣扫屏时打出「残花 · 噬心」；没下完就直接换形态
     let played = false; try { played = window.R486HZ && R486HZ.playP3Turn && await R486HZ.playP3Turn(e, b, 2.5, t0 => { setTimeout(() => { H.big('残花 · 噬心', '#ff2a3a', 76); S.shake = 18; }, 140 / 24 * 1000); setTimeout(() => { S.flash = .5; S.flashColor = '#7a0010'; }, 143 / 24 * 1000); }); } catch (er) {}
     if (!played) { H.big('残花 · 噬心', '#ff2a3a', 76); await sleep(900); }
+    VO('jiangheng_p3_enter'); await sleep(1700);   // 狠话前面有 1.75 秒倒吸气
     try { await say('绛蘅', '……都要醒？好，那就一个都别走——你们的血，正好养我的花。'); } catch (er) {}
     e.atk = Math.round(e.atk * 1.25); e.atk0p3 = e.atk; e.spd = (e.spd || 10) + 3; e.def = Math.round((e.def || 0) * 1.1);
     floatText(e.x, e.y - e.h * .9, '攻击↑ 速度↑ 吸血↑', '#ff7a8a', 38); await sleep(500);
@@ -55,8 +58,8 @@
   const HZ = () => window.R486HZ && R486HZ.p3fx && R486HZ.M && R486HZ.M.fx.qianren && R486HZ.M.fx.shixin;
   const atT = async (t0, s) => { const w = t0 + s * 1000 - performance.now(); if (w > 0) await sleep(w); };
   function hit(e, P, mult) { let { d, crit } = dmgCalc(e, P, mult, .08); d = Math.round(d * H.guard(P)); applyDamage(P, d, crit); return d; }
-  async function drainN(e, dealt, k) { if (e._weak) return; let heal = Math.round(dealt * k); heal = Math.min(heal, Math.round(e.maxhp * .06), Math.max(0, Math.round(e.maxhp * .35) - (e._p3heal || 0))); e._p3heal = (e._p3heal || 0) + heal;
-    heal = Math.min(heal, e.maxhp - e.hp); if (heal > 0 && e.alive) { if ((e._p3dv = (e._p3dv || 0) + 1) % 2 === 1) setTimeout(() => VO('jiangheng_p3_drain'), 250); e.hp += heal; floatText(e.x, e.y - e.h * .85, '吸血 +' + heal, '#ff4a5a', 46); try { playSnd('sfx_heal', .6); } catch (er) {} await sleep(350); } }
+  async function drainN(e, dealt, k, quiet) { if (e._weak) return; let heal = Math.round(dealt * k); heal = Math.min(heal, Math.round(e.maxhp * .06), Math.max(0, Math.round(e.maxhp * .35) - (e._p3heal || 0))); e._p3heal = (e._p3heal || 0) + heal;
+    heal = Math.min(heal, e.maxhp - e.hp); if (heal > 0 && e.alive) { if (!quiet && (e._p3dv = (e._p3dv || 0) + 1) % 2 === 1) setTimeout(() => VO('jiangheng_p3_drain'), 250); e.hp += heal; floatText(e.x, e.y - e.h * .85, '吸血 +' + heal, '#ff4a5a', 46); try { playSnd('sfx_heal', .6); } catch (er) {} await sleep(350); } }
   // ⑤ 作者 12-02 22:03/22:04：「终帧之后进入战斗也应该是动态模式，人是晃的；攻击是抽取一个人的肉体，枯萎，然后发动大招直接秒杀一个人。
   //    如果装备足够好，或者防御足够高，可以抗住。10% 血就等于是玩家要提前开始攒大招了。」
   //   「吞噬树枝上的人，那个人会特别痛苦。树枝上的人吞噬完毕，boss 还没死，就会进入虚弱状态。一般玩家都扛不住……防御装备特别好，没准就会遇到这种情况。」
@@ -64,19 +67,21 @@
   //   第二手轮着来：千刃血华 → 噬心·锁定（盯上血最多的人，中间留玩家一回合）→ 噬心（秒杀：按目标气血算，防御越高伤得越少，护体罩挡不住，格挡只减两成）。
   //   六个人吞完她还活着 → 「枯萎·虚弱」：攻防减半、慢下来、不再吸血、每回合只出一手。
   const narr = async t => { try { toast(t, 2800); } catch (e) {} await sleep(1200); };
+  // 枝上六人被吞时的惨叫（小云雀，六个不同的人声）：单独一条声道，不跟绛蘅的配音抢；静音 / 关配音时不放
+  let SCR = null; const scream = k => { try { if (typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode)) return; try { if (localStorage.getItem('r227_vo_off') === '1') return; } catch (e) {} if (SCR) SCR.pause(); SCR = new Audio('r473/vo/jh_cap' + (k + 1) + '.mp3?v=1'); SCR.volume = .9; SCR.play().catch(() => {}); } catch (e) {} };
   const CAPN = ['老翁', '挑夫', '书生', '茶衣妇人', '蓝衣女修', '药铺学徒'];
   async function devour(e, b) { const k = 6 - e._cap; e._cap--; e._p3k = k + 1;
-    H.big('噬枝', '#ff2a3a', 62); try { playSnd('sfx_ult', .5); } catch (er) {}
+    H.big('噬枝', '#ff2a3a', 62); if (k % 2 === 0) setTimeout(() => VO('jh_p3_devour' + (k / 2 % 3 + 1)), 900); try { playSnd('sfx_ult', .5); } catch (er) {}
     try { if (window.R486HZ && R486HZ.devour) await R486HZ.devour(e, k); else { S.flash = .35; S.flashColor = '#5a0010'; S.shake = 12; await sleep(900); } } catch (er) {}
     floatText(e.x + 90, e.y - e.h * .55, '枝上的' + CAPN[k] + '被吸干了', '#e8b0a8', 30);
     const heal = Math.min(Math.round(e.maxhp * .03), e.maxhp - e.hp); if (heal > 0) { e.hp += heal; floatText(e.x, e.y - e.h * .85, '噬枝 +' + heal, '#ff4a5a', 46); }
-    e.atk = Math.round(e.atk0p3 * (1 + .06 * e._p3k)); if (k % 2 === 1) setTimeout(() => VO('jiangheng_p3_drain'), 200);
+    e.atk = Math.round(e.atk0p3 * (1 + .06 * e._p3k));
     floatText(e.x, e.y - e.h, '剩 ' + e._cap + ' 人', '#ff9aa0', 34); await sleep(700);
     }
   async function weaken(e, b) { e._weak = 1; e.atk = Math.round(e.atk * .5); e.def = Math.round((e.def || 0) * .5); e.spd = Math.max(4, (e.spd || 10) - 5);
-    S.flash = .4; S.flashColor = '#222'; H.big('枯萎 · 虚弱', '#9a8a8a', 64); try { window.R486HZ && R486HZ.weak && R486HZ.weak(e); } catch (er) {}
+    S.flash = .4; S.flashColor = '#222'; H.big('枯萎 · 虚弱', '#9a8a8a', 64); VO('jh_p3_weak'); try { window.R486HZ && R486HZ.weak && R486HZ.weak(e); } catch (er) {}
     floatText(e.x, e.y - e.h * .9, '攻击↓ 防御↓ 速度↓ 不再吸血', '#c8c0c0', 34); await sleep(600);
-    try { await say('绛蘅', '……不够……还不够……'); } catch (er) {} }
+    await sleep(2600); }   // 「……不够……还不够……」由配音念（不再弹对话框）
   const QIANREN = async (e, b) => { H.big('千刃血华', '#ff2a3a', 70); VO('jiangheng_qianren');
       if (HZ()) { SFX('jh_p3_qianren'); const t0 = performance.now(), X = await R486HZ.p3fx(e, 'qianren'); if (X) { let dealt = 0; for (const f of [6, 8, 10, 12, 14]) { await atT(t0, (f - 1) / 24 + .05); const hs = alive(b); if (!hs.length) break; dealt += hit(e, pick(hs), .42); try { playSnd('sfx_hit_heavy', .7); } catch (er) {} S.shake = 9; }
           await atT(t0, X.idleT); await drainN(e, dealt, .6); return; } }
@@ -90,11 +95,12 @@
   function lethal(e, P) { const r = 1.4 * 50 / (50 + Math.max(0, (P.def || 0) - 30) * 1.5); let d = Math.round(Math.max(P.maxhp * r, dmgCalc(e, P, 2.2, 0).d));
     const g = H.guard(P); if (g < 1) d = Math.round(d * .8); return d; }
   const SHIXIN = async (e, b) => { let P = e._mark; e._mark = null;
-      if (!e._charge) { floatText(e.x, e.y - e.h * .9, '噬心被打断', '#ffe27a', 44); try { await narr('蓄力被打断——这一手噬心落空了。'); } catch (er) {} return; }   // 撼山 / 缚 能把蓄力打断（r370 的 _charge）
+      if (!e._charge) { floatText(e.x, e.y - e.h * .9, '噬心被打断', '#ffe27a', 44); VO('jh_p3_cut'); try { await narr('蓄力被打断——这一手噬心落空了。'); } catch (er) {} return; }   // 撼山 / 缚 能把蓄力打断（r370 的 _charge）
       e._charge = null; if (!P || !P.alive) { const hs = alive(b); if (!hs.length) return; P = hs.slice().sort((a, c) => c.hp - a.hp)[0]; }
-      const go = () => { const d = P.alive ? lethal(e, P) : 0; if (d) applyDamage(P, d, false, { pierce: true }); return d; };
-      if (HZ()) { H.big('噬心', '#ff2a3a', 76); VO('jiangheng_shixin'); SFX('jh_p3_shixin'); const t0 = performance.now(), X = await R486HZ.p3fx(e, 'shixin'); if (X) { await atT(t0, X.hitT + .05); S.flash = .6; S.flashColor = '#8a0012'; const d = go(); S.shake = 26; if (P.alive) floatText(P.x, P.y - P.h - 60, '扛住了', '#9fd3ff', 44); await atT(t0, X.idleT); await drainN(e, d, 1); return; } }
-      H.big('噬心', '#ff2a3a', 76); await sleep(500); S.flash = .6; S.flashColor = '#8a0012'; const d = go(); S.shake = 26; if (P.alive) floatText(P.x, P.y - P.h - 60, '扛住了', '#9fd3ff', 44); await sleep(600); await drainN(e, d, 1); };
+      const k6 = async () => { try { if (window.R486HZ && R486HZ.kill6 && R486HZ.kill6(P)) await sleep(8 / 24 * 1000); } catch (er) {} };   // R560 kill：第 8 帧血刺贯胸，伤害落在那一帧
+      const go = () => { const d = P.alive ? lethal(e, P) : 0; if (d) applyDamage(P, d, false, { pierce: true }); setTimeout(() => VO(P.alive ? 'jh_p3_survive' : 'jh_p3_kill'), 700); return d; };
+      if (HZ()) { H.big('噬心', '#ff2a3a', 76); VO('jiangheng_shixin'); SFX('jh_p3_shixin'); const t0 = performance.now(), X = await R486HZ.p3fx(e, 'shixin'); if (X) { await atT(t0, Math.max(0, X.hitT + .05 - 8 / 24)); await k6(); S.flash = .6; S.flashColor = '#8a0012'; const d = go(); S.shake = 26; if (P.alive) floatText(P.x, P.y - P.h - 60, '扛住了', '#9fd3ff', 44); await atT(t0, X.idleT); await drainN(e, d, 1, true); return; } }
+      H.big('噬心', '#ff2a3a', 76); await sleep(500); await k6(); S.flash = .6; S.flashColor = '#8a0012'; const d = go(); S.shake = 26; if (P.alive) floatText(P.x, P.y - P.h - 60, '扛住了', '#9fd3ff', 44); await sleep(600); await drainN(e, d, 1, true); };
   const WEAKHIT = async (e, b) => { const hs = alive(b); if (!hs.length) return; await H.strike(e, b, pick(hs), '残瓣', .7, 'fx3_slash_gold'); };
   const CYCLE = [QIANREN, LOCK, SHIXIN];
 
@@ -119,5 +125,5 @@
     return orig.apply(this, arguments); };
 
   // 残忍形态：先用暗血色调顶着（R486 画本体时套滤镜 + 身后一圈翻涌的红光）
-  window.R556 = { isBoss, isElite, JH, enterP3, devour, weaken, lethal };
+  window.R556 = { isBoss, isElite, JH, enterP3, devour, weaken, lethal, scream };
 })();

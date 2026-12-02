@@ -105,7 +105,7 @@
   try { fetch(P3D + 'fx.json' + P3V).then(r => r.json()).then(J => { for (const [k, hit, n] of [['qianren', 6, 23], ['shixin', 12, 22]]) { if (!J[k]) continue;
       M.fx[k] = { name: k, n, ticks: Array(n).fill(1), hit, pose: 4, idle: n - 1, heal: null, cast: [430, 448], charge: [430, 448], party: M.fx.huaren.party, b: J[k].b, f: J[k].f, dir: '../r558/fx/', pad: 2 };
       const a = [0]; for (const d of M.fx[k].ticks) a.push(a[a.length - 1] + d / 24); TT[k] = a; } }).catch(() => {}); } catch (e) {}
-  const p3load = () => { ['idle', 'cast', 'charge', 'idle_loop'].forEach(n => { dec(p9im(n)); dec(p3im(n)); }); try { seqLoad(R559); } catch (e) {} for (const k of ['qianren', 'shixin']) if (M.fx[k]) fxLoad(k); };
+  const p3load = () => { ['idle', 'cast', 'charge', 'idle_loop'].forEach(n => { dec(p9im(n)); dec(p3im(n)); }); try { seqLoad(R559); } catch (e) {} try { r560load(); } catch (e) {} for (const k of ['qianren', 'shixin']) if (M.fx[k]) fxLoad(k); };
 
   // ---------- 她是谁、归不归我 ----------
   const isBoss = u => !!(u && u.side === 'enemy' && u._tw && u._tw.n === 1);
@@ -365,6 +365,7 @@
     const f = formOf(u), j = HZ(u), [x, y] = [u.x + (u.ox || 0), u.y + (u.oy || 0)], [glow, p0] = GLOW[st] || GLOW.normal;
     let power = st === 'smirk' ? p0 * (.75 + .25 * Math.sin(now * 3)) : p0; if (f === 'f2') power *= .55;
     if (f === 'f1') { PO.draw(u, now, src, x, y, { glow, power, float: 3, back: () => aura(false, now, f), front: () => aura(true, now, f) }); return; }
+    if (u._p3 && r560ok()) { drawP3(u); return; }   // R560 到了：第三阶段整个按拆层画
     P3NOW = !!u._p3; const p3art = P3NOW && p3Ready(); if (P3NOW && !p3art) p3load();
     // 花冢：根盘落地，不浮；整株以脚点为轴极轻地「呼吸」（纵向 ±0.6%）；挨打不往后仰，只微微一晃 + 一圈淡白边
     const hk = nowR() - j.sway, sway = hk >= 0 && hk < .6 ? Math.sin(Math.PI * hk / .6) : 0, br = Math.sin(now * 1.1) * .006;
@@ -374,6 +375,37 @@
     if (u._weak && p3art) ctx.filter = 'saturate(.45) brightness(.72) contrast(1.05)';   // R556 枯萎·虚弱（R560 正式虚弱形态到之前先压色）
     try { PO.draw(u, now, src, 0, 0, { glow: sway > .05 ? [255, 236, 230] : glow, power: sway > .05 ? Math.max(power, .5 * sway) : power, float: 0, front: () => aura(true, now, f) }); if (P3NOW && p9Ready() && (u._p3k || DEV)) husks(u, now); } finally { P3NOW = false; }
     ctx.restore(); }
+  // ================= R560（Codex 12-02）噬枝枯萎：第三阶段整套拆层 =================
+  //   树（idle_loop / cast / charge_loop）+ 六个人各自（sway 活人晃 / wither 36 帧被吸干 / husk 干尸晃 / 出招时 cast_live、cast_husk）+ 六条血流 fx
+  //   + 虚弱（enter 24 帧 → idle_loop）+ 死亡（defeat / defeat_weak 48 帧）+ 噬心落在人身上的 kill 30 帧。全是 R559 的 1280×720 坐标，脚点 (335,615)，按 K 缩。
+  const R560 = { meta: null, im: {}, started: false, ok: false, K: .612 / .618 };
+  try { fetch('r560/meta.json?v=1').then(r => r.json()).then(j => { R560.meta = j; }).catch(() => {}); } catch (e) {}
+  const q6 = n => R560.meta && R560.meta.sequences[n];
+  const empty6 = r => !r || (r[2] <= 1 && r[3] <= 1);
+  function im6(n, i) { const k = n + '|' + i; let im = R560.im[k]; if (!im) { im = R560.im[k] = new Image(); im.decoding = 'async'; im.src = 'r560/' + q6(n).webp_pattern.replace('%04d', String(i + 1).padStart(4, '0')) + '?v=1'; } return im; }
+  function r560load() { const m = R560.meta; if (!m || R560.started) return; R560.started = true; const L = [];
+    for (const [k, v] of Object.entries(m.sequences)) for (let i = 0; i < v.frame_count; i++) if (!empty6(v.rects_xywh_px[i])) L.push([k, i]);
+    let j = 0; const next = () => { for (let c = 0; c < 24 && j < L.length; c++, j++) im6(L[j][0], L[j][1]); if (j < L.length) setTimeout(next, 90); }; next(); }
+  function r560ok() { if (R560.ok) return true; const m = R560.meta; if (!m || !R560.started) return false;
+    for (const [k, v] of Object.entries(m.sequences)) for (let i = 0; i < v.frame_count; i++) if (!empty6(v.rects_xywh_px[i]) && !ok(im6(k, i))) return false; return (R560.ok = true); }
+  function blit6(n, i) { const v = q6(n); if (!v) return; i = Math.max(0, Math.min(v.frame_count - 1, i | 0)); const r = v.rects_xywh_px[i]; if (empty6(r)) return; const im = im6(n, i); if (ok(im)) ctx.drawImage(im, r[0], r[1], r[2], r[3]); }
+  const k6 = (fn) => { ctx.save(); ctx.translate(FOOT[0], FOOT[1]); ctx.scale(R560.K, R560.K); ctx.translate(-FOOT[0], -FOOT[1]); try { fn(); } finally { ctx.restore(); } };
+  let CAST6 = -99, WEAK6 = -99;
+  function drawP3(u) { const t = nowR(), lp = Math.floor(t * 24) % 16; k6(() => {
+    if (u._weak) { const w = t - WEAK6; if (w < 1) blit6('weak/enter', w * 24); else blit6('weak/idle_loop', lp); return; }
+    const ct = t - CAST6, cast = ct >= 0 && ct < .5, ci = ct * 24, n = u._p3k || 0;
+    if (cast) blit6('tree/cast', ci); else if (u._charge) blit6('tree/charge_loop', lp); else blit6('tree/idle_loop', lp);
+    for (let k = 0; k < 6; k++) { const id = k + 1;
+      if (DEV && DEV.k === k) { const wi = (t - DEV.t0) * 24; if (wi < 36) { blit6('captive/' + id + '/wither', wi); continue; } }
+      const dead = k < n; if (cast) blit6('captive/' + id + '/cast_' + (dead ? 'husk' : 'live'), ci); else blit6('captive/' + id + '/' + (dead ? 'husk' : 'sway'), lp); }
+    if (DEV) { const di = (t - DEV.t0) * 24 - 8; if (di >= 0 && di < 24) blit6('fx/drain_' + (DEV.k + 1), di); } }); }
+  function drawP3Defeat(u, t) { k6(() => blit6(u._weak ? 'defeat_weak' : 'defeat', t * 24)); }
+  // 噬心落在人身上：以目标脚点为原点（画布 400×500，脚点 200,460）；心飞出那几帧整体转到朝绛蘅心核
+  function kill6(P) { if (!r560ok() || !P) return false; const t0 = nowR(), v = q6('kill'), C = [FOOT[0] + (430 - FOOT[0]) * R560.K, FOOT[1] + (448 - FOOT[1]) * R560.K];
+    const tx = P.x, ty = P.y, ch = [tx, ty - 460 + 279], a0 = Math.atan2(-.6674, -.7447), a1 = Math.atan2(C[1] - ch[1], C[0] - ch[0]);
+    addFx({ life: v.frame_count / 24 + .1, layer: 2, draw() { const i = Math.floor((nowR() - t0) * 24); if (i >= v.frame_count) return; const r = v.rects_xywh_px[i]; if (empty6(r)) return; const im = im6('kill', i); if (!ok(im)) return;
+      ctx.save(); if (i >= 12) { ctx.translate(ch[0], ch[1]); ctx.rotate(a1 - a0); ctx.translate(-ch[0], -ch[1]); } ctx.drawImage(im, tx - 200 + r[0], ty - 460 + r[1], r[2], r[3]); ctx.restore(); } }); return true; }
+
   // R556 噬枝（R560 拆层美术到之前的顶替）：被吞掉的人那一块按原图重画一遍，压成灰褐干尸色；正在吞的那个从活人色慢慢褪成干尸色、一抽一抽地抖
   //   六人在 R559 整屏画布里的位置（左上、右上、左中、右中、左下、右下），心核 (430,448)
   //   每个人一张遮罩（按 idle 图里浅色衣袍 + 肤色抠的，r559/pose/cap1..6.webp），框是 R559 整屏坐标
@@ -388,7 +420,9 @@
       g.globalCompositeOperation = 'destination-in'; g.drawImage(CAPM[k], 0, 0); g.globalCompositeOperation = 'source-over';
       ctx.save(); ctx.globalAlpha *= a; ctx.drawImage(c, (bx - FOOT[0]) * P9SC + jit, (by - FOOT[1]) * P9SC, bw * P9SC, bh * P9SC); ctx.restore(); } }
   // 吞一个：1.6 秒——那人一抽一抽地挣、血丝顺枝回流到心核、血囊一跳
-  async function devour(e, k) { DEV = { k, t0: nowR() }; const [bx, by, bw, bh] = CAPB[k], K = .612 / .618, P = p => [FOOT[0] + (p[0] - FOOT[0]) * K, FOOT[1] + (p[1] - FOOT[1]) * K];
+  async function devour(e, k) { if (r560ok()) { DEV = { k, t0: nowR() }; S.shake = 8; try { playSnd('sfx_hit_heavy', .8); } catch (er) {} try { window.R556 && R556.scream && R556.scream(k); } catch (er) {}   // R560：wither 第 8 帧惨叫、第 20 帧血流到心核、第 36 帧成干尸
+      await wait(8 / 24); S.shake = 12; S.flash = .2; S.flashColor = '#4a0008'; await wait(12 / 24); S.shake = 10; try { playSnd('sfx_heal', .7); } catch (er) {} await wait(16 / 24 + .1); DEV = null; return; }
+    DEV = { k, t0: nowR() }; const [bx, by, bw, bh] = CAPB[k], K = .612 / .618, P = p => [FOOT[0] + (p[0] - FOOT[0]) * K, FOOT[1] + (p[1] - FOOT[1]) * K];
     const A = P([bx + bw / 2, by + bh * .35]), C = P([430, 448]); S.shake = 10; S.flash = .25; S.flashColor = '#4a0008';
     try { playSnd('sfx_hit_heavy', .8); } catch (er) {}
     const t0 = nowR(); addFx({ life: 1.7, layer: 2, draw() { const t = nowR() - t0; if (t < .25 || t > 1.5) return; ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -405,6 +439,7 @@
     const now = clkP(), st = state(u), j = HZ(u);
     if (TURN && TURN.e === u) { try { if (TURN.seq) { seqDraw(TURN.seq, nowR() - TURN.t0); return; } if (TURN.fb) { r557draw(nowR() - TURN.t0); return; } const tl = tlOf(nowR() - TURN.t0); zAt(turnZ(tl), () => drawTL(M.turn, tl)); } catch (e) {} return; }
     if (st === 'defeat' || j.diss) { const D = dissStart(u), t = nowR() - D.t0; if (t > 4) return;
+      if (u._p3 && r560ok()) { if (t < 2.05) drawP3Defeat(u, t); return; }   // R560 残忍形态的死亡：血囊爆开、干尸坠地、主干断裂化灰（48 帧）
       try { zAt(ZS, () => drawTL(M.diss, t)); if (t < .4) { const C = src(D.from); if (C && ok(C.im) && !/idle$/.test(D.from)) { ctx.save(); ctx.translate(FOOT[0], FOOT[1]); ctx.scale(ZS, ZS); ctx.translate(-FOOT[0], -FOOT[1]); ctx.globalAlpha *= 1 - sm(t / .4); const fr = C.fr; ctx.drawImage(C.im, u.x + fr[5] * C.sc, u.y + fr[6] * C.sc, fr[3] * C.sc, fr[4] * C.sc); ctx.restore(); } } } catch (e) {}
       return; }
     if (u.hurt > .85 && now - j.lastHurt > .35) { j.lastHurt = now; if (formOf(u) === 'f1') PO.hit(u, now); else j.sway = nowR(); }
@@ -467,6 +502,6 @@
     if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
 
   // R556 第三阶段出招用：起残忍形态出招图 + 放整屏特效，返回命中时刻（hitT，秒）
-  async function p3fx(e, k) { p3load(); if (!M.fx[k]) return null; await fxIdle(); await ensureFx(k, 2); const X = move(e, k, { zs: 1 }); return X; }
-  window.R486HZ = { devour, p3fx, p3Ready, p3load, playP3Turn, p9Ready, R559, on: ON, set, owns, body, demo, fiveDemo, turnDemo, playTurn, drawTL, M, TT, loadAll, poseReady, fxReady, ensureFx, state: () => ({ TURN, FXEND, MUTE }) };
+  async function p3fx(e, k) { p3load(); CAST6 = nowR(); if (!M.fx[k]) return null; await fxIdle(); await ensureFx(k, 2); const X = move(e, k, { zs: 1 }); return X; }
+  window.R486HZ = { kill6, r560ok, weak: e => { WEAK6 = nowR(); }, devour, p3fx, p3Ready, p3load, playP3Turn, p9Ready, R559, on: ON, set, owns, body, demo, fiveDemo, turnDemo, playTurn, drawTL, M, TT, loadAll, poseReady, fxReady, ensureFx, state: () => ({ TURN, FXEND, MUTE }) };
 })();
