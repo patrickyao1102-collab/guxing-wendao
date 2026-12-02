@@ -12,6 +12,9 @@ on:
       full:
         description: "另外打一个「完整版」：测试版里的全部新内容都打进包里，完全离线"
         default: "false"
+      promo:
+        description: "另外打一个「试玩版」：只带试玩五张图（演武广场、塔下荒原、彼岸花海三苑）用到的文件，完全离线"
+        default: "false"
 
 permissions:
   contents: write
@@ -61,6 +64,22 @@ jobs:
           mkdir -p android/app/src/full/assets
           cp -r release_full/. android/app/src/full/assets/
           rm -rf release_full
+      - name: 试玩版（只在手动触发、勾了 promo 时打）：只带试玩五张图用到的文件，完全离线，打开就是 ?promo=1
+        if: github.event_name == 'workflow_dispatch' && inputs.promo == 'true'
+        run: |
+          python3 tools/build_release.py release_promo --keep-test --no-scramble
+          python3 tools/promo/trim.py release_promo tools/promo/files.json
+          python3 - <<'PY'
+          import sys; sys.argv = ['x', '/tmp/x']; sys.path.insert(0, 'tools'); import build_release as b, os
+          for r, _, fs in os.walk('release_promo'):
+              for f in fs:
+                  p = os.path.join(r, f); d = open(p, 'rb').read(); open(p, 'wb').write(b.xor_bytes(d))
+          PY
+          python3 tools/make_manifest.py release_promo "promo-${GITHUB_SHA::7}"
+          mkdir -p android/app/src/promo/assets
+          cp -r release_promo/. android/app/src/promo/assets/
+          rm -rf release_promo
+          du -sh android/app/src/promo/assets
       - name: 编译
         working-directory: android
         env:
@@ -82,6 +101,7 @@ jobs:
           cp android/app/build/outputs/apk/pure/release/app-pure-release.apk out/guxing-wendao.apk
           cp android/app/build/outputs/apk/dev/release/app-dev-release.apk out/guxing-wendao-test.apk
           if [ -d android/app/src/full/assets ]; then cp android/app/build/outputs/apk/full/release/app-full-release.apk out/guxing-wendao-full.apk; fi
+          if [ -d android/app/src/promo/assets ]; then cp android/app/build/outputs/apk/promo/release/app-promo-release.apk out/guxing-wendao-promo.apk; fi
           ls -la out
       - uses: actions/upload-artifact@v4
         with: { name: guxing-wendao-apk, path: out/ }
@@ -103,4 +123,13 @@ jobs:
           name: 孤星问道 完整版（离线快照）
           body: "测试版里的全部内容都在包里，装上就能玩、完全不联网，不会自动更新（是 ${{ github.sha }} 这一刻的快照）。可以和纯净版、测试版同时安装，存档互不相通。"
           files: out/guxing-wendao-full.apk
+          prerelease: true
+      - name: 发布试玩版（单独一个 Release：promo）
+        if: github.event_name == 'workflow_dispatch' && inputs.promo == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: promo
+          name: 孤星问道 试玩版（五张图·离线）
+          body: "只有演武广场、塔下荒原、彼岸花海三苑五张图，所有素材都在包里，完全不联网。打开就是试玩：点「初入仙途」直接到演武广场。可以和纯净版、测试版、完整版同时安装，存档互不影响。构建 ${{ github.sha }}"
+          files: out/guxing-wendao-promo.apk
           prerelease: true

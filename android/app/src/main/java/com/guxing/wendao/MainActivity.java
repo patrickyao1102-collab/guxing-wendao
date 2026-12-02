@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
         setContentView(web);
         if (BuildConfig.NO_UPDATE) {                         // 完整版：整包素材都在 APK 里，不联网检查更新，直接进游戏
             gameLoaded = true;
-            web.loadUrl("https://appassets.local/index.html");
+            web.loadUrl("https://appassets.local/index.html" + BuildConfig.START_QUERY);
             return;
         }
         web.loadUrl("https://appassets.local/boot.html");
