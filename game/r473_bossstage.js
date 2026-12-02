@@ -399,7 +399,7 @@
   const VO_LOG = [];
   const BAD = new Set(); let VOA = null;
   function vo(key) { try { if (key) { VO_LOG.push([key, +(performance.now() / 1000).toFixed(2)]); if (VO_LOG.length > 60) VO_LOG.shift(); } if (!key || BAD.has(key) || !VO_HAVE.has(key)) return; if (typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode)) return; try { if (localStorage.getItem('r227_vo_off') === '1') return; } catch (e) {}
-      if (VOA) { try { VOA.pause(); } catch (e) {} } const a = new Audio('r473/vo/' + key + '.mp3'); a.volume = .95; a.onerror = () => BAD.add(key); VOA = a; a.play().catch(() => {}); } catch (e) {} }
+      if (VOA) { try { VOA.pause(); } catch (e) {} } const a = new Audio('r473/vo/' + key + '.mp3?v=2'); a.volume = .95; a.onerror = () => BAD.add(key); VOA = a; a.play().catch(() => {}); } catch (e) {} }
   const RH = window.R370_H, bossId = e => e && e._tw && BOSSID[e._tw.name];
   if (RH) {
     if (RH.charge) RH.charge = (o => function (e, text) { const id = bossId(e); if (id) { const m = /「(.+?)」/.exec(text || ''); vo(id + '_charge' + (m && MOVE[m[1]] ? '_' + MOVE[m[1]] : '')); } return o.apply(this, arguments); })(RH.charge);

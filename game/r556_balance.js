@@ -42,7 +42,7 @@
 
   async function enterP3(e, b) { try { window.R486HZ && R486HZ.p3load && R486HZ.p3load(); } catch (er) {} e._p3 = 1; e._p3go = 0; world && (S.shake = 26); S.flash = .7; S.flashColor = '#5a0010';
     try { playSnd('sfx_ult', .9); } catch (er) {}
-    H.big('残花 · 噬心', '#ff2a3a', 76); await sleep(900); VO('jiangheng_p3_enter');   // 冷笑：小云雀两次都没念出来，先不放
+    H.big('残花 · 噬心', '#ff2a3a', 76); VO('jiangheng_p3_enter'); await sleep(900);   // 冷笑：小云雀两次都没念出来，先不放
     try { await say('绛蘅', '……都要醒？好，那就一个都别走——你们的血，正好养我的花。'); } catch (er) {}
     e.atk = Math.round(e.atk * 1.25); e.spd = (e.spd || 10) + 3; e.def = Math.round((e.def || 0) * 1.1);
     floatText(e.x, e.y - e.h * .9, '攻击↑ 速度↑ 吸血↑', '#ff7a8a', 38); await sleep(500); }
