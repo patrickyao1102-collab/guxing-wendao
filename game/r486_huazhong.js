@@ -97,7 +97,7 @@
     return 'h|f2/idle'; }   // R554（作者 12-02：花刃放完「脸变得很狰狞」）：血剩三成半以下原来换「发怒」那张（皱眉瞪眼），停用——一直用定稿全貌，怒意由身上更足的红光表达
   // R554（作者 12-02）：花冢「体积太大了……召唤小怪都看不见了，适当缩小一点点」→ 形态二整株（本体、五招特效、消散）以脚点为中心缩到 0.82；
   //   一转二过场从花苞那段起慢慢从 1 缩到 0.82，接上平时那张不跳。
-  const ZS = .82;
+  const ZS = .68;   // R556（作者 12-02 19:05：「尽量再弄小一点，还是全屏的，看起来太难受了」）.82 → .68
   const BODYH = { f1: 330, f2: Math.round(420 * ZS) };
   const zAt = (zs, fn) => { if (zs === 1) return fn(); ctx.save(); ctx.translate(FOOT[0], FOOT[1]); ctx.scale(zs, zs); ctx.translate(-FOOT[0], -FOOT[1]); try { return fn(); } finally { ctx.restore(); } };
   // 作者 12-02：「小怪突然就出来了，然后突然就吸收了，这过程太短了……吸收完之后应该是变成花苞，再变成巨大的花妖」
@@ -106,7 +106,7 @@
     const ids = {}; T.assets.forEach((a, i) => { ids[a.img] = i; });
     const tc = first(ids['cut/crawl_a']), ta = first(ids['cut/absorb']), tb = first(ids['cut/bud']), to = first(ids['cut/open']);
     if ([tc, ta, tb, to].some(v => v == null)) return null;
-    const seg = [[0, Math.max(0, tc - .1), 1], [Math.max(0, tc - .1), ta, 2.2], [ta, tb, 2], [tb, to, 2], [to, 1e9, 1]];
+    const seg = [[0, Math.max(0, tc - .1), 1], [Math.max(0, tc - .1), ta, 1.5], [ta, tb, 1.5], [tb, to, 1.5], [to, 1e9, 1]];
     const toWall = tl => { let w = 0; for (const [a, b, f] of seg) { if (tl <= a) break; w += (Math.min(tl, b) - a) * f; } return w; };
     const toTL = w => { let acc = 0; for (const [a, b, f] of seg) { const d = (b - a) * f; if (w <= acc + d) return a + (w - acc) / f; acc += d; } return w; };
     return { toWall, toTL, tb, tf: first(ids['f2/idle']) || T.dur }; })();
@@ -183,7 +183,7 @@
 
   // 入梦 / 花葬（群攻）：引擎的 aoe 从调用到落伤害约 0.75 秒（喊招名、压暗）——提前起手，让伤害正好落在命中帧
   if (H.aoe) H.aoe = (o => async function (e, b, name, fxName) {
-    const k = name === '入梦' ? 'rumeng' : name === '花葬' ? 'huazang' : null;
+    const k = name === '入梦' || name === '血根汲' ? 'rumeng' : name === '花葬' ? 'huazang' : null;   // R556 血根汲借入梦的丝网特效
     if (!k || !ON() || !isBoss(e) || !poseReady(formOf(e))) return o.apply(this, arguments);
     e._r486own = 1; MUTE++; NODIM++;
     try { await fxIdle(); await ensureFx(k); const X = move(e, k), a = [...arguments]; a[3] = 'fx_tw_none';
@@ -318,7 +318,9 @@
     if (f === 'f1') { PO.draw(u, now, src, x, y, { glow, power, float: 3, back: () => aura(false, now, f), front: () => aura(true, now, f) }); return; }
     // 花冢：根盘落地，不浮；整株以脚点为轴极轻地「呼吸」（纵向 ±0.6%）；挨打不往后仰，只微微一晃 + 一圈淡白边
     const hk = nowR() - j.sway, sway = hk >= 0 && hk < .6 ? Math.sin(Math.PI * hk / .6) : 0, br = Math.sin(now * 1.1) * .006;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(-.01 * sway); ctx.scale(ZS, ZS * (1 + br));
+    if (u._p3) { const pr = .75 + .25 * Math.sin(nowR() * 5.2), g = ctx.createRadialGradient(x, y - 190, 20, x, y - 190, 330); g.addColorStop(0, `rgba(255,20,45,${.42 * pr})`); g.addColorStop(.55, `rgba(150,0,25,${.22 * pr})`); g.addColorStop(1, 'rgba(80,0,10,0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - 340, y - 520, 680, 600); ctx.restore(); }   // R556 残花·噬心：身后翻涌的血光
+    ctx.save(); if (u._p3) ctx.filter = 'saturate(1.55) brightness(.8) contrast(1.22) hue-rotate(-8deg)';   // R556：暗血色调（正式残忍形态美术之后换）
+    ctx.translate(x, y); ctx.rotate(-.01 * sway); ctx.scale(ZS, ZS * (1 + br));
     PO.draw(u, now, src, 0, 0, { glow: sway > .05 ? [255, 236, 230] : glow, power: sway > .05 ? Math.max(power, .5 * sway) : power, float: 0, front: () => aura(true, now, f) });
     ctx.restore(); }
 

@@ -1,0 +1,66 @@
+// ================= R556 · 一层首领绛蘅难度与三阶段 + 控制抗性（作者 12-02，只进测试版）=================
+// 作者原话：「淋雪的冰封对 BOSS 应该是无效的……对精英怪的话，冰冻也是大幅概率降低的。不然……BOSS 几乎不放技能」
+//          「人物行动速度也太快了，一下就把 BOSS 打死了，一点难度都没有」
+//          「P 一 P 二还得加技能，最后一个 P 三阶段百分之十的血的时候，吸血要大幅度增加……攻击要更加绚丽残忍……P 三有个残忍形态」
+//
+// ① 控制抗性（冰封、眩晕都走 SK4 的 immune，index.html 里留了 CTRL_RESIST 挂点）：首领一律免疫；精英 75% 抵抗。
+// ② 绛蘅更耐打：血 ×1.5，速度 +2。
+// ③ 新招：
+//    形态一（花中人）加「花缚」——花根从地下缠住一人：伤害 0.8，被缚的人下一轮动不了。四手一轮：花刃 / 花缚 / 花刃 / 入梦蓄力→入梦。
+//    形态二（花冢）加「血根汲」——血根扎进全队，按打出伤害的一半回血。五手一轮：刀瓣 / 血根汲 / 刀瓣 / 花葬蓄力→花葬（花开照旧穿插）。
+// ④ 第三阶段「残花 · 噬心」：形态二血掉到一成时触发（一下打穿也会先停在一成，让她变）。
+//    全身转成暗血色、红光翻涌；攻击 +25%、速度 +3；每回合出手两次；所有伤害按 60% 吸回（每回合最多回 6% 血，整个阶段最多回 35%）。
+//    两个新招轮着放：「千刃血华」——花刃连斩全队五刀；「噬心」——专挑血最多的人，2.2 倍伤害，吸满。
+//    （残忍形态的正式美术之后让 Codex 画；现在先用定稿花冢加暗血色调和红光顶着。）
+(function () {
+  const AI = window.R370_AI, H = window.R370_H; if (!AI || !H || !AI.tw_bianhua) return;
+  const isBoss = u => !!(u && (u.boss || u._tw));
+  const isElite = u => !!(u && !isBoss(u) && (u.elite || u._ny === 'meng_kui_shou' || u.tier === 'purple' || /^精英/.test(u.name || '')));
+  window.CTRL_RESIST = u => { try { if (!u || u.side === 'hero') return false; if (isBoss(u)) return true; if (isElite(u)) return Math.random() < .75; } catch (e) {} return false; };
+
+  const JH = u => u && u._tw && u._tw.n === 1;
+  // ② 开打时：血 ×1.5、速度 +2
+  startBattle = (o => function (cfg) { try { for (const u of (cfg && cfg.enemies) || []) if (JH(u) && !u._r556) { u._r556 = 1; u.maxhp = Math.round(u.maxhp * 1.5); u.hp = u.maxhp; u.spd = (u.spd || 10) + 2; } } catch (e) {} return o.apply(this, arguments); })(startBattle);
+
+  const alive = b => b.heroes.filter(u => u.alive);
+  const sumHp = b => b.heroes.reduce((s, u) => s + (u.alive ? u.hp : 0), 0);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  // 打出多少就按比例吸回来
+  async function drain(e, b, k, fn, capK = 1) { const h0 = sumHp(b); const r = await fn(); const dealt = Math.max(0, h0 - sumHp(b));
+    let heal = Math.round(dealt * k); if (e._p3) { heal = Math.min(heal, Math.round(e.maxhp * .06), Math.max(0, Math.round(e.maxhp * .35) - (e._p3heal || 0))); e._p3heal = (e._p3heal || 0) + heal; }
+    heal = Math.min(heal * capK, e.maxhp - e.hp); if (heal > 0 && e.alive) { e.hp += heal; floatText(e.x, e.y - e.h * .85, '吸血 +' + heal, '#ff4a5a', 46); try { playSnd('sfx_heal', .6); } catch (er) {} await sleep(350); } return r; }
+
+  // ④ 一成血：先停在一成，下一手变
+  applyDamage = (o => function (t, d) { try { if (JH(t) && t._ph2 && !t._p3 && !t._p3go && t.alive) { const lim = Math.round(t.maxhp * .1); if (t.hp - d < lim) { arguments[1] = Math.max(0, t.hp - lim); t._p3go = 1; t.gauge = 999; } } } catch (e) {} return o.apply(this, arguments); })(applyDamage);
+
+  async function enterP3(e, b) { e._p3 = 1; e._p3go = 0; world && (S.shake = 26); S.flash = .7; S.flashColor = '#5a0010';
+    try { playSnd('sfx_ult', .9); } catch (er) {}
+    H.big('残花 · 噬心', '#ff2a3a', 76); await sleep(900);
+    try { await say('绛蘅', '……都要醒？好，那就一个都别走——你们的血，正好养我的花。'); } catch (er) {}
+    e.atk = Math.round(e.atk * 1.25); e.spd = (e.spd || 10) + 3; e.def = Math.round((e.def || 0) * 1.1);
+    floatText(e.x, e.y - e.h * .9, '攻击↑ 速度↑ 吸血↑', '#ff7a8a', 38); await sleep(500); }
+
+  const P3_MOVES = [
+    async (e, b) => { H.big('千刃血华', '#ff2a3a', 70); await sleep(450); for (let i = 0; i < 5; i++) { const hs = alive(b); if (!hs.length) break; await drain(e, b, .6, () => H.strike(e, b, pick(hs), null, .42, 'fx3_slash_gold')); S.shake = 10; } },
+    async (e, b) => { const hs = alive(b); if (!hs.length) return; const P = hs.slice().sort((a, c) => c.hp - a.hp)[0]; S.flash = .5; S.flashColor = '#8a0012'; await drain(e, b, 1, () => H.strike(e, b, P, '噬心', 2.2, 'fx3_burst_red')); S.shake = 22; } ];
+
+  const orig = AI.tw_bianhua;
+  AI.tw_bianhua = async function (e, b) {
+    try {
+      // 第三阶段
+      if (e._ph2 && (e._p3go || e._p3)) { if (!e._p3) await enterP3(e, b);
+        for (let k = 0; k < 2 && e.alive && alive(b).length; k++) { e._p3i = (e._p3i || 0) + 1; await P3_MOVES[e._p3i % 2](e, b); await sleep(300); }
+        return true; }
+      // 形态一：t===1 那手换成花缚
+      if (!e._ph2 && !e._turnNow && e.turn % 4 === 1) { const hs = alive(b); if (hs.length) { const P = pick(hs);
+          await H.strike(e, b, P, '花缚', .8, 'fx3_slash_gold');
+          if (P.alive) { P.gauge = Math.min(P.gauge, -100); floatText(P.x, P.y - P.h - 30, '花缚', '#ff8aa0', 38); } return true; } }
+      // 形态二：t===1 那手换成血根汲（花开优先，照原来走）
+      if (e._ph2 && e.turn % 4 === 1 && !e._r556bl) { const fl = H.addsAlive(b, e), bloom = (!e._bl1 && e.turn === 1) || (!e._bl2 && e._bl1 && e.hp < e.maxhp * .25);
+        if (!(bloom && fl.length < 2)) { await drain(e, b, .5, () => H.aoe(e, b, '血根汲', 'fx3_burst_red', .75, '#ff3a4a')); return true; } }
+    } catch (er) { console.warn('R556', er); }
+    return orig.apply(this, arguments); };
+
+  // 残忍形态：先用暗血色调顶着（R486 画本体时套滤镜 + 身后一圈翻涌的红光）
+  window.R556 = { isBoss, isElite, JH, enterP3 };
+})();
