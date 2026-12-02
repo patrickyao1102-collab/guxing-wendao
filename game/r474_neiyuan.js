@@ -269,8 +269,8 @@
   function make(kind, lvB = 4) {
     const m = makeEnemy('tw_mengkui', lvB); m._ny = kind; m._wx = 'mu';
     if (kind === 'meng_pu') { m.name = '梦仆'; m.hp = m.maxhp = Math.round(m.maxhp * .9); m.atk = Math.round(m.atk * 1.08); m.spd += 1; }
-    if (kind === 'meng_pu_shou') { m.name = '精英·梦仆首'; m.hp = m.maxhp = Math.round(m.maxhp * 2.4); m.atk = Math.round(m.atk * 1.25); m.lv = 13; }
-    if (kind === 'meng_kui_shou') { m.name = '精英·梦傀首'; m.hp = m.maxhp = Math.round(m.maxhp * 2.4); m.atk = Math.round(m.atk * 1.2); m.lv = 13; }
+    if (kind === 'meng_pu_shou') { m.name = '梦仆首领'; m.hp = m.maxhp = Math.round(m.maxhp * 2.4); m.atk = Math.round(m.atk * 1.25); m.lv = 13; }
+    if (kind === 'meng_kui_shou') { m.name = '梦傀首领'; m.hp = m.maxhp = Math.round(m.maxhp * 2.4); m.atk = Math.round(m.atk * 1.2); m.lv = 13; }
     m.name += ' Lv' + (kind === 'meng_kui_shou' || kind === 'meng_pu_shou' ? 13 : 12); m.h = BODY(kind); return m; }
   async function fight(kinds, o = {}) {
     const ens = kinds.map(k => make(k)); for (const k of kinds) load(k);
