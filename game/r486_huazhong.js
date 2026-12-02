@@ -81,7 +81,21 @@
     if (a === 'atk_huaren') return +i >= 11 ? 'f1/huakai' : 'f1/rumeng';    // 花刃：扬臂 → 前送
     if (a === 'atk_rumeng') return +i >= 15 ? 'f1/rumeng' : 'f1/huakai';
     return 'f1/idle'; }
-  const src = key => srcImg(key.startsWith('h|') ? key.slice(2) : map474(key));
+  // R558（Codex 12-02）残花·噬心：第三阶段整套换成残忍形态——同画布、同脚点，直接顶替花冢定稿；平时站姿是 12 帧血光呼吸循环
+  const P3D = 'r558/', P3V = '?v=1', P3IM = {};
+  const p3im = n => { let im = P3IM[n]; if (!im) { im = P3IM[n] = new Image(); im.decoding = 'async'; im.src = P3D + 'pose/' + n + '.webp' + P3V; } return im; };
+  const p3Ready = () => ['idle', 'cast', 'charge', 'idle_loop'].every(n => ok(p3im(n)));
+  let P3NOW = false;
+  const P3MAP = n => (n === 'f2/defeat' ? null : n === 'f2/charge' ? ['charge', 'f2/charge'] : (n === 'f2/idle' || n === 'f2/anger') ? ['idle', 'f2/idle'] : ['cast', 'f2/huaren']);
+  function p3src(n) { const m = P3MAP(n); if (!m) return null; const b = srcImg(m[1]); if (!b) return null;
+    if (m[0] === 'idle') { const i = Math.floor(nowR() * 12) % 12, f = b.fr; return { im: p3im('idle_loop'), fr: [0, i * f[3], 0, f[3], f[4], f[5], f[6]], sc: b.sc }; }
+    return { im: p3im(m[0]), fr: b.fr, sc: b.sc }; }
+  const src = key => { const n = key.startsWith('h|') ? key.slice(2) : map474(key); if (P3NOW && p3Ready()) { const o = p3src(n); if (o) return o; } return srcImg(n); };
+  // 两招整屏特效（千刃血华 / 噬心）：Codex 按花冢 0.68 的位置画在整屏坐标里，所以放的时候不再缩（zs = 1）
+  try { fetch(P3D + 'fx.json' + P3V).then(r => r.json()).then(J => { for (const [k, hit, n] of [['qianren', 6, 23], ['shixin', 12, 22]]) { if (!J[k]) continue;
+      M.fx[k] = { name: k, n, ticks: Array(n).fill(1), hit, pose: 4, idle: n - 1, heal: null, cast: [430, 448], charge: [430, 448], party: M.fx.huaren.party, b: J[k].b, f: J[k].f, dir: '../r558/fx/', pad: 2 };
+      const a = [0]; for (const d of M.fx[k].ticks) a.push(a[a.length - 1] + d / 24); TT[k] = a; } }).catch(() => {}); } catch (e) {}
+  const p3load = () => { ['idle', 'cast', 'charge', 'idle_loop'].forEach(n => dec(p3im(n))); for (const k of ['qianren', 'shixin']) if (M.fx[k]) fxLoad(k); };
 
   // ---------- 她是谁、归不归我 ----------
   const isBoss = u => !!(u && u.side === 'enemy' && u._tw && u._tw.n === 1);
@@ -316,12 +330,13 @@
     const f = formOf(u), j = HZ(u), [x, y] = [u.x + (u.ox || 0), u.y + (u.oy || 0)], [glow, p0] = GLOW[st] || GLOW.normal;
     let power = st === 'smirk' ? p0 * (.75 + .25 * Math.sin(now * 3)) : p0; if (f === 'f2') power *= .55;
     if (f === 'f1') { PO.draw(u, now, src, x, y, { glow, power, float: 3, back: () => aura(false, now, f), front: () => aura(true, now, f) }); return; }
+    P3NOW = !!u._p3; const p3art = P3NOW && p3Ready(); if (P3NOW && !p3art) p3load();
     // 花冢：根盘落地，不浮；整株以脚点为轴极轻地「呼吸」（纵向 ±0.6%）；挨打不往后仰，只微微一晃 + 一圈淡白边
     const hk = nowR() - j.sway, sway = hk >= 0 && hk < .6 ? Math.sin(Math.PI * hk / .6) : 0, br = Math.sin(now * 1.1) * .006;
     if (u._p3) { const pr = .75 + .25 * Math.sin(nowR() * 5.2), g = ctx.createRadialGradient(x, y - 190, 20, x, y - 190, 330); g.addColorStop(0, `rgba(255,20,45,${.42 * pr})`); g.addColorStop(.55, `rgba(150,0,25,${.22 * pr})`); g.addColorStop(1, 'rgba(80,0,10,0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - 340, y - 520, 680, 600); ctx.restore(); }   // R556 残花·噬心：身后翻涌的血光
-    ctx.save(); if (u._p3) ctx.filter = 'saturate(1.55) brightness(.8) contrast(1.22) hue-rotate(-8deg)';   // R556：暗血色调（正式残忍形态美术之后换）
+    ctx.save(); if (u._p3 && !p3art) ctx.filter = 'saturate(1.55) brightness(.8) contrast(1.22) hue-rotate(-8deg)';   // 残忍形态图还没到时的临时调色   // R556：暗血色调（正式残忍形态美术之后换）
     ctx.translate(x, y); ctx.rotate(-.01 * sway); ctx.scale(ZS, ZS * (1 + br));
-    PO.draw(u, now, src, 0, 0, { glow: sway > .05 ? [255, 236, 230] : glow, power: sway > .05 ? Math.max(power, .5 * sway) : power, float: 0, front: () => aura(true, now, f) });
+    try { PO.draw(u, now, src, 0, 0, { glow: sway > .05 ? [255, 236, 230] : glow, power: sway > .05 ? Math.max(power, .5 * sway) : power, float: 0, front: () => aura(true, now, f) }); } finally { P3NOW = false; }
     ctx.restore(); }
 
   // 接进引擎的 drawUnit：影子 / 血条 / 名字照旧（引擎画），本体换成这里的图；过场、消散时整个换成时间轴
@@ -393,5 +408,7 @@
     const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r486]')) add(); }).observe(p, { childList: true }); };
     if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
 
-  window.R486HZ = { on: ON, set, owns, body, demo, fiveDemo, turnDemo, playTurn, drawTL, M, TT, loadAll, poseReady, fxReady, ensureFx, state: () => ({ TURN, FXEND, MUTE }) };
+  // R556 第三阶段出招用：起残忍形态出招图 + 放整屏特效，返回命中时刻（hitT，秒）
+  async function p3fx(e, k) { p3load(); if (!M.fx[k]) return null; await fxIdle(); await ensureFx(k, 2); const X = move(e, k, { zs: 1 }); return X; }
+  window.R486HZ = { p3fx, p3Ready, p3load, on: ON, set, owns, body, demo, fiveDemo, turnDemo, playTurn, drawTL, M, TT, loadAll, poseReady, fxReady, ensureFx, state: () => ({ TURN, FXEND, MUTE }) };
 })();

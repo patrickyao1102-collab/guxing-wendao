@@ -20,7 +20,7 @@
 
   const JH = u => u && u._tw && u._tw.n === 1;
   // ② 开打时：血 ×1.5、速度 +2
-  startBattle = (o => function (cfg) { try { for (const u of (cfg && cfg.enemies) || []) if (JH(u) && !u._r556) { u._r556 = 1; u.maxhp = Math.round(u.maxhp * 1.5); u.hp = u.maxhp; u.spd = (u.spd || 10) + 2; } } catch (e) {} return o.apply(this, arguments); })(startBattle);
+  startBattle = (o => function (cfg) { try { for (const u of (cfg && cfg.enemies) || []) if (JH(u) && !u._r556) { u._r556 = 1; u.maxhp = Math.round(u.maxhp * 1.5); u.hp = u.maxhp; u.spd = (u.spd || 10) + 2; setTimeout(() => { try { window.R486HZ && R486HZ.p3load && R486HZ.p3load(); } catch (er) {} }, 8000); } } catch (e) {} return o.apply(this, arguments); })(startBattle);
 
   const alive = b => b.heroes.filter(u => u.alive);
   const sumHp = b => b.heroes.reduce((s, u) => s + (u.alive ? u.hp : 0), 0);
@@ -33,16 +33,27 @@
   // ④ 一成血：先停在一成，下一手变
   applyDamage = (o => function (t, d) { try { if (JH(t) && t._ph2 && !t._p3 && !t._p3go && t.alive) { const lim = Math.round(t.maxhp * .1); if (t.hp - d < lim) { arguments[1] = Math.max(0, t.hp - lim); t._p3go = 1; t.gauge = 999; } } } catch (e) {} return o.apply(this, arguments); })(applyDamage);
 
-  async function enterP3(e, b) { e._p3 = 1; e._p3go = 0; world && (S.shake = 26); S.flash = .7; S.flashColor = '#5a0010';
+  async function enterP3(e, b) { try { window.R486HZ && R486HZ.p3load && R486HZ.p3load(); } catch (er) {} e._p3 = 1; e._p3go = 0; world && (S.shake = 26); S.flash = .7; S.flashColor = '#5a0010';
     try { playSnd('sfx_ult', .9); } catch (er) {}
     H.big('残花 · 噬心', '#ff2a3a', 76); await sleep(900);
     try { await say('绛蘅', '……都要醒？好，那就一个都别走——你们的血，正好养我的花。'); } catch (er) {}
     e.atk = Math.round(e.atk * 1.25); e.spd = (e.spd || 10) + 3; e.def = Math.round((e.def || 0) * 1.1);
     floatText(e.x, e.y - e.h * .9, '攻击↑ 速度↑ 吸血↑', '#ff7a8a', 38); await sleep(500); }
 
+  // R558 到了：两招用 Codex 画的整屏特效（千刃血华五刀落在第 6/8/10/12/14 帧，噬心在第 12 帧抽心）；没到就退回原来借花刃的打法
+  const HZ = () => window.R486HZ && R486HZ.p3fx && R486HZ.M && R486HZ.M.fx.qianren && R486HZ.M.fx.shixin;
+  const atT = async (t0, s) => { const w = t0 + s * 1000 - performance.now(); if (w > 0) await sleep(w); };
+  function hit(e, P, mult) { let { d, crit } = dmgCalc(e, P, mult, .08); d = Math.round(d * H.guard(P)); applyDamage(P, d, crit); return d; }
+  async function drainN(e, dealt, k) { let heal = Math.round(dealt * k); heal = Math.min(heal, Math.round(e.maxhp * .06), Math.max(0, Math.round(e.maxhp * .35) - (e._p3heal || 0))); e._p3heal = (e._p3heal || 0) + heal;
+    heal = Math.min(heal, e.maxhp - e.hp); if (heal > 0 && e.alive) { e.hp += heal; floatText(e.x, e.y - e.h * .85, '吸血 +' + heal, '#ff4a5a', 46); try { playSnd('sfx_heal', .6); } catch (er) {} await sleep(350); } }
   const P3_MOVES = [
-    async (e, b) => { H.big('千刃血华', '#ff2a3a', 70); await sleep(450); for (let i = 0; i < 5; i++) { const hs = alive(b); if (!hs.length) break; await drain(e, b, .6, () => H.strike(e, b, pick(hs), null, .42, 'fx3_slash_gold')); S.shake = 10; } },
-    async (e, b) => { const hs = alive(b); if (!hs.length) return; const P = hs.slice().sort((a, c) => c.hp - a.hp)[0]; S.flash = .5; S.flashColor = '#8a0012'; await drain(e, b, 1, () => H.strike(e, b, P, '噬心', 2.2, 'fx3_burst_red')); S.shake = 22; } ];
+    async (e, b) => { H.big('千刃血华', '#ff2a3a', 70);
+      if (HZ()) { const t0 = performance.now(), X = await R486HZ.p3fx(e, 'qianren'); if (X) { let dealt = 0; for (const f of [6, 8, 10, 12, 14]) { await atT(t0, (f - 1) / 24 + .05); const hs = alive(b); if (!hs.length) break; dealt += hit(e, pick(hs), .42); try { playSnd('sfx_hit_heavy', .7); } catch (er) {} S.shake = 9; }
+          await atT(t0, X.idleT); await drainN(e, dealt, .6); return; } }
+      await sleep(450); for (let i = 0; i < 5; i++) { const hs = alive(b); if (!hs.length) break; await drain(e, b, .6, () => H.strike(e, b, pick(hs), null, .42, 'fx3_slash_gold')); S.shake = 10; } },
+    async (e, b) => { const hs = alive(b); if (!hs.length) return; const P = hs.slice().sort((a, c) => c.hp - a.hp)[0];
+      if (HZ()) { H.big('噬心', '#ff2a3a', 70); const t0 = performance.now(), X = await R486HZ.p3fx(e, 'shixin'); if (X) { await atT(t0, X.hitT + .05); S.flash = .45; S.flashColor = '#8a0012'; const d = P.alive ? hit(e, P, 2.2) : 0; S.shake = 22; await atT(t0, X.idleT); await drainN(e, d, 1); return; } }
+      S.flash = .5; S.flashColor = '#8a0012'; await drain(e, b, 1, () => H.strike(e, b, P, '噬心', 2.2, 'fx3_burst_red')); S.shake = 22; } ];
 
   const orig = AI.tw_bianhua;
   AI.tw_bianhua = async function (e, b) {
