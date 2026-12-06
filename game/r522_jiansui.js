@@ -95,6 +95,7 @@
       ['裴昭', '叶道友，我远远见过那花妖，她腕上系着一枚青色剑穗，是知微的贴身之物。我们结为道侣那日互换了剑穗，见剑穗如见人。', () => pose('guA', 'stand_alert_to_plead', 'plead')],
       ['裴昭', '你们若去会那花妖，可否替我把剑穗取回来？'],
       ['叶孤星', '好。你守住灵台，千万别睡。'],
+      ['裴昭', '我先回内苑守着知微。剑穗的事，托付你们了。'],   // r599（12-04 主会话定）：补一句交代他去了内苑，说完淡出
       ['云霆', '……走。', () => pose('guA', 'stand_alert')]],
     // 打赢绛蘅以后才第一次见到裴昭：剑穗已经在身上
     s1had: [['叶孤星', '那花妖已经被我斩了，这枚剑穗是从她腕上落下的。']],
@@ -102,7 +103,8 @@
     s2: [
       ['', '（花海深处凭空浮着一座云雾缭绕的小仙府。府前竹影摇动，一名素衣女修正一招一式地练剑，身边一位白发女冠含笑看着，不时伸手替她扶正剑锋。）'],
       ['裴昭', '知微……', () => { pose('guC', 'stand_alert'); }],
-      ['星旋', '别过去！这方寸仙府是她的梦境，你强行闯进去，梦境反噬，伤的是她的神魂。'],
+      ['星旋', '小子，拦住他！梦里硬闯，梦境反噬，两个都得陷进去。'],   // r599（12-04 主会话定）：裴昭听不见星旋——星旋只提醒叶孤星，由叶孤星出声拦
+      ['叶孤星', '裴兄，别过去！硬闯进去，梦境会反噬——你和她都出不来。'],
       ['裴昭', '那位白发女冠……是她的师尊。三年前护她渡劫，力竭兵解了。知微常说，此生最大的遗憾，就是没能再陪师尊好好练一次剑。'],
       ['师尊', '剑意稳了。微儿，往后师尊不在，你的剑也要这般稳。', () => { DREAM.lesson = 'focus'; }],
       ['沈知微', '（笑着落泪）师尊，您看，弟子练成了。弟子哪儿也不去了，就留在这儿陪您。'],
@@ -194,7 +196,7 @@
       if (!ACT.guC || r.s3) actor('guC', 'gu', 'stand_alert', { x0: POS.guC[0], flip: true }); } }
   async function talkA() { const { s, r } = state();
     if (s >= 1) { await L(TX.s1again); return true; }
-    world.locked = true; try { await L(TX.s1); st().s = 1; toast('接取支线：同心剑穗 —— ' + Q.goal, 2600);
+    world.locked = true; try { await L(TX.s1); await new Promise(res => { const A = ACT.guA, t0 = performance.now(); if (!A) return res(); const iv = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / 900); A.a = 1 - k; if (k >= 1) { clearInterval(iv); res(); } }, 16); });   /* r599：说完「我先回内苑」淡出 */ st().s = 1; try { world.actors = world.actors.filter(a => !(a.npc && a.npc.r522 === 'a' && a.npc.name === '裴昭')); } catch (e) {}   /* r599：当场撤掉外苑点击点 */ toast('接取支线：同心剑穗 —— ' + Q.goal, 2600);
       if (cleared() && !r.jsGot && itemCount(JS) < 1) { await L(TX.s1had); await giveJS('花妖腕上'); } } finally { world.locked = false; } return true; }
   async function scene2() { const r = R(); if (r.s2) return; r.s2 = 1; world.locked = true;
     try { ACT.guC && pose('guC', 'stand_alert'); await L(TX.s2); } finally { world.locked = false; } }
@@ -209,7 +211,7 @@
     const spot = (name, x, y, talk, cond, h = 120) => { const [c, r] = P(x, y); def.npcs.push({ key: 'none', c, r, name, hidden: true, h, wander: false, r522: z, cond, talk: async () => { try { await talk(); } catch (e) { console.warn('R522', e); world.locked = false; } return true; } }); };
     const ob = (k, x, y, w, h, sy) => objs.push({ id: 'r522_obj', uid: 'r522_' + z + '_' + k, img: def.baked.ground, r522: { z, k }, x: x - w / 2, y: y - h, w, h, sy: sy == null ? y : sy, flat: false, flip: false, noBlock: true, noPre: true });
     if (z === 'a') { ob('sword', POS.sword[0], POS.sword[1], 180, 185, POS.sword[1] - 4); ob('guA', POS.guA[0], POS.guA[1], 200, 240);
-      spot('裴昭', POS.guA[0], POS.guA[1], talkA, () => st().s < 3 && !R().gone); }
+      spot('裴昭', POS.guA[0], POS.guA[1], talkA, () => st().s < 1 && !R().gone); }   // r599（12-04 通跑）：接下以后外苑不画他了，点击点也撤掉（原来 s<3，点空地还能听见他说话）
     if (z === 'c') { ob('abode', POS.abode[0], POS.abode[1], AB.w, AB.h, 2376); ob('amist', AM.x + AM.w / 2, AM.y + AM.h, AM.w, AM.h, 3290); ob('shen', POS.shen[0], POS.shen[1], 300, 240); ob('guC', POS.guC[0], POS.guC[1], 300, 240);
       spot('沈知微', POS.shen[0], POS.shen[1], talkC, () => st().s < 3, 100); spot('裴昭', POS.guC[0], POS.guC[1], talkC, () => st().s >= 1 && st().s < 3); }
     ob('bub', def.baked.w / 2, def.baked.h, def.baked.w, def.baked.h, 1e7); }   // 气泡、光：最后画，压在所有东西上面

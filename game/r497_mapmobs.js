@@ -34,9 +34,13 @@
     tw_huayan: { id: 'huayan', H: 84, lift: 20 },
     tw_mengkui: { id: 'mengkui', H: 88, lift: 18 },
     tw_xuedie: { id: 'xuedie', H: 82, lift: 10 },
-    tw_shini: { id: 'shini', H: 70, lift: 4 } };
+    tw_shini: { id: 'shini', H: 70, lift: 4 },
+    // r599b（12-04）：二～六层的怪（R415 图集；五、六层新怪的图在 r599/m，META 由 r599b 补）
+    tw_xuewei: { id: 'xuewei', H: 88, lift: 4 }, tw_bingjia: { id: 'bingjia', H: 90, lift: 4 }, tw_shuanglang: { id: 'shuanglang', H: 74, lift: 4 }, tw_nukui: { id: 'nukui', H: 84, lift: 6 },
+    tw_jiaowei: { id: 'jiaowei', H: 88, lift: 6 }, tw_shuiling: { id: 'shuiling', H: 78, lift: 16 }, tw_huiyu: { id: 'huiyu', H: 80, lift: 18 }, tw_dantong: { id: 'dantong', H: 80, lift: 4 },
+    tw_wajia: { id: 'wajia', H: 70, lift: 4 }, tw_chuanyan: { id: 'chuanyan', H: 76, lift: 4 }, tw_yinbing: { id: 'yinbing', H: 92, lift: 6 }, tw_dengyong: { id: 'dengyong', H: 80, lift: 4 } };
   const lookOf = a => (a && a.fire && LOOK[a.mob] && META[LOOK[a.mob].id] ? LOOK[a.mob] : null);
-  const zoneOf = () => { const m = world && world.mapName; return m === 'wyt_f1a' ? 'a' : m === 'wyt_f1b' ? 'b' : m === 'wyt_f1c' ? 'c' : null; };
+  const zoneOf = () => { const m = world && world.mapName; return m === 'wyt_f1a' ? 'a' : m === 'wyt_f1b' ? 'b' : m === 'wyt_f1c' ? 'c' : /^wyt_f[2-6][abc]$/.test(m || '') ? 'x' : null; };   // r599b（12-04）：二～六层的明雷也画成怪物小模型（原来是绿色小鬼火）
   // 这只归不归我画：外苑 / 中苑全归；内苑只管不是梦傀的（梦傀交给 r473 的走路梦傀）
   function mine(a) { if (!ON || !a || !a.fire || a.hidden) return false; const z = zoneOf(); if (!z) return false; const L = lookOf(a); if (!L) return false;
     if (z === 'c' && a.mob === 'tw_mengkui') return false; return true; }
@@ -78,7 +82,7 @@
     c = C.tint[tier] = document.createElement('canvas'); c.width = C.w; c.height = C.h; const g = c.getContext('2d');
     g.drawImage(C.glow, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = rgba(T.c, 1); g.fillRect(0, 0, C.w, C.h); return c; }
   // 进一层就把四只的图先拉下来（不等碰到第一只才开始下）
-  let warmed = false; function warm() { if (warmed) return; warmed = true; for (const L of Object.values(LOOK)) if (META[L.id]) src(L.id); }
+  let warmed = null; function warm() { const m = world && world.mapName; if (warmed === m) return; warmed = m; const ty = (world.map && world.map.def && world.map.def.mobs && world.map.def.mobs.types) || Object.keys(LOOK); for (const t of ty) { const L = LOOK[t]; if (L && META[L.id]) src(L.id); } }   // r599b：只拉这张图会刷的怪（原来一进塔把所有怪的大图都拉下来）
 
   // ---------- 每只的动画状态 ----------
   function J(a) { return a._r497 || (a._r497 = { ph: Math.random() * 20, face: 1, faceT: 1, glow: 0, lean: 0, last: 0 }); }

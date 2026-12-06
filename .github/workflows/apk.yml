@@ -57,7 +57,7 @@ jobs:
           mkdir -p android/app/src/pure/assets
           cp -r release/. android/app/src/pure/assets/
       - name: 完整版（只在手动触发、勾了 full 时打）：测试版全部内容 + 去测试面板 + 加扰，完全离线
-        if: github.event_name == 'workflow_dispatch' && inputs.full == 'true'
+        if: (github.event_name == 'workflow_dispatch' && inputs.full == 'true') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full]'))
         run: |
           python3 tools/build_release.py release_full --keep-test
           python3 tools/make_manifest.py release_full "full-${GITHUB_SHA::7}"
@@ -116,7 +116,7 @@ jobs:
             out/guxing-wendao-test.apk
           prerelease: false
       - name: 发布完整版（单独一个 Release：full）
-        if: github.event_name == 'workflow_dispatch' && inputs.full == 'true'
+        if: (github.event_name == 'workflow_dispatch' && inputs.full == 'true') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full]'))
         uses: softprops/action-gh-release@v2
         with:
           tag_name: full

@@ -46,7 +46,8 @@
   const nowS = () => performance.now() / 1000;
 
   // R562 梦仆首的配音（小云雀，r473/vo/mps_*.mp3）：单独一条声道，静音 / 关配音时不放；两招音效走 R474SND（r481/sfx/ny_siren_hit、ny_wansiqianhun_hit）
-  let MVA = null; const mvo = k => { try { if (typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode)) return; try { if (localStorage.getItem('r227_vo_off') === '1') return; } catch (e) {} if (MVA) MVA.pause(); MVA = new Audio('r473/vo/' + k + '.mp3?v=1'); MVA.volume = .95; MVA.play().catch(() => {}); } catch (e) {} };
+  let MVA = null; const mvo = k => { try { if (typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode)) return; try { if (localStorage.getItem('r227_vo_off') === '1') return; } catch (e) {} const kui = /^mks_|^abk_/.test(k); if (kui) { if (MVB) MVB.pause(); MVB = new Audio('r473/vo/' + k + '.mp3?v=' + (/^abk_l/.test(k) ? 4 : 3)); MVB.volume = .95; MVB.play().catch(() => {}); return; } if (MVA) MVA.pause(); MVA = new Audio('r473/vo/' + k + '.mp3?v=' + (k === 'abp_l3' ? 5 : k === 'mps_absorbed' || /^abp_l/.test(k) ? 4 : 1)); MVA.volume = .95; MVA.play().catch(() => {}); } catch (e) {} };   // 作者 12-05 03:51：女的梦傀首领也要配音 → mks_* 走自己的声道（两只首领是不同的人，可以叠着说，但不互相掐断）
+  let MVB = null; const mvoStop = () => { try { if (MVA) MVA.pause(); if (MVB) MVB.pause(); } catch (e) {} };
   try { SND.map.ny_siren_hit = 'r481/sfx/ny_siren_hit.mp3'; SND.map.ny_wansiqianhun_hit = 'r481/sfx/ny_wansiqianhun_hit.mp3'; } catch (e) {}
   const KINDS = ['meng_pu', 'meng_kui', 'meng_kui_shou', 'meng_pu_shou'];   // R562（12-03）加精英梦仆首
   const CN = { meng_pu: '梦仆', meng_kui: '梦傀', meng_kui_shou: '梦傀首', meng_pu_shou: '梦仆首' };
@@ -112,12 +113,12 @@
     if (!isNY(u) || !ready(u._ny)) return orig.apply(this, arguments);
     const now = nowS(), j = J(u);
     if (dead(u)) {   // 死：定稿图停住，从脚往头化成梦丝和灰色光点飘散；散完连影子都不画
-      if (!j.deadSnd) { j.deadSnd = 1; SND.play('ny_' + u._ny + '_defeat'); if (u._ny === 'meng_pu_shou') mvo('mps_defeat'); }
+      if (!j.deadSnd) { j.deadSnd = 1; if (!u._absorbed) SND.play('ny_' + u._ny + '_defeat');   /* 被吸进花苞的不再喊死亡台词（已经在哭骂了） */ if (u._ny === 'meng_pu_shou' && !u._absorbed) mvo('mps_defeat'); }
       if (j.gone) return; const D = u._ps && u._ps.diss;
       if (!D || now - D.t0 < PO.DUR * .5) { const k0 = u.key, vk0 = u._vk; u.key = NKEY; u._vk = undefined; CUR = { done: true }; try { orig.apply(this, arguments); } catch (e) {} finally { u.key = k0; u._vk = vk0; CUR = null; } }   // 只要影子：老梦傀的倒下别画出来
       if (!PO.dissolve(u, now, srcOf(u._ny), KEY(POSE[u._ny].still), u.x + (u.ox || 0), u.y + (u.oy || 0), 'dream')) j.gone = 1;
       return; }
-    if (u.hurt > .85 && now - j.lastHurt > .35) { j.lastHurt = now; PO.hit(u, now); SND.play('ny_' + u._ny + '_hurt'); if (u._ny === 'meng_pu_shou' && !j.hv && u.hp < u.maxhp * .6) { j.hv = 1; mvo('mps_hurt'); } }
+    if (u.hurt > .85 && now - j.lastHurt > .35) { j.lastHurt = now; PO.hit(u, now); SND.play('ny_' + u._ny + '_hurt'); if (u._ny === 'meng_pu_shou' && !j.hv && u.hp < u.maxhp * .6) { j.hv = 1; mvo('mps_hurt'); } if (u._ny === 'meng_kui_shou' && !j.hv && u.hp < u.maxhp * .6) { j.hv = 1; mvo('mks_hurt'); } }
     PO.pick(u, now, baseKey(u));
     const k0 = u.key, vk0 = u._vk, hu = u.hurt, h0 = u.h;
     u.key = NKEY; u._vk = undefined; u.hurt = 0; u.h = BODY(u._ny) + 6; CUR = { u, now, done: false };
@@ -224,17 +225,18 @@
     SND.play('ny_' + key + '_hit');
     await waitUntil(te); return true; }
   // 每只的打法：梦仆 / 梦傀第三（或第四）手起每三手放一次招牌技；梦傀首每三手蓄一手、下一手放「千丝坠」
+  //   作者 12-03 12:51：首领「入梦者不得归」一直没喊出来——它们常常活不到第三手。改成上场第一手就蓄、第二手放大招，之后每三手一轮
   async function nyAI(e, b) {
     if (!isNY(e) || !ready(e._ny)) return false;   // 没加载好（或切回旧版）：交回原来的打法
     if (e._nyN == null) e._nyN = e._ny === 'meng_kui_shou' ? 0 : -Math.floor(Math.random() * 2);   // 小怪的招牌技错开一手，别几只同一轮一起放
     e._nyN++; const n = e._nyN, tr = w => { TRACE.push(e._ny + '#' + n + ':' + w); if (TRACE.length > 60) TRACE.shift(); };
     if (e._ny === 'meng_pu_shou') {   // 梦仆首：和梦傀首一样，每三手蓄一手、下一手放「万丝牵魂」
       if (e._charge) { tr('skill'); return skill(e, b); }
-      if (n % 3 === 2) { tr('charge'); e._charge = '他十指一张，红线已经系上你们的心口——「万丝牵魂」，防御！'; mvo('mps_charge'); await sleep(1100); return true; }
+      if (n % 3 === 1) { tr('charge'); e._charge = '他十指一张，红线已经系上你们的心口——「万丝牵魂」，防御！'; mvo('mps_charge'); await sleep(1100); return true; }
       tr('normal'); return normal(e, b); }
     if (e._ny === 'meng_kui_shou') {
       if (e._charge) { tr('skill'); return skill(e, b); }
-      if (n % 3 === 2) { tr('charge'); e._charge = '她十指一收，满苑的梦丝都绷紧了——「千丝坠」，防御！'; SND.play('ny_qiansizhui_charge'); await sleep(1100); return true; }
+      if (n % 3 === 1) { tr('charge'); e._charge = '她十指一收，满苑的梦丝都绷紧了——「千丝坠」，防御！'; SND.play('ny_qiansizhui_charge'); mvo('mks_charge'); await sleep(1100); return true; }
       tr('normal'); return normal(e, b); }
     if (n % 3 === 0) { tr('skill'); return skill(e, b); }
     tr('normal'); return normal(e, b); }
@@ -298,5 +300,5 @@
   async function demo(e, w = 'normal') { const b = battle; if (!b || !isNY(e)) return false;
     if (w === 'charge') { e._charge = '「千丝坠」'; await sleep(1100); return true; }
     return w === 'skill' ? skill(e, b) : normal(e, b); }
-  window.R474NY = { mvo, TRACE, demo, on: () => ON, set, make, fight, fromMapMob, kindOf, act: u => (u && u._ps && u._ps.cur ? u._ps.cur.key.split('|')[0] : null), move, POSE, ready, load, M, KINDS, SKILL, SETS };
+  window.R474NY = { mvo, mvoStop, skill, TRACE, demo, on: () => ON, set, make, fight, fromMapMob, kindOf, act: u => (u && u._ps && u._ps.cur ? u._ps.cur.key.split('|')[0] : null), move, POSE, ready, load, M, KINDS, SKILL, SETS };
 })();

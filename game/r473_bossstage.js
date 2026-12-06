@@ -123,8 +123,8 @@
     BUSY = true; const hud0 = S.hud; lockAll();
     try { const g = GATE(), p = world.player; await sleep(700);   // 让刚点亮的灯先亮一会儿
       S.hud = false; camStart();
-      await camTo(g.bx, g.by - 60, .45, 2.8, { zoom: [0, .55], pan: [.15, 1] });   // 先拉远成广角，再滑到门前
-      await camTo(g.bx, g.by - 40, 1.12, 1.6);                                    // 再缓缓推近，门看得清
+      await camTo(g.bx, g.by - 60, 1, 2.8, { pan: [.1, 1] });   // 作者 12-03：广角拉远人会变形 → 不缩放，只平移到门前
+      await camTo(g.bx, g.by - 40, 1.06, 1.6);                                    // 再轻轻推近一点，门看得清
       await sleep(350);
       WARD.t0 = performance.now() / 1000; try { playSnd('sfx_star', .55); } catch (e) {}
       await sleep(1600); ST1().ward = 1; WARD.t0 = null;
@@ -263,15 +263,15 @@
     APPEAR.kf = kfReady(); apPetals(); APPEAR.t = 0; APPEAR.FF = false; APPEAR.on = true; AVO = false; APPEAR.DUR = TL().dur;
     if (!S.overlay.includes(apLayer)) S.overlay.unshift(apLayer);
     S.hud = false; camStart();
-    camTo(hx, hy + 200, .55, 2.6, { zoom: [0, .7], pan: [.1, 1] });            // 拉远成广角、滑到花树前
+    camTo(hx, hy + 200, 1, 2.6, { pan: [.1, 1] });                             // 作者 12-03：不再拉广角（人会变形），只平移到花树前
     if (APPEAR.r520) { const T = A2T(), ft = AP2.stand;
       await until(() => APPEAR.t >= T_IN + T.A_descend + .3 || !APPEAR.on);
-      camTo(ft[0], ft[1] - 160, .92, 3.4);                                     // 跟着她从树洞里旋落下来
+      camTo(ft[0], ft[1] - 160, 1, 3.4);                                      // 跟着她从树洞里旋落下来
       await until(() => APPEAR.t >= T_IN + T.A_laugh - .2 || !APPEAR.on);
       camTo(ft[0], ft[1] - 80, 1.25, 2.4);                                     // 落定后慢慢推近（掩袖而笑）
     } else if (APPEAR.kf) { const ft = KF.fall.foot;
       await until(() => APPEAR.t >= T_FALL + .4 || !APPEAR.on);
-      camTo(ft[0], ft[1] - 150, .95, 3.4);                                     // 跟着她往下飘
+      camTo(ft[0], ft[1] - 150, 1, 3.4);                                      // 跟着她往下飘
       await until(() => APPEAR.t >= T_LAUGH() - .3 || !APPEAR.on);
       camTo(ft[0], ft[1] - 70, 1.35, 2.8);                                     // 慢慢推近到她（掩袖而笑）
     } else {
@@ -285,6 +285,49 @@
   // ---------- ③ 进院子：现身 → 对白 → 开打 ----------
   let ARM = true, FF = false, AVO = true;
   const RETRY = [['', '（花树下，那道红影又回过头来，笑意温温柔柔。）'], ['绛蘅', '既然不肯乖乖入梦，那就——两个一起留下来做花肥吧。']];
+  // ---------- 作者 12-03：她现身后，队伍从门口走进院子、站到她面前，再开口 ----------
+  //   叶孤星站正中偏左，云霆、林雪分在两侧；镜头跟着平移，不缩放
+  const partyHas = k => (S.party || []).includes(k);
+  async function walkIn() {
+    const p = world.player, F = (world.followers || []).filter(f => !f.hidden), stand = (window.R520_AP && R520_AP.stand) || [2520, 866];
+    if (!p) return; const sx = stand[0], fy = stand[1] + 36;   // 门楼屋脊和花台台阶之间只有窄窄一条地面：站在台阶脚下，分列她两侧
+    if (!CAM.on) camStart();
+    camTo(sx, fy + 40, 1, 2.4);   // 镜头稍往下带一点，她和门口一起入画；之后对白一直停在这里，不再跳
+    const spots = [[sx - 100, fy], [sx - 196, fy + 6], [sx + 104, fy + 6]];
+    const saved = F.map(f => f.follower); F.forEach(f => { f.follower = null; f._lc = 1; });
+    try {
+      const mid = [sx, fy + 40];
+      const go = (a, path) => (async () => { for (const [x, y] of path) await moveActor(a, x, y, 150); a.face = a.x < sx - 20 ? 'right' : a.x > sx + 20 ? 'left' : 'up'; if (a.face !== 'up') a.dir = a.face === 'right' ? 1 : -1; a.moving = false; })();
+      const jobs = [go(p, [[sx, p.y], mid, spots[0]])];
+      F.forEach((f, i) => { const s = spots[i + 1] || [sx + 40 * (i + 1), fy + 30]; jobs.push((async () => { await sleep(380 * (i + 1)); await go(f, [[sx, f.y], [sx, mid[1] + 20], s]); })()); });
+      await Promise.all(jobs); await sleep(250);
+    } finally { F.forEach(f => { f.moving = false; }); }
+    // 对白时队友原地站着（不跟队形）；开打 / 演出结束时再交还跟随
+    UNWALK = () => { F.forEach((f, i) => { f.follower = saved[i]; }); world.trail = [[p.x, p.y, p.face]]; UNWALK = null; }; }
+  let UNWALK = null;
+  // 对白：有没有林雪在队里，最后几句不一样（作者 12-03）
+  function meetLines() {
+    const lx = partyHas('linxue'), yt = partyHas('yunting'), n = 1 + (S.party || []).length;
+    const L = [['', '（一株巨大的血色花树下，女子正俯身替花丛里熟睡的老人掖好衣角，动作轻柔得像在照料亲人。）'],
+      ['绛蘅', '嘘——轻些。他正梦见老伴呢，在给她梳头，别吵醒他。'],
+      ['叶孤星', '你用花毒迷人心智，吸食他们的精气养花，这分明是害人性命，你却当自己在行善？'],
+      ['绛蘅', '（缓缓回首，神色温柔又困惑）可他们外头已经没有家了呀。在我的梦里，妻儿团圆，衣食无忧，过完快活的一生，不好吗？'],
+      ['绛蘅', '（目光落在叶孤星身上）你心里也藏着个想见的人吧？我送你去见一面，可好？'],
+      ['叶孤星', '不必。我想见的人，用不着你这满园妖花来送。']];
+    if (yt) L.push(['云霆', '（横剑上前）孤星，不必和她废话了。花下这些人还有一口气在——斩了这株妖花，他们便能醒。']);
+    if (lx) L.push(['林雪', '（拔剑出鞘）没错。这满园的人，不该就这样被她吸干——今日，铲除她！']);
+    if (lx) L.push(['绛蘅', '（笑意一点点冷下去）铲除我？呵呵……一个冷冰冰的小丫头，也想替他们出头？好啊。既然你们' + (n === 3 ? '三个' : '') + '都不肯乖乖入梦——那就统统留下来，做我的花肥吧！']);
+    else L.push(['绛蘅', '（笑意一点点冷下去）斩了我？呵呵……好啊。既然你们' + (n === 2 ? '两个' : '') + '都不肯乖乖入梦——那就一起留下来，做我的花肥吧！']);
+    return L; }
+  // 新台词的配音（12-03 小云雀 Seed Audio 1.5 按各人原声参考生成）：说话人 + 开头几个字 → 文件
+  const NEWVO = [['叶孤星', '不必我想见的人', 'r481/vo/tw1_ye_2.mp3'], ['云霆', '孤星不必和她废话了', 'r481/vo/tw1_yt_1.mp3'], ['林雪', '没错这满园的人', 'r481/vo/tw1_lx_1.mp3'],
+    ['绛蘅', '铲除我呵呵一个冷冰冰', 'r473/vo/jh_meet_5b.mp3'], ['绛蘅', '斩了我呵呵好啊既然你们两个', 'r473/vo/jh_meet_5a.mp3']];
+  let NVA = null;
+  say = (o => function (who, text) { try { if (NVA) { try { NVA.pause(); } catch (e) {} NVA = null; }
+      const n = String(text || '').replace(/（[^）]*）/g, '').replace(/[^一-鿿]/g, ''); const hit = NEWVO.find(([w, k]) => w === who && n.startsWith(k));
+      if (hit && !(typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode)) && localStorage.getItem('r227_vo_off') !== '1') { const a = new Audio(hit[2] + '?v=4'); a.volume = .95; NVA = a; a.play().catch(() => {}); } } catch (e) {}
+    return o.apply(this, arguments); })(say);
+
   async function bossStage() {
     if (BUSY) return; if (cleared()) { await narrate('花树下空荡荡的，只有落花。'); return; }
     if (!ST1().gate) return gateTalk();
@@ -292,24 +335,25 @@
     try {
       if (!ST1().jhSeen && NEWI() && R473I.MT) {   // 新画内苑：她在花树的树洞里现身
         await appearHollow();
-        await MZ.lines(MZ.TXT[1].meet);
+        await walkIn();
+        await MZ.lines(meetLines());
       } else if (!ST1().jhSeen && window.R463 && R463.play) {
         FF = false; AVO = false;
         close = await R463.play(NEWI() ? [R473I.HOLE[0], R473I.HOLE[1] + 80] : [d.bx, d.by]);   // 新画：落在花树树洞里
         await until(() => R463.C.t >= 10.9 || !R463.C.on);   // 名号淡掉再开口
-        await MZ.lines(MZ.TXT[1].meet);
+        await MZ.lines(meetLines());
         ST1().jhSeen = 1;
       } else {
         ST1().jhSeen = 1; S.hud = false; camStart(); if (NEWI() && R473I.MT) { kfLoad(); const ft = kfReady() ? KF.laugh.foot : null, [hx, hy] = R473I.HOLE_C; await (ft ? camTo(ft[0], ft[1] - 90, 1.2, 1.8) : camTo(hx, hy + 110, 1.1, 1.8)); } else await camTo(d.bx, d.by - 120, .9, 1.6);
         await MZ.lines(RETRY);
       }
-      world.locked = true; await fadeOut(260); if (close) { close(); close = null; } camStop();
+      world.locked = true; await fadeOut(260); if (close) { close(); close = null; } camStop(); if (UNWALK) UNWALK();
       const win = await TOWER.fightBoss(1); world.locked = true; S.hud = hud0 === false ? true : hud0;
       if (win) { const items = []; if (!F().tw_prize_1) { F().tw_prize_1 = 1; for (const [id, c] of MZ.TXT[1].prize || []) if (ITEM_DB[id]) { addItem(id, c); items.push({ icon: 'item:' + id, name: ITEM_DB[id].name, count: '×' + c, desc: ITEM_DB[id].desc || '' }); } }
         if (items.length && window.itemGet) await itemGet(items, '万妖塔 · 第一层'); }
       else { partyRevive(.3); const g = GATE(), p = world.player; p.x = g.bx; p.y = g.by + (NEWI() ? 260 : 170); /* 新画：退远一点，门前那只梦傀首别被吵醒 */ p.face = 'up'; world.cam = null; await fadeIn(260); toast('败下阵来……养好伤、备足丹药再来', 3000); }
     } catch (e) { console.warn('R473 boss', e); }
-    finally { if (close) close(); APPEAR.on = false; { const i = S.overlay.indexOf(apLayer); if (i >= 0) S.overlay.splice(i, 1); } CAM.sp = 1; camStop(); S.hud = hud0 === false ? true : hud0; world.locked = false; BUSY = false; } }
+    finally { if (UNWALK) UNWALK(); if (close) close(); APPEAR.on = false; { const i = S.overlay.indexOf(apLayer); if (i >= 0) S.overlay.splice(i, 1); } CAM.sp = 1; camStop(); S.hud = hud0 === false ? true : hud0; world.locked = false; BUSY = false; } }
   // 现身演出时点屏幕：加快（不硬切）；右下角一行小字提示
   const hint = { draw() { if (!(window.R463 && R463.C.on && R463.C.t < R463.DUR - .3) || !BUSY) return; ctx.save(); ctx.globalAlpha = .55 * sm(seg(R463.C.t, 1, 2)); ctx.font = `18px ${typeof FONT !== 'undefined' ? FONT : 'serif'}`; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = '#f2d8d0'; ctx.fillText(FF ? '加快中……' : '轻点屏幕可加快', W - 28, H - 22); ctx.restore(); } };
   S.overlay.push(hint);
@@ -386,7 +430,7 @@
   const DEFEAT = { 1: [['绛蘅', '……花根已断，梦境要散了。……原来，真的没有人在等我……']], 2: [['玄锋', '虎卫听令……随本将……再守最后一阵……北关……不破……']] };
   endBattle = (orig => async function (win) { try { const b = battle; if (win && b && b.cfg && b.cfg.tower && b.cfg.boss && !b._r473d) { b._r473d = 1; const e = (b.enemies || []).find(u => u._tw); const L = DEFEAT[b.cfg.tower];
         if (e && L) { e._defeat = 1; const id = BOSSID[e._tw.name], sp = SPEAKERS[e._tw.name], p0 = sp && sp.p; if (sp && id && IMG['r434_p_' + id + '_2']) sp.p = 'r434_p_' + id + '_2';
-          await sleep(700); try { for (const [w, t] of L) await say(w, t); } finally { if (sp) sp.p = p0; } } } } catch (e) {}
+          await sleep(b.cfg.tower === 1 ? 150 : 700); try { for (const [w, t] of L) await say(w, t); } finally { if (sp) sp.p = p0; } } } } catch (e) {}
     return orig.apply(this, arguments); })(endBattle);
 
   // ---------- ⑤ 配音挂点 ----------

@@ -83,7 +83,7 @@
   const K = (n, z, name) => 'r469_' + n + z + '_' + name, KO = (n, name) => 'r469_' + n + 'o_' + name, KT = (n, name) => 'r469_' + n + 't_' + name;
   function ldk(k, src) { if (k in want) return; want[k] = 1; const im = new Image(); im.onload = () => { IMG[k] = im; got[k] = 1; }; im.onerror = () => { got[k] = 1; }; im.src = src; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} }
   const V = '?v=1';
-  const ld = (n, z, name) => ldk(K(n, z, name), 'r469/f' + n + '/' + z + '/' + name + '.webp' + V);
+  const ld = (n, z, name) => ldk(K(n, z, name), (n === 2 && name === 'base' && window.R599_F2BASE && R599_F2BASE()) ? 'r599/f2/' + z + '/base.webp?v=2' : 'r469/f' + n + '/' + z + '/' + name + '.webp' + V);   // r599b（12-04）：二层底图换 Codex R602 新画（测试面板可切回）
   const ldo = (n, name) => ldk(KO(n, name), 'r469/f' + n + '/o/' + name + '.webp' + V);
   const ldt = (n, name) => ldk(KT(n, name), 'r469/f' + n + '/tp/' + name + '.webp' + V);
   function loadCore(n, z) { const C = M(n, z); ld(n, z, 'base'); for (const o of C.ov) ld(n, z, o[6]); }

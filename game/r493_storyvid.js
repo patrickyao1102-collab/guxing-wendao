@@ -61,7 +61,7 @@
   function onLine(k) {
     if (!ST.on || !ST.host || !S.overlay.includes(ST.host)) start();
     if (k === null) return;                                    // 不换画：片子停在原处
-    const v = typeof k === 'number' && k >= 1 && k <= NV ? vid(k) : null;
+    const v = typeof k === 'number' && k >= 1 && k <= NV && !(window.R599_NOVID && R599_NOVID(k)) ? vid(k) : null;   // r599b（12-04）：第 3、4 句的短片还是妇人绣鞋，字和画已改成女修断剑——先不放这两段片子，露出新画
     if (ST.cur && ST.cur.v === v) return;
     if (ST.cur) { if (ST.prev) try { ST.prev.v.pause(); } catch (e) {}
       ST.prev = ST.cur; ST.prev.out = performance.now(); }   // 旧片子 0.7 秒淡出，露出 R422 换上的那张画（新片子好了再盖上来；早就下好的话两边同时交叉）

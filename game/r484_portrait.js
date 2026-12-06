@@ -11,10 +11,14 @@
   const NEW = {};
   const want = v => { if (v === 'old' || NEW[v]) return; const im = new Image(); im.src = 'r484/p_jiangheng_' + v + '.webp?v=1'; NEW[v] = im; };
   want(MODE);
+  // R574（12-03 23:40）作者 22:40：第三阶段她说话换成专用的凶厉立绘（朱瞳、两道血泪；Codex R574 定稿 C）。形态一、二照旧用上面那张
+  const P3IM = new Image(); P3IM.decoding = 'async'; P3IM.src = 'r484/p_jiangheng_P3.webp?v=1';
+  const P3ON = () => { try { const b = typeof battle !== 'undefined' && battle; if (!b || !P3IM.complete || !P3IM.naturalWidth) return false;
+    return (b.enemies || []).some(e => e && e._tw && e._tw.n === 1 && (e._p3 || e._p3go)); } catch (e) { return false; } };
   for (const key of ['r434_p_jiangheng', 'r434_p_jiangheng_2']) {
     let old = IMG[key];   // r430 那边读好的旧图（读好以后它会往这里写，下面的 set 接住）
     try { Object.defineProperty(IMG, key, { configurable: true, enumerable: true, set(x) { old = x; },
-      get() { if (MODE === 'old') return old; const im = NEW[MODE]; return im && im.complete && im.naturalWidth ? im : old; } }); } catch (e) {}
+      get() { if (P3ON()) return P3IM; if (MODE === 'old') return old; const im = NEW[MODE]; return im && im.complete && im.naturalWidth ? im : old; } }); } catch (e) {}
   }
   function set(v) { MODE = v; want(v); try { localStorage.setItem(LSK + '_2', v); } catch (e) {} mark(); }
   // ---------- 测试面板 ----------
