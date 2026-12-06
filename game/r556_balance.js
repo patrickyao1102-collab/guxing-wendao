@@ -149,7 +149,7 @@
   //   2：老版画面                            一阶段 N1「孤峰燃起」→ 一转二 N7「大军压境」→ 三阶段「剑风疾·对决」
   //   3：新版画面（光树 + R580/R577 + R613 吸收） 一阶段 N8 → 一转二 N7 → 三阶段「剑风疾·对决」
   //   一阶段曲从几乎无声慢慢推上去（作者：首领曲的压迫感来自循序渐进）；变身那一下切下一首的高潮，最重一拍对画面最炸的那一帧
-  const JHV = (() => { try { return +localStorage.getItem('gx_hzv') || 0; } catch (er) { return 0; } })(), JHVOLD = JHV === 1 || JHV === 2;
+  const JHV = (() => { try { return +localStorage.getItem('gx_hzv') || +(window.GX_HZV_DEFAULT || 0); } catch (er) { return +(window.GX_HZV_DEFAULT || 0); } })(), JHVOLD = JHV === 1 || JHV === 2;
   const JHVC = { 1: { p1: 'lib_jh_n8', p2: 'lib_jh_n10', ka: 72.14, hit: 77.80 }, 2: { p1: 'lib_jh_n1', p2: 'lib_p2_n7', ka: 44.35, hit: 52.94 }, 3: { p1: 'lib_jh_n8' } }[JHV] || null;
   window.JHV = { v: JHV, old: JHVOLD, c: JHVC };
   const JLOOP = { bgm_n8: [69.0, 122.0], bgm_n1: [50.0, 123.0], bgm_n10: [72.14, 154.15] };

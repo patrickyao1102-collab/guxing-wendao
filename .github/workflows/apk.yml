@@ -59,7 +59,7 @@ jobs:
       - name: 完整版（只在手动触发、勾了 full 时打）：测试版全部内容 + 去测试面板 + 加扰，完全离线
         if: (github.event_name == 'workflow_dispatch' && inputs.full == 'true') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full]'))
         run: |
-          python3 tools/build_release.py release_full --keep-test
+          python3 tools/build_release.py release_full --keep-test --offline
           python3 tools/make_manifest.py release_full "full-${GITHUB_SHA::7}"
           mkdir -p android/app/src/full/assets
           cp -r release_full/. android/app/src/full/assets/

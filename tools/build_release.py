@@ -63,6 +63,9 @@ def xor_bytes(data):
         key = (KEY * (n // len(KEY) + 1))[:n]
         return (int.from_bytes(data, 'big') ^ int.from_bytes(key, 'big')).to_bytes(n, 'big')
 
+OFFLINE = '--offline' in sys.argv   # 完整离线版：去掉没在用的新版光树一转二整套（只在 gx_hz_new=1 时才用）和 R610 旧帧，默认用「老模型 + 新思路」（gx_hzv=2），包才压得到 2GB 以下
+OFFLINE_DROP = {'r564', 'r569', 'r570', 'r571', 'r579', 'r572', 'r573', 'r576', 'r610'}
+
 def main():
     if not os.path.isdir(SRC):
         raise SystemExit('在仓库根目录运行：找不到 game/')
@@ -74,8 +77,15 @@ def main():
             print('  剔除废图目录', name); continue
         if not KEEP_TEST and (name in TEST_ONLY_DIRS or name in TEST_ONLY_JS):
             print('  只进测试版，正式版不带：', name); continue
+        if OFFLINE and name in OFFLINE_DROP:
+            print('  离线版不带（新版光树一转二 / 旧帧）：', name); continue
         if os.path.isdir(p):
             shutil.copytree(p, os.path.join(OUT, name))
+            if OFFLINE and name == 'r577':   # 只留 r577 里的三句一转二配音，帧图不要
+                for sub in ('body', 'front', 'fx', 'meta.json', 'vo.mp3'):
+                    q = os.path.join(OUT, name, sub)
+                    if os.path.isdir(q): shutil.rmtree(q)
+                    elif os.path.isfile(q): os.remove(q)
         else:
             shutil.copy2(p, os.path.join(OUT, name))
     # 剔除用不到的子目录 / 文件
@@ -93,6 +103,7 @@ def main():
     # 去测试面板
     idx = open(os.path.join(SRC, 'index.html'), encoding='utf8').read()
     idx = strip_test_panel(idx)
+    if OFFLINE: idx = idx.replace('<head>', '<head><script>window.GX_HZV_DEFAULT=2;</script>', 1)
     import re
     pat = '|'.join([re.escape(d) + r'/[^"?]+' for d in sorted(TEST_ONLY_DIRS)] + [re.escape(j) for j in TEST_ONLY_JS])
     k = 0
