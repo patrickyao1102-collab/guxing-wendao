@@ -1,0 +1,130 @@
+{
+ "fps": 24,
+ "canvas": [
+  1440,
+  960
+ ],
+ "anchor": [
+  600,
+  892
+ ],
+ "scale": 0.5,
+ "refFoot": [
+  326,
+  504
+ ],
+ "refScale": 0.5095890410958904,
+ "clips": {
+  "idle": {
+   "n": 48,
+   "loop": true,
+   "crop": [
+    66,
+    70,
+    466,
+    379
+   ],
+   "name": "待机",
+   "ev": {
+    "start": 1,
+    "end": 48
+   }
+  },
+  "attack": {
+   "n": 24,
+   "loop": false,
+   "crop": [
+    77,
+    78,
+    451,
+    371
+   ],
+   "name": "探首噬咬",
+   "hit": 13,
+   "ev": {
+    "start": 1,
+    "end": 24
+   },
+   "target": "单体",
+   "from": 0,
+   "back": 1
+  },
+  "breath": {
+   "n": 30,
+   "loop": false,
+   "crop": [
+    77,
+    78,
+    457,
+    371
+   ],
+   "name": "九幽吐息",
+   "hit": 17,
+   "ev": {
+    "start": 1,
+    "end": 30
+   },
+   "target": "全队",
+   "effect": "02_首领技能/03_冥蛇_九幽吐息/meta.json",
+   "from": 0,
+   "back": 3
+  },
+  "bind": {
+   "n": 30,
+   "loop": false,
+   "crop": [
+    77,
+    78,
+    451,
+    371
+   ],
+   "name": "缠魂",
+   "hit": 22,
+   "ev": {
+    "start": 1,
+    "end": 30
+   },
+   "target": "单体",
+   "effect": "02_首领技能/03_冥蛇_缠魂/meta.json",
+   "from": 0,
+   "back": 3
+  },
+  "shed": {
+   "n": 30,
+   "loop": false,
+   "crop": [
+    72,
+    71,
+    451,
+    378
+   ],
+   "name": "蜕鳞",
+   "hit": 23,
+   "ev": {
+    "start": 1,
+    "end": 30
+   },
+   "target": "自身",
+   "effect": "02_首领技能/03_冥蛇_蜕鳞/meta.json",
+   "from": 0,
+   "back": 1
+  },
+  "hit": {
+   "n": 12,
+   "loop": false,
+   "crop": [
+    61,
+    78,
+    461,
+    371
+   ],
+   "name": "受击",
+   "ev": {
+    "start": 1,
+    "end": 12
+   },
+   "from": 0,
+   "back": 1
+  }
+ }
+}

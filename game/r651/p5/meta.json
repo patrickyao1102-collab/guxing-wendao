@@ -1,0 +1,118 @@
+{
+ "fps": 24,
+ "canvas": [
+  1664,
+  1344
+ ],
+ "anchor": [
+  797,
+  1104
+ ],
+ "scale": 0.5,
+ "refFoot": [
+  326,
+  504
+ ],
+ "refScale": 0.43,
+ "clips": {
+  "idle": {
+   "n": 48,
+   "loop": true,
+   "crop": [
+    34,
+    54,
+    667,
+    531
+   ],
+   "name": "待机"
+  },
+  "attack": {
+   "n": 28,
+   "loop": false,
+   "crop": [
+    34,
+    54,
+    667,
+    531
+   ],
+   "name": "阴兵出阵",
+   "hit": 16,
+   "target": "单体",
+   "effect": "02_首领技能/P5_阴兵出阵/meta.json",
+   "from": 0,
+   "back": 1
+  },
+  "bow": {
+   "n": 32,
+   "loop": false,
+   "crop": [
+    34,
+    55,
+    667,
+    530
+   ],
+   "name": "百官叩首",
+   "hit": 17,
+   "target": "全队",
+   "effect": "02_首领技能/P5_百官叩首/meta.json",
+   "from": 0,
+   "back": 1
+  },
+  "night": {
+   "n": 32,
+   "loop": false,
+   "crop": [
+    34,
+    55,
+    667,
+    530
+   ],
+   "name": "冥朝永夜",
+   "hit": 19,
+   "target": "全队",
+   "effect": "02_首领技能/P5_冥朝永夜/meta.json",
+   "from": 0,
+   "back": 1
+  },
+  "moon": {
+   "n": 32,
+   "loop": false,
+   "crop": [
+    34,
+    55,
+    667,
+    530
+   ],
+   "name": "血月坠落",
+   "hit": 21,
+   "target": "全队",
+   "effect": "02_首领技能/P5_血月坠落/meta.json",
+   "from": 0,
+   "back": 1
+  },
+  "hit": {
+   "n": 12,
+   "loop": false,
+   "crop": [
+    34,
+    54,
+    667,
+    531
+   ],
+   "name": "受击",
+   "from": 0,
+   "back": 1
+  },
+  "death": {
+   "n": 48,
+   "loop": false,
+   "crop": [
+    14,
+    54,
+    704,
+    528
+   ],
+   "name": "死亡"
+  }
+ }
+}

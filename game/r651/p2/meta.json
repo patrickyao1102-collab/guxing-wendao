@@ -1,0 +1,116 @@
+{
+ "fps": 24,
+ "canvas": [
+  1524,
+  1120
+ ],
+ "anchor": [
+  600,
+  1000
+ ],
+ "scale": 0.5,
+ "refFoot": [
+  326,
+  504
+ ],
+ "refScale": 0.465,
+ "clips": {
+  "idle": {
+   "n": 48,
+   "loop": true,
+   "crop": [
+    130,
+    84,
+    368,
+    430
+   ],
+   "name": "待机"
+  },
+  "attack": {
+   "n": 24,
+   "loop": false,
+   "crop": [
+    142,
+    91,
+    548,
+    436
+   ],
+   "name": "飞剑直刺",
+   "hit": 13,
+   "target": "单体",
+   "effect": "02_首领技能/P2_飞剑直刺/meta.json",
+   "from": 0,
+   "back": 0
+  },
+  "skill1": {
+   "n": 30,
+   "loop": false,
+   "crop": [
+    100,
+    78,
+    447,
+    450
+   ],
+   "name": "寒月七剑",
+   "hit": 16,
+   "target": "全队",
+   "hits": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    23,
+    24
+   ],
+   "effect": "02_首领技能/P2_寒月七剑/meta.json",
+   "from": 0,
+   "back": 0
+  },
+  "skill2": {
+   "n": 30,
+   "loop": false,
+   "crop": [
+    154,
+    73,
+    327,
+    433
+   ],
+   "name": "剑冢",
+   "hit": 19,
+   "target": "全队",
+   "effect": "02_首领技能/P2_剑冢/meta.json",
+   "from": 0,
+   "back": 0
+  },
+  "skill3": {
+   "n": 30,
+   "loop": false,
+   "crop": [
+    129,
+    76,
+    352,
+    429
+   ],
+   "name": "无赦",
+   "hit": 18,
+   "target": "单体",
+   "effect": "02_首领技能/P2_无赦/meta.json",
+   "from": 0,
+   "back": 0
+  },
+  "hit": {
+   "n": 12,
+   "loop": false,
+   "crop": [
+    163,
+    94,
+    322,
+    412
+   ],
+   "name": "受击",
+   "from": 0,
+   "back": 0
+  }
+ }
+}
