@@ -4,13 +4,15 @@
 // light.webp（窗格光束 / 灯笼光晕，overlay 叠在最上层）、mask.png（白可走黑挡）；有夜景的另有 ground_n / light_n / p/*_n。
 // 接法：替换该图 baked 的地面、物件、碰撞格；NPC / 调查点若落进家具里，挪到最近的空地；props 带 spot 的，把同名调查点挪到该件前方。
 // 出口：底边出口对不上新图门口时挪到门口；别的图进来的落点不能站就挪到对应出口里侧。
+// R652 补件（数据都在 r646/<图>/props.json 和 mask.png 里，代码不用分图处理）：醉仙楼 / 茶馆坐客（人 + 盖桌沿的手袖层 + 椅背层，按 foot_y 排）、六府正厅左墙侧门（门扇那截墙板挡住，门槛留着走）、
+// 唐宋方韩内室补家具（遮罩合并 mask_add）、谢府柜台让位、林府三间客房小件、R645 民宅 13 间夜景（ground_n / light_n，立件日夜共用）。
 // 图片按需加载：进图才下当前时辰那一套（载入画面会等它们），换图时把别的 R646 图放掉省内存；入夜（TOD()==='night'）换夜景套。
 (function () {
   if (typeof TMAPS === 'undefined' || /[?&]r646off\b/.test(location.search)) return;   // 测试用：?r646off 看老图
   const MAPS = ['lin_study', 'qy_house', 'qy_herb', 'qy_smith', 'qy_tea', 'qy_grocery', 'qy_treasure', 'qy_tavern', 'lin_manor', 'lin_guest_west', 'lin_guest_east', 'lin_guest_xue', 'lin_yi_room', 'lin_service', 'lin_teahouse', 'lin_servants', 'tj_library', 'qingzhu_steward_room', 'qingzhu_garden2_watch_room', 'ml_huapo',
     'xt_home_zhou', 'xt_home_feng', 'xt_home_shen', 'xt_home_xu', 'xt_home_luo', 'xt_home_liang', 'xt_home_liu', 'xt_home_qian', 'xt_home_he', 'qy_home_li', 'qy_home_wang', 'qy_home_chen', 'qy_home_sun',
     'dh_zheng', 'dh_zheng_in', 'dh_tang', 'dh_tang_in', 'dh_song', 'dh_song_in', 'dh_fang', 'dh_fang_in', 'dh_han', 'dh_han_in', 'dh_xie', 'dh_xie_in'];
-  const V = '?v=2';
+  const V = '?v=3';   // R652：props.json / mask.png / 新立件更新过（坐客、正厅侧门、内室家具、民宅夜景），换版号让手机重新下
   const night = () => { try { return window.TOD ? TOD() === 'night' : false; } catch (e) { return false; } };
   const load = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
   // 调查物件名（spot）→ 游戏里调查点可能的叫法
@@ -123,6 +125,11 @@
       const im = IMG[ob.img]; if (!im || im === BLANK) return; ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.drawImage(im, ob.x, ob.y, ob.w, ob.h); ctx.restore(); return; }
     return o.apply(this, arguments);
   })(drawBaked);
+  // R652：醉仙楼 / 茶馆 / 林府几间屋在老的「昼夜光照表」里也有夜景层（cx2/l_<图>_night.webp），入夜会再整屋压暗 + 叠一层老灯光，
+  // 和这里自带的整套夜景（ground_n / light_n）叠成两遍，屋里黑得看不清坐客和家具。有 R646 夜景套的图，老夜景层不再下载（下不到就不画，也不压暗）。
+  { const d0 = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'), RE = /(?:^|\/)cx2\/l_([a-z0-9_]+)_night\.webp(?:\?|$)/;
+    if (d0 && d0.set && d0.configurable) Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, enumerable: d0.enumerable, get: d0.get,
+      set(v) { const mm = RE.exec(String(v)); if (mm && MAPS.includes(mm[1]) && (!INFO[mm[1]] || INFO[mm[1]].night)) v = 'data:,r646'; return d0.set.call(this, v); } }); }
   // 一张一张来（每张要读整张遮罩像素，一起读手机内存吃不消）
   const ready = MAPS.reduce((pr, m) => pr.then(() => prep(m).catch(e => console.warn('R646', m, e))), Promise.resolve()).then(fixArrivals);
   window.R646 = { MAPS, INFO, ready, ensure, apply };
