@@ -144,7 +144,7 @@
   goMap = (o => async function (name, c, r, face) { try { if (name === MAP && world && world.mapName === WASTE) ARRIVE = true; } catch (e) {} return o.apply(this, arguments); })(goMap);
   let PRE = ''; const preload = () => { const v = NIGHT() ? 'n' : 'd'; if (PRE === v) return; PRE = v; for (const id in SEQ) if (SEQ[id].g !== 'S' || MIX()) for (const ly of SEQ[id].layers) img(id, ly); if (!window.R507) for (const id in DSEQ) dimg(id); };
   const allReady = () => Object.keys(SEQ).filter(id => SEQ[id].g !== 'S' || MIX()).every(id => SEQ[id].layers.every(ly => img(id, ly))) && (window.R507 ? R507.ready() : Object.keys(DSEQ).every(id => DIM[id]));
-  updateMap = (o => function (dt) { const r = o.apply(this, arguments); try { if (world.cam && !(isFinite(world.cam.x) && isFinite(world.cam.y))) world.cam = null; } catch (e) {} try { if (world.mapName === MAP) preload(); } catch (e) {}
+  updateMap = (o => function (dt) { const r = o.apply(this, arguments); try { if (world.cam && !(isFinite(world.cam.x) && isFinite(world.cam.y))) world.cam = null; } catch (e) {} try { if (world.mapName === MAP && (ARRIVE || Math.hypot(world.player.x - RING[0], world.player.y - RING[1]) < 1000)) preload(); } catch (e) {}   /* R649：开阵演出图集解码后约 650MB，只在走近悬剑台（或从塔里回来）时才下，进演武广场不再全下 */
     try { if (ARRIVE && world.mapName === MAP && S.scene === drawMap && !(window.MAP_LOADING && MAP_LOADING()) && !(S.fade > .05)) { ARRIVE = false; arriveCine().catch(e => { console.warn('R503 arrive', e); world.locked = false; }); } } catch (e) {}
     return r; })(updateMap);
 

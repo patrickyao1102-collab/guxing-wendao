@@ -13,7 +13,7 @@
   function load() { let all = true; for (const p in P) { const m = P[p].meta; if (!m) { all = false; continue; } if (P[p].st) continue; P[p].st = 1; const L = [];
       for (const [k, v] of Object.entries(m.sequences)) for (let i = 0; i < v.frame_count; i++) if (!empty(v.rects_xywh_px[i])) L.push([k, i]);
       let j = 0; const nx = () => { for (let c = 0; c < 20 && j < L.length; c++, j++) im(p, L[j][0], L[j][1]); if (j < L.length) setTimeout(nx, 80); }; nx(); } return all; }
-  const lt = setInterval(() => { try { if (load()) clearInterval(lt); } catch (e) {} }, 800);
+  const lt = setInterval(() => { try { if (!/^wyt/.test((typeof world !== 'undefined' && world.mapName) || '') && !(typeof battle !== 'undefined' && battle)) return; if (load()) clearInterval(lt); } catch (e) {} }, 800);   // R649：三包首领特效 300 多帧（解码后约 200MB）进万妖塔或开打时才下，不再一开游戏就全下
   function ready(p) { const m = P[p].meta; if (!m || !P[p].st) return false; if (P[p].ok) return true;
     for (const [k, v] of Object.entries(m.sequences)) for (let i = 0; i < v.frame_count; i++) if (!empty(v.rects_xywh_px[i]) && !ok(im(p, k, i))) return false; return (P[p].ok = true); }
   const FOOT = () => (window.R486HZ && R486HZ.M && R486HZ.M.foot) || [335, 615];

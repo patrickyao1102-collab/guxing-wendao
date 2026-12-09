@@ -16,8 +16,8 @@
     ctx.drawImage(im, 0, 0, sl, im.height, x, y, L, h);
     ctx.drawImage(im, sl, 0, im.width - sl - sr, im.height, x + L, y, Math.max(1, w - L - R), h);
     ctx.drawImage(im, im.width - sr, 0, sr, im.height, x + w - R, y, R, h); }
-  const BH = 70, GAP = 10, BL = 67.5, PAD = 75, TL = 65;
-  function optW(o) { ctx.save(); ctx.font = '600 24px ' + BODY; const tw = ctx.measureText(String(o)).width; ctx.restore(); return Math.min(W - 80, Math.max(300, tw + PAD * 2 + 8)); }
+  const BH = 80, GAP = 10, BL = 67.5, PAD = 75, TL = 65;
+  function optW(o) { ctx.save(); ctx.font = '600 28px ' + BODY; const tw = ctx.measureText(String(o)).width; ctx.restore(); return Math.min(W - 80, Math.max(300, tw + PAD * 2 + 8)); }
   const prevRects = choiceRects;
   choiceRects = function () {
     const opts = choice && choice.options; if (!opts || !ready() || opts.some(isSave)) return prevRects.apply(this, arguments);
@@ -50,7 +50,7 @@
       ctx.globalAlpha = e * (off ? .6 : 1); const x = r.x, yy = r.y + (1 - e) * 14;
       three((hov || down) && !off ? IM.choice_btn_on : IM.choice_btn, BL, BL, x, yy, r.w, r.h);
       const inner = r.w - PAD * 2, cx = x + r.w / 2;
-      let px = 24; ctx.font = '600 ' + px + 'px ' + BODY; while (px > 15 && ctx.measureText(o).width > inner) { px--; ctx.font = '600 ' + px + 'px ' + BODY; }
+      let px = 28; ctx.font = '600 ' + px + 'px ' + BODY; while (px > 15 && ctx.measureText(o).width > inner) { px--; ctx.font = '600 ' + px + 'px ' + BODY; }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       textOutline(o, cx, yy + r.h / 2 + 1 + (down ? 1 : 0), off ? '#B9AE9E' : (hov || down) ? '#FFF1D0' : '#F5E9D6', 'rgba(0,0,0,.55)', 3);
     });

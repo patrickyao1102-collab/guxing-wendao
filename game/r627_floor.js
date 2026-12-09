@@ -49,7 +49,8 @@
   // 进塔第三层 → 新三层第一段
   goMap = (orig => async function (name, c, r, face) { const m = /^wyt_f([3-6])a?$/.exec(name || ''); if (m && !OFF()) { const n = +m[1], nm = MN(n, '1'); if (TMAPS[nm]) { const s = SEG[nm].g; return orig.call(this, nm, ...P(s.rs[0], s.rs[1]), 'up'); } } return orig.apply(this, arguments); })(goMap);
   // ---------- 事件 ----------
-  let DLG = {}; for (const [n, vn] of FL) fetch(window[vn].dir + 'dialog.json' + V).then(r => r.json()).then(j => { DLG[n] = Object.assign(DLG[n] || {}, j); }).catch(() => {});
+  // R649：r622f / r628f / r629f 三层没有 dialog.json（台词都在下面的 SDLG 里），不去请求，免得每次开游戏三个 404
+  let DLG = {}; for (const [n, vn] of FL) if (!/^r62[289]f\/$/.test(window[vn].dir)) fetch(window[vn].dir + 'dialog.json' + V).then(r => r.json()).then(j => { DLG[n] = Object.assign(DLG[n] || {}, j); }).catch(() => {});
   const N = t => say('', t);
   async function line(n, id) { const d = (DLG[n] || {})[id] || (SDLG[n] || {})[id]; if (!d) return; const r = (d.role || '')[0], who = d.speaker || ({ 叶: '叶孤星', 陆: '陆不归', 云: '云霆', 林: '林雪' }[r]) || (d.role || '').split('，')[0] || ''; await say(who === '系统' ? '' : who, d.text); }
   async function fight(name, e, boss) {

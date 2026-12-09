@@ -46,10 +46,10 @@
     if (!reached) return;
     try { draw(d); ffChip(); } catch (e) { console.warn('R381', e); } })(drawDialog);
   // 「快进」小签：底换成 Codex 的件（字还是游戏写）。R379 那边看到这个标记就不再自己写字。
-  const FFR = { x: 1086, y: 480, w: 150, h: 40 };
+  const FFR = { x: 1056, y: 474, w: 180, h: 46 };   // 12-10 手机上太小：150×40→180×46、字 17→20
   function ffChip() { if (!window.R379 || (typeof choice !== 'undefined' && choice) || (typeof sysPanel !== 'undefined' && sysPanel)) return; const V = A[MODE], C = CFG[MODE], on = !!R379.ff, now = performance.now();
     ctx.save(); ctx.globalAlpha = on ? .86 + Math.sin(now / 170) * .14 : .94; ctx.drawImage(on ? V.dlg_ff_on : V.dlg_ff, FFR.x, FFR.y, FFR.w, FFR.h);
-    ctx.font = `600 17px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = on ? C.ffOn : C.ff; ctx.fillText(on ? '快进中 · 点一下停' : '快进 ▶▶', FFR.x + FFR.w / 2 + (MODE === 'b' ? 4 : 0), FFR.y + FFR.h / 2 + 1); ctx.restore(); }
+    ctx.font = `600 20px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = on ? C.ffOn : C.ff; ctx.fillText(on ? '快进中 · 点一下停' : '快进 ▶▶', FFR.x + FFR.w / 2 + (MODE === 'b' ? 4 : 0), FFR.y + FFR.h / 2 + 1); ctx.restore(); }
   Object.defineProperty(window, 'R381_FF', { get() { return MODE !== 'off' && ok(MODE); } });
   window.R381 = { get mode() { return MODE; }, set(v) { MODE = v === 'off' ? 'off' : 'a'; try { localStorage.setItem(KEY, MODE); } catch (e) {} if (MODE !== 'off') load(MODE); }, ready: () => MODE === 'off' || ok(MODE) };
   // 测试面板

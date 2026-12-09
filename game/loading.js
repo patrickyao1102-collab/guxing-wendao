@@ -5,7 +5,7 @@
   // 当前地图还差多少图没载好（0~1）
   // 作者 11-06：进度条走满之前，本地图的配乐也要缓冲好（最多等 8 秒，网络太慢就先进图，曲子随后接上）
   const aw = { m: null, t: 0 };
-  function musicOk() { if (!window.BGM29 || !BGM29.ready) return true; if (aw.m !== world.mapName) { aw.m = world.mapName; aw.t = performance.now(); } if (performance.now() - aw.t > 30000) return true; return BGM29.ready(); }
+  function musicOk() { if (!window.BGM29 || !BGM29.ready) return true; if (aw.m !== world.mapName) { aw.m = world.mapName; aw.t = performance.now(); } if (performance.now() - aw.t > (window.LOAD_MUSIC_WAIT || 30000)) return true; return BGM29.ready(); }   // R649：等配乐的上限可由 LOAD_MUSIC_WAIT 改（测试版 4 秒）
   // 作者 11-07：手机上图早就到齐了，还要再干等配乐好几秒 → 图到齐后最多再等 3 秒配乐，曲子随后接上
   let imgOkMap = null, imgOkT = 0;
   // 作者 11-08：「我不怕时间长，一定要把所有东西准备好、保证玩的时候不卡，才可以加载完毕」
@@ -31,7 +31,7 @@
     if (forced === world.mapName || S.scene !== drawMap) return r;
     if (pend > 0 || !titleReady()) return .96;
     if (imgOkMap !== world.mapName) { imgOkMap = world.mapName; imgOkT = performance.now(); }
-    return performance.now() - imgOkT < 30000 && !musicOk() ? .97 : r; }
+    return performance.now() - imgOkT < (window.LOAD_MUSIC_WAIT || 30000) && !musicOk() ? .97 : r; }
   function imgReady() {
     const m = world.map; if (!m || S.scene !== drawMap) return 1;
     if (forced === world.mapName) return 1;   // 玩家在“网络很慢”提示里点了继续

@@ -1,0 +1,62 @@
+{
+ "fps": 24,
+ "canvas": [
+  1524,
+  1444
+ ],
+ "anchor": [
+  666,
+  1367
+ ],
+ "scale": 0.5,
+ "refFoot": [
+  326,
+  504
+ ],
+ "refScale": 0.2881487219209915,
+ "clips": {
+  "idle": {
+   "n": 48,
+   "loop": true,
+   "crop": [
+    138,
+    32,
+    321,
+    654
+   ],
+   "name": "待机"
+  },
+  "attack": {
+   "n": 36,
+   "loop": false,
+   "crop": [
+    33,
+    34,
+    583,
+    652
+   ],
+   "name": "冥印镇压",
+   "hit": 22,
+   "target": "单体",
+   "effect": "02_首领技能/01_临朝_冥印镇压/meta.json",
+   "from": 0,
+   "back": 0
+  },
+  "skill": {
+   "n": 48,
+   "loop": false,
+   "crop": [
+    30,
+    11,
+    579,
+    675
+   ],
+   "name": "朕言即律",
+   "hit": 31,
+   "target": "全队同时",
+   "effect": "02_首领技能/02_临朝_朕言即律/meta.json",
+   "from": 0,
+   "back": 0
+  }
+ }
+}
