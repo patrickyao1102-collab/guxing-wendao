@@ -1,0 +1,145 @@
+// ================= R657 · 万妖塔四～六层首领的声音：焚羽 / 负城庙祝（山神）/ 殷无赦（只进测试版）=================
+// 作者要发朋友圈宣传殷无赦：照一～三层（r481 + r473）那一套，给四、五、六层首领补齐「首领战声音」：
+//   · 首领喊话配音（开战、每招出手、转阶段、倒下；殷无赦另有受重击、P5 现身）+ 屏幕下方字幕；
+//   · 技能音效：每招 cast（起手那一帧）/ hit（命中那一帧）各一条；
+//   · 专属首领战配乐（每位多首，按形态换曲：殷无赦 P1-P2 / P3-P4 / P5 各一首，P5 最燃）+ 出场短曲（爆发点对准首领开口）。
+// 声音都是小云雀 Seed Audio 1.5 生成（12-10）：同一角色一口气连念整段 → 按停顿 + 离线识别对齐切成一句一个文件；
+//   殷无赦先无参考定音色（低沉帝王男声），P3-P5 的狂暴 / 真身两段拿第一段当音色参考再念，P4/P5 和山神加了一点混响。
+//   技能音效每次生成 4 段（中间留静音）再切开。台词表草稿：Codex交付/R639_殷无赦六形态重做_需求/台词表_草稿.md。
+// 挂法（不改 r651 / r654 / r429 的代码，只在外面看）：
+//   · 殷无赦（r651）、庙祝（r654）：每帧看 R651.st(u) / R654.st(u) 的 clip / t0 / form / trans：
+//       clip 从待机变成招式 → 喊话 + cast 音效；播到命中帧（clip.hit - 1）→ hit 音效；trans 出现 → 转阶段台词 + 音效；倒下 → 倒下台词。
+//       殷无赦还没到货逐帧的形态（静图顶着）出的是 enemyAoE「幽冥朝令」/ 单体 fx3_burst_violet：按该形态的招轮着喊。
+//   · 焚羽（r429 的 AI，走 R370_H）：包 H.strike / H.aoe / H.charge，换形态看 e._ph2，「涅槃 +」看 floatText。
+// 文件：r657/vo/<键>.mp3、r657/sfx/<键>.mp3、r657/bgm/<键>.mp3；只请求 DATA 里登记了的（免得 404）。
+// 静音 / 关了配音（r227_vo_off）都不放。测试看 R657.LOG（每次触发记 [类别, 键, 秒]）。
+(function () {
+  if (window.R657) return;
+  // <<DATA（ba657/gen.py 按 r657/ 里实际的文件重写这一段）
+  const D = {"vo":{"fenyu_charge_heiyan":["焚羽","火……要变黑了。",3.4],"fenyu_charge_niepan":["焚羽","五百年了……这把火，从没灭过。",4.78],"fenyu_cry":["焚羽","……又是来拔羽毛的？",1.8],"fenyu_defeat":["焚羽","我烧了他们，一个不剩。可我的羽毛……一根也没回来。",8.15],"fenyu_heihuoyuren":["焚羽","羽刃。",0.89],"fenyu_heiyan":["焚羽","黑焰！",1.07],"fenyu_niepan":["焚羽","涅槃之火！",1.72],"fenyu_puji":["焚羽","滚开！",0.73],"fenyu_reborn":["焚羽","……还没完。",2.98],"fenyu_turn":["焚羽","你们……和他们一样。烧吧——烧到连灰都不剩！",9.35],"mz_attack":["负城庙祝","上香。",1.2],"mz_cry":["负城庙祝","香火不能断……这座城，还压在我背上。",6.03],"mz_skill":["负城庙祝","碑——起！",2.38],"mz_skill2":["负城庙祝","万家烟火……都回来吧。",4.28],"mz_skill3":["负城庙祝","封城！",1.2],"mz_turn":["负城庙祝","背不动了……那便——化作这座山！",6.56],"sh_attack":["负城山神","叩！",1.36],"sh_cry":["负城山神","山在，城在。",3.74],"sh_death":["负城山神","城……终于可以放下了……",5.3],"sh_skill":["负城山神","地脉——翻身！",3.37],"sh_skill2":["负城山神","千灯引路，送你们走。",4.81],"sh_skill3":["负城山神","整座城，都给我压下来！",4.57],"yws_cry":["殷无赦","朕坐了八百年的朝，你是第一个站着进殿的人。",4.57],"yws_death":["殷无赦","散了吧……都散了吧。……原来站着的人，是这个样子。",10.34],"yws_hurt1":["殷无赦","剑意……不错。",3.45],"yws_hurt2":["殷无赦","你们……竟能伤朕到这个地步！",5.56],"yws_kneel":["殷无赦","跪下。",0.78],"yws_p1_attack":["殷无赦","放肆。",0.94],"yws_p1_skill":["殷无赦","朕说的话，便是此间的天理。",3.29],"yws_p1_skill2":["殷无赦","这册上的名字，没有一个活着走出去。",3.92],"yws_p1_skill3":["殷无赦","退下。",0.78],"yws_p2_attack":["殷无赦","去。",0.68],"yws_p2_skill":["殷无赦","抬头看。",1.23],"yws_p2_skill2":["殷无赦","此地，便是你们的冢。",3.21],"yws_p2_skill3":["殷无赦","朕的剑落下来之前，你们还有一口气的时间。",5.15],"yws_p3_skill":["殷无赦","烧。",1.1],"yws_p3_skill2":["殷无赦","别挣了，越挣越紧。",3.81],"yws_p3_skill3":["殷无赦","一层皮而已。",2.01],"yws_p4_skill":["殷无赦","跪不下，那就趴下！",4.15],"yws_p4_skill2":["殷无赦","八百年的兵戈，都还给你们！",4.96],"yws_p5_attack":["殷无赦","跪。",1.15],"yws_p5_enter":["殷无赦","众卿，平身。",2.72],"yws_p5_skill":["殷无赦","叩首！",1.57],"yws_p5_skill2":["殷无赦","从此刻起，这里再没有天亮。",4.65],"yws_p5_skill3":["殷无赦","这满殿的魂火，都是朕的！",6.61],"yws_t1":["殷无赦","好。那便不必再讲规矩了。",2.9],"yws_t2":["殷无赦","一个人的剑不够……这副人皮，朕也不要了。",7.63],"yws_t3":["殷无赦","看清楚了，这才是朕！",4.39],"yws_t4":["殷无赦","退朝？不——朕的朝，永远不散！",10.58]},"sfx":["fy_heihuoyuren_cast","fy_heihuoyuren_hit","fy_heiyan_cast","fy_heiyan_hit","fy_niepan_cast","fy_niepan_hit","fy_puji_cast","fy_puji_hit","fy_turn","mz_attack_cast","mz_attack_hit","mz_skill2_cast","mz_skill2_hit","mz_skill3_cast","mz_skill3_hit","mz_skill_cast","mz_skill_hit","mz_trans","sh_attack_cast","sh_attack_hit","sh_skill2_cast","sh_skill2_hit","sh_skill3_cast","sh_skill3_hit","sh_skill_cast","sh_skill_hit","yws_p1_attack_cast","yws_p1_attack_hit","yws_p1_skill2_cast","yws_p1_skill2_hit","yws_p1_skill3_cast","yws_p1_skill3_hit","yws_p1_skill_cast","yws_p1_skill_hit","yws_p2_attack_cast","yws_p2_attack_hit","yws_p2_skill2_cast","yws_p2_skill2_hit","yws_p2_skill3_cast","yws_p2_skill3_hit","yws_p2_skill_cast","yws_p2_skill_hit","yws_p3_attack_cast","yws_p3_attack_hit","yws_p3_skill2_cast","yws_p3_skill2_hit","yws_p3_skill3_cast","yws_p3_skill3_hit","yws_p3_skill_cast","yws_p3_skill_hit","yws_p4_attack_cast","yws_p4_attack_hit","yws_p4_skill2_cast","yws_p4_skill2_hit","yws_p4_skill3_cast","yws_p4_skill3_hit","yws_p4_skill_cast","yws_p4_skill_hit","yws_p5_attack_cast","yws_p5_attack_hit","yws_p5_skill2_cast","yws_p5_skill2_hit","yws_p5_skill3_cast","yws_p5_skill3_hit","yws_p5_skill_cast","yws_p5_skill_hit","yws_trans"],"sdesc":{"fy_heihuoyuren_cast":"火羽如刀飞出，嗖的破空声夹着火焰呼啸","fy_heihuoyuren_hit":"火羽命中炸开，火焰噗地燃起","fy_heiyan_cast":"周身火焰由红转黑，低沉的燃烧轰鸣不断增强","fy_heiyan_hit":"黑色火焰轰然爆开席卷全场，烈焰咆哮","fy_niepan_cast":"凤凰长鸣，火环卷起，烈焰旋风呼啸","fy_niepan_hit":"涅槃火环冲天爆开，巨大的火焰爆炸","fy_puji_cast":"火凰振翅猛扑，翅膀扇动的呼呼风声","fy_puji_hit":"利爪撕裂，带着火星的抓击","fy_turn":"凤凰悲鸣，黑火从灰烬中轰然腾起","mz_attack_cast":"点燃一炷香，火柴擦燃和香火呼地窜起","mz_attack_hit":"香火化作一道火线命中，噗的一声炸开","mz_skill2_cast":"万户炊烟袅袅升起汇聚，烟雾呼啸和远处的铜铃","mz_skill2_hit":"烟雾化作冲击轰然扑下，闷响","mz_skill3_cast":"古老的铜印盖下前的嗡鸣，符文亮起","mz_skill3_hit":"封城大印重重盖落，石板震裂的巨响","mz_skill_cast":"石碑破土而出，岩石摩擦崩裂的轰隆声","mz_skill_hit":"巨大的石碑砸落，沉重的岩石撞击","mz_trans":"古城崩塌、山石隆起，岩石轰鸣层层推高，最后巨神站起的一声重击","sh_attack_cast":"石甲巨神握拳抬起，岩石摩擦的沉响","sh_attack_hit":"巨拳叩地，沉重的岩石撞击和碎石飞溅","sh_skill2_cast":"千盏魂灯一盏盏亮起，清脆的叮叮声和灯火呼呼燃起","sh_skill2_hit":"千灯齐飞撞落，连续的灯火爆裂声","sh_skill3_cast":"整座古城被抬起，城墙砖石哗啦掉落的轰鸣","sh_skill3_hit":"古城从天压下，毁天灭地的巨型撞击和崩塌","sh_skill_cast":"地脉深处的低频轰鸣，大地开始颤动","sh_skill_hit":"地面翻起，岩层崩裂的巨大轰鸣","yws_p1_attack_cast":"帝王托起玉玺，金色冥印在掌上嗡地亮起，低频能量蓄积","yws_p1_attack_hit":"巨大的金色法印从天砸落，沉重的轰击和震荡","yws_p1_skill2_cast":"翻开厚重的名册，纸页哗啦翻动，朱笔一勾的冥火嘶响","yws_p1_skill2_hit":"名字被勾去的一瞬，冥火噗地燃起并炸开","yws_p1_skill3_cast":"长袖一挥，冥风骤起，呼啸的强风","yws_p1_skill3_hit":"冥风横扫全场，衣袍猎猎，沉闷的冲击波","yws_p1_skill_cast":"帝王一声令下，四周法阵层层展开，铜钟长鸣、金光嗡响","yws_p1_skill_hit":"金色律令化作锁链轰然落下全场，铁链哗啦锁紧，重击爆裂","yws_p2_attack_cast":"一柄飞剑出鞘，清亮的锵一声剑鸣","yws_p2_attack_hit":"飞剑直刺命中，锋利的穿刺声和金属颤鸣","yws_p2_skill2_cast":"无数剑影从地面破土而出，金属摩擦的铮铮声","yws_p2_skill2_hit":"剑冢万剑齐鸣，剑林爆发，密集的金属撞击","yws_p2_skill3_cast":"剑意蓄满，尖锐的剑鸣越来越高，空气震颤","yws_p2_skill3_hit":"一道巨大的剑气斩落，天地一断的爆裂巨响","yws_p2_skill_cast":"七柄寒剑环身飞旋，七声剑鸣接连响起，越转越快的破风声","yws_p2_skill_hit":"七剑从天齐落，七下连续的剑刃斩击和冰寒碎裂声","yws_p3_attack_cast":"巨蛇嘶嘶吐信，蛇首猛然探出的破风声","yws_p3_attack_hit":"蛇首咬合，獠牙撕咬的咔嚓声","yws_p3_skill2_cast":"蛇身盘绕滑动，鳞片沙沙摩擦","yws_p3_skill2_hit":"巨蛇缠身勒紧，骨节咯吱作响的压迫声","yws_p3_skill3_cast":"蛇鳞层层剥落，干裂的撕裂声","yws_p3_skill3_hit":"旧鳞炸散四溅，新鳞闪着寒光，清脆的碎裂与嗡鸣","yws_p3_skill_cast":"九个蛇首同时深吸一口气，喉中冥火呼呼聚集","yws_p3_skill_hit":"九道冥焰吐息喷涌而出，烈焰轰鸣燃烧","yws_p4_attack_cast":"巨龙狂暴怒吼，九首齐声咆哮，震耳欲聋","yws_p4_attack_hit":"龙爪撕裂，巨爪划破空气和撕扯的重击","yws_p4_skill2_cast":"无数兵戈刀枪在空中浮现，金属哗啦作响","yws_p4_skill2_hit":"万千兵器暴雨般落下，密集的金属插地和爆裂声","yws_p4_skill3_cast":"九个龙首仰天齐声长啸，啸声叠成巨浪","yws_p4_skill3_hit":"龙啸化作冲击波横扫，狂风呼啸、地面震荡","yws_p4_skill_cast":"巨龙半立而起，前爪高扬，沉重的低吼","yws_p4_skill_hit":"龙爪猛踏地面，大地震裂，巨石崩塌的轰鸣","yws_p5_attack_cast":"巨大的法相手掌凝聚，低沉的能量嗡鸣","yws_p5_attack_hit":"法相巨掌覆压而下，沉重的轰击","yws_p5_skill2_cast":"血月升起，天地骤暗，低沉的轰鸣越来越响","yws_p5_skill2_hit":"血月坠落，巨大的爆炸和漫天血光的轰鸣","yws_p5_skill3_cast":"满殿魂火呼啸着向中心汇聚，旋风般的呼啸","yws_p5_skill3_hit":"万千魂火同时炸开，连续的爆燃声","yws_p5_skill_cast":"百官魂影齐齐叩首，层层叠叠的跪拜声和铜钟回响","yws_p5_skill_hit":"威压如山落下，沉闷的巨响和震荡","yws_trans":"巨大的力量崩裂重组，玉石碎裂、冥风狂啸、低频轰鸣层层推高后轰然爆发"},"bgm":{"fy_01":119.51,"fy_02":119.17,"fy_03":119.75,"mz_01":120.03,"mz_02":120.03,"mz_03":114.31,"yws_01":119.82,"yws_02":120.03,"yws_03":120.03,"yws_04":118.96},"bgmname":{"yws_01":"帝王临朝","yws_02":"七剑出鞘","yws_03":"九首冥龙","yws_04":"不散朝（最燃）","mz_01":"负城而行","mz_02":"负城化山","mz_03":"古城压顶","fy_01":"黑焰焚天","fy_02":"涅槃之火","fy_03":"丹房烈焰"},"bgmin":{"fy_in_01":6.0,"mz_in_01":6.4,"yws_in_01":1.0,"yws_in_02":6.6},"indef":{"fy":"fy_in_01","mz":"mz_in_01","yws":"yws_in_02"},"form":{"yws":["yws_01","yws_02","yws_03","yws_03","yws_04"],"mz":["mz_01","mz_02"],"fy":["fy_01","fy_02"]}};
+  // DATA>>
+  const VO = D.vo || {}, SFX = new Set(D.sfx || []), BGM = D.bgm || {}, BGMIN = D.bgmin || {};
+  const V = '?v=1';
+  const LOG = [];
+  const t = () => +(performance.now() / 1000).toFixed(2);
+  const log = (k, key) => { LOG.push([k, key, t()]); if (LOG.length > 120) LOG.shift(); };
+  const off = () => { try { if (typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode)) return true; } catch (e) {} return false; };
+  const voOff = () => { try { return localStorage.getItem('r227_vo_off') === '1'; } catch (e) { return false; } };
+  const inB = () => typeof battle !== 'undefined' && battle && battle.enemies;
+
+  // ---------- 字幕：屏幕下方一行，和 r651 转阶段字幕同一个样式；r651 自己在出字幕时不画 ----------
+  const SUB = { text: '', who: '', t0: 0, dur: 0 };
+  function sub(who, text, dur) { if (!text) return; SUB.who = who; SUB.text = text; SUB.t0 = performance.now() / 1000; SUB.dur = Math.max(1.8, dur || text.length * .26 + 1); }
+  // ---------- 首领喊话：一个声道，下一句截断上一句 ----------
+  let VA = null;
+  function vo(key, opt) { log('vo', key); const v = VO[key]; if (!v) return; if (!(opt && opt.nosub)) sub(v[0], v[1], v[2] && v[2] + .6);
+    if (off() || voOff()) return; try { if (VA) { try { VA.pause(); } catch (e) {} } const a = new Audio('r657/vo/' + key + '.mp3' + V); a.volume = .98; VA = a; a.play().catch(() => {}); } catch (e) {} }
+  function sfx(key, delay = 0, vol = .85) { log('sfx', key); if (!SFX.has(key) || off()) return; const go = () => { try { const a = new Audio('r657/sfx/' + key + '.mp3' + V); a.volume = vol; a.play().catch(() => {}); } catch (e) {} }; if (delay > 0) setTimeout(go, delay); else go(); }
+  try { const L = window.VOICE_LAB || (window.VOICE_LAB = []);
+    for (const k in VO) L.push({ group: '万妖塔四～六层首领配音（小云雀 12-10）', name: VO[k][0] + ' ' + VO[k][1].slice(0, 12), desc: VO[k][0] + '：' + VO[k][1], src: 'r657/vo/' + k + '.mp3' });
+    for (const k of SFX) L.push({ group: '万妖塔四～六层首领技能音效（小云雀 12-10）', name: k, desc: (D.sdesc || {})[k] || k, src: 'r657/sfx/' + k + '.mp3' }); } catch (e) {}
+
+  // ---------- 认首领 ----------
+  const isYws = u => u && u.side === 'enemy' && (u._yws || (u._mkP && /^yinwushe_f/.test(u._mkP[0] || '')));
+  const isMz = u => u && u.side === 'enemy' && (u._r654 || ((u._mk === 'tw_miaozhu' || (u._mkP && u._mkP[0] === 'tw_miaozhu')) && (u.boss || u.name === '负城庙祝')));
+  const isFy = u => u && u.side === 'enemy' && u._tw && u._tw.name === '焚羽';
+  const whoOf = u => isYws(u) ? 'yws' : isMz(u) ? 'mz' : isFy(u) ? 'fy' : null;
+  const whoCfg = u => u && u.side !== 'hero' ? whoOf(Object.assign(Object.create(u), { side: 'enemy' })) : null;   // 开战参数里的敌人还没标 side
+  const bossOf = () => { try { return battle.enemies.find(u => whoOf(u)); } catch (e) { return null; } };
+
+  // ---------- 殷无赦 / 庙祝：每帧看逐帧状态 ----------
+  const FPS = 24;
+  // 殷无赦的招按招名认（Codex 每个形态的动作键不一样：skill / skill1 / breath / stomp…），认不出就按出现顺序排成 skill / skill2 / skill3
+  const YNAME = { 冥印镇压: 'attack', 朕言即律: 'skill', 点卯: 'skill2', 退朝: 'skill3', 飞剑直刺: 'attack', 寒月七剑: 'skill', 剑冢: 'skill2', 无赦: 'skill3',
+    探首噬咬: 'attack', 九幽吐息: 'skill', 缠魂: 'skill2', 蜕鳞: 'skill3', 俯冲扑咬: 'attack', 裂爪: 'attack', 铁蹄踏朝: 'skill', 万戈齐发: 'skill2', 冥焰齐喷: 'skill3', 九首齐啸: 'skill3',
+    法相覆掌: 'attack', 百官叩首: 'skill', 冥朝永夜: 'skill2', 万魂归位: 'skill3' };
+  function clipInfo(w, s, clip) { clip = clip || s.clip; try {
+      if (w === 'yws') { const F = R651.ix().forms[s.form], cs = F && F.anim && F.anim.clips, c = cs && cs[clip]; if (!c || !c.hit) return null;
+        let k = YNAME[c.name]; if (!k) { if (clip === 'attack') k = 'attack'; else { const L = Object.keys(cs).filter(x => cs[x].hit && x !== 'attack'); k = ['skill', 'skill2', 'skill3'][Math.min(2, L.indexOf(clip))]; } }
+        return { hit: c.hit, n: c.n, k }; }
+      const c = R654.FM[s.form].clips[clip]; return c && c.hit ? { hit: c.hit, n: c.n, k: clip } : null; } catch (e) { return null; } }
+  // 普攻不是每次都喊：第一次喊，之后隔两次喊一次
+  const atkSay = u => { u._r657a = (u._r657a || 0) + 1; return u._r657a % 3 === 1; };
+  const vkey = (w, form, k) => w === 'yws' ? 'yws_p' + (form + 1) + '_' + k : (form ? 'sh_' : 'mz_') + k;
+  function watch(u, w) {
+    const s = w === 'yws' ? (window.R651 && R651.st(u)) : (window.R654 && R654.st(u)); if (!s) return;
+    const m = u._r657 || (u._r657 = { clip: 'idle', t0: 0, hit: false, form: s.form, trans: false, dead: false, cry: false });
+    // 转阶段
+    if (s.trans && !m.trans) { m.trans = true; const fi = w === 'yws' ? s.trans.fi : 0; if (w === 'yws') { vo('yws_t' + (fi + 1), { nosub: true }); sfx('yws_trans', 0, .95); } else { vo('mz_turn'); sfx('mz_trans', 0, .95); } }
+    if (!s.trans && m.trans) { m.trans = false; if (w === 'yws' && s.form === 4) setTimeout(() => vo('yws_p5_enter'), 500); else if (w === 'mz' && s.form === 1) setTimeout(() => vo('sh_cry'), 500); }
+    if (s.form !== m.form) { m.form = s.form; music(w, s.form); }
+    // 出招 / 命中帧
+    const ci = s.clip !== 'idle' && s.clip !== 'hit' && s.clip !== 'death' ? clipInfo(w, s) : null;
+    if (ci && (s.clip !== m.clip || s.t0 !== m.t0)) { m.clip = s.clip; m.t0 = s.t0; m.hit = false; m.k = ci.k;
+      const k = vkey(w, s.form, ci.k); if (ci.k !== 'attack' || atkSay(u)) vo(k); sfx(k + '_cast'); }
+    if (!m.hit && m.k && s.clip === m.clip && s.t0 === m.t0 && ci) {
+      if (Math.floor((performance.now() / 1000 - s.t0) * FPS + 1e-6) >= ci.hit - 1) { m.hit = true; sfx(vkey(w, s.form, m.k) + '_hit', 0, .95); } }
+    // 倒下
+    if (!u.alive && !m.dead) { m.dead = true; vo(w === 'yws' ? 'yws_death' : 'sh_death', { nosub: w === 'yws' && s.form === 4 }); }
+  }
+  // 殷无赦还没逐帧的形态：AI 走 enemyAoE「幽冥朝令」/ 单体 fx3_burst_violet——按这一形态的三招轮着喊
+  const ywsStatic = u => { try { const s = R651.st(u), F = R651.ix().forms[s.form]; return !(F && F.anim) ? s.form : -1; } catch (e) { return -1; } };
+  if (typeof enemyAoE === 'function') enemyAoE = (o => function (e) { try { if (isYws(e)) { const f = ywsStatic(e); if (f >= 0) { e._r657s = (e._r657s || 0) + 1; const k = 'yws_p' + (f + 1) + '_' + ['skill', 'skill2', 'skill3'][(e._r657s - 1) % 3]; vo(k); sfx(k + '_cast'); sfx(k + '_hit', 650, .95); } } } catch (er) {} return o.apply(this, arguments); })(enemyAoE);
+  if (typeof fx === 'function') fx = (o => function (name) { try { if (name === 'fx3_burst_violet' && inB() && battle.state !== 'yws') { const u = battle.enemies.find(isYws); if (u && u.alive) { const f = ywsStatic(u); if (f >= 0 && !(u._r657f && performance.now() - u._r657f < 900)) { u._r657f = performance.now(); const k = 'yws_p' + (f + 1) + '_attack'; if (atkSay(u)) vo(k); sfx(k + '_hit', 0, .95); } } } } catch (er) {} return o.apply(this, arguments); })(fx);
+
+  // ---------- 殷无赦受重击（一下掉 6% 血以上，20 秒内只说一次，每句只说一次）----------
+  if (typeof applyDamage === 'function') applyDamage = (o => function (tg, d) { const r = o.apply(this, arguments);
+    try { if (isYws(tg) && tg.alive && d >= tg.maxhp * .06) { const s = R651.st(tg), k = s.form <= 1 ? 'yws_hurt1' : s.form <= 3 ? 'yws_hurt2' : null, n = performance.now();
+        if (k && !s.trans && !(tg._r657h || {})[k] && !(tg._r657ht && n - tg._r657ht < 20000)) { (tg._r657h || (tg._r657h = {}))[k] = 1; tg._r657ht = n; setTimeout(() => vo(k), 250); } } } catch (e) {} return r; })(applyDamage);
+
+  // ---------- 焚羽（r429 AI，走 R370_H）----------
+  const RH = window.R370_H;
+  const FYMV = { 黑火羽刃: 'heihuoyuren', 黑焰: 'heiyan', 涅槃之火: 'niepan', 扑击: 'puji' };
+  if (RH) {
+    if (RH.strike) RH.strike = (o => function (e, b, P, name) { try { if (isFy(e)) { const mv = FYMV[name]; if (mv) { if (mv !== 'heihuoyuren' || atkSay(e)) vo('fenyu_' + mv); sfx('fy_' + mv + '_cast'); sfx('fy_' + mv + '_hit', 360, .95); } else sfx('fy_puji_hit', 360, .8); } } catch (er) {} return o.apply(this, arguments); })(RH.strike);
+    if (RH.aoe) RH.aoe = (o => function (e, b, name) { try { if (isFy(e) && FYMV[name]) { const mv = FYMV[name]; vo('fenyu_' + mv); sfx('fy_' + mv + '_cast'); sfx('fy_' + mv + '_hit', 750, 1); } } catch (er) {} return o.apply(this, arguments); })(RH.aoe);
+    if (RH.charge) RH.charge = (o => function (e, text) { try { if (isFy(e)) { const m = /「(.+?)」/.exec(text || ''); if (m && m[1] === '黑焰') vo('fenyu_charge_heiyan'); else if (m && m[1] === '涅槃之火') vo('fenyu_charge_niepan'); } } catch (er) {} return o.apply(this, arguments); })(RH.charge);
+  }
+  if (typeof floatText === 'function') floatText = (o => function (x, y, text) { try { if (inB() && /^涅槃 \+/.test(text || '') && battle.enemies.some(isFy)) setTimeout(() => vo('fenyu_reborn'), 300); } catch (e) {} return o.apply(this, arguments); })(floatText);
+  function watchFy(u) { const m = u._r657 || (u._r657 = { ph2: !!u._ph2, dead: false });
+    if (u._ph2 && !m.ph2) { m.ph2 = true; vo('fenyu_turn', { nosub: true }); sfx('fy_turn', 0, .95); music('fy', 1); }   // 换形态那两句 r429 自己飘在头顶
+    if (!u.alive && !m.dead) { m.dead = true; vo('fenyu_defeat'); } }
+
+  // ---------- 每帧：看状态 + 画字幕 ----------
+  if (typeof drawBattle === 'function') drawBattle = (orig => function () { const r = orig.apply(this, arguments);
+    try { if (!inB()) return r; for (const u of battle.enemies) { const w = whoOf(u); if (w === 'fy') watchFy(u); else if (w) watch(u, w); }
+      const n = performance.now() / 1000, el = n - SUB.t0;
+      if (SUB.text && el < SUB.dur) { const u = battle.enemies.find(isYws), s = u && window.R651 && R651.st(u);
+        const r651sub = s && (s.trans || (!u.alive && s.form === 4));   // r651 自己在画转阶段 / 真身倒下的字幕
+        if (!r651sub) { const a = Math.max(0, Math.min(1, el * 4, (SUB.dur - el) * 3)); ctx.save(); ctx.globalAlpha = a; ctx.font = `600 30px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          textOutline(SUB.who + '：' + SUB.text, W / 2, H - 112, '#f3e2ff', '#140620', 6); ctx.restore(); } } } catch (e) {}
+    return r; })(drawBattle);
+
+  // ---------- 配乐：注册进配乐库，开打换成首领战曲，换形态换曲 ----------
+  const G = '万妖塔四～六层首领战（小云雀 12-10）';
+  const WHO = { yws: '殷无赦', mz: '负城庙祝', fy: '焚羽' };
+  const lib = window.BGM_LIB && BGM_LIB.tracks;
+  if (lib) { if (BGM_LIB.groups && !BGM_LIB.groups.includes(G)) BGM_LIB.groups.splice(Math.max(0, BGM_LIB.groups.indexOf('戊 · 战斗')), 0, G);
+    let i = 0; for (const k in BGM) { const w = k.split('_')[0]; lib['lib_r657_' + k] = { no: '首' + String(++i).padStart(2, '0'), name: WHO[w] + ' · ' + ((D.bgmname || {})[k] || k), group: G, kind: 'bgm', file: 'r657/bgm/' + k + '.mp3', vol: .75, desc: '小云雀 Seed Audio 1.5 · ' + WHO[w] + '首领战 · ' + ((D.bgmname || {})[k] || k), dur: BGM[k] }; }
+    for (const k in BGMIN) { const w = k.split('_')[0]; lib['lib_r657_' + k] = { no: '登' + k.split('_')[2], name: WHO[w] + ' · 出场 第' + k.split('_')[2] + '版', group: G, kind: 'bgm', file: 'r657/bgm/' + k + '.mp3', vol: .8, desc: '小云雀 Seed Audio 1.5 · ' + WHO[w] + '出场曲（爆发点 ' + BGMIN[k] + ' 秒）', dur: 40 }; } }
+  // 形态 → 曲：D.form[w] = [形态0 的曲, 形态1 的曲, …]
+  const curTrack = {};
+  function music(w, form) { try { const L = (D.form || {})[w]; if (!L || !window.BGM29 || !inB()) return; const k = L[Math.min(form, L.length - 1)]; if (!k || !BGM[k] || curTrack.k === k) return; curTrack.k = k; log('bgm', k); BGM29.audition('lib_r657_' + k); } catch (e) {} }
+  // 出场曲：爆发点前 1 秒起放，首领开口那一刻正好炸
+  const INN = { on: false };
+  { const prev = window.R428_HOLD; window.R428_HOLD = () => (prev ? prev() : false) || (INN.on && !inB()); }
+  function entrance(w) { try { const k = (D.indef || {})[w]; if (!k || BGMIN[k] == null || !window.BGM29 || off()) return; INN.on = true; log('bgm', k); const at = Math.max(0, BGMIN[k] - 1); BGM29.play('lib_r657_' + k, { at, fin: .2, fout: .8 });
+      let n = 0; const id = setInterval(() => { try { const a = AUD.bgm && AUD.bgm.a; if (++n > 60 || AUD.bgmName !== 'lib_r657_' + k) return clearInterval(id); if (a && a.readyState >= 1) { if (a.currentTime < at - .6) a.currentTime = at; clearInterval(id); } } catch (e) { clearInterval(id); } }, 100); } catch (e) {} }
+  setInterval(() => { if (INN.on && inB()) INN.on = false; }, 500);
+  // 开战前的对白：殷无赦「跪下。」、焚羽「……又是来拔羽毛的？」——配音 + 出场曲
+  let cryAt = 0;
+  if (typeof say === 'function') say = (o => function (who, text) { try { const n = String(text || '').replace(/（[^）]*）/g, '').replace(/[^一-鿿]/g, '');
+      if (who === '殷无赦' && n === '跪下') { vo('yws_kneel', { nosub: true }); entrance('yws'); cryAt = performance.now(); }
+      else if (who === '焚羽' && n.startsWith('又是来拔羽毛的')) vo('fenyu_cry', { nosub: true }); }   /* 四层这句在打赢后的故事开头（开战时首领战曲那边会喊），只配音不放出场曲 */ catch (e) {} return o.apply(this, arguments); })(say);
+  if (typeof startBattle === 'function') startBattle = (orig => function (cfg) { const r = orig.apply(this, arguments);
+    try { const e = (cfg && cfg.enemies || []).find(u => whoCfg(u)); const w = whoCfg(e);
+      if (w) { curTrack.k = null; const pre = performance.now() - cryAt < 15000; setTimeout(() => { try { if (!inB()) return;
+          // 开战前已经放过出场曲（对白那一下）：直接换首领战曲；没有（五层、首领测试）：开战先放出场曲的爆发段，十来秒后接首领战曲
+          const ik = (D.indef || {})[w]; if (pre || !ik || BGMIN[ik] == null || !window.BGM29) music(w, 0);
+          else { curTrack.k = ik; log('bgm', ik); const at = Math.max(0, BGMIN[ik] - 1); BGM29.play('lib_r657_' + ik, { at, fin: .2, fout: 1 }); const b0 = battle;
+            setTimeout(() => { try { if (inB() && battle === b0 && curTrack.k === ik) { const u = bossOf(); const f = u ? (isFy(u) ? (u._ph2 ? 1 : 0) : (u._r657 ? u._r657.form : 0)) : 0; music(w, f); } } catch (er) {} }, Math.max(6, Math.min(16, (40 - at) - 2)) * 1000); }
+          const k = { yws: 'yws_cry', mz: 'mz_cry', fy: 'fenyu_cry' }[w]; setTimeout(() => vo(k), 700); } catch (er) {} }, 40); } } catch (e) {}
+    return r; })(startBattle);
+
+  window.R657 = { D, LOG, vo, sfx, music, entrance, SUB };
+})();
