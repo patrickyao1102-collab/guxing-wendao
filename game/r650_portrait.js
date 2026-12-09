@@ -149,7 +149,7 @@
   // 塔里首领没有「·伤」这个说话人名，直接指到 R434 那张「被打败」立绘（受伤、捂胸那张）
   const SPECIAL = { '玄锋|伤': 'r434_p_xuanfeng_2', '霁月|伤': 'r434_p_jiyue_2' };
   const norm = s => String(s || '').replace(/[^一-鿿0-9A-Za-z]/g, '').slice(0, 12);
-  const base = w => String(w || '').split('·')[0].replace(/（.*$/, '').trim();
+  const base = w => { const b = String(w || '').split('·')[0].replace(/（.*$/, '').trim(); return /^玄锋[人虎]$/.test(b) ? '玄锋' : b; };
   const MAP = new Map(); for (const [id, ch, e, ks] of FIX) for (const k of ks) MAP.set(ch + '|' + k, [id, ch, e]);
   function keyOf(ch, e) { if (SPECIAL[ch + '|' + e]) return SPECIAL[ch + '|' + e]; const sp = SPEAKERS[ch + '·' + e]; try { return sp && sp.p; } catch (err) { return null; } }
   const seen = new WeakSet(), hits = [];
