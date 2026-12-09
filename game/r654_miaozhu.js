@@ -11,15 +11,15 @@
 // 24fps 逐帧硬切，不做半透明叠化；某帧没读好就停在上一帧。
 (function () {
   if (typeof drawUnit !== 'function' || window.R654) return;
-  const V = '?v=3', FPS = 24, ANC = [900, 1180];
+  const V = '?v=4', FPS = 24, ANC = [900, 1180];
   const FM = [
     { id: 'mz', dir: '', ref: [305, 463], sc: 1 / 3, h: 360, name: '负城庙祝', clips: {
-      idle:   { n: 48, loop: true, crop: [448, 84, 710, 1114] },
-      attack: { n: 36, hit: 22, crop: [38, 94, 1670, 1100], name: '引香', fx: 'attack', tg: '单体', m: 1 },
-      skill:  { n: 48, hit: 31, crop: [54, 96, 1660, 1092], name: '碑行', fx: 'skill', tg: '单体', m: 1.5 },
-      skill2: { n: 36, hit: 23, crop: [440, 80, 1062, 1122], name: '万户归烟', fx: 'skill2', tg: '单体', m: 1.6 },
-      skill3: { n: 36, hit: 23, crop: [416, 66, 1118, 1136], name: '封城印', fx: 'skill3', tg: '范围', m: 1.3 },
-      hit:    { n: 12, crop: [354, 92, 810, 1110] } } },
+      idle:   { n: 48, loop: true, crop: [468, 82, 692, 1108] },
+      attack: { n: 36, hit: 22, crop: [130, 92, 1582, 1098], name: '引香', fx: 'attack', tg: '单体', m: 1 },
+      skill:  { n: 48, hit: 31, crop: [124, 92, 1592, 1098], name: '碑行', fx: 'skill', tg: '单体', m: 1.5 },
+      skill2: { n: 36, hit: 23, crop: [454, 82, 1048, 1108], name: '万户归烟', fx: 'skill2', tg: '单体', m: 1.6 },
+      skill3: { n: 36, hit: 23, crop: [430, 70, 1100, 1120], name: '封城印', fx: 'skill3', tg: '范围', m: 1.3 },
+      hit:    { n: 12, crop: [372, 92, 790, 1098] } } },
     { id: 'sh', dir: 'sh/', ref: [305, 490], sc: 5 / 12, h: 440, name: '负城山神', clips: {
       idle:   { n: 48, loop: true, crop: [256, 82, 1106, 1102] },
       attack: { n: 24, hit: 15, crop: [140, 96, 1770, 1088], name: '叩山', fx: 'sh_attack', tg: '单体', m: 1.1 },
@@ -59,7 +59,7 @@
   const ST = u => u._r654s || (u._r654s = { form: 0, clip: 'idle', t0: now() - Math.random() * 2, last: null, pend: 0, trans: null });
   function play(u, k) { const s = ST(u), c = FM[s.form].clips[k]; if (!c) return 0; s.clip = k; s.t0 = now() + .5 / FPS; return c.n; }
   function curFrame(u) { const s = ST(u), F = FM[s.form]; let c = F.clips[s.clip], f = Math.max(0, Math.floor((now() - s.t0) * FPS + 1e-6));
-    if (f >= c.n) { if (c.loop) f %= c.n; else if (c.hold) f = c.n - 1; else { s.clip = 'idle'; s.t0 = now(); return { k: 'idle', f: 0 }; } }   // 收势末帧 = 待机姿态，接待机第 1 帧
+    if (f >= c.n) { if (c.loop) f %= c.n; else if (c.hold) f = c.n - 1; else { const b1 = s.form === 0 ? 1 : 0; s.clip = 'idle'; s.t0 = now() - b1 / FPS; return { k: 'idle', f: b1 }; } }   // 收势末帧 = 待机姿态：庙祝（R659 去抖版末帧≈待机第 1 帧）接待机第 2 帧，山神接第 1 帧
     return { k: s.clip, f }; }
 
   // ---------- 整屏加色特效 ----------
@@ -90,8 +90,8 @@
     if (typeof battle !== 'undefined' && battle && battle._r654lay !== battle) { battle._r654lay = battle; battle._r627lay = 1; if (s.form) s.last = null; s.form = 0; s.clip = 'idle'; s.dead = 0; u.x = FM[0].ref[0]; u.y = FM[0].ref[1]; u.h = FM[0].h; }   // 首领站 Codex 参考站位（画面左中）
     const F = FM[s.form], ready = preload(s.form);
     if (u.alive) { const sg = segOf(u); if (sg > s.form && !s.trans) s.pend = sg; }
-    if (!u.alive && !s.dead) { s.dead = t; if (F.clips.death) play(u, 'death'); s.deathEnd = t + (F.clips.death ? F.clips.death.n / FPS + .6 : 1.2); }
-    if (u.alive) { s.dead = 0; if (u.hurt > .6 && s.clip === 'idle' && F.clips.hit && !s.hitLock) { play(u, 'hit'); s.hitLock = 1; } if (u.hurt < .2) s.hitLock = 0; }
+    if (!u.alive && !s.dead) { s.dead = t; if (F.clips.death) { play(u, 'death'); s.t0 = now() - 1e-4; } s.deathEnd = t + (F.clips.death ? F.clips.death.n / FPS + .6 : 1.2); }
+    if (u.alive) { s.dead = 0; if (u.hurt > .6 && s.clip === 'idle' && F.clips.hit && !s.hitLock) { play(u, 'hit'); s.t0 = now() - 1e-4; s.hitLock = 1; } if (u.hurt < .2) s.hitLock = 0; }
     if (!ready && !s.last) { if (!u.alive) return; const kp = u._mkP; u._mkP = null; try { return orig.apply(this, arguments); } finally { u._mkP = kp; } }   // 帧还没到：先用原来的样子顶着
     if (u.alive) { const keep = u.key, km = u._mk, kp = u._mkP; u.key = '__r654_none'; u._mk = null; u._mkP = null; try { orig.apply(this, arguments); } finally { u.key = keep; u._mk = km; u._mkP = kp; } }   // 影子、血条、名字照旧
     const fr = curFrame(u), c = F.clips[fr.k]; s.shown = F.id + ':' + fr.k + ':' + (fr.f + 1);

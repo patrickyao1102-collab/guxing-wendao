@@ -57,6 +57,51 @@
    "effect": "02_首领技能/02_临朝_朕言即律/meta.json",
    "from": 0,
    "back": 0
+  },
+  "skill2": {
+   "n": 36,
+   "loop": false,
+   "crop": [
+    67,
+    32,
+    498,
+    654
+   ],
+   "name": "点卯",
+   "hit": 23,
+   "target": "单体",
+   "effect": "02_首领技能/03_临朝_点卯/meta.json",
+   "from": 0,
+   "back": 0
+  },
+  "skill3": {
+   "n": 36,
+   "loop": false,
+   "crop": [
+    32,
+    32,
+    573,
+    654
+   ],
+   "name": "退朝",
+   "hit": 21,
+   "target": "全队",
+   "effect": "02_首领技能/04_临朝_退朝/meta.json",
+   "from": 0,
+   "back": 0
+  },
+  "hit": {
+   "n": 12,
+   "loop": false,
+   "crop": [
+    112,
+    36,
+    346,
+    650
+   ],
+   "name": "受击",
+   "from": 0,
+   "back": 0
   }
  }
 }

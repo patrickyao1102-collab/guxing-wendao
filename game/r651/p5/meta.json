@@ -19,9 +19,9 @@
    "n": 48,
    "loop": true,
    "crop": [
-    34,
+    85,
     54,
-    667,
+    616,
     531
    ],
    "name": "待机"
@@ -30,74 +30,74 @@
    "n": 28,
    "loop": false,
    "crop": [
-    34,
+    85,
     54,
-    667,
+    616,
     531
    ],
    "name": "阴兵出阵",
    "hit": 16,
-   "target": "单体",
    "effect": "02_首领技能/P5_阴兵出阵/meta.json",
    "from": 0,
-   "back": 1
+   "back": 1,
+   "target": "单体"
   },
   "bow": {
    "n": 32,
    "loop": false,
    "crop": [
-    34,
-    55,
-    667,
-    530
+    76,
+    54,
+    641,
+    545
    ],
    "name": "百官叩首",
    "hit": 17,
-   "target": "全队",
    "effect": "02_首领技能/P5_百官叩首/meta.json",
    "from": 0,
-   "back": 1
+   "back": 1,
+   "target": "全队"
   },
   "night": {
    "n": 32,
    "loop": false,
    "crop": [
-    34,
-    55,
-    667,
-    530
+    85,
+    54,
+    616,
+    531
    ],
    "name": "冥朝永夜",
    "hit": 19,
-   "target": "全队",
    "effect": "02_首领技能/P5_冥朝永夜/meta.json",
    "from": 0,
-   "back": 1
+   "back": 1,
+   "target": "全队"
   },
   "moon": {
    "n": 32,
    "loop": false,
    "crop": [
-    34,
-    55,
-    667,
-    530
+    85,
+    54,
+    616,
+    531
    ],
    "name": "血月坠落",
    "hit": 21,
-   "target": "全队",
    "effect": "02_首领技能/P5_血月坠落/meta.json",
    "from": 0,
-   "back": 1
+   "back": 1,
+   "target": "全队"
   },
   "hit": {
    "n": 12,
    "loop": false,
    "crop": [
-    34,
-    54,
-    667,
-    531
+    85,
+    55,
+    616,
+    530
    ],
    "name": "受击",
    "from": 0,
@@ -107,10 +107,10 @@
    "n": 48,
    "loop": false,
    "crop": [
-    14,
-    54,
-    704,
-    528
+    36,
+    16,
+    692,
+    609
    ],
    "name": "死亡"
   }

@@ -19,10 +19,10 @@
    "n": 48,
    "loop": true,
    "crop": [
-    32,
-    50,
-    530,
-    428
+    27,
+    61,
+    528,
+    417
    ],
    "name": "待机"
   },
@@ -30,74 +30,74 @@
    "n": 28,
    "loop": false,
    "crop": [
-    35,
-    62,
-    688,
-    417
+    36,
+    63,
+    572,
+    415
    ],
    "name": "俯冲扑咬",
    "hit": 18,
-   "target": "单体",
    "effect": "02_首领技能/04_冥龙_俯冲扑咬/meta.json",
    "from": 0,
-   "back": 1
+   "back": 1,
+   "target": "单体"
   },
   "stomp": {
    "n": 30,
    "loop": false,
    "crop": [
-    34,
-    25,
-    578,
-    455
+    31,
+    53,
+    540,
+    425
    ],
    "name": "铁蹄踏朝",
    "hit": 16,
-   "target": "全队",
    "effect": "02_首领技能/04_冥龙_铁蹄踏朝/meta.json",
    "from": 0,
-   "back": 47
+   "back": 1,
+   "target": "全队"
   },
   "call": {
    "n": 30,
    "loop": false,
    "crop": [
-    34,
+    16,
     33,
-    520,
+    540,
     445
    ],
    "name": "万戈齐发",
    "hit": 21,
-   "target": "全队",
    "effect": "02_首领技能/04_冥龙_万戈齐发/meta.json",
    "from": 0,
-   "back": 0
+   "back": 1,
+   "target": "全队"
   },
   "song": {
    "n": 30,
    "loop": false,
    "crop": [
-    35,
-    61,
-    556,
-    417
+    30,
+    56,
+    541,
+    422
    ],
    "name": "冥焰齐喷",
    "hit": 18,
-   "target": "全队",
    "effect": "02_首领技能/04_冥龙_冥焰齐喷/meta.json",
    "from": 0,
-   "back": 1
+   "back": 1,
+   "target": "全队"
   },
   "hit": {
    "n": 12,
    "loop": false,
    "crop": [
-    35,
-    57,
-    550,
-    421
+    25,
+    61,
+    529,
+    417
    ],
    "name": "受击",
    "from": 0,

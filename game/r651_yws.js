@@ -6,7 +6,7 @@
 // 没到货的形态：用该形态主姿静图（r651/pN/pose.webp）+ 呼吸顶着。所有素材清单在 r651/index.json（tools 生成）。
 (function () {
   if (typeof drawUnit !== 'function' || window.R651) return;
-  const V = '?v=3', REF = [326, 504], FPS = 24; let IX = null;
+  const V = '?v=5', REF = [326, 504], FPS = 24; let IX = null;
   fetch('r651/index.json' + V).then(r => r.json()).then(j => { IX = j; }).catch(() => {});
   const IMR = {};
   const img = p => { let im = IMR[p];
@@ -66,8 +66,8 @@
     if (u.alive) { const seg = segOf(u); if (seg > s.form && !s.trans) s.pend = seg; }
     const F = form(s.form), dx = u.x + (u.ox || 0) - REF[0], dy = u.y + (u.oy || 0) - REF[1], t = now();
     // 死亡：有 death 动作就播，没有就当前姿势淡出
-    if (!u.alive && !s.dead) { s.dead = t; if (clipOf(F, 'death')) play(u, 'death'); s.deathEnd = t + (clipOf(F, 'death') ? clipOf(F, 'death').n / FPS + .5 : 1.4); }
-    if (u.alive) { s.dead = 0; if (u.hurt > .6 && s.clip === 'idle' && clipOf(F, 'hit') && !s.hitLock) { play(u, 'hit'); s.hitLock = 1; } if (u.hurt < .2) s.hitLock = 0; }
+    if (!u.alive && !s.dead) { s.dead = t; if (clipOf(F, 'death')) { play(u, 'death'); s.t0 = now() - 1e-4; } s.deathEnd = t + (clipOf(F, 'death') ? clipOf(F, 'death').n / FPS + .5 : 1.4); }
+    if (u.alive) { s.dead = 0; if (u.hurt > .6 && s.clip === 'idle' && clipOf(F, 'hit') && !s.hitLock) { play(u, 'hit'); s.t0 = now() - 1e-4; s.hitLock = 1; }   /* 受击在画这一帧时起播：这一帧就画受击第 1 帧，不重复 */ if (u.hurt < .2) s.hitLock = 0; }
     if (u.alive) { const keep = u.key; u.key = '__r651_none'; try { orig.apply(this, arguments); } finally { u.key = keep; } }   // 影子、血条、名字照旧
     const TR = s.trans && s.trans.T && s.trans.T.mode === 'actor' ? s.trans : null;
     if (TR) { const T = TR.T, f = Math.max(0, Math.min(T.n - 1, Math.floor((t - TR.t0) * FPS + 1e-6))), tim = img('trans/' + TR.k + '/' + pad(f + 1) + '.webp') || TR.lim;   // 变身演出顶替本体（同一位置、同一大小，首尾帧对齐前后形态待机）
@@ -95,6 +95,8 @@
     if (P.buffs.def) { d = Math.round(d * .4); delete P.buffs.def; floatText(P.x, P.y - P.h - 10, '格挡', '#9fd3ff', 36); } else if (P.buffs.shield) d = Math.round(d * .5);
     applyDamage(P, d, crit); }
   async function AI(e, b) {
+    // 首领的重要台词（转阶段、P5 现身）还没念完：先别出招，最多等 11 秒（r657 的喊话队列）
+    for (let i = 0; i < 220 && window.R657 && R657.holding && R657.holding(); i++) await sleep(50);
     const s = ST(e), F = form(s.form);
     if (!F || !F.anim) {   // 没到货的形态（静图顶着）：原地出招，不冲过去
       e.turn = (e.turn || 0) + 1; const fk = R651.force && R651.force.length ? R651.force.shift() : null; if (fk ? fk !== 'attack' : e.turn % 2 === 0) return enemyAoE(e, '幽冥朝令', 'fx3_burst_violet', .7, '#c79bff');
@@ -131,7 +133,7 @@
     if (s.pend > s.form && !s.trans && u.alive && b.state === 'run' && !dialog && !sysPanel) { runTrans(u); }
     if (s.trans) drawTrans(s); else if (!u.alive && s.dead && now() < s.deathEnd && IX.lines.death && s.form === 4) sub(IX.lines.death, Math.min(1, (now() - s.dead) * 2));
     return r; })(drawBattle);
-  function sub(text, a) { ctx.save(); ctx.globalAlpha = a; ctx.font = `600 30px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; textOutline(text, W / 2, H - 112, '#f3e2ff', '#140620', 6); ctx.restore(); }
+  function sub(text, a) { text = String(text).replace(/（[^）]*）/g, ''); ctx.save(); ctx.globalAlpha = a; ctx.font = `600 30px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; textOutline(text, W / 2, window.R657_SUBY ? R657_SUBY() : H - 112, '#f3e2ff', '#140620', 6); ctx.restore(); }
   function drawTrans(s) { const tr = s.trans, t = now() - tr.t0, T = tr.T, line = (T && T.line) || IX.lines[tr.k];
     if (tr.hold) { if (tr.line) sub(tr.line, Math.max(0, Math.min(1, (tr.hold + 1.3 - now()) * 3))); return; }   // 变身演完，台词再留一会儿
     if (T && T.mode === 'actor') { if (line) sub(line, Math.max(0, Math.min(1, t * 4))); return; }
