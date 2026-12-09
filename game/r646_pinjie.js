@@ -12,7 +12,7 @@
   const MAPS = ['lin_study', 'qy_house', 'qy_herb', 'qy_smith', 'qy_tea', 'qy_grocery', 'qy_treasure', 'qy_tavern', 'lin_manor', 'lin_guest_west', 'lin_guest_east', 'lin_guest_xue', 'lin_yi_room', 'lin_service', 'lin_teahouse', 'lin_servants', 'tj_library', 'qingzhu_steward_room', 'qingzhu_garden2_watch_room', 'ml_huapo',
     'xt_home_zhou', 'xt_home_feng', 'xt_home_shen', 'xt_home_xu', 'xt_home_luo', 'xt_home_liang', 'xt_home_liu', 'xt_home_qian', 'xt_home_he', 'qy_home_li', 'qy_home_wang', 'qy_home_chen', 'qy_home_sun',
     'dh_zheng', 'dh_zheng_in', 'dh_tang', 'dh_tang_in', 'dh_song', 'dh_song_in', 'dh_fang', 'dh_fang_in', 'dh_han', 'dh_han_in', 'dh_xie', 'dh_xie_in'];
-  const V = '?v=3';   // R652：props.json / mask.png / 新立件更新过（坐客、正厅侧门、内室家具、民宅夜景），换版号让手机重新下
+  const V = '?v=4';   // 12-10：陈宅躺椅、醉仙楼坐客、唐府虎旗遮罩补过；R652：props.json / mask.png / 新立件更新过（坐客、正厅侧门、内室家具、民宅夜景），换版号让手机重新下
   const night = () => { try { return window.TOD ? TOD() === 'night' : false; } catch (e) { return false; } };
   const load = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
   // 调查物件名（spot）→ 游戏里调查点可能的叫法
@@ -91,9 +91,10 @@
     INFO[m] = { n: P.length, EX, night: !!J.night, P, sets: {}, near, free, W, H, cs };
   }
   // 别的图进来的落点：要能站，且靠着本图通回去的那个出口
-  function fixArrivals() {
+  // 12-10：改成按需准备后，只修「通往 only 这张图」的落点（only 不给就修全部已准备的图）
+  function fixArrivals(only) {
     for (const src of Object.keys(TMAPS)) { const s = TMAPS[src]; if (!s) continue;
-      for (const e of [].concat(s.exits || [], s.doors || [])) { const m = e.to, I = INFO[m]; if (!I || !Array.isArray(e.at)) continue;
+      for (const e of [].concat(s.exits || [], s.doors || [])) { const m = e.to, I = INFO[m]; if (!I || !Array.isArray(e.at) || (only && m !== only)) continue;
         const d = TMAPS[m]; const back = [].concat(d.exits || [], d.doors || []).find(x => x.to === src);
         let ax = (e.at[0] + .5) * 64, ay = (e.at[1] + .8) * 64;
         if (back) { let bx, by; if (back.rw != null) { bx = back.x; by = back.y; } else { bx = (back.x + back.w / 2) * I.cs; by = (back.y + (back.h || 1) / 2) * I.cs; }
@@ -131,6 +132,63 @@
     if (d0 && d0.set && d0.configurable) Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, enumerable: d0.enumerable, get: d0.get,
       set(v) { const mm = RE.exec(String(v)); if (mm && MAPS.includes(mm[1]) && (!INFO[mm[1]] || INFO[mm[1]].night)) v = 'data:,r646'; return d0.set.call(this, v); } }); }
   // 一张一张来（每张要读整张遮罩像素，一起读手机内存吃不消）
-  const ready = MAPS.reduce((pr, m) => pr.then(() => prep(m).catch(e => console.warn('R646', m, e))), Promise.resolve()).then(fixArrivals);
-  window.R646 = { MAPS, INFO, ready, ensure, apply };
+  // 12-10 查bug：原来开局挨个准备 45 张（读遮罩像素），要 1～2 分钟，这期间进屋看到的是老整图，还会「新出口 + 老地图」卡在门口。
+  // 改成按需：进哪间屋只准备哪一间（一次一张，排队），过图（goMap）先盖上载入插画、等这间准备好再换图，老图绝不露出来；
+  // 读档 / 剧情直接 tileSetMap 进来的：载入画面一直盖着（MAP_EXTRA_READY），准备好后原地换成新图（人、NPC 挪到能站的地方），再放行。
+  const PR = {}; let Q = Promise.resolve();
+  function prepOne(m) { if (!MAPS.includes(m) || !TMAPS[m]) return Promise.resolve();
+    if (!PR[m]) { const p = Q = Q.then(() => prep(m)).catch(e => console.warn('R646', m, e)).then(() => { try { if (INFO[m]) fixArrivals(m); } catch (e) {} p.done = 1; }); PR[m] = p; }
+    return PR[m]; }
+  const pending = m => MAPS.includes(m) && !!TMAPS[m] && !INFO[m] && !(PR[m] && PR[m].done);
+  // 落点：进图前按老坐标找到是哪个出口，准备好后改用这个出口修过的新落点；找不到就就近挪到能站的地方
+  function arrivalAfter(m, c, r, cands) { const I = INFO[m]; if (!I) return [c, r];
+    for (const e of cands) if (Array.isArray(e.at)) return [e.at[0], e.at[1]];
+    const [x, y] = I.near((c + .5) * 64, (r + .8) * 64); return [x / 64 - .5, y / 64 - .8]; }
+  function candsInto(m, c, r) { const out = []; for (const src of Object.keys(TMAPS)) { const s = TMAPS[src]; if (!s) continue;
+    for (const e of [].concat(s.exits || [], s.doors || [])) if (e && e.to === m && Array.isArray(e.at) && Math.abs(e.at[0] - c) < 1e-6 && Math.abs(e.at[1] - r) < 1e-6) out.push(e); } return out; }
+  if (typeof goMap === 'function') goMap = (o => async function (name, c, r, face) {
+    if (!pending(name)) return o.apply(this, arguments);
+    world.locked = true; world.walkTarget = null; world.path = null; if (world.player) world.player.moving = false;
+    const cands = candsInto(name, c, r);
+    try { await fadeOut(220); } catch (e) {}   // 载入画面的 fadeOut 会在旧图上盖插画（不是黑屏）
+    await prepOne(name);
+    [c, r] = arrivalAfter(name, c, r, cands);
+    return o.call(this, name, c, r, face);
+  })(goMap);
+  // 直接 tileSetMap 进来（读档、剧情、测试面板）：先盖着载入画面，准备好后原地换图
+  const SWAP = {};
+  // 注意：本文件里 MAPS 是上面那张 45 间屋的名单（遮住了游戏的地图表 MAPS），当前地图对象一律用 world.map
+  function swapNow(m, to) { if (world.mapName !== m || !INFO[m] || !TMAPS[m]._r646) return;
+    const M = world.map, def = TMAPS[m]; if (!M || M.def !== def || (M.T && M.T._r646)) return;
+    const I = INFO[m], T = buildTileMap(def); T._r646 = 1; CS = T.cs || TS; M.T = T; M.walk = [[0, 0], [T.mw, 0], [T.mw, T.mh], [0, T.mh]];
+    const put = a => { if (!a) return; const [x, y] = I.near(a.x, a.y); a.x = x; a.y = y; };
+    // 主角：是从出口进来的就用这个出口修过的落点，用的是这张图的出生点就换新出生点，其余就近挪到能站的地方
+    if (to && world.player) { world.player.x = (to[0] + .5) * 64; world.player.y = (to[1] + .8) * 64; }
+    for (const a of world.actors || []) { if (a.npc && typeof a.npc.c === 'number') { a.x = (a.npc.c + .5) * 64; a.y = (a.npc.r + .8) * 64; if (a.home) a.home = [a.x, a.y]; } else put(a); }
+    try { world.chests = (def.chests || []).map(ch => ({ ...ch, opened: !!(S.flags && S.flags['chest_' + m + '_' + ch.c + '_' + ch.r]) })); } catch (e) {}
+    try { const p = world.player; world.trail = []; for (let k = 0; k < 61; k++) world.trail.push([p.x, p.y, p.face]); } catch (e) {}
+    world.path = null; world.walkTarget = null; }
+  if (typeof tileSetMap === 'function') tileSetMap = (o => function (name) {
+    const r = o.apply(this, arguments);
+    try { if (MAPS.includes(name) && world.mapName === name) { if (INFO[name]) { const T = world.map && world.map.T; if (T) T._r646 = 1; }
+      else if (pending(name)) { SWAP[name] = 1; const c = arguments[1], r = arguments[2], st0 = Array.isArray(TMAPS[name].start) ? TMAPS[name].start.slice() : null, cands = candsInto(name, c, r);
+        prepOne(name).then(() => { SWAP[name] = 0; let to = null;
+          try { if (cands.length && Array.isArray(cands[0].at)) to = cands[0].at; else if (st0 && Math.abs(st0[0] - c) < 1e-6 && Math.abs(st0[1] - r) < 1e-6 && Array.isArray(TMAPS[name].start)) to = TMAPS[name].start; } catch (e) {}
+          swapNow(name, to); }); } } } catch (e) {}
+    return r; })(tileSetMap);
+  { const o = window.MAP_EXTRA_READY; window.MAP_EXTRA_READY = m => { let a = 1; try { a = o ? o(m) : 1; } catch (e) {} if (a == null) a = 1;
+    if (SWAP[m] || (MAPS.includes(m) && TMAPS[m] && !INFO[m] && PR[m] && !PR[m].done)) return Math.min(a, .1);
+    if (INFO[m] && world.mapName === m && world.map && world.map.T && !world.map.T._r646) { swapNow(m); if (!world.map.T._r646) return a; return Math.min(a, .2); }   // 准备好了但当前还是老格子：马上换
+    return a; }; }
+  // 12-10 查bug：27 间新室内（民宅、大户、花婆屋、菜园守夜房）没有书法题名图，每次进门 r163/<图>_light/_dark.webp 404 十二次（连重试）。
+  // 题名地址只给真有的图：R479 新题字照旧；落到 R163 的，只有 r163/ 里真有这张图才去要，没有就当没题名（载入画面照旧用电脑字兜底）
+  const R163 = new Set('hf_camp hf_valley lin_court lin_forest lin_guest_east lin_guest_west lin_guest_xue lin_manor lin_servants lin_service lin_study lin_teahouse lin_yi_room lingquan ly_cave ly_midnorth ly_ridge ly_valley m_cy_bedroom m_cy_council m_cy_gate m_cy_guest m_cy_guiying m_cy_kitchen m_cy_manor m_cy_north m_cy_study m_nw_creek m_nw_falls m_nw_glade m_nw_passage m_nw_spring m_nw_stones m_nw_temple m_xx_b1 m_xx_b2 m_yy_tiger m_yy_verge mijing qingzhu_bamboo qingzhu_court qingzhu_garden qingzhu_garden2 qingzhu_kitchen qingzhu_room_afu qingzhu_room_qinghe qingzhu_room_xiaotao qingzhu_servant_room qingzhu_stairs qingzhu_steward_room qingzhu_upper_pavilion qy_defense qy_escape qy_grocery qy_herb qy_house qy_inn qy_rescue qy_shelter qy_smith qy_tavern qy_tea qy_town qy_treasure r634_study r635_hall road seal_field tj_forbidden tj_front tj_hall tj_houshan tj_library tj_luoxing tj_market tj_room tj_scripture tj_shanmen tj_xiashan tj_yj_b tj_yj_c tj_yunjie wyt3_1 wyt3_2 wyt3_3 wyt3_4 wyt3_5 wyt3_A wyt3_B wyt4_1 wyt4_2 wyt4_3 wyt4_4 wyt4_5 wyt4_A wyt4_B wyt5_1 wyt5_2 wyt5_3 wyt5_4 wyt5_5 wyt5_A wyt5_B wyt6_1 wyt6_2 wyt6_3 wyt6_4 wyt6_5 wyt6_A wyt6_B xt_auction xt_auction_vip xt_city xt_manor xt_manor_hall xt_manor_recovery xt_manor_treasury xt_wanbao'.split(' '));
+  const titleWrap = () => { const o = window.LOADING_TITLE_SRC; if (o && o.__r646) return;
+    const f = (m, v) => { let s = null; try { s = o ? o(m, v) : 'r163/' + m + '_' + v + '.webp'; } catch (e) { s = null; }
+      if (s && /^r163\//.test(s) && !R163.has(m)) return null; return s; };
+    f.__r646 = 1; window.LOADING_TITLE_SRC = f; };
+  if (document.readyState !== 'loading') setTimeout(titleWrap, 0); else document.addEventListener('DOMContentLoaded', titleWrap);
+  setTimeout(titleWrap, 0);
+  const ready = Promise.resolve();
+  window.R646 = { MAPS, INFO, ready, ensure, apply, prep: prepOne, pending };
 })();

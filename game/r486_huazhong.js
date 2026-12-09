@@ -707,10 +707,10 @@
   //   树（idle_loop / cast / charge_loop）+ 六个人各自（sway 活人晃 / wither 36 帧被吸干 / husk 干尸晃 / 出招时 cast_live、cast_husk）+ 六条血流 fx
   //   + 虚弱（enter 24 帧 → idle_loop）+ 死亡（defeat / defeat_weak 48 帧）+ 噬心落在人身上的 kill 30 帧。全是 R559 的 1280×720 坐标，脚点 (335,615)，按 K 缩。
   const R560 = { meta: null, im: {}, started: false, ok: false, K: .612 / .618 };
-  try { fetch('r560/meta.json?v=1').then(r => r.json()).then(j => { R560.meta = j; }).catch(() => {}); } catch (e) {}
+  try { fetch('r560/meta.json?v=2').then(r => r.json()).then(j => { R560.meta = j; }).catch(() => {}); } catch (e) {}
   const q6 = n => R560.meta && R560.meta.sequences[n];
   const empty6 = r => !r || (r[2] <= 1 && r[3] <= 1);
-  function im6(n, i) { const k = n + '|' + i; let im = R560.im[k]; if (!im) { im = R560.im[k] = new Image(); im.decoding = 'async'; im.src = 'r560/' + q6(n).webp_pattern.replace('%04d', String(i + 1).padStart(4, '0')) + '?v=1'; } return im; }
+  function im6(n, i) { const k = n + '|' + i; let im = R560.im[k]; if (!im) { im = R560.im[k] = new Image(); im.decoding = 'async'; im.src = 'r560/' + q6(n).webp_pattern.replace('%04d', String(i + 1).padStart(4, '0')) + '?v=2'; } return im; }
   function r560load() { const m = R560.meta; if (!m || R560.started) return; R560.started = true; const L = [];
     for (const [k, v] of Object.entries(m.sequences)) for (let i = 0; i < v.frame_count; i++) if (!empty6(v.rects_xywh_px[i])) L.push([k, i]);
     let j = 0; const next = () => { for (let c = 0; c < 24 && j < L.length; c++, j++) im6(L[j][0], L[j][1]); if (j < L.length) setTimeout(next, 90); }; next(); }
@@ -738,9 +738,9 @@
   //   四拍：蓄（心核血光冲天）→ 裂（天顶裂口、目标脚下法阵）→ 落（第 22 帧血柱砸下＝命中）→ 夺（心从柱里被扯出，32–40 帧飞回树的心核）→ 散。
   //   三层：screen（整屏压暗，垫在人物下面）/ core（树这边，R559 坐标、按 K 缩）/ pillar（目标脚点为原点，640×1000，脚点 320,940）；另有 lock 16 帧预告法阵。
   const R561 = { meta: null, im: {}, started: false, ok: false };
-  try { fetch('r561/meta.json?v=1').then(r => r.json()).then(j => { R561.meta = j; }).catch(() => {}); } catch (e) {}
+  try { fetch('r561/meta.json?v=2').then(r => r.json()).then(j => { R561.meta = j; }).catch(() => {}); } catch (e) {}
   const q61 = n => R561.meta && R561.meta.sequences[n];
-  function im61(n, i) { const k = n + '|' + i; let im = R561.im[k]; if (!im) { im = R561.im[k] = new Image(); im.decoding = 'async'; im.src = 'r561/' + q61(n).webp_pattern.replace('%04d', String(i + 1).padStart(4, '0')) + '?v=1'; } return im; }
+  function im61(n, i) { const k = n + '|' + i; let im = R561.im[k]; if (!im) { im = R561.im[k] = new Image(); im.decoding = 'async'; im.src = 'r561/' + q61(n).webp_pattern.replace('%04d', String(i + 1).padStart(4, '0')) + '?v=2'; } return im; }
   function r561load() { const m = R561.meta; if (!m || R561.started) return; R561.started = true; for (const [k, v] of Object.entries(m.sequences)) for (let i = 0; i < v.frame_count; i++) if (!empty6(v.rects_xywh_px[i])) im61(k, i); }
   function r561ok() { if (R561.ok) return true; const m = R561.meta; if (!m || !R561.started) return false; for (const [k, v] of Object.entries(m.sequences)) for (let i = 0; i < v.frame_count; i++) if (!empty6(v.rects_xywh_px[i]) && !ok(im61(k, i))) return false; return (R561.ok = true); }
   const CORE61 = () => [FOOT[0] + (430 - FOOT[0]) * R560.K, FOOT[1] + (448 - FOOT[1]) * R560.K];

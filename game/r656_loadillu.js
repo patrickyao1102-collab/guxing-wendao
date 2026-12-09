@@ -12,7 +12,8 @@
   const NAME = { tianjian: '天剑宗', qingyang: '青阳镇', xuantian: '玄天城', cangyue: '苍月城', youying: '幽影林 · 女娲秘境', luoyun: '落云岭 · 荒野', wanyao: '万妖塔', linfu: '林府 · 大户人家' };
   // 地图 → 地区（先按整名，再按前缀）。连通关系按 TMAPS 出口 / 门查过：dh_* 六户大户（五户在玄天城、韩府在青阳镇）归「大户人家」
   const EXACT = { lin_forest: 'luoyun', xt_road: 'luoyun', tj_xiashan: 'luoyun', r635_hall: 'luoyun', seal_field: 'tianjian', r634_study: 'tianjian', yy_forest: 'youying',
-    dx_home_old: null, qy_chehome_old: null };   // 十几年前的回忆院子：不算地区
+    dx_home_old: null, qy_chehome_old: null,
+    qy_tavern: 'xuantian' };   // 12-10 查bug：醉仙楼（R282 起门开在玄天城、出门回玄天城）不按 qy_ 前缀归青阳镇   // 十几年前的回忆院子：不算地区
   const PRE = [['wyt', 'wanyao'], ['tj_', 'tianjian'], ['qingzhu_', 'tianjian'], ['qy_', 'qingyang'], ['lin_', 'linfu'], ['dh_', 'linfu'], ['xt_', 'xuantian'], ['ml_', 'xuantian'], ['dx_', 'xuantian'],
     ['m_cy_', 'cangyue'], ['m_xx_', 'cangyue'], ['m_yy_', 'youying'], ['m_nw_', 'youying'], ['ly_', 'luoyun'], ['hf_', 'luoyun']];
   const regionOf = m => { if (!m) return null; if (m in EXACT) return EXACT[m]; for (const [p, r] of PRE) if (m.startsWith(p)) return r; return null; };

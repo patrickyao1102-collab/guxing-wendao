@@ -11,7 +11,7 @@
 // 24fps 逐帧硬切，不做半透明叠化；某帧没读好就停在上一帧。
 (function () {
   if (typeof drawUnit !== 'function' || window.R654) return;
-  const V = '?v=4', FPS = 24, ANC = [900, 1180];
+  const V = '?v=5', FPS = 24, ANC = [900, 1180];
   const FM = [
     { id: 'mz', dir: '', ref: [305, 463], sc: 1 / 3, h: 360, name: '负城庙祝', clips: {
       idle:   { n: 48, loop: true, crop: [468, 82, 692, 1108] },
@@ -22,11 +22,11 @@
       hit:    { n: 12, crop: [372, 92, 790, 1098] } } },
     { id: 'sh', dir: 'sh/', ref: [305, 490], sc: 5 / 12, h: 440, name: '负城山神', clips: {
       idle:   { n: 48, loop: true, crop: [256, 82, 1106, 1102] },
-      attack: { n: 24, hit: 15, crop: [140, 96, 1770, 1088], name: '叩山', fx: 'sh_attack', tg: '单体', m: 1.1 },
-      skill:  { n: 32, hit: 21, crop: [248, 30, 1270, 1154], name: '地脉翻身', fx: 'sh_skill', tg: '范围', m: 1.4 },
-      skill2: { n: 32, hit: 21, crop: [220, 86, 1354, 1098], name: '千灯渡', fx: 'sh_skill2', tg: '群体', m: .8 },
-      skill3: { n: 32, hit: 21, crop: [118, 24, 1440, 1160], name: '古城压顶', fx: 'sh_skill3', tg: '群体', m: 1 },
-      hit:    { n: 12, crop: [124, 92, 1256, 1092] },
+      attack: { n: 24, hit: 15, crop: [232, 86, 1522, 1108], name: '叩山', fx: 'sh_attack', tg: '单体', m: 1.1 },
+      skill:  { n: 32, hit: 21, crop: [230, 86, 1300, 1108], name: '地脉翻身', fx: 'sh_skill', tg: '范围', m: 1.4 },
+      skill2: { n: 32, hit: 21, crop: [216, 64, 1512, 1130], name: '千灯渡', fx: 'sh_skill2', tg: '群体', m: .8 },
+      skill3: { n: 32, hit: 21, crop: [228, 86, 1444, 1108], name: '古城压顶', fx: 'sh_skill3', tg: '群体', m: 1 },
+      hit:    { n: 12, crop: [234, 80, 1152, 1114] },
       death:  { n: 48, hold: true, crop: [262, 102, 1492, 1082] } } },
   ];
   const TR = { n: 48 };

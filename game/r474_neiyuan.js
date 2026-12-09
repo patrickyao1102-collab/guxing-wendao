@@ -38,7 +38,7 @@
   const LSG = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const LSS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   let ON = LSG(LSK, '1') !== '0';
-  const DIR = 'r474n/', VER = '?v=1';
+  const DIR = 'r474n/', VER = '?v=2';
   const H = R370_H;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), clamp01 = v => clamp(v, 0, 1);
   const sm = v => { v = clamp01(v); return v * v * (3 - 2 * v); };

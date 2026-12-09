@@ -7,7 +7,9 @@
 (function () {
   if (typeof drawUnit !== 'function' || typeof ctx === 'undefined') return;
   const COL = { boar: [240, 190, 84], wolf: [140, 205, 255], leopard: [255, 140, 60], spider: [255, 214, 90], treant: [130, 230, 140], rhino: [226, 186, 104], boss: [255, 96, 96] };
-  const art0 = n => (window.R370_ART ? R370_ART(n, 'r377') : null);
+  // 12-10 查bug：r377/ 里只有这几套光轮 / 妖阵；绛蘅、焚羽等（tw_*）没有自己的图，原来照样去要 seal_tw_* / halo_tw_*，一场 404 十几次 → 没有的不要，直接用通用首领那套
+  const HAVE = window.R377_HAVE = window.R377_HAVE || new Set(['boar', 'boss', 'leopard', 'rhino', 'spider', 'treant', 'wolf']);
+  const art0 = n => { const m = /^(?:halo|seal)_(.+)$/.exec(n); if (m && !HAVE.has(m[1])) return null; return window.R370_ART ? R370_ART(n, 'r377') : null; };
   // 借别家的光轮 / 妖阵（头目不单画一套）：R377_ALIAS[id] = '借谁的' 或 ['借谁的', 'silver']（去色成银白，金属性用）。COL 也交出去，头目自己登记颜色。
   const ALIAS = window.R377_ALIAS = window.R377_ALIAS || {}; window.R377_COL = COL; ALIAS.xingwolf = ALIAS.xingwolf || 'leopard'; ALIAS.ice = ALIAS.ice || ['boss', 'ice']; COL.ice = [120, 205, 255]; ALIAS.yws = ALIAS.yws || ['boss', 'violet']; COL.yws = [190, 120, 255];   // 幽冥帝君殷无赦：幽紫   // 冰水系首领（寒蛟）：通用光轮去色成冰蓝
   const TINT = {};
@@ -24,10 +26,10 @@
   // ---- 当前这一帧的纯色剪影（序列帧妖兽）----
   const SIL = document.createElement('canvas'), sg = SIL.getContext('2d'), SIM = {};
   function vsFrame(u, now) { const V = window.VSPRITES && VSPRITES[(u && u._vk) || (u && u.key)]; if (!V) return null; let im = SIM[V.id];
-    if (!im) { im = SIM[V.id] = new Image(); im.src = 'rig/' + V.id + '.webp'; } if (!im.complete || !im.naturalWidth) return null;
+    if (!im) { im = SIM[V.id] = new Image(); im.src = 'rig/' + V.id + '.webp' + (window.RIG_VER && RIG_VER[V.id] ? '?v=' + RIG_VER[V.id] : ''); } if (!im.complete || !im.naturalWidth) return null;
     const m = V.meta; let f = -1; if (u._va != null) { f = m.idleEnd + 1 + Math.floor((now - u._va) * (m.afps || 20)); if (f >= m.n) f = -1; }
     if (f < 0) { const L = m.idleEnd + 1, k = Math.floor((now + (u.x % 3)) * (m.ifps || 8)) % (m.loop ? L : (L * 2 - 2 || 1)); f = m.loop || k < L ? k : L * 2 - 2 - k; }
-    if (m.map) f = m.map[f]; if (m.per) { const pg = Math.floor(f / m.per); f = f % m.per; if (pg) { let q = SIM[V.id + '_p' + pg]; if (!q) { q = SIM[V.id + '_p' + pg] = new Image(); q.src = 'rig/' + V.id + '_p' + pg + '.webp'; } if (q.complete && q.naturalWidth) im = q; else f = 0; } } const H = V.h * ((window.VS_SCALE || {})[u.key] || 1); return { im, m, f, H, S: H / m.fh }; }
+    if (m.map) f = m.map[f]; if (m.per) { const pg = Math.floor(f / m.per); f = f % m.per; if (pg) { let q = SIM[V.id + '_p' + pg]; if (!q) { q = SIM[V.id + '_p' + pg] = new Image(); q.src = 'rig/' + V.id + '_p' + pg + '.webp' + (window.RIG_VER && RIG_VER[V.id + '_p' + pg] ? '?v=' + RIG_VER[V.id + '_p' + pg] : ''); } if (q.complete && q.naturalWidth) im = q; else f = 0; } } const H = V.h * ((window.VS_SCALE || {})[u.key] || 1); return { im, m, f, H, S: H / m.fh }; }
   function silhouette(fr, c) { const m = fr.m, w = Math.ceil(m.fw / 2), h = Math.ceil(m.fh / 2); if (SIL.width !== w || SIL.height !== h) { SIL.width = w; SIL.height = h; } else sg.clearRect(0, 0, w, h);
     sg.globalCompositeOperation = 'source-over'; sg.drawImage(fr.im, (fr.f % m.cols) * m.fw, Math.floor(fr.f / m.cols) * m.fh, m.fw, m.fh, 0, 0, w, h);
     sg.globalCompositeOperation = 'source-in'; sg.fillStyle = rgba(c, 1); sg.fillRect(0, 0, w, h); sg.globalCompositeOperation = 'source-over'; return SIL; }
@@ -41,7 +43,7 @@
   // ---- 光轮 + 妖阵（战斗和地图共用）：x,y = 脚底；H = 身高 ----
   let curU = null;   // R655：正在画的战斗单位（地图巢穴为 null）
   function back(id, c, x, y, H, t, power, seed) {
-    const pulse = .5 + .5 * Math.sin(t * (1.6 + power * 2.4) + seed), a0 = .35 + power * .65;
+    const pulse = .5 + .5 * Math.sin(t * (1.6 + power * 2.4) + seed), a0 = (.35 + power * .65) * (curU && curU._r377k != null ? curU._r377k : 1);   // _r377k：单个首领整体光强（殷无赦 .4）
     let ka = 1, ks = 1; try { const k = curU && window.R377_SEALK && R377_SEALK(curU); if (k) { ka = k.a; ks = k.s; } } catch (e) {}   // R655：首领战脚下光轮减半、略小
     // 先把身后压暗一圈（白天的背景太亮，光叠上去不显）
     { ctx.save(); const cy0 = y - H * .5, g0 = ctx.createRadialGradient(x, cy0, H * .15, x, cy0, H * 1.25); g0.addColorStop(0, `rgba(8,6,10,${.34 * a0})`); g0.addColorStop(.6, `rgba(8,6,10,${.2 * a0})`); g0.addColorStop(1, 'rgba(8,6,10,0)'); ctx.fillStyle = g0; ctx.beginPath(); ctx.arc(x, cy0, H * 1.25, 0, 7); ctx.fill(); ctx.restore(); }
@@ -81,7 +83,7 @@
           for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4; ctx.drawImage(o.cv, ax - w / 2 + Math.cos(an) * r, ay + br * .3 - h + Math.sin(an) * r, w, h); } ctx.restore(); } }
       ctx.restore(); } catch (e) { try { ctx.restore(); } catch (e2) {} }
     const res = orig.apply(this, arguments);
-    try { ctx.save(); xf(); motes(c, ax, ay, H, now, power, seed); ctx.restore(); } catch (e) {}
+    if (u._r377k == null || u._r377k > .5) try { ctx.save(); xf(); motes(c, ax, ay, H, now, power, seed); ctx.restore(); } catch (e) {}
     return res; })(drawUnit);
 
   // ---- 首领蓄力时：屏幕四边压一圈它的颜色 ----

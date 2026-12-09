@@ -1,1 +1,138 @@
-{"e": {"mask": {"idle": {"n": 12, "loop": true}, "attack": {"n": 12, "loop": false}, "hit": {"n": 12, "loop": false}, "death": {"n": 12, "loop": false}}, "fanglie": {"idle": {"n": 12, "loop": true}, "attack": {"n": 12, "loop": false}, "hit": {"n": 12, "loop": false}, "death": {"n": 12, "loop": false}}, "toumu": {"idle": {"n": 12, "loop": true}, "attack": {"n": 12, "loop": false}, "hit": {"n": 12, "loop": false}, "death": {"n": 12, "loop": false}}, "dizi": {"idle": {"n": 12, "loop": true}, "attack": {"n": 12, "loop": false}, "hit": {"n": 12, "loop": false}, "death": {"n": 12, "loop": false}}, "corpse": {"idle": {"n": 16, "loop": true}, "attack": {"n": 16, "loop": false}, "hit": {"n": 16, "loop": false}, "death": {"n": 16, "loop": false}}, "ghost": {"idle": {"n": 16, "loop": true}, "attack": {"n": 16, "loop": false}, "hit": {"n": 16, "loop": false}, "death": {"n": 16, "loop": false}}}, "fx": {"guihuo": {"n": 23, "hit": 14}, "shehun": {"n": 23, "hit": 15}}, "cell": 384, "cols": 6, "anchor": [192, 322.5], "fxw": 640, "fxh": 360, "fxcols": 8, "fps": 24}
+{
+  "e": {
+    "mask": {
+      "idle": {
+        "n": 48,
+        "loop": true
+      },
+      "attack": {
+        "n": 12,
+        "loop": false,
+        "hit": 7
+      },
+      "hit": {
+        "n": 24,
+        "loop": false
+      },
+      "death": {
+        "n": 36,
+        "loop": false
+      }
+    },
+    "fanglie": {
+      "idle": {
+        "n": 48,
+        "loop": true
+      },
+      "attack": {
+        "n": 12,
+        "loop": false,
+        "hit": 7
+      },
+      "hit": {
+        "n": 24,
+        "loop": false
+      },
+      "death": {
+        "n": 36,
+        "loop": false
+      }
+    },
+    "toumu": {
+      "idle": {
+        "n": 48,
+        "loop": true
+      },
+      "attack": {
+        "n": 12,
+        "loop": false,
+        "hit": 6
+      },
+      "hit": {
+        "n": 24,
+        "loop": false
+      },
+      "death": {
+        "n": 36,
+        "loop": false
+      }
+    },
+    "dizi": {
+      "idle": {
+        "n": 48,
+        "loop": true
+      },
+      "attack": {
+        "n": 12,
+        "loop": false,
+        "hit": 7
+      },
+      "hit": {
+        "n": 24,
+        "loop": false
+      },
+      "death": {
+        "n": 36,
+        "loop": false
+      }
+    },
+    "corpse": {
+      "idle": {
+        "n": 48,
+        "loop": true
+      },
+      "attack": {
+        "n": 16,
+        "loop": false,
+        "hit": 9
+      },
+      "hit": {
+        "n": 24,
+        "loop": false
+      },
+      "death": {
+        "n": 36,
+        "loop": false
+      }
+    },
+    "ghost": {
+      "idle": {
+        "n": 48,
+        "loop": true
+      },
+      "attack": {
+        "n": 16,
+        "loop": false,
+        "hit": 8
+      },
+      "hit": {
+        "n": 24,
+        "loop": false
+      },
+      "death": {
+        "n": 36,
+        "loop": false
+      }
+    }
+  },
+  "fx": {
+    "guihuo": {
+      "n": 23,
+      "hit": 14
+    },
+    "shehun": {
+      "n": 23,
+      "hit": 15
+    }
+  },
+  "cell": 384,
+  "cols": 6,
+  "anchor": [
+    192,
+    322.5
+  ],
+  "fxw": 640,
+  "fxh": 360,
+  "fxcols": 8,
+  "fps": 24
+}

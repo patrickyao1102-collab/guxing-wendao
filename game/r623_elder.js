@@ -4,7 +4,7 @@
 // 画法：接在 drawUnit 上，遇到长老就按动作画逐帧（待机循环；出手、受击各播一遍接回待机；变成引魂境时连播 吸魂→突破→变身 再进引魂待机；倒下播消散）。
 (function () {
   if (typeof drawUnit !== 'function') return;
-  const V = '?v=1', IM = {}; let M = null;
+  const V = '?v=2', IM = {}; let M = null;
   fetch('r623/meta.json' + V).then(r => r.json()).then(j => { M = j; }).catch(() => {});
   const IMR = {}; const img = (p) => { let im = IMR[p]; if (im && im.complete && !im.naturalWidth && performance.now() - im._t > 1500 && (im._n || 0) < 6) { const n = (im._n || 0) + 1; im = null; IMR[p] = null; IMR['_n' + p] = n; }   // 加载失败（开局几百张图一起下时偶尔会断）就隔一会儿重下，最多 6 次
     if (!im) { im = IMR[p] = document.createElement('img'); im._t = performance.now(); im._n = IMR['_n' + p] || 0; im.src = 'r623/' + p + V + (im._n ? '&r=' + im._n : ''); } return im.complete && im.naturalWidth ? im : null; };   // 不用 onload（游戏里有地方改写了加载回调），直接看 complete
@@ -17,7 +17,7 @@
     const two = u.key === 'e_elder2' || /引魂/.test(u.name || '');
     if (two && !s.two) { s.two = 1; s.q = ['breakthru', 'transform']; s.clip = 'absorb'; s.t0 = now; }   // 进引魂境：吸魂→突破→变身
     if (!u.alive && !s.dead) { s.dead = 1; s.clip = 'death'; s.t0 = now; s.q = []; }
-    if (u.alive && s.clip !== 'absorb' && !s.q.length) {
+    if (u.alive && s.clip !== 'absorb' && s.clip !== 'transform' && !s.q.length) {
       if (u.pose === 'atk' && s.lastPose !== 'atk' && s.clip !== 'attack') { s.clip = 'attack'; s.t0 = now; }
       else if (u.hurt > .6 && s.clip !== 'hit' && s.clip !== 'attack') { s.clip = 'hit'; s.t0 = now; } }
     s.lastPose = u.pose;
@@ -41,7 +41,8 @@
   if (typeof drawBattle === 'function') drawBattle = (orig => function () {
     const r = orig.apply(this, arguments); if (!FX.length || !M) return r;
     const now = performance.now() / 1000;
-    for (let i = FX.length - 1; i >= 0; i--) { const e = FX[i], m = M.fx[e.key], im = img('fx/' + e.key + '.jpg'), f = Math.floor((now - e.t0) * M.fps);
+    for (let i = FX.length - 1; i >= 0; i--) { const e = FX[i], m = M.fx[e.key], im = img('fx/' + e.key + '.jpg'), f = Math.floor((now - e.t0) * (e.rate || M.fps));
+      if (f < 0) continue;
       if (!im || f >= m.n) { FX.splice(i, 1); continue; }
       const h = e.w * M.fxh / M.fxw; ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.drawImage(im, (f % M.fxcols) * M.fxw, Math.floor(f / M.fxcols) * M.fxh, M.fxw, M.fxh, e.cx - e.w / 2, e.cy - h / 2, e.w, h); ctx.restore(); }
@@ -72,6 +73,20 @@
     else { const f = Math.floor((t - a.r623rise) * 24); if (f >= 32) ctx.drawImage(img('m/me_stand.webp'), x, y, W0, H0); else ctx.drawImage(img('m/mapelder.webp'), (f % 8) * 384, Math.floor(f / 8) * 512, 384, 512, x, y, W0, H0); }
     ctx.restore();
   })(drawActorT);
+  window.R623.ascend = function (u, w) {
+    const now = performance.now() / 1000, E = M.e;
+    const lead = E.rage.n / M.fps;
+    const span = (E.absorb.n + E.breakthru.n + E.transform.n) / M.fps;
+    u._r623 = { two: 1, clip: 'rage', t0: now, q: ['absorb', 'breakthru', 'transform'] };
+    img('fx/xihun.jpg');
+    FX.push({ key: 'xihun', cx: u.x, cy: u.y - u.h * .55, w, t0: now + lead, rate: M.fx.xihun.n / span });
+    return Math.ceil((lead + span) * 1000);
+  };
+  window.R623.impactMs = u => M && isElder(u) && M.e.attack.hit ? (M.e.attack.hit - 1) * 1000 / M.fps : 0;
+  window.R623.castAt = (u, ms) => {
+    const h = R623.impactMs(u);
+    if (h) setTimeout(() => { if (u.alive) u._r623 = { two: u._r623 && u._r623.two, clip: 'attack', t0: performance.now() / 1000, q: [] }; }, Math.max(0, ms - h));
+  };
   window.R623.lamp = () => img('m/lamp.webp');
   window.R623.rise = a => { if (a) a.r623rise = performance.now() / 1000; return 1400; };
 

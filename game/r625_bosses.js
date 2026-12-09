@@ -4,7 +4,7 @@
 // 地图：键名 'r625:zhang' / 'r625:linzs' / 'r625:mask'，另外按原来的键换：张长老（r135 的 _r135==='elder'，滑倒那段不换）、n_linzhenshan → 林震山、n_xguard 系里名字叫「蒙面人」的。
 (function () {
   if (typeof drawUnit !== 'function') return;
-  const V = '?v=1', IMR = {}; let M = null;
+  const V = '?v=3', IMR = {}; let M = null;   // R664 12-10：出手换回旧版大弓步（12/16 帧，meta 带命中帧），待机/受击/倒下仍是 R660 补帧版
   fetch('r625/meta.json' + V).then(r => r.json()).then(j => { M = j; }).catch(() => {});
   const img = p => { let im = IMR[p]; if (im && im.complete && !im.naturalWidth && performance.now() - im._t > 1500 && (im._n || 0) < 6) { const n = (im._n || 0) + 1; im = null; IMR['_n' + p] = n; }
     if (!im) { im = IMR[p] = document.createElement('img'); im._t = performance.now(); im._n = IMR['_n' + p] || 0; im.src = 'r625/' + p + V + (im._n ? '&r=' + im._n : ''); } return im.complete && im.naturalWidth ? im : null; };
@@ -28,7 +28,7 @@
     if (!im || !img('e/' + id + '/idle.webp')) return orig.apply(this, arguments);
     if (u.alive) { const keep = u.key; u.key = '__r625_none'; try { orig.apply(this, arguments); } finally { u.key = keep; } }
     const sc = u.h / FIG, x = u.x + u.ox, y = u.y + u.oy;
-    ctx.save(); if (!u.alive) ctx.globalAlpha *= Math.max(0, 1 - Math.max(0, now - u._r625.t0 - .6) * 1.5); if (u.hurt > .5) ctx.filter = 'brightness(1.8)';
+    ctx.save(); if (!u.alive) ctx.globalAlpha *= Math.max(0, 1 - Math.max(0, now - u._r625.t0 - M.e[id].death.n / M.fps) * 1.5); if (u.hurt > .5) ctx.filter = 'brightness(1.8)';
     ctx.drawImage(im, (fr.f % 6) * 384, Math.floor(fr.f / 6) * 384, 384, 384, x - 192 * sc, y - 322.5 * sc, 384 * sc, 384 * sc); ctx.restore();
   })(drawUnit);
   // ---------- 招式特效 ----------
@@ -41,6 +41,21 @@
       if (!im || f >= m.n) { FX.splice(i, 1); continue; } const h = e.w * 9 / 16;
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im, (f % 8) * 640, Math.floor(f / 8) * 360, 640, 360, e.cx - e.w / 2, e.cy - h / 2, e.w, h); ctx.restore(); }
     return r; })(drawBattle);
+  window.R625.impactMs = u => {
+    const id = M && idOf(u), c = id && M.e[id] && M.e[id].attack;
+    return c && c.hit ? (c.hit - 1) * 1000 / M.fps : 0;
+  };
+  window.R625.castAt = (u, ms) => {
+    const h = R625.impactMs(u);
+    if (h) setTimeout(() => { if (u.alive) u._r625 = { clip: 'attack', t0: performance.now() / 1000 }; }, Math.max(0, ms - h));
+  };
+  // R664：尸傀（e_corpse）、邪修弟子（e_xiexiu）等同时挂着「序列帧妖兽」图集，那边的出手包装会先按它自己的命中帧原地等一段再冲，
+  // 和这里的出手片段对不上（命中时片段早播完了）。六只由本文件接管时，出手期间让序列帧那层当它不存在，时序只按本文件的命中帧走。
+  if (typeof enemyAct === 'function') enemyAct = (o => async function (e) {
+    const id = M && idOf(e); if (!id || !M.e[id] || !e.alive || !img('e/' + id + '/attack.webp')) return o.apply(this, arguments);
+    const had = Object.prototype.hasOwnProperty.call(e, '_vk'), k = e._vk; e._vk = '__r625_none';
+    try { return await o.apply(this, arguments); } finally { if (had) e._vk = k; else delete e._vk; }
+  })(enemyAct);
   // ---------- 地图人物 ----------
   const MAPK = a => { const k = a && a.key; if (a && a._r135 === 'elder' && !(a._f > 0)) return 'zhang';   // 张长老：滑倒那段（_f>0）仍用原来的滑倒图集
     if (typeof k !== 'string') return null; if (k.startsWith('r625:')) return k.slice(5); if (k === 'n_linzhenshan') return 'linzs'; if (/^n_xguard/.test(k) && a.label === '蒙面人') return 'mask'; return null; };

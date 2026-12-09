@@ -6,7 +6,9 @@
 // 没到货的形态：用该形态主姿静图（r651/pN/pose.webp）+ 呼吸顶着。所有素材清单在 r651/index.json（tools 生成）。
 (function () {
   if (typeof drawUnit !== 'function' || window.R651) return;
-  const V = '?v=5', REF = [326, 504], FPS = 24; let IX = null;
+  const V = '?v=8', REF = [326, 504], FPS = 24;
+  // 作者 12-10：首领站位和我方不搭 → 脚底从 Codex 参考站位 (326,504) 挪到 (360,565)、整体放大 1.15 倍。素材仍按参考站位算，画的时候整体换算：屏幕 = 脚底 + (参考坐标 − REF) × K
+  const FOOT = [360, 565], K = 1.15; let IX = null;
   fetch('r651/index.json' + V).then(r => r.json()).then(j => { IX = j; }).catch(() => {});
   const IMR = {};
   const img = p => { let im = IMR[p];
@@ -24,8 +26,8 @@
 
   // ---------- 预载：当前形态全部帧 + 招式特效；空了再拉下一形态和下一段转阶段 ----------
   function want(fi) { const F = form(fi); if (!F) return [];
-    const L = []; if (F.anim) for (const k in F.anim.clips) { const c = F.anim.clips[k]; for (let f = 0; f < c.n; f++) L.push(frPath(F, k, f)); const fk = F.id + '_' + k, X = IX.fx[fk]; if (X) for (let f = 0; f < X.n; f++) L.push(fxPath(fk, f)); }
-    if (F.pose) L.push(F.id + '/pose.webp'); return L; }
+    const L = []; if (F.anim) for (const k in F.anim.clips) { const c = F.anim.clips[k]; for (let f = 0; f < c.n; f++) L.push(frPath(F, k, f)); const fk = F.id + '_' + k, X = IX.fx[fk]; if (X && !(SKX && SKX[fk]) && !(F.id === 'p5' && F6 && F6[k])) for (let f = 0; f < X.n; f++) L.push(fxPath(fk, f)); }
+    if (F.pose) L.push(F.id + '/pose.webp'); return L.concat(want663(F)); }
   function wantTrans(fi) { const T = IX && IX.trans['t' + (fi + 1)]; if (!T) return []; const L = []; for (let f = 0; f < T.n; f++) L.push('trans/t' + (fi + 1) + '/' + pad(f + 1) + '.' + (T.ext || 'jpg')); return L; }
   function release(fi) { const F = form(fi); if (!F) return; for (const k in IMR) { const p = k.replace(/^_n/, ''); if (p.startsWith(F.id + '/') || p.startsWith('fx/' + F.id + '_') || p.startsWith('trans/t' + (fi + 1) + '/')) { const im = IMR[k]; if (im && im.src) im.src = ''; delete IMR[k]; } } }   // 上一形态的帧换完就放掉，手机内存吃不消五形态全留着
   function readyList(L) { let ok = 0; for (const p of L) if (img(p)) ok++; return ok === L.length; }
@@ -43,25 +45,34 @@
   const FXQ = [];
   // Codex 整屏特效按参考站位画好落点；参考站位就是游戏三人站位（叶孤星 975,615 / 云霆 1115,490 / 林雪 1180,640），站位变了才整层平移
   const FEET = [[975, 615], [1115, 490], [1180, 640]];
-  function startFx(key, u, target) { const X = IX && IX.fx[key]; if (!X) return; let dx = 0, dy = 0; if (target === 'self') { FXQ.push({ key, t0: now(), dx: u.x - REF[0], dy: u.y - REF[1] }); return; }
+  // 作者 12-10：群体招要盖住我方三人（之前 P5 那几招常落在三人左边打空）。下面这些群体招按命中那几帧的主体外框（工具量出来的中心 c、宽 w）
+  // 整层平移 + 放大：中心对准三人身体中心，宽度至少盖住三人（×1.1，最多放大 1.6 倍）。从首领身上发出的吐息 / 火焰（九幽吐息、冥焰齐喷）
+  // 和按三人站位画好的（朕言即律、退朝）不动；万戈齐发原本就斜落在三人身上也不动；铁蹄踏朝的冲击波从首领脚下扩散，按首领新脚底放大 1.3 倍让它扫到三人。单体招一律整层挪到目标脚下。
+  const RET = { p2_skill1: [933, 318, 441], p2_skill2: [944, 358, 420], p5_bow: [900, 460, 549], p5_moon: [900, 455, 345], p5_night: [887, 312, 349] };
+  const CORR = { p2_attack: [-25, 190] };   // 飞剑直刺命中帧剑光画在叶孤星头顶上方约 200 像素：往下挪到胸口
+  function startFx(key, u, target) { const X = IX && IX.fx[key]; if (!X) return; let dx = 0, dy = 0; if (target === 'self') { FXQ.push({ key, t0: now(), dx: 0, dy: 0, self: u }); return; }
     const hs = ((battle && battle.heroes) || []).filter(h => h.alive);
-    if (target && X.pts && X.pts.length === 1) { dx = target.x - FEET[0][0]; dy = target.y - FEET[0][1]; }   // 单体：参考落点画在叶孤星脚下，换人就整层挪到目标脚下
+    if (target) { dx = target.x - FEET[0][0] + (CORR[key] ? CORR[key][0] : 0); dy = target.y - FEET[0][1] + (CORR[key] ? CORR[key][1] : 0); }   // 单体：参考落点画在叶孤星身上，打谁就整层挪到谁脚下
+    else if (key === 'p4_stomp') { FXQ.push({ key, t0: now(), dx: 0, dy: 0, T: { ax: 330, ay: 560, cx: u.x, cy: u.y, s: 1.3 } }); return; }
+    else if (RET[key] && hs.length) { const R = RET[key], xs = hs.map(h => h.x), x0 = Math.min(...xs), x1 = Math.max(...xs), hh = hs.reduce((a, h) => a + (h.h || 240), 0) / hs.length;
+      const cx = (x0 + x1) / 2, cy = hs.reduce((a, h) => a + h.y, 0) / hs.length - hh * .45, gw = (x1 - x0) + hh * .6, sc = Math.max(1, Math.min(1.6, gw * 1.1 / R[2]));
+      FXQ.push({ key, t0: now(), dx: 0, dy: 0, T: { ax: R[0], ay: R[1], cx, cy, s: sc } }); return; }
     else if (hs.length === 3) { const H2 = hs.map(h => [h.x, h.y]).sort((a, b) => a[0] - b[0]); for (let i = 0; i < 3; i++) { dx += (H2[i][0] - FEET[i][0]) / 3; dy += (H2[i][1] - FEET[i][1]) / 3; } }
     FXQ.push({ key, t0: now(), dx, dy }); }
   drawFx = (orig => function (layer) { const r = orig.apply(this, arguments);
     if ((layer || 0) === 1 && FXQ.length && typeof battle !== 'undefined' && battle) { const t = now();
       for (let i = FXQ.length - 1; i >= 0; i--) { const q = FXQ[i], X = IX.fx[q.key], f = Math.floor((t - q.t0) * FPS + 1e-6); if (f >= X.n) { FXQ.splice(i, 1); continue; }
         const im = img(fxPath(q.key, f)) || q.lim; if (!im) continue; q.lim = im;
-        ctx.save(); if (X.blend !== 'normal') ctx.globalCompositeOperation = 'lighter'; const k = W / 1280; if (X.crop) ctx.drawImage(im, (X.crop[0] + q.dx) * k, (X.crop[1] + q.dy) * k, X.crop[2] * k, X.crop[3] * k); else ctx.drawImage(im, q.dx * k, q.dy * k, W, H); ctx.restore(); } }
+        ctx.save(); if (X.blend !== 'normal') ctx.globalCompositeOperation = 'lighter'; const k = W / 1280; if (q.self) { ctx.translate((q.self.x + (q.self.ox || 0)) * k, (q.self.y + (q.self.oy || 0)) * k); ctx.scale(K, K); ctx.translate(-REF[0] * k, -REF[1] * k); } else if (q.T) { ctx.translate(q.T.cx * k, q.T.cy * k); ctx.scale(q.T.s, q.T.s); ctx.translate(-q.T.ax * k, -q.T.ay * k); } if (X.crop) ctx.drawImage(im, (X.crop[0] + q.dx) * k, (X.crop[1] + q.dy) * k, X.crop[2] * k, X.crop[3] * k); else ctx.drawImage(im, q.dx * k, q.dy * k, W, H); ctx.restore(); } }
     return r; })(drawFx);
 
   // ---------- 画首领 ----------
   try { Object.defineProperty(IMG, '__r651_none', { get() { return undefined; }, configurable: true }); } catch (e) {}
-  function initUnit(u) { if (u._yws) return; u._yws = 1; u._mkP = ['yws1', 'yws2', 'yws3', 'yws4', 'yws5']; u._r377 = 'yws'; u.ai = u.ai || AI; u.h = 380; }
+  function initUnit(u) { if (u._yws) return; u._yws = 1; u._r377k = .4; u._mkP = ['yws1', 'yws2', 'yws3', 'yws4', 'yws5']; u._r377 = 'yws'; u.ai = u.ai || AI; u.h = 380; }
   drawUnit = (orig => function (u) {
     if (!isYws(u) || !IX) return orig.apply(this, arguments);
     initUnit(u); const s = ST(u);
-    if (typeof battle !== 'undefined' && battle && battle._r651lay !== battle) { battle._r651lay = battle; battle._r627lay = 1; u.x = REF[0]; u.y = REF[1]; s.form = segOf(u); s.clip = 'idle'; }   // 首领站画面中后方偏左（Codex 参考站位）
+    if (typeof battle !== 'undefined' && battle && battle._r651lay !== battle) { battle._r651lay = battle; battle._r627lay = 1; u.x = FOOT[0]; u.y = FOOT[1]; s.form = segOf(u); s.clip = 'idle'; }   // 首领站画面中后方偏左（Codex 参考站位）
     preload(s.form);
     if (u.alive) { const seg = segOf(u); if (seg > s.form && !s.trans) s.pend = seg; }
     const F = form(s.form), dx = u.x + (u.ox || 0) - REF[0], dy = u.y + (u.oy || 0) - REF[1], t = now();
@@ -72,17 +83,20 @@
     const TR = s.trans && s.trans.T && s.trans.T.mode === 'actor' ? s.trans : null;
     if (TR) { const T = TR.T, f = Math.max(0, Math.min(T.n - 1, Math.floor((t - TR.t0) * FPS + 1e-6))), tim = img('trans/' + TR.k + '/' + pad(f + 1) + '.webp') || TR.lim;   // 变身演出顶替本体（同一位置、同一大小，首尾帧对齐前后形态待机）
       if (tim) { TR.lim = tim; const q = T.n > 1 ? f / (T.n - 1) : 1, A = T.a, B = T.b, k = A[0] + (B[0] - A[0]) * q, ox = A[1] + (B[1] - A[1]) * q, oy = A[2] + (B[2] - A[2]) * q, c = T.crop;
-        ctx.save(); ctx.drawImage(tim, u.x + (u.ox || 0) + ox + (c[0] - T.anchor[0]) * k, u.y + (u.oy || 0) + oy + (c[1] - T.anchor[1]) * k, c[2] * k, c[3] * k); ctx.restore(); }
+        ctx.save(); ctx.drawImage(tim, u.x + (u.ox || 0) + (ox + (c[0] - T.anchor[0]) * k) * K, u.y + (u.oy || 0) + (oy + (c[1] - T.anchor[1]) * k) * K, c[2] * k * K, c[3] * k * K); ctx.restore(); }
       return; }
+    if (SKA && SKA.u === u && SKA.hide && SKA.f >= SKA.hide[0] && SKA.f <= SKA.hide[1]) return;
     let im = null, x, y, w, h, sy = 1;
     if (F.anim) { const fr = curFrame(u); s.shown = fr.k + ':' + (fr.f + 1); if (fr.c) { im = img(frPath(F, fr.k, fr.f)); const P = F.place, S = F.anim.scale, c = fr.c.crop;
         if (!im && s.last && s.last.F === F) ({ im, x, y, w, h } = s.last); else if (im) { x = P.x0 + c[0] / S * P.s; y = P.y0 + c[1] / S * P.s; w = c[2] / S * P.s; h = c[3] / S * P.s; } } }
     if (!im && F.pose) { im = img(F.id + '/pose.webp'); const p = F.pose; x = p.x; y = p.y; w = p.w; h = p.h; sy = 1 + Math.sin(t * 2.1) * .011; }   // 静图顶着：轻呼吸
     if (!im) { if (u.alive) { const keep = u._mkP; u._mkP = ['yinwushe_f1', 'yinwushe_f2', 'yinwushe_f3']; try { return orig.apply(this, arguments); } finally { u._mkP = keep; } } return; }
     if (F.anim && im) s.last = { F, im, x, y, w, h };
-    ctx.save(); if (!u.alive) ctx.globalAlpha *= Math.max(0, Math.min(1, (s.deathEnd - t) / .6));
+    const fade = !u.alive ? Math.max(0, Math.min(1, (s.deathEnd - t) / .6)) : 1; ringBack(u, F, s.form, t, fade);
+    ctx.save(); if (!u.alive) ctx.globalAlpha *= fade;
     if (u.hurt > .5) ctx.filter = 'brightness(1.6)';
-    const bot = y + h; ctx.drawImage(im, x + dx, bot + dy - h * sy, w, h * sy); ctx.restore();
+    const X0 = u.x + (u.ox || 0) + (x - REF[0]) * K, B0 = u.y + (u.oy || 0) + (y + h - REF[1]) * K; ctx.drawImage(im, X0, B0 - h * K * sy, w * K, h * K * sy); ctx.restore(); ringFront(u, F, s.form, t, fade);
+    if (F.anim && u.alive) { const ci = F.anim.clips.idle.crop, S0 = F.anim.scale, P0 = F.place; u.h = Math.round((REF[1] - (P0.y0 + ci[1] / S0 * P0.s)) * K * .92); }   // r377 光、血条按这一形态实际身高
   })(drawUnit);
 
   // ---------- 出招：普攻 / 技能轮换，人物 + 特效同帧起播，命中帧结算 ----------
@@ -106,9 +120,10 @@
     e.turn = (e.turn || 0) + 1;
     let k = (R651.force && R651.force.length) ? R651.force.shift() : (e.turn % 2 && ks.includes('attack')) || !sk.length ? 'attack' : sk[Math.floor(e.turn / 2) % sk.length];
     if (!F.anim.clips[k]) k = ks[0]; const c = F.anim.clips[k]; if (!c) return false;
+    if (SKX && SKX[F.id + '_' + k]) return skCast(e, b, F, k, c);   // R661 全屏技能
     const all = /全/.test(c.target || '') , hs = (b.heroes || [b.P]).filter(u => u.alive), tgt = all ? null : hs.slice().sort((a, c) => Math.hypot(a.x - FEET[0][0], a.y - FEET[0][1]) - Math.hypot(c.x - FEET[0][0], c.y - FEET[0][1]))[0];   // 单体招的整屏特效从首领手里飞向参考站位（叶孤星），所以打离那里最近的人，特效不用挪
     await toSeam(e, k); if (k !== 'attack') floatText(e.x + 40, e.y - 345, c.name || k, '#d9b8ff', 56, 1.2, BRUSH);
-    play(e, k); startFx(F.id + '_' + k, e, /自/.test(c.target || '') ? 'self' : tgt); e.pose = 'cast';
+    play(e, k); if (!(F.id === 'p5' && start663(k, tgt))) startFx(F.id + '_' + k, e, /自/.test(c.target || '') ? 'self' : tgt); e.pose = 'cast';
     if (typeof playSnd === 'function') playSnd(k === 'attack' ? 'sfx_charge' : 'sfx_ult', .6);
     const self = /自/.test(c.target || ''), hits = c.hits && c.hits.length > 1 ? c.hits : [c.hit];
     for (let hi = 0; hi < hits.length; hi++) { await waitFrame(e, k, hits[hi] - 1); if (ST(e).clip !== k) break;   // 多段命中（寒月七剑七剑）按帧号分摊伤害
@@ -148,7 +163,108 @@
     if (win && u && u._r651) { for (let i = 0; i < 400 && (!u._r651.dead || now() < u._r651.deathEnd); i++) await nextFrame(); }
     return orig.apply(this, arguments); })(endBattle);
 
-  window.R651 = { force: [], play, ix: () => IX, st: u => ST(u), ready: () => { const b = typeof battle !== 'undefined' && battle, u = b && b.enemies.find(isYws); return !!IX && (!u || readyList(want(ST(u).form))); },
+
+  // ================= R661 · 全屏技能（Codex R661：每招 bg 底景 / fx 主特效 / fg 前景三层 1280×720 序列 + 书法招名）+ 第六层新战场 =================
+  // 叠放：战场背景 → 技能 bg（drawFx(0) 最前）→ 人物 → 龙柱遮挡 → 技能 fx → 技能 fg → 书法招名 → 界面。
+  // 时间轴：特效从自己第 0 帧起播，人物招式在「特效第一个命中帧 − 人物命中帧」处起手，两边命中对齐；人物收招回待机，特效独立播完。
+  // 命中帧多段按 sk.json 的 hits 逐段结算；震屏 / 闪白按表；单体招 fx、fg 整层挪到目标脚下（bg 不挪）。
+  // 内存：只在出招时按帧往前拉 12 帧、播过的帧立即放掉（P5 一招 136 帧 × 3 层，整段留着手机吃不消）。
+  // 作者 12-10：不要整屏换景的 R661 大招，技能特效用回 R639 那套（只修群体招盖住三人）。R661 文件留着，USE661 打开才用。
+  const USE661 = false; let SKX = null; if (USE661) fetch('r651/sk/index.json' + V).then(r => r.json()).then(j => { SKX = j; }).catch(() => {});
+  const SKC = {}; let SKA = null;
+  const p3 = n => String(n).padStart(3, '0');
+  const skP = (key, L, f) => 'sk/' + key + '/' + L + '/' + p3(f) + '.webp';
+  function skImg(p, mk) { let im = SKC[p]; if (!im && mk) { im = SKC[p] = new Image(); im.decoding = 'async'; im.src = 'r651/' + p + V; } return im && im.complete && im.naturalWidth ? im : null; }
+  function skWant(key, a, b) { const J = SKX[key]; let ok = true; for (const L of ['bg', 'fx', 'fg']) { const B = J.L[L]; for (let f = Math.max(0, a); f <= Math.min(J.n - 1, b); f++) if (B[f] && !skImg(skP(key, L, f), 1)) ok = false; } if (!skImg('sk/' + key + '/cal.webp', 1)) ok = false; return ok; }
+  function skDrop(key, below) { const pre = 'sk/' + key + '/'; for (const p in SKC) if (p.startsWith(pre) && !p.endsWith('cal.webp') || (below == null && p.startsWith(pre))) { const f = +p.slice(-8, -5); if (below == null || f < below) { const im = SKC[p]; if (im) im.src = ''; delete SKC[p]; } } }
+  const skF = A => Math.floor((now() - A.t0) * FPS + 1e-6);
+  // 第六层战场：P1–P4 冥府金銮殿，P5 不散朝·血月（变身时 1 秒换过去）；龙柱遮挡层画在人物前，技能底景盖住殿景时跟着淡掉
+  const BGI = {}; ['hall', 'blood', 'hall_fg', 'blood_fg'].forEach(k => { const im = new Image(); im.decoding = 'async'; im.src = 'r651/bg/' + k + '.webp' + V; BGI[k] = im; });
+  let BGJ = null; fetch('r651/bg/bg.json' + V).then(r => r.json()).then(j => { BGJ = j; }).catch(() => {});
+  const okI = im => im && im.complete && im.naturalWidth;
+  const BGS = { blood: 0, t: 0 };
+  function bgTick(b, u) { const s = ST(u), want = s.form >= 4 ? 1 : 0, t = now(); if (!BGS.b || BGS.b !== b) { BGS.b = b; BGS.blood = want; BGS.t = t; }
+    const d = want - BGS.blood; BGS.blood += Math.sign(d) * Math.min(Math.abs(d), Math.max(0, t - BGS.t) / 1.0); BGS.t = t;
+    const k = BGS.blood >= 1 ? 'blood' : 'hall'; if (okI(BGI[k])) { IMG.__r651bg = BGI[k]; b.cfg.bg = '__r651bg'; } }
+  function skBgAlpha() { if (!SKA) return 0; const B = SKA.J.L.bg[SKA.f]; return B ? (SKA.J.ba ? SKA.J.ba[SKA.f] : 1) : 0; }
+  function drawPillars() { const b = typeof battle !== 'undefined' && battle; if (!b || b.cfg.bg !== '__r651bg' || !BGJ) return; const a = 1 - skBgAlpha(); if (a <= .01) return; const k = W / 1280;
+    ctx.save(); for (const [nm, al] of [['hall_fg', 1 - BGS.blood], ['blood_fg', BGS.blood]]) { if (al <= .01 || !okI(BGI[nm])) continue; const c = BGJ[nm]; ctx.globalAlpha = a * al; ctx.drawImage(BGI[nm], c[0] * k, c[1] * k, c[2] * k, c[3] * k); } ctx.restore(); }
+  function skLayer(A, L) { const B = A.J.L[L][A.f]; if (!B) return; const im = skImg(skP(A.key, L, A.f)) || (A.last[L] && A.last[L].f === A.f - 1 ? A.last[L].im : null); if (!im) return; A.last[L] = { im, f: A.f };
+    const k = W / 1280, mv = L !== 'bg'; ctx.drawImage(im, (B[0] + (mv ? A.dx : 0)) * k, (B[1] + (mv ? A.dy : 0)) * k, B[2] * k, B[3] * k); }
+  function skCal(A) { const [a, z] = A.J.cal, f = A.f; if (f < a || f > z) return; const im = skImg('sk/' + A.key + '/cal.webp'); if (!im) return; const t = (now() - A.t0) * FPS;
+    const al = Math.max(0, Math.min(1, (t - a) / 3, (z + 1 - t) / 3)); const k = W / 1280; ctx.save(); ctx.globalAlpha = al; ctx.drawImage(im, 24 * k, 60 * k, 460 * k, 144 * k); ctx.restore(); }
+  function skTick(A) { const f = skF(A); if (f === A.f) return; const f0 = A.f; A.f = f;
+    for (let g = f0 + 1; g <= f; g++) { for (const q of A.J.shake) if (q[0] === g) A.sh = { v: q[1], end: g + q[2] }; if (A.J.flash.includes(g)) { S.flash = A.J.name === '血月坠落' ? .25 : .5; S.flashColor = '#ffffff'; } }
+    if (A.sh && f <= A.sh.end) S.shake = Math.max(S.shake || 0, A.sh.v); else A.sh = null;
+    if (A.kneel) { const K = A.kneel; let y = 0; for (let i = 0; i < K.length - 1; i++) if (f >= K[i]['帧'] && f <= K[i + 1]['帧']) { const q = (f - K[i]['帧']) / Math.max(1, K[i + 1]['帧'] - K[i]['帧']); y = K[i]['脚底下移像素'] + (K[i + 1]['脚底下移像素'] - K[i]['脚底下移像素']) * q; }
+      for (const h of (battle.heroes || [])) if (h.alive) h.oy = y; }
+    if (f < A.J.n) { skWant(A.key, f, f + 12); skDrop(A.key, f - 1); } }
+  drawFx = (orig => function (layer) { const L = layer || 0; const b = typeof battle !== 'undefined' && battle;
+    if (SKA && (!b || SKA.b !== b)) { skDrop(SKA.key); SKA = null; }
+    if (L === 0 && b) { const u = b.enemies && b.enemies.find(isYws); if (u && IX) bgTick(b, u);
+      if (BGS.b === b && BGS.blood > 0 && BGS.blood < 1 && okI(BGI.blood)) { ctx.save(); ctx.globalAlpha = BGS.blood; ctx.drawImage(BGI.blood, 0, 0, W, H); ctx.restore(); }
+      if (SKA) { skTick(SKA); skLayer(SKA, 'bg'); } }
+    if (L === 1 && b) drawPillars();
+    const r = orig.apply(this, arguments);
+    if (L === 1 && SKA) { skLayer(SKA, 'fx'); skLayer(SKA, 'fg'); skCal(SKA); }
+    return r; })(drawFx);
+  async function skWaitF(A, f) { for (let i = 0; i < 2400; i++) { if (SKA !== A || skF(A) >= f) return; await nextFrame(); } }
+  async function skCast(e, b, F, k, c) {
+    const key = F.id + '_' + k, J = SKX[key], s = ST(e), hs = (b.heroes || [b.P]).filter(u => u.alive);
+    const self = /自/.test(c.target || ''), single = !self && J.anchor && typeof J.anchor[0] === 'number', per = !self && !single && J.anchor && Array.isArray(J.anchor[0]) && J.hits.length > 1 && J.hits.length === J.anchor.length;
+    const near = (P) => hs.slice().sort((a, c2) => Math.hypot(a.x - P[0], a.y - P[1]) - Math.hypot(c2.x - P[0], c2.y - P[1]))[0];
+    const tgt = single ? near(FEET[0]) : null; let dx = 0, dy = 0; if (tgt) { dx = tgt.x - FEET[0][0]; dy = tgt.y - FEET[0][1]; }
+    for (let i = 0; i < 60 && !skWant(key, 0, 12); i++) await sleep(50);   // 先拉前 13 帧
+    const lead = (J.hits[0] || 0) - (c.hit || 1), ci = clipOf(F, 'idle'), wantI = ((c.from || 0) - 1 + ci.n) % ci.n;
+    const seam = lead > 0 ? ((wantI - lead - 1) % ci.n + ci.n) % ci.n : wantI;   // 人物先起手（lead≤0）时特效往后推   // 特效先起：让人物起手那一刻正好走到待机接缝
+    for (let i = 0; i < 80 && s.clip === 'idle'; i++) { if (Math.floor((now() - s.t0) * FPS + 1e-6) % ci.n === seam) break; await nextFrame(); }
+    const A = SKA = { key, J, b, u: e, t0: now() + (.5 + Math.max(0, -lead - 1)) / FPS, f: -1, dx, dy, last: {}, hide: J.name === '蜕鳞' ? [1, 76] : null, kneel: J['我方受击关键帧'] || null };
+    e.pose = 'cast'; if (typeof playSnd === 'function') playSnd(k === 'attack' ? 'sfx_charge' : 'sfx_ult', .6);
+    const startChar = (async () => { if (lead > 0) await skWaitF(A, lead); play(e, k); })();
+    const mult = k === 'attack' ? 1 : 1.5;
+    for (let hi = 0; hi < J.hits.length; hi++) { await skWaitF(A, J.hits[hi]); if (SKA !== A) break;
+      if (self) { const hp = Math.round(e.maxhp * .03 / J.hits.length); e.hp = Math.min(e.maxhp, e.hp + hp); floatText(e.x, e.y - 300, '+' + hp, '#9dffb0', 40); }
+      else if (single) { if (tgt && tgt.alive) hurt(e, tgt, mult / J.hits.length); else { const t2 = hs.find(h => h.alive); if (t2) hurt(e, t2, mult / J.hits.length); } }
+      else if (per) { const P = near(J.anchor[hi]); if (P && P.alive) hurt(e, P, .9); }
+      else for (const P of hs) if (P.alive) hurt(e, P, .72 / J.hits.length);
+      if (typeof playSnd === 'function' && (!hi || hi === J.hits.length - 1)) playSnd('sfx_boom', .6); }
+    await startChar; await skWaitF(A, J.n);
+    if (A.kneel) for (const h of (b.heroes || [])) h.oy = 0;
+    if (SKA === A) { SKA = null; skDrop(key); } e.pose = null; await sleep(120); return true; }
+  // 录屏用：等当前技能接下来几帧解码好（不走定时器，虚拟时钟下也能等）
+  function skNext() { const A = SKA; if (!A) return Promise.resolve(); const L = []; const f = Math.max(0, skF(A));
+    for (const Ly of ['bg', 'fx', 'fg']) for (let g = f; g <= Math.min(A.J.n - 1, f + 3); g++) if (A.J.L[Ly][g]) { skImg(skP(A.key, Ly, g), 1); const im = SKC[skP(A.key, Ly, g)]; if (im && !(im.complete && im.naturalWidth)) L.push(im.decode().catch(() => {})); }
+    return Promise.all(L); }
+
+  // ================= R663 · 殷无赦专属脚下阵 / 身后光轮（五形态）+ P3–P5 环身光效（48 帧循环）+ P5 四招豪华版特效 =================
+  // 画序（Codex 定）：光轮 halo → 环身后层 back → 脚下阵 seal → 本体 → 环身前层 front。有了专属阵和光轮，r377 通用紫圈对殷无赦关掉（_r377k = 0）。
+  // 光轮绕图心慢转 + 呼吸；脚下阵在圆形空间里慢转再压回椭圆（P2 七剑插地，剑柄要朝上，不转只呼吸）。坐标都按 Codex 参考站位给，画时同人物一起换算到新脚底 ×K。
+  let SH = null, AU = {}, F6 = null;
+  // 作者 12-10：P1 金色光轮 / 脚下阵像金圈把人框住 → 改滤色混合、约 45% 透明、光轮缩小 15%（P4 前层冥焰试过调淡，作者要原强度）
+  const RLOOK = { p1: { op: 'screen', a: .45, hs: .85 } };
+  fetch('r651/aura/sealhalo.json' + V).then(r => r.json()).then(j => { SH = j; }).catch(() => {});
+  for (const pid of ['p3', 'p4', 'p5']) fetch('r651/aura/' + pid + '/aura.json' + V).then(r => r.json()).then(j => { AU[pid] = j; }).catch(() => {});
+  fetch('r651/fx663/index.json' + V).then(r => r.json()).then(j => { F6 = j; }).catch(() => {});
+  const sc2 = (u, px, py) => [u.x + (u.ox || 0) + (px - REF[0]) * K, u.y + (u.oy || 0) + (py - REF[1]) * K];
+  function auraLayer(u, F, L, t, a) { const A = AU[F.id]; if (!A || !A[L] || !F.anim) return; const f = Math.floor(t * FPS) % A[L].n, im = img('aura/' + F.id + '/' + L + '/' + pad(f + 1) + '.webp') || (u._auL && u._auL[F.id + L]); if (!im) return; (u._auL || (u._auL = {}))[F.id + L] = im;
+    const c = A[L].crop, P = F.place, S0 = F.anim.scale, [x, y] = sc2(u, P.x0 + c[0] / S0 * P.s, P.y0 + c[1] / S0 * P.s); ctx.save(); ctx.globalAlpha *= a * ((RLOOK[F.id] || {})[L] || 1); ctx.drawImage(im, x, y, c[2] / S0 * P.s * K, c[3] / S0 * P.s * K); ctx.restore(); }
+  function ringBack(u, F, fi, t, a) { if (!SH || s663off) return; const E = SH[F.id]; u._r377k = 0; if (!E) return;
+    { const im = img('aura/' + F.id + '_halo.webp'); if (im) { const LK = RLOOK[F.id] || {}, [cx, cy] = sc2(u, E.halo.pos[0], E.halo.pos[1]), d = E.halo.size[0] * K * (LK.hs || 1) * (1 + Math.sin(t * 1.7) * .02); ctx.save(); ctx.globalAlpha *= a * (LK.a || .92); if (LK.op) ctx.globalCompositeOperation = LK.op; ctx.translate(cx, cy); ctx.rotate(t * .12); ctx.drawImage(im, -d / 2, -d / 2, d, d); ctx.restore(); } }
+    auraLayer(u, F, 'back', t, a);
+    { const im = img('aura/' + F.id + '_seal.webp'); if (im) { const [cx, cy] = sc2(u, E.seal.pos[0], E.seal.pos[1]), w = E.seal.size[0] * K, h = E.seal.size[1] * K, br = .85 + Math.sin(t * 1.9) * .08, LK = RLOOK[F.id] || {}; ctx.save(); ctx.globalAlpha *= a * br * (LK.a ? LK.a / .92 : 1); if (LK.op) ctx.globalCompositeOperation = LK.op; ctx.translate(cx, cy);
+        if (F.id === 'p2') ctx.drawImage(im, -w * E.seal.anc[0], -h * E.seal.anc[1], w, h); else { ctx.scale(1, h / w); ctx.rotate(t * .08); ctx.drawImage(im, -w / 2, -w / 2, w, w); } ctx.restore(); } } }
+  function ringFront(u, F, fi, t, a) { if (!SH || s663off) return; auraLayer(u, F, 'front', t, a); }
+  let s663off = false;
+  function want663(F) { const L = []; if (!F) return L; if (SH && SH[F.id]) L.push('aura/' + F.id + '_halo.webp', 'aura/' + F.id + '_seal.webp'); const A = AU[F.id]; if (A) for (const Ly of ['back', 'front']) for (let f = 0; f < A[Ly].n; f++) L.push('aura/' + F.id + '/' + Ly + '/' + pad(f + 1) + '.webp');
+    if (F.id === 'p5' && F6) for (const k in F6) for (const Ly of ['back', 'front']) F6[k][Ly].forEach((b, f) => { if (b) L.push('fx663/' + k + '/' + Ly + '/' + pad(f + 1) + '.webp'); }); return L; }
+  // P5 四招：back 画在人物后（drawFx 0），front 画在人物前（drawFx 1）；单体招按目标选 Codex 给的三套落点（叶孤星 / 云霆 / 林雪）
+  const F6Q = [];
+  function start663(k, target) { if (!F6) return false; let key = k; if (k === 'attack' && target) { if (/云霆/.test(target.name || '')) key = 'attack_yt'; else if (/林雪/.test(target.name || '')) key = 'attack_lx'; } if (!F6[key]) return false; F6Q.push({ key, t0: now() }); return true; }
+  function draw663(L) { const t = now(); for (let i = F6Q.length - 1; i >= 0; i--) { const q = F6Q[i], X = F6[q.key], f = Math.floor((t - q.t0) * FPS + 1e-6); if (f >= X.n) { if (L === 1) F6Q.splice(i, 1); continue; } if (f < 0) continue;
+      const b = X[L ? 'front' : 'back'][f]; if (!b) continue; const im = img('fx663/' + q.key + '/' + (L ? 'front' : 'back') + '/' + pad(f + 1) + '.webp'); if (!im) continue; const k = W / 1280;
+      ctx.drawImage(im, (X.org[0] + b[0]) * k, (X.org[1] + b[1]) * k, b[2] * k, b[3] * k); } }
+  drawFx = (orig => function (layer) { const L = layer || 0; if (L === 0 && F6Q.length && typeof battle !== 'undefined' && battle) draw663(0); const r = orig.apply(this, arguments); if (L === 1 && F6Q.length && typeof battle !== 'undefined' && battle) draw663(1); return r; })(drawFx);
+  window.R651 = { r663: () => ({ SH, AU, F6 }), skx: () => SKX, ska: () => SKA, skNext, skWant, force: [], play, ix: () => IX, st: u => ST(u), ready: () => { const b = typeof battle !== 'undefined' && battle, u = b && b.enemies.find(isYws); return !!IX && (!u || readyList(want(ST(u).form))); },
     readyForm: i => !!IX && readyList(want(i)) && (i < 1 || readyList(wantTrans(i - 1))),
     readyAll: () => { if (!IX) return false; let ok = true; for (let i = 0; i < 5; i++) { if (!readyList(want(i))) ok = false; if (!readyList(wantTrans(i))) ok = false; } return ok; } };
 })();

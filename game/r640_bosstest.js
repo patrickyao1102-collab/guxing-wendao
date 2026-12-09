@@ -12,8 +12,34 @@
   async function waitBattle() { for (let i = 0; i < 120 && !inBattle(); i++) await sleep(100); }
   function buffHeroes() { try { for (const h of (battle.units || []).filter(u => u && u.side !== 'enemy')) { if (!h) continue; h.hp = h.maxhp; if (h.maxmp) h.mp = h.maxmp; } } catch (e) {} }
 
+  // 12-10 查bug：首领测试打赢会发真经验、灵石、掉落，还会记塔层进度、放镇压剧情 →
+  // 测试战斗结束时绕开整条结算链（不弹结算、不发奖励、不掉落），战斗结果回给塔层的是 'r640'（不算通关，不放剧情），
+  // 另外开打前把存档相关的状态（主角 / 旗标 / 队伍 / 技能 / 队友装备 / 任务）整份记下，打完原样还原，保证测试不改存档进度。
+  const clone = o => { try { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); } catch (e) { return undefined; } };
+  function snapState() { let lv; try { lv = S.hero.lv; } catch (e) {}
+    return { hero: clone(S.hero), lv, flags: clone(S.flags || {}), party: clone(S.party || []), sk4: clone(S.sk4), skillLv: clone(S.skillLv), allyEq: clone(S.allyEq), quest: S.quest }; }
+  const fillObj = (cur, src) => { if (!cur || typeof cur !== 'object' || !src) return src; for (const k of Object.keys(cur)) if (!(k in src)) { try { delete cur[k]; } catch (e) {} } for (const k of Object.keys(src)) { try { cur[k] = src[k]; } catch (e) {} } return cur; };
+  function restoreState(sn) { if (!sn) return;
+    try { const h = S.hero; if (h && sn.hero) { for (const k of Object.keys(h)) if (!(k in sn.hero) && k !== 'lv' && k !== 'realm') { try { delete h[k]; } catch (e) {} }
+        for (const k of Object.keys(sn.hero)) if (k !== 'lv' && k !== 'realm') { try { h[k] = sn.hero[k]; } catch (e) {} }
+        if (sn.lv != null && h.lv !== sn.lv) { try { h.lv = sn.lv; } catch (e) {} } } } catch (e) { console.warn('R640 restore hero', e); }
+    try { S.flags = fillObj(S.flags, sn.flags) || {}; } catch (e) {}
+    try { if (Array.isArray(S.party) && sn.party) S.party.splice(0, S.party.length, ...sn.party); else S.party = sn.party; } catch (e) {}
+    for (const k of ['sk4', 'skillLv', 'allyEq']) { try { if (sn[k] === undefined) continue; S[k] = fillObj(S[k], sn[k]); } catch (e) {} }
+    try { S.quest = sn.quest; } catch (e) {} }
+  // 测试战斗的收场：不走结算链
+  function hookEnd() { if (typeof endBattle !== 'function' || endBattle.__r640) return;
+    const o = endBattle; endBattle = async function (win) { const b = typeof battle !== 'undefined' ? battle : null;
+      if (!(b && b._r640)) return o.apply(this, arguments);
+      if (b._r640done) return; b._r640done = 1; b.state = 'end';
+      await sleep(500);
+      try { S.hero.hp = Math.max(1, b.P.hp); S.hero.mp = b.P.mp; } catch (e) {}
+      battle = null; try { b.res(win ? 'r640' : false); } catch (e) {}
+      try { toast(win ? '首领测试结束（测试战斗不发奖励、不记进度）' : '首领测试结束', 2200); } catch (e) {} };
+    endBattle.__r640 = 1; }
   async function goFloor(k) {
     if (inBattle()) { toast('先打完当前这场'); return; }
+    hookEnd(); const SNAP = snapState();
     closePanel(); GOD = true; try { world.locked = true; } catch (e) {}
     let pr;
     try {
@@ -30,11 +56,13 @@
         if (!(window.TOWER && TOWER.BOSS && TOWER.BOSS[k])) { toast('这一层首领还没接进来'); GOD = false; world.locked = false; return; }
         await fadeOut(200); pr = TOWER.fightBoss(k);
       }
-    } catch (e) { console.warn('R640', e); toast('开打失败：' + e.message); GOD = false; try { world.locked = false; } catch (er) {} return; }
-    await waitBattle(); buffHeroes(); showBar(true);
+    } catch (e) { console.warn('R640', e); toast('开打失败：' + e.message); GOD = false; try { world.locked = false; } catch (er) {} restoreState(SNAP); return; }
+    await waitBattle(); try { if (inBattle()) battle._r640 = 1; } catch (e) {} buffHeroes(); showBar(true);
     try { await pr; } catch (e) {}
     showBar(false); GOD = false;
+    restoreState(SNAP);
     try { if (typeof partyRevive === 'function') partyRevive(1); S.scene = drawMap; world.locked = false; } catch (e) {}
+    try { if (typeof playBgm === 'function') playBgm('bgm_shanmen', true); } catch (e) {}
   }
 
   // 下一形态：按各首领自己的换形规则把血压到门槛
