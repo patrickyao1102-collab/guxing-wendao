@@ -39,18 +39,20 @@
       return o; } catch (e) { return null; } }
 
   // ---- 光轮 + 妖阵（战斗和地图共用）：x,y = 脚底；H = 身高 ----
+  let curU = null;   // R655：正在画的战斗单位（地图巢穴为 null）
   function back(id, c, x, y, H, t, power, seed) {
     const pulse = .5 + .5 * Math.sin(t * (1.6 + power * 2.4) + seed), a0 = .35 + power * .65;
+    let ka = 1, ks = 1; try { const k = curU && window.R377_SEALK && R377_SEALK(curU); if (k) { ka = k.a; ks = k.s; } } catch (e) {}   // R655：首领战脚下光轮减半、略小
     // 先把身后压暗一圈（白天的背景太亮，光叠上去不显）
     { ctx.save(); const cy0 = y - H * .5, g0 = ctx.createRadialGradient(x, cy0, H * .15, x, cy0, H * 1.25); g0.addColorStop(0, `rgba(8,6,10,${.34 * a0})`); g0.addColorStop(.6, `rgba(8,6,10,${.2 * a0})`); g0.addColorStop(1, 'rgba(8,6,10,0)'); ctx.fillStyle = g0; ctx.beginPath(); ctx.arc(x, cy0, H * 1.25, 0, 7); ctx.fill(); ctx.restore(); }
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     // 地上的光
-    { const rw = H * 1.05, g = ctx.createRadialGradient(x, y, 4, x, y, rw); g.addColorStop(0, rgba(c, .42 * a0)); g.addColorStop(.55, rgba(c, .14 * a0)); g.addColorStop(1, rgba(c, 0)); ctx.fillStyle = g; ctx.save(); ctx.translate(x, y); ctx.scale(1, .3); ctx.translate(-x, -y); ctx.beginPath(); ctx.arc(x, y, rw, 0, 7); ctx.fill(); ctx.restore(); }
+    { const rw = H * 1.05 * ks, g = ctx.createRadialGradient(x, y, 4, x, y, rw); g.addColorStop(0, rgba(c, .42 * a0 * ka)); g.addColorStop(.55, rgba(c, .14 * a0 * ka)); g.addColorStop(1, rgba(c, 0)); ctx.fillStyle = g; ctx.save(); ctx.translate(x, y); ctx.scale(1, .3); ctx.translate(-x, -y); ctx.beginPath(); ctx.arc(x, y, rw, 0, 7); ctx.fill(); ctx.restore(); }
     // 妖阵
-    const seal = art('seal_' + id) || art('seal_boss'), sw = H * 1.95;
-    if (seal) { ctx.globalAlpha = Math.min(1, (.55 + pulse * .25) * a0 * 1.1); ctx.drawImage(seal, x - sw / 2, y - sw / 4 + H * .01, sw, sw / 2); }
-    else { ctx.lineWidth = 3; for (let i = 0; i < 3; i++) { const r = H * (.42 + i * .2) * (1 + pulse * .03); ctx.strokeStyle = rgba(c, (.5 - i * .13) * a0); ctx.beginPath(); ctx.ellipse(x, y, r, r * .3, 0, 0, 7); ctx.stroke(); }
-      ctx.setLineDash([10, 16]); ctx.lineDashOffset = -t * 30; ctx.strokeStyle = rgba(c, .55 * a0); ctx.beginPath(); ctx.ellipse(x, y, H * .72, H * .216, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+    const seal = art('seal_' + id) || art('seal_boss'), sw = H * 1.95 * ks;
+    if (seal) { ctx.globalAlpha = Math.min(1, (.55 + pulse * .25) * a0 * 1.1) * ka; ctx.drawImage(seal, x - sw / 2, y - sw / 4 + H * .01, sw, sw / 2); ctx.globalAlpha = 1; }
+    else { ctx.lineWidth = 3; for (let i = 0; i < 3; i++) { const r = H * (.42 + i * .2) * (1 + pulse * .03) * ks; ctx.strokeStyle = rgba(c, (.5 - i * .13) * a0 * ka); ctx.beginPath(); ctx.ellipse(x, y, r, r * .3, 0, 0, 7); ctx.stroke(); }
+      ctx.setLineDash([10, 16]); ctx.lineDashOffset = -t * 30; ctx.strokeStyle = rgba(c, .55 * a0 * ka); ctx.beginPath(); ctx.ellipse(x, y, H * .72 * ks, H * .216 * ks, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
     // 光轮
     const halo = art('halo_' + id) || art('halo_boss'), cy = y - H * .56, hs = H * 1.8 * (1 + pulse * .035);
     ctx.globalAlpha = 1; { const g = ctx.createRadialGradient(x, cy, H * .1, x, cy, H * .95); g.addColorStop(0, rgba(c, .2 * a0)); g.addColorStop(.5, rgba(c, .08 * a0)); g.addColorStop(1, rgba(c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, cy, H * .95, 0, 7); ctx.fill(); }
@@ -72,7 +74,7 @@
     const power = (u._break > 0 ? .12 : u._charge ? 1 : .62) * ramp, sc = u._scale || 1, ax = u.x + (u.ox || 0), ay = u.y + (u.oy || 0), seed = (u.x * .013) % 6.28;
     let fr = null; try { fr = vsFrame(u, now); } catch (e) {} const H = (u._yw && u._yw.vh) ? u._yw.vh / .92 : fr ? fr.H : (u.h || 260);   /* 重画过的妖王：图集留了出手的余量，光按身体的高度算 */
     const xf = () => { if (sc !== 1) { ctx.translate(ax, ay); ctx.scale(sc, sc); ctx.translate(-ax, -ay); } };
-    try { ctx.save(); xf(); back(id, c, ax, ay, H, now, power, seed);
+    try { ctx.save(); xf(); curU = u; try { back(id, c, ax, ay, H, now, power, seed); } finally { curU = null; }
       if (fr) { const s = silhouette(fr, c), m = fr.m, S = fr.S, r = 5 / sc + power * 3; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .1 + power * .2; ctx.translate(ax, ay); ctx.scale(-1, 1);
         for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4; ctx.drawImage(s, -m.footX * S + Math.cos(an) * r, -m.footY * S + Math.sin(an) * r, m.fw * S, m.fh * S); } ctx.restore(); }
       else { const o = staticSil(u, c); if (o) { const br = Math.sin(now * 2.4 + u.x) * 3, h = (u.h || 260) + br, w = h * o.ar, r = 5 / sc + power * 3; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .1 + power * .2;
