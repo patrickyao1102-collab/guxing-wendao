@@ -300,10 +300,10 @@
     await narrate('霜，一点一点化开了。云霆睁开眼，长长吐出一口白气。');
     await say('云霆', '……多管闲事。');
     await say('叶孤星', '（甩了甩冻麻的手）嘶——冰块就是冰块，差点把我也冻上。');
-    await say('云霆·坏笑', '……活该。');
+    await say('云霆', '……自己不知运功护体。');
     await say('叶孤星', '喂，我刚救了你！');
-    await say('云霆·坏笑', '嗯。记账上。');
-    await say('星旋', '（这俩……一个比一个会记账。）');
+    await say('云霆', '嗯，欠你一个人情。');
+    await say('星旋', '（这俩……连人情都算得这么清。）');
     await say('星旋', '把心冻住，剑只是快；把心放开，剑才有意。小子，你这剑心，现在才算真正成了。');
     C3.bond(i === 1 ? 3 : 2);
     S.flash = .8; S.flashColor = '#cfe6ff'; try { playSnd('sfx_sword_ring'); } catch (e) {}

@@ -94,7 +94,7 @@
   async function bowlsTalk() { world.locked = true; try { const st = window.R469 && R469.ST(2); if (st && st.relic && st.relic.a) { await narrate('（十九只碗倒扣在冰上，碗沿的冰又厚了一层。）'); return true; } if (st) { st.relic = st.relic || {}; st.relic.a = 1; }
       await narrate('（香案前的冰面上，放着一只拍开封泥的旧酒坛，坛里的酒早已冻成坚冰。坛前十九只粗瓷碗排成两道弧，全倒扣在冰上。）');
       await say('叶孤星', '酒碗倒扣……这是沙场上祭奠亡者的规矩。'); await say('云霆', '……十九个人，一人一碗。'); } finally { world.locked = false; } return true; }
-  function f2patch(m) { const q = /^wyt_f2([abc])$/.exec(m || ''); if (!q) return; const z = q[1], def = TMAPS[m]; if (!def || !def.baked) return; const B = def.baked;
+  function f2patch(m) { const q = /^wyt_f2([abc])$/.exec(m || ''); if (!q) return; try { if (window.R619_F2 && localStorage.getItem('gx_r619_off') !== '1') return; } catch (e) { if (window.R619_F2) return; }   // R621/R622 新二层：旧 R602 的叠层（冰柱、横带、酒碗等）不再往新地图上叠 const z = q[1], def = TMAPS[m]; if (!def || !def.baked) return; const B = def.baked;
     B.objs = (B.objs || []).filter(o => o.id !== 'r599_f2'); def.npcs = (def.npcs || []).filter(n => !n.r599f2);
     if (B._r599rm) { B.objs = B.objs.concat(B._r599rm); B._r599rm = null; }
     if (!F2ON()) return;

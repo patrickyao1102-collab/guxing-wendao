@@ -14,7 +14,11 @@
 (function () {
   const MZ = window.TOWER && TOWER.MAZE, META = window.R469_META;
   if (!MZ || !META || typeof TMAPS === 'undefined' || typeof IMG === 'undefined') return;
-  const F = () => (S.flags = S.flags || {}), P = MZ.P, lines = MZ.lines, CS = 40, TS = 240, ZS = ['a', 'b', 'c'], CN = '一二三四五六七八九';
+  // R619（12-07，只进测试版）：二层换 Codex R619 新设计的三苑（外关 · 中苑 · 城楼）。有 r619m_meta.js 就用；localStorage gx_r619_off=1 退回 R447 那版
+  let TS = 240; const setTS = (n, z) => { try { TS = (META[n] && META[n].courts && META[n].courts[z] && META[n].courts[z].ts) || 240; } catch (e) { TS = 240; } };   // R622：二层外关改成每格 200，别的苑和别的层仍是 240
+  const R619 = (() => { try { return !!window.R619_F2 && localStorage.getItem('gx_r619_off') !== '1'; } catch (e) { return !!window.R619_F2; } })();
+  if (R619 && META[2]) META[2] = Object.assign({}, META[2], { courts: R619_F2.courts, route: R619_F2.route, tp: R619_F2.tp || META[2].tp, dir: R619_F2.dir });
+  const F = () => (S.flags = S.flags || {}), P = MZ.P, lines = MZ.lines, CS = 40, ZS = ['a', 'b', 'c'], CN = '一二三四五六七八九';
   const FLOORS = [2, 3, 4, 5, 6].filter(n => META[n]);
   const MAPN = (n, z) => 'wyt_f' + n + z;
   const parse = m => { const r = /^wyt_f([2-6])([abc])$/.exec(m || ''); return r && META[r[1]] ? [+r[1], r[2]] : null; };
@@ -22,7 +26,7 @@
   const M = (n, z) => META[n].courts[z];
   const ctr = (c, r) => [(c - .5) * TS, (r - .5) * TS];   // 格心（1 起的列、行）= 脚底落点
   // 落点：二层入口格（第 15 行）整个压在门楼底下，人站进去就被门楼挡没了 → 落到门楼北边那一格（跟 Codex 走法的第一步一样）
-  const land = (n, c) => n === 2 && c[1] === 15 ? [c[0], 14] : c;
+  const land = (n, c) => { const H = n === 2 && META[2] && META[2].courts.a.grid.length; return n === 2 && (c[1] === 15 && H === 15 || c[1] === H) ? [c[0], c[1] - 1] : c; };   // R621 新迷宫 17 行
   const cellOf2 = (x, y) => [Math.floor(x / TS) + 1, Math.floor(y / TS) + 1];
   const eq = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
   const BACK = ['qingzhu_upper_pavilion', ...P(-200, 640)];   // 出塔回铸剑师身边（跟一层一样）
@@ -75,6 +79,7 @@
       b: [[10, 8, [['h_huanhun', 1], ['m_yingpi', 2], ['p_mp', 2]]], [19, 14, [['bk_linxue_bingdun', 1], ['moon_dew', 2]]], [14, 2, [['m_gupian', 2], ['q_yu', 1]]], [20, 6, [['g_shui2', 1], ['h_wangyou', 3]]]],
       c: [[2, 8, [['w_hanguang', 1], ['m_yingya', 2]]], [20, 14, [['h_huanhun', 2], ['q_sui', 1]]], [16, 2, [['m_neidan', 1], ['m_wx_jin', 2], ['moon_dew', 2]]], [6, 3, [['juan5', 1], ['p_revive', 1]]]] } };
   const MOBN = { a: 5, b: 5, c: 4 };
+  if (R619) for (const z of ZS) { const cells = (R619_F2.chestCells || {})[z] || [], old = CHEST[2][z]; CHEST[2][z] = cells.map((c, i) => [c[0], c[1], i === cells.length - 1 ? old.slice(i).flatMap(o => o[2]) : old[i][2]]); }   // 旧二层宝箱里的东西挪到新图的 R 格
   // ---------- 存档里的进度（每层一份：各苑机关、明珠、绞盘、踩过的假阵、遗物） ----------
   const ST = n => { const t = F().tw69 || (F().tw69 = {}); return t['f' + n] || (t['f' + n] = { act: {}, pearl: {}, win: {}, used: {}, relic: {}, told: {}, gate: 0, seen: 0 }); };
   const flagsOf = n => { const a = ST(n).act; return { court_1_activated: !!a.a, court_2_activated: !!a.b, court_3_activated: !!a.c }; };
@@ -82,9 +87,10 @@
   const want = {}, got = {};
   const K = (n, z, name) => 'r469_' + n + z + '_' + name, KO = (n, name) => 'r469_' + n + 'o_' + name, KT = (n, name) => 'r469_' + n + 't_' + name;
   function ldk(k, src) { if (k in want) return; want[k] = 1; const im = new Image(); im.onload = () => { IMG[k] = im; got[k] = 1; }; im.onerror = () => { got[k] = 1; }; im.src = src; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} }
-  const V = '?v=1';
-  const ld = (n, z, name) => ldk(K(n, z, name), (n === 2 && name === 'base' && window.R599_F2BASE && R599_F2BASE()) ? 'r599/f2/' + z + '/base.webp?v=2' : 'r469/f' + n + '/' + z + '/' + name + '.webp' + V);   // r599b（12-04）：二层底图换 Codex R602 新画（测试面板可切回）
-  const ldo = (n, name) => ldk(KO(n, name), 'r469/f' + n + '/o/' + name + '.webp' + V);
+  const V = '?v=2';
+  const DIR = n => META[n].dir || ('r469/f' + n + '/');   // R619 新二层的图在 r619m/（法阵动画 tp/ 还用旧的）
+  const ld = (n, z, name) => ldk(K(n, z, name), META[n].dir ? DIR(n) + z + '/' + name + '.webp' + V : (n === 2 && name === 'base' && window.R599_F2BASE && R599_F2BASE()) ? 'r599/f2/' + z + '/base.webp?v=2' : 'r469/f' + n + '/' + z + '/' + name + '.webp' + V);   // r599b（12-04）：二层底图换 Codex R602 新画（测试面板可切回）
+  const ldo = (n, name) => ldk(KO(n, name), DIR(n) + 'o/' + name + '.webp' + V);
   const ldt = (n, name) => ldk(KT(n, name), 'r469/f' + n + '/tp/' + name + '.webp' + V);
   function loadCore(n, z) { const C = M(n, z); ld(n, z, 'base'); for (const o of C.ov) ld(n, z, o[6]); }
   function loadRest(n, z) { const C = M(n, z);
@@ -101,11 +107,13 @@
   const typeOf = o => /^(G\d|gate|boss_gate)$/.test(o.id) ? 'gate' : /^L\d$/.test(o.id) ? 'winch' : /^relic/.test(o.id) ? 'relic' : /^pearl_/.test(o.id) ? 'pearl' : /^seat_/.test(o.id) ? 'seat'
     : /^furnace/.test(o.id) ? 'furnace' : /^plaque/.test(o.id) ? 'plaque' : /^lamp_\d+_\d+$/.test(o.id) ? 'soul' : /^lamp_/.test(o.id) ? 'plamp' : o.id === 'boss' ? 'dais' : 'deco';
   const backLanding = (n, z) => { const R = META[n].route, zi = ZS.indexOf(z); if (!zi) return null; const pz = ZS[zi - 1]; const s = R.find(s2 => s2[0] === pz && s2[5] === z); return s ? [pz, [s[1], s[2]]] : null; };
-  const GUARD = { c: [19, 14] };   // 二层城楼：虎卫十九守在东绞盘前（Codex events.guard）
+  const GUARD = { c: R619 ? R619_F2.guard : [19, 14] };   // 二层城楼：虎卫十九守在东绞盘前（Codex events.guard）
   function build(n, z) {
+    setTS(n, z);
     const C = M(n, z), cols = Math.ceil(C.w / CS), rows = Math.ceil(C.h / CS), cfg = CFG[n];
     const bl = new Array(cols * rows).fill('0'); const blk = (x0, y0, x1, y1) => { for (let r = Math.floor(y0 / CS); r <= Math.floor((y1 - 1) / CS); r++) for (let c = Math.floor(x0 / CS); c <= Math.floor((x1 - 1) / CS); c++) if (r >= 0 && c >= 0 && r < rows && c < cols) bl[r * cols + c] = '1'; };
-    C.grid.forEach((row, R) => [...row].forEach((ch, Cc) => { if (ch === '#') blk(Cc * TS, R * TS, (Cc + 1) * TS, (R + 1) * TS); }));
+    if (C.mask && C.mcols === cols) { for (let i = 0; i < bl.length; i++) bl[i] = C.mask[i] === '1' ? '1' : '0'; }   // R621：碰撞直接用 Codex 按画面描的 40 像素遮罩
+    else C.grid.forEach((row, R) => [...row].forEach((ch, Cc) => { if (ch === '#') blk(Cc * TS, R * TS, (Cc + 1) * TS, (R + 1) * TS); }));
     // 立在路上的东西挡一小块脚底（冰像、香案、烽火台），别的物件都在机关格上、要能踩上去
     // 只挡不在正确路线上的格子（Codex 的走法会从冰像之间穿过去，挡了就走不通）
     const onRoute = new Set(); for (const s of META[n].route) { if (s[0] === z) onRoute.add(s[1] + ',' + s[2]); if (s[5] === z) onRoute.add(s[6] + ',' + s[7]); }
@@ -144,13 +152,13 @@
     if (typeof MAP_ZOOM === 'object') MAP_ZOOM[MAPN(n, z)] = MAP_ZOOM.qingzhu_upper_pavilion || 1; }
   const buildAll = () => { for (const n of FLOORS) for (const z of ZS) build(n, z); }; buildAll();
   // ---------- 门 ----------
-  function gateOpen(n, z, g) { const st = ST(n); if (n === 2) { const o = M(n, z).objs.find(o2 => eq(o2.cell, g) && o2.requires); return o ? !!st.win[o.requires] : true; } return !!st.gate; }
+  function gateOpen(n, z, g) { const st = ST(n); if (n === 2) { const o = M(n, z).objs.find(o2 => o2.requires && (eq(o2.cell, g) || (o2.cells || []).some(c2 => eq(c2, g)))); return o ? !!st.win[o.requires] : true; } return !!st.gate; }
   function applyGates() { try { const q = cur(); if (!q) return; const [n, z] = q, T = world.map.T, C = M(n, z);
       for (const g of C.G) { const v = gateOpen(n, z, g) ? 0 : 1; for (let r = (g[1] - 1) * TS / CS; r < g[1] * TS / CS; r++) for (let c = (g[0] - 1) * TS / CS; c < g[0] * TS / CS; c++) if (T.block[r]) T.block[r][c] = v; } } catch (e) {} }
   // ---------- 进塔 / 换苑 ----------
   goMap = (orig => async function (name, c, r, face) { const m = /^wyt_f([2-6])$/.exec(name || ''); if (m && META[m[1]] && !(m[1] === '2' && OLD2)) { const n = +m[1], [x, y] = ctr(...land(n, M(n, 'a').entry)); return orig.call(this, MAPN(n, 'a'), ...P(x, y - 20), 'up'); } return orig.apply(this, arguments); })(goMap);
   const MUST = { on: false, x: 0, y: 0 }, LAST = { k: '' }, PREV = { x: 0, y: 0 };
-  tileSetMap = (orig => function (m) { const prev = world && world.mapName, q = parse(m); if (q) { loadCore(...q); loadRest(...q); }
+  tileSetMap = (orig => function (m) { const prev = world && world.mapName, q = parse(m); if (q) { setTS(...q); loadCore(...q); loadRest(...q); }
     const res = orig.apply(this, arguments);
     if (q) { const [n, z] = q; applyGates(); const p = world.player; MUST.on = true; MUST.x = p ? p.x : 0; MUST.y = p ? p.y : 0; LAST.k = p ? z + cellOf2(p.x, p.y) : '';
       if (n === 2 && !(parse(prev) && parse(prev)[0] === 2) && window.R427 && R427.RUN) R427.RUN.f2 = {};   // 虎卫之诺、泉水这些「这一趟才算数」的，从外面进来时清掉
@@ -221,7 +229,7 @@
     fetch('r469/f2/' + z + '/w.r8' + V).then(r => r.arrayBuffer()).then(b => { SNOWW[k] = { a: new Uint8Array(b), D }; }).catch(() => {}); return null; }
   function drawSnow(z, now, cam, vw, vh) { const S2 = snowW(z);
     if (!FLAKE) { FLAKE = document.createElement('canvas'); FLAKE.width = FLAKE.height = 16; const g = FLAKE.getContext('2d'), rg = g.createRadialGradient(8, 8, 0, 8, 8, 8); rg.addColorStop(0, 'rgba(250,252,255,1)'); rg.addColorStop(.45, 'rgba(235,244,255,.75)'); rg.addColorStop(1, 'rgba(230,240,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, 16, 16); }
-    const expo = (x, y) => { if (!S2) return .8; const D = S2.D, [rx, ry, rw, rh] = D.rects[0], [wx, wy, ww, wh] = D.worlds[0], u = (x - wx) / ww, v = (y - wy) / wh; if (u < 0 || v < 0 || u >= 1 || v >= 1) return 0; return S2.a[(ry + Math.floor(v * rh)) * D.atlas[0] + rx + Math.floor(u * rw)] / 255; };
+    const expo = (x, y) => { if (!S2 || !S2.D || !S2.D.rects) return .8; const D = S2.D, [rx, ry, rw, rh] = D.rects[0], [wx, wy, ww, wh] = D.worlds[0], u = (x - wx) / ww, v = (y - wy) / wh; if (u < 0 || v < 0 || u >= 1 || v >= 1) return 0; return S2.a[(ry + Math.floor(v * rh)) * D.atlas[0] + rx + Math.floor(u * rw)] / 255; };
     const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
     ctx.save();
     for (const [pitch, vx, vy, sz, al] of [[96, 23, 36, 5, .55], [150, 63, 98, 9, .8]]) {
@@ -365,10 +373,11 @@
   function solve(n) { const st = ST(n); if (n === 2) { for (const id of ['L1', 'L2', 'L3']) st.win[id] = 1; if (window.R427) T7().hu = 1; } else { for (const z of ZS) { st.act[z] = 1; if (n === 3) st.pearl[z] = 2; } st.gate = 1; } applyGates(); toast('第' + CN[n - 1] + '层机关全开（测试）', 1800); }
   try { const add = () => { const p = document.getElementById('dbgPanel'); if (!p || p.querySelector('[data-r469]')) return; const h = document.createElement('h4'); h.textContent = '11-28 新加 · 万妖塔二～六层三苑（Codex R447 / R448 / R465）'; h.setAttribute('data-r469', '1'); p.appendChild(h);
       for (const n of FLOORS) { const row = document.createElement('div'); row.className = 'row';
-        for (const z of ZS) { const b = document.createElement('button'); b.textContent = CN[n - 1] + '层' + M(n, z).name; b.onclick = () => { try { p.style.display = 'none'; } catch (e) {} goZone(n, z); }; row.appendChild(b); }
+        for (const z of ZS) { const b = document.createElement('button'); b.textContent = CN[n - 1] + '层' + M(n, z).name; b.onclick = () => { try { p.hidden = true; } catch (e) {} goZone(n, z); }; row.appendChild(b); }
         const b2 = document.createElement('button'); b2.textContent = '解开' + CN[n - 1] + '层机关'; b2.onclick = () => solve(n); row.appendChild(b2); p.appendChild(row); }
       const row = document.createElement('div'); row.className = 'row'; const b = document.createElement('button'); const lab = () => { b.textContent = OLD2 ? '二层：旧单张迷宫（点切回三苑）' : '二层：新三苑（点切回旧单张迷宫）'; };
       lab(); b.onclick = () => { OLD2 = !OLD2; try { localStorage.setItem('gx_r469_old2', OLD2 ? '1' : '0'); } catch (e) {} lab(); toast(OLD2 ? '二层改回旧单张迷宫（记在本机）' : '二层用新三苑', 1800); }; row.appendChild(b); p.appendChild(row); };
-    if (document.getElementById('dbgPanel')) add(); else { const mo = new MutationObserver(() => { if (document.getElementById('dbgPanel')) { add(); mo.disconnect(); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
+    const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r469]')) add(); }).observe(p, { childList: true }); };   // 12-09：面板每次打开都整个重画，盯着补回来
+    if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
   window.R469 = { land, CFG, CHEST, ST, M, MAPN, goZone, solve, tp, cur, FX, MUST, LAST, enter, enterOld, build, buildAll, applyGates, ctr, onCell, get OLD2() { return OLD2; } };
 })();

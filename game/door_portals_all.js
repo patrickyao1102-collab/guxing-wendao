@@ -31,7 +31,7 @@
   const inView = (x, y) => { const c = world.cam || { x: 0, y: 0 }; return !(x < c.x - 120 || x > c.x + W / VZ() + 120 || y < c.y - 60 || y > c.y + H / VZ() + 220); };
   // 后山崖顶：南边下山法阵它自己画（这里跳过那一个）；西边去云海大亭 / 竹影山阶的法阵照常画（作者 11-03：进了后山看不见回去的阵法）
   const skipMap = d => world.mapName === 'tj_houshan' && (!d || d.to === 'tj_front');
-  const usable = d => d && !d.noGlow && (!d.cond || d.cond() || d.msg) && d.to && TMAPS[d.to];
+  const usable = d => d && !window.PORTALS_HIDE && !d.noGlow && (!d.cond || d.cond() || d.msg) && d.to && TMAPS[d.to];
   const spot = (T, d) => {
     if (d.spotAt) return d.spotAt;
     if (!d.edge) return d.rect ? [d.rect[0], d.rect[1]] : [(d.c + .5) * TS, (d.r + 1) * TS - 6];

@@ -9,15 +9,15 @@
   const COL = { boar: [240, 190, 84], wolf: [140, 205, 255], leopard: [255, 140, 60], spider: [255, 214, 90], treant: [130, 230, 140], rhino: [226, 186, 104], boss: [255, 96, 96] };
   const art0 = n => (window.R370_ART ? R370_ART(n, 'r377') : null);
   // 借别家的光轮 / 妖阵（头目不单画一套）：R377_ALIAS[id] = '借谁的' 或 ['借谁的', 'silver']（去色成银白，金属性用）。COL 也交出去，头目自己登记颜色。
-  const ALIAS = window.R377_ALIAS = window.R377_ALIAS || {}; window.R377_COL = COL; ALIAS.xingwolf = ALIAS.xingwolf || 'leopard';
+  const ALIAS = window.R377_ALIAS = window.R377_ALIAS || {}; window.R377_COL = COL; ALIAS.xingwolf = ALIAS.xingwolf || 'leopard'; ALIAS.ice = ALIAS.ice || ['boss', 'ice']; COL.ice = [120, 205, 255]; ALIAS.yws = ALIAS.yws || ['boss', 'violet']; COL.yws = [190, 120, 255];   // 幽冥帝君殷无赦：幽紫   // 冰水系首领（寒蛟）：通用光轮去色成冰蓝
   const TINT = {};
-  function silver(im, key) { if (TINT[key]) return TINT[key]; try { const cv2 = document.createElement('canvas'); cv2.width = im.naturalWidth || im.width; cv2.height = im.naturalHeight || im.height; const g = cv2.getContext('2d'); g.drawImage(im, 0, 0);
-      const d = g.getImageData(0, 0, cv2.width, cv2.height), a = d.data; for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; const l = Math.min(255, (a[i] * .5 + a[i + 1] * .4 + a[i + 2] * .1) * 1.12 + 8); a[i] = l * .93; a[i + 1] = l * .97; a[i + 2] = Math.min(255, l * 1.04); } g.putImageData(d, 0, 0); return (TINT[key] = cv2); } catch (e) { return im; } }
-  const art = n => { const m = /^(halo|seal)_(.+)$/.exec(n), al = m && ALIAS[m[2]]; if (!al) return art0(n); const [src, tint] = Array.isArray(al) ? al : [al, null], im = art0(m[1] + '_' + src); return im && tint === 'silver' ? silver(im, n) : im; };
+  function silver(im, key, ice) { if (TINT[key]) return TINT[key]; try { const cv2 = document.createElement('canvas'); cv2.width = im.naturalWidth || im.width; cv2.height = im.naturalHeight || im.height; const g = cv2.getContext('2d'); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, cv2.width, cv2.height), a = d.data; for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; const l = Math.min(255, (a[i] * .5 + a[i + 1] * .4 + a[i + 2] * .1) * 1.12 + 8); if (ice === 'violet') { a[i] = Math.min(255, l * .78 + 10); a[i + 1] = l * .42; a[i + 2] = Math.min(255, l * 1.12 + 25); } else if (ice) { a[i] = l * .45; a[i + 1] = Math.min(255, l * .82); a[i + 2] = Math.min(255, l * 1.15 + 20); } else { a[i] = l * .93; a[i + 1] = l * .97; a[i + 2] = Math.min(255, l * 1.04); } } g.putImageData(d, 0, 0); return (TINT[key] = cv2); } catch (e) { return im; } }
+  const art = n => { const m = /^(halo|seal)_(.+)$/.exec(n), al = m && ALIAS[m[2]]; if (!al) return art0(n); const [src, tint] = Array.isArray(al) ? al : [al, null], im = art0(m[1] + '_' + src); return im && (tint === 'silver' || tint === 'ice' || tint === 'violet') ? silver(im, n, tint === 'ice' ? true : tint === 'violet' ? 'violet' : false) : im; };
   const hex = h => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(h || ''); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null; };
   const lift = c => { const mx = Math.max(c[0], c[1], c[2], 1), k = Math.max(1, 235 / mx); return c.map(v => Math.min(255, Math.round(v * k * .92 + 20))); };   // 太暗的招式色提亮一点
-  const idOf = u => (u._yw && u._id) || 'boss';
-  const colOf = u => COL[u._id] || (u.fxColor && hex(u.fxColor) ? lift(hex(u.fxColor)) : COL.boss);
+  const idOf = u => u._r377 || (u._yw && u._id) || 'boss';   // u._r377：首领自己指定一套光（如寒蛟用冰蓝）
+  const colOf = u => COL[u._r377] || COL[u._id] || (u.fxColor && hex(u.fxColor) ? lift(hex(u.fxColor)) : COL.boss);
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
   setTimeout(() => { for (const k of ['boss', 'boar', 'wolf', 'leopard', 'spider', 'treant', 'rhino']) { art('halo_' + k); art('seal_' + k); } }, 14000);
 
@@ -66,7 +66,7 @@
 
   // ---- 战斗 ----
   drawUnit = (orig => function (u) {
-    let on = false; try { on = !!(u && u.side === 'enemy' && u.alive && (u._yw || u.boss) && !u.eye && typeof battle !== 'undefined' && battle); } catch (e) {}
+    let on = false; try { on = !!(u && u.side === 'enemy' && u.alive && (u._yw || u.boss || u._r377) && !u.eye && typeof battle !== 'undefined' && battle); } catch (e) {}
     if (!on) return orig.apply(this, arguments);
     const now = performance.now() / 1000, t0 = u._glowT0 || (u._glowT0 = now), ramp = Math.min(1, (now - t0) / .9), c = colOf(u), id = idOf(u);
     const power = (u._break > 0 ? .12 : u._charge ? 1 : .62) * ramp, sc = u._scale || 1, ax = u.x + (u.ox || 0), ay = u.y + (u.oy || 0), seed = (u.x * .013) % 6.28;

@@ -71,18 +71,18 @@
     cam(null); await moveActor(P(), ALLEY.lx - 330, ALLEY.ly, 260); lookAt(P(), lx);
     await fadeOut(250);
     joinParty('linxue');
-    let pr = startBattle({ title: '苍月城 · 东街', bg: 'bg_shandao', enemies: [maskedMan(), maskedMan(), maskedMan()], exp: 120, gold: 150 }); await fadeIn(250); await pr;
+    let pr = startBattle({ title: '苍月城 · 东街', bg: (window.R626 && R626.bg()) || 'bg_shandao', enemies: [maskedMan(), maskedMan(), maskedMan()], exp: 120, gold: 150 }); await fadeIn(250); await pr;
     S.scene = drawMap; drop(...ms); world.locked = true;
     // 林雪不认人（入队后地图上林雪跟在队里；剧情里先用单独的人站着，说完再收起）
     await moveActor(lx, P().x + 70, P().y, 260); lookAt(lx, P()); lookAt(P(), lx); cam(P().x + 40, P().y - 40);
     await narrate('最后一个蒙面人倒下的瞬间，一道冰冷的剑锋抵在了叶孤星的喉咙上。');
     await say('林雪·怒', '你们也是来抓人的？');
     await say('叶孤星', '师、师姐！是我，叶孤星！');
-    await say('林雪·思', '叶孤星在宗门是练气六重，你身上的气息是凝丹五重。（剑锋又近了半寸）你是谁？');
+    await say('林雪·思', '测灵碑前你才练气九重巅峰，如今却有凝丹五重修为。（剑锋又近了半寸）你究竟是谁？');
     await say('星旋', '哈哈哈哈哈哈——');
     await say('云霆', '林师姐，他是叶孤星。黑风寨之后，他……突破得比较快。');
     await say('叶孤星', '什么叫比较快，明明是天赋异禀。');
-    await say('云霆·坏笑', '嗯，灾星异禀。');
+    await say('云霆', '确是他本人。');
     await narrate('林雪盯着云霆看了一会儿，终于收起了剑。');
     await say('林雪·苦笑', '云霆不会撒谎。……抱歉。');
     await say('林雪', '我追查失踪案半个月了，一直没摸到正主。你们来得正好。');
@@ -93,7 +93,7 @@
     if (!(world.followers || []).some(f => f.key === PARTY_DB.linxue.walk)) { const a = addActor(PARTY_DB.linxue.walk, lx.x, lx.y, PARTY_DB.linxue.name, '#9fd3ff'); a.h = 108; a.follower = (world.followers || []).length + 1; a.label = ''; a.face = lx.face; world.followers.push(a); }
     drop(lx);
     // 卖豆腐的妇人
-    const tw = addActor('n_maiden', ALLEY.lx - 250, ALLEY.ly + 30, '卖豆腐的妇人', '#f0e0c0'); tw.h = 112; tw.alpha = 0; await fadeA(tw, 1); lookAt(tw, P()); lookAt(P(), tw);
+    const tw = addActor(window.R623 ? 'r623:tfnv' : 'n_maiden', ALLEY.lx - 250, ALLEY.ly + 30, '卖豆腐的妇人', '#f0e0c0'); tw.h = 112; tw.alpha = 0; await fadeA(tw, 1); lookAt(tw, P()); lookAt(P(), tw);
     await narrate('巷口，一个卖豆腐的妇人抱着一张寻人启事，怯生生地看着他们。');
     await say('卖豆腐的妇人', '几位仙长……我男人半个月前出城收黄豆，再没回来……');
     const c1 = await choose('卖豆腐的妇人', ['「我们会把他找回来。」', '「……我们尽力。」']);
@@ -112,15 +112,15 @@
     cam(1040, 560); await moveActor(P(), 1000, 700, 160); P().face = 'up';
     await narrate('城主府正堂。苍月城主是个方脸短须的中年人，热情得有些过头。');
     await say('苍月城主·笑', '天剑宗的高徒！快请坐快请坐！来人，上茶！');
-    const md = addActor('n_maiden', 1240, 640, '侍女', '#f0e0c0'); md.h = 112; lookAt(md, P());
+    const md = addActor(window.R623 ? 'r623:shinv' : 'n_maiden', 1240, 640, '侍女', '#f0e0c0'); md.h = 112; lookAt(md, P());
     await moveActor(md, 1100, 690, 120);
     await narrate('侍女端茶时脚下一滑，一整壶滚烫的茶水朝云霆泼了过去——叶孤星想都没想，抬手就挡在了前面。');
     S.shake = 5; try { playSnd('sfx_hurt', .5); } catch (e) {}
     await say('叶孤星', '嘶——');
-    await say('云霆·苦笑', '……你是不是傻。');
+    await say('云霆', '……我躲得开。');
     await say('叶孤星', '手快，没过脑子。');
-    await say('云霆·坏笑', '你哪回过脑子了。');
-    await say('林雪·笑', '（低头喝茶）……两个傻子。');
+    await say('云霆', '（抛过一只药瓶）涂上。');
+    await say('林雪·笑', '（低头抿茶）一个只管硬挡，一个只会板着脸。');
     const mw = moveActor(md, 1300, 640, 160);
     await say('苍月城主·惊', '哎呀哎呀，失礼失礼！叶少侠这一手……好快的身法！敢问修的是什么功法？'); await mw; drop(md);
     await say('叶孤星', '呃……');
@@ -153,7 +153,8 @@
       if (i === 2) ok = true; else { tries++; S.flash = .5; S.flashColor = '#ff3020'; S.shake = 8; await say('星旋', tries >= 2 ? '山！山之象！你是不是没听我说话！' : '不对！法阵反震了一下——再想想，「山之象」。'); } }
     await say('叶孤星', '（传音）云霆，艮位，第三道纹。');
     await narrate('云霆一步踏出，青霄剑出鞘，一剑点在阵纹上。整座法阵像玻璃一样碎成了漫天红光。');
-    S.flash = .8; S.flashColor = '#ff7060'; S.shake = 10; try { playSnd('sfx_ult', .5); } catch (e) {}
+    if (window.R626 && R626.breakFx()) { S.flash = .25; S.flashColor = '#ff7060'; S.shake = 6; try { playSnd('sfx_ult', .5); } catch (e) {} await wait(1050); }   // R626：血印上逐帧碎裂，红闪减弱不挡起裂点
+    else { S.flash = .8; S.flashColor = '#ff7060'; S.shake = 10; try { playSnd('sfx_ult', .5); } catch (e) {} }
     await say('林雪·惊', '……一剑？');
     if (!tries && typeof C3 === 'object' && C3.shard) C3.shard(1, '一次找对阵眼');
     if (stg() === 2) { setS(3); S.quest = Q3; }
@@ -208,6 +209,7 @@
     world.locked = true; await wait(300);
     const C = [1280, 990];
     const el = addActor('e_elder', C[0], C[1], '炼魂谷长老', '#ff7a7a'); el.h = 200; el.face = 'down';
+    if (window.R623 && R623.rise) { el.y = 1150; el.r623dy = -72; }   // R623：新密室图中央是高台（会挡住长老），人物排序放到台阶前，画的时候抬回台面上
     const lamps = addFx({ life: 9999, layer: 1, draw(f) { if (world.mapName !== 'm_xx_b2' || F().ch4s >= 6) { f.t = f.life; return; } const t = performance.now() / 1000; ctx.save(); ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * .42, x = C[0] + Math.cos(a) * 130, y = C[1] - 120 + Math.sin(a) * 60 + Math.sin(t * 1.3 + i) * 6, g = ctx.createRadialGradient(x, y, 0, x, y, 26);
         g.addColorStop(0, 'rgba(160,255,180,.9)'); g.addColorStop(1, 'rgba(60,200,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 26, 0, 7); ctx.fill(); }
@@ -215,6 +217,7 @@
     cam(C[0], C[1] + 60); await moveActor(P(), C[0], C[1] + 330, 150); P().face = 'up';
     await narrate('二层。一座巨大的血色法阵在地面上缓缓转动，四周吊着几十个铁笼，笼里的人已经连哀嚎的力气都没有了。');
     await narrate('法阵中央，一个枯瘦的老者盘膝而坐，身后漂浮着七盏惨绿的魂灯。');
+    if (window.R623 && R623.rise) await wait(R623.rise(el));   // R623：长老抬头睁眼、按膝起身，站定后再开口
     await say('炼魂谷长老', '三个凝丹小辈……来得正好。本座离引魂，就差你们三颗灵丹。');
     await say('叶孤星', '那你可得有命拿。');
     await fadeOut(250);
@@ -238,20 +241,23 @@
     setS(6);
     if (F().ch4_tofu_saved) {
       await fadeOut(600); await go('cy_gate', ALLEY.lx - 200, ALLEY.ly, 'right');
-      const tw = addActor('n_maiden', ALLEY.lx - 80, ALLEY.ly, '卖豆腐的妇人', '#f0e0c0'); tw.h = 112; lookAt(tw, P()); cam(ALLEY.lx - 140, ALLEY.ly - 40); await fadeIn(600);
+      const tw = addActor(window.R623 ? 'r623:tfnv' : 'n_maiden', ALLEY.lx - 80, ALLEY.ly, '卖豆腐的妇人', '#f0e0c0'); tw.h = 112; lookAt(tw, P()); const hb = window.R623 ? addActor('r623:tfnan', ALLEY.lx - 20, ALLEY.ly + 18, '豆腐汉子', '#f0e0c0') : null; if (hb) { hb.h = 116; lookAt(hb, P()); }   // R623：丈夫也在场
+      cam(ALLEY.lx - 140, ALLEY.ly - 40); await fadeIn(600);
       await narrate('第二天，卖豆腐的妇人抱着丈夫哭了很久，然后硬塞给叶孤星一块磨得发亮的小石头。');
-      await say('卖豆腐的妇人', '这是我们家祖上传下来的，说是天上掉下来的星星……仙长拿着！'); C3.shard(1, '豆腐娘子'); drop(tw); cam(null);
+      await say('卖豆腐的妇人', '这是我们家祖上传下来的，说是天上掉下来的星星……仙长拿着！'); C3.shard(1, '豆腐娘子'); drop(tw); if (hb) drop(hb); cam(null);
     }
     await fadeOut(800);
     // 反派插叙：荒魂山脉的魂灯（纯代码画，不是插画）
+    const hunLines = async (c) => { if (c) setTimeout(c.out, 1400); await narrate('荒魂山脉深处。一排魂灯里，有一盏，熄灭了。');
+      await say('???', '苍月城那条线……断了？');
+      if (c) c.raise(); await say('???', '天剑宗的小崽子。有意思。去查查，那个叫叶孤星的，修的到底是什么剑。'); };
+    if (!(window.R635 && await R635.play(hunLines))) {   // 测试版：魂灯殿地图上演（R635）；没有素材时照旧黑屏
     S.hud = false; world.map = null;
     S.scene = () => { ctx.fillStyle = '#05030a'; ctx.fillRect(0, 0, W, H); const t = performance.now() / 1000; for (let i = 0; i < 7; i++) { const x = 340 + i * 100, y = 380 + Math.sin(t + i) * 10, a = i === 3 ? Math.max(0, 1 - (t % 6) / 2) : .8;
       const g = ctx.createRadialGradient(x, y, 0, x, y, 40); g.addColorStop(0, `rgba(120,255,160,${a})`); g.addColorStop(1, 'rgba(60,200,120,0)'); ctx.fillStyle = g; ctx.fillRect(x - 40, y - 40, 80, 80); } };
     await fadeIn(800);
-    await narrate('荒魂山脉深处。一排魂灯里，有一盏，熄灭了。');
-    await say('???', '苍月城那条线……断了？');
-    await say('???', '天剑宗的小崽子。有意思。去查查，那个叫叶孤星的，修的到底是什么剑。');
-    await fadeOut(900);
+    await hunLines();
+    await fadeOut(900); }
     world.locked = false; await ch4End();
   };
 

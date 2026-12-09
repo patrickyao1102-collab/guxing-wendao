@@ -538,6 +538,7 @@
           toast('对邪修使用【纳月·吞噬】伤害 +50%，还能回血回蓝', 3200);
           await pr; S.scene = drawMap;
           await narrate('林子深处又传来脚步声，沉得像踩在人心上。');
+          if (window.R623) { const pl = world.player, tm = addActor('r623:toumu', pl.x, pl.y - 230, '炼魂谷头目', '#ff8a8a'); tm.h = 120; tm.face = 'down'; tm.r623entry = performance.now() / 1000; pl.face = 'up'; await sleep(750); }   // R623：头目先在地图上露面（迈步站定、点起魂火），再开口
           await say('炼魂谷头目', '哪来的小崽子，敢动我炼魂谷的人？');
           await say('炼魂谷头目', '凝丹五重？好！老子正缺一颗上好的灵丹——');
           await fadeOut(250);

@@ -1,0 +1,72 @@
+// R640 测试版专用：页面最下方「首领测试」按钮 —— 点开选层，直接进战看万妖塔首领；战斗里可一键换下一形态、我方不掉血、一键结束
+// 作者 12-09：「测试版本看不见 boss，做一个专门测试万妖塔 boss 的按钮，点开就直接在 boss 面前进战，可以看见 boss 各个形态」「做在页面最下方」
+(function () {
+  if (window.R640) return;
+  let GOD = false;
+  const inBattle = () => typeof battle !== 'undefined' && battle && battle.enemies;
+  const bossOf = () => { try { const es = battle.enemies.filter(u => u.alive !== false); return es.find(u => u.boss || u._tw || u._mkP) || es[0]; } catch (e) { return null; } };
+
+  // 我方不掉血（只在开了测试时）
+  try { if (typeof applyDamage === 'function') applyDamage = (o => function (t, d, crit, opts) { try { if (GOD && t && t.side !== 'enemy') d = 0; } catch (e) {} return o.call(this, t, d, crit, opts); })(applyDamage); } catch (e) {}
+
+  async function waitBattle() { for (let i = 0; i < 120 && !inBattle(); i++) await sleep(100); }
+  function buffHeroes() { try { for (const h of (battle.units || []).filter(u => u && u.side !== 'enemy')) { if (!h) continue; h.hp = h.maxhp; if (h.maxmp) h.mp = h.maxmp; } } catch (e) {} }
+
+  async function goFloor(k) {
+    if (inBattle()) { toast('先打完当前这场'); return; }
+    closePanel(); GOD = true; try { world.locked = true; } catch (e) {}
+    let pr;
+    try {
+      if (k === 'jiao') {
+        const b = makeEnemy('tw_jiaowei', 8); Object.assign(b, { name: '寒蛟·潜鳞', boss: true, hp: Math.round(b.hp * 4.6), maxhp: Math.round(b.maxhp * 4.6), atk: Math.round(b.atk * 1.35), h: (b.h || 260) * 1.25 });
+        if (window.R631) { b.ai = R631.jiaoAI(false); b._r631entry = 1; }
+        await fadeOut(200); pr = startBattle({ title: '首领测试 · 寒蛟', bg: 'bg_tw2', boss: true, enemies: [b], exp: 0, gold: 0 }); await fadeIn(200);
+      } else if (k === 5 || k === 6) {
+        const six = k === 6, b = makeEnemy('tw_bingjia', 6 + k * 2);
+        Object.assign(b, { name: six ? '幽冥帝君 · 殷无赦' : '负城庙祝', boss: true, hp: b.hp * (six ? 9 : 6), maxhp: b.maxhp * (six ? 9 : 6), atk: Math.round(b.atk * (six ? 1.6 : 1.35)), h: (b.h || 260) * (six ? 1.9 : 1.5) });
+        if (six) b._mkP = ['yinwushe_f1', 'yinwushe_f2', 'yinwushe_f3']; else b._mk = 'tw_miaozhu';
+        await fadeOut(200); pr = startBattle({ title: '首领测试 · ' + b.name, bg: 'bg_tw' + k, boss: true, enemies: [b], exp: 0, gold: 0 }); await fadeIn(200);
+      } else {
+        if (!(window.TOWER && TOWER.BOSS && TOWER.BOSS[k])) { toast('这一层首领还没接进来'); GOD = false; world.locked = false; return; }
+        await fadeOut(200); pr = TOWER.fightBoss(k);
+      }
+    } catch (e) { console.warn('R640', e); toast('开打失败：' + e.message); GOD = false; try { world.locked = false; } catch (er) {} return; }
+    await waitBattle(); buffHeroes(); showBar(true);
+    try { await pr; } catch (e) {}
+    showBar(false); GOD = false;
+    try { if (typeof partyRevive === 'function') partyRevive(1); S.scene = drawMap; world.locked = false; } catch (e) {}
+  }
+
+  // 下一形态：按各首领自己的换形规则把血压到门槛
+  function nextForm() {
+    if (!inBattle()) return; const e = bossOf(); if (!e) return;
+    try {
+      if (e._mkP) { const L = e._mkP.length, cur = Math.min(L - 1, Math.floor((1 - Math.max(0, e.hp) / e.maxhp) * L));
+        if (cur >= L - 1) { toast('已经是最后一个形态'); return; } e.hp = Math.max(1, Math.floor(e.maxhp * (1 - (cur + 1) / L)) - 1); toast('第 ' + (cur + 2) + ' / ' + L + ' 形态', 1600); }
+      else if (e._tw) { if (e._ph2) { toast('已经是第二形态'); return; } e.hp = Math.round(e.maxhp * .5); e._turnNow = 1; e.gauge = 999; toast('轮到它出手时换第二形态', 1800); }
+      else { e.hp = Math.max(1, Math.round(e.hp - e.maxhp / 3)); toast('首领掉了三分之一血', 1600); }
+    } catch (er) {}
+    buffHeroes();
+  }
+  function winNow() { if (!inBattle()) return; try { for (const u of battle.enemies) { u.hp = 0; u.alive = false; } if (!battle._r640end) { battle._r640end = 1; endBattle(true); } } catch (e) { console.warn('R640 win', e); } }
+
+  // ---------- 页面最下方的按钮和选层面板 ----------
+  const css = document.createElement('style');
+  css.textContent = '#r640b{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:10000;padding:5px 14px;border-radius:14px;border:1px solid #c9a35a;background:rgba(40,26,10,.88);color:#ffd98a;font:13px sans-serif;cursor:pointer}' +
+    '#r640p{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:10001;background:rgba(22,15,8,.96);border:1px solid #c9a35a;border-radius:10px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:min(560px,94vw);justify-content:center}' +
+    '#r640p[hidden],#r640bar[hidden]{display:none}#r640p button,#r640bar button{padding:6px 10px;border-radius:6px;border:1px solid #7a5a2a;background:#3a2812;color:#f5e6c4;font:13px sans-serif;cursor:pointer}' +
+    '#r640bar{position:fixed;right:8px;bottom:4px;z-index:10000;display:flex;gap:6px}';
+  document.head.appendChild(css);
+  const btn = document.createElement('button'); btn.id = 'r640b'; btn.textContent = '首领测试';
+  const pan = document.createElement('div'); pan.id = 'r640p'; pan.hidden = true;
+  const bar = document.createElement('div'); bar.id = 'r640bar'; bar.hidden = true;
+  const LIST = [[1, '一层 · 绛蘅'], [2, '二层 · 玄锋'], ['jiao', '二层 · 寒蛟'], [3, '三层 · 霁月'], [4, '四层 · 焚羽'], [5, '五层 · 负城庙祝'], [6, '六层 · 殷无赦']];
+  for (const [k, t] of LIST) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => goFloor(k); pan.appendChild(b); }
+  for (const [t, f] of [['下一形态', nextForm], ['直接结束', winNow]]) { const b = document.createElement('button'); b.textContent = t; b.onclick = f; bar.appendChild(b); }
+  function closePanel() { pan.hidden = true; }
+  function showBar(on) { bar.hidden = !on; btn.hidden = !!on; }
+  btn.onclick = () => { pan.hidden = !pan.hidden; };
+  const mount = () => { document.body.appendChild(btn); document.body.appendChild(pan); document.body.appendChild(bar); };
+  if (document.body) mount(); else addEventListener('DOMContentLoaded', mount);
+  window.R640 = { goFloor, nextForm, winNow };
+})();
