@@ -232,6 +232,7 @@
     const b = B(), M = b && b._r666;
     if (M && M.e === e && !M.enT0) M.enT0 = nowS();   // 狂暴计时：首领第一次行动起
     if (M && M.enraged) return;
+    if (M && !alive(b).length) return;   // 我方已全灭：不出手，交给随后的 afterAct 判团灭
     if (!M || !isYws(e) || !M.lock || M.e !== e) return orig.apply(this, arguments);
     M.acts++;
     if (M.mode === 'tide' && M.rage) { M.stagger = 0; return doRage(e, b, M); }
@@ -333,15 +334,21 @@
   doHeroAction = (orig => async function (k) {
     const b = B(); if (k === 'r666_hm' && b) return huming(b);
     const M = b && b._r666; if (!M || !M.lock || b.state === 'pick') return orig.apply(this, arguments);
-    const rec = { k, P: b.P, dmg: new Set(), ctrl: new Set(), wx: false, snap: snap(b) }; const prev = CUR; CUR = rec; let r;
+    const rec = { k, P: b.P, dmg: new Set(), ctrl: new Set(), wx: false, snap: snap(b), eact: EACT }; const prev = CUR; CUR = rec; let r;
     try { r = await orig.apply(this, arguments); } finally { CUR = prev; }
     try { if (B() !== b || b.state === 'pick' || b._r666 !== M) return r;
-      for (const u of b.enemies) { const s0 = rec.snap.get(u); if (!s0) continue; if ((u.gauge || 0) < s0.g - 25 || ((u.buffs && (u.buffs.stun || u.buffs.frozen)) || 0) > s0.st) rec.ctrl.add(u); }
+      // 12-10 修：只比「我方结算那一瞬间」（afterAct 入口的快照 rec.post）前后，不比外层包装返回时——那时首领可能已经自己出手把气条清零了
+      const s1 = rec.post || (EACT === rec.eact ? snap(b) : null);
+      if (s1) for (const u of b.enemies) { const s0 = rec.snap.get(u), q = s1.get(u); if (!s0 || !q) continue; if (q.g < s0.g - 25 || q.st > s0.st) rec.ctrl.add(u); }
       judge(b, M, rec); } catch (e) { console.warn('R666 judge', e); }
     return r; })(doHeroAction);
+  // 我方结算那一刻（afterAct 入口，状态还没回 run、首领还没机会出手）记下敌人气条 / 控制快照；之后 CUR 不再记伤害 / 控制
+  let EACT = 0; enemyAct = (o => function () { EACT++; return o.apply(this, arguments); })(enemyAct);
+  afterAct = (o => async function () { try { const b = B(); if (CUR && !CUR.post && b) { CUR.post = snap(b); CUR.tide = b._r666 && b._r666.tide; } } catch (e) {} return o.apply(this, arguments); })(afterAct);
+  const NO_TIDE = new Set(['atk', 'def', 'item']);   // 普攻 / 防御 / 吃药永不算打断，也永不反冲
   function judge(b, M, rec) { const T = classify(rec, b), e = M.e; rec.T = [...T]; LOG.push(['act', who(rec.P), rec.k, rec.T.join('+')]); R666.last = rec;
-    if (M.mode === 'tide') { if (M.rage) return; const onBoss = rec.dmg.has(e) || rec.ctrl.has(e); if (!onBoss || !(T.has('kong') || T.has('heavy'))) return;
-      if (M.tide >= WIN[0] && M.tide <= WIN[1]) tideBreak(b, M); else tideBacklash(b, M); return; }
+    if (M.mode === 'tide') { if (M.rage || NO_TIDE.has(rec.k)) return; const onBoss = rec.dmg.has(e) || rec.ctrl.has(e); if (!onBoss || !(T.has('kong') || T.has('heavy'))) return;
+      const tv = rec.tide != null ? rec.tide : M.tide; if (tv >= WIN[0] && tv <= WIN[1]) tideBreak(b, M); else tideBacklash(b, M); return; }
     if (M.mode === 'sword' && M.sw && M.sw.pend != null) { const s = M.sw.arr[M.sw.pend]; if (s.st === 'lit' && T.has(s.type)) lockSword(b, M, s.i); } }
   function tideBreak(b, M) { const e = M.e; M.tide = 0; M.ints++; if (BJ) { playBody(M, 'brk', false, 'stag'); preClip('b', BJ, 'stag'); } M.seal = { t0: nowS(), broke: nowS() }; burst(e.x, e.y - 330, ['#ffe08a', '#fff', '#c9a35a'], 70); S.shake = 12;
     try { floatText(e.x + 40, e.y - 360, '玺碎', '#ffe08a', 56, 1.2, BRUSH); } catch (er) {}
@@ -367,7 +374,7 @@
   // ---------- 伤害：首领锁血、护命保 1 血、记录我方出手打到谁 ----------
   applyDamage = (orig => function (t, d) {
     const b = B(), M = b && b._r666;
-    if (t && t.side === 'enemy' && CUR) { CUR.dmg.add(t); try { const X = WXN(), att = (b.active && b.active.side === 'hero') ? b.active : CUR.P; if (X && t._r666m && t.alive && X.rel(X.unitWx(att), t._wx) >= 1) CUR.wx = true; } catch (e) {} }
+    if (t && t.side === 'enemy' && CUR && !CUR.post) { CUR.dmg.add(t); try { const X = WXN(), att = (b.active && b.active.side === 'hero') ? b.active : CUR.P; if (X && t._r666m && t.alive && X.rel(X.unitWx(att), t._wx) >= 1) CUR.wx = true; } catch (e) {} }
     const hm = t && t.side === 'hero' && t.alive && t._r666hm > 0;
     if (M && M.lock && t === M.e && t.alive) { const fl = lockHp(t); if (t.hp - d < fl) arguments[1] = Math.max(0, t.hp - fl); }
     const r = orig.apply(this, arguments);
@@ -375,7 +382,7 @@
       if (hm && !t.alive) { t.alive = true; t.hp = 1; t._r666hm = 0; t._r666hmFx = { k: 'trigger', t0: nowS() }; t.pose = null; ft(t, '护命', '#ffd86a', 50); burst(t.x, t.y - t.h * .5, ['#ffd86a', '#fff7c0'], 50); } } catch (e) {}
     return r; })(applyDamage);
   // 对敌人尝试控制（首领一律免疫，也算「用了控制」）
-  { const cr = window.CTRL_RESIST; window.CTRL_RESIST = function (u) { try { if (CUR && u && u.side !== 'hero') CUR.ctrl.add(u); } catch (e) {} return cr ? cr.apply(this, arguments) : false; }; }
+  { const cr = window.CTRL_RESIST; window.CTRL_RESIST = function (u) { try { if (CUR && !CUR.post && u && u.side !== 'hero') CUR.ctrl.add(u); } catch (e) {} return cr ? cr.apply(this, arguments) : false; }; }
 
   // ---------- 每帧：开战初始化、灵潮按 ATB 涨、禁疗 / 不可复活、首领不回血、护命回合数 ----------
   updateBattle = (orig => function (dt) {
@@ -384,6 +391,8 @@
     const M = b && b._r666, e = M && M.e, st0 = b && b.state, g0 = e ? e.gauge : 0, act0 = b && b.active;
     const r = orig.apply(this, arguments);
     try { if (!M || battle !== b || b.state === 'end') return r;
+      // 12-10 修：我方全员倒下（例如死于灵潮反冲——它是延时结算，不走 afterAct）→ 立即走正常团灭流程，别让首领出手找不到目标卡住
+      if ((b.state === 'run' || b.state === 'menu' || b.state === 'pick') && !alive(b).length) { b.state = 'act'; b.active = null; b.menu = null; afterAct().catch(er => console.warn('R666 wipe', er)); return r; }
       // 灵潮：按首领气条涨（约 TIDE_ACTS 次行动涨满）；对话 / 面板 / 出手中不涨
       if (M.mode === 'tide' && M.lock && st0 === 'run' && !M.rage && e.alive) { const g1 = e.gauge; let d = g1 >= g0 ? g1 - g0 : Math.max(0, 100 - g0); d = Math.min(d, 40);
         M.tide += d / (100 * TIDE_ACTS); if (M.tide >= 1) { M.tide = 0; M.ints = 0; M.flashT = nowS(); playBody(M, 'tide_full'); setBossHp(M, e, e.maxhp); line('ywsm_full'); burst(e.x, e.y - 200, ['#9dffb0', '#fff', '#ffe08a'], 60); try { floatText(e.x, e.y - 300, '灵潮回满', '#9dffb0', 46, 1.2, BRUSH); } catch (er) {} LOG.push(['full']); } }

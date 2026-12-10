@@ -24,7 +24,9 @@
     // 叶孤星没有怒气绝技（太阳是「仙术」里的无上境剑诀）；借力一战时金光提示落在「仙术」上
     if (it.k === 'mi') { const r = Math.floor(P.rage || 0), L = window.MIZHUAN_LIST ? MIZHUAN_LIST() : [], ok = L.some(x => !x.disabled); return { on: ok, note: P.ally ? (r >= 100 ? '怒气已满' : '怒气 ' + r + '/100') : (ok ? '秘传可用' : '尚无秘传'), glow: P.ally && r >= 100 }; }
     if (it.k === 'skill' && !P.ally && b.cfg.allowUlt) return { on: true, note: '太阳 · 星旋借力', glow: true };
-    if (it.k === 'item') { const n = S.hero.potions ?? 3; return { on: n > 0, note: '丹药 ×' + n }; }
+    // 12-10 修：任一能在战斗里用的丹药有数量就能点（回春丹 / 大还丹；有人倒下时回魂续命丹也算），不只看回春丹
+    if (it.k === 'item') { const c = id => { try { return itemCount(id) || 0; } catch (e) { return 0; } }, n = (S.hero.potions ?? 3) + c('p_big'), hh = c('p_huihun'), down = (b.heroes || []).some(u => !u.alive);
+      return { on: n > 0 || (hh > 0 && down), note: '丹药 ×' + (n + hh) }; }
     if (it.k === 'flee') { const ok = fleeOK(b); return { on: ok, note: ok ? '野外可逃' : '此战不可逃' }; }
     if (it.k === 'skill') return { on: true, note: '灵力 ' + Math.floor(P.mp || 0) };
     if (it.k === 'def') return { on: true, note: '减伤·回灵' };
