@@ -450,8 +450,10 @@
     if (M.body) { const q = clipAt(BJ, M.body.k, M.body.t0); if (q) return { q, front: M.body.front }; const nx = M.body.next; M.body = null; if (nx) { M.body = { k: nx, t0: nowS(), front: false }; return { q: clipAt(BJ, nx, M.body.t0), front: false }; } }
     if (M.mode === 'tide' && M.lock && s && !s.trans && (s.clip === 'idle' || s.clip === 'hit')) { const k = M.tide >= WIN[0] ? 'tide_gold' : M.tide >= .5 ? 'tide_mid' : 'tide_lo'; preClip('b', BJ, k); return { q: clipAt(BJ, k, M.loopT0 || 0), front: false }; }
     return null; }
-  function drawBody(M, Q) { if (!Q || !Q.q) return false; const q = Q.q, im = aimg('b/' + q.k + '/' + pad3(q.f + 1) + '.webp'); let L = im ? { im, x: q.c.x, y: q.c.y, w: q.c.w, h: q.c.h } : M._bl; if (!L) return false; M._bl = L;
-    const e = M.e; ctx.save(); if (e.hurt > .5) ctx.filter = 'brightness(1.5)'; ctx.drawImage(L.im, L.x + (e.ox || 0), L.y + (e.oy || 0), L.w, L.h); ctx.restore(); return true; }
+  // R698：这几段一次性动作是按原站位（脚底 360,565）整屏画的 → 跟着首领实际脚底走（P1 挪到六芒星阵心），front = 在 drawFx 里画时另按 P1 本体缩放（drawUnit 里画时 r695 已整笔缩放）
+  function relXf(e, front) { const dx = e.x - 360, dy = e.y - 565, k = front ? (e._r695k || 1) : 1; if (k !== 1) { ctx.translate(e.x, e.y); ctx.scale(k, k); ctx.translate(-e.x, -e.y); } return [dx, dy]; }
+  function drawBody(M, Q, front) { if (!Q || !Q.q) return false; const q = Q.q, im = aimg('b/' + q.k + '/' + pad3(q.f + 1) + '.webp'); let L = im ? { im, x: q.c.x, y: q.c.y, w: q.c.w, h: q.c.h } : M._bl; if (!L) return false; M._bl = L;
+    const e = M.e; ctx.save(); const [dx, dy] = relXf(e, front); if (e.hurt > .5) ctx.filter = 'brightness(1.5)'; ctx.drawImage(L.im, L.x + dx + (e.ox || 0), L.y + dy + (e.oy || 0), L.w, L.h); ctx.restore(); return true; }
   drawUnit = (orig => function (u) { let r; const b0 = B(), M0 = b0 && b0._r666;
     if (M0 && u === M0.e && BJ && M0.e.alive) { const Q = bodyQ(M0); M0._bq = Q; if (Q && (M0._bl || (Q.q && aimg('b/' + Q.q.k + '/' + pad3(Q.q.f + 1) + '.webp')))) { const a = ctx.globalAlpha; ctx.globalAlpha = 0; try { r = orig.apply(this, arguments); } finally { ctx.globalAlpha = a; } if (!Q.front) drawBody(M0, Q); }
       else { M0._bq = null; r = orig.apply(this, arguments); } }
@@ -532,9 +534,9 @@
   drawUnit = (orig => function (u) { const b = B(), M = b && b._r666; if (!(M && M.enFx && u && u.side === 'hero')) return orig.apply(this, arguments);
     const f = (nowS() - M.enFx) * 24, a = Math.max(0, Math.min(1, 1 - (f - 34) / 19)); ctx.save(); ctx.globalAlpha *= a; try { return orig.apply(this, arguments); } finally { ctx.restore(); } })(drawUnit);
   drawFx = (orig => function (layer) { const r = orig.apply(this, arguments);
-    try { const b = B(); if ((layer || 0) === 1 && b && b.state !== 'end') { const M = b._r666; if (M && M._bq && M._bq.front) drawBody(M, M._bq);
+    try { const b = B(); if ((layer || 0) === 1 && b && b.state !== 'end') { const M = b._r666; if (M && M._bq && M._bq.front) drawBody(M, M._bq, true);
         if (M && M._bq && M._bq.q && BJ.clips[M._bq.q.k + '_fx']) { const q = M._bq.q, k = q.k + '_fx', c = BJ.clips[k], f = Math.min(q.f, c.n - 1), im = aimg('b/' + k + '/' + pad3(f + 1) + '.webp') || (M._fxl && M._fxl.k === k ? M._fxl.im : null);
-          if (im) { M._fxl = { k, im }; ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.drawImage(im, c.x, c.y, c.w, c.h); ctx.restore(); } } if (M) { if (M.mode === 'tide' && M.lock) drawTide(M); drawSwords(b, M); }
+          if (im) { M._fxl = { k, im }; ctx.save(); const [dx, dy] = relXf(M.e, true); ctx.globalCompositeOperation = 'screen'; ctx.drawImage(im, c.x + dx, c.y + dy, c.w, c.h); ctx.restore(); } } if (M) { if (M.mode === 'tide' && M.lock) drawTide(M); drawSwords(b, M); }
         if (heroes(b).some(u => u._r666hm > 0 || u._r666hmFx) || (M && M.noheal)) drawMarks(b, M); } } catch (e) {}
     return r; })(drawFx);
 
@@ -562,5 +564,6 @@
   //   ART.tideBar / ART.seal（灵潮条框、玉玺、玺碎）→ drawTide；ART.sword_idle / lit / lock / fall → drawSwords（现为 drawSword 代码画）；
   //   ART.minion（点卯阴兵，现借 tw_bingjia 冰甲残兵）→ spawnMinion；ART.huming（护命金环 / 图标）、禁疗标记 → drawMarks；暴怒全团大招（现借 fx3_burst_violet）→ doRage；七剑归一吸剑 → doMerge。
   const R666 = window.R666 = { OFF, next: null, LINES, LOG, MERGE, CONST: { LOCK, TIDE_ACTS, WIN, BACKLASH, INT_RAGE, RAGE_HP, SW1_DMG, FALL_DMG, FALL_HEAL, ORACLE_EVERY, TRANS_EXTRA, HM_TURNS, HM_COST, ENRAGE, ENRAGE_WARN, PRE_CAP, PRE_PEN, SOFT_SPD, SOFT_ATK, P2_NAME },
-    st: () => { const b = B(); return b && b._r666; }, _: { line, hitHero, burst, ft, heroes, alive, isYws, wait, nowS, headAnchor }, enrageSoon, forceMode, tideGold, answer, line, classify, last: null };
+    st: () => { const b = B(); return b && b._r666; }, _: { line, hitHero, burst, ft, heroes, alive, isYws, wait, nowS, headAnchor }, enrageSoon, forceMode, tideGold, answer, line, classify, last: null,
+    tideBreak: () => { const b = B(), M = b && b._r666; if (M && M.mode === 'tide') tideBreak(b, M); } };   // R698 测试 / 录屏：直接算一次「打断砸玺」（同玩家在金色窗口里用控制 / 重击打中）
 })();

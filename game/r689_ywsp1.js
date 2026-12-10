@@ -35,7 +35,7 @@
     suo: { n: '锁魂使', art: 'qi', ct: 'suohun', tint: 'hue-rotate(215deg) saturate(1.6)', w: 15, hp: 1.0, h: 245, sk: ['钩链', '锁魂'], m: .6 },
     xw: { n: '校尉', art: 'xiaowei', ct: 'xiaowei', w: 15, hp: 2.4, h: 300, sk: ['斩旗刀'], m: .8 },
   };
-  Object.assign(CFG, { MARK: 2, MARK_MUL: 1.2, WZ_SOL: .15, BOSS_P1: [430, 475] });   // R695：勾名 2 下 ×1.2；招魂铃回阴兵 15%；P1 首领脚点挪到六芒星阵心（玉玺对上 Codex 阵的玺心 512,187）
+  Object.assign(CFG, { MARK: 2, MARK_MUL: 1.2, WZ_SOL: .15, BOSS_P1: [430, 475] });   // R698：实际站位改由 R695.hex.bossFoot() 按缩小后的阵型和本体反推（约 447,583），这里只是素材没到时的后备   // R695：勾名 2 下 ×1.2；招魂铃回阴兵 15%；P1 首领脚点挪到六芒星阵心（玉玺对上 Codex 阵的玺心 512,187）
   const R6 = () => (window.R695 && R695.meta() && R695.hex.meta()) ? window.R695 : null;
   const slotXY = i => { const A = R6(), p = A && A.hex.pos(i); return p ? p : SLOT[i]; };
   const SLOT = [[520, 642], [548, 516], [150, 616], [175, 470], [455, 455]];   // 首领（脚下约 330,555）两侧列班；右缘不压我方出手圆盘（圆盘左缘约 590）
@@ -272,7 +272,7 @@
   // ---------- 每帧：认首领、包 ai、离开 P1 收兵、我方回合开始扣圣旨回合 ----------
   // R695：P1 首领挪到六芒星阵心（进 P1 平滑过去，离开 P1 平滑回原位）
   function glide(b, P) { const e = P.e; if (!e) return; const on = p1(b) && !!R6(); if (on && !e._r695home) e._r695home = [e.x, e.y]; if (!e._r695home) return;
-    const tg = on ? CFG.BOSS_P1 : e._r695home, t = nowS(), dt = Math.min(.1, t - (P._gt || t)); P._gt = t; const k = (P._gi ? Math.min(1, dt * 5) : 1); P._gi = 1;
+    const tg = on ? ((window.R695 && R695.hex.bossFoot && R695.hex.bossFoot()) || CFG.BOSS_P1) : e._r695home, t = nowS(), dt = Math.min(.1, t - (P._gt || t)); P._gt = t; const k = (P._gi ? Math.min(1, dt * 5) : 1); P._gi = 1;
     e.x += (tg[0] - e.x) * k; e.y += (tg[1] - e.y) * k; if (Math.abs(tg[0] - e.x) < .5 && Math.abs(tg[1] - e.y) < .5) { e.x = tg[0]; e.y = tg[1]; if (!on) delete e._r695home; } }
   // R695：选目标时阴兵热区放大，与首领重叠先选阴兵（确认 / 返回按钮照旧）
   const GC = [488, 146, .8, 350, 564], XF = r => ({ x: GC[0] + (r.x - GC[3]) * GC[2], y: GC[1] + (r.y - GC[4]) * GC[2], w: r.w * GC[2], h: r.h * GC[2] }), BTN = [XF({ x: 376, y: 584, w: 96, h: 40 }), XF({ x: 677, y: 582, w: 215, h: 47 })], INR = (p, r) => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;

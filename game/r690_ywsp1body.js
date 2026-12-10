@@ -64,7 +64,8 @@
     if (k > 9) { s.fu = null; return; } if (k < -7) return; const im = img('fu_beam.webp'), b = B(), P = b && b._r689; if (!im || !P) return;
     const T = P.sol.filter(x => x.alive); if (!T.length) return; const p = Math.min(1, (k + 7) / 7), a = k < -5 ? (k + 8) / 3 : k <= 3 ? 1 : Math.max(0, 1 - (k - 3) / 6), A0 = BM.anchor[0], L0 = BM.tip[0] - A0, ky = BM.src_scale * MJ.scale / 0.3330751355538342 * .8;
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= Math.max(0, Math.min(1, a));
-    for (const t of T) { const tx = t.x + (t.ox || 0), ty = t.y + (t.oy || 0) - (t.h || 240) * .45, dx = tx - s.sx, dy = ty - s.sy, d = Math.hypot(dx, dy); if (d < 20) continue;
+    const k6 = u._r695k || 1, fx6 = u.x + (u.ox || 0), fy6 = u.y + (u.oy || 0);   // R698：P1 本体整笔缩放（r695 以脚底为锚）→ 阴兵落点换回缩放前坐标
+    for (const t of T) { const tx = fx6 + (t.x + (t.ox || 0) - fx6) / k6, ty = fy6 + (t.y + (t.oy || 0) - (t.h || 240) * .45 - fy6) / k6, dx = tx - s.sx, dy = ty - s.sy, d = Math.hypot(dx, dy); if (d < 20) continue;
       const kx = d / L0, sw = Math.min(BM.w, A0 + L0 * p + (BM.w - BM.tip[0]) * p); ctx.save(); ctx.translate(s.sx, s.sy); ctx.rotate(Math.atan2(dy, dx));
       di.call(ctx, im, 0, 0, sw, BM.h, -A0 * kx, -BM.anchor[1] * ky, sw * kx, BM.h * ky); ctx.restore(); }
     ctx.restore(); }

@@ -22,6 +22,11 @@
   const IM = {}; const img = (p, q) => { let im = IM[p]; if (!im) { im = IM[p] = new Image(); im.decoding = 'async'; im.src = 'r695/' + p + V; }
     if (!q && im.__q && window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); return im.complete && im.naturalWidth ? im : null; };   // q = 只是预载（排队），真要画的帧插队马上下
   const HOME = [636, 662];
+  // R698（12-11 作者：六芒星「太大了，看不见」、阵型撑出屏幕、头被切）：整阵按地面透视压扁 + 收紧 —— 阵心 C0 → c，横向 sx、纵向 sy（压扁成躺在地上的星），
+  //   阴兵本体（和施法者自带光层）缩到 q 倍；殷无赦 P1 本体缩到 bk 倍（脚底为锚），站位按新玺心反推（玉玺仍对上灵脉汇聚点）。
+  //   上两角阴兵头顶 + 名牌在状态卡（y≈135）之下、下两角脚底在行动条（y≈655）之上、左角不碰屏幕边和左上名牌、右角（只亮光）不压我方。
+  const LAY = Object.assign({ c0: [466, 462], c: [472, 500], sx: 1.1, sy: .62, q: .82, bk: .86, sealOff: [82.72, -288.37] }, window.R698_LAY || {});
+  const TX = (x, y) => [LAY.c[0] + (x - LAY.c0[0]) * LAY.sx, LAY.c[1] + (y - LAY.c0[1]) * LAY.sy];
   const NAME = { zu: '阴卒', qi: '阴骑', xiaowei: '校尉', mingpan: '冥判', wuzhu: '巫祝', suohun: '锁魂使' };
   const meta = (v, t) => MS && MS[v] && MS[v][t];
   const clipM = (S, k) => { const m = meta(S.v, S.t); return m && (m[k] || (k === 'skill' || k === 'extra' ? m.attack : null)); };
@@ -36,7 +41,7 @@
   // ---------- 单位 ----------
   // u._r695 = { v, t, k, t0, tl: [目标], tl2: [], ang, ks, lastB }
   function attach(u, v, t, o) { const m = meta(v, t); u._r695 = Object.assign({ v, t, k: 'rise', t0: nowS(), tl: [], tl2: [] }, o || {}); pre(v, t, ['rise', 'idle', 'hit', 'death']);
-    if (m && m.idle) { u.h = Math.round(-m.idle.box[1]); u.w = Math.round(m.idle.box[2] * .8); } return u; }
+    if (m && m.idle) { u.h = Math.round(-m.idle.box[1] * LAY.q); u.w = Math.round(m.idle.box[2] * .8 * LAY.q); } return u; }
   // 胸口：首领按审看首领（脚 360,565 → 胸 360,377）；阴兵按审看阴兵（脚下 138 / 240 高）；我方按审看叶孤星（脚 975,615 → 胸 975,466）
   function chest(u) { if (!u) return null; const x = u.x + (u.ox || 0), y = u.y + (u.oy || 0); if (isYws(u)) return { x, y: y - 188 };
     if (u._r695) return { x, y: y - (u.h || 240) * .575 }; return { x, y: y - (u.h || 240) * .62 }; }
@@ -69,17 +74,17 @@
     let im = img(d + p3(q.f + 1) + '.webp'); if (im) S.lastB = im; else im = S.lastB; if (!im) return false;
     ctx.save(); if (q.c.gc) { ctx.beginPath(); ctx.rect(0, 0, W, u.y + (u.oy || 0) + 1); ctx.clip(); }
     if (u.hurt > .5 && u.alive) ctx.filter = 'brightness(1.6)';
-    ctx.drawImage(im, fx + b[0], fy + b[1], b[2], b[3]); ctx.restore();
+    const q8 = LAY.q; ctx.drawImage(im, fx + b[0] * q8, fy + b[1] * q8, b[2] * q8, b[3] * q8); ctx.restore();
     if (q.c.L || q.c.C) LQ.push({ u, q, d, fx, fy });
     return true; }
   function drawLights(e) { const { u, q, d, fx, fy } = e, S = u._r695, L = q.c.L, f = q.f;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if (L) for (const nm in L) { const r = L[nm].f[f]; if (!r) continue; const im = img(d + nm + p3(f + 1) + '.webp'); if (!im) continue;
-      if (nm === 'c') { ctx.drawImage(im, fx + r[0], fy + r[1], r[2], r[3]); continue; }
+      if (nm === 'c') { const q8 = LAY.q; ctx.drawImage(im, fx + r[0] * q8, fy + r[1] * q8, r[2] * q8, r[3] * q8); continue; }
       const tl = nm === 't' ? S.tl : S.tl2; ctx.globalAlpha = tl.length > 2 ? .8 : 1; for (const T of tl) { if (!T) continue; const p = chest(T); ctx.drawImage(im, p.x + r[0], p.y + r[1], r[2], r[3]); } ctx.globalAlpha = 1; }
     ctx.restore();
     if (q.c.C) q.c.C.forEach((ch, i) => { const r = ch.f[f + 1]; if (!r) return; const T = S.tl[i] || S.tl[0]; if (!T) return; const im = img(d + 'k' + i + '_' + p3(f + 1) + '.webp'); if (!im) return;
-      const p0 = { x: fx, y: fy - 120 }, p1 = chest(T), rx = ch.ref[0] - HOME[0], ry = ch.ref[1] - (HOME[1] - 120), ax = p1.x - p0.x, ay = p1.y - p0.y, th = Math.atan2(ay, ax) - Math.atan2(ry, rx), s = Math.hypot(ax, ay) / Math.hypot(rx, ry);
+      const p0 = { x: fx, y: fy - 120 * LAY.q }, p1 = chest(T), rx = ch.ref[0] - HOME[0], ry = ch.ref[1] - (HOME[1] - 120), ax = p1.x - p0.x, ay = p1.y - p0.y, th = Math.atan2(ay, ax) - Math.atan2(ry, rx), s = Math.hypot(ax, ay) / Math.hypot(rx, ry);
       ctx.save(); ctx.translate(p0.x, p0.y); ctx.rotate(th); ctx.scale(s, s); ctx.drawImage(im, r[0], r[1] + 120, r[2], r[3]); ctx.restore(); }); }
 
   // ---------- 画序：阴兵永远画在殷无赦之上（作者：重叠时先能看见 / 点到阴兵），也画在第六层「龙柱遮挡」之上（六芒星左角 98,462 正好在左龙柱后）----------
@@ -87,8 +92,15 @@
   let DEF = [], ORIG = null;
   // 名牌 / 血条按 u.h 摆在头顶：六芒星上两角（脚 y=278）头顶出了屏 → 画名牌那一下把 h 临时压到屏内
   function drawSol(u, orig, self, args) { if (u.alive) { const keep = u.key, h0 = u.h; u.key = '__r627m_none'; if (u.y - u.h < 64) u.h = Math.max(120, u.y - 64); try { orig.apply(self, args); } finally { u.key = keep; u.h = h0; } } drawBody(u); }
+  // R698：殷无赦 P1 本体缩到 LAY.bk（以脚底为锚整笔缩放：本体、玉玺光、兵符光、r666 一次性动作都跟着），进出 P1 平滑过渡（与 r689 挪位同速）
+  function bossK(u) { const on = !!(window.R689 && R689.p1 && R689.p1()) && !u._r698hold, t = nowS(), dt = Math.min(.1, t - (u._r695kt || t)); u._r695kt = t;
+    const tg = on ? LAY.bk : 1; let k = u._r695k == null ? tg : u._r695k; k += (tg - k) * Math.min(1, dt * 5); if (Math.abs(tg - k) < .002) k = tg; u._r695k = k; return k; }
   drawUnit = (orig => function (u) { const S = u && u._r695; ORIG = orig;
     if (S && meta(S.v, S.t)) { DEF.push([u, this, arguments]); return; }
+    if (isYws(u)) { const k = bossK(u); if (k !== 1) { const fx = u.x + (u.ox || 0), fy = u.y + (u.oy || 0); ctx.save(); ctx.translate(fx, fy); ctx.scale(k, k); ctx.translate(-fx, -fy);
+        if (u._r695hs != null && u.h === u._r695hs) u.h = u._r695hb;   // 上一帧写的是缩过的身高：先还原，别越缩越小
+        let r; try { r = orig.apply(this, arguments); } finally { ctx.restore(); } u._r695hb = u.h; u.h = u._r695hs = Math.round((u.h || 400) * k); return r; }
+      if (u._r695hs != null && u.h === u._r695hs) { u.h = u._r695hb; u._r695hs = null; } }
     return orig.apply(this, arguments); })(drawUnit); drawUnit.__r695 = 1;
   function flushDef() { if (!DEF.length || !ORIG) return; const L = DEF; DEF = []; L.sort((a, c) => a[0].y - c[0].y); for (const [v, s, a] of L) { try { drawSol(v, ORIG, s, a); } catch (e) { console.warn('R695 def', e); } } }
   const ENT = { layer: 1, life: 1e12, t: 0, r695: 1, draw() { flushDef(); } };
@@ -100,8 +112,10 @@
   function hPath(n, L, f) { return 'h/' + n + '/' + L + '/' + p3(f + 1) + '.webp'; }
   function hPre(n) { const m = MH && MH[n]; if (!m || PRE['h' + n]) return; PRE['h' + n] = 1; for (const L of ['b', 'f']) if (m[L]) for (let f = 0; f < m.n; f++) img(hPath(n, L, f), 1); }
   function hPreAll() { if (!MH) return false; for (const n of ['L0', 'D1', 'D2', 'D3', 'D4', 'D5', 'E1', 'E2', 'E3', 'E4', 'E5', 'H']) hPre(n); return true; }
-  function hDraw(st, n, L, f, a) { const m = MH[n]; if (!m || !m[L] || a <= .01) return; const im = img(hPath(n, L, f)) || st.last[n + L]; if (!im) return; st.last[n + L] = im; const r = m[L], o = st.off || [0, 0];
-    ctx.globalAlpha = Math.min(1, a); ctx.drawImage(im, r[0] + o[0], r[1] + o[1], r[2], r[3]); }
+  // mx = 0..1：0 = 按新阵型变换，1 = 原整屏坐标（灵潮崩后段的跨殿浪墙 / 落在我方的光柱用原坐标，不压扁）
+  function hDraw(st, n, L, f, a, mx) { const m = MH[n]; if (!m || !m[L] || a <= .01) return; const im = img(hPath(n, L, f)) || st.last[n + L]; if (!im) return; st.last[n + L] = im; const r = m[L], o = st.off || [0, 0];
+    const w = mx || 0, sx = LAY.sx + (1 - LAY.sx) * w, sy = LAY.sy + (1 - LAY.sy) * w, cx = LAY.c[0] + (LAY.c0[0] - LAY.c[0]) * w, cy = LAY.c[1] + (LAY.c0[1] - LAY.c[1]) * w;
+    ctx.globalAlpha = Math.min(1, a); ctx.drawImage(im, cx + (r[0] + o[0] - LAY.c0[0]) * sx, cy + (r[1] + o[1] - LAY.c0[1]) * sy, r[2] * sx, r[3] * sy); }
   function hTick(st) { const t = nowS(), dt = Math.min(.1, t - (st.tk || t)); st.tk = t;
     for (let i = 0; i < 5; i++) { if (st.tr[i]) { const f = (t - st.tr[i]) * FPS; if (f >= 18) st.tr[i] = null; }
       const g = st.tgt[i] ? (st.tr[i] ? Math.max(0, Math.min(1, ((t - st.tr[i]) * FPS - 12) / 6)) : 1) : 0; st.lit[i] += (g - st.lit[i]) * Math.min(1, dt * (st.tgt[i] ? 14 : 3)); }
@@ -113,7 +127,7 @@
     if (st.bu != null) dm = D.B[Math.min(95, Math.floor((t - st.bu) * FPS))]; else if (st.ch != null) dm = D.C[Math.min(47, Math.floor((t - st.ch) * FPS))]; else dm = (D.L0[0] + (D.L5[0] - D.L0[0]) * n / 5) * st.a + (st.hold ? .04 : 0);
     st.dim += (dm - st.dim) * Math.min(1, dt * 8); }
   function hLayer(st, L) { const t = nowS(), ph = Math.floor(t * FPS) % 48; ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    if (st.bu != null) { const f = Math.floor((t - st.bu) * FPS); if (f < 96) { hPre('B'); hDraw(st, 'B', L, Math.max(0, f), 1); } ctx.restore(); return; }
+    if (st.bu != null) { const f = Math.floor((t - st.bu) * FPS); if (f < 96) { hPre('B'); hDraw(st, 'B', L, Math.max(0, f), 1, Math.max(0, Math.min(1, (f - 28) / 16))); } ctx.restore(); return; }
     if (st.ch != null) { const f = Math.max(0, Math.min(47, Math.floor((t - st.ch) * FPS))); hDraw(st, 'C', L, f, st.a); ctx.restore(); return; }
     hDraw(st, 'L0', L, ph, st.a);
     for (let i = 0; i < 5; i++) { if (st.lit[i] > .01) hDraw(st, 'D' + (i + 1), L, ph, st.a * st.lit[i]);
@@ -123,7 +137,8 @@
   const hex = { make: hexNew, pre: hPreAll, preAll: () => { if (!hPreAll()) return false; hPre('C'); hPre('B'); return true; }, ready: () => { if (!hPreAll()) return false; for (const p in IM) if (/^h\//.test(p) && !(IM[p].complete && IM[p].naturalWidth)) { IMG_GUARD && IMG_GUARD.bump && IMG_GUARD.bump(IM[p]); return false; } return true; },
     set: st => { HST = st; }, light: (st, i) => { st.tgt[i] = 1; st.tr[i] = nowS(); hPre('E' + (i + 1)); }, unlight: (st, i) => { st.tgt[i] = 0; st.tr[i] = null; },
     charge: st => { hPre('C'); st.ch = nowS(); st.hold = false; }, burst: st => { hPre('B'); st.bu = nowS(); st.ch = null; st.hold = false; }, calm: st => { st.hold = false; st.ch = null; },
-    pos: i => { const v = MH && MH.pos.vertices[i]; return v ? v.screenFoot : null; }, hit: () => (MH ? MH.hit : 60), seal: () => MH && MH.seal, meta: () => MH };
+    pos: i => { const v = MH && MH.pos.vertices[i]; return v ? TX(v.screenFoot[0], v.screenFoot[1]) : null; }, hit: () => (MH ? MH.hit : 60), seal: () => MH && TX(MH.seal[0], MH.seal[1]), meta: () => MH,
+    bossFoot: () => { if (!MH) return null; const p = TX(MH.seal[0], MH.seal[1]); return [Math.round(p[0] - LAY.sealOff[0] * LAY.bk), Math.round(p[1] - LAY.sealOff[1] * LAY.bk)]; }, lay: LAY };
   drawFx = (orig => function (layer) { const L = layer || 0; const b = B();
     if (L === 0) { DEF.length = 0; LQ.length = 0; entOn();
       try { const st = HST; if (st && b && MH && (st.on || st.a > .01 || st.bu != null)) { hTick(st); if (st.dim > .005) { ctx.save(); ctx.fillStyle = `rgba(4,2,10,${Math.min(.6, st.dim)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); } hLayer(st, 'b'); } } catch (e) { console.warn('R695 hex0', e); } }
@@ -135,7 +150,7 @@
 
   // ---------- 点选：阴兵热区放大，与首领重叠时先选阴兵 ----------
   function hitSol(t, list) { let best = null, bd = 1e9; for (const u of list) { if (!u.alive || !u._r695) continue; const m = meta(u._r695.v, u._r695.t), bx = m && m.idle ? m.idle.box : [-120, -240, 240, 240];
-      const hw = Math.max(95, bx[2] * .42), top = u.y + bx[1] - 40, bot = u.y + 45; if (t.x < u.x - hw || t.x > u.x + hw || t.y < top || t.y > bot) continue;
+      const hw = Math.max(80, Math.min(92, bx[2] * .36 * LAY.q)), top = u.y + bx[1] * LAY.q, bot = u.y + 20;   // R698：热区按缩小后的身形，五个角互不重叠 if (t.x < u.x - hw || t.x > u.x + hw || t.y < top || t.y > bot) continue;
       const d = Math.abs(t.x - u.x) + Math.abs(t.y - (u.y - (u.h || 240) * .5)) * .6; if (d < bd) { bd = d; best = u; } } return best; }
 
   const pending = () => { let n = 0; for (const p in IM) { const im = IM[p]; if (!(im.complete && im.naturalWidth)) { n++; if (im.__q && window.IMG_GUARD) IMG_GUARD.bump(im); } } return n; };   // 测试 / 录屏：已请求的全部插队，返回还没到的张数
