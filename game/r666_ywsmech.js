@@ -10,8 +10,8 @@
 //     到首领下一次行动之前我方任意一人用对类型 → 剑被「镇住」，留在空中变暗金；没用对 → 剑落砸一人（最大血 35%）+ 首领回 5%，剑没了。
 //     五行相克：点卯召出一个带五行的阴兵（暂借冰甲残兵），用克它的五行打它才算对。
 //   第 7 把「无赦」：点亮后对准当前血最少的人，首领下一次行动必落、致命；只有防御 / 护命能挡 → 挡住就镇住留空，没挡住剑没了。
-//   2–7 处理完，首领放「七剑归一」，吸收场上镇住的剑数 N（MERGE 表）：N≤1 失败 → 收剑回托玺、灵潮重来；
-//     N=2/3/4/≥5 → 进 P3，全队扣最大血 30% / 50% / 80% / 100%，P2→P3 变身再固定扣 10%（必中：无视防御、护命挡不住）。
+//   2–7 处理完，首领放「七剑归一」，吸收场上镇住的剑数 N（MERGE 表）：N≤2 失败 → 收剑回托玺、灵潮重来（退回 P1）；
+//     N=3/4/5 → 进 P3，全队扣最大血 30% / 50% / 80%，P2→P3 变身再固定扣 10%；N≥6 → 全队团灭（都必中：无视防御、护命挡不住）。
 // 秘传「护命」：叶孤星 / 云霆 / 林雪都能用（测试版直接给；正式获得途径以后做传功长老传授）：给一名队友挂 3 回合（他自己的回合），受致命伤留 1 血，触发一次消失；不算治疗，禁疗挡不住。
 // 台词：表 LINES（id = ywsm_xxx），走 r657 字幕；r657 的 DATA 里有这个 id（配音生成后 gen.py 会登记）就用 R657.vo 播 mp3，没有就只出字幕（不发请求，没有 404）。
 // 占位（等 Codex R665）：灵潮条 / 玉玺（金色方块）/ 悬剑（drawSword 代码画）/ 剑落光 / 阴兵（借冰甲残兵）/ 护命金环 —— 见文末 ART 注释。
@@ -32,7 +32,7 @@
   const FALL_HEAL = .05;           // 口谕剑落：首领回血
   const ORACLE_EVERY = 2;          // 每几次行动一道口谕
   // 七剑归一：镇住剑数 N → 结果。fail = 收剑回托玺；pct = 全队扣最大血比例（必中）。TRANS_EXTRA = 变身本身固定额外扣
-  const MERGE = [{ max: 1, fail: true }, { max: 2, pct: .3 }, { max: 3, pct: .5 }, { max: 4, pct: .8 }, { max: 99, pct: 1, to1: true }];   // 作者 12-10 最终：2 把 30%、3 把 50%、4 把 80%、≥5 把 → 全队气血降到 1 点（12-10 实测后改，原为全灭；仍必中、护命挡不住；再加变身 10%）
+  const MERGE = [{ max: 2, fail: true }, { max: 3, pct: .3 }, { max: 4, pct: .5 }, { max: 5, pct: .8 }, { max: 99, pct: 1, wipe: true }];   // 作者 12-10 新定（覆盖「≥5 把 1 血」）：0–2 把回 P1、3 把 30%、4 把 50%、5 把 80%（再加变身 10%）、6–7 把团灭；必中、护命挡不住
   const TRANS_EXTRA = .1;
   const HM_TURNS = 3, HM_COST = 20;
   // 狂暴（作者 12-10，照霁月）：P3–P5 最多 ENRAGE 秒，从进入 P3（七剑归一结算、解锁血）那一刻起按真实时间计（12-10 实测后改：原为整场从首领第一次行动起，P2 一段就吃掉约 405 秒）；
@@ -95,8 +95,8 @@
     ywsm_mwipe_1: '满天之剑，尽归朕手。你们，连灰都不必留。', ywsm_mwipe_2: '七剑归一，无一人可站——退朝。',
     // 御驾亲征暗示（第 3 道口谕后说一次；12-10 已配音，r657 登记，候选见 r678 声音测试）
     ywsm_hint7: '七剑，皆是朕所赐。你们镇得住几把，到头来，便要还朕几分。',
-    // P1+P2 超时强进 P3（12-10 已配音，r657 登记，候选见 r678 声音测试）
-    ywsm_precap: '朕没工夫陪你们耗。这朝——不审了，都给朕跪下！',
+    // P1+P2 超时强进 P3（12-10 作者改短；配音由原录音剪掉中段，「跪」约在 2.95 秒，preCap 按它对齐扣血）
+    ywsm_precap: '朕没工夫陪你们耗——都给朕跪下！',
     ywsm_back_1: '收剑。玉玺——起。', ywsm_back_2: '朕重新坐回去，你们再跪一次。',
     // 狂暴
     ywsm_enrage_warn: '时辰将尽。朕的朝，不等迟到的人。',
@@ -296,8 +296,12 @@
 
   function startEnrage(M) { if (M.enT0) return; M.enT0 = nowS(); LOG.push(['enrageStart', +(performance.now() / 1000).toFixed(2)]); }
   // P1+P2 超时：全队扣 PRE_PEN（必中），收剑 / 收玺直接进 P3（同七剑归一后的解锁流程，变身时照常再扣 10%）
-  async function preCap(e, b, M) { M.preCapped = true; LOG.push(['preCap', M.mode]); line('ywsm_precap', 4.4);
-    try { floatText(e.x + 40, e.y - 360, '帝君不耐', '#ff9a7a', 56, 1.3, BRUSH); } catch (er) {} await wait(5000); if (B() !== b) return;
+  async function preCap(e, b, M) { M.preCapped = true; LOG.push(['preCap', M.mode]); const pc0 = nowS(); line('ywsm_precap', 3.6);
+    try { floatText(e.x + 40, e.y - 360, '帝君不耐', '#ff9a7a', 56, 1.3, BRUSH); } catch (er) {}
+    // 扣血 / 震屏落在「跪」字上：等配音真正开口（r657 前面有别的台词在念会排队，最多等 4 秒），再等 2.95 秒；关了声音就按 2.95 秒走
+    try { const A = window.R657, on = () => A && A.LOG && A.LOG.some(x => x[0] === 'vo+' && x[1] === 'ywsm_precap' && x[2] >= pc0 - .05);
+      if (A && A.D && A.D.vo && A.D.vo.ywsm_precap) for (let n = 0; n < 80 && !on(); n++) await wait(50); } catch (er) {}
+    await wait(2950); if (B() !== b) return;
     S.shake = 18; try { S.flash = .5; S.flashColor = '#e6d0ff'; } catch (er) {}
     for (const P of alive(b)) { burst(P.x, P.y - P.h * .5, ['#e6d0ff', '#fff', '#9a7acc'], 40); hitHero(P, P.maxhp * PRE_PEN, {}); }
     if (M.sw) for (const s of M.sw.arr) s.st = 'gone';
@@ -324,15 +328,16 @@
     try { floatText(e.x + 40, e.y - 360, '七剑归一', '#ffe08a', 60, 1.4, BRUSH); } catch (er) {}
     const kept = S2.arr.filter(s => s.st === 'lock'), t0 = nowS() + .05;
     if (SWJ) { const st = SWJ.return_start_frames[String(Math.min(7, kept.length))] || []; kept.forEach((s, j) => { s.ret = t0 + ((st[j] || 1) - 1) / 24; preClip('sw', SWJ, 'S' + (s.i + 1) + '_return'); });
-      const mk = 'merge_' + Math.min(4, N); preClip('sw', SWJ, mk); M.mergeFx = { t0, k: mk };
+      const mk = row.fail ? 'merge_' + Math.min(1, N) : 'merge_' + Math.min(4, Math.max(2, N - 1)); preClip('sw', SWJ, mk); M.mergeFx = { t0, k: mk };   // merge_0/1 = 失败收剑，merge_2/3/4 = 成功（3 / 4 / ≥5 把）
       const c = SWJ.clips[mk]; if (row.fail) { line('ywsm_mfail'); await wait(((c && c.n) || 24) / 24 * 1000 + 600); } else { line(row.pct >= 1 ? 'ywsm_mwipe' : 'ywsm_mok', 3.4); await wait((((c && c.hit) || 34) - 1) / 24 * 1000); } }
     else { for (const s of kept) s.absorb = { t0: nowS() }; await wait(900); }
     if (row.fail) { if (!SWJ) { line('ywsm_mfail'); await wait(1600); } M.mergeFx = null; for (const s of S2.arr) s.st = 'gone'; enterTide(b, M, true, 'sheathe_e'); return; }
     if (!SWJ) line(row.pct >= 1 ? 'ywsm_mwipe' : 'ywsm_mok', 3.4); S.shake = 22; try { S.flash = .7; S.flashColor = '#e6d0ff'; } catch (er) {}
-    for (const P of alive(b)) { burst(P.x, P.y - P.h * .5, ['#e6d0ff', '#fff', '#9a7acc'], 50); hitHero(P, row.to1 ? P.hp - 1 : P.maxhp * row.pct, {}); }   // 必中：无视防御、护命挡不住；≥5 把 = 气血降到 1 点（不致死）
+    for (const P of alive(b)) { burst(P.x, P.y - P.h * .5, ['#e6d0ff', '#fff', '#9a7acc'], 50); hitHero(P, row.wipe ? P.hp + P.maxhp : P.maxhp * row.pct, {}); }   // 必中：无视防御、护命挡不住；≥6 把 = 团灭
     for (const s of S2.arr) s.st = 'gone';
+    if (row.wipe) { M.mergeFx = null; return; }   // 团灭：不进 P3（战斗失败由原有全灭判定处理）
     // 进 P3：解除锁血，血压到 60% 下 → r651 t2 变身；变身开始时再扣 10%
-    M.mode = 'free'; M.lock = false; M.noheal = false; M.caps.clear(); clearMinion(b, M); M.sw = null; M.extra = !row.to1;   // ≥5 把已压到 1 点：变身不再扣 10%（否则 1 血全灭）
+    M.mode = 'free'; M.lock = false; M.noheal = false; M.caps.clear(); clearMinion(b, M); M.sw = null; M.extra = true;   // 3–5 把：变身时照常再扣 10%
     e.hp = Math.max(1, Math.floor(e.maxhp * LOCK) - 1); startEnrage(M); await wait(800); setTimeout(() => { M.mergeFx = null; }, 1200); }
 
   // ---------- 我方出手：分类 + 判定 ----------
