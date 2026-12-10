@@ -14,7 +14,10 @@
 // 测试：window.R684.stats() 看各首领出手记录；R684.CFG 可调；R684.OFF = true 整个停用（下一帧起）。
 (function () {
   if (window.R684 || typeof updateBattle !== 'function' || typeof enemyAct !== 'function' || typeof dmgCalc !== 'function') return;
-  const CFG = { K: 2.7, DPS: 1.2, P_ATK: .55, PITY: 3, SK_CHAIN: 2, BIG_GAP: 2, MOB_K: 1.3, CTRL_CD: 4, BIG_W: .45 };
+  const CFG = { K: 2.7, DPS: 1.5, P_ATK: .55, PITY: 3, SK_CHAIN: 2, BIG_GAP: 2, MOB_K: 1.3, CTRL_CD: 4, BIG_W: .45, HERO_RATIO: 1.6, K_MAX: 7,
+    // 按首领 + 形态单独定「出手频率 ≥ 我方平均每人的几倍」（形态序号从 0 起；0 = 这一形态不提速，副轨关闭、伤害不补偿）。没写的首领 / 形态用 HERO_RATIO。
+    // 键：yws = 殷无赦，mz = 庙祝，tw_bianhua / tw_baihu / tw_longnv / tw_fenyu = 一至四层，jiao = 寒蛟，其他首领用它的 _id（妖王）或 default
+    RATIO_BY: { yws: [0.6, 2.0, 1.6, 1.6, 1.6] } };   // 作者 12-10：殷无赦 P1 临朝·托玺「帝王坐朝」保持原速；P2 御驾·亲征「猛快」≥2 倍；P3–P5 ≥1.6 倍   // HERO_RATIO：首领出手频率至少是我方平均每人的几倍（不足时自动提高 K）
   const API = window.R684 = { CFG, OFF: false };
   const B = () => (typeof battle !== 'undefined' && battle) || null;
   const nowS = () => performance.now() / 1000;
@@ -40,12 +43,15 @@
     try { if (isYws(e) && window.R651 && R651.force) R651.force.length = 0; if (isMz(e) && R654.force) R654.force.length = 0; } catch (er) {}   // 新一场：清掉上一场没出完的出招队列（队列是全局的）
     R = e._r684 = { b: B(), xg: 0, atkRun: 0, skRun: 0, sinceBig: 99, lastBig: null, ctrlCd: 0, log: [], k: kOf(e), pre: 0 };
     return R; }
-  function kOf(e) { const b = B(); let k = CFG.K, mob = 0;
+  const bossKey = e => isYws(e) ? 'yws' : isMz(e) ? 'mz' : isJiao(e) ? 'jiao' : e._tw ? e._tw.id : e._id || 'default';
+  function ratioOf(e) { const L = CFG.RATIO_BY && CFG.RATIO_BY[bossKey(e)]; let f = 0; try { f = formIdx(e) || 0; } catch (er) {} const v = Array.isArray(L) ? L[Math.min(f, L.length - 1)] : typeof L === 'number' ? L : null; return v == null ? CFG.HERO_RATIO : v; }
+  function kOf(e) { const b = B(); let k = CFG.K, mob = 0; const tgt = ratioOf(e); if (!(tgt > 0)) return 1;   // 这一形态不提速
     try { for (const u of (b && b.enemies) || []) if (u !== e && !isBoss(u) && u.spd > 0 && u.gauge > -1e8) mob = Math.max(mob, u.spd); } catch (er) {}
     try { if (e._tw && window.TOWER && TOWER.MOBS) for (const t in TOWER.MOBS) if (TOWER.MOBS[t].fl === e._tw.n && typeof MOB_DB !== 'undefined' && MOB_DB[t]) mob = Math.max(mob, MOB_DB[t].spd || 0); } catch (er) {}
     if (mob && e.spd > 0) k = Math.max(k, CFG.MOB_K * mob / e.spd);   // 本来就不慢的首领：至少比同场（同层）最快的小怪快 30%
-    return Math.min(k, 4); }
-  const dmgK = e => CFG.DPS / ((e._r684 && e._r684.k) || CFG.K);
+    try { const hs = ((b && (b.heroes || [b.P])) || []).filter(u => u && u.spd > 0); if (hs.length && e.spd > 0) { const avg = hs.reduce((s, u) => s + u.spd, 0) / hs.length; k = Math.max(k, tgt * avg / e.spd); } } catch (er) {}   // 作者：首领要「速度极快」——至少是我方平均每人出手频率的 1.6 倍
+    return Math.min(k, CFG.K_MAX); }
+  const dmgK = e => Math.min(1, CFG.DPS / ((e._r684 && e._r684.k) || CFG.K));   // 不提速的形态（K=1）不补偿
 
   // ---------- 伤害补偿 ----------
   dmgCalc = (o => function (att, def) { const r = o.apply(this, arguments);
@@ -129,6 +135,7 @@
     else if (kind === 'fatk') R.skRun = 0;                                     // 顺延机制时强制的普攻：不算保底
     else if (kind === 'sk' || kind === 'big') { R.skRun++; R.atkRun = 0; }
     else if (kind === 'script-sk' || ((kind === 'script' || kind === 'forced') && big)) R.skRun++;                                   // 脚本技能不算保底，但算「连续技能」
+    R.n = (R.n || 0) + 1; R.fn = (R.fn || 0) + 1;
     if (big) { R.sinceBig = 0; R.lastBig = k || name; } else R.sinceBig++;
     if (R.ctrlCd > 0) R.ctrlCd--;
     R.log.push({ t: +nowS().toFixed(2), tr, kind, k, name, big: !!big, form: formIdx(e) }); if (R.log.length > 400) R.log.shift(); }
@@ -198,16 +205,30 @@
     return r; })(enemyAct);
 
   // ---------- 副轨：包装 updateBattle（最外层）----------
+  // 换形态：按新形态重算 K，比例从这一形态开始重新数
+  function formCheck(e, b) { const R = st(e); let f = 0; try { f = formIdx(e) || 0; } catch (er) {} if (R.form === f) return;
+    R.form = f; R.k = R.k0 = kOf(e); R.fn = 0; R.fh0 = (b._r684h && b._r684h.n) || 0; if (R.k <= 1) R.xg = 0; }
+  function heroTick(b, bosses) {
+    // 实测校正：首领被各种窗口挡掉的时间会让实际频率低于理论值 → 按本场实际出手比例微调 K（不低于开场算出的 K，不超过 K_MAX）
+    try { if (b.state === 'menu' && b.active && b.active.side === 'hero') { const H2 = b._r684h || (b._r684h = { n: 0, last: null }); if (H2.last !== b.active) { H2.last = b.active; H2.n++;
+          const nh = Math.max(1, heroesOf(b).length);
+          for (const e of bosses) { const R = e._r684; if (!R) continue; formCheck(e, b); const tgt = ratioOf(e), hn = H2.n - (R.fh0 || 0); if (!(tgt > 0) || hn < 6) continue;
+            const ratio = (R.fn || 0) / (hn / nh);
+            if (ratio < tgt * .97) R.k = Math.min(CFG.K_MAX, R.k * 1.08); else if (ratio > tgt * 1.2) R.k = Math.max(R.k0, R.k * .95); } } } else if (b.state !== 'menu' && b._r684h) b._r684h.last = null; } catch (er) {}
+  }
+
   let FREE = null;
   updateBattle = (o => function (dt) {
     const b = B(); if (API.OFF || !b || b.state === 'end') return o.apply(this, arguments);
     const quiet = (typeof dialog === 'undefined' || !dialog) && (typeof sysPanel === 'undefined' || !sysPanel);
     const bosses = (b.enemies || []).filter(u => u && u.alive && isBoss(u));
-    for (const e of bosses) wrapClipAI(e);
-    if (b.state === 'run' && quiet && !FREE) for (const e of bosses) { const R = st(e); if (canExtra(e, b)) R.xg += e.spd * dt * 9 * (R.k - 1); }
+    for (const e of bosses) { wrapClipAI(e); formCheck(e, b); }
+    if (b.state === 'run' && quiet && !FREE) for (const e of bosses) { const R = st(e); if (R.k > 1 && canExtra(e, b)) R.xg += e.spd * dt * 9 * (R.k - 1); }
+    heroTick(b, bosses);
     // 殷无赦狂暴到点也要守「两次大招之间隔 2 手」：差一点就到点、上一手刚放过大招 → 顺延
     try { const M = b._r666, e = M && M.e; if (M && e && e._r684 && M.enT0 && !M.enraged && e._r684.sinceBig < CFG.BIG_GAP) { const E = (window.R666 && R666.CONST && R666.CONST.ENRAGE) || 600; if (E - (nowS() - M.enT0) <= (dt || .016) + .05) M.enT0 += (dt || .016) + .1; } } catch (er) {}
     const r = o.apply(this, arguments);
+    heroTick(b, bosses);
     try { if (battle === b && b.state === 'run' && quiet && !FREE && aliveH(b).length) {
         const e = bosses.filter(u => u.alive && u._r684 && u._r684.xg >= 100 && canExtra(u, b)).sort((x, y) => y._r684.xg - x._r684.xg)[0];
         if (e) { const R = e._r684; R.xg -= 100; b.state = 'act'; b.active = e; const dead0 = heroesOf(b).filter(u => !u.alive).length;
