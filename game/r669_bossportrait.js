@@ -8,15 +8,20 @@
 // 表情按台词挑（下面 RULES 从上往下，先中先用，都不中用冷漠）；殷无赦在 P3 / P4 兽形时一律用兽首。
 // 不改 r651 / r654 / r657 / r666 的代码，只在外面包 drawDialog / drawBattle。测试面板可关。
 // 12-10 R670：殷无赦换成 Codex R670 斜身四套（旧五张挪到 r669/旧_r669/ 备份），按当前形态 ywsForm() 选套：
-//   0、1（P1 托玺、P2 御剑）和不在战斗里的剧情对话 → 人形 ren（lengmo / qingmie / nu / fushang）
+//   0、1（P1 托玺、P2 御剑）和不在战斗里的剧情对话 → 人形 ren（lengmo / zixin / nu / fushang；R674 起轻蔑也用 zixin）
 //   2（P3 九首冥蛇）→ she，3（P4 九首冥龙）→ long（weiya / nuhou / fushang：冷漠、轻蔑 → weiya，怒 → nuhou）
-//   4（P5 帝君真身）→ dijun（lengmo / nu / fushang / tuxue；轻蔑 → lengmo）
+//   4（P5 帝君真身）→ dijun（lengmo / qingmie / nu / fushang / tuxue；R674 起轻蔑、自信 → qingmie）
 //   吐血 tuxue（只帝君）：台词带「呕 / 吐血 / 噗 / 咳 / 伤朕 / 竟伤」先判；或本来要用负伤、且 P5 这一段血量已不到 25% → 吐血。
 //   庙祝照旧四相（图换成 R670 斜身版，文件名不变）。
+// 12-10 R674 柔和版作者意见：
+//   帝君「冷怒」图看着更像轻蔑 → 复制成 dijun_qingmie，帝君的轻蔑 / 自信类台词都用它（不再借 lengmo）；
+//   人形「轻蔑」图更像不以为意、很自信 → 复制成 ren_zixin；新增「自信」类 zixin（算你识得朕意 / 天理 / 不过如此 / 也配…），人形的轻蔑也先用 zixin；
+//   蛇、龙两套没有这两种 → weiya。「怒」两套 Codex 在重画：先用现在的 nu 文件，新图到了直接替换 p_yws_ren_nu / p_yws_dijun_nu 即可（记得 V +1）。
+//   帝君负伤 / 吐血规则不变。
 // 战斗字幕立绘不再盖住左下角「五行」钮（r419，圆心 (54,606) 半径 40）：立绘往右让出按钮那一列，按钮亮着时再在立绘之上补画一次按钮。
 (function () {
   if (window.R669 || typeof drawDialog !== 'function') return;
-  const V = '?v=6';
+  const V = '?v=7';
   let on = true; try { on = localStorage.getItem('r669_off') !== '1'; } catch (e) {}
   const WHO = { '负城庙祝': 'mz', '负城山神': 'mz', '庙祝': 'mz', '殷无赦': 'yws', '幽冥帝君': 'yws', '幽冥帝君 · 殷无赦': 'yws' };
   const RULES = {
@@ -27,17 +32,19 @@
     ],
     yws: [
       ['fushang', /伤朕|剑意……不错|散了吧|原来站着的人|剑……散了|解了|锁不住|落不下来|挡住了|烧住了|长不回来|竟/],
-      ['nu', /放肆|玺裂了|好大的胆子|谁准|也配|三次|一怒|拿命|不应|斩[。！]|跪者|趴下|还给你们|不散|谁的剑最准|该退下|无一人可站|退下|叩首|跪[。！]|万魂归朝|冢|^去。|烧。|都是朕的/],
-      ['qingmie', /算你|识得朕意|斩得完么|比你们的命多|急什么|看见了么|一层皮|别挣了|倒要看看|敢么|缚得住朕么|可答得上来|平身|第一个站着|伤不得|一笔勾销|不必留|不必再讲规矩|穿腻了|这才是朕|互相扶|护着谁|同袍之义|朕收下了|快满了|朕换个法子|再跪一次|记下了/],
+      ['nu', /放肆|玺裂了|好大的胆子|谁准|朕的玺……|三次|一怒|拿命|不应|斩[。！]|跪者|趴下|还给你们|不散|该退下|无一人可站|退下|叩首|跪[。！]|万魂归朝|冢|^去。|烧。|都是朕的|都给朕跪下/],
+      // 自信 / 从容 / 不屑一顾（R674 新增，排在轻蔑前面）
+      ['zixin', /算你|识得朕意|便是此间的天理|不过如此|也配|比你们的命多|一层皮|看见了么|伤不得|一笔勾销|不必留|尽归朕手|穿腻了|这才是朕|平身|玺在朕手|朕便不死|朕便不伤|流不干|没人敢不听|向来如此|一剑足矣|从不赦人|皆是朕所赐|这月便有多重|朕八百年的冥光/],
+      ['qingmie', /斩得完么|急什么|别挣了|倒要看看|敢么|缚得住朕么|可答得上来|第一个站着|不必再讲规矩|互相扶|护着谁|同袍之义|朕收下了|快满了|朕换个法子|再跪一次|记下了|不爱听|你们打算/],
     ],
   };
   const DEF = { mz: 'lengmo', yws: 'lengmo' };
   const TUXUE = /呕|吐血|噗|咳|伤朕|竟伤/;
-  // 殷无赦各套：通用表情（lengmo / qingmie / nu / fushang）→ 这一套的图
-  const YSET = { ren: { lengmo: 'lengmo', qingmie: 'qingmie', nu: 'nu', fushang: 'fushang' },
-    she: { lengmo: 'weiya', qingmie: 'weiya', nu: 'nuhou', fushang: 'fushang' },
-    long: { lengmo: 'weiya', qingmie: 'weiya', nu: 'nuhou', fushang: 'fushang' },
-    dijun: { lengmo: 'lengmo', qingmie: 'lengmo', nu: 'nu', fushang: 'fushang', tuxue: 'tuxue' } };
+  // 殷无赦各套：通用表情（lengmo / zixin / qingmie / nu / fushang）→ 这一套的图
+  const YSET = { ren: { lengmo: 'lengmo', zixin: 'zixin', qingmie: 'zixin', nu: 'nu', fushang: 'fushang' },
+    she: { lengmo: 'weiya', zixin: 'weiya', qingmie: 'weiya', nu: 'nuhou', fushang: 'fushang' },
+    long: { lengmo: 'weiya', zixin: 'weiya', qingmie: 'weiya', nu: 'nuhou', fushang: 'fushang' },
+    dijun: { lengmo: 'lengmo', zixin: 'qingmie', qingmie: 'qingmie', nu: 'nu', fushang: 'fushang', tuxue: 'tuxue' } };
   const setOf = f => f === 2 ? 'she' : f === 3 ? 'long' : f === 4 ? 'dijun' : 'ren';
   const ALL = ['mz_lengmo', 'mz_nu', 'mz_bei', 'mz_fushang'];
   for (const st in YSET) for (const e of new Set(Object.values(YSET[st]))) ALL.push('yws_' + st + '_' + e);
@@ -52,10 +59,10 @@
   function ywsForm() { try { const u = ywsUnit(); return u ? R651.st(u).form : -1; } catch (e) { return -1; } }
   // 当前这一形态那一段血还剩几成（r651 把总血五等分，一段一形态）
   function ywsSegLeft(f) { try { const u = ywsUnit(); if (!u || !u.maxhp) return 1; return Math.max(0, Math.min(1, (u.hp / u.maxhp) * 5 - (4 - f))); } catch (e) { return 1; } }
-  function pick(who, text) { const c = base(who); if (!c) return null; const raw = String(text || ''), t = raw.replace(/（[^）]*）/g, '');
+  function pick(who, text, form) { const c = base(who); if (!c) return null; const raw = String(text || ''), t = raw.replace(/（[^）]*）/g, '');
     let emo = DEF[c]; for (const [e, re] of RULES[c]) if (re.test(t)) { emo = e; break; }
     if (c !== 'yws') return c + '_' + emo;
-    const f = ywsForm(), st = setOf(f);
+    const f = typeof form === 'number' ? form : ywsForm(), st = setOf(f);   // form 只给测试脚本用
     if (st === 'dijun' && (TUXUE.test(raw) || (emo === 'fushang' && ywsSegLeft(f) < .25))) emo = 'tuxue';
     return 'yws_' + st + '_' + (YSET[st][emo] || YSET[st].lengmo); }
   const LOG = [];
@@ -93,7 +100,7 @@
   window.R669 = { pick, ywsForm, ywsSegLeft, LOG, load, get on() { return on; }, set(v) { on = !!v; try { localStorage.setItem('r669_off', on ? '0' : '1'); } catch (e) {} } };
   // 测试面板
   try { const add = () => { const p = document.getElementById('dbgPanel'); if (!p || p.querySelector('[data-r669]')) return;
-      const h = document.createElement('h4'); h.textContent = '12-10 · 五六层首领说话立绘（R669/R670：负城庙祝四相 / 殷无赦人形·蛇·龙·帝君四套）'; h.setAttribute('data-r669', '1');
+      const h = document.createElement('h4'); h.textContent = '12-10 · 五六层首领说话立绘（R669/R670/R674：负城庙祝四相 / 殷无赦人形·蛇·龙·帝君四套）'; h.setAttribute('data-r669', '1');
       const row = document.createElement('div'); row.className = 'row'; const b = document.createElement('button');
       const lab = () => { b.textContent = on ? '首领说话立绘：开（点一下关）' : '首领说话立绘：关（点一下开）'; }; lab();
       b.onclick = () => { R669.set(!on); lab(); }; row.appendChild(b); p.appendChild(h); p.appendChild(row); };
