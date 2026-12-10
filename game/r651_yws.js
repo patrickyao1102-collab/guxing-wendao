@@ -6,7 +6,7 @@
 // 没到货的形态：用该形态主姿静图（r651/pN/pose.webp）+ 呼吸顶着。所有素材清单在 r651/index.json（tools 生成）。
 (function () {
   if (typeof drawUnit !== 'function' || window.R651) return;
-  const V = '?v=11', REF = [326, 504], FPS = 24;
+  const V = '?v=12', REF = [326, 504], FPS = 24;
   // 作者 12-10：首领站位和我方不搭 → 脚底从 Codex 参考站位 (326,504) 挪到 (360,565)、整体放大 1.15 倍。素材仍按参考站位算，画的时候整体换算：屏幕 = 脚底 + (参考坐标 − REF) × K
   const FOOT = [360, 565], K = 1.15; let IX = null;
   fetch('r651/index.json' + V).then(r => r.json()).then(j => { IX = j; }).catch(() => {});
