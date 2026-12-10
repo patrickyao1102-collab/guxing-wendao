@@ -18,6 +18,7 @@
 //   人形「轻蔑」图更像不以为意、很自信 → 复制成 ren_zixin；新增「自信」类 zixin（算你识得朕意 / 天理 / 不过如此 / 也配…），人形的轻蔑也先用 zixin；
 //   蛇、龙两套没有这两种 → weiya。「怒」两套 Codex 在重画：先用现在的 nu 文件，新图到了直接替换 p_yws_ren_nu / p_yws_dijun_nu 即可（记得 V +1）。
 //   帝君负伤 / 吐血规则不变。
+// 12-11：龙形（P4 三头冥龙）喊话不再滑出立绘（作者嫌难看），只显示字幕「殷无赦：台词」；对话框 / 其他形态不变。
 // 战斗字幕立绘不再盖住左下角「五行」钮（r419，圆心 (54,606) 半径 40）：立绘往右让出按钮那一列，按钮亮着时再在立绘之上补画一次按钮。
 (function () {
   if (window.R669 || typeof drawDialog !== 'function') return;
@@ -85,7 +86,9 @@
       const n = performance.now() / 1000, el = n - U.t0; if (el < 0 || el >= U.dur) return r;
       if (typeof dialog !== 'undefined' && dialog) return r;
       if (CUR.text !== U.text || CUR.t0 !== U.t0) { CUR.text = U.text; CUR.t0 = U.t0; CUR.key = pick(U.who, U.text); if (CUR.key) log('sub', U.who, U.text, CUR.key); }
-      if (!CUR.key) return r; const im = ok(CUR.key); if (!im) return r;
+      if (!CUR.key) return r;
+      if (/^yws_long_/.test(CUR.key)) return r;   // 12-11 作者：龙形（P4 三头冥龙）说话不出立绘，只留 r657 的「殷无赦：台词」字幕（原位置）；其他阶段照旧
+      const im = ok(CUR.key); if (!im) return r;
       const a = Math.max(0, Math.min(1, el * 4, (U.dur - el) * 3)), slide = 1 - Math.pow(1 - Math.min(1, el * 4), 3);
       // 让开左下角「五行」钮那一列（r419 BTN：圆心 x 54、半径 40 → 右沿 94），立绘从 x≈104 起
       // 12-11：殷无赦 P1（托玺，人站在左侧）说话时，原尺寸立绘会盖住首领下半身 → 缩到 0.42 屏高、贴最左（首领身体左沿约 x=200，立绘宽约 200，不再压到首领）；按钮亮着时 reBtn 照旧补画在上面

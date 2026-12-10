@@ -43,10 +43,11 @@
     F.anim.clips = { idle: mk(48, { loop: true, name: '待机' }), attack: mk(60, { hit: 13, hits: [13, 19, 25], name: NAME.attack, target: '单体' }), stomp: mk(60, { hit: 13, name: NAME.stomp, target: '全队' }),
       call: mk(60, { hit: 13, name: NAME.call, target: '全队' }), breath: mk(72, { hit: 13, name: NAME.breath, target: '全队' }), shot: mk(24, { name: NAME.shot, target: '单体' }), hit: mk(24, { name: '受击' }) };
     delete F.pose; for (const k of Object.keys(IX.fx || {})) if (/^p4_/.test(k)) delete IX.fx[k];
+    for (const k of ['t3', 't4']) if (IX.trans && IX.trans[k]) IX.trans[k].burst = 0;   // R694：r651 自己第 80 帧那下淡闪光不要了，光爆由这里按 TB 帧打
     patched = true;
     try { if (window.R666B && R666B.C) R666B.C.HEAD_MAX = 6; } catch (er) {} }
   const SRC0 = window.R691 && R691.src;
-  const mySrc = p => (on() && /^p4\//.test(p)) ? 'r693/b.webp?' : (SRC0 ? SRC0(p) : null);
+  const mySrc = p => (on() && /^(p4|trans\/t3|trans\/t4)\//.test(p)) ? 'r693/b.webp?' : (SRC0 ? SRC0(p) : null);   // R694：旧九首龙的变身帧（t3 / t4）也指空图，一帧都不拉
   if (window.R691) R691.src = mySrc; else window.R691 = { src: mySrc, patch: x => x, lag: () => 0 };
   function dropOldAura() { try { const R = R651.r663(); if (R.SH && R.SH.p4) delete R.SH.p4; if (R.AU && R.AU.p4) delete R.AU.p4; } catch (er) {} }   // 旧九首龙的光轮 / 脚下阵 / 环身冥焰不画
   { const iv = setInterval(() => { try { patchIX(); if (patched) dropOldAura(); } catch (er) {} }, 100); setTimeout(() => clearInterval(iv), 120000); }
@@ -78,6 +79,21 @@
     const q = P.setFrom && !forceSet ? clamp((t - P.setT) / .45) : 1;
     if (q < 1 && fr.k === 'idle') { drawSet(e, P.setFrom, 'idle', fr.f, a * (1 - q)); drawSet(e, fr.set, 'idle', fr.f, a * q); } else { if (q >= 1) P.setFrom = null; drawSet(e, fr.set, fr.k, fr.f, a); } }
 
+  // ---------- R694 变身光爆（作者 12-11：变身时还先播旧九首龙、再换新龙 → 旧图一帧都不许出现；Codex 新变身动画到之前先用光爆顶）----------
+  //   P3→P4：冥蛇待机 → 第 TB[2]-CH 帧起冥魂紫珠在身上聚能 → 第 TB[2] 帧白金光爆（整屏白闪顶满 + 震屏 + fx3 紫 / 金爆 + 日轮光 + 粒子），白屏那一帧直接换成三头冥龙待机；
+  //   P4→P5：三头冥龙待机 → 同样聚能 → 光爆 → 帝君真身待机。不做半透明交叉淡。台词 / 配音 / 换曲（r657 变身一开始就换、满音量）都不动，时长照 r651 的 100 帧 + 1.3 秒。
+  const TB = { 2: 60, 3: 56 }, CH = 22;
+  const bodyC = u => { const [dx, dy] = offs(u), S3 = J && J.sets.h3; return S3 ? [S3.origin[0] + S3.size[0] / 2 + dx, S3.origin[1] + S3.size[1] * .48 + dy] : [u.x + (u.ox || 0), u.y + (u.oy || 0) - 240]; };
+  function charge(u, lead) { const [x, y] = bodyC(u), life = Math.max(.2, lead / FPS) + .12; if (typeof fx !== 'function') return;
+    fx('fx3_orb_violet', { x, y, loop: true, life, scale: k => .9 + 2.4 * k * k, alpha: k => .35 + 1.1 * k, fadeIn: .15 });
+    fx('fx3_orb_gold', { x, y, loop: true, life, scale: k => .5 + 1.6 * k * k, alpha: k => .2 + .9 * k, fadeIn: .25 }); }
+  function burst(u, fi) { const [x, y] = bodyC(u);
+    S.flash = 1.15; S.flashColor = fi === 2 ? '#fff6e6' : '#f6efff'; S.shake = Math.max(S.shake || 0, 26);
+    if (typeof fx === 'function') { fx('fx3_burst_violet', { x, y, scale: 3.6, alpha: 1.5 }); fx('fx3_burst_gold', { x, y, scale: 2.7, alpha: 1.3, speed: .8 }); fx('fx3_sun_gold', { x, y, scale: 1.5, alpha: k => 1.2 * (1 - k), once: true });
+      setTimeout(() => { try { fx('fx3_burst_violet', { x, y, scale: 5, alpha: .9, speed: .7 }); } catch (e) {} }, 120); }
+    if (typeof particleBurst === 'function') { particleBurst(x, y, 70, ['#ffffff', '#f0dcff', '#ffe08a', '#a06aff'], 700, 1.1, 8); particleBurst(x, y, 40, ['#d9b8ff', '#fff4c0'], 380, 1.4, 6); }
+    if (typeof playSnd === 'function') playSnd('sfx_boom', .7); }
+
   // 我方被击退：画的时候临时加横向偏移（不动 u.ox 本身）
   const knockOff = u => { const k = u._k693; if (!k) return 0; const a = now() - k.t0; if (a > .45) { u._k693 = null; return 0; } return k.amp * (a < .05 ? a / .05 : Math.pow(1 - (a - .05) / .4, 2)); };
   drawUnit = (orig => function (u) {
@@ -85,11 +101,17 @@
     if (!u || !isYws(u) || !on()) return orig.apply(this, arguments);
     const s = R651.st(u), P = ST(u), tr = s.trans; let r;
     try {
-      if (tr && tr.T && tr.T.mode === 'actor' && (tr.fi === 2 || tr.fi === 3)) {   // 变身：旧 R667 素材与新龙交叉淡
-        const f = tr.pre ? 0 : (now() - tr.t0) * FPS; let q = tr.fi === 2 ? clamp((f - 70) / 12) : (tr.pre ? 1 : 1 - clamp(f / 14));
-        if (tr.fi === 2 && q > 0 && !P.trIn) { P.trIn = 1; P.idleT0 = now(); P.set = 'h3'; P.setFrom = null; P.act = null; }
-        ctx.save(); ctx.globalAlpha *= 1 - q; try { r = orig.apply(this, arguments); } finally { ctx.restore(); }
-        if (q > 0) drawBody(u, q, tr.fi === 2 ? 'h3' : null); return r; }
+      if (tr && tr.T && tr.T.mode === 'actor' && (tr.fi === 2 || tr.fi === 3)) {   // R694 变身：旧九首龙素材一帧不画——前形态本体 → 光爆（白屏顶满那一帧换身）→ 后形态本体
+        const f = tr.pre ? 0 : (now() - tr.t0) * FPS, isP3 = tr.fi === 2, FB = TB[tr.fi];
+        if (!tr.pre && P.c694 !== tr.t0 && f >= FB - CH) { P.c694 = tr.t0; charge(u, FB - f); }
+        if (!tr.pre && P.b694 !== tr.t0 && f >= FB && (isP3 || R651.readyForm(4))) { P.b694 = tr.t0; burst(u, tr.fi); if (isP3) { P.trIn = 1; P.idleT0 = now(); P.set = 'h3'; P.setFrom = null; P.act = null; } }
+        const after = P.b694 === tr.t0;
+        if (isP3 && after) { ctx.save(); ctx.globalAlpha = 0; try { r = orig.apply(this, arguments); } finally { ctx.restore(); } drawBody(u, 1, 'h3'); return r; }   // 新龙（影子 / 名牌照旧由原链画，本体透明）
+        if (!isP3 && !after) { ctx.save(); ctx.globalAlpha = 0; try { r = orig.apply(this, arguments); } finally { ctx.restore(); } drawBody(u, 1); return r; }   // 光爆前：还是三头冥龙
+        // 其余：让 r651 按普通待机画（P3 冥蛇 / P5 帝君真身）——临时摘掉变身素材（tr.T），P5 那段临时把形态当 4
+        const T0 = tr.T, f0 = s.form; tr.T = null; if (!isP3) s.form = 4;
+        try { r = orig.apply(this, arguments); } finally { tr.T = T0; s.form = f0; } return r; }
+      if (tr && !tr.T && tr.hold && tr.fi === 3 && P.b694 !== tr.t0) { P.b694 = tr.t0; burst(u, 3); }   // 保险：P5 帧一直没读好、变身演完才换身 → 换身这一下也打光爆
       if (s.form === 3 && u.alive && !(tr && tr.T)) { P.trIn = 0; ctx.save(); ctx.globalAlpha = 0; try { r = orig.apply(this, arguments); } finally { ctx.restore(); } drawBody(u, 1); return r; }
       return (r = orig.apply(this, arguments));
     } finally { wrapAI(u); } })(drawUnit);
