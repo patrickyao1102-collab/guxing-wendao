@@ -126,7 +126,7 @@
   const LOG = [];
 
   // ---------- Codex R665 正式素材（r666/：七剑分层 sw/、护命 hm/、灵潮条 / 状态图标 / 最后 60 秒暗角 ui/、九首坐标 heads.json；帧按 0.5 存，画回原尺寸）----------
-  const AV = '?v=1', AIM = {}, pad3 = n => String(n).padStart(3, '0');
+  const AV = '?v=2', AIM = {}, pad3 = n => String(n).padStart(3, '0');
   const aimg = p => { let im = AIM[p]; if (!im) { im = AIM[p] = new Image(); im.decoding = 'async'; im.src = 'r666/' + p + AV; } return im.complete && im.naturalWidth ? im : null; };
   let SWJ = null, HMJ = null, BJ = null;
   fetch('r666/b.json' + AV).then(r => r.json()).then(j => { BJ = j; }).catch(() => {});
@@ -175,7 +175,10 @@
     LOG.push(['init', pick, +nowS().toFixed(2)]); return M; }
 
   // 首领本体换成 R665 整段（01 灵潮 / 03 碎玺 / 04 反卷 / 05 暴怒 / 06 换架势）：M.body = { k, t0, front, next }
-  function playBody(M, k, front, next) { if (!BJ || !BJ.clips[k]) return 0; preClip('b', BJ, k); M.body = { k, t0: nowS() + .04, front: !!front, next: next || null }; return BJ.clips[k].n / 24; }
+  // 作者 12-10：要光效风格 → 有 R665 光效版的（03 碎玺 / 硬直、04 反卷、05 暴怒）换成「普通本体 + 同帧滤色光效层（<键>_fx，画在最前）」
+  const LIGHT = { brk: 'brkL', stag: 'stagL', back: 'backL', rage: 'rageL' };
+  function playBody(M, k, front, next) { if (BJ && LIGHT[k] && BJ.clips[LIGHT[k]]) { k = LIGHT[k]; front = false; if (next && LIGHT[next] && BJ.clips[LIGHT[next]]) next = LIGHT[next]; preClip('b', BJ, k + '_fx'); if (next) preClip('b', BJ, next + '_fx'); }
+    if (!BJ || !BJ.clips[k]) return 0; preClip('b', BJ, k); M.body = { k, t0: nowS() + .04, front: !!front, next: next || null }; return BJ.clips[k].n / 24; }
   function enterTide(b, M, back, via) { M.mode = 'tide'; M.form = 0; M.viaTrans = false; M.tide = 0; M.ints = 0; M.stagger = 0; M.rage = false; M.sw = null; M.noheal = false; M.caps.clear(); clearMinion(b, M);
     M.seal = { t0: nowS() }; const e = M.e;
     if (BJ) { const pre = via ? playBody(M, via, false, 'tide_start') : playBody(M, 'tide_start'); M.loopT0 = nowS() + pre + (via ? BJ.clips.tide_start.n / 24 : 0); preClip('b', BJ, 'tide_lo'); }
@@ -232,7 +235,7 @@
     if (!M || !isYws(e) || !M.lock || M.e !== e) return orig.apply(this, arguments);
     M.acts++;
     if (M.mode === 'tide' && M.rage) { M.stagger = 0; return doRage(e, b, M); }
-    if (M.stagger) { ft(e, '硬直', '#ffe08a', 54); try { e.hurt = 1; } catch (er) {} await wait(900); M.stagger = 0; if (M.body && M.body.k === 'stag') M.body = null; M.loopT0 = nowS(); return; }
+    if (M.stagger) { ft(e, '硬直', '#ffe08a', 54); try { e.hurt = 1; } catch (er) {} await wait(900); M.stagger = 0; if (M.body && /^stag/.test(M.body.k)) M.body = null; M.loopT0 = nowS(); return; }
     if (M.mode === 'tide') { if (M.rage) return doRage(e, b, M); return orig.apply(this, arguments); }
     if (M.mode !== 'sword' || !M.sw) return orig.apply(this, arguments);
     const S2 = M.sw; S2.n++;
@@ -486,7 +489,9 @@
   drawUnit = (orig => function (u) { const b = B(), M = b && b._r666; if (!(M && M.enFx && u && u.side === 'hero')) return orig.apply(this, arguments);
     const f = (nowS() - M.enFx) * 24, a = Math.max(0, Math.min(1, 1 - (f - 34) / 19)); ctx.save(); ctx.globalAlpha *= a; try { return orig.apply(this, arguments); } finally { ctx.restore(); } })(drawUnit);
   drawFx = (orig => function (layer) { const r = orig.apply(this, arguments);
-    try { const b = B(); if ((layer || 0) === 1 && b && b.state !== 'end') { const M = b._r666; if (M && M._bq && M._bq.front) drawBody(M, M._bq); if (M) { if (M.mode === 'tide' && M.lock) drawTide(M); drawSwords(b, M); }
+    try { const b = B(); if ((layer || 0) === 1 && b && b.state !== 'end') { const M = b._r666; if (M && M._bq && M._bq.front) drawBody(M, M._bq);
+        if (M && M._bq && M._bq.q && BJ.clips[M._bq.q.k + '_fx']) { const q = M._bq.q, k = q.k + '_fx', c = BJ.clips[k], f = Math.min(q.f, c.n - 1), im = aimg('b/' + k + '/' + pad3(f + 1) + '.webp') || (M._fxl && M._fxl.k === k ? M._fxl.im : null);
+          if (im) { M._fxl = { k, im }; ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.drawImage(im, c.x, c.y, c.w, c.h); ctx.restore(); } } if (M) { if (M.mode === 'tide' && M.lock) drawTide(M); drawSwords(b, M); }
         if (heroes(b).some(u => u._r666hm > 0 || u._r666hmFx) || (M && M.noheal)) drawMarks(b, M); } } catch (e) {}
     return r; })(drawFx);
 

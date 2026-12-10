@@ -74,7 +74,7 @@
 
   // ================= P5 =================
   const SSLOT = [[636, 662], [566, 542], [728, 548], [523, 429], [677, 431]];   // = Codex R665 12/02 早朝 soldier_feet（五兵齐跪按这五个位置画）
-  let P5J = null, EJ = null; fetch('r666/p5.json?v=1').then(r => r.json()).then(j => { P5J = j; }).catch(() => {}); fetch('r666/e.json?v=1').then(r => r.json()).then(j => { EJ = j; }).catch(() => {});
+  let P5J = null, EJ = null; fetch('r666/p5.json?v=2').then(r => r.json()).then(j => { P5J = j; }).catch(() => {}); fetch('r666/e.json?v=1').then(r => r.json()).then(j => { EJ = j; }).catch(() => {});
   const ART = { 卒: 'zu', 骑: 'qi', 校尉: 'xiaowei' };
   function initP5(b, M) { const e = M.e; clearP4(b, M); M.p4 = null;
     try { const A = R651.r663().AU; if (P5J && A && A.p5 && A.p5.back && A.p5.back.n) { M.p5back = A.p5.back; A.p5.back = { n: 1, crop: [0, 0, 0, 0] };   /* 换成空层（同一张已有的第 1 帧、零尺寸），r651 照常预载不报错 */ const bb = b; const iv = setInterval(() => { if (B() !== bb) { clearInterval(iv); A.p5.back = M.p5back; } }, 500); } } catch (er) {} e.maxmp = 100; e.mp = C.P5_MP0; M.p5 = { a: 0, moon: 0, night: false, bind: null, sol: [], alive: new Map() }; for (const u of heroes(b)) M.p5.alive.set(u, u.alive); LOG.push(['p5init']); }
@@ -218,13 +218,17 @@
       ctx.strokeStyle = h._r666h.kind === 'neck' ? '#ff9a8a' : '#fff2c0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, ICON / 2 + 1, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (h._r666h.kind === 'neck' ? h._r666h.t / C.NECK_TURNS : h.hp / h.maxhp)); ctx.stroke();
       if (sel) { ctx.strokeStyle = `rgba(255,242,192,${.6 + .4 * Math.sin(t * 8)})`; ctx.lineWidth = 2; ctx.strokeRect(R2.x - 4, R2.y - 4, ICON + 8, ICON + 8); }
       ctx.restore(); } }
-  const preC = k => { const c = P5J && P5J.clips[k]; if (c) for (let f = 0; f < c.n; f++) img4('p5/' + k + '/' + p3(f + 1) + '.webp'); };
+  // 光效版（作者 12-10 要光效风格）：有就用，滤色叠加
+  const LMAP = { kneel: 'kneelL', mao_idle: 'mao_idleL', mao_exec: 'mao_execL', mao_ans: 'mao_ansL', moon_full: 'moon_fullL', moon_drain: 'moon_drainL', court_sol: 'court_solL', court_light: 'court_fx', moon_up0: 'moon_upL0', moon_up1: 'moon_upL1', moon_up2: 'moon_upL2', moon_up3: 'moon_upL3', moon_up4: 'moon_upL4' };
+  const LK = k => (P5J && LMAP[k] && P5J.clips[LMAP[k]]) ? LMAP[k] : k;
+  const preC = k0 => { const k = LK(k0), c = P5J && P5J.clips[k]; if (c) for (let f = 0; f < c.n; f++) img4('p5/' + k + '/' + p3(f + 1) + '.webp'); };
   const chest = u => ({ x: u.x + (u.ox || 0), y: u.y + (u.oy || 0) - (u.h || 230) * .55 });
   // 一段 p5 帧：o.anchor 给了就按单位脚底挂（局部画布锚点 + 缩放），否则按战场坐标
-  function p5Draw(k, t0, o = {}) { const c = P5J.clips[k]; if (!c) return false; let f = Math.floor((nowS() - t0) * 24); if (f < 0) f = 0; if (f >= c.n) { if (c.loop) f %= c.n; else return false; }
+  function p5Draw(k0, t0, o = {}) { const k = LK(k0), c = P5J.clips[k]; if (!c) return false; let f = Math.floor((nowS() - t0) * 24); if (f < 0) f = 0; if (f >= c.n) { if (c.loop) f %= c.n; else return false; }
     const im = img4('p5/' + k + '/' + p3(f + 1) + '.webp') || (o.last && o.last[k]); if (!im) return true; if (o.last) o.last[k] = im;
+    const sb = c.blend === 'screen'; if (sb) { ctx.save(); ctx.globalCompositeOperation = 'screen'; }
     if (o.u) { const u = o.u, sc = o.sc || 1, fx0 = u.x + (u.ox || 0), fy0 = u.y + (u.oy || 0); ctx.drawImage(im, fx0 + (c.x - o.anchor[0]) * sc, fy0 + (c.y - o.anchor[1]) * sc, c.w * sc, c.h * sc); }
-    else ctx.drawImage(im, c.x, c.y, c.w, c.h); return true; }
+    else ctx.drawImage(im, c.x, c.y, c.w, c.h); if (sb) ctx.restore(); return true; }
   function bindXf(A, Bp, fn) { const R0 = P5J.bind_ref, A0 = R0[0], B0 = R0[1], th = Math.atan2(Bp.y - A.y, Bp.x - A.x) - Math.atan2(B0[1] - A0[1], B0[0] - A0[0]), sc = Math.hypot(Bp.x - A.x, Bp.y - A.y) / Math.hypot(B0[0] - A0[0], B0[1] - A0[1]);
     ctx.save(); ctx.translate(A.x, A.y); ctx.rotate(th); ctx.scale(sc, sc); ctx.translate(-A0[0], -A0[1]); try { fn(); } finally { ctx.restore(); } }
   const L5 = {};
