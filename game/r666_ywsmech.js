@@ -133,7 +133,7 @@
   const LOG = [];
 
   // ---------- Codex R665 正式素材（r666/：七剑分层 sw/、护命 hm/、灵潮条 / 状态图标 / 最后 60 秒暗角 ui/、九首坐标 heads.json；帧按 0.5 存，画回原尺寸）----------
-  const AV = '?v=2', AIM = {}, pad3 = n => String(n).padStart(3, '0');
+  const AV = '?v=3', AIM = {}, pad3 = n => String(n).padStart(3, '0');
   const aimg = p => { let im = AIM[p]; if (!im) { im = AIM[p] = new Image(); im.decoding = 'async'; im.src = 'r666/' + p + AV; } return im.complete && im.naturalWidth ? im : null; };
   let SWJ = null, HMJ = null, BJ = null;
   fetch('r666/b.json' + AV).then(r => r.json()).then(j => { BJ = j; }).catch(() => {});
