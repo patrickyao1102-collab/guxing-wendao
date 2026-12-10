@@ -57,6 +57,22 @@
       ['候选3', '平静而决绝，像早已下定决心', 'shenle_timing_3'],
       ['候选4', '压低声音，毫不犹豫', 'shenle_timing_4']]],
   ];
+  // 12-10 再追加：殷无赦两句新台词（r666 的 ywsm_hint7 / ywsm_precap），参考音频 ref_yinwushe（人形帝王声线），每句一条录音连念四遍（末尾「好。」切掉）。
+  //   文件在 r657/vo/<台词id>_c1..c4.mp3；游戏里默认用候选 1（复制成 r657/vo/<台词id>.mp3，登记在 r657_bossaudio.js DATA）。响度：七剑暗示约 -18.5 LUFS（同 yws_* 平均），超时跪下约 -16.5（同 ywsm_rage 那几句怒吼）。
+  const YWS2 = [
+    ['殷无赦·七剑暗示 配音候选', '“七剑，皆是朕所赐。你们镇得住几把，到头来，便要还朕几分。”', 'ywsm_hint7', [
+      ['候选1（游戏默认）', '缓慢，意味深长，后半句带一丝讥诮'],
+      ['候选2', '平静傲然，一字一顿，末尾轻轻落下带嘲弄'],
+      ['候选3', '低沉缓慢，居高临下地提点'],
+      ['候选4', '慢条斯理，玩味讥诮，语调起伏最大']]],
+    ['殷无赦·超时跪下 配音候选', '“朕没工夫陪你们耗。这朝——不审了，都给朕跪下！”', 'ywsm_precap', [
+      ['候选1（游戏默认）', '前半句冷淡不耐烦，后半句怒吼（收着，怒意最轻）'],
+      ['候选2', '先厌倦冷笑，越说越怒，最后咆哮'],
+      ['候选3', '压着火气，最后暴喝（爆发最猛）'],
+      ['候选4', '冷冷开口，突然翻脸暴怒（前冷后爆，反差最大）']]],
+  ];
+  try { const L = window.VOICE_LAB || (window.VOICE_LAB = []);
+    for (const [g, line, id, arr] of YWS2) arr.forEach(([n, d], i) => L.push({ group: g + '（小云雀 12-10）', name: n, desc: line + ' ' + d, src: 'r657/vo/' + id + '_c' + (i + 1) + '.mp3' })); } catch (e) {}
   try {
     const L = window.VOICE_LAB || (window.VOICE_LAB = []);
     for (const [g, line, arr] of NEW2.concat(NEW)) for (const [n, d, f] of arr) L.push({ group: g + '（小云雀 12-10）', name: n, desc: line + ' ' + d, src: D + f + '.mp3' });
@@ -66,5 +82,6 @@
   } catch (e) {}
   window.R678_VO = { linxue_xueluohuichun: LX.map(x => D + x[2] + '.mp3'), shenle_ult: SL.map(x => D + x[2] + '.mp3'),
     shenle_tianlai: NEW[0][2].map(x => D + x[2] + '.mp3'), shenle_jiyin: NEW[1][2].map(x => D + x[2] + '.mp3'), shenle_timing: NEW[2][2].map(x => D + x[2] + '.mp3'),
-    shenle_wanlai: NEW2[0][2].map(x => D + x[2] + '.mp3'), shenle_fengxian: NEW2[1][2].map(x => D + x[2] + '.mp3'), shenle_huihun: NEW2[2][2].map(x => D + x[2] + '.mp3') };
+    shenle_wanlai: NEW2[0][2].map(x => D + x[2] + '.mp3'), shenle_fengxian: NEW2[1][2].map(x => D + x[2] + '.mp3'), shenle_huihun: NEW2[2][2].map(x => D + x[2] + '.mp3'),
+    ywsm_hint7: [1, 2, 3, 4].map(i => 'r657/vo/ywsm_hint7_c' + i + '.mp3'), ywsm_precap: [1, 2, 3, 4].map(i => 'r657/vo/ywsm_precap_c' + i + '.mp3') };
 })();

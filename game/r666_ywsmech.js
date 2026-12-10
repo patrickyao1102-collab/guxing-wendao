@@ -93,9 +93,9 @@
     ywsm_mfail_1: '剑……散了。也罢，朕换个法子审你们。', ywsm_mfail_2: '剑不成阵，那便回朝堂上来。',
     ywsm_mok_1: '七剑归一——此剑，便是朕八百年的冥光！', ywsm_mok_2: '剑都还在？好——连同这具人身，一并还给九幽。',
     ywsm_mwipe_1: '满天之剑，尽归朕手。你们，连灰都不必留。', ywsm_mwipe_2: '七剑归一，无一人可站——退朝。',
-    // 御驾亲征暗示（第 3 道口谕后说一次；待配音——r657 没登记前只出字幕）
+    // 御驾亲征暗示（第 3 道口谕后说一次；12-10 已配音，r657 登记，候选见 r678 声音测试）
     ywsm_hint7: '七剑，皆是朕所赐。你们镇得住几把，到头来，便要还朕几分。',
-    // P1+P2 超时强进 P3（待配音）
+    // P1+P2 超时强进 P3（12-10 已配音，r657 登记，候选见 r678 声音测试）
     ywsm_precap: '朕没工夫陪你们耗。这朝——不审了，都给朕跪下！',
     ywsm_back_1: '收剑。玉玺——起。', ywsm_back_2: '朕重新坐回去，你们再跪一次。',
     // 狂暴
@@ -297,7 +297,7 @@
   function startEnrage(M) { if (M.enT0) return; M.enT0 = nowS(); LOG.push(['enrageStart', +(performance.now() / 1000).toFixed(2)]); }
   // P1+P2 超时：全队扣 PRE_PEN（必中），收剑 / 收玺直接进 P3（同七剑归一后的解锁流程，变身时照常再扣 10%）
   async function preCap(e, b, M) { M.preCapped = true; LOG.push(['preCap', M.mode]); line('ywsm_precap', 4.4);
-    try { floatText(e.x + 40, e.y - 360, '帝君不耐', '#ff9a7a', 56, 1.3, BRUSH); } catch (er) {} await wait(1200); if (B() !== b) return;
+    try { floatText(e.x + 40, e.y - 360, '帝君不耐', '#ff9a7a', 56, 1.3, BRUSH); } catch (er) {} await wait(5000); if (B() !== b) return;
     S.shake = 18; try { S.flash = .5; S.flashColor = '#e6d0ff'; } catch (er) {}
     for (const P of alive(b)) { burst(P.x, P.y - P.h * .5, ['#e6d0ff', '#fff', '#9a7acc'], 40); hitHero(P, P.maxhp * PRE_PEN, {}); }
     if (M.sw) for (const s of M.sw.arr) s.st = 'gone';
