@@ -17,7 +17,7 @@
   const CFG = { K: 2.7, DPS: 1.5, P_ATK: .55, PITY: 3, SK_CHAIN: 2, BIG_GAP: 2, MOB_K: 1.3, CTRL_CD: 4, BIG_W: .45, HERO_RATIO: 1.6, K_MAX: 7,
     // 按首领 + 形态单独定「出手频率 ≥ 我方平均每人的几倍」（形态序号从 0 起；0 = 这一形态不提速，副轨关闭、伤害不补偿）。没写的首领 / 形态用 HERO_RATIO。
     // 键：yws = 殷无赦，mz = 庙祝，tw_bianhua / tw_baihu / tw_longnv / tw_fenyu = 一至四层，jiao = 寒蛟，其他首领用它的 _id（妖王）或 default
-    RATIO_BY: { yws: [0.6, 2.0, 1.6, 1.6, 1.6] } };   // 作者 12-10：殷无赦 P1 临朝·托玺「帝王坐朝」保持原速；P2 御驾·亲征「猛快」≥2 倍；P3–P5 ≥1.6 倍   // HERO_RATIO：首领出手频率至少是我方平均每人的几倍（不足时自动提高 K）
+    RATIO_BY: { yws: [0.85, 2.0, 1.6, 1.6, 1.6] } };   // 作者 12-10：殷无赦 P1 临朝·托玺「帝王坐朝」保持原速；P2 御驾·亲征「猛快」≥2 倍；P3–P5 ≥1.6 倍   // HERO_RATIO：首领出手频率至少是我方平均每人的几倍（不足时自动提高 K）
   const API = window.R684 = { CFG, OFF: false };
   const B = () => (typeof battle !== 'undefined' && battle) || null;
   const nowS = () => performance.now() / 1000;
