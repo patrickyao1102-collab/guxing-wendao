@@ -6,9 +6,9 @@
         "loop": true
       },
       "attack": {
-        "n": 12,
+        "n": 36,
         "loop": false,
-        "hit": 7
+        "hit": 20
       },
       "hit": {
         "n": 24,
@@ -25,9 +25,9 @@
         "loop": true
       },
       "attack": {
-        "n": 12,
+        "n": 36,
         "loop": false,
-        "hit": 7
+        "hit": 20
       },
       "hit": {
         "n": 24,
@@ -44,9 +44,9 @@
         "loop": true
       },
       "attack": {
-        "n": 12,
+        "n": 36,
         "loop": false,
-        "hit": 6
+        "hit": 20
       },
       "hit": {
         "n": 24,
@@ -63,9 +63,9 @@
         "loop": true
       },
       "attack": {
-        "n": 12,
+        "n": 36,
         "loop": false,
-        "hit": 7
+        "hit": 20
       },
       "hit": {
         "n": 24,
@@ -82,9 +82,9 @@
         "loop": true
       },
       "attack": {
-        "n": 16,
+        "n": 36,
         "loop": false,
-        "hit": 9
+        "hit": 20
       },
       "hit": {
         "n": 24,
@@ -101,9 +101,9 @@
         "loop": true
       },
       "attack": {
-        "n": 16,
+        "n": 36,
         "loop": false,
-        "hit": 8
+        "hit": 20
       },
       "hit": {
         "n": 24,

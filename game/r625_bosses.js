@@ -4,10 +4,10 @@
 // 地图：键名 'r625:zhang' / 'r625:linzs' / 'r625:mask'，另外按原来的键换：张长老（r135 的 _r135==='elder'，滑倒那段不换）、n_linzhenshan → 林震山、n_xguard 系里名字叫「蒙面人」的。
 (function () {
   if (typeof drawUnit !== 'function') return;
-  const V = '?v=3', IMR = {}; let M = null;   // R664 12-10：出手换回旧版大弓步（12/16 帧，meta 带命中帧），待机/受击/倒下仍是 R660 补帧版
+  const V = '?v=4', IMR = {}; let M = null;   // R664 第三项 12-10：出手换 Codex 按旧版大弓步重画的 36 帧（1.5 秒，第 20 帧命中，meta 带命中帧），待机/受击/倒下仍是 R660 补帧版
   fetch('r625/meta.json' + V).then(r => r.json()).then(j => { M = j; }).catch(() => {});
   const img = p => { let im = IMR[p]; if (im && im.complete && !im.naturalWidth && performance.now() - im._t > 1500 && (im._n || 0) < 6) { const n = (im._n || 0) + 1; im = null; IMR['_n' + p] = n; }
-    if (!im) { im = IMR[p] = document.createElement('img'); im._t = performance.now(); im._n = IMR['_n' + p] || 0; im.src = 'r625/' + p + V + (im._n ? '&r=' + im._n : ''); } return im.complete && im.naturalWidth ? im : null; };
+    if (!im) { im = IMR[p] = document.createElement('img'); im._t = performance.now(); im._n = IMR['_n' + p] || 0; im.src = 'r625/' + p + V + (im._n ? '&r=' + im._n : ''); if (im.decode) im.decode().catch(() => {}); } return im.complete && im.naturalWidth ? im : null; };
   const idOf = u => { if (!u || u.side !== 'enemy') return null; const n = u.name || '';
     if (n === '蒙面人') return 'mask'; if (n === '方烈' || u.key === 'e_fanglie') return 'fanglie'; if (n === '炼魂谷头目' || u.key === 'e_xxboss') return 'toumu';
     if (/^邪修弟子/.test(n)) return 'dizi'; if (n === '尸傀' || /^e_corpse/.test(u.key || '')) return 'corpse'; if (n === '阴魂' || /^e_ghost/.test(u.key || '')) return 'ghost'; return null; };
