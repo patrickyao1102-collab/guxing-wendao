@@ -132,7 +132,7 @@
   const IM6 = {}, img6 = p => { let im = IM6[p]; if (!im) { im = IM6[p] = new Image(); im.decoding = 'async'; im.src = 'r651/fx663/' + p + '?v=12'; } return im.complete && im.naturalWidth ? im : null; };
   function atkFx(b, t0) { let F6 = null; try { F6 = R651.r663().F6; } catch (er) {} const ca = p5AtkClip(P5ATK.e), hitT = ((ca && ca.hit) || 16) - 1;
     for (const P of alive(b)) { const key = /云霆/.test(P.name || '') ? 'attack_yt' : /林雪/.test(P.name || '') ? 'attack_lx' : null;
-      if (key && F6 && F6[key]) { const X = F6[key]; for (let f = 0; f < X.n; f++) for (const L of ['back', 'front']) if (X[L][f]) img6(key + '/' + L + '/' + p3(f + 1) + '.webp'); AQ.push({ key, t0 }); }
+      if (key && F6 && F6[key]) { const X = F6[key]; for (let f = 0; f < X.n; f++) for (const L of ['back', 'front']) if (X[L][f]) img6(key + '/' + L + '/' + p3(f + 1) + '.webp'); AQ.push({ key, t0: t0 + ((window.R691 && R691.lag) ? R691.lag('p5_attack') / 24 : 0) }); }
       else if (!/叶孤星/.test(P.name || '') || !F6) setTimeout(() => { try { if (B() !== b || !P.alive) return; const c = chest(P); burst(c.x, c.y, ['#c79bff', '#fff', '#6a3aa0'], 36); if (typeof fx === 'function') fx('fx3_burst_violet', { x: c.x, y: c.y, scale: .8, alpha: 1.2 }); } catch (er) {} }, Math.max(0, (t0 + hitT / 24 - nowS()) * 1000)); } }
   function drawAQ(L) { const t = nowS(); let F6 = null; try { F6 = R651.r663().F6; } catch (er) {} if (!F6) { AQ.length = 0; return; }
     for (let i = AQ.length - 1; i >= 0; i--) { const q = AQ[i], X = F6[q.key], f = Math.floor((t - q.t0) * 24 + 1e-6); if (!X || f >= X.n) { if (L === 1) AQ.splice(i, 1); continue; } if (f < 0) continue;

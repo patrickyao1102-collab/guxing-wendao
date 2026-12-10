@@ -9,11 +9,11 @@
   const V = '?v=12', REF = [326, 504], FPS = 24;
   // 作者 12-10：首领站位和我方不搭 → 脚底从 Codex 参考站位 (326,504) 挪到 (360,565)、整体放大 1.15 倍。素材仍按参考站位算，画的时候整体换算：屏幕 = 脚底 + (参考坐标 − REF) × K
   const FOOT = [360, 565], K = 1.15; let IX = null;
-  fetch('r651/index.json' + V).then(r => r.json()).then(j => { IX = j; }).catch(() => {});
+  fetch('r651/index.json' + V).then(r => r.json()).then(j => { IX = window.R691 && R691.patch ? R691.patch(j) : j; })   // R691：P2/P3/P5 补帧版动作（只进测试版）改帧数 / 命中帧.catch(() => {});
   const IMR = {};
   const img = p => { let im = IMR[p];
     if (im && im.complete && !im.naturalWidth && performance.now() - im._t > 2500 && (im._n || 0) < 5) { IMR['_n' + p] = (im._n || 0) + 1; im = null; }
-    if (!im) { im = IMR[p] = new Image(); im._t = performance.now(); im._n = IMR['_n' + p] || 0; im.decoding = 'async'; im.src = 'r651/' + p + V + (im._n ? '&r=' + im._n : ''); }
+    if (!im) { im = IMR[p] = new Image(); im._t = performance.now(); im._n = IMR['_n' + p] || 0; im.decoding = 'async'; im.src = ((window.R691 && R691.src && R691.src(p)) || 'r651/' + p) + V + (im._n ? '&r=' + im._n : ''); }
     return im.complete && im.naturalWidth ? im : null; };
   const pad = n => String(n).padStart(3, '0');
   const isYws = u => u && u.side === 'enemy' && (u._yws || (u._mkP && /^yinwushe_f/.test(u._mkP[0] || '')));
@@ -50,7 +50,8 @@
   // 和按三人站位画好的（朕言即律、退朝）不动；万戈齐发原本就斜落在三人身上也不动；铁蹄踏朝的冲击波从首领脚下扩散，按首领新脚底放大 1.3 倍让它扫到三人。单体招一律整层挪到目标脚下。
   const RET = { p2_skill1: [933, 318, 441], p2_skill2: [944, 358, 420], p5_bow: [900, 460, 549], p5_moon: [900, 455, 345], p5_night: [887, 312, 349] };
   const CORR = { p2_attack: [-25, 190] };   // 飞剑直刺命中帧剑光画在叶孤星头顶上方约 200 像素：往下挪到胸口
-  function startFx(key, u, target) { const X = IX && IX.fx[key]; if (!X) return; let dx = 0, dy = 0; if (target === 'self') { FXQ.push({ key, t0: now(), dx: 0, dy: 0, self: u }); return; }
+  const LAG = key => { try { return window.R691 && R691.lag ? R691.lag(key) / FPS : 0; } catch (e) { return 0; } };   // R691 补帧版动作变长：特效晚起手这么多帧，命中帧仍与人物命中帧对齐
+  function startFx(key, u, target) { const X = IX && IX.fx[key]; if (!X) return; let dx = 0, dy = 0; const now = () => performance.now() / 1000 + LAG(key); if (target === 'self') { FXQ.push({ key, t0: now(), dx: 0, dy: 0, self: u }); return; }
     const hs = ((battle && battle.heroes) || []).filter(h => h.alive);
     if (target) { dx = target.x - FEET[0][0] + (CORR[key] ? CORR[key][0] : 0); dy = target.y - FEET[0][1] + (CORR[key] ? CORR[key][1] : 0); }   // 单体：参考落点画在叶孤星身上，打谁就整层挪到谁脚下
     else if (key === 'p4_stomp') { FXQ.push({ key, t0: now(), dx: 0, dy: 0, T: { ax: 330, ay: 560, cx: u.x, cy: u.y, s: 1.3 } }); return; }
@@ -61,7 +62,7 @@
     FXQ.push({ key, t0: now(), dx, dy }); }
   drawFx = (orig => function (layer) { const r = orig.apply(this, arguments);
     if ((layer || 0) === 1 && FXQ.length && typeof battle !== 'undefined' && battle) { const t = now();
-      for (let i = FXQ.length - 1; i >= 0; i--) { const q = FXQ[i], X = IX.fx[q.key], f = Math.floor((t - q.t0) * FPS + 1e-6); if (f >= X.n) { FXQ.splice(i, 1); continue; }
+      for (let i = FXQ.length - 1; i >= 0; i--) { const q = FXQ[i], X = IX.fx[q.key], f = Math.floor((t - q.t0) * FPS + 1e-6); if (f >= X.n) { FXQ.splice(i, 1); continue; } if (f < 0) continue;
         const im = img(fxPath(q.key, f)) || q.lim; if (!im) continue; q.lim = im;
         ctx.save(); if (X.blend !== 'normal') ctx.globalCompositeOperation = 'lighter'; const k = W / 1280; if (q.self) { ctx.translate((q.self.x + (q.self.ox || 0)) * k, (q.self.y + (q.self.oy || 0)) * k); ctx.scale(K, K); ctx.translate(-REF[0] * k, -REF[1] * k); } else if (q.T) { ctx.translate(q.T.cx * k, q.T.cy * k); ctx.scale(q.T.s, q.T.s); ctx.translate(-q.T.ax * k, -q.T.ay * k); } if (X.crop) ctx.drawImage(im, (X.crop[0] + q.dx) * k, (X.crop[1] + q.dy) * k, X.crop[2] * k, X.crop[3] * k); else ctx.drawImage(im, q.dx * k, q.dy * k, W, H); ctx.restore(); } }
     return r; })(drawFx);
@@ -269,7 +270,7 @@
     if (F.id === 'p5' && F6) for (const k in F6) for (const Ly of ['back', 'front']) F6[k][Ly].forEach((b, f) => { if (b) L.push('fx663/' + k + '/' + Ly + '/' + pad(f + 1) + '.webp'); }); return L; }
   // P5 四招：back 画在人物后（drawFx 0），front 画在人物前（drawFx 1）；单体招按目标选 Codex 给的三套落点（叶孤星 / 云霆 / 林雪）
   const F6Q = [];
-  function start663(k, target) { if (!F6) return false; let key = k; if (k === 'attack' && target) { if (/云霆/.test(target.name || '')) key = 'attack_yt'; else if (/林雪/.test(target.name || '')) key = 'attack_lx'; } if (!F6[key]) return false; F6Q.push({ key, t0: now() }); return true; }
+  function start663(k, target) { if (!F6) return false; let key = k; if (k === 'attack' && target) { if (/云霆/.test(target.name || '')) key = 'attack_yt'; else if (/林雪/.test(target.name || '')) key = 'attack_lx'; } if (!F6[key]) return false; F6Q.push({ key, t0: now() + LAG('p5_' + k) }); return true; }
   function draw663(L) { const t = now(); for (let i = F6Q.length - 1; i >= 0; i--) { const q = F6Q[i], X = F6[q.key], f = Math.floor((t - q.t0) * FPS + 1e-6); if (f >= X.n) { if (L === 1) F6Q.splice(i, 1); continue; } if (f < 0) continue;
       const b = X[L ? 'front' : 'back'][f]; if (!b) continue; const im = img('fx663/' + q.key + '/' + (L ? 'front' : 'back') + '/' + pad(f + 1) + '.webp'); if (!im) continue; const k = W / 1280;
       ctx.drawImage(im, (X.org[0] + b[0]) * k, (X.org[1] + b[1]) * k, b[2] * k, b[3] * k); } }
