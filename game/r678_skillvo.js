@@ -21,11 +21,31 @@
     ['候选3', '空灵而有气势', 'shenle_jimie_3'],
     ['候选4', '清亮，充满仙气（另一条录音）', 'shenle_jimie_4'],
   ];
+  // 12-10 追加：神乐三个新技能，同样用统一音色版五招拼的参考音频，每招一条录音连念四遍（末尾「好。」切掉）
+  const NEW = [
+    ['神乐·天籁 喊招候选（治疗大招）', '“九音录，天籁！”', [
+      ['候选1', '庄重圣洁，温柔有力 · 音色最接近统一音色版', 'shenle_tianlai_1'],
+      ['候选2', '宏大舒展，充满仙气', 'shenle_tianlai_2'],
+      ['候选3', '温柔而坚定，像在守护同伴', 'shenle_tianlai_3'],
+      ['候选4', '明亮有力，气势恢宏', 'shenle_tianlai_4']]],
+    ['神乐·疾音 喊招候选（辅助加速）', '“九音录，疾音！”', [
+      ['候选1', '轻盈灵动，略带笑意 · 音色最接近统一音色版', 'shenle_jiyin_1'],
+      ['候选2', '轻快利落', 'shenle_jiyin_2'],
+      ['候选3', '短促果断', 'shenle_jiyin_3'],
+      ['候选4', '干脆有精神', 'shenle_jiyin_4']]],
+    ['神乐·心弦替命 喊招候选（替队友挡致死一击）', '“心弦，替命！”', [
+      ['候选1', '坚定，带一点决绝', 'shenle_timing_1'],
+      ['候选2', '决然有力', 'shenle_timing_2'],
+      ['候选3', '平静而决绝，像早已下定决心', 'shenle_timing_3'],
+      ['候选4', '压低声音，毫不犹豫', 'shenle_timing_4']]],
+  ];
   try {
     const L = window.VOICE_LAB || (window.VOICE_LAB = []);
+    for (const [g, line, arr] of NEW) for (const [n, d, f] of arr) L.push({ group: g + '（小云雀 12-10）', name: n, desc: line + ' ' + d, src: D + f + '.mp3' });
     for (const [n, d, f] of LX) L.push({ group: '林雪·雪落回春 喊招候选（小云雀 12-10）', name: n, desc: '“雪落，回春。” ' + d, src: D + f + '.mp3' });
     L.push({ group: '神乐·寂灭仙曲 统一音色补录（小云雀 12-10）', name: '现用（即梦旧版）', desc: '游戏里现在用的 lib_n_jm0，对比用', src: (window.BGM29 && BGM29.src) ? BGM29.src('lib_n_jm0') : 'lib29/n_jm0.mp4' });
     for (const [n, d, f] of SL) L.push({ group: '神乐·寂灭仙曲 统一音色补录（小云雀 12-10）', name: n, desc: '“九音录，寂灭仙曲！” ' + d, src: D + f + '.mp3' });
   } catch (e) {}
-  window.R678_VO = { linxue_xueluohuichun: LX.map(x => D + x[2] + '.mp3'), shenle_ult: SL.map(x => D + x[2] + '.mp3') };
+  window.R678_VO = { linxue_xueluohuichun: LX.map(x => D + x[2] + '.mp3'), shenle_ult: SL.map(x => D + x[2] + '.mp3'),
+    shenle_tianlai: NEW[0][2].map(x => D + x[2] + '.mp3'), shenle_jiyin: NEW[1][2].map(x => D + x[2] + '.mp3'), shenle_timing: NEW[2][2].map(x => D + x[2] + '.mp3') };
 })();
