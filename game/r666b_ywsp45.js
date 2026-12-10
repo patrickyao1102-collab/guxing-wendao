@@ -34,6 +34,10 @@
     MP_SINGLE: 3, MP_AOE: 6, MP_BIG: 10, BIG: new Set(['bow', 'night']),   // 首领出招耗蓝（血月坠落不耗）
     SUMMON_EVERY: 2, XIAOWEI_EVERY: 4, COURT_MAX: 5, BIND_EVERY: 4, MAO_EVERY: 3,   // 每出手 2 次召 1 个卒 / 骑；每出手 4 次另召 1 个校尉；殿上 5 个早朝（绑印的也算）
     XIAOWEI_DEF: .2, KILL_MP: 5,   // 每个活着的校尉给首领 +20% 防；杀一个阴兵首领 -5% 蓝
+    // 作者 12-10 追加：P5 普攻「阴兵出阵」改群攻，三人都挨打。每人 = 原单体普攻（倍率 1.0）的 58%：
+    //   三人合计约 1.74 倍于原单体普攻——全队压力明显上去，但单人被连点的爆发比原来低四成多，不会因为普攻多了就突然秒人；
+    //   P5 本来就有血月 / 早朝 / 点卯这些按比例的大伤害，普攻只当「持续掉血」。r684 提速的 ×DMG（每下 1.2/K）照常叠在上面（它只按出手频率补偿每秒伤害，不管单体群体）。
+    P5_ATK_AOE: .58, AOE_BASE: .72,   // AOE_BASE = r651 群攻分支自带的倍率（.72/段），在 dmgCalc 里换算成 .58
   };
   const KIND = { yan: { n: '焰首', c: '#ff6a4a', wx: 'huo' }, shuang: { n: '霜首', c: '#8fe0ff', wx: 'shui' }, hun: { n: '魂首', c: '#b48cff', wx: null }, neck: { n: '断颈', c: '#8a4a4a', wx: null } };
   const LOG = R666.LOG, B = () => (typeof battle !== 'undefined' && battle) || null;
@@ -101,8 +105,10 @@
     mpAdd(M, got * C.DRAIN_GAIN); if (P5.moon === C.MOON_MAX - 1) line('ywsm_p5_moonwarn');
     if (P5J && P5.moon <= 5) { P5.mfx = { k: 'moon_up' + (P5.moon - 1), t0: nowS() }; preC(P5.mfx.k); if (got > 0) { P5.drain = nowS(); preC('moon_drain'); } }
     const willMoon = P5.moon >= C.MOON_MAX, night = P5.night; if (willMoon) R651.force.unshift('moon'); else if (night) R651.force.unshift('night');
-    const seen = new Set(), iv = setInterval(() => { try { seen.add(R651.st(e).clip); } catch (er) {} }, 30); let r;
-    try { r = await orig.apply(self, args); } finally { clearInterval(iv); }
+    const ca = p5AtkClip(e), tg0 = ca ? ca.target : null; if (ca) ca.target = '全队';   // 普攻改群攻：r651 按 target 含「全」走全队分支（只在这一次出手里改，出完还原）
+    P5ATK = { e, b, t0: -1, q: [] };
+    const seen = new Set(), iv = setInterval(() => { try { const s = R651.st(e); seen.add(s.clip); if (s.clip === 'attack' && P5ATK && P5ATK.t0 !== s.t0) { P5ATK.t0 = s.t0; atkFx(b, s.t0); } } catch (er) {} }, 30); let r;
+    try { r = await orig.apply(self, args); } finally { clearInterval(iv); if (ca) ca.target = tg0; P5ATK = null; }
     if (B() !== b) return r;
     // 首领出招耗蓝（血月坠落不耗）
     for (const k of seen) { if (k === 'idle' || k === 'hit' || k === 'moon' || k === 'death') continue; const c = clipName(e, k); mpAdd(M, -(C.BIG.has(k) ? C.MP_BIG : c && /全/.test(c.target || '') ? C.MP_AOE : C.MP_SINGLE)); }
@@ -119,6 +125,22 @@
     // 点卯
     if (P5.a % C.MAO_EVERY === 1) maoOn(b, M, R(alive(b).filter(P => !P._r666mao)));
     return r; }
+  // ---------- P5 普攻群攻（作者 12-10 追加）----------
+  // 特效暂用现有「阴兵出阵」：r651 自己放的那条飞向叶孤星站位；云霆 / 林雪 用 R663 已有的 attack_yt / attack_lx 两条同时起播；其余人（洛尘等）命中帧补一团紫爆。之后换 Codex 新特效。
+  let P5ATK = null; const AQ = [];
+  const p5AtkClip = e => { try { const F = R651.ix().forms[R651.st(e).form]; return F && F.id === 'p5' && F.anim && F.anim.clips.attack || null; } catch (er) { return null; } };
+  const IM6 = {}, img6 = p => { let im = IM6[p]; if (!im) { im = IM6[p] = new Image(); im.decoding = 'async'; im.src = 'r651/fx663/' + p + '?v=12'; } return im.complete && im.naturalWidth ? im : null; };
+  function atkFx(b, t0) { let F6 = null; try { F6 = R651.r663().F6; } catch (er) {} const ca = p5AtkClip(P5ATK.e), hitT = ((ca && ca.hit) || 16) - 1;
+    for (const P of alive(b)) { const key = /云霆/.test(P.name || '') ? 'attack_yt' : /林雪/.test(P.name || '') ? 'attack_lx' : null;
+      if (key && F6 && F6[key]) { const X = F6[key]; for (let f = 0; f < X.n; f++) for (const L of ['back', 'front']) if (X[L][f]) img6(key + '/' + L + '/' + p3(f + 1) + '.webp'); AQ.push({ key, t0 }); }
+      else if (!/叶孤星/.test(P.name || '') || !F6) setTimeout(() => { try { if (B() !== b || !P.alive) return; const c = chest(P); burst(c.x, c.y, ['#c79bff', '#fff', '#6a3aa0'], 36); if (typeof fx === 'function') fx('fx3_burst_violet', { x: c.x, y: c.y, scale: .8, alpha: 1.2 }); } catch (er) {} }, Math.max(0, (t0 + hitT / 24 - nowS()) * 1000)); } }
+  function drawAQ(L) { const t = nowS(); let F6 = null; try { F6 = R651.r663().F6; } catch (er) {} if (!F6) { AQ.length = 0; return; }
+    for (let i = AQ.length - 1; i >= 0; i--) { const q = AQ[i], X = F6[q.key], f = Math.floor((t - q.t0) * 24 + 1e-6); if (!X || f >= X.n) { if (L === 1) AQ.splice(i, 1); continue; } if (f < 0) continue;
+      const bx = X[L ? 'front' : 'back'][f]; if (!bx) continue; const im = img6(q.key + '/' + (L ? 'front' : 'back') + '/' + p3(f + 1) + '.webp'); if (!im) continue; const k = W / 1280;
+      ctx.drawImage(im, (X.org[0] + bx[0]) * k, (X.org[1] + bx[1]) * k, bx[2] * k, bx[3] * k); } }
+  drawFx = (orig => function (layer) { const L = layer || 0; try { if (L === 0 && AQ.length && B()) drawAQ(0); } catch (er) {} const r = orig.apply(this, arguments); try { if (L === 1 && AQ.length && B()) drawAQ(1); } catch (er) {} return r; })(drawFx);
+  // 伤害：r651 群攻分支每人 .72 → 换算成 C.P5_ATK_AOE（.58）
+  dmgCalc = (o => function (att, def, mult) { try { if (P5ATK && att === P5ATK.e && def && def.side === 'hero' && R651.st(att).clip === 'attack') arguments[2] = (mult == null ? 1 : mult) * C.P5_ATK_AOE / C.AOE_BASE; } catch (er) {} return o.apply(this, arguments); })(dmgCalc);
   function bindOn(b, M, h, m) { if (!h || !m) return; M.p5.bind = { h, m, free: false, sig: sigOf(h), fx: { k: 'bind_cast', t0: nowS() } }; preC('bind_cast'); preC('bind_hold'); ft(h, '君臣印', '#ffd86a', 40); ft(m, '君臣印', '#ffd86a', 36); line('ywsm_p5_bind'); LOG.push(['bind', h.name, m.name]); }
   function maoOn(b, M, h) { if (!h) return; h._r666mao = 1; h._r666maoFx = null; preC('mao_idle'); preC('mao_ans'); ft(h, '卯', '#ffd86a', 50); line('ywsm_p5_mao'); LOG.push(['mao', h.name]); }
   const sigOf = u => Object.keys(u.bx || {}).filter(x => u.bx[x].n > 0).sort().join(',') + '|' + (u._r666hm || 0) + '|' + (u.shield || 0);
@@ -264,7 +286,13 @@
   drawFx = (orig => function (layer) { try { const b = B(), M = b && b._r666; if (!(layer || 0) && M && M.p5 && b.state !== 'end') drawP5Back(b, M); } catch (e) {} const r = orig.apply(this, arguments); try { const b = B(), M = b && b._r666; if ((layer || 0) === 1 && M && b.state !== 'end') { if (M.p4) { for (const h of M.p4.heads) drawHead(h); drawIcons(M); } if (M.p5) drawP5(b, M); } } catch (e) {} return r; })(drawFx);
 
   // ================= 测试条按钮 =================
-  function jump(form) { const b = B(), M = b && b._r666; if (!M) { try { toast('先进殷无赦的战斗'); } catch (e) {} return; } const e = M.e, s = R651.st(e);
+  // 12-10 修：跳 P5 时「开场喊话又播一次」——① P1/P2 开局排在 r657 喊话队列里、还没念到的台词（灵潮起 / 玺在朕手 / 第一剑…）跳过去以后照样念出来；
+  //   ② 正在变身（r651 runTrans 还在跑）时硬跳，变身流程跑完会再把形态 / 变身台词改一遍，r657 又念一次转阶段 + 「众卿，平身」。
+  //   改为：正在变身就等变身演完再跳；跳的同时清掉队列里不属于目标阶段的首领台词。
+  async function jump(form) { const b = B(), M = b && b._r666; if (!M) { try { toast('先进殷无赦的战斗'); } catch (e) {} return; } const e = M.e, s = R651.st(e);
+    if (s.trans) { try { toast('等这次变身演完再跳', 1400); } catch (er) {} for (let i = 0; i < 300 && s.trans && B() === b; i++) await wait(50); if (B() !== b || b._r666 !== M) return; }
+    try { const A = window.R657, re = form === 4 ? /^(yws_p5_|ywsm_p5_)/ : /^(yws_p4_|ywsm_p4_)/; if (A && A.VQ) for (let i = A.VQ.length - 1; i >= 0; i--) if (!re.test(A.VQ[i].key)) A.VQ.splice(i, 1);
+      const m = e._r657; if (m) m.trans = false; } catch (er) {}
     M.lock = false; M.mode = 'free'; M.sw = null; M.noheal = false; M.caps.clear(); M.extra = false; e.hp = Math.floor(e.maxhp * (form === 3 ? .39 : .19)); s.form = form; s.clip = 'idle'; s.t0 = nowS(); s.pend = 0; s.last = null; s.trans = null;
     if (form === 4) { clearP4(b, M); M.p4 = null; } }
   function cutHead() { const M = B() && B()._r666; if (!M || !M.p4) { try { toast('不在 P4'); } catch (e) {} return; } const h = M.p4.heads.find(h => h.alive && h._r666h.kind !== 'neck'); if (!h) return; applyDamage(h, h.hp + 1, false); }

@@ -51,7 +51,7 @@
     if (H.from && TMAPS[H.from]) { const old = TMAPS[H.from].npcs.filter(n => !n.hidden); gone.add(H.from);
       old.forEach((n, i) => { const [c, r] = P(i === 0 ? 880 : 378, 560); Object.assign(n, { c, r, wander: false, face: 'down' }); HALL.npcs.push(n); });
       if (H.k === 'zheng') for (const n of HALL.npcs) if (n.name === '郑家丫鬟') n.talk = ['老爷在厅里见客，夫人在里屋做针线。', '里屋就从后头那道门进去。少侠要喝茶，我去沏。'];
-    } else { HALL.npcs.push(npc(880, 560, { name: H.host[0], cx: H.host[1], talk: H.host[2] }), npc(378, 560, { name: H.maid[0], cx: H.maid[1], talk: H.maid[2] })); }
+    } else if (H.host) { HALL.npcs.push(npc(880, 560, { name: H.host[0], cx: H.host[1], talk: H.host[2] }), npc(378, 560, { name: H.maid[0], cx: H.maid[1], talk: H.maid[2] })); }
     reg(H.wife[0]);
     IN.npcs.push(spot(980, 742, H.wife[0], sayAs(H.wife[0], H.wife[1])));
     HALL.npcs.push(spot(638, 612, '八仙桌', ['八仙桌是红木的，桌面嵌着一幅八仙过海的螺钿。主人和客人隔着它坐，谈生意，压得住场面。']),
@@ -61,6 +61,7 @@
       spot(246, 610, '书案', ['书案上摊着账本和一卷没写完的字，镇纸压着一张请帖。']),
       spot(1063, 640, '梳妆台', ['梳妆台上一面铜镜、一只胭脂盒，旁边插着一支银簪。']));
   }
+  // 12-10：上面 else if (H.host)——r257 民居没载到时（郑宅 / 宋宅不存在）郑府、宋府没有 host，原来读 H.host[0] 报「reading '0'」，整份大户人家后半截都没跑；现在跳过这两户的主人 / 丫鬟
   // 原来郑宅、宋宅那两扇门不用了（人已经搬进大户人家）
   CITY.doors = CITY.doors.filter(d => !gone.has(d.to));
 })();

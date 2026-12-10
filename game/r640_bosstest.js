@@ -27,12 +27,27 @@
     try { if (Array.isArray(S.party) && sn.party) S.party.splice(0, S.party.length, ...sn.party); else S.party = sn.party; } catch (e) {}
     for (const k of ['sk4', 'skillLv', 'allyEq']) { try { if (sn[k] === undefined) continue; S[k] = fillObj(S[k], sn[k]); } catch (e) {} }
     try { S.quest = sn.quest; } catch (e) {} }
+  // 12-10 录屏问题：测试战斗绕开结算链时，也把各首领 endBattle 包装里「等死亡动作 / 临终台词」那几层一并绕过了 → 首领一倒立刻黑屏。
+  //   这里补回来（只等、不发奖励不放剧情）：殷无赦（r651）/ 庙祝（r654）死亡动作播完、塔层首领（r474）消散完、r657 死亡配音念完、塔层首领 r473 临终台词说完。最多等 16 秒。
+  async function deathOut(b) { const T0 = performance.now(), now = () => performance.now() / 1000, cap = () => performance.now() - T0 > 16000;
+    const busy = () => { const n = now();
+      for (const u of b.enemies || []) { if (!u || u.side !== 'enemy') continue; const s = u._r651 || u._r654s;
+        if (s && (u._mkP || u._r654) && !u.alive && (!s.dead || n < s.deathEnd)) return true; }
+      try { if (window.R474POSE && R474POSE.left(b) > 0 && performance.now() - T0 < 2600 + 500) return true; } catch (e) {}
+      try { const A = window.R657; if (A && (A.busy() || (A.SUB.text && n < A.SUB.t0 + A.SUB.dur))) return true; } catch (e) {}
+      return false; };
+    await sleep(300);   // 让 r651 / r657 的每帧挂点先认出「首领倒了」（开始播死亡动作、念死亡台词）
+    while (!cap() && busy()) await sleep(100);
+    try { const R = window.R473, e = (b.enemies || []).find(u => u && u._tw), L = R && R.DEFEAT && b.cfg && R.DEFEAT[b.cfg.tower];
+      if (e && L && !b._r473d && typeof say === 'function') { b._r473d = 1; e._defeat = 1; for (const [w, t] of L) await say(w, t); } } catch (e) {}
+    await sleep(400); }
   // 测试战斗的收场：不走结算链
   function hookEnd() { if (typeof endBattle !== 'function' || endBattle.__r640) return;
     const o = endBattle; endBattle = async function (win) { const b = typeof battle !== 'undefined' ? battle : null;
       if (!(b && b._r640)) return o.apply(this, arguments);
       if (b._r640done) return; b._r640done = 1; b.state = 'end';
       await sleep(500);
+      if (win) { try { await deathOut(b); } catch (e) { console.warn('R640 deathOut', e); } }
       try { S.hero.hp = Math.max(1, b.P.hp); S.hero.mp = b.P.mp; } catch (e) {}
       battle = null; try { b.res(win ? 'r640' : false); } catch (e) {}
       try { toast(win ? '首领测试结束（测试战斗不发奖励、不记进度）' : '首领测试结束', 2200); } catch (e) {} };

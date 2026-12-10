@@ -320,7 +320,7 @@ function preloadDianxing(){
  return Promise.all([0,1].map(i=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{A['dx_atlas'+i]=im;ok();};im.onerror=no;im.src='sx_assets/dx_atlas'+i+'.webp';}))).then(()=>{
   for(const[k,cols,rows]of [[0,2,2],[1,3,2]]){const im=A['dx_atlas'+k],w=im.width/cols,h=im.height/rows;
    for(let i=0;i<cols*rows;i++){const cv=mk(w,h),g=cv.getContext('2d');g.drawImage(im,(i%cols)*w,Math.floor(i/cols)*h,w,h,0,0,w,h);
-    g.globalCompositeOperation='destination-in';for(const vertical of [false,true]){const size=vertical?h:w,gr=g.createLinearGradient(0,0,vertical?0:w,vertical?h:0);gr.addColorStop(0,'transparent');gr.addColorStop(14/size,'white');gr.addColorStop(1-14/size,'white');gr.addColorStop(1,'transparent');g.fillStyle=gr;g.fillRect(0,0,w,h);}A[(k?'dx_burst':'dx_meteor')+i]=cv;
+    g.globalCompositeOperation='destination-in';for(const vertical of [false,true]){const size=vertical?h:w,gr=g.createLinearGradient(0,0,vertical?0:w,vertical?h:0),eg=Math.min(.5,14/Math.max(1,size));/* 12-10：图没载到（1×1 占位）时 14/size 会超出 0–1 → IndexSizeError，夹到 ≤0.5；正常大图（≥28px）结果不变 */gr.addColorStop(0,'transparent');gr.addColorStop(eg,'white');gr.addColorStop(1-eg,'white');gr.addColorStop(1,'transparent');g.fillStyle=gr;g.fillRect(0,0,w,h);}A[(k?'dx_burst':'dx_meteor')+i]=cv;
    }
   }
  });

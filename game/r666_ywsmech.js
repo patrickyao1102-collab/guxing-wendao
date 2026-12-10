@@ -189,7 +189,7 @@
   function enterTide(b, M, back, via) { M.mode = 'tide'; M.form = 0; M.viaTrans = false; M.tide = 0; M.ints = 0; M.stagger = 0; M.rage = false; M.sw = null; M.noheal = false; M.caps.clear(); clearMinion(b, M);
     M.seal = { t0: nowS() }; const e = M.e;
     if (BJ) { const pre = via ? playBody(M, via, false, 'tide_start') : playBody(M, 'tide_start'); M.loopT0 = nowS() + pre + (via ? BJ.clips.tide_start.n / 24 : 0); preClip('b', BJ, 'tide_lo'); }
-    setTimeout(() => { try { if (B() !== b) return; floatText(e.x + 40, e.y - 360, '灵潮', '#ffe08a', 56, 1.3, BRUSH); burst(e.x, e.y - 320, ['#ffe08a', '#fff2c0', '#c9a35a'], 50); line(back ? 'ywsm_back' : 'ywsm_tide'); } catch (er) {} }, back ? 200 : 1600); }
+    setTimeout(() => { try { if (B() !== b || b._r666 !== M || M.mode !== 'tide') return; floatText(e.x + 40, e.y - 360, '灵潮', '#ffe08a', 56, 1.3, BRUSH); burst(e.x, e.y - 320, ['#ffe08a', '#fff2c0', '#c9a35a'], 50); line(back ? 'ywsm_back' : 'ywsm_tide'); } catch (er) {} }, back ? 200 : 1600); }
 
   function swordPos(i) { return { x: 866 + i * 60, y: 168 + (i % 2) * 16 }; }
   // 占位悬剑（等 R665）：剑身 + 剑格 + 剑柄，ang = 剑尖朝向；glow 光晕
@@ -207,7 +207,7 @@
     M.sw = { arr, n: 0, next: 1, pend: null, born: nowS() };
     arr[0].st = 'lit'; setTgt(arr[0], lowBias(b)); arr[0].t = nowS();
     M.noheal = true; M.caps.clear(); for (const u of heroes(b)) M.caps.set(u, u.alive ? u.hp : 0);
-    setTimeout(() => { try { if (B() !== b) return; for (const u of alive(b)) ft(u, '禁疗', '#ff7a7a', 36); line('ywsm_sw1'); } catch (er) {} }, viaTrans ? 2600 : 1600); }
+    setTimeout(() => { try { if (B() !== b || b._r666 !== M || M.mode !== 'sword') return; for (const u of alive(b)) ft(u, '禁疗', '#ff7a7a', 36); line('ywsm_sw1'); } catch (er) {} }, viaTrans ? 2600 : 1600); }
 
   // ---------- 五行：阴兵 ----------
   const WXN = () => window.WX5;
@@ -342,7 +342,7 @@
 
   // ---------- 我方出手：分类 + 判定 ----------
   let CUR = null;
-  const CTRL_K = new Set(['bingfeng', 'duopo', 'fb_fuyao']), ULT_CTRL = new Set(['daxue', 'jiutian']);
+  const CTRL_K = new Set(['bingfeng', 'duopo', 'fb_fuyao', 'shikong']), ULT_CTRL = new Set(['daxue', 'jiutian']);
   function tagOf(P, k) { try { const X = SK4 && SK4.X, w = who(P); if (X && X[w] && X[w][k]) return X[w][k]; } catch (e) {} return null; }
   function classify(rec, b) { const T = new Set(), k = rec.k, P = rec.P;
     let tag = ''; try { tag = (window.SK4 && SK4.TAG && SK4.TAG[k]) || ''; } catch (e) {} const xd = tagOf(P, k); if (xd && xd.tag) tag = xd.tag;
@@ -355,7 +355,8 @@
     if (rec.ctrl.size) T.add('kong');
     try { for (const u of heroes(b)) { const s0 = rec.snap.get(u); if (!s0) continue; const bx = Object.keys(u.bx || {}).filter(x => u.bx[x].n > 0).join(',');
         if (bx !== s0.bx && bx.length > s0.bx.length || (u.shield || 0) > s0.sh || (u._r666hm || 0) > s0.hm) T.add('zeng'); } } catch (e) {}
-    if (rec.wx) T.add('wx');
+    // 12-10 修（五行误判）：只有「刻意用相克属性单体出手、只打中阴兵」才算答五行——出手者五行克阴兵 + 这一招只伤到阴兵一个 + 不是群攻招 / 大招；群攻顺带扫到阴兵不算
+    try { const mn = b._r666 && b._r666.minion; if (rec.wx && mn && rec.dmg.size === 1 && rec.dmg.has(mn) && !T.has('qun') && k !== 'ult' && tag !== '群攻') T.add('wx'); } catch (e) {}
     return T; }
   function snap(b) { const m = new Map(); for (const u of heroes(b)) m.set(u, { bx: Object.keys(u.bx || {}).filter(x => u.bx[x].n > 0).join(','), sh: u.shield || 0, hm: u._r666hm || 0 });
     for (const u of b.enemies) m.set(u, { g: u.gauge, st: (u.buffs && (u.buffs.stun || u.buffs.frozen)) || 0 }); return m; }
@@ -367,7 +368,9 @@
     try { if (B() !== b || b.state === 'pick' || b._r666 !== M) return r;
       // 12-10 修：只比「我方结算那一瞬间」（afterAct 入口的快照 rec.post）前后，不比外层包装返回时——那时首领可能已经自己出手把气条清零了
       const s1 = rec.post || (EACT === rec.eact ? snap(b) : null);
-      if (s1) for (const u of b.enemies) { const s0 = rec.snap.get(u), q = s1.get(u); if (!s0 || !q) continue; if (q.g < s0.g - 25 || q.st > s0.st) rec.ctrl.add(u); }
+      // 12-10 修（林雪普攻 / 群星被算控制）：不再按「气条掉 25 以上 / 冰封眩晕层数变多」推断控制——林雪被动「冰缓 + 连中两次冻结」、洛尘大招推气条都会误中。
+      //   控制只认：招式本身是控制招（classify 里的 TAG / CTRL_K / 控制大招），或这一招主动调用了 SK4.freeze / SK4.stun / SK4.immune（见下方挂点，首领免疫也算）。
+      void s1;
       judge(b, M, rec); } catch (e) { console.warn('R666 judge', e); }
     return r; })(doHeroAction);
   // 我方结算那一刻（afterAct 入口，状态还没回 run、首领还没机会出手）记下敌人气条 / 控制快照；之后 CUR 不再记伤害 / 控制
@@ -410,7 +413,10 @@
       if (hm && !t.alive) { t.alive = true; t.hp = 1; t._r666hm = 0; t._r666hmFx = { k: 'trigger', t0: nowS() }; t.pose = null; ft(t, '护命', '#ffd86a', 50); burst(t.x, t.y - t.h * .5, ['#ffd86a', '#fff7c0'], 50); } } catch (e) {}
     return r; })(applyDamage);
   // 对敌人尝试控制（首领一律免疫，也算「用了控制」）
-  { const cr = window.CTRL_RESIST; window.CTRL_RESIST = function (u) { try { if (CUR && !CUR.post && u && u.side !== 'hero') CUR.ctrl.add(u); } catch (e) {} return cr ? cr.apply(this, arguments) : false; }; }
+  // 12-10 修：原来挂在 CTRL_RESIST 上——林雪被动「连中两次冻结」走的是 index.html 里的内部 freeze → immune → CTRL_RESIST，于是她每两下普攻 / 群星就被算成控制。
+  //   改挂 SK4.freeze / SK4.stun / SK4.immune 这三个对外接口：冰封、摄魂印、大雪纷飞等控制招都经它们；林雪被动用的是内部函数，不经过这里，不再算控制。
+  if (window.SK4) for (const fn of ['freeze', 'stun', 'immune']) { const o = SK4[fn]; if (typeof o !== 'function') continue;
+    SK4[fn] = function (u) { try { if (CUR && !CUR.post && u && u.side !== 'hero') CUR.ctrl.add(u); } catch (e) {} return o.apply(this, arguments); }; }
 
   // ---------- 每帧：开战初始化、灵潮按 ATB 涨、禁疗 / 不可复活、首领不回血、护命回合数 ----------
   updateBattle = (orig => function (dt) {
