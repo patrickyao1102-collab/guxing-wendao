@@ -100,13 +100,13 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
   const key = (who, id) => who + '.' + id;
   function info(who, n) {
     let src = null, learned = true, why = '';
-    if (n.id === 'ult') { learned = !(n.lock && n.lock()); why = n.why || ''; let book = null;   // 11-11：九天神雷买了书以后在技能页自己参悟（不再买下就自动学会）
+    if (n.id === 'ult' || n.ult) { learned = !(n.lock && n.lock()); why = n.why || ''; let book = null;   // 11-11：九天神雷买了书以后在技能页自己参悟（不再买下就自动学会）
       if (!learned && who === 'yunting' && n.name === '九天神雷') { const has = itemCount('bk_yt_jiutian') > 0; book = { item: 'bk_yt_jiutian', has, lvok: true, lv: 1 }; if (has) why = '已持有《九天神雷》秘传，点下面「参悟」即可领悟'; }
       return Object.assign({ name: n.name, cost: n.cost, desc: n.desc, learned, why, ult: true, max: 1, tier: 1, book }, {}); }
     if (n.future) return { name: n.name, cost: n.cost, desc: n.desc, learned: false, why: '下次更新开放', max: 5, tier: 1 };
     const K4 = window.SK4, xd = K4 && K4.X[who] && K4.X[who][n.id];
     if (xd) { const ok = K4.learned(who, n.id), lvok = S.hero.lv >= xd.lv, bid = K4.bookId(who, n.id), bk = xd.kind === 'mi';   // 辅助第一重不需要书
-      return { name: xd.name, cost: xd.cost ? '灵力 ' + xd.cost : '不耗灵力', desc: xd.desc, lore: xd.lore, learned: ok, why: bk ? (lvNeedText(xd.lv) + '，持《' + xd.name + '》' + (xd.kind === 'mi' ? '秘传' : '辅助') + '参悟（' + (xd.shopTxt || '典籍阁 ' + (xd.kind === 'mi' ? 1200 : 600) + ' 灵石') + '）') : (xd.why || lvNeedText(xd.lv) + '领悟'), max: 5, tier: Math.max(1, LV()[key(who, n.id)] || 1), book: bk && !ok ? { item: bid, lvok, has: itemCount(bid) > 0, lv: xd.lv } : null }; }
+      return { name: xd.name, cost: xd.cost ? '灵力 ' + xd.cost : '不耗灵力', desc: xd.desc, lore: xd.lore, learned: ok, why: bk ? (lvNeedText(xd.lv) + '，持《' + xd.name + '》' + (xd.kind === 'mi' ? '秘传' : '辅助') + '参悟（' + (xd.shopTxt || '典籍阁 ' + (xd.kind === 'mi' ? 1200 : 600) + ' 灵石') + '）') : (xd.why || lvNeedText(xd.lv) + '领悟'), max: xd.max || 5, tier: Math.max(1, LV()[key(who, n.id)] || 1), book: bk && !ok ? { item: bid, lvok, has: itemCount(bid) > 0, lv: xd.lv } : null }; }
     if (who === 'hero' && n.id === 'sun') { const sd = SKILL_DB.sun || {}; return { name: sd.name || n.name, cost: '灵力 ' + (sd.cost || 80), desc: sd.desc || n.desc, learned: !!(S.flags && S.flags.sun_unlocked), why: '解锁条件：无上境', max: 1, tier: 1 }; }
     if (who === 'hero') { src = SKILL_DB[n.id] || {}; learned = S.hero.skills.includes(n.id); why = src.lv ? lvNeedText(src.lv) + '领悟' : '剧情中领悟'; if (!learned && window.SK_REQ_TXT) { const rq = SK_REQ_TXT(n.id); if (rq) why = (src.lv ? lvNeedText(src.lv) + '，' : '') + rq; } }
     else if (who === 'yunting' || who === 'linxue') { src = Object.assign({}, ALLY_SKILLS[n.id] || {}); if (who === 'linxue' && n.id === 'shaxing') { src.name = '杀星·寒星'; src.desc = '杀星的寒冰版：单体 230%，冻结中的目标再 +50%'; } learned = S.hero.lv >= (src.lv || 0); why = lvNeedText(src.lv || 1) + '领悟'; }
