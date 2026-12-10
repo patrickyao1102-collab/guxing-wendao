@@ -84,16 +84,52 @@
   // ================= P5 =================
   const SSLOT = [[636, 662], [566, 542], [728, 548], [523, 429], [677, 431]];   // = Codex R665 12/02 早朝 soldier_feet（五兵齐跪按这五个位置画）
   let P5J = null, EJ = null; fetch('r666/p5.json?v=2').then(r => r.json()).then(j => { P5J = j; }).catch(() => {}); fetch('r666/e.json?v=1').then(r => r.json()).then(j => { EJ = j; }).catch(() => {});
-  const ART = { 卒: 'zu', 骑: 'qi', 校尉: 'xiaowei' };
+  const ART = { 卒: 'zu', 骑: 'qi', 校尉: 'xiaowei', 冥判: 'zu', 巫祝: 'zu', 锁魂使: 'qi' };
+  // R695（12-11）：P5 召来的阴兵换 Codex R687F「御前」六类（升起 / 待机 / 普攻 / 受击 / 消散 + 三职技能 + 御前专属招，光层 lighter；画在 r695_ywsol.js），并且会出手：
+  //   普攻 → 御前专属招 → （三职）技能 / 普攻 轮流。专属招（轻量版）：阴卒「破阵连刺」三连刺一人；阴骑「踏阵」冲过我方一排、每人一下；校尉「军旗号令」在场阴兵攻击 ×1.5（各自下 2 次出手）；
+  //   冥判「朱笔判罪」重点一人 + 判罪（再挨 2 下各 +25%）；巫祝「冥灯护体」给首领上护盾（最大血 4%）；锁魂使「双链缚」锁我方两人（行动条压回，免控的不受）。
+  //   召兵池扩到六类：每出手 2 次召 1 个（卒 / 骑 / 冥判 / 巫祝 / 锁魂使），每出手 4 次另召 1 个校尉（照旧加首领防）。
+  const CT = { 卒: 'zu', 骑: 'qi', 校尉: 'xiaowei', 冥判: 'mingpan', 巫祝: 'wuzhu', 锁魂使: 'suohun' };
+  const EK = { zu: ['阴枪突刺', '破阵连刺', 1], qi: ['冥骑冲阵', '踏阵', 1.1], xiaowei: ['斩旗刀', '军旗号令', .9], mingpan: ['判笔点魂', '朱笔判罪', .7, '生死簿·勾名'], wuzhu: ['铃杖', '冥灯护体', .6, '招魂铃'], suohun: ['钩链', '双链缚', .7, '锁魂'] };
+  Object.assign(C, { E_BUFF: 1.5, E_BUFF_N: 2, E_MARK: 1.25, E_SHIELD: .04, E_HEAL: .02, E_SOLHEAL: .15, E_LOCK: -45 });
+  const R6 = () => (window.R695 && R695.meta()) ? window.R695 : null;
+  function hurt5(u, H, mult) { if (!H || !H.alive) return; if (u._r695buff > 0) mult *= C.E_BUFF; let { d, crit } = dmgCalc(u, H, mult, .05);
+    if (H._r695mark > 0) { d = Math.round(d * C.E_MARK); H._r695mark--; } if (H.buffs && H.buffs.def) { d = Math.round(d * .4); delete H.buffs.def; } applyDamage(H, d, crit); }
+  const lockH = H => { const imm = H.bx && H.bx.ctrlImm && H.bx.ctrlImm.n > 0; if (imm) { ft(H, '免', '#dff8ff', 34); return false; } H.gauge = Math.min(H.gauge || 0, C.E_LOCK); ft(H, '锁魂', '#c9a6ff', 36); return true; };
+  async function eliteAct(u, b) { const M = b && b._r666; if (!M || !M.p5 || !u.alive || !u._r695) return; const S = u._r666s, ct = S.ct, K = EK[ct], hs = alive(b), e = M.e; if (!hs.length) return;
+    S.n = (S.n || 0) + 1; const act = S.n % 3 === 2 ? 'extra' : (K[3] && S.n % 3 === 0 ? 'skill' : 'attack');
+    let tl = [], tl2 = [], tgt = null; const sols = solAlive(M).filter(x => x !== u), byX = hs.slice().sort((a, c) => a.x - c.x);
+    if (act === 'attack') { tgt = ct === 'qi' ? byX[byX.length - 1] : R(hs); tl = [tgt]; }
+    else if (act === 'extra') { if (ct === 'qi') { tl = byX; tgt = byX[byX.length - 1]; } else if (ct === 'xiaowei') tl = sols; else if (ct === 'wuzhu') tl = [e]; else if (ct === 'suohun') { tl = hs.slice().sort(() => Math.random() - .5).slice(0, 2); tgt = tl[0]; } else { tgt = R(hs); tl = [tgt]; } }
+    else { if (ct === 'mingpan') tl = hs; else if (ct === 'wuzhu') { tl = [e]; tl2 = sols; } else { tgt = R(hs); tl = [tgt]; } }
+    const A = R695.play(u, act, { tl, tl2, dir: tgt || tl[0] }), name = act === 'attack' ? K[0] : act === 'extra' ? K[1] : K[3]; if (!A) return;
+    ft(u, name, act === 'extra' ? '#ffd88a' : '#e6c8ff', act === 'attack' ? 30 : 38); const t0 = performance.now(); u.pose = 'r695';
+    const at = f => wait(Math.max(0, (f - 1) / 24 * 1000 - (performance.now() - t0))); const ok = () => B() === b && u.alive && M.p5;
+    if (act === 'attack') { await at(A.ev[0]); if (ok()) hurt5(u, tgt, K[2]); }
+    else if (act === 'extra') {
+      if (ct === 'zu') for (const f of A.ev) { await at(f); if (!ok()) break; hurt5(u, tgt, .5); }
+      else if (ct === 'qi') for (let i = 0; i < tl.length; i++) { await at(A.ev[Math.min(i, A.ev.length - 1)]); if (!ok()) break; hurt5(u, tl[i], .6); }
+      else { await at(A.ev[0]); if (ok()) {
+        if (ct === 'xiaowei') { for (const x of solAlive(M)) { x._r695buff = C.E_BUFF_N; ft(x, '攻×1.5', '#ffd86a', 28); } }
+        else if (ct === 'mingpan') { hurt5(u, tgt, .8); if (tgt.alive) { tgt._r695mark = 2; ft(tgt, '判罪', '#ff9ab0', 38); } }
+        else if (ct === 'wuzhu') { const v = Math.round(e.maxhp * C.E_SHIELD); e._r695sh = (e._r695sh || 0) + v; try { floatText(e.x, e.y - 300, '冥灯护体 +' + v, '#c9ffb0', 40); } catch (er) {} }
+        else if (ct === 'suohun') for (const H of tl) { hurt5(u, H, .4); if (H.alive) lockH(H); } } } }
+    else { await at(A.ev[0]); if (ok()) {
+        if (ct === 'mingpan') for (const H of hs) { hurt5(u, H, .35); if (H.alive) { H._r695mark = 2; ft(H, '勾名', '#e6b8ff', 32); } }
+        else if (ct === 'wuzhu') { const v = Math.round(e.maxhp * C.E_HEAL); e.hp = Math.min(e.maxhp, e.hp + v); try { floatText(e.x, e.y - 300, '+' + v, '#9dffb0', 40); } catch (er) {} for (const x of sols) { const w = Math.round(x.maxhp * C.E_SOLHEAL); x.hp = Math.min(x.maxhp, x.hp + w); ft(x, '+' + w, '#9dffb0', 28); } }
+        else if (ct === 'suohun') { hurt5(u, tgt, .4); if (tgt.alive) lockH(tgt); } } }
+    if (act !== 'extra' || ct !== 'xiaowei') { if (u._r695buff > 0) u._r695buff--; }
+    LOG.push(['elite', ct, act]); await wait(Math.max(0, A.sec * 1000 - (performance.now() - t0))); u.pose = null; }
   function initP5(b, M) { const e = M.e; clearP4(b, M); M.p4 = null;
     try { const A = R651.r663().AU; if (P5J && A && A.p5 && A.p5.back && A.p5.back.n) { M.p5back = A.p5.back; A.p5.back = { n: 1, crop: [0, 0, 0, 0] };   /* 换成空层（同一张已有的第 1 帧、零尺寸），r651 照常预载不报错 */ const bb = b; const iv = setInterval(() => { if (B() !== bb) { clearInterval(iv); A.p5.back = M.p5back; } }, 500); } } catch (er) {} e.maxmp = 100; e.mp = C.P5_MP0; M.p5 = { a: 0, moon: 0, night: false, bind: null, sol: [], alive: new Map() }; for (const u of heroes(b)) M.p5.alive.set(u, u.alive); LOG.push(['p5init']); }
   const solAlive = M => M.p5.sol.filter(u => u.alive);
   function spawnSoldier(b, M, nm0) { const used = new Set(solAlive(M).map(u => u._r666s.slot)); const slot = SSLOT.findIndex((_, i) => !used.has(i)); if (slot < 0) return null; let m; try { m = makeEnemy('tw_bingjia', 6); } catch (er) { return null; }
-    const nm = nm0 || R(['卒', '骑']), u = addUnit(b, Object.assign({}, m, { name: '阴兵·' + nm, key: 'r666_' + ART[nm], x: SSLOT[slot][0], y: SSLOT[slot][1], gauge: Math.random() * 30, spd: m.spd || 9, h: nm === '校尉' ? 300 : 240, _r666s: { slot, nm, art: ART[nm], t0: nowS(), clip: nm === '校尉' ? 'skill' : 'idle' } })); u.hp = u.maxhp = Math.round(u.maxhp * 1.2);
-    M.p5.sol.push(u); burst(u.x, u.y - 120, ['#9a7acc', '#fff'], 30); return u; }
+    const nm = nm0 || (R6() ? R(['卒', '骑', '冥判', '巫祝', '锁魂使']) : R(['卒', '骑'])), u = addUnit(b, Object.assign({}, m, { name: (R6() ? '御前' : '阴兵·') + nm, key: 'r666_' + ART[nm], x: SSLOT[slot][0], y: SSLOT[slot][1], gauge: Math.random() * 30, spd: m.spd || 9, h: nm === '校尉' ? 300 : 240, _r666s: { slot, nm, art: ART[nm], ct: CT[nm], t0: nowS(), clip: nm === '校尉' ? 'skill' : 'idle' } })); u.hp = u.maxhp = Math.round(u.maxhp * 1.2);
+    if (R6()) { R695.attach(u, 'e', CT[nm]); R695.pre('e', CT[nm]); u.ai = async (en, bb) => { try { await eliteAct(en, bb || B()); } catch (er) { console.warn('R666b elite', er); } return true; }; }
+    M.p5.sol.push(u); if (!u._r695) burst(u.x, u.y - 120, ['#9a7acc', '#fff'], 30); return u; }
   const mpAdd = (M, v) => { const e = M.e; e.mp = Math.max(0, Math.min(e.maxmp, (e.mp || 0) + v)); };
   async function court(b, M) { line('ywsm_p5_court', 3);
-    if (P5J) { for (const k of ['court_boss', 'court_sol', 'court_light']) preC(k); for (let i = 0; i < 40 && !img4('p5/court_boss/001.webp'); i++) await wait(50); M.p5.court = nowS() + .05; await wait(34 / 24 * 1000); }
+    if (P5J) { for (const k of ['court_boss', 'court_sol', 'court_light']) preC(k); for (let i = 0; i < 40 && !img4('p5/court_boss/001.webp'); i++) await wait(50); M.p5.court = nowS() + .05; for (const x of solAlive(M)) if (x._r695) x._r695.hide = 1; await wait(34 / 24 * 1000); }
     else { try { floatText(W / 2, 230, '早 朝', '#ff8a7a', 80, 1.6, BRUSH); } catch (er) {} await wait(1300); } S.shake = 24;
     for (const P of heroes(b)) if (P.alive) { P._r666hm = 0; P.hp = 0; P.alive = false; burst(P.x, P.y - P.h * .5, ['#9a2030', '#fff'], 40); } LOG.push(['court']); if (P5J) await wait(16 / 24 * 1000); }
   async function moonFall(b, M) { const e = M.e, pct = (e.mp / e.maxmp) * 100, tier = C.MOON_TIERS.find(t => pct <= t[0]) || C.MOON_TIERS[C.MOON_TIERS.length - 1];
@@ -171,6 +207,7 @@
     return r; })(doHeroAction);
 
   applyDamage = (orig => function (t, d) { const b = B(), M = b && b._r666;
+    try { if (M && M.p5 && t === M.e && t._r695sh > 0 && typeof d === 'number' && d > 0) { const a = Math.min(t._r695sh, d); t._r695sh -= a; arguments[1] = d - a; try { floatText(t.x + 40, t.y - 260, '护体 -' + Math.round(a), '#c9ffb0', 30); } catch (er) {} if (arguments[1] <= 0) { LOG.push(['shield', a]); return; } } } catch (er) {}
     let pre = null; try { if (M && t && t._r666h && t.alive && M.p4) { const att = b.active && b.active.side === 'hero' ? b.active : null, H = t._r666h;
         const ah = att && att.ally === 'yunting' && b.curSk && b.curSk !== 'atk';   // 占位：云霆的技能 = 减疗
         if (ah) { H.ah = C.ANTIHEAL_TURNS; ft(t, '减疗', '#d8ccff', 30); }
@@ -181,7 +218,7 @@
     try { if (M && t && t._r666h && !t.alive && M.p4 && M.p4.heads.includes(t)) { if (t._r666h.kind === 'neck') { t.alive = true; t.hp = t.maxhp; } else toNeck(b, M, t); }
       if (M && t === M.e && !t.alive) { clearP4(b, M); if (M.p5) for (const u of M.p5.sol.slice()) delUnit(b, u); }
       if (pre && !pre.alive && M.p5) { mpAdd(M, -C.KILL_MP); ft(M.e, '灵力 -' + C.KILL_MP + '%', '#9fb0ff', 30); LOG.push(['solKill', pre._r666s.nm]); const bd = M.p5.bind; if (bd && bd.m === pre) { M.p5.bind = null; if (P5J) { M.p5.bfx = { k: 'bind_death', t0: nowS(), A: chest(pre), Bp: chest(bd.h) }; preC('bind_death'); } line('ywsm_p5_bindkill'); if (bd.h.alive) { bd.h._r666hm = 0; bd.h.hp = 0; bd.h.alive = false; burst(bd.h.x, bd.h.y - bd.h.h * .5, ['#ffd86a', '#fff'], 40); } LOG.push(['bindKill', bd.h.name]); }
-        setTimeout(() => { try { if (!pre.alive) delUnit(b, pre); const i = M.p5.sol.indexOf(pre); if (i >= 0) M.p5.sol.splice(i, 1); } catch (er) {} }, 900); }
+        setTimeout(() => { try { if (!pre.alive) delUnit(b, pre); const i = M.p5.sol.indexOf(pre); if (i >= 0) M.p5.sol.splice(i, 1); } catch (er) {} }, pre._r695 ? 1600 : 900); }
     } catch (er) { console.warn('R666b dmg', er); }
     return r; })(applyDamage);
 
@@ -225,7 +262,7 @@
   drawUnit = (orig => function (u) { const b0 = B(), M0 = b0 && b0._r666;
     if (M0 && M0.p5 && M0.p5.court && P5J) { const f = (nowS() - M0.p5.court) * 24; if (u === M0.e || u._r666s) { const a = ctx.globalAlpha; ctx.globalAlpha = 0; try { return orig.apply(this, arguments); } finally { ctx.globalAlpha = a; } }
       if (u.side === 'hero') { ctx.save(); ctx.globalAlpha *= Math.max(0, Math.min(1, 1 - (f - 34) / 4)); try { return orig.apply(this, arguments); } finally { ctx.restore(); } } }
-    if (u && u._r666s && EJ && EJ[u._r666s.art]) { const S5 = u._r666s, m = EJ[S5.art], now = nowS(), cell = m._cell;
+    if (u && u._r666s && !u._r695 && EJ && EJ[u._r666s.art]) { const S5 = u._r666s, m = EJ[S5.art], now = nowS(), cell = m._cell;
       if (!u.alive && S5.clip !== 'death') { S5.clip = 'death'; S5.t0 = now; } else if (u.alive) { if (u.pose === 'atk' && S5.lp !== 'atk') { S5.clip = 'attack'; S5.t0 = now; } else if (u.hurt > .6 && S5.clip === 'idle') { S5.clip = 'hit'; S5.t0 = now; } } S5.lp = u.pose;
       let c = m[S5.clip] || m.idle, f = Math.floor((now - S5.t0) * 24); if (f >= c.n) { if (S5.clip === 'idle') f %= c.n; else if (S5.clip === 'death') f = c.n - 1; else { S5.clip = 'idle'; S5.t0 = now; c = m.idle; f = 0; } }
       const im = eimg(S5.art + '/' + S5.clip); if (im) { if (u.alive) { const keep = u.key; u.key = '__r627m_none'; try { orig.apply(this, arguments); } finally { u.key = keep; } }
@@ -312,5 +349,5 @@
     bar.style.flexWrap = 'wrap'; bar.style.justifyContent = 'flex-end'; bar.style.maxWidth = '96vw'; return true; }
   { let n = 0; const iv = setInterval(() => { if (mount() || ++n > 60) clearInterval(iv); }, 500); }
 
-  window.R666B = { KINDS: KIND, live: k => { const M = B() && B()._r666; return M ? live(M, k) : []; }, dbg: () => { const M = B() && B()._r666; return { HD: !!HD, parts: !!(HD && HD.parts), ready: M && M.p4 ? p4Ready(M) : null, artOn: M && M.p4 && M.p4.artOn, clip: M && R651.st(M.e).clip }; }, C, KIND, jump, cutHead, headState, moonFull, summon4, testBind, testMao, spawnSoldier, bindOn, maoOn };
+  window.R666B = { KINDS: KIND, live: k => { const M = B() && B()._r666; return M ? live(M, k) : []; }, dbg: () => { const M = B() && B()._r666; return { HD: !!HD, parts: !!(HD && HD.parts), ready: M && M.p4 ? p4Ready(M) : null, artOn: M && M.p4 && M.p4.artOn, clip: M && R651.st(M.e).clip }; }, C, KIND, jump, cutHead, headState, moonFull, summon4, testBind, testMao, spawnSoldier, bindOn, maoOn, eliteAct, spawn: nm => { const b = B(), M = b && b._r666; return M && M.p5 ? spawnSoldier(b, M, nm) : null; } };
 })();
