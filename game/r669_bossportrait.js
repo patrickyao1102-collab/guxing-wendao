@@ -16,7 +16,7 @@
 // 战斗字幕立绘不再盖住左下角「五行」钮（r419，圆心 (54,606) 半径 40）：立绘往右让出按钮那一列，按钮亮着时再在立绘之上补画一次按钮。
 (function () {
   if (window.R669 || typeof drawDialog !== 'function') return;
-  const V = '?v=2';
+  const V = '?v=3';
   let on = true; try { on = localStorage.getItem('r669_off') !== '1'; } catch (e) {}
   const WHO = { '负城庙祝': 'mz', '负城山神': 'mz', '庙祝': 'mz', '殷无赦': 'yws', '幽冥帝君': 'yws', '幽冥帝君 · 殷无赦': 'yws' };
   const RULES = {
