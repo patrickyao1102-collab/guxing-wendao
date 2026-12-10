@@ -22,7 +22,8 @@
   function sealXY(u) { try { const IX = window.R651 && R651.ix(); const F = IX && IX.forms[0]; if (!F) return null; const P = F.place, S0 = F.anim.scale, c = F.anim.clips.idle.crop;
       const rx = P.x0 + (c[0] + SEAL[0]) / S0 * P.s, ry = P.y0 + (c[1] + SEAL[1]) / S0 * P.s, K = 1.15;   // r651：屏幕 = 脚底 + (参考坐标 − (326,504)) × 1.15
       return { x: u.x + (u.ox || 0) + (rx - 326) * K, y: u.y + (u.oy || 0) + (ry - 504) * K }; } catch (e) { return null; } }
-  function sealGlow(u, M) { const s = R651.st(u); if (!s || s.form !== 0 || s.trans || !(s.clip === 'idle' || s.clip === 'hit')) return; const p = sealXY(u); if (!p) return;
+  function sealGlow(u, M) { if (window.R690 && R690.on(u)) return;   // R690：换成 Codex 交的玉玺发光层
+    const s = R651.st(u); if (!s || s.form !== 0 || s.trans || !(s.clip === 'idle' || s.clip === 'hit')) return; const p = sealXY(u); if (!p) return;
     const t = nowS(), v = Math.max(0, Math.min(1, M.tide || 0)), gold = v >= .85 && v <= .95, r = 26 + v * 34 + (gold ? 6 * Math.sin(t * 10) : 2 * Math.sin(t * 2.4));
     const col = gold ? '255,214,96' : v >= .5 ? '200,150,255' : '170,130,255', a = gold ? .75 + .2 * Math.sin(t * 10) : .28 + v * .4;
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, r);

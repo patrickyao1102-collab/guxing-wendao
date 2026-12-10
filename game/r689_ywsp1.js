@@ -101,7 +101,15 @@
 
   // ---------- 首领三招 + 灵潮崩 ----------
   function clipN(k) { try { const c = R651.ix().forms[0].anim.clips[k]; return c ? { n: c.n, hit: c.hit || Math.round(c.n * .6) } : null; } catch (e) { return null; } }
-  async function bodyClip(e, k, label, col) { const c = clipN(k); try { if (c && window.R651) { R651.play(e, k); e.pose = 'cast'; } } catch (er) {} ft(e.x + 40, e.y - 345, label, col || '#d9b8ff', 54, 1.3);
+  // R690：P1 新本体动作（召阴兵 / 圣旨谕令 / 御赐兵符 / 满员警告）——按新动作的事件帧结算、播完即收手（从起播算绝对时刻，中间的特效等待不再往后加）
+  const R690K = { skill2: 'summon', skill: 'edict', attack: 'tally', warn: 'warn' };
+  function newClip(e, k) { try { return R690K[k] && window.R690 && R690.on(e) ? R690.play(e, R690K[k]) : null; } catch (er) { return null; } }
+  async function bodyClip(e, k, label, col) { const A = newClip(e, k);
+    if (A) { const t0 = performance.now(); e.pose = 'cast'; if (label) ft(e.x + 40, e.y - 345, label, col || '#d9b8ff', 54, 1.3);
+      try { if (typeof playSnd === 'function') playSnd('sfx_ult', .55); } catch (er) {}
+      const hitMs = (A.ev - 1) / 24 * 1000, endMs = A.n / 24 * 1000; await wait(hitMs);
+      return async () => { await wait(Math.max(0, endMs - (performance.now() - t0))); e.pose = null; }; }
+    const c = clipN(k); try { if (c && window.R651) { R651.play(e, k); e.pose = 'cast'; } } catch (er) {} ft(e.x + 40, e.y - 345, label, col || '#d9b8ff', 54, 1.3);
     try { if (typeof playSnd === 'function') playSnd('sfx_ult', .55); } catch (er) {}
     const hitMs = c ? (c.hit - 1) / 24 * 1000 : 600, endMs = c ? c.n / 24 * 1000 : 1000; await wait(hitMs); return async () => { await wait(Math.max(0, endMs - hitMs)); e.pose = null; await wait(120); }; }
 
@@ -135,8 +143,9 @@
     const n = solAlive(P).length; let a = null;
     if (n >= CFG.MAX) {
       if (P.warned) { P.warned = false; await doBurst(b, P, e); P.last = 'burst'; return 'burst'; }
-      P.warned = true; say(LN.warn, 3.2); ft(e.x + 40, e.y - 400, '满朝文武', '#ffe08a', 58, 1.6); log('warn', { n });
-      await wait(900); a = pickAct(b, P, ['zhi', 'fu']);
+      P.warned = true; say(LN.warn, 3.2); log('warn', { n });
+      { const A = newClip(e, 'warn'); if (A) { const t0 = performance.now(); await wait((A.ev - 1) / 24 * 1000); ft(e.x + 40, e.y - 400, '满朝文武', '#ffe08a', 58, 1.6); await wait(Math.max(0, A.n / 24 * 1000 - (performance.now() - t0))); }
+        else { ft(e.x + 40, e.y - 400, '满朝文武', '#ffe08a', 58, 1.6); await wait(900); } } a = pickAct(b, P, ['zhi', 'fu']);
       if (!a) { log('warnOnly'); await wait(600); P.last = 'warn'; return 'warn'; }
     } else { P.warned = false; a = pickAct(b, P, ['zhao', 'zhi', 'fu']); }
     if (!a) return null; await RUN[a](b, P, e); P.last = a; return a; }
