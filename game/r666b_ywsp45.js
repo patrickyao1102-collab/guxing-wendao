@@ -6,7 +6,7 @@
 //   头被打死 → 变「断颈」：NECK_TURNS 次首领行动内被火 / 水（冰）属性的人打中、或挂上减疗 → 封颈（消失）；没封 → 长出两颗新头（种类随机）。
 //   减疗：现在没有专门技能 → 占位规则：云霆的技能（非普攻）打到龙头 / 断颈即挂减疗（以后换成云霆的正式减疗技能）。
 //   UI：首领名牌下一排小龙首图标（颜色 = 种类，外圈小环 = 该头血量），点图标即选中该头（选目标时直接定为目标），模型上对应位置发光。
-// P5：① 百官叩首 → 我方「跪伏」（洛尘免疫；身上有免控的不跪）；首领下一次行动必放冥朝永夜，斩杀仍跪着的人。林雪「冰心」等解控能把人扶起来。
+// P5：① 百官叩首 → 我方「跪伏」（洛尘免疫；身上有免控的不跪；跪着行动条增长 ×KNEEL_SPD，起身恢复，不禁仙术）；首领下一次行动必放冥朝永夜，斩杀仍跪着的人。林雪「冰心」等解控能把人扶起来。
 //   ② 满朝文武：按首领自己的节奏召（与我方击杀无关）：每出手 2 次召 1 个卒 / 骑，每出手 4 次召 1 个校尉（活着给首领加防）；暂借冰甲残兵，不出手。
 //      殿上阴兵达到 5 个（绑了君臣印的也算）→ 「早朝」我方全灭。杀一个阴兵首领 -5% 蓝。
 //   ③ 血月盈亏：首领有蓝条；血月每次首领行动涨一格，6 格满月坠落，伤害按首领当前蓝量分档；涨的过程中吸我方每人 10% 蓝给首领。
@@ -24,8 +24,9 @@
     NECK_TURNS: 2,          // 断颈几次首领行动内要封住
     YAN_HIT: .3,            // 冥焰齐喷每颗焰首多一段（dmgCalc 倍率）
     FROST_GAUGE: -60, SLOW_GAUGE: -30,
-    SOUL_HEAL: .015, SOUL_HEAL_AH: .2,   // 魂首每颗回首领最大血 1.5%；挂减疗 ×0.2
+    SOUL_HEAL: .0075, SOUL_HEAL_AH: .2,   // 魂首每颗回首领最大血 0.75%（12-10 实测后减半，原 1.5%）；挂减疗 ×0.2
     ANTIHEAL_TURNS: 3,
+    KNEEL_SPD: .5,          // P5 跪伏：行动条增长速度 ×0.5（作者 12-10 追加；起身即恢复；不禁仙术）
     MOON_MAX: 6, DRAIN: .1, DRAIN_GAIN: 3,   // 我方每被吸 10% 蓝 → 首领 +3%
     MOON_TIERS: [[30, .2], [50, .45], [70, .75], [101, 1]],   // 首领蓝 ≤30% → 每人最大血 20%；≤50% → 45%；≤70% → 75%；>70% → 100%
     MOON_RESET_MP: 40, P5_MP0: 40,
@@ -164,7 +165,9 @@
   updateBattle = (orig => function (dt) { const b = B(), M = b && b._r666;
     try { if (M && M.p4 && typeof input !== 'undefined' && input.tapped && (b.state === 'pick' || b.state === 'menu')) { const t = input.tapped, hit = iconRects(M).find(r => t.x >= r.x && t.x <= r.x + r.w && t.y >= r.y && t.y <= r.y + r.h2);
         if (hit && hit.h.alive) { input.tapped = null; M.p4.sel = hit.h; try { playSnd('ui_click'); } catch (er) {} if (b.state === 'pick') { if (window.R86 && R86.READY && R86.READY()) b.pickSel = hit.h; else { b.__picked = hit.h; b.state = 'act'; doHeroAction(b.pickK); } } return; } } } catch (er) {}
+    const kg = M && M.p5 && b.state === 'run' ? heroes(b).filter(u => u._r666kneel && u.alive).map(u => [u, u.gauge || 0]) : null;   // 跪伏减速：记下本帧前的行动条
     const r = orig.apply(this, arguments);
+    try { if (kg && kg.length && battle === b && b.state === 'run') for (const [u, g0] of kg) if (u._r666kneel && u.alive && u.gauge > g0) u.gauge = g0 + (u.gauge - g0) * C.KNEEL_SPD; } catch (er) {}
     try { if (!M || battle !== b || !M.e) return r; const e = M.e, f = formOf(e), s = window.R651 && R651.st(e);
       if (!M.lock && e.alive && s && !s.trans) { if (f === 3 && !M.p4 && !M.p5) initP4(b, M); if (f === 4 && !M.p5) initP5(b, M); }
       if (M.p4 && M.p4.sel && !M.p4.sel.alive) M.p4.sel = null;

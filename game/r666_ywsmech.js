@@ -32,11 +32,14 @@
   const FALL_HEAL = .05;           // 口谕剑落：首领回血
   const ORACLE_EVERY = 2;          // 每几次行动一道口谕
   // 七剑归一：镇住剑数 N → 结果。fail = 收剑回托玺；pct = 全队扣最大血比例（必中）。TRANS_EXTRA = 变身本身固定额外扣
-  const MERGE = [{ max: 1, fail: true }, { max: 2, pct: .3 }, { max: 3, pct: .5 }, { max: 4, pct: .8 }, { max: 99, pct: 1 }];   // 作者 12-10 最终：2 把 30%、3 把 50%、4 把 80%、≥5 把 100%（再加变身 10%）
+  const MERGE = [{ max: 1, fail: true }, { max: 2, pct: .3 }, { max: 3, pct: .5 }, { max: 4, pct: .8 }, { max: 99, pct: 1, to1: true }];   // 作者 12-10 最终：2 把 30%、3 把 50%、4 把 80%、≥5 把 → 全队气血降到 1 点（12-10 实测后改，原为全灭；仍必中、护命挡不住；再加变身 10%）
   const TRANS_EXTRA = .1;
   const HM_TURNS = 3, HM_COST = 20;
-  // 狂暴（作者 12-10，照霁月）：整场 P1–P5 最多 ENRAGE 秒，从首领第一次行动起按真实时间计；最后 ENRAGE_WARN 秒画面边缘泛暗红 + 预警台词；到时「帝君敕·万魂归朝」我方全灭
-  const ENRAGE = 600, ENRAGE_WARN = 60;
+  // 狂暴（作者 12-10，照霁月）：P3–P5 最多 ENRAGE 秒，从进入 P3（七剑归一结算、解锁血）那一刻起按真实时间计（12-10 实测后改：原为整场从首领第一次行动起，P2 一段就吃掉约 405 秒）；
+  //   最后 ENRAGE_WARN 秒画面边缘泛暗红 + 预警台词 + 软狂暴；到时「帝君敕·万魂归朝」我方全灭
+  // P1+P2 防拖延（12-10）：从首领第一次行动起满 PRE_CAP 秒还没进 P3 → 首领下一次行动直接收剑进 P3，进之前全队扣 PRE_PEN 最大血（必中）。
+  //   理由：P1 灵潮反冲有误判（实测 39 次反冲 37 次是误判），可能永远打不进 P2；P1/P2 锁血 + 不计狂暴后若没有上限，战斗会无限拖下去
+  const ENRAGE = 600, ENRAGE_WARN = 60, PRE_CAP = 720, PRE_PEN = .3;
   const SOFT_SPD = 3, SOFT_ATK = 3;   // 软狂暴（最后 ENRAGE_WARN 秒）：首领速度、攻击 ×3（= +200%）
   const P2_NAME = '御驾·亲征';        // 作者 12-10：P2 显示名（内部 id 仍是 p2；r651/index.json 里原名「拔剑·御剑」，运行时改）
   const TYPES = ['dan', 'qun', 'kong', 'zeng', 'wx'];
@@ -90,6 +93,10 @@
     ywsm_mfail_1: '剑……散了。也罢，朕换个法子审你们。', ywsm_mfail_2: '剑不成阵，那便回朝堂上来。',
     ywsm_mok_1: '七剑归一——此剑，便是朕八百年的冥光！', ywsm_mok_2: '剑都还在？好——连同这具人身，一并还给九幽。',
     ywsm_mwipe_1: '满天之剑，尽归朕手。你们，连灰都不必留。', ywsm_mwipe_2: '七剑归一，无一人可站——退朝。',
+    // 御驾亲征暗示（第 3 道口谕后说一次；待配音——r657 没登记前只出字幕）
+    ywsm_hint7: '七剑，皆是朕所赐。你们镇得住几把，到头来，便要还朕几分。',
+    // P1+P2 超时强进 P3（待配音）
+    ywsm_precap: '朕没工夫陪你们耗。这朝——不审了，都给朕跪下！',
     ywsm_back_1: '收剑。玉玺——起。', ywsm_back_2: '朕重新坐回去，你们再跪一次。',
     // 狂暴
     ywsm_enrage_warn: '时辰将尽。朕的朝，不等迟到的人。',
@@ -217,7 +224,11 @@
   // ---------- 口谕 ----------
   function issueOracle(b, M) { const S2 = M.sw, i = S2.next; if (i > 5) return; S2.next++; const s = S2.arr[i]; s.st = 'lit'; s.t = nowS(); S2.pend = i; setTgt(s, lowBias(b)); if (SWJ) { preClip('sw', SWJ, 'S' + (i + 1) + '_T' + s.T + '_aim'); preClip('sw', SWJ, 'S' + (i + 1) + '_T' + s.T + '_red'); }
     if (s.type === 'wx' && !spawnMinion(b, M)) s.type = R(['dan', 'qun', 'kong', 'zeng']);
-    line('ywsm_q_' + s.type); LOG.push(['oracle', i + 1, s.type]); }
+    const qk = line('ywsm_q_' + s.type); LOG.push(['oracle', i + 1, s.type]);
+    if (i === 3 && !M.hint7) { M.hint7 = 1; const qt = LINES[qk] || ''; let n = 0;   // 第 3 道口谕念完后补一句暗示（别盖住正在显示的其他台词，最多再等 8 秒）
+      const go = () => { try { if (B() !== b || b._r666 !== M || M.mode !== 'sword') return; const A = window.R657, SB = A && A.SUB, busy = SB && SB.text && SB.text !== qt && performance.now() / 1000 < SB.t0 + SB.dur;
+        if (busy && n++ < 8) { setTimeout(go, 1000); return; } line('ywsm_hint7', 5.2); } catch (er) {} };
+      setTimeout(go, (Math.max(2.4, qt.length * .28 + 1) + .4) * 1000); } }
   function lockSword(b, M, i, quiet) { const s = M.sw.arr[i]; s.st = 'lock'; s.t = nowS(); if (!s.T) setTgt(s, s.tgt || lowest(b)); if (M.sw.pend === i) M.sw.pend = null; const p = swordPos(i); burst(p.x, p.y, ['#c9a35a', '#fff2c0'], 30);
     if (s.type === 'wx') clearMinion(b, M); if (!quiet) line('ywsm_lock'); LOG.push(['lock', i + 1]); }
   // 剑落动画：从悬停处落到目标头顶
@@ -230,9 +241,11 @@
   // ---------- 首领行动（外层包装）----------
   enemyAct = (orig => async function (e) {
     const b = B(), M = b && b._r666;
-    if (M && M.e === e && !M.enT0) M.enT0 = nowS();   // 狂暴计时：首领第一次行动起
+    if (M && M.e === e && !M.preT0) M.preT0 = nowS();   // P1+P2 防拖延计时：首领第一次行动起
+    if (M && M.e === e && !M.lock && !M.enT0) startEnrage(M);   // 狂暴计时兜底（测试栏跳 P4/P5 等不走七剑归一的路）
     if (M && M.enraged) return;
     if (M && !alive(b).length) return;   // 我方已全灭：不出手，交给随后的 afterAct 判团灭
+    if (M && M.e === e && M.lock && isYws(e) && nowS() - M.preT0 >= PRE_CAP && !M.preCapped) return preCap(e, b, M);
     if (!M || !isYws(e) || !M.lock || M.e !== e) return orig.apply(this, arguments);
     M.acts++;
     if (M.mode === 'tide' && M.rage) { M.stagger = 0; return doRage(e, b, M); }
@@ -281,6 +294,16 @@
     S.shake = 20; try { S.flash = .5; S.flashColor = '#ff2a2a'; } catch (er) {} await wait(700); try { if (typeof dimTo === 'function') await dimTo(0, 250); } catch (er) {}
     enterSword(b, M, true); LOG.push(['rage']); }
 
+  function startEnrage(M) { if (M.enT0) return; M.enT0 = nowS(); LOG.push(['enrageStart', +(performance.now() / 1000).toFixed(2)]); }
+  // P1+P2 超时：全队扣 PRE_PEN（必中），收剑 / 收玺直接进 P3（同七剑归一后的解锁流程，变身时照常再扣 10%）
+  async function preCap(e, b, M) { M.preCapped = true; LOG.push(['preCap', M.mode]); line('ywsm_precap', 4.4);
+    try { floatText(e.x + 40, e.y - 360, '帝君不耐', '#ff9a7a', 56, 1.3, BRUSH); } catch (er) {} await wait(1200); if (B() !== b) return;
+    S.shake = 18; try { S.flash = .5; S.flashColor = '#e6d0ff'; } catch (er) {}
+    for (const P of alive(b)) { burst(P.x, P.y - P.h * .5, ['#e6d0ff', '#fff', '#9a7acc'], 40); hitHero(P, P.maxhp * PRE_PEN, {}); }
+    if (M.sw) for (const s of M.sw.arr) s.st = 'gone';
+    try { const s = window.R651 && R651.st(e); if (s && s.form < 1 && !s.trans) { s.form = 1; s.clip = 'idle'; s.t0 = nowS(); s.pend = 0; s.last = null; } } catch (er) {}   // 托玺开局：别补放 t1，直接 t2
+    M.form = 1; M.body = null; M.seal = null; M.mode = 'free'; M.lock = false; M.rage = false; M.stagger = 0; M.noheal = false; M.caps.clear(); clearMinion(b, M); M.sw = null; M.extra = true; M.mergeFx = null;
+    e.hp = Math.max(1, Math.floor(e.maxhp * LOCK) - 1); startEnrage(M); await wait(800); }
   // 狂暴技「帝君敕·万魂归朝」：全屏冥光，我方全员直接死亡（无视防御 / 护命 / 复活），战斗失败
   async function enrage(b, M) { M.enraged = true; M.enCast = nowS(); b.state = 'yws666'; LOG.push(['enrage']); line('ywsm_enrage', 3);
     try { floatText(W / 2, 230, '帝君敕 · 万魂归朝', '#ff8a7a', 72, 2, BRUSH); if (typeof playSnd === 'function') playSnd('sfx_ult', .8); } catch (e) {}
@@ -306,11 +329,11 @@
     else { for (const s of kept) s.absorb = { t0: nowS() }; await wait(900); }
     if (row.fail) { if (!SWJ) { line('ywsm_mfail'); await wait(1600); } M.mergeFx = null; for (const s of S2.arr) s.st = 'gone'; enterTide(b, M, true, 'sheathe_e'); return; }
     if (!SWJ) line(row.pct >= 1 ? 'ywsm_mwipe' : 'ywsm_mok', 3.4); S.shake = 22; try { S.flash = .7; S.flashColor = '#e6d0ff'; } catch (er) {}
-    for (const P of alive(b)) { burst(P.x, P.y - P.h * .5, ['#e6d0ff', '#fff', '#9a7acc'], 50); hitHero(P, P.maxhp * row.pct, {}); }   // 必中：无视防御、护命挡不住
+    for (const P of alive(b)) { burst(P.x, P.y - P.h * .5, ['#e6d0ff', '#fff', '#9a7acc'], 50); hitHero(P, row.to1 ? P.hp - 1 : P.maxhp * row.pct, {}); }   // 必中：无视防御、护命挡不住；≥5 把 = 气血降到 1 点（不致死）
     for (const s of S2.arr) s.st = 'gone';
     // 进 P3：解除锁血，血压到 60% 下 → r651 t2 变身；变身开始时再扣 10%
-    M.mode = 'free'; M.lock = false; M.noheal = false; M.caps.clear(); clearMinion(b, M); M.sw = null; M.extra = true;
-    e.hp = Math.max(1, Math.floor(e.maxhp * LOCK) - 1); await wait(800); setTimeout(() => { M.mergeFx = null; }, 1200); }
+    M.mode = 'free'; M.lock = false; M.noheal = false; M.caps.clear(); clearMinion(b, M); M.sw = null; M.extra = !row.to1;   // ≥5 把已压到 1 点：变身不再扣 10%（否则 1 血全灭）
+    e.hp = Math.max(1, Math.floor(e.maxhp * LOCK) - 1); startEnrage(M); await wait(800); setTimeout(() => { M.mergeFx = null; }, 1200); }
 
   // ---------- 我方出手：分类 + 判定 ----------
   let CUR = null;
@@ -527,6 +550,6 @@
   // R665 素材到了要换的占位：
   //   ART.tideBar / ART.seal（灵潮条框、玉玺、玺碎）→ drawTide；ART.sword_idle / lit / lock / fall → drawSwords（现为 drawSword 代码画）；
   //   ART.minion（点卯阴兵，现借 tw_bingjia 冰甲残兵）→ spawnMinion；ART.huming（护命金环 / 图标）、禁疗标记 → drawMarks；暴怒全团大招（现借 fx3_burst_violet）→ doRage；七剑归一吸剑 → doMerge。
-  const R666 = window.R666 = { OFF, next: null, LINES, LOG, MERGE, CONST: { LOCK, TIDE_ACTS, WIN, BACKLASH, INT_RAGE, RAGE_HP, SW1_DMG, FALL_DMG, FALL_HEAL, ORACLE_EVERY, TRANS_EXTRA, HM_TURNS, HM_COST, ENRAGE, ENRAGE_WARN, SOFT_SPD, SOFT_ATK, P2_NAME },
+  const R666 = window.R666 = { OFF, next: null, LINES, LOG, MERGE, CONST: { LOCK, TIDE_ACTS, WIN, BACKLASH, INT_RAGE, RAGE_HP, SW1_DMG, FALL_DMG, FALL_HEAL, ORACLE_EVERY, TRANS_EXTRA, HM_TURNS, HM_COST, ENRAGE, ENRAGE_WARN, PRE_CAP, PRE_PEN, SOFT_SPD, SOFT_ATK, P2_NAME },
     st: () => { const b = B(); return b && b._r666; }, _: { line, hitHero, burst, ft, heroes, alive, isYws, wait, nowS, headAnchor }, enrageSoon, forceMode, tideGold, answer, line, classify, last: null };
 })();
