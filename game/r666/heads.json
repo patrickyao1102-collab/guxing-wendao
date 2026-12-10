@@ -1,0 +1,399 @@
+{
+  "canvas": [
+    1468,
+    1072
+  ],
+  "anchor_px": [
+    566,
+    950
+  ],
+  "origin": "top_left",
+  "first_frame": 1,
+  "reference": "R663 第 06 批所引用的 R639 九首冥龙待机第 1 帧本体",
+  "center": "面部选中中心，单位为原图像素",
+  "bbox": "头部透明层全部非零像素的 [左,上,右,下]，不含右边和下边。重叠时按头层 alpha 判断。",
+  "neck": "断面中点。width 为断面长度，angle 为从向右水平轴顺时针旋转的角度。cut 为断面两端。",
+  "draw_order": [
+    "parts/base.png",
+    "parts/H9.png",
+    "parts/H8.png",
+    "parts/H7.png",
+    "parts/H6.png",
+    "parts/H5.png",
+    "parts/H4.png",
+    "parts/H3.png",
+    "parts/H2.png",
+    "parts/H1.png"
+  ],
+  "heads": [
+    {
+      "id": "H1",
+      "type": "焰首",
+      "center": [
+        881,
+        386
+      ],
+      "eye": [
+        897,
+        386
+      ],
+      "neck": [
+        774.5,
+        375.5
+      ],
+      "width": 120.84,
+      "angle": 79.992,
+      "bbox": [
+        717,
+        241,
+        973,
+        494
+      ],
+      "cut": [
+        [
+          764,
+          316
+        ],
+        [
+          785,
+          435
+        ]
+      ],
+      "bbox_center": [
+        845.0,
+        367.5
+      ],
+      "layer": "parts/H1.png",
+      "selected": "selected/H1.png",
+      "color": "#FF2F1E"
+    },
+    {
+      "id": "H2",
+      "type": "焰首",
+      "center": [
+        1059,
+        410
+      ],
+      "eye": [
+        1064,
+        408
+      ],
+      "neck": [
+        993.5,
+        385.0
+      ],
+      "width": 56.08,
+      "angle": 111.991,
+      "bbox": [
+        964,
+        334,
+        1102,
+        473
+      ],
+      "cut": [
+        [
+          1004,
+          359
+        ],
+        [
+          983,
+          411
+        ]
+      ],
+      "bbox_center": [
+        1033.0,
+        403.5
+      ],
+      "layer": "parts/H2.png",
+      "selected": "selected/H2.png",
+      "color": "#FF2F1E"
+    },
+    {
+      "id": "H3",
+      "type": "焰首",
+      "center": [
+        1040,
+        280
+      ],
+      "eye": [
+        1045,
+        271
+      ],
+      "neck": [
+        968.5,
+        291.0
+      ],
+      "width": 50.92,
+      "angle": 70.498,
+      "bbox": [
+        942,
+        227,
+        1086,
+        338
+      ],
+      "cut": [
+        [
+          960,
+          267
+        ],
+        [
+          977,
+          315
+        ]
+      ],
+      "bbox_center": [
+        1014.0,
+        282.5
+      ],
+      "layer": "parts/H3.png",
+      "selected": "selected/H3.png",
+      "color": "#FF2F1E"
+    },
+    {
+      "id": "H4",
+      "type": "霜首",
+      "center": [
+        907,
+        184
+      ],
+      "eye": [
+        913,
+        171
+      ],
+      "neck": [
+        861.0,
+        210.5
+      ],
+      "width": 59.03,
+      "angle": 38.811,
+      "bbox": [
+        802,
+        146,
+        960,
+        242
+      ],
+      "cut": [
+        [
+          838,
+          192
+        ],
+        [
+          884,
+          229
+        ]
+      ],
+      "bbox_center": [
+        881.0,
+        194.0
+      ],
+      "layer": "parts/H4.png",
+      "selected": "selected/H4.png",
+      "color": "#269EFF"
+    },
+    {
+      "id": "H5",
+      "type": "霜首",
+      "center": [
+        685,
+        171
+      ],
+      "eye": [
+        685,
+        155
+      ],
+      "neck": [
+        668.5,
+        216.0
+      ],
+      "width": 63.03,
+      "angle": 1.818,
+      "bbox": [
+        581,
+        130,
+        736,
+        225
+      ],
+      "cut": [
+        [
+          637,
+          215
+        ],
+        [
+          700,
+          217
+        ]
+      ],
+      "bbox_center": [
+        658.5,
+        177.5
+      ],
+      "layer": "parts/H5.png",
+      "selected": "selected/H5.png",
+      "color": "#269EFF"
+    },
+    {
+      "id": "H6",
+      "type": "霜首",
+      "center": [
+        452,
+        206
+      ],
+      "eye": [
+        446,
+        197
+      ],
+      "neck": [
+        485.5,
+        238.0
+      ],
+      "width": 69.84,
+      "angle": -29.134,
+      "bbox": [
+        408,
+        172,
+        544,
+        262
+      ],
+      "cut": [
+        [
+          455,
+          255
+        ],
+        [
+          516,
+          221
+        ]
+      ],
+      "bbox_center": [
+        476.0,
+        217.0
+      ],
+      "layer": "parts/H6.png",
+      "selected": "selected/H6.png",
+      "color": "#269EFF"
+    },
+    {
+      "id": "H7",
+      "type": "魂首",
+      "center": [
+        348,
+        334
+      ],
+      "eye": [
+        340,
+        322
+      ],
+      "neck": [
+        405.0,
+        336.5
+      ],
+      "width": 65.46,
+      "angle": -34.418,
+      "bbox": [
+        299,
+        284,
+        433,
+        391
+      ],
+      "cut": [
+        [
+          378,
+          355
+        ],
+        [
+          432,
+          318
+        ]
+      ],
+      "bbox_center": [
+        366.0,
+        337.5
+      ],
+      "layer": "parts/H7.png",
+      "selected": "selected/H7.png",
+      "color": "#9934FF"
+    },
+    {
+      "id": "H8",
+      "type": "魂首",
+      "center": [
+        301,
+        450
+      ],
+      "eye": [
+        296,
+        440
+      ],
+      "neck": [
+        345.5,
+        449.0
+      ],
+      "width": 64.35,
+      "angle": -57.051,
+      "bbox": [
+        252,
+        401,
+        399,
+        509
+      ],
+      "cut": [
+        [
+          328,
+          476
+        ],
+        [
+          363,
+          422
+        ]
+      ],
+      "bbox_center": [
+        325.5,
+        455.0
+      ],
+      "layer": "parts/H8.png",
+      "selected": "selected/H8.png",
+      "color": "#9934FF"
+    },
+    {
+      "id": "H9",
+      "type": "魂首",
+      "center": [
+        258,
+        555
+      ],
+      "eye": [
+        252,
+        542
+      ],
+      "neck": [
+        308.5,
+        553.0
+      ],
+      "width": 62.2,
+      "angle": -53.499,
+      "bbox": [
+        210,
+        504,
+        348,
+        611
+      ],
+      "cut": [
+        [
+          290,
+          578
+        ],
+        [
+          327,
+          528
+        ]
+      ],
+      "bbox_center": [
+        279.0,
+        557.5
+      ],
+      "layer": "parts/H9.png",
+      "selected": "selected/H9.png",
+      "color": "#9934FF"
+    }
+  ]
+}

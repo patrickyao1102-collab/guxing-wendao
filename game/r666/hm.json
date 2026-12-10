@@ -1,0 +1,1 @@
+{"anchor": [256, 452], "canvas": [512, 512], "clips": {"cast": {"n": 30, "x": 118, "y": 3, "w": 275, "h": 481, "loop": false, "hit": 21}, "idle": {"n": 24, "x": 183, "y": 225, "w": 143, "h": 183, "loop": true, "hit": null}, "trigger": {"n": 20, "x": 69, "y": 152, "w": 361, "h": 346, "loop": false, "hit": 6}}}

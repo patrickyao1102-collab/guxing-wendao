@@ -1,0 +1,493 @@
+// ================= R666 · 殷无赦（六层首领）P1「托玺」/ P2「持剑」新玩法（作者 12-10 定，只进测试版）=================
+// 不改 r651_yws.js 本体：通过 window.R651.st(u)（形态 / 动作状态）和外层包装 enemyAct / doHeroAction / applyDamage / updateBattle / drawUnit / drawFx 实现。
+// 总则：托玺 / 持剑是同级两种架势，开战随机进其一；期间首领血量锁在 60%（不往下掉）。P3 九首冥蛇才是真转阶段（解除锁血，走 r651 原有 t2 变身）。
+//   全是隐藏机制，不做任何教学提示（头顶灵潮条、头上悬剑、受击飘字之外不出说明）。
+// 托玺：灵潮条挂在首领头顶，按首领 ATB 推进（约 3 次行动涨满），满了回满血；85%–95% 金色窗口里用「控制 / 单体重击」打它 = 打断（玺碎、清零、硬直一回合）；
+//   窗口外打 = 灵潮反冲（全队各扣最大血 35%）；连续 3 次打断 → 暴怒，全队血设为 20 → 走 r651 t1 变身进持剑。
+// 持剑（12-10 作者改过两次，按最新版）：进入第一回合全队禁疗（复活也无效，禁疗期间倒下本场不能再起）。七把剑悬在我方头顶：
+//   第 1 把：先亮、对准一人（偏向血少的），首领第一次行动剑落（最大血 60%：20 血必死，防御 / 护命 / 护盾能挡），落下就没了（不计数）。
+//   第 2–6 把：首领每 2 次行动下一道口谕（谜面台词 + 点亮一把剑），类型从 单体 / 群攻 / 控制 / 增益 / 五行相克 随机不重复；
+//     到首领下一次行动之前我方任意一人用对类型 → 剑被「镇住」，留在空中变暗金；没用对 → 剑落砸一人（最大血 35%）+ 首领回 5%，剑没了。
+//     五行相克：点卯召出一个带五行的阴兵（暂借冰甲残兵），用克它的五行打它才算对。
+//   第 7 把「无赦」：点亮后对准当前血最少的人，首领下一次行动必落、致命；只有防御 / 护命能挡 → 挡住就镇住留空，没挡住剑没了。
+//   2–7 处理完，首领放「七剑归一」，吸收场上镇住的剑数 N（MERGE 表）：N≤1 失败 → 收剑回托玺、灵潮重来；
+//     N=2/3/4/≥5 → 进 P3，全队扣最大血 30% / 50% / 80% / 100%，P2→P3 变身再固定扣 10%（必中：无视防御、护命挡不住）。
+// 秘传「护命」：叶孤星 / 云霆 / 林雪都能用（测试版直接给；正式获得途径以后做传功长老传授）：给一名队友挂 3 回合（他自己的回合），受致命伤留 1 血，触发一次消失；不算治疗，禁疗挡不住。
+// 台词：表 LINES（id = ywsm_xxx），走 r657 字幕；r657 的 DATA 里有这个 id（配音生成后 gen.py 会登记）就用 R657.vo 播 mp3，没有就只出字幕（不发请求，没有 404）。
+// 占位（等 Codex R665）：灵潮条 / 玉玺（金色方块）/ 悬剑（drawSword 代码画）/ 剑落光 / 阴兵（借冰甲残兵）/ 护命金环 —— 见文末 ART 注释。
+// 开关（录屏助手要按血量分段录 r651 原版）：网址带 ?r666off 或页面里 window.R666_OFF = true → 完全不干预（载入时关就整份不挂；战斗中途关，下一帧起这场也撒手）。
+(function () {
+  const OFF = () => { try { return !!window.R666_OFF || /[?&]r666off\b/.test(location.search); } catch (e) { return false; } };
+  if (OFF() || window.R666 || typeof enemyAct !== 'function' || typeof doHeroAction !== 'function') return;
+
+  // ---------- 常量（作者以后可能要调）----------
+  const LOCK = .6;                 // P1/P2 锁血线
+  const TIDE_ACTS = 3;             // 灵潮涨满 ≈ 首领几次行动
+  const WIN = [.85, .95];          // 金色窗口
+  const BACKLASH = .35;            // 灵潮反冲：全队各扣最大血比例
+  const INT_RAGE = 3;              // 连续打断几次暴怒
+  const RAGE_HP = 20;              // 暴怒后全队血量
+  const SW1_DMG = .6;              // 第一剑：最大血比例（20 血必死，满血扛得住）
+  const FALL_DMG = .35;            // 口谕剑落：最大血比例
+  const FALL_HEAL = .05;           // 口谕剑落：首领回血
+  const ORACLE_EVERY = 2;          // 每几次行动一道口谕
+  // 七剑归一：镇住剑数 N → 结果。fail = 收剑回托玺；pct = 全队扣最大血比例（必中）。TRANS_EXTRA = 变身本身固定额外扣
+  const MERGE = [{ max: 1, fail: true }, { max: 2, pct: .3 }, { max: 3, pct: .5 }, { max: 4, pct: .8 }, { max: 99, pct: 1 }];   // 作者 12-10 最终：2 把 30%、3 把 50%、4 把 80%、≥5 把 100%（再加变身 10%）
+  const TRANS_EXTRA = .1;
+  const HM_TURNS = 3, HM_COST = 20;
+  // 狂暴（作者 12-10，照霁月）：整场 P1–P5 最多 ENRAGE 秒，从首领第一次行动起按真实时间计；最后 ENRAGE_WARN 秒画面边缘泛暗红 + 预警台词；到时「帝君敕·万魂归朝」我方全灭
+  const ENRAGE = 600, ENRAGE_WARN = 60;
+  const SOFT_SPD = 3, SOFT_ATK = 3;   // 软狂暴（最后 ENRAGE_WARN 秒）：首领速度、攻击 ×3（= +200%）
+  const P2_NAME = '御驾·亲征';        // 作者 12-10：P2 显示名（内部 id 仍是 p2；r651/index.json 里原名「拔剑·御剑」，运行时改）
+  const TYPES = ['dan', 'qun', 'kong', 'zeng', 'wx'];
+  const TYPE_N = { dan: '单体', qun: '群攻', kong: '控制', zeng: '增益', wx: '五行相克' };
+
+  // ---------- 台词表（帝王口吻；谜面不直说类型）----------
+  const LINES = {
+    // 口谕谜面：单体
+    ywsm_q_dan_1: '朕只问一人。谁敢独自上前，与朕对这一剑？',
+    ywsm_q_dan_2: '千军不必，一剑足矣——朕倒要看看，谁的剑最准。',
+    ywsm_q_dan_3: '众口嘈嘈，朕不爱听。站出来一个，单对朕说。',
+    ywsm_q_dan_4: '这把剑只认一柄敢直指一人的剑。',
+    ywsm_q_dan_5: '一人一剑，一问一答。朕的规矩，向来如此。',
+    // 群攻
+    ywsm_q_qun_1: '满殿皆是罪臣——你们打算一个一个审么？',
+    ywsm_q_qun_2: '朕要看的是满堂齐动，不是谁一人逞能。',
+    ywsm_q_qun_3: '让朕听听，整座殿一齐响起来是什么声音。',
+    ywsm_q_qun_4: '一叶障目者，见不得满林。把整片林子都给朕劈开。',
+    ywsm_q_qun_5: '朕面前从无孤臣。要答，便连满殿一起答。',
+    // 控制
+    ywsm_q_kong_1: '朕坐了八百年，从无人敢叫朕停下。你们，敢么？',
+    ywsm_q_kong_2: '定住朕。哪怕一息，这把剑便认你。',
+    ywsm_q_kong_3: '封朕的手，锁朕的脚——做得到，剑便不落。',
+    ywsm_q_kong_4: '朕的时辰，你们也想拿去？那便试试，让它停一停。',
+    ywsm_q_kong_5: '缚龙者方可免死。缚得住朕么？',
+    // 增益
+    ywsm_q_zeng_1: '打朕之前，先顾好你们自己的命。',
+    ywsm_q_zeng_2: '孤军必死。朕倒想看看，你们肯不肯互相扶一把。',
+    ywsm_q_zeng_3: '朕不看你们出剑，朕看你们护着谁。',
+    ywsm_q_zeng_4: '刀剑朕看腻了。给朕看看你们的同袍之义。',
+    ywsm_q_zeng_5: '强己者，剑不能加身。添一分力，再来见朕。',
+    // 五行相克（同时点卯召阴兵）
+    ywsm_q_wx_1: '点卯——来人！这一个，你们认得出它是什么做的么？',
+    ywsm_q_wx_2: '阴兵听宣。天地之间，一物降一物——找出来。',
+    ywsm_q_wx_3: '朕赐你们一个对手。认错了它的根，剑便落下。',
+    ywsm_q_wx_4: '此兵生于何处，便死于何处之敌。去吧。',
+    ywsm_q_wx_5: '点卯不到者斩——它到了。你们，可答得上来？',
+    // 托玺
+    ywsm_tide_1: '灵潮，起。', ywsm_tide_2: '玺在朕手，朕便不死。',
+    ywsm_break_1: '……玺裂了？好大的胆子。', ywsm_break_2: '谁准你们——碰朕的玉玺！',
+    ywsm_early_1: '急什么？灵潮未满，便敢伸手？', ywsm_early_2: '不到时辰便动手——这就是代价。',
+    ywsm_full_1: '灵潮已满。方才种种，一笔勾销。', ywsm_full_2: '看见了么？朕的朝，伤不得。',
+    ywsm_rage_1: '朕的玺……你们也配碰？', ywsm_rage_2: '三次……三次！今日便叫你们知道，何为天子一怒！',
+    // 持剑
+    ywsm_sw1_1: '先斩一人，以儆效尤。', ywsm_sw1_2: '抬头看——这一剑，是谁的？',
+    ywsm_lock_1: '……答对了。这一剑，暂且悬着。', ywsm_lock_2: '算你们识得朕意。剑，留在天上。',
+    ywsm_fall_1: '答不上来？那便拿命来抵。', ywsm_fall_2: '朕的口谕，没人敢不听。',
+    ywsm_ws_1: '最后一剑，名曰无赦。', ywsm_ws_2: '朕从不赦人。今日也不。',
+    ywsm_wsblk_1: '挡住了？……好，这一剑朕记下了。', ywsm_wsblk_2: '无赦之剑，竟也落不下来。',
+    // 七剑归一
+    ywsm_mfail_1: '剑……散了。也罢，朕换个法子审你们。', ywsm_mfail_2: '剑不成阵，那便回朝堂上来。',
+    ywsm_mok_1: '七剑归一——此剑，便是朕八百年的冥光！', ywsm_mok_2: '剑都还在？好，朕连同这副人皮，一并收回来。',
+    ywsm_mwipe_1: '满天之剑，尽归朕手。你们，连灰都不必留。', ywsm_mwipe_2: '七剑归一，无一人可站——退朝。',
+    ywsm_back_1: '收剑。玉玺——起。', ywsm_back_2: '朕重新坐回去，你们再跪一次。',
+    // 狂暴
+    ywsm_enrage_warn: '时辰将尽。朕的朝，不等迟到的人。',
+    ywsm_enrage: '帝君敕——万魂归朝。',
+    // P4 九首冥龙（r666b）
+    ywsm_p4_regrow_1: '斩一颗，生两颗——你们斩得完么？', ywsm_p4_regrow_2: '朕的头，比你们的命多。',
+    ywsm_p4_seal_1: '……烧住了？好狠的手。', ywsm_p4_seal_2: '这一颈，竟长不回来了。',
+    ywsm_p4_soul_1: '魂火未熄，朕便不伤。', ywsm_p4_soul_2: '魂首在，朕的血就流不干。',
+    // P5 不散朝（r666b）
+    ywsm_p5_bow_1: '跪着的，朕记下了。下一道旨，便是斩。', ywsm_p5_bow_2: '既已跪下，就别再站起来了。',
+    ywsm_p5_night_1: '跪者，斩。', ywsm_p5_night_2: '永夜之下，跪着的都留下。',
+    ywsm_p5_summon_1: '上朝——百官就位。', ywsm_p5_summon_2: '点卯，列班。',
+    ywsm_p5_court_1: '百官到齐——早朝！', ywsm_p5_court_2: '满朝文武在此，你们，该退下了。',
+    ywsm_p5_moonwarn_1: '月将圆了。你们的灵力，朕收下了。', ywsm_p5_moonwarn_2: '看天——血月快满了。',
+    ywsm_p5_moon_1: '血月，坠。', ywsm_p5_moon_2: '朕的灵力有多满，这月便有多重。',
+    ywsm_p5_bind_1: '君臣同命——他死，你也活不成。', ywsm_p5_bind_2: '朕给你赐一个同命的臣子。',
+    ywsm_p5_bindfree_1: '印……解了？', ywsm_p5_bindfree_2: '哼，朕的金印，竟也锁不住你。',
+    ywsm_p5_bindkill_1: '同命之人，同日而亡。', ywsm_p5_bindkill_2: '你们亲手斩了他的命。',
+    ywsm_p5_mao_1: '点卯——叫到的人，应声。', ywsm_p5_mao_2: '朕点到你了。站好，别动。',
+    ywsm_p5_maokill_1: '点卯不应，斩。', ywsm_p5_maokill_2: '朕叫你，你却不应。',
+    ywsm_p5_maook_1: '……应了。算你懂规矩。', ywsm_p5_maook_2: '好，跪不下，至少站得稳。',
+  };
+  const R = a => a[Math.floor(Math.random() * a.length)];
+  const pickLine = pre => { const ks = Object.keys(LINES).filter(k => k.startsWith(pre + '_') && /_\d+$/.test(k.slice(pre.length))); return ks.length ? R(ks) : null; };
+  // 字幕 + 配音：r657 DATA 里登记了这个 id（mp3 在 r657/vo/）就交给 R657.vo；没有就只写字幕（r657 画）
+  // 配好音的 id 填进 HAVE（mp3 放 r657/vo/<id>.mp3）——或者让 r657 的 gen.py 登记进它的 DATA，两条路都行；没登记的只出字幕、不发请求
+  const HAVE = new Set([]);
+  const muted = () => { try { if (typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode)) return true; return localStorage.getItem('r227_vo_off') === '1'; } catch (e) { return false; } };
+  function line(pre, dur) { const k = LINES[pre] ? pre : pickLine(pre); if (!k) return; LOG.push(['line', k, +(performance.now() / 1000).toFixed(2)]); const text = LINES[k];
+    try { const A = window.R657; if (A && A.D && A.D.vo && A.D.vo[k]) { A.vo(k); return k; }
+      if (HAVE.has(k) && !muted()) { try { const au = new Audio('r657/vo/' + k + '.mp3?v=1'); au.volume = .98; au.play().catch(() => {}); } catch (e) {} }
+      if (A && A.SUB) { Object.assign(A.SUB, { who: '殷无赦', text, t0: performance.now() / 1000, dur: dur || Math.max(2.4, text.length * .28 + 1) }); return k; } } catch (e) {}
+    try { toast('殷无赦：' + text, 2600); } catch (e) {} return k; }
+  const LOG = [];
+
+  // ---------- Codex R665 正式素材（r666/：七剑分层 sw/、护命 hm/、灵潮条 / 状态图标 / 最后 60 秒暗角 ui/、九首坐标 heads.json；帧按 0.5 存，画回原尺寸）----------
+  const AV = '?v=1', AIM = {}, pad3 = n => String(n).padStart(3, '0');
+  const aimg = p => { let im = AIM[p]; if (!im) { im = AIM[p] = new Image(); im.decoding = 'async'; im.src = 'r666/' + p + AV; } return im.complete && im.naturalWidth ? im : null; };
+  let SWJ = null, HMJ = null;
+  fetch('r666/sw.json' + AV).then(r => r.json()).then(j => { SWJ = j; }).catch(() => {});
+  fetch('r666/hm.json' + AV).then(r => r.json()).then(j => { HMJ = j; }).catch(() => {});
+  const PFEET = [[975, 615], [1114, 490], [1178, 640]], SW_DY = 58;
+  const tIdx = P => { if (!P) return 1; let bi = 0, bd = 1e9; PFEET.forEach((f, i) => { const d = Math.hypot(f[0] - P.x, f[1] - P.y); if (d < bd) { bd = d; bi = i; } }); return bi + 1; };
+  const setTgt = (s, P) => { s.tgt = P; s.T = tIdx(P); };
+  // 播一段：返回 { k, f, c } 或 null（非循环播完）
+  function clipAt(J, k, t0) { const c = J && J.clips[k]; if (!c) return null; let f = Math.floor((nowS() - t0) * 24 + 1e-6); if (f < 0) f = 0; if (f >= c.n) { if (c.loop) f %= c.n; else return null; } return { k, f, c }; }
+  function drawAt(dir, q, last, dy) { if (!q) return null; const im = aimg(dir + '/' + q.k + '/' + pad3(q.f + 1) + '.webp') || (last && last.k === q.k ? last.im : null); if (!im) return null; ctx.drawImage(im, q.c.x, q.c.y + (dy || 0), q.c.w, q.c.h); return { k: q.k, im }; }
+  function preClip(dir, J, k) { const c = J && J.clips[k]; if (c) for (let f = 0; f < c.n; f++) aimg(dir + '/' + k + '/' + pad3(f + 1) + '.webp'); }
+
+  // ---------- 小工具 ----------
+  const isYws = u => u && u.side === 'enemy' && (u._yws || (u._mkP && /^yinwushe_f/.test(u._mkP[0] || '')));
+  const B = () => (typeof battle !== 'undefined' && battle) || null;
+  const bossOf = b => b && b.enemies && b.enemies.find(isYws);
+  const heroes = b => ((b && (b.heroes || [b.P])) || []).filter(u => u);
+  const alive = b => heroes(b).filter(u => u.alive);
+  const who = P => P ? (P.ally || 'hero') : '';
+  const lockHp = e => Math.floor(e.maxhp * LOCK) + 1;
+  const ft = (u, t, c, s) => { try { floatText(u.x + (u.ox || 0), u.y - (u.h || 220) - 40, t, c, s || 40); } catch (e) {} };
+  const burst = (x, y, cols, n) => { try { particleBurst(x, y, n || 40, cols, 420, .8, 7); } catch (e) {} };
+  const nowS = () => performance.now() / 1000;
+  async function wait(ms) { if (typeof sleep === 'function') return sleep(ms); return new Promise(r => setTimeout(r, ms)); }
+
+  // 首领血量（锁血模式下首领只能被这里加血：灵潮回满、剑落回 5%）
+  function setBossHp(M, e, hp) { e.hp = Math.max(1, Math.min(e.maxhp, Math.round(hp))); M.bhp = e.hp; }
+
+  // 我方受机制伤害（直接改血，不走 applyDamage：不吃 r640 不掉血 / 五行加成，结果可控）
+  //   o.def：防御格挡（block = 整剑挡掉；否则 ×0.4）；o.shield：护盾 / 金铃罩整剑挡掉；o.hm：护命可保 1 血；
+  function hitHero(P, d, o = {}) { if (!P || !P.alive) return 'none'; d = Math.round(d);
+    if (o.def && P.buffs && P.buffs.def) { delete P.buffs.def; ft(P, '格挡', '#9fd3ff', 40); if (o.block) { burst(P.x, P.y - P.h * .6, ['#9fd3ff', '#fff'], 30); return 'blocked'; } d = Math.round(d * .4); }
+    if (o.shield) { const hs = P.bx && P.bx.hs && P.bx.hs.n > 0; if (P.shield > 0 || hs) { P.shield = 0; if (hs) delete P.bx.hs; ft(P, '护盾挡剑', '#bff0ff', 40); burst(P.x, P.y - P.h * .6, ['#bff0ff', '#fff'], 30); return 'blocked'; } }
+    P.hurt = 1;
+    if (d >= P.hp) { if (o.hm && P._r666hm > 0) { P._r666hm = 0; P.hp = 1; P._r666hmFx = { k: 'trigger', t0: nowS() }; ft(P, '护命', '#ffd86a', 50); burst(P.x, P.y - P.h * .5, ['#ffd86a', '#fff7c0'], 50); return 'saved'; }
+      P.hp = 0; P.alive = false; try { floatText(P.x, P.y - P.h * .7, String(d), '#ff6a5a', 56); particleBurst(P.x, P.y - P.h / 2, 50, ['#fff'], 380, 1.2, 7, -60); } catch (e) {} return 'dead'; }
+    P.hp -= d; try { floatText(P.x + (Math.random() * 60 - 30), P.y - P.h * .7, String(d), '#ff9a7a', 50); } catch (e) {} return 'hit'; }
+
+  // ---------- 状态 ----------
+  // M = battle._r666 = { mode: 'tide' | 'sword' | 'free', lock, form, viaTrans, tide, ints, stagger, rage, bhp, noheal, caps, sw }
+  function init(b) { const e = bossOf(b); if (!e) return null;
+    const M = b._r666 = { e, mode: 'free', lock: true, form: 0, viaTrans: false, tide: 0, ints: 0, stagger: 0, rage: false, bhp: e.hp, noheal: false, caps: new Map(), sw: null, t0: nowS(), acts: 0 };
+    const pick = R666.next || (Math.random() < .5 ? 'tide' : 'sword'); R666.next = null;
+    if (pick === 'sword') enterSword(b, M, false); else enterTide(b, M, false);
+    LOG.push(['init', pick, +nowS().toFixed(2)]); return M; }
+
+  function enterTide(b, M, back) { M.mode = 'tide'; M.form = 0; M.viaTrans = false; M.tide = 0; M.ints = 0; M.stagger = 0; M.rage = false; M.sw = null; M.noheal = false; M.caps.clear(); clearMinion(b, M);
+    M.seal = { t0: nowS() }; const e = M.e;
+    setTimeout(() => { try { if (B() !== b) return; floatText(e.x + 40, e.y - 360, '灵潮', '#ffe08a', 56, 1.3, BRUSH); burst(e.x, e.y - 320, ['#ffe08a', '#fff2c0', '#c9a35a'], 50); line(back ? 'ywsm_back' : 'ywsm_tide'); } catch (er) {} }, back ? 200 : 1600); }
+
+  function swordPos(i) { return { x: 866 + i * 60, y: 168 + (i % 2) * 16 }; }
+  // 占位悬剑（等 R665）：剑身 + 剑格 + 剑柄，ang = 剑尖朝向；glow 光晕
+  function sword(x, y, ang, len, col, glow, a) { ctx.save(); ctx.translate(x, y); ctx.rotate(ang - Math.PI / 2); ctx.globalAlpha *= a;
+    if (glow > 0) { ctx.shadowColor = col; ctx.shadowBlur = 18 * glow; }
+    const L = len, bw = L * .085; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, L * .62); ctx.lineTo(-bw, L * .48); ctx.lineTo(-bw, -L * .1); ctx.lineTo(bw, -L * .1); ctx.lineTo(bw, L * .48); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(-bw * .25, -L * .08, bw * .5, L * .6);
+    ctx.fillStyle = '#5a4020'; ctx.fillRect(-L * .2, -L * .14, L * .4, L * .05); ctx.fillStyle = '#2a1a10'; ctx.fillRect(-bw * .8, -L * .36, bw * 1.6, L * .22); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, -L * .38, bw, 0, 7); ctx.fill(); ctx.restore(); }
+  function lowBias(b) { const hs = alive(b); if (!hs.length) return null; const w = hs.map(u => 1.25 - u.hp / u.maxhp); let r = Math.random() * w.reduce((a, c) => a + c, 0); for (let i = 0; i < hs.length; i++) { r -= w[i]; if (r <= 0) return hs[i]; } return hs[hs.length - 1]; }
+  const lowest = b => alive(b).sort((a, c) => a.hp - c.hp)[0] || null;
+  function enterSword(b, M, viaTrans) { M.mode = 'sword'; M.form = 1; M.viaTrans = !!viaTrans; M.rage = false; M.stagger = 0;
+    const order = TYPES.filter(t => t !== 'wx' || wxOk(b)); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    while (order.length < 5) order.push(R(['dan', 'qun', 'kong', 'zeng']));
+    const arr = []; for (let i = 0; i < 7; i++) arr.push({ i, st: 'idle', tgt: null, type: i >= 1 && i <= 5 ? order[i - 1] : null, t: nowS() });
+    M.sw = { arr, n: 0, next: 1, pend: null, born: nowS() };
+    arr[0].st = 'lit'; setTgt(arr[0], lowBias(b)); arr[0].t = nowS();
+    M.noheal = true; M.caps.clear(); for (const u of heroes(b)) M.caps.set(u, u.alive ? u.hp : 0);
+    setTimeout(() => { try { if (B() !== b) return; for (const u of alive(b)) ft(u, '禁疗', '#ff7a7a', 36); line('ywsm_sw1'); } catch (er) {} }, viaTrans ? 2600 : 1600); }
+
+  // ---------- 五行：阴兵 ----------
+  const WXN = () => window.WX5;
+  function wxOk(b) { const X = WXN(); if (!X || typeof makeEnemy !== 'function') return false; return alive(b).some(u => X.unitWx(u)); }
+  function spawnMinion(b, M) { const X = WXN(); if (!X) return null; const els = [...new Set(alive(b).map(u => X.unitWx(u)).filter(Boolean))]; if (!els.length) return null;
+    const a = R(els), el = X.KE[a]; let m;
+    try { m = makeEnemy('tw_bingjia', 8); } catch (e) { return null; }
+    const u = unit(Object.assign({ side: 'enemy' }, m)); Object.assign(u, { name: '阴兵·' + X.WX[el].n, _wx: el, _r666m: 1, hp: Math.round(u.maxhp * 2.5), maxhp: Math.round(u.maxhp * 2.5), x: 590, y: 655, gauge: -1e9, spd: 0 });
+    b.enemies.push(u); b.units.push(u); M.minion = u; burst(u.x, u.y - 120, ['#9a7acc', '#fff', '#5a3a8a'], 50); try { floatText(u.x, u.y - 300, '点卯', '#d9b8ff', 52, 1.2, BRUSH); } catch (e) {}
+    return u; }
+  function clearMinion(b, M) { const u = M && M.minion; if (!u) return; M.minion = null; u.alive = false; u.hp = 0; burst(u.x, u.y - 120, ['#9a7acc', '#fff'], 30);
+    setTimeout(() => { try { for (const L of [b.enemies, b.units]) { const i = L.indexOf(u); if (i >= 0) L.splice(i, 1); } } catch (e) {} }, 700); }
+
+  // ---------- 口谕 ----------
+  function issueOracle(b, M) { const S2 = M.sw, i = S2.next; if (i > 5) return; S2.next++; const s = S2.arr[i]; s.st = 'lit'; s.t = nowS(); S2.pend = i; setTgt(s, lowBias(b)); if (SWJ) { preClip('sw', SWJ, 'S' + (i + 1) + '_T' + s.T + '_aim'); preClip('sw', SWJ, 'S' + (i + 1) + '_T' + s.T + '_red'); }
+    if (s.type === 'wx' && !spawnMinion(b, M)) s.type = R(['dan', 'qun', 'kong', 'zeng']);
+    line('ywsm_q_' + s.type); LOG.push(['oracle', i + 1, s.type]); }
+  function lockSword(b, M, i, quiet) { const s = M.sw.arr[i]; s.st = 'lock'; s.t = nowS(); if (!s.T) setTgt(s, s.tgt || lowest(b)); if (M.sw.pend === i) M.sw.pend = null; const p = swordPos(i); burst(p.x, p.y, ['#c9a35a', '#fff2c0'], 30);
+    if (s.type === 'wx') clearMinion(b, M); if (!quiet) line('ywsm_lock'); LOG.push(['lock', i + 1]); }
+  // 剑落动画：从悬停处落到目标头顶
+  async function dropSword(s, P) { if (SWJ) { setTgt(s, P); const k = 'S' + (s.i + 1) + '_T' + s.T + '_fall', c = SWJ.clips[k]; preClip('sw', SWJ, k); s.st = 'fall'; s.t = nowS() + .05;
+      await wait(((c && c.hit) || 14) / 24 * 1000); setTimeout(() => { if (s.st === 'fall') s.st = 'gone'; }, (((c && c.n) || 20) - ((c && c.hit) || 14) + 2) / 24 * 1000);
+      try { if (typeof playSnd === 'function') playSnd('sfx_boom', .7); } catch (e) {} S.shake = 14; if (P) burst(P.x, P.y - P.h * .55, ['#ffefc0', '#ff9a7a', '#fff'], 30); return; }
+    const p = swordPos(s.i); s.fall = { t0: nowS(), x0: p.x, y0: p.y, x1: P ? P.x : p.x, y1: P ? P.y - P.h * .55 : p.y + 300 }; await wait(360);
+    s.st = 'gone'; s.fall = null; try { if (typeof playSnd === 'function') playSnd('sfx_boom', .7); } catch (e) {} S.shake = 14; if (P) burst(P.x, P.y - P.h * .55, ['#ffefc0', '#ff9a7a', '#fff'], 46); }
+
+  // ---------- 首领行动（外层包装）----------
+  enemyAct = (orig => async function (e) {
+    const b = B(), M = b && b._r666;
+    if (M && M.e === e && !M.enT0) M.enT0 = nowS();   // 狂暴计时：首领第一次行动起
+    if (M && M.enraged) return;
+    if (!M || !isYws(e) || !M.lock || M.e !== e) return orig.apply(this, arguments);
+    M.acts++;
+    if (M.mode === 'tide' && M.rage) { M.stagger = 0; return doRage(e, b, M); }
+    if (M.stagger) { M.stagger = 0; ft(e, '硬直', '#ffe08a', 54); try { e.hurt = 1; } catch (er) {} await wait(900); return; }
+    if (M.mode === 'tide') { if (M.rage) return doRage(e, b, M); return orig.apply(this, arguments); }
+    if (M.mode !== 'sword' || !M.sw) return orig.apply(this, arguments);
+    const S2 = M.sw; S2.n++;
+    // 第 1 把：剑落（这一手就是剑落）
+    if (S2.n === 1) { const s = S2.arr[0]; let P = s.tgt && s.tgt.alive ? s.tgt : lowBias(b); await wait(250); await dropSword(s, P);
+      const r = hitHero(P, P ? P.maxhp * SW1_DMG : 0, { def: true, block: true, shield: true, hm: true }); LOG.push(['sw1', P && P.name, r]);
+      await wait(500); M.noheal = false; return; }
+    // 上一道口谕没答上：剑落砸一人 + 首领回 5%
+    if (S2.pend != null) { const i = S2.pend, s = S2.arr[i]; S2.pend = null;
+      if (s.st === 'lit') { const P = s.tgt && s.tgt.alive ? s.tgt : lowBias(b); line('ywsm_fall'); await wait(300); await dropSword(s, P); const r = hitHero(P, P ? P.maxhp * FALL_DMG : 0, { def: true, shield: true, hm: true });
+        setBossHp(M, e, e.hp + e.maxhp * FALL_HEAL); try { floatText(e.x, e.y - 300, '+' + Math.round(e.maxhp * FALL_HEAL), '#9dffb0', 40); } catch (er) {} if (s.type === 'wx') clearMinion(b, M); LOG.push(['fall', i + 1, P && P.name, r]); await wait(500); } }
+    // 第 7 把：无赦落下，然后七剑归一
+    const s7 = S2.arr[6];
+    if (s7.st === 'lit') { let P = s7.tgt && s7.tgt.alive ? s7.tgt : lowest(b); await wait(200);
+      const willBlock = P && ((P.buffs && P.buffs.def) || P._r666hm > 0);
+      if (SWJ && willBlock) { setTgt(s7, P); s7.st = 'lock'; s7.t = nowS(); await wait(500); }
+      else if (SWJ) await dropSword(s7, P);
+      else { const p = swordPos(6); s7.fall = { t0: nowS(), x0: p.x, y0: p.y, x1: P ? P.x : p.x, y1: P ? P.y - P.h * .55 : p.y + 300 }; await wait(360); s7.fall = null; } S.shake = 16;
+      const r = P ? hitHero(P, P.hp + P.maxhp, { def: true, block: true, hm: true }) : 'none';
+      if (r === 'blocked' || r === 'saved') { if (s7.st !== 'lock') { s7.st = 'lock'; s7.t = nowS(); } line('ywsm_wsblk'); } else { if (!SWJ) s7.st = 'gone'; if (P) burst(P.x, P.y - P.h * .55, ['#ff5a4a', '#fff'], 60); }
+      LOG.push(['sw7', P && P.name, r]); await wait(900); return doMerge(e, b, M); }
+    // 照常出招
+    const res = await orig.apply(this, arguments);
+    if (B() !== b || !b._r666 || b._r666.mode !== 'sword') return res;
+    if (S2.n % ORACLE_EVERY === 0 && S2.next <= 5) issueOracle(b, M);
+    else if (S2.next > 5 && S2.pend == null && s7.st === 'idle') { s7.st = 'lit'; setTgt(s7, lowest(b)); s7.t = nowS(); line('ywsm_ws'); LOG.push(['ws', s7.tgt && s7.tgt.name]); }
+    return res;
+  })(enemyAct);
+
+  // 暴怒：台词 + 全团大招（全队血设为 20）→ r651 t1 变身进持剑
+  async function doRage(e, b, M) { M.rage = false; line('ywsm_rage_1', 3.2); await wait(1200);
+    try { if (typeof dimTo === 'function') await dimTo(.6, 250); } catch (er) {}
+    try { floatText(W / 2, 220, '天子一怒', '#ff9a7a', 76, 1.3, BRUSH); } catch (er) {}
+    try { if (typeof playSnd === 'function') playSnd('sfx_ult', .7); } catch (er) {} await wait(500);
+    for (const P of alive(b)) { try { fx('fx3_burst_violet', { x: P.x, y: P.y - P.h * .5, scale: 1.3, alpha: 1.4 }); } catch (er) {}
+      let loss = Math.max(0, P.hp - RAGE_HP); if (P.buffs && P.buffs.def) { delete P.buffs.def; loss = Math.round(loss * .4); ft(P, '格挡', '#9fd3ff', 36); }
+      P.hp = Math.max(1, P.hp - loss); P.hurt = 1; try { floatText(P.x, P.y - P.h * .7, String(loss), '#ff6a5a', 56); } catch (er) {} }
+    S.shake = 20; try { S.flash = .5; S.flashColor = '#ff2a2a'; } catch (er) {} await wait(700); try { if (typeof dimTo === 'function') await dimTo(0, 250); } catch (er) {}
+    enterSword(b, M, true); LOG.push(['rage']); }
+
+  // 狂暴技「帝君敕·万魂归朝」：全屏冥光，我方全员直接死亡（无视防御 / 护命 / 复活），战斗失败
+  async function enrage(b, M) { M.enraged = true; M.enCast = nowS(); b.state = 'yws666'; LOG.push(['enrage']); line('ywsm_enrage', 3);
+    try { floatText(W / 2, 230, '帝君敕 · 万魂归朝', '#ff8a7a', 72, 2, BRUSH); if (typeof playSnd === 'function') playSnd('sfx_ult', .8); } catch (e) {}
+    await wait(1500); if (B() !== b) return; S.shake = 26; try { S.flash = 1; S.flashColor = '#5a0010'; } catch (e) {}
+    for (const P of heroes(b)) { P._r666dead = 1; if (P.alive) { P._r666hm = 0; P.hp = 0; P.alive = false; burst(P.x, P.y - P.h * .5, ['#9a2030', '#fff', '#3a0010'], 50); } }
+    await wait(1400); if (B() !== b) return; b.state = 'run'; try { await endBattle(false); } catch (e) { console.warn('R666 enrage end', e); } }
+  function drawEnrage(M) { if (!M.enT0) return; const left = ENRAGE - (nowS() - M.enT0); if (left > ENRAGE_WARN) return;
+    const k = M.enraged ? Math.min(1, .6 + (nowS() - M.enCast) * .4) : Math.max(0, Math.min(1, 1 - left / ENRAGE_WARN)) * (.75 + .25 * Math.sin(nowS() * 2.4));
+    const vg = aimg('ui/vignette.webp'); if (vg) { ctx.save(); ctx.globalAlpha = Math.min(1, k); ctx.drawImage(vg, 0, 0, W, H); if (M.enraged) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(160,40,90,${.25 * k})`; ctx.fillRect(0, 0, W, H); } ctx.restore(); return; }
+    ctx.save(); const g = ctx.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .62); g.addColorStop(0, 'rgba(90,0,16,0)'); g.addColorStop(1, `rgba(90,0,16,${.75 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (M.enraged) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(160,40,90,${.25 * k})`; ctx.fillRect(0, 0, W, H); } ctx.restore(); }
+  if (typeof drawBattle === 'function') drawBattle = (orig => function () { const r = orig.apply(this, arguments); try { const b = B(), M = b && b._r666; if (M) drawEnrage(M); } catch (e) {} return r; })(drawBattle);
+
+  // 七剑归一
+  async function doMerge(e, b, M) { const S2 = M.sw, N = S2.arr.slice(1).filter(s => s.st === 'lock').length, row = MERGE.find(r => N <= r.max);
+    LOG.push(['merge', N, row.fail ? 'fail' : row.pct]);
+    try { floatText(e.x + 40, e.y - 360, '七剑归一', '#ffe08a', 60, 1.4, BRUSH); } catch (er) {}
+    const kept = S2.arr.filter(s => s.st === 'lock'), t0 = nowS() + .05;
+    if (SWJ) { const st = SWJ.return_start_frames[String(Math.min(7, kept.length))] || []; kept.forEach((s, j) => { s.ret = t0 + ((st[j] || 1) - 1) / 24; preClip('sw', SWJ, 'S' + (s.i + 1) + '_return'); });
+      const mk = 'merge_' + Math.min(4, N); preClip('sw', SWJ, mk); M.mergeFx = { t0, k: mk };
+      const c = SWJ.clips[mk]; if (row.fail) { line('ywsm_mfail'); await wait(((c && c.n) || 24) / 24 * 1000 + 600); } else { line(row.pct >= 1 ? 'ywsm_mwipe' : 'ywsm_mok', 3.4); await wait((((c && c.hit) || 34) - 1) / 24 * 1000); } }
+    else { for (const s of kept) s.absorb = { t0: nowS() }; await wait(900); }
+    if (row.fail) { if (!SWJ) { line('ywsm_mfail'); await wait(1600); } M.mergeFx = null; for (const s of S2.arr) s.st = 'gone'; enterTide(b, M, true); return; }
+    if (!SWJ) line(row.pct >= 1 ? 'ywsm_mwipe' : 'ywsm_mok', 3.4); S.shake = 22; try { S.flash = .7; S.flashColor = '#e6d0ff'; } catch (er) {}
+    for (const P of alive(b)) { burst(P.x, P.y - P.h * .5, ['#e6d0ff', '#fff', '#9a7acc'], 50); hitHero(P, P.maxhp * row.pct, {}); }   // 必中：无视防御、护命挡不住
+    for (const s of S2.arr) s.st = 'gone';
+    // 进 P3：解除锁血，血压到 60% 下 → r651 t2 变身；变身开始时再扣 10%
+    M.mode = 'free'; M.lock = false; M.noheal = false; M.caps.clear(); clearMinion(b, M); M.sw = null; M.extra = true;
+    e.hp = Math.max(1, Math.floor(e.maxhp * LOCK) - 1); await wait(800); setTimeout(() => { M.mergeFx = null; }, 1200); }
+
+  // ---------- 我方出手：分类 + 判定 ----------
+  let CUR = null;
+  const CTRL_K = new Set(['bingfeng', 'duopo', 'fb_fuyao']), ULT_CTRL = new Set(['daxue', 'jiutian']);
+  function tagOf(P, k) { try { const X = SK4 && SK4.X, w = who(P); if (X && X[w] && X[w][k]) return X[w][k]; } catch (e) {} return null; }
+  function classify(rec, b) { const T = new Set(), k = rec.k, P = rec.P;
+    let tag = ''; try { tag = (window.SK4 && SK4.TAG && SK4.TAG[k]) || ''; } catch (e) {} const xd = tagOf(P, k); if (xd && xd.tag) tag = xd.tag;
+    if (k === 'atk' || tag === '单体') T.add('dan'); if (tag === '单体' && k !== 'atk') T.add('heavy');
+    if (tag === '群攻') T.add('qun'); if (tag === '控制' || CTRL_K.has(k)) T.add('kong');
+    if (k === 'ult') { T.add('qun'); try { const un = P.ally && PARTY_DB[P.ally] && PARTY_DB[P.ally].ult; if (ULT_CTRL.has(un)) T.add('kong'); } catch (e) {} }
+    if ((xd && xd.kind === 'aux') || k === 'r666_hm' || /减伤|增攻|加攻|加速|狂攻|护盾|回灵|解控|回血/.test(tag)) T.add('zeng');
+    // 运行时：打到两个以上敌人 = 群攻；对敌人尝试控制（首领免疫也算）= 控制；我方多了状态 / 护盾 / 速度 = 增益
+    if (rec.dmg.size > 1) T.add('qun'); if (rec.dmg.size === 1 && !T.has('qun') && k !== 'ult') T.add('dan');
+    if (rec.ctrl.size) T.add('kong');
+    try { for (const u of heroes(b)) { const s0 = rec.snap.get(u); if (!s0) continue; const bx = Object.keys(u.bx || {}).filter(x => u.bx[x].n > 0).join(',');
+        if (bx !== s0.bx && bx.length > s0.bx.length || (u.shield || 0) > s0.sh || (u._r666hm || 0) > s0.hm) T.add('zeng'); } } catch (e) {}
+    if (rec.wx) T.add('wx');
+    return T; }
+  function snap(b) { const m = new Map(); for (const u of heroes(b)) m.set(u, { bx: Object.keys(u.bx || {}).filter(x => u.bx[x].n > 0).join(','), sh: u.shield || 0, hm: u._r666hm || 0 });
+    for (const u of b.enemies) m.set(u, { g: u.gauge, st: (u.buffs && (u.buffs.stun || u.buffs.frozen)) || 0 }); return m; }
+  doHeroAction = (orig => async function (k) {
+    const b = B(); if (k === 'r666_hm' && b) return huming(b);
+    const M = b && b._r666; if (!M || !M.lock || b.state === 'pick') return orig.apply(this, arguments);
+    const rec = { k, P: b.P, dmg: new Set(), ctrl: new Set(), wx: false, snap: snap(b) }; const prev = CUR; CUR = rec; let r;
+    try { r = await orig.apply(this, arguments); } finally { CUR = prev; }
+    try { if (B() !== b || b.state === 'pick' || b._r666 !== M) return r;
+      for (const u of b.enemies) { const s0 = rec.snap.get(u); if (!s0) continue; if ((u.gauge || 0) < s0.g - 25 || ((u.buffs && (u.buffs.stun || u.buffs.frozen)) || 0) > s0.st) rec.ctrl.add(u); }
+      judge(b, M, rec); } catch (e) { console.warn('R666 judge', e); }
+    return r; })(doHeroAction);
+  function judge(b, M, rec) { const T = classify(rec, b), e = M.e; rec.T = [...T]; LOG.push(['act', who(rec.P), rec.k, rec.T.join('+')]); R666.last = rec;
+    if (M.mode === 'tide') { if (M.rage) return; const onBoss = rec.dmg.has(e) || rec.ctrl.has(e); if (!onBoss || !(T.has('kong') || T.has('heavy'))) return;
+      if (M.tide >= WIN[0] && M.tide <= WIN[1]) tideBreak(b, M); else tideBacklash(b, M); return; }
+    if (M.mode === 'sword' && M.sw && M.sw.pend != null) { const s = M.sw.arr[M.sw.pend]; if (s.st === 'lit' && T.has(s.type)) lockSword(b, M, s.i); } }
+  function tideBreak(b, M) { const e = M.e; M.tide = 0; M.ints++; M.seal = { t0: nowS(), broke: nowS() }; burst(e.x, e.y - 330, ['#ffe08a', '#fff', '#c9a35a'], 70); S.shake = 12;
+    try { floatText(e.x + 40, e.y - 360, '玺碎', '#ffe08a', 56, 1.2, BRUSH); } catch (er) {}
+    LOG.push(['break', M.ints]); if (M.ints >= INT_RAGE) { M.ints = 0; M.rage = true; M.stagger = 0; } else { M.stagger = 1; line('ywsm_break'); } }
+  function tideBacklash(b, M) { M.ints = 0; line('ywsm_early'); S.shake = 14; try { S.flash = .4; S.flashColor = '#ffd080'; } catch (er) {}
+    for (const P of alive(b)) { burst(P.x, P.y - P.h * .5, ['#ffe08a', '#ff9a5a'], 36); hitHero(P, P.maxhp * BACKLASH, { hm: true }); } LOG.push(['backlash', +M.tide.toFixed(2)]); }
+
+  // ---------- 秘传「护命」----------
+  const HM_WHO = new Set(['hero', 'yunting', 'linxue']);
+  if (typeof window.MIZHUAN_LIST === 'function') window.MIZHUAN_LIST = MIZHUAN_LIST = (o => function () { const L = o.apply(this, arguments); try { const b = B(), P = b && b.P;
+      if (P && HM_WHO.has(who(P))) { const i = L.findIndex(x => x.k === 'none'); if (i >= 0) L.splice(i, 1);
+        L.push({ k: 'r666_hm', name: '护命', cost: HM_COST, tag: '护命', desc: '给一名队友挂护命 ' + HM_TURNS + ' 回合：受致命伤时保留 1 血，触发一次即消失（不算治疗）', disabled: P.mp < HM_COST, why: '灵力不足' }); } } catch (e) {} return L; })(window.MIZHUAN_LIST);
+  function hmTarget(b) { const M = b._r666; if (M && M.sw) { const s = M.sw.arr.find(s => s.st === 'lit' && s.tgt && s.tgt.alive); if (s) return s.tgt; }
+    return alive(b).sort((a, c) => a.hp / a.maxhp - c.hp / c.maxhp)[0]; }
+  async function huming(b) { const P = b.P; b.state = 'act'; b.menu = null; const M = b._r666; const rec = M && M.lock ? { k: 'r666_hm', P, dmg: new Set(), ctrl: new Set(), wx: false, snap: snap(b) } : null;
+    try { P.mp = Math.max(0, P.mp - HM_COST); P.pose = 'cast'; if (typeof portraitPop === 'function') await portraitPop(P); try { skillBanner('护 命', '#ffd86a', '一线命火，护在身前'); } catch (e) {}
+      const u = hmTarget(b); if (u) { u._r666hm = HM_TURNS; u._r666hmFx = { k: 'cast', t0: nowS() }; if (HMJ) for (const k of ['cast', 'idle', 'trigger']) preClip('hm', HMJ, k); burst(u.x, u.y - u.h * .5, ['#ffd86a', '#fff7c0'], 40); ft(u, '护命', '#ffd86a', 44); try { if (typeof playSnd === 'function') playSnd('sfx_buff'); } catch (e) {} LOG.push(['hm', u.name]); }
+      await wait(800); P.pose = null; } catch (e) { console.warn('R666 huming', e); }
+    if (rec) { try { judge(b, M, rec); } catch (e) {} }
+    await afterAct(); }
+
+  // ---------- 伤害：首领锁血、护命保 1 血、记录我方出手打到谁 ----------
+  applyDamage = (orig => function (t, d) {
+    const b = B(), M = b && b._r666;
+    if (t && t.side === 'enemy' && CUR) { CUR.dmg.add(t); try { const X = WXN(), att = (b.active && b.active.side === 'hero') ? b.active : CUR.P; if (X && t._r666m && t.alive && X.rel(X.unitWx(att), t._wx) >= 1) CUR.wx = true; } catch (e) {} }
+    const hm = t && t.side === 'hero' && t.alive && t._r666hm > 0;
+    if (M && M.lock && t === M.e && t.alive) { const fl = lockHp(t); if (t.hp - d < fl) arguments[1] = Math.max(0, t.hp - fl); }
+    const r = orig.apply(this, arguments);
+    try { if (M && M.lock && t === M.e) { const fl = lockHp(t); if (t.hp < fl || !t.alive) { t.hp = Math.max(t.hp, fl); t.alive = true; } M.bhp = Math.min(M.bhp, t.hp); }
+      if (hm && !t.alive) { t.alive = true; t.hp = 1; t._r666hm = 0; t._r666hmFx = { k: 'trigger', t0: nowS() }; t.pose = null; ft(t, '护命', '#ffd86a', 50); burst(t.x, t.y - t.h * .5, ['#ffd86a', '#fff7c0'], 50); } } catch (e) {}
+    return r; })(applyDamage);
+  // 对敌人尝试控制（首领一律免疫，也算「用了控制」）
+  { const cr = window.CTRL_RESIST; window.CTRL_RESIST = function (u) { try { if (CUR && u && u.side !== 'hero') CUR.ctrl.add(u); } catch (e) {} return cr ? cr.apply(this, arguments) : false; }; }
+
+  // ---------- 每帧：开战初始化、灵潮按 ATB 涨、禁疗 / 不可复活、首领不回血、护命回合数 ----------
+  updateBattle = (orig => function (dt) {
+    const b = B(); if (b && OFF()) { if (b._r666) delete b._r666; return orig.apply(this, arguments); }
+    if (b && !b._r666 && b.enemies && b.enemies.some(isYws)) init(b);
+    const M = b && b._r666, e = M && M.e, st0 = b && b.state, g0 = e ? e.gauge : 0, act0 = b && b.active;
+    const r = orig.apply(this, arguments);
+    try { if (!M || battle !== b || b.state === 'end') return r;
+      // 灵潮：按首领气条涨（约 TIDE_ACTS 次行动涨满）；对话 / 面板 / 出手中不涨
+      if (M.mode === 'tide' && M.lock && st0 === 'run' && !M.rage && e.alive) { const g1 = e.gauge; let d = g1 >= g0 ? g1 - g0 : Math.max(0, 100 - g0); d = Math.min(d, 40);
+        M.tide += d / (100 * TIDE_ACTS); if (M.tide >= 1) { M.tide = 0; M.ints = 0; M.flashT = nowS(); setBossHp(M, e, e.maxhp); line('ywsm_full'); burst(e.x, e.y - 200, ['#9dffb0', '#fff', '#ffe08a'], 60); try { floatText(e.x, e.y - 300, '灵潮回满', '#9dffb0', 46, 1.2, BRUSH); } catch (er) {} LOG.push(['full']); } }
+      // 锁血期间首领不回血（灵潮回满 / 剑落回 5% 走 setBossHp）
+      if (M.lock && e.alive) { if (e.hp > M.bhp) e.hp = M.bhp; else M.bhp = e.hp; }
+      // 禁疗：血只降不升；禁疗期间倒下的人本场不能复活
+      for (const u of heroes(b)) { if (u._r666dead && u.alive) { u.alive = false; u.hp = 0; ft(u, '无法复活', '#ff7a7a', 36); }
+        if (!M.noheal) continue; if (!u.alive) { u._r666dead = 1; continue; }
+        const c = M.caps.has(u) ? M.caps.get(u) : u.hp; if (u.hp > c) { u.hp = c; if (!u._r666nt || nowS() - u._r666nt > 1.2) { u._r666nt = nowS(); ft(u, '禁疗', '#ff7a7a', 36); } } M.caps.set(u, Math.min(c, u.hp)); }
+      // 狂暴
+      if (M.enT0 && !M.enraged) { const left = ENRAGE - (nowS() - M.enT0); if (left <= ENRAGE_WARN && !M.enWarn) { M.enWarn = true; line('ywsm_enrage_warn'); LOG.push(['enrageWarn']); if (!M.soft) { M.soft = { spd: e.spd, atk: e.atk }; e.spd = e.spd * SOFT_SPD; e.atk = Math.round(e.atk * SOFT_ATK); try { floatText(e.x + 40, e.y - 360, '狂暴', '#ff7a6a', 56, 1.3, BRUSH); } catch (er) {} } } if (left <= 0) enrage(b, M); }
+      // 护命：被保护的人自己的回合开始时减一
+      if (b.state === 'menu' && b.active && b.active !== act0 && b.active._r666hm > 0) b.active._r666hm--;
+      // P2→P3 变身开始那一刻：固定再扣全队 10%（必中）
+      if (M.extra && window.R651) { const s = R651.st(e); if (s && s.trans) { M.extra = false; for (const P of alive(b)) hitHero(P, P.maxhp * TRANS_EXTRA, {}); LOG.push(['transExtra']); } }
+    } catch (er) { console.warn('R666 tick', er); }
+    return r; })(updateBattle);
+
+  // ---------- 形态：P1/P2 由这里决定，不按血量（r651 按血量算形态；这里每帧在它画完后改回）----------
+  drawUnit = (orig => function (u) { const r = orig.apply(this, arguments);
+    try { const b = B(), M = b && b._r666; if (M && M.lock && u === M.e && window.R651) { const s = R651.st(u);
+        if (s && !s.trans) { if (s.form !== M.form) { if (M.viaTrans && M.form === s.form + 1) s.pend = M.form; else { s.form = M.form; s.clip = 'idle'; s.t0 = nowS(); s.pend = 0; s.last = null; S.shake = 8; try { S.flash = .35; S.flashColor = '#e6c2ff'; } catch (e) {} } }
+          else { s.pend = 0; if (M.viaTrans) M.viaTrans = false; } } } } catch (e) {}
+    return r; })(drawUnit);
+
+  // ---------- 画：灵潮条 + 玉玺（首领头顶）、七剑（我方头顶）、护命 / 禁疗标记（占位，等 R665）----------
+  function headAnchor(e) { try { if (window.R655 && e._r655) { const bx = R655.boxOf(e); let pb = 0; try { const p = R655.plateXf && R655.plateXf(); if (p) pb = p.y + 96 * p.s; } catch (er2) {} if (bx) return { x: (bx.x0 + bx.x1) / 2, y: Math.max(pb + 40, bx.y0 - 4, 150) }; } } catch (er) {}
+    return { x: e.x, y: Math.max(150, e.y - (e.h || 380) - 22) }; }
+  const UI = n => aimg('ui/' + n + '.png');
+  function drawTideArt(M) { const e = M.e, a = headAnchor(e), sc = .72, X = a.x - 180 * sc, Y = a.y + 14 - 72 * sc - 8 * sc, v = Math.max(0, Math.min(1, M.tide)), L0 = 44, R0 = 304, Wt = R0 - L0;
+    const base = UI('bar_base'); if (!base) return false; const seg = (im, x0, x1) => { if (!im || x1 <= x0) return; ctx.drawImage(im, x0, 0, x1 - x0, 72, X + x0 * sc, Y, (x1 - x0) * sc, 72 * sc); };
+    ctx.save(); ctx.drawImage(base, X, Y, 360 * sc, 72 * sc);
+    const g0 = Math.round(L0 + Wt * WIN[0]), g1 = Math.round(L0 + Wt * WIN[1]), pv = Math.round(L0 + Wt * v);
+    seg(UI('bar_fill'), L0, Math.min(pv, g0)); seg(UI('bar_gold'), g0, g1); if (pv > g0) seg(UI('bar_fill_gold'), g0, Math.min(pv, g1)); if (pv > g1) seg(UI('bar_fill'), g1, pv);
+    const gs = UI('bar_gold_start'); if (gs) ctx.drawImage(gs, X + Math.round(Wt * WIN[0]) * sc, Y, 360 * sc, 72 * sc);
+    if (M.flashT && nowS() - M.flashT < .6) { const fl = UI('bar_flash'); if (fl) { ctx.globalAlpha = 1 - (nowS() - M.flashT) / .6; ctx.drawImage(fl, X, Y, 360 * sc, 72 * sc); ctx.globalAlpha = 1; } }
+    const ic = UI('ic_tide'); if (ic) { const br = M.seal && M.seal.broke && nowS() - M.seal.broke < .6; ctx.globalAlpha = br ? .35 : 1; ctx.drawImage(ic, X + 4, Y + 18 * sc, 34, 34); }
+    ctx.restore(); return true; }
+  function drawTide(M) { const e = M.e; if (!e.alive) return; if (drawTideArt(M)) return; const a = headAnchor(e), w = 220, h = 12, x = a.x - w / 2, y = a.y, t = nowS(), v = Math.max(0, Math.min(1, M.tide)), gold = v >= WIN[0] && v <= WIN[1];
+    ctx.save(); ctx.globalAlpha = .92;
+    ctx.fillStyle = 'rgba(16,8,24,.78)'; ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
+    ctx.fillStyle = 'rgba(201,163,90,.28)'; ctx.fillRect(x + w * WIN[0], y, w * (WIN[1] - WIN[0]), h);   // 金色窗口（底色）
+    const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#3a2a7a'); g.addColorStop(.8, '#8a6ad8'); g.addColorStop(1, '#e8d8ff');
+    ctx.fillStyle = gold ? '#ffd86a' : g; ctx.fillRect(x, y, w * v, h);
+    if (gold) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,216,106,${.25 + .25 * Math.sin(t * 12)})`; ctx.fillRect(x - 4, y - 4, w + 8, h + 8); ctx.globalCompositeOperation = 'source-over'; }
+    ctx.strokeStyle = '#c9a35a'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 3, y - 3, w + 6, h + 6);
+    ctx.fillStyle = '#fff2c0'; for (const q of WIN) ctx.fillRect(x + w * q - 1, y - 4, 2, h + 8);
+    // 玉玺（占位：金色方印），随灵潮升高
+    const sy = y - 26 - v * 14 + Math.sin(t * 2.2) * 3, sx = x + w + 22, br = M.seal && M.seal.broke && t - M.seal.broke < .8 ? t - M.seal.broke : -1;
+    if (br < 0) { ctx.shadowColor = '#ffd86a'; ctx.shadowBlur = 10 + v * 18; ctx.fillStyle = '#c9a35a'; ctx.fillRect(sx - 14, sy - 14, 28, 28); ctx.shadowBlur = 0; ctx.fillStyle = '#3a2200'; ctx.font = `20px ${BRUSH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('玺', sx, sy + 1); }
+    else { ctx.fillStyle = '#c9a35a'; ctx.globalAlpha = 1 - br / .8; for (let i = 0; i < 4; i++) { const an = i * 1.57 + .7, d = br * 60; ctx.fillRect(sx + Math.cos(an) * d - 7, sy + Math.sin(an) * d - 7, 14, 14); } }
+    ctx.restore(); }
+  // 正式七剑（R665 07）：先画脚下红印（T 层），再画剑；每把剑记上一帧，没解码好就顶上一帧
+  function swordClip(s, S2) { const n = 'S' + (s.i + 1), t = nowS(), T = s.T || 1;
+    if (s.st === 'idle') return [null, clipAt(SWJ, n + '_idle', S2.born)];
+    if (s.st === 'lit') { const a = SWJ.clips[n + '_T' + T + '_aim'], el = (t - s.t) * 24; if (a && el < a.n) return [clipAt(SWJ, 'T' + T + '_aim', s.t), clipAt(SWJ, n + '_T' + T + '_aim', s.t)];
+      const t1 = s.t + (a ? a.n : 12) / 24; return [clipAt(SWJ, 'T' + T + '_red', t1), clipAt(SWJ, n + '_T' + T + '_red', t1)]; }
+    if (s.st === 'lock') { if (s.ret && t >= s.ret) return [null, clipAt(SWJ, n + '_return', s.ret)];
+      const bd = SWJ.clips[n + '_T' + T + '_bind'], el = (t - s.t) * 24; if (bd && el < bd.n) return [clipAt(SWJ, 'T' + T + '_bind', s.t), clipAt(SWJ, n + '_T' + T + '_bind', s.t)];
+      return [null, clipAt(SWJ, n + '_gold', s.t)]; }
+    if (s.st === 'fall') return [clipAt(SWJ, 'T' + T + '_fall', s.t), clipAt(SWJ, n + '_T' + T + '_fall', s.t)];
+    return [null, null]; }
+  function drawSwordsArt(b, M) { const S2 = M.sw; if (S2) { if (!S2.pre) { S2.pre = 1; for (let i = 1; i <= 7; i++) { preClip('sw', SWJ, 'S' + i + '_idle'); preClip('sw', SWJ, 'S' + i + '_gold'); } }
+      const L = S2.arr.map(s => swordClip(s, S2)), fin = Math.min(1, (nowS() - S2.born) / .6); ctx.save(); ctx.globalAlpha *= fin;
+      S2.arr.forEach((s, i) => { if (L[i][0]) s._lm = drawAt('sw', L[i][0], s._lm); });
+      // 悬剑整体下移 SW_DY：Codex 剑位上半截被右上三张状态卡挡住；落剑在命中前回到原落点
+      S2.arr.forEach((s, i) => { const q = L[i][1]; if (!q) return; let dy = SW_DY; if (/_fall$/.test(q.k)) dy = SW_DY * Math.max(0, 1 - q.f / Math.max(1, (q.c.hit || 14) - 1)); else if (/_return$/.test(q.k)) dy = SW_DY * (1 - q.f / q.c.n); s._ls = drawAt('sw', q, s._ls, dy); }); ctx.restore(); }
+    if (M.mergeFx) { const q = clipAt(SWJ, M.mergeFx.k, M.mergeFx.t0); if (q) M.mergeFx._l = drawAt('sw', q, M.mergeFx._l); } }
+  function drawSwords(b, M) { if (SWJ) return drawSwordsArt(b, M); const S2 = M.sw; if (!S2) return; const t = nowS(), fin = Math.min(1, (t - S2.born) / .8);
+    for (const s of S2.arr) { if (s.st === 'gone' && !s.fall) continue; const p = swordPos(s.i); let x = p.x, y = p.y + Math.sin(t * 1.6 + s.i) * 4, ang = Math.PI / 2, col = '#9aaccc', gl = .55, len = 80;
+      if (s.absorb) { const k = Math.min(1, (t - s.absorb.t0) / .9), e = M.e; x += (e.x - x) * k * k; y += (e.y - 300 - y) * k * k; gl = 1 - k * .7; }
+      if (s.st === 'lit') { const tg = s.tgt && s.tgt.alive ? s.tgt : null; col = (s.i === 0 || s.i === 6) ? '#ff6a5a' : '#dff0ff'; gl = .8 + .2 * Math.sin(t * 8); len = 92;
+        if (tg) { ang = Math.atan2(tg.y - tg.h * .55 - y, tg.x - x); ctx.save(); ctx.globalAlpha = .25 + .15 * Math.sin(t * 8); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tg.x, tg.y - tg.h * .55); ctx.stroke(); ctx.restore(); } }
+      if (s.st === 'lock') { col = '#9a7a34'; gl = .5; }
+      if (s.fall) { const k = Math.min(1, (t - s.fall.t0) / .36); x = s.fall.x0 + (s.fall.x1 - s.fall.x0) * k * k; y = s.fall.y0 + (s.fall.y1 - s.fall.y0) * k * k; ang = Math.atan2(s.fall.y1 - s.fall.y0, s.fall.x1 - s.fall.x0); gl = 1; len = 100; col = '#fff2c0'; }
+      try { sword(x, y, ang, len, col, s.st === 'idle' ? 0 : gl, fin * (s.st === 'idle' ? .75 : 1)); } catch (e) {} } }
+  function drawHmFx(u) { const F = u._r666hmFx; if (!HMJ) return false; let q = F ? clipAt(HMJ, F.k, F.t0) : null;
+    if (!q && F && F.k === 'cast' && u._r666hm > 0) { u._r666hmFx = { k: 'idle', t0: nowS() }; q = clipAt(HMJ, 'idle', u._r666hmFx.t0); }
+    if (!q && u._r666hm > 0) { u._r666hmFx = { k: 'idle', t0: nowS() }; q = clipAt(HMJ, 'idle', u._r666hmFx.t0); }
+    if (!q) { if (F && F.k !== 'idle') u._r666hmFx = null; return u._r666hm > 0; }
+    const im = aimg('hm/' + q.k + '/' + pad3(q.f + 1) + '.webp') || (u._hmL && u._hmL.k === q.k ? u._hmL.im : null); if (!im) return true; u._hmL = { k: q.k, im };
+    const k = ((u.h || 230) * .55) / (HMJ.anchor[1] - 286), fx0 = u.x + (u.ox || 0), fy0 = u.y + (u.oy || 0);
+    ctx.drawImage(im, fx0 + (q.c.x - HMJ.anchor[0]) * k, fy0 + (q.c.y - HMJ.anchor[1]) * k, q.c.w * k, q.c.h * k); return true; }
+  function drawMarks(b, M) { const t = nowS(); for (const u of heroes(b)) { if (u.alive || (u._r666hmFx && u._r666hmFx.k === 'trigger')) drawHmFx(u); }
+    if (UI('ic_hm') && UI('ic_noheal')) { for (const u of heroes(b)) { if (!u.alive) continue; const x = u.x + (u.ox || 0), y = u.y + (u.oy || 0) - Math.min(u.h || 220, 320) - 6; let i = 0;
+        if (u._r666hm > 0) ctx.drawImage(UI('ic_hm'), x + 34 + (i++) * 34, y, 32, 32); if (M && M.noheal) ctx.drawImage(UI('ic_noheal'), x + 34 + (i++) * 34, y, 32, 32); } return; }
+    for (const u of heroes(b)) { if (!u.alive) continue; const x = u.x + (u.ox || 0), y = u.y + (u.oy || 0);
+      if (u._r666hm > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .5 + .2 * Math.sin(t * 3); ctx.strokeStyle = '#ffd86a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y - 4, 70, 22, 0, 0, 7); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.font = `22px ${BRUSH}`; ctx.textAlign = 'center'; textOutline('护', x + 58, y - (u.h || 220) + 10, '#ffd86a', '#3a2200', 4); ctx.restore(); }
+      if (M && M.noheal) { ctx.save(); ctx.font = `20px ${BRUSH}`; ctx.textAlign = 'center'; ctx.globalAlpha = .85; textOutline('禁', x - 58, y - (u.h || 220) + 10, '#ff8a7a', '#2a0000', 4); ctx.restore(); } } }
+  drawFx = (orig => function (layer) { const r = orig.apply(this, arguments);
+    try { const b = B(); if ((layer || 0) === 1 && b && b.state !== 'end') { const M = b._r666; if (M) { if (M.mode === 'tide' && M.lock) drawTide(M); drawSwords(b, M); }
+        if (heroes(b).some(u => u._r666hm > 0 || u._r666hmFx) || (M && M.noheal)) drawMarks(b, M); } } catch (e) {}
+    return r; })(drawFx);
+
+  // ---------- 首领测试条（r640）上的按钮：只测试版 ----------
+  function forceMode(m) { const b = B(), M = b && b._r666; if (!M) { R666.next = m; try { toast('下一场殷无赦开战进' + (m === 'tide' ? '托玺' : '持剑'), 1600); } catch (e) {} return; }
+    if (!M.lock) { try { toast('已进 P3，不再锁血'); } catch (e) {} return; } clearMinion(b, M);
+    if (m === 'tide') enterTide(b, M, true); else enterSword(b, M, false); }
+  function tideGold() { const M = B() && B()._r666; if (!M || M.mode !== 'tide') { try { toast('现在不是托玺'); } catch (e) {} return; } M.tide = .87; }
+  function answer() { const M = B() && B()._r666; let s = '没有待答的口谕';
+    if (M && M.mode === 'tide') s = '托玺 · 灵潮 ' + Math.round(M.tide * 100) + '% · 已连续打断 ' + M.ints;
+    else if (M && M.sw) { const p = M.sw.pend != null ? M.sw.arr[M.sw.pend] : null; const L = M.sw.arr.map(x => x.st === 'lock' ? '镇' : x.st === 'gone' ? '落' : x.st === 'lit' ? '亮' : '·').join('');
+      s = (p ? '第 ' + (p.i + 1) + ' 把口谕答案：' + TYPE_N[p.type] + (p.type === 'wx' && M.minion ? '（阴兵属' + WXN().WX[M.minion._wx].n + '，用' + WXN().WX[Object.keys(WXN().KE).find(k => WXN().KE[k] === M.minion._wx)].n + '打）' : '') : '当前无口谕') + ' · 七剑 ' + L; }
+    try { toast(s, 4200); } catch (e) {} return s; }
+  function enrageSoon() { const M = B() && B()._r666; if (!M) { try { toast('先进殷无赦的战斗'); } catch (e) {} return; } M.enT0 = nowS() - (ENRAGE - 10); }
+  function mountBar() { const bar = document.getElementById('r640bar'); if (!bar) return false; if (bar.querySelector('[data-r666]')) return true;
+    for (const [t, f] of [['托玺', () => forceMode('tide')], ['持剑', () => forceMode('sword')], ['灵潮→金', tideGold], ['口谕答案', answer], ['狂暴前10秒', enrageSoon]]) { const x = document.createElement('button'); x.textContent = t; x.dataset.r666 = 1; x.onclick = f; bar.insertBefore(x, bar.firstChild); }
+    return true; }
+  { let n = 0; const iv = setInterval(() => { if (mountBar() || ++n > 60) clearInterval(iv); }, 500); }
+
+  // P2 显示名
+  { let n = 0; const iv = setInterval(() => { try { const ix = window.R651 && R651.ix(); if (ix && ix.forms && ix.forms[1]) { if (!OFF()) ix.forms[1].name = P2_NAME; clearInterval(iv); } } catch (e) {} if (++n > 120) clearInterval(iv); }, 500); }
+
+  // R665 素材到了要换的占位：
+  //   ART.tideBar / ART.seal（灵潮条框、玉玺、玺碎）→ drawTide；ART.sword_idle / lit / lock / fall → drawSwords（现为 drawSword 代码画）；
+  //   ART.minion（点卯阴兵，现借 tw_bingjia 冰甲残兵）→ spawnMinion；ART.huming（护命金环 / 图标）、禁疗标记 → drawMarks；暴怒全团大招（现借 fx3_burst_violet）→ doRage；七剑归一吸剑 → doMerge。
+  const R666 = window.R666 = { OFF, next: null, LINES, LOG, MERGE, CONST: { LOCK, TIDE_ACTS, WIN, BACKLASH, INT_RAGE, RAGE_HP, SW1_DMG, FALL_DMG, FALL_HEAL, ORACLE_EVERY, TRANS_EXTRA, HM_TURNS, HM_COST, ENRAGE, ENRAGE_WARN, SOFT_SPD, SOFT_ATK, P2_NAME },
+    st: () => { const b = B(); return b && b._r666; }, _: { line, hitHero, burst, ft, heroes, alive, isYws, wait, nowS, headAnchor }, enrageSoon, forceMode, tideGold, answer, line, classify, last: null };
+})();
