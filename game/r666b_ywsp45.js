@@ -20,7 +20,7 @@
   const C = {
     P4_ATK: 1.3,            // P4 攻击比 P3 高一截
     HEAD_HP: .03,           // 每颗头的血 = 首领最大血 ×
-    HEAD_MAX: 12,           // 场上头 + 断颈最多几个
+    HEAD_MAX: 12,           // 场上头 + 断颈最多几个（R693 三头冥龙接上后由 r693 改成 6）
     NECK_TURNS: 2,          // 断颈几次首领行动内要封住
     YAN_HIT: .3,            // 冥焰齐喷每颗焰首多一段（dmgCalc 倍率）
     FROST_GAUGE: -60, SLOW_GAUGE: -30,
@@ -55,20 +55,24 @@
   const HTYPE = { 焰首: 'yan', 霜首: 'shuang', 魂首: 'hun' };
   function hdScreen(px, py) { try { const M = B()._r666, e = M.e, P = R651.ix().forms[3].place; return { x: Math.round(e.x + (P.x0 + px * P.s - 326) * 1.15), y: Math.round(e.y + (P.y0 + py * P.s - 504) * 1.15) }; } catch (er) { return null; } }
   const HEADPOS = i => { const h = HD && HD.heads[i]; const q = h && hdScreen(h.center[0], h.center[1]); if (q) return q; const a = Math.PI * (1.1 + .8 * i / 8); return { x: Math.round(360 + 200 * Math.cos(a)), y: Math.round(335 + 150 * Math.sin(a)) }; };
+  const R693on = () => { try { return !!(window.R693 && R693.on()); } catch (er) { return false; } };
   function freeSlot(P4) { for (let i = 0; i < C.HEAD_MAX; i++) if (!P4.heads.some(h => h._r666h.slot === i)) return i; return -1; }
-  function slotPos(i) { if (i < 9) return HEADPOS(i); const a = Math.PI * (1.2 + .6 * (i - 9) / 2); return { x: Math.round(360 + 140 * Math.cos(a)), y: Math.round(300 + 110 * Math.sin(a)) }; }
+  function slotPos(i) { if (R693on()) { const q = R693.headPos(i); if (q) return q; } if (i < 9) return HEADPOS(i); const a = Math.PI * (1.2 + .6 * (i - 9) / 2); return { x: Math.round(360 + 140 * Math.cos(a)), y: Math.round(300 + 110 * Math.sin(a)) }; }
   function addHead(b, M, kind, slot, sub) { const e = M.e, P4 = M.p4; if (slot == null) slot = freeSlot(P4); if (slot < 0 || P4.heads.length >= C.HEAD_MAX + 6) return null; const p0 = slotPos(slot), hp = Math.round(e.maxhp * C.HEAD_HP);
     const p = sub == null ? p0 : { x: p0.x + (sub ? 16 : -16), y: p0.y + (sub ? 10 : -10) };   // 再生的两颗小头沿用原槽位
     const u = addUnit(b, { name: KIND[kind].n, key: '__r666head', hp, maxhp: hp, atk: 1, def: e.def, x: p.x, y: p.y + 30, h: 60, _wx: KIND[kind].wx, _r666h: { kind, slot, sub, t: 0, ah: 0 } });
     P4.heads.push(u); burst(p.x, p.y, [KIND[kind].c, '#fff'], 24); return u; }
-  function initP4(b, M) { const e = M.e; M.p4 = { heads: [], sel: null, sv: {} }; if (HD && HD.parts) { img4('p4/base.webp'); for (let i = 1; i <= 9; i++) img4('p4/H' + i + '.webp'), img4('p4/sel_H' + i + '.webp'); } e.atk = Math.round(e.atk * C.P4_ATK);
+  function initP4(b, M) { const e = M.e; M.p4 = { heads: [], sel: null, sv: {}, sealed: {} };
+    if (R693on()) { e.atk = Math.round(e.atk * C.P4_ATK); R693.init3.forEach((k, i) => addHead(b, M, k, i)); LOG.push(['p4init', 'r693']); return; }   // R693 三头冥龙：开局三首（焰 / 魂 / 霜 = 槽 0 / 1 / 2），幼首槽 3 / 4 / 5 if (HD && HD.parts) { img4('p4/base.webp'); for (let i = 1; i <= 9; i++) img4('p4/H' + i + '.webp'), img4('p4/sel_H' + i + '.webp'); } e.atk = Math.round(e.atk * C.P4_ATK);
     const kinds = HD ? HD.heads.slice(0, 9).map(h => HTYPE[h.type] || 'yan') : ['yan', 'shuang', 'hun', 'yan', 'shuang', 'hun', 'yan', 'shuang', 'hun']; kinds.forEach((k, i) => addHead(b, M, k, i)); LOG.push(['p4init']); }
   function clearP4(b, M) { if (!M.p4) return; for (const h of M.p4.heads.slice()) delUnit(b, h); M.p4.heads.length = 0; }
   const live = (M, k) => M.p4 ? M.p4.heads.filter(h => h.alive && h._r666h.kind === k) : [];
   function toNeck(b, M, h) { const H = h._r666h; if (!M.p4.heads.some(x => x !== h && x._r666h.slot === H.slot && x._r666h.kind !== 'neck')) svSet(M, H.slot, H.sub == null ? 'cut' : 'stump'); H.prev = H.kind; H.kind = 'neck'; H.t = C.NECK_TURNS; h.name = KIND.neck.n; h._wx = null; h.alive = true; h.hp = h.maxhp; ft(h, '断颈', '#ff9a8a', 36); LOG.push(['neck', H.prev]); }
-  function sealNeck(b, M, h, why) { if (!M.p4.heads.some(x => x !== h && x._r666h.slot === h._r666h.slot && x.alive)) svSet(M, h._r666h.slot, why === 'shui' ? 'ice' : 'fire'); burst(h.x, h.y - 30, ['#ffd0a0', '#fff'], 30); ft(h, '封颈', '#ffe08a', 40); M.p4.heads.splice(M.p4.heads.indexOf(h), 1); delUnit(b, h); LOG.push(['seal', why]); if (Math.random() < .5) line('ywsm_p4_seal'); }
+  function sealNeck(b, M, h, why) { if (M.p4.sealed) M.p4.sealed[h._r666h.slot] = { why, t0: nowS() }; if (!M.p4.heads.some(x => x !== h && x._r666h.slot === h._r666h.slot && x.alive)) svSet(M, h._r666h.slot, why === 'shui' ? 'ice' : 'fire'); burst(h.x, h.y - 30, ['#ffd0a0', '#fff'], 30); ft(h, '封颈', '#ffe08a', 40); M.p4.heads.splice(M.p4.heads.indexOf(h), 1); delUnit(b, h); LOG.push(['seal', why]); if (Math.random() < .5) line('ywsm_p4_seal'); }
   async function p4Before(b, M) { const soulOk = live(M, 'hun').some(h => !(h._r666h.ah > 0)), dec = soulOk ? 2 : 1; let grew = 0;
     for (const h of M.p4.heads.slice()) { const H = h._r666h; if (H.ah > 0) H.ah--; if (H.kind !== 'neck') continue; H.t -= dec; if (H.t > 0) continue;
+      if (R693on()) { const kd = H.prev || R693.slotKind(H.slot); M.p4.heads.splice(M.p4.heads.indexOf(h), 1); delUnit(b, h); addHead(b, M, kd, H.slot);   // R693：断颈没封住 → 原头长回 + 同属性幼首一颗（上限 6 槽）
+        const ys = R693.youngSlot(kd, M.p4.heads.map(x => x._r666h.slot)); if (ys >= 0 && M.p4.heads.length < C.HEAD_MAX) addHead(b, M, R693.slotKind(ys), ys); R693.regrew(H.slot, ys); grew++; LOG.push(['regrow', kd, ys]); continue; }
       M.p4.heads.splice(M.p4.heads.indexOf(h), 1); delUnit(b, h); if (!M.p4.heads.some(x => x._r666h.slot === H.slot)) { addHead(b, M, R(['yan', 'shuang', 'hun']), H.slot, 0); addHead(b, M, R(['yan', 'shuang', 'hun']), H.slot, 1); svSet(M, H.slot, 'regrow'); } grew++; LOG.push(['regrow']); }
     if (grew) { line('ywsm_p4_regrow'); await wait(500); } }
   async function p4After(b, M, e, seen) {
@@ -183,7 +187,7 @@
 
   // 每帧：进 P4 / P5、P5 死人加蓝、跪伏遇免控起身、点龙首图标选目标
   const ICON = 26, IGAP = 30;
-  function iconRects(M) { if (!M.p4) return []; const a = R666._.headAnchor(M.e), n = M.p4.heads.length, x0 = a.x - (n * IGAP) / 2; return M.p4.heads.map((h, i) => ({ h, x: x0 + i * IGAP, y: a.y, w: ICON, h2: ICON })); }
+  function iconRects(M) { if (!M.p4) return []; const a = R693on() ? R693.iconAnchor() : R666._.headAnchor(M.e), n = M.p4.heads.length, x0 = a.x - (n * IGAP) / 2; return M.p4.heads.map((h, i) => ({ h, x: x0 + i * IGAP, y: a.y, w: ICON, h2: ICON })); }
   updateBattle = (orig => function (dt) { const b = B(), M = b && b._r666;
     try { if (M && M.p4 && typeof input !== 'undefined' && input.tapped && (b.state === 'pick' || b.state === 'menu')) { const t = input.tapped, hit = iconRects(M).find(r => t.x >= r.x && t.x <= r.x + r.w && t.y >= r.y && t.y <= r.y + r.h2);
         if (hit && hit.h.alive) { input.tapped = null; M.p4.sel = hit.h; try { playSnd('ui_click'); } catch (er) {} if (b.state === 'pick') { if (window.R86 && R86.READY && R86.READY()) b.pickSel = hit.h; else { b.__picked = hit.h; b.state = 'act'; doHeroAction(b.pickK); } } return; } } } catch (er) {}
@@ -231,7 +235,7 @@
     try { const b = B(), M = b && b._r666; if (M && M.p4 && u === M.e && u.alive && formOf(u) === 3) { const s = R651.st(u);
         if (s && !s.trans && (s.clip === 'idle' || s.clip === 'hit') && p4Ready(M)) { const a = ctx.globalAlpha; ctx.globalAlpha = 0; let r; try { r = orig.apply(this, arguments); } finally { ctx.globalAlpha = a; } p4Body(M); M.p4.artOn = true; return r; } M.p4.artOn = false; } } catch (e) {}
     return orig.apply(this, arguments); })(drawUnit);
-  function drawHead(u) { if (!u.alive) return; { const M = B() && B()._r666; if (M && M.p4 && M.p4.artOn && u._r666h.sub == null) return; }
+  function drawHead(u) { if (!u.alive) return; if (R693on()) return R693.drawHead(u); { const M = B() && B()._r666; if (M && M.p4 && M.p4.artOn && u._r666h.sub == null) return; }
     const H = u._r666h, K = KIND[H.kind], t = nowS(), x = u.x, y = u.y - 30, b = B(), sel = b && (b.pickSel === u || (b._r666 && b._r666.p4 && b._r666.p4.sel === u));
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = sel ? 1 : .45; const r = (H.kind === 'neck' ? 16 : 20) * (1 + Math.sin(t * 3 + H.slot) * .06) * (sel ? 1.5 : 1);
     const g = ctx.createRadialGradient(x, y, 2, x, y, r * 2); g.addColorStop(0, K.c); g.addColorStop(.4, K.c + '88'); g.addColorStop(1, K.c + '00'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2, 0, 7); ctx.fill(); ctx.restore();
@@ -295,7 +299,7 @@
       const m = e._r657; if (m) m.trans = false; } catch (er) {}
     M.lock = false; M.mode = 'free'; M.sw = null; M.noheal = false; M.caps.clear(); M.extra = false; e.hp = Math.floor(e.maxhp * (form === 3 ? .39 : .19)); s.form = form; s.clip = 'idle'; s.t0 = nowS(); s.pend = 0; s.last = null; s.trans = null;
     if (form === 4) { clearP4(b, M); M.p4 = null; } }
-  function cutHead() { const M = B() && B()._r666; if (!M || !M.p4) { try { toast('不在 P4'); } catch (e) {} return; } const h = M.p4.heads.find(h => h.alive && h._r666h.kind !== 'neck'); if (!h) return; applyDamage(h, h.hp + 1, false); }
+  function cutHead() { const M = B() && B()._r666; if (!M || !M.p4) { try { toast('不在 P4'); } catch (e) {} return; } const h = M.p4.heads.find(h => h.alive && h._r666h.kind !== 'neck'); if (!h) return; applyDamage(h, h.maxhp * 10 + 999, false); }   // R693：原 hp+1 会被五行减伤吃掉、偶尔斩不断
   function headState() { const M = B() && B()._r666; if (!M || !M.p4) { try { toast('不在 P4'); } catch (e) {} return ''; } const s = M.p4.heads.map(h => KIND[h._r666h.kind].n + (h._r666h.kind === 'neck' ? '(' + h._r666h.t + ')' : Math.round(h.hp / h.maxhp * 100) + '%') + (h._r666h.ah > 0 ? '·减疗' : '')).join(' ');
     try { toast(s, 5000); } catch (e) {} return s; }
   function moonFull() { const M = B() && B()._r666; if (!M || !M.p5) { try { toast('不在 P5'); } catch (e) {} return; } M.p5.moon = C.MOON_MAX - 1; M.e.mp = M.e.maxmp; }
@@ -308,5 +312,5 @@
     bar.style.flexWrap = 'wrap'; bar.style.justifyContent = 'flex-end'; bar.style.maxWidth = '96vw'; return true; }
   { let n = 0; const iv = setInterval(() => { if (mount() || ++n > 60) clearInterval(iv); }, 500); }
 
-  window.R666B = { dbg: () => { const M = B() && B()._r666; return { HD: !!HD, parts: !!(HD && HD.parts), ready: M && M.p4 ? p4Ready(M) : null, artOn: M && M.p4 && M.p4.artOn, clip: M && R651.st(M.e).clip }; }, C, KIND, jump, cutHead, headState, moonFull, summon4, testBind, testMao, spawnSoldier, bindOn, maoOn };
+  window.R666B = { KINDS: KIND, live: k => { const M = B() && B()._r666; return M ? live(M, k) : []; }, dbg: () => { const M = B() && B()._r666; return { HD: !!HD, parts: !!(HD && HD.parts), ready: M && M.p4 ? p4Ready(M) : null, artOn: M && M.p4 && M.p4.artOn, clip: M && R651.st(M.e).clip }; }, C, KIND, jump, cutHead, headState, moonFull, summon4, testBind, testMao, spawnSoldier, bindOn, maoOn };
 })();
