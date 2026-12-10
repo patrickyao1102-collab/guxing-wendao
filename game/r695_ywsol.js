@@ -25,7 +25,11 @@
   // R698（12-11 作者：六芒星「太大了，看不见」、阵型撑出屏幕、头被切）：整阵按地面透视压扁 + 收紧 —— 阵心 C0 → c，横向 sx、纵向 sy（压扁成躺在地上的星），
   //   阴兵本体（和施法者自带光层）缩到 q 倍；殷无赦 P1 本体缩到 bk 倍（脚底为锚），站位按新玺心反推（玉玺仍对上灵脉汇聚点）。
   //   上两角阴兵头顶 + 名牌在状态卡（y≈135）之下、下两角脚底在行动条（y≈655）之上、左角不碰屏幕边和左上名牌、右角（只亮光）不压我方。
-  const LAY = Object.assign({ c0: [466, 462], c: [472, 500], sx: 1.1, sy: .62, q: .82, bk: .86, sealOff: [82.72, -288.37] }, window.R698_LAY || {});
+  // R699（12-11 作者：殷无赦「不大又不好看，调个合适的距离」；上一版阵心在他脚下 → 左侧阴骑、冥判和他衣摆贴在一起，最左阴卒贴屏幕边）：
+  //   殷无赦退到画面左后方（foot，比例 bk），六芒星阵整体挪到他身前偏右、他和我方三人之间的地面上（阵心 c，不再在他脚下），按地面透视压扁（sx / sy），
+  //   阴兵缩到 q；上排兵头顶 + 名牌在状态卡之下、下排脚底在行动条之上、最左一角和他之间、最右两角和叶孤星之间都留空。
+  //   灵脉仍汇聚在阵心上方（Codex 原玺心位置，跟着阵走），再由一道兵符金光（r690 单束金光）从汇聚点流到他手中玉玺 —— flow()。
+  const LAY = Object.assign({ c0: [466, 462], c: [625, 505], sx: .6, sy: .66, q: .68, bk: .84, foot: [205, 495], sealOff: [82.72, -288.37] }, window.R698_LAY || {});
   const TX = (x, y) => [LAY.c[0] + (x - LAY.c0[0]) * LAY.sx, LAY.c[1] + (y - LAY.c0[1]) * LAY.sy];
   const NAME = { zu: '阴卒', qi: '阴骑', xiaowei: '校尉', mingpan: '冥判', wuzhu: '巫祝', suohun: '锁魂使' };
   const meta = (v, t) => MS && MS[v] && MS[v][t];
@@ -132,13 +136,27 @@
     hDraw(st, 'L0', L, ph, st.a);
     for (let i = 0; i < 5; i++) { if (st.lit[i] > .01) hDraw(st, 'D' + (i + 1), L, ph, st.a * st.lit[i]);
       if (st.tr[i]) { const f = Math.floor((t - st.tr[i]) * FPS); if (f >= 0 && f < 18) hDraw(st, 'E' + (i + 1), L, f, st.a * Math.max(0, Math.min(1, (18 - f) / 6))); } }
-    if (st.hold) hDraw(st, 'H', L, 0, st.a * (.75 + .25 * Math.sin(t * 7))); ctx.restore(); }
+    if (st.hold) hDraw(st, 'H', L, 0, st.a * (.75 + .25 * Math.sin(t * 7))); ctx.restore(); if (L === 'f') flow(st); }
+  // R699：灵脉汇聚点（阵心上方）→ 殷无赦手中玉玺：一道金光常连着（亮度随亮角数 / 蓄满走），另有一段光沿光束往玉玺流（0.75 秒一趟）
+  let FB = null, FBM = null; fetch('r690/meta.json?v=2').then(r => r.json()).then(j => { FBM = j.beam; }).catch(() => {});
+  function sealNow() { const b = B(), e = b && b._r666 && b._r666.e; if (!e || !isYws(e)) return null; const k = e._r695k || 1, fx = e.x + (e.ox || 0), fy = e.y + (e.oy || 0), S = e._r690;
+    if (S && S.sx != null && window.R690 && R690.on(e)) return [fx + (S.sx - fx) * k, fy + (S.sy - fy) * k]; return [fx + LAY.sealOff[0] * k, fy + LAY.sealOff[1] * k]; }
+  function flow(st) { if (!FBM || !MH) return; if (!FB) { FB = new Image(); FB.src = 'r690/fu_beam.webp?v=2'; } if (!(FB.complete && FB.naturalWidth)) return;
+    const t = nowS(), n = st.lit.reduce((s, v) => s + v, 0), bu = st.bu != null ? Math.max(0, 1 - (t - st.bu) * FPS / 20) : 1;
+    let a = st.a * bu * (st.ch != null || st.hold ? .95 + .05 * Math.sin(t * 9) : .3 + .5 * n / 5); if (a < .02) return;
+    const p0 = TX(MH.seal[0], MH.seal[1]), p1 = sealNow(); if (!p1) return; const dx = p1[0] - p0[0], dy = p1[1] - p0[1], d = Math.hypot(dx, dy); if (d < 30) return;
+    const BM = FBM, A0 = BM.anchor[0], L0 = BM.tip[0] - A0, kx = d / L0, ky = .55, ph = (t / .75) % 1;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(p0[0], p0[1]); ctx.rotate(Math.atan2(dy, dx));
+    ctx.globalAlpha = Math.min(1, a * (.55 + .1 * Math.sin(t * 5))); ctx.drawImage(FB, 0, 0, BM.w, BM.h, -A0 * kx, -BM.anchor[1] * ky, BM.w * kx, BM.h * ky);
+    const w = L0 * .32, x0 = A0 + (L0 + w) * ph - w, s0 = Math.max(A0, x0), s1 = Math.min(BM.tip[0], x0 + w);
+    if (s1 > s0 + 2) { ctx.globalAlpha = Math.min(1, a * .9 * Math.sin(Math.PI * Math.min(1, ph * 1.15))); ctx.drawImage(FB, s0, 0, s1 - s0, BM.h, (s0 - A0) * kx, -BM.anchor[1] * ky * 1.3, (s1 - s0) * kx, BM.h * ky * 1.3); }
+    ctx.restore(); }
   let HST = null;   // 当前要画的阵（r689 每帧交）
   const hex = { make: hexNew, pre: hPreAll, preAll: () => { if (!hPreAll()) return false; hPre('C'); hPre('B'); return true; }, ready: () => { if (!hPreAll()) return false; for (const p in IM) if (/^h\//.test(p) && !(IM[p].complete && IM[p].naturalWidth)) { IMG_GUARD && IMG_GUARD.bump && IMG_GUARD.bump(IM[p]); return false; } return true; },
     set: st => { HST = st; }, light: (st, i) => { st.tgt[i] = 1; st.tr[i] = nowS(); hPre('E' + (i + 1)); }, unlight: (st, i) => { st.tgt[i] = 0; st.tr[i] = null; },
     charge: st => { hPre('C'); st.ch = nowS(); st.hold = false; }, burst: st => { hPre('B'); st.bu = nowS(); st.ch = null; st.hold = false; }, calm: st => { st.hold = false; st.ch = null; },
     pos: i => { const v = MH && MH.pos.vertices[i]; return v ? TX(v.screenFoot[0], v.screenFoot[1]) : null; }, hit: () => (MH ? MH.hit : 60), seal: () => MH && TX(MH.seal[0], MH.seal[1]), meta: () => MH,
-    bossFoot: () => { if (!MH) return null; const p = TX(MH.seal[0], MH.seal[1]); return [Math.round(p[0] - LAY.sealOff[0] * LAY.bk), Math.round(p[1] - LAY.sealOff[1] * LAY.bk)]; }, lay: LAY };
+    bossFoot: () => (MH ? LAY.foot.slice() : null), lay: LAY };
   drawFx = (orig => function (layer) { const L = layer || 0; const b = B();
     if (L === 0) { DEF.length = 0; LQ.length = 0; entOn();
       try { const st = HST; if (st && b && MH && (st.on || st.a > .01 || st.bu != null)) { hTick(st); if (st.dim > .005) { ctx.save(); ctx.fillStyle = `rgba(4,2,10,${Math.min(.6, st.dim)})`; ctx.fillRect(0, 0, W, H); ctx.restore(); } hLayer(st, 'b'); } } catch (e) { console.warn('R695 hex0', e); } }
@@ -150,9 +168,12 @@
 
   // ---------- 点选：阴兵热区放大，与首领重叠时先选阴兵 ----------
   function hitSol(t, list) { let best = null, bd = 1e9; for (const u of list) { if (!u.alive || !u._r695) continue; const m = meta(u._r695.v, u._r695.t), bx = m && m.idle ? m.idle.box : [-120, -240, 240, 240];
-      const hw = Math.max(80, Math.min(92, bx[2] * .36 * LAY.q)), top = u.y + bx[1] * LAY.q, bot = u.y + 20;   // R698：热区按缩小后的身形，五个角互不重叠 if (t.x < u.x - hw || t.x > u.x + hw || t.y < top || t.y > bot) continue;
+      const hw = Math.max(80, Math.min(92, bx[2] * .36 * LAY.q)), top = u.y + bx[1] * LAY.q, bot = u.y + 20;
+      if (t.x < u.x - hw || t.x > u.x + hw || t.y < top || t.y > bot) continue;   // R698：热区按缩小后的身形，五个角互不重叠（R699：这句上一版被并进注释里了 → 点哪都选中阴兵，修回）
       const d = Math.abs(t.x - u.x) + Math.abs(t.y - (u.y - (u.h || 240) * .5)) * .6; if (d < bd) { bd = d; best = u; } } return best; }
 
+  // R699：P1 殷无赦退到左后方（脚 y≈495），按「脚 − 345 / 360 / 400」飘的招式名（召阴兵、御赐兵符、满朝文武、玺碎…）会顶进左上血条 → P1 时左半屏飘字最高到 y=240（字自己还会往上飘 50）
+  if (typeof floatText === 'function') floatText = (o => function (x, y) { try { if (y < 240 && x < 600 && window.R689 && R689.p1 && R689.p1()) { const a = [...arguments]; a[1] = 240; return o.apply(this, a); } } catch (e) {} return o.apply(this, arguments); })(floatText);
   const pending = () => { let n = 0; for (const p in IM) { const im = IM[p]; if (!(im.complete && im.naturalWidth)) { n++; if (im.__q && window.IMG_GUARD) IMG_GUARD.bump(im); } } return n; };   // 测试 / 录屏：已请求的全部插队，返回还没到的张数
   window.R695 = { V, NAME, meta: () => MS, pre, ready, pending, attach, play, chest, hex, hitSol, isYws, dbg: () => ({ ms: !!MS, mh: !!MH, imgs: Object.keys(IM).length }) };
 })();

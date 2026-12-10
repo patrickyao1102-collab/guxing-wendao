@@ -35,7 +35,7 @@
     suo: { n: '锁魂使', art: 'qi', ct: 'suohun', tint: 'hue-rotate(215deg) saturate(1.6)', w: 15, hp: 1.0, h: 245, sk: ['钩链', '锁魂'], m: .6 },
     xw: { n: '校尉', art: 'xiaowei', ct: 'xiaowei', w: 15, hp: 2.4, h: 300, sk: ['斩旗刀'], m: .8 },
   };
-  Object.assign(CFG, { MARK: 2, MARK_MUL: 1.2, WZ_SOL: .15, BOSS_P1: [430, 475] });   // R698：实际站位改由 R695.hex.bossFoot() 按缩小后的阵型和本体反推（约 447,583），这里只是素材没到时的后备   // R695：勾名 2 下 ×1.2；招魂铃回阴兵 15%；P1 首领脚点挪到六芒星阵心（玉玺对上 Codex 阵的玺心 512,187）
+  Object.assign(CFG, { MARK: 2, MARK_MUL: 1.2, WZ_SOL: .15, BOSS_P1: [205, 495] });   // R699：实际站位由 R695.hex.bossFoot() 给（R695 LAY.foot：画面左后方，阵在他身前偏右），这里只是素材没到时的后备   // R695：勾名 2 下 ×1.2；招魂铃回阴兵 15%；P1 首领脚点挪到六芒星阵心（玉玺对上 Codex 阵的玺心 512,187）
   const R6 = () => (window.R695 && R695.meta() && R695.hex.meta()) ? window.R695 : null;
   const slotXY = i => { const A = R6(), p = A && A.hex.pos(i); return p ? p : SLOT[i]; };
   const SLOT = [[520, 642], [548, 516], [150, 616], [175, 470], [455, 455]];   // 首领（脚下约 330,555）两侧列班；右缘不压我方出手圆盘（圆盘左缘约 590）
@@ -94,7 +94,8 @@
 
   // ---------- 阴兵 ----------
   function pickType() { const ks = Object.keys(TYPES), tot = ks.reduce((s, k) => s + TYPES[k].w, 0); let r = Math.random() * tot; for (const k of ks) { r -= TYPES[k].w; if (r <= 0) return k; } return ks[0]; }
-  function spawn(b, P, t) { const used = new Set(solAlive(P).map(u => u._r689.slot)), busy = new Set(P.sol.map(u => u._r689.slot)), ord = R6() ? [0, 1, 2, 3, 4] : t === 'xw' ? [2, 0, 1, 3, 4] : [0, 1, 2, 3, 4], slot = ord.find(i => !busy.has(i)) ?? ord.find(i => !used.has(i));   // 正在消散的那一角先不占 if (slot == null) return null;   // R695：六芒星按 Codex 召兵次序 1→5 占角（旧版：校尉先站前排）
+  function spawn(b, P, t) { const used = new Set(solAlive(P).map(u => u._r689.slot)), busy = new Set(P.sol.map(u => u._r689.slot)), ord = R6() ? [0, 1, 2, 3, 4] : t === 'xw' ? [2, 0, 1, 3, 4] : [0, 1, 2, 3, 4], slot = ord.find(i => !busy.has(i)) ?? ord.find(i => !used.has(i));   // 正在消散的那一角先不占
+    if (slot == null) return null;   // R695：六芒星按 Codex 召兵次序 1→5 占角（旧版：校尉先站前排）
     let m; try { m = makeEnemy('tw_bingjia', 6); } catch (e) { return null; }
     const T = TYPES[t], hp = Math.round(m.maxhp * T.hp), spd = m.spd || 9;
     const xy = slotXY(slot), u = unit(Object.assign({}, m, { side: 'enemy', name: T.n, key: 'r689_' + t, x: xy[0], y: xy[1], hp, maxhp: hp, h: T.h, gauge: Math.random() * 30, spd,
