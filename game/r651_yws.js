@@ -6,7 +6,7 @@
 // 没到货的形态：用该形态主姿静图（r651/pN/pose.webp）+ 呼吸顶着。所有素材清单在 r651/index.json（tools 生成）。
 (function () {
   if (typeof drawUnit !== 'function' || window.R651) return;
-  const V = '?v=10', REF = [326, 504], FPS = 24;
+  const V = '?v=11', REF = [326, 504], FPS = 24;
   // 作者 12-10：首领站位和我方不搭 → 脚底从 Codex 参考站位 (326,504) 挪到 (360,565)、整体放大 1.15 倍。素材仍按参考站位算，画的时候整体换算：屏幕 = 脚底 + (参考坐标 − REF) × K
   const FOOT = [360, 565], K = 1.15; let IX = null;
   fetch('r651/index.json' + V).then(r => r.json()).then(j => { IX = j; }).catch(() => {});
@@ -250,8 +250,8 @@
   // 光轮绕图心慢转 + 呼吸；脚下阵在圆形空间里慢转再压回椭圆（P2 七剑插地，剑柄要朝上，不转只呼吸）。坐标都按 Codex 参考站位给，画时同人物一起换算到新脚底 ×K。
   let SH = null, AU = {}, F6 = null;
   // 作者 12-10：P1 金色光轮 / 脚下阵像金圈把人框住 → 改滤色混合、约 45% 透明、光轮缩小 15%（P4 前层冥焰试过调淡，作者要原强度）
-  // 12-10 P5 本体换回 R659 去抖版（自带血月回纹环 + 跪地阴兵）：身后白龙光轮压到 45%（ha 只管光轮，脚下阵不变），环身后层（血月/七剑/阴将，r666 开着时本就关）减半，免得双环叠太重
-  const RLOOK = { p1: { op: 'screen', a: .45, hs: .85 }, p5: { ha: .45, back: .5 } };
+  // 12-10 作者：P5 白龙光轮要原强度（不再压 45%）；七剑要回来 → 从环身后层抠出的纯七剑层 aura/p5/swords（不含血月、阴将，r666 自己画月和兵），只在 r666 关掉后层时补画
+  const RLOOK = { p1: { op: 'screen', a: .45, hs: .85 } };
   fetch('r651/aura/sealhalo.json' + V).then(r => r.json()).then(j => { SH = j; }).catch(() => {});
   for (const pid of ['p3', 'p4', 'p5']) fetch('r651/aura/' + pid + '/aura.json' + V).then(r => r.json()).then(j => { AU[pid] = j; }).catch(() => {});
   fetch('r651/fx663/index.json' + V).then(r => r.json()).then(j => { F6 = j; }).catch(() => {});
@@ -259,13 +259,13 @@
   function auraLayer(u, F, L, t, a) { const A = AU[F.id]; if (!A || !A[L] || !F.anim) return; const f = Math.floor(t * FPS) % A[L].n, im = img('aura/' + F.id + '/' + L + '/' + pad(f + 1) + '.webp') || (u._auL && u._auL[F.id + L]); if (!im) return; (u._auL || (u._auL = {}))[F.id + L] = im;
     const c = A[L].crop, P = F.place, S0 = F.anim.scale, [x, y] = sc2(u, P.x0 + c[0] / S0 * P.s, P.y0 + c[1] / S0 * P.s); ctx.save(); ctx.globalAlpha *= a * ((RLOOK[F.id] || {})[L] || 1); ctx.drawImage(im, x, y, c[2] / S0 * P.s * K, c[3] / S0 * P.s * K); ctx.restore(); }
   function ringBack(u, F, fi, t, a) { if (!SH || s663off) return; const E = SH[F.id]; u._r377k = 0; if (!E) return;
-    { const im = img('aura/' + F.id + '_halo.webp'); if (im) { const LK = RLOOK[F.id] || {}, [cx, cy] = sc2(u, E.halo.pos[0], E.halo.pos[1]), d = E.halo.size[0] * K * (LK.hs || 1) * (1 + Math.sin(t * 1.7) * .02); ctx.save(); ctx.globalAlpha *= a * (LK.ha || LK.a || .92); if (LK.op) ctx.globalCompositeOperation = LK.op; ctx.translate(cx, cy); ctx.rotate(t * .12); ctx.drawImage(im, -d / 2, -d / 2, d, d); ctx.restore(); } }
-    auraLayer(u, F, 'back', t, a);
+    { const im = img('aura/' + F.id + '_halo.webp'); if (im) { const LK = RLOOK[F.id] || {}, [cx, cy] = sc2(u, E.halo.pos[0], E.halo.pos[1]), d = E.halo.size[0] * K * (LK.hs || 1) * (1 + Math.sin(t * 1.7) * .02); ctx.save(); ctx.globalAlpha *= a * (LK.a || .92); if (LK.op) ctx.globalCompositeOperation = LK.op; ctx.translate(cx, cy); ctx.rotate(t * .12); ctx.drawImage(im, -d / 2, -d / 2, d, d); ctx.restore(); } }
+    auraLayer(u, F, 'back', t, a); if (F.id === 'p5' && AU.p5 && AU.p5.swords && AU.p5.back && AU.p5.back.n <= 1) auraLayer(u, F, 'swords', t, a);
     { const im = img('aura/' + F.id + '_seal.webp'); if (im) { const [cx, cy] = sc2(u, E.seal.pos[0], E.seal.pos[1]), w = E.seal.size[0] * K, h = E.seal.size[1] * K, br = .85 + Math.sin(t * 1.9) * .08, LK = RLOOK[F.id] || {}; ctx.save(); ctx.globalAlpha *= a * br * (LK.a ? LK.a / .92 : 1); if (LK.op) ctx.globalCompositeOperation = LK.op; ctx.translate(cx, cy);
         if (F.id === 'p2') ctx.drawImage(im, -w * E.seal.anc[0], -h * E.seal.anc[1], w, h); else { ctx.scale(1, h / w); ctx.rotate(t * .08); ctx.drawImage(im, -w / 2, -w / 2, w, w); } ctx.restore(); } } }
   function ringFront(u, F, fi, t, a) { if (!SH || s663off) return; auraLayer(u, F, 'front', t, a); }
   let s663off = false;
-  function want663(F) { const L = []; if (!F) return L; if (SH && SH[F.id]) L.push('aura/' + F.id + '_halo.webp', 'aura/' + F.id + '_seal.webp'); const A = AU[F.id]; if (A) for (const Ly of ['back', 'front']) for (let f = 0; f < A[Ly].n; f++) L.push('aura/' + F.id + '/' + Ly + '/' + pad(f + 1) + '.webp');
+  function want663(F) { const L = []; if (!F) return L; if (SH && SH[F.id]) L.push('aura/' + F.id + '_halo.webp', 'aura/' + F.id + '_seal.webp'); const A = AU[F.id]; if (A) for (const Ly of ['back', 'front', 'swords']) if (A[Ly]) for (let f = 0; f < A[Ly].n; f++) L.push('aura/' + F.id + '/' + Ly + '/' + pad(f + 1) + '.webp');
     if (F.id === 'p5' && F6) for (const k in F6) for (const Ly of ['back', 'front']) F6[k][Ly].forEach((b, f) => { if (b) L.push('fx663/' + k + '/' + Ly + '/' + pad(f + 1) + '.webp'); }); return L; }
   // P5 四招：back 画在人物后（drawFx 0），front 画在人物前（drawFx 1）；单体招按目标选 Codex 给的三套落点（叶孤星 / 云霆 / 林雪）
   const F6Q = [];
