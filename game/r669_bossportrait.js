@@ -88,11 +88,13 @@
       if (!CUR.key) return r; const im = ok(CUR.key); if (!im) return r;
       const a = Math.max(0, Math.min(1, el * 4, (U.dur - el) * 3)), slide = 1 - Math.pow(1 - Math.min(1, el * 4), 3);
       // 让开左下角「五行」钮那一列（r419 BTN：圆心 x 54、半径 40 → 右沿 94），立绘从 x≈104 起
-      const ph = Math.round(H * .56), pw = ph * im.width / im.height, L0 = 104, x = L0 - pw * .35 * (1 - slide), y = H - ph - 4;
+      // 12-11：殷无赦 P1（托玺，人站在左侧）说话时，原尺寸立绘会盖住首领下半身 → 缩到 0.42 屏高、贴最左（首领身体左沿约 x=200，立绘宽约 200，不再压到首领）；按钮亮着时 reBtn 照旧补画在上面
+      const yu = ywsUnit(), p1L = /^yws/.test(CUR.key) && yu && yu.alive && yu.x < W / 2 && ywsForm() === 0;
+      const ph = Math.round(H * (p1L ? .42 : .56)), pw = ph * im.width / im.height, L0 = p1L ? 0 : 104, x = L0 - pw * .35 * (1 - slide), y = H - ph - 4;
       ctx.save(); ctx.globalAlpha = a;
       const g = ctx.createLinearGradient(L0 - 6, 0, L0 + pw * 1.1, 0); g.addColorStop(0, 'rgba(10,4,18,.55)'); g.addColorStop(1, 'rgba(10,4,18,0)');
       ctx.fillStyle = g; ctx.fillRect(L0 - 6, y + ph * .25, pw * 1.1, ph * .75);
-      ctx.beginPath(); ctx.rect(L0 - 6, 0, W, H); ctx.clip();   // 滑入时也不越过按钮那一列
+      ctx.beginPath(); ctx.rect(L0 - 6, 0, p1L ? pw + 6 : W, H); ctx.clip();   // 滑入时也不越过按钮那一列
       ctx.drawImage(im, x, y, pw, ph); ctx.restore();
       reBtn();
     } catch (e) {}

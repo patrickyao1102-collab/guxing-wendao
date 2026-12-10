@@ -102,7 +102,7 @@
   // ---------- 首领三招 + 灵潮崩 ----------
   function clipN(k) { try { const c = R651.ix().forms[0].anim.clips[k]; return c ? { n: c.n, hit: c.hit || Math.round(c.n * .6) } : null; } catch (e) { return null; } }
   // R690：P1 新本体动作（召阴兵 / 圣旨谕令 / 御赐兵符 / 满员警告）——按新动作的事件帧结算、播完即收手（从起播算绝对时刻，中间的特效等待不再往后加）
-  const R690K = { skill2: 'summon', skill: 'edict', attack: 'tally', warn: 'warn' };
+  const R690K = { skill2: 'summon', skill: 'edict', attack: 'tally', warn: 'warn', skill3: 'tide' };   // v4：灵潮崩换 06_灵潮爆发
   function newClip(e, k) { try { return R690K[k] && window.R690 && R690.on(e) ? R690.play(e, R690K[k]) : null; } catch (er) { return null; } }
   async function bodyClip(e, k, label, col) { const A = newClip(e, k);
     if (A) { const t0 = performance.now(); e.pose = 'cast'; if (label) ft(e.x + 40, e.y - 345, label, col || '#d9b8ff', 54, 1.3);
