@@ -46,6 +46,7 @@
   const bossKey = e => isYws(e) ? 'yws' : isMz(e) ? 'mz' : isJiao(e) ? 'jiao' : e._tw ? e._tw.id : e._id || 'default';
   function ratioOf(e) { const L = CFG.RATIO_BY && CFG.RATIO_BY[bossKey(e)]; let f = 0; try { f = formIdx(e) || 0; } catch (er) {} const v = Array.isArray(L) ? L[Math.min(f, L.length - 1)] : typeof L === 'number' ? L : null; return v == null ? CFG.HERO_RATIO : v; }
   function kOf(e) { const b = B(); let k = CFG.K, mob = 0; const tgt = ratioOf(e); if (!(tgt > 0)) return 1;   // 这一形态不提速
+    if (tgt < 1) { try { const hs = ((b && (b.heroes || [b.P])) || []).filter(u => u && u.spd > 0); if (hs.length && e.spd > 0) { const avg = hs.reduce((s, u) => s + u.spd, 0) / hs.length; return Math.max(1, Math.min(CFG.K_MAX, tgt * avg / e.spd)); } } catch (er) {} return 1; }   // 慢形态（如殷无赦 P1 帝王坐朝）：只按目标倍数算，不套基础 2.7 / 小怪下限
     try { for (const u of (b && b.enemies) || []) if (u !== e && !isBoss(u) && u.spd > 0 && u.gauge > -1e8) mob = Math.max(mob, u.spd); } catch (er) {}
     try { if (e._tw && window.TOWER && TOWER.MOBS) for (const t in TOWER.MOBS) if (TOWER.MOBS[t].fl === e._tw.n && typeof MOB_DB !== 'undefined' && MOB_DB[t]) mob = Math.max(mob, MOB_DB[t].spd || 0); } catch (er) {}
     if (mob && e.spd > 0) k = Math.max(k, CFG.MOB_K * mob / e.spd);   // 本来就不慢的首领：至少比同场（同层）最快的小怪快 30%
