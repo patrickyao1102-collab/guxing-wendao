@@ -1,4 +1,10 @@
 // ================= R698 · 殷无赦 P1→P2「五拍」转阶段（Codex R694 v1）+ P2 新版待机（去旧剑本体 + 新七剑光层）（只进测试版）=================
+// R699（12-11）：前四拍（文件 0–131）光层换 Codex R698「五拍 v2」加强版（碎玺掌心聚亮 + 外层金白浪 / 内层碧光分开扩散 + 玉屑；静怒暗焰压进脚下紫金蓄光；
+//   帝威有高度的浪墙横推 + 三人各自爆心 / 冲击环 / 退光；拔剑双股螺旋收光 + 金柱分芯与外焰 + 出鞘横扫）：v2 的 外晕 / 彩光 / 白芯 三档在 Mac 上相加合成一层（同一平面），
+//   照旧按非黑框裁、整屏软光半分辨率；泛光按 v2 光层 + 剑层重烘；闪白 / 震屏换 v2 逐帧事件表（第 105 帧出鞘多了震屏，闪白整体略收）。帧数、节拍、事件帧、本体与 v1 相同。
+//   v2 的七剑是「剑环 A」版：111 帧起出的剑（剑环后）和 133–156「扇形归环」接的是新剑环待机，和游戏现在的 P2 待机（v1 七剑扇形）接不上
+//   → 七剑 / 剑阵 / 帝剑和第五拍「定势」（132–155）仍用 v1，剑环正式版以后另接。新层：xg 玺心蓄光 / bxs 白芯爆心 / wl 碎玺外浪 / nl 碧金内浪 / xs 帝威蓄势 /
+//   ld 帝威浪底 / qw 紫金浪墙 / r1–r3 重伤环 / nx 内旋碎金 / lx 螺旋归玺 / zw 金柱外焰 / zx 金柱白芯 / hs 出鞘横扫（其余同名层为 v2 新图）。
 // 素材：Codex交付/R694_殷无赦转P2演出/v1 → 在 Mac 上处理成 r698/：
 //   b/0000–0155.webp = 「本体」去旧剑显示轨（560×540 画布按 alpha 外接框裁，meta.body 记框；舞台脚锚 (326,504)，舞台像素 = 游戏像素）；
 //   <层>/NNNN.webp  = 27 个光层（黑底 RGB，按每帧非黑外接框裁；整屏大的软光层 0.5 倍存，meta.L[层].sc），lighter 叠加；
@@ -21,7 +27,7 @@
 (function () {
   const OFF = () => { try { return !!window.R698_OFF || /[?&]r698off\b/.test(location.search); } catch (e) { return false; } };
   if (window.R698 || typeof drawUnit !== 'function' || typeof ctx === 'undefined') return;
-  const V = '?v=1', FPS = 24, nowS = () => performance.now() / 1000;
+  const V = '?v=2', FPS = 24, nowS = () => performance.now() / 1000;
   const B = () => (typeof battle !== 'undefined' && battle) || null;
   const isYws = u => u && u.side === 'enemy' && (u._yws || (u._mkP && /^yinwushe_f/.test(u._mkP[0] || '')));
   const p4 = n => String(n).padStart(4, '0');
@@ -31,7 +37,7 @@
   const FOOT = [326, 504], HOME = [360, 565], P2X = [57, 1, 1.0135], FEET = [[975, 615], [1115, 490], [1180, 640]], RAGE_HP = 20;
   const HS = [2, 52, 57, 59, 61], HOLD = .1;   // 顿帧（文件号）
   const ASEG = [0, 3, 53, 58, 60, 62, 105];      // 音效段起播时刻（× 1/24 秒，按过场自己的时钟）
-  const HERO = { h1: 0, f1: 0, h2: 1, f2: 1, h3: 2, f3: 2 }, WAVE = new Set(['bo', 'dl']);
+  const HERO = { h1: 0, f1: 0, r1: 0, h2: 1, f2: 1, r2: 1, h3: 2, f3: 2, r3: 2 }, WAVE = new Set(['bo', 'dl', 'ld', 'qw']);
   const IDLE_L = ['jz', 'j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7', 'dijian'], LINE2 = '既然如此——朕，御驾亲征。';
   const LOG = []; const log = (a, o) => { LOG.push(Object.assign({ t: +nowS().toFixed(2), a }, o || {})); if (LOG.length > 500) LOG.shift(); };
   const off = () => { try { return typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode); } catch (e) { return false; } };
