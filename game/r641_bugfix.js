@@ -6,4 +6,9 @@
   const fixB1 = def => { if (!def || def._r641) return; if (!(def.exits || []).some(e => e.to === 'm_cy_north' && e.y === 205 && e.x === 139)) return;
     def._r641 = 1; (def.open = def.open || []).push([139, 203, 10, 2]); };
   tileSetMap = (orig => function (name) { try { if (name === 'm_xx_b1') fixB1(TMAPS.m_xx_b1); } catch (e) {} return orig.apply(this, arguments); })(tileSetMap);
+  // ② 12-11 查bug：第三章任务「去天剑宗据点禀报」点任务栏自动寻路，被领到街上的说书先生那里（他头上有支线「!」），一直走不到据点。
+  //    原因：寻路表把「据点」算在玄天城街上（xt_city），可据点长老早已搬进据点正厅莲台（r239_sect.js，xt_sect_hall）。
+  //    → 只有测试版有 r239，所以这里（也只进测试版）加一条：任务里写「据点禀报」的，目的地改成据点正厅、去找据点长老。
+  try { const R = window.QUEST_ROUTE && QUEST_ROUTE.RULES; if (R && TMAPS.xt_sect_hall && (TMAPS.xt_sect_hall.npcs || []).some(n => n.name === '据点长老'))
+    R.unshift([/据点禀报/, () => ({ map: 'xt_sect_hall', pick: '据点长老' })]); } catch (e) {}
 })();

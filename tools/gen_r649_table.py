@@ -16,7 +16,7 @@ EXCLUDE = {'r379_world.js', 'r382_wuxing.js', 'r370_core.js', 'r370_ui.js', 'r39
            'r271_tidy.js', 'r284_sidenav.js', 'r312_fix.js', 'r318_huagirl.js', 'r321_sqtwist.js', 'r323_spots.js', 'r324_props.js', 'r330_lock.js', 'r331_links.js',
            'r338_routes.js', 'r375_feel.js', 'r390_routes.js', 'r397_testbtn.js', 'r398_chests.js', 'r406_items.js', 'r499_xhteach.js', 'r523_tjscale.js', 'r553_promo.js',
            'r567_huihun.js', 'r612_forestbgm.js', 'r624_illu.js', 'r641_bugfix.js', 'r642_panelslim.js', 'route_fix.js',
-           'luochen_cine.js'}
+           'luochen_cine.js', 'r320_portraits.js'}
 BLACK = EXCLUDE | {'index.html', 'loading.js', 'r150_bootflow.js', 'img_guard.js', 'part_gate.js', 'r147_cxfx_tiles.js', 'r649_perf.js', 'r176_title.js'}
 # 地图名前缀（至少两张图共用的、带下划线结尾或 wyt 开头的）
 prefixes = set()

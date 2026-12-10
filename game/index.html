@@ -16,7 +16,7 @@
 </style>
 <canvas id="c"></canvas>
 <div id="rotate"><b>孤星问道</b><div>请把手机横过来玩</div></div>
-<script src="audio_blob.js"></script><script src="part_gate.js"></script><script src="img_guard.js"></script><script src="r649_perf.js?v=1"></script><script src="r176_title.js"></script>
+<script src="audio_blob.js"></script><script src="part_gate.js"></script><script src="img_guard.js"></script><script src="r649_perf.js?v=2"></script><script src="r176_title.js"></script>
 <script>
 // ================= 文件打包：小图都在 packs/pk_N.webp 里，这里拦截 img.src 自动切出来（省发布文件数）=================
 (function () {
@@ -14499,7 +14499,7 @@ function perform(P){if(session)return Promise.reject(new Error('日月轮转正�
     if (!goal || !TMAPS[goal.map] || goal.map === here) {
       if (goal && goal.pick && goal.map === here) {   // 先去捡还没拿的东西（比如破阵灵晶）
         const it = (world.actors || []).filter(a => a.npc && a.npc.name === goal.pick).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
-        if (it) { walkTo(it.x, it.y + 30, 2, () => { stop(); doInteract({ type: 'npc', a: it }); }); toast(goal.pick === '九曜锁灵阵' ? '自动寻路：去破锁灵阵' : goal.pick === '八方转轮经藏' ? '自动寻路：去转轮经藏' : '自动寻路：去拾取' + goal.pick, 1200); return; } }
+        if (it) { walkTo(it.x, it.y + 30, 2, () => { stop(); doInteract({ type: 'npc', a: it }); }); toast(goal.pick === '九曜锁灵阵' ? '自动寻路：去破锁灵阵' : goal.pick === '八方转轮经藏' ? '自动寻路：去转轮经藏' : '自动寻路：' + (/灵晶|宝箱|玄果|药株|残页|残卷/.test(goal.pick) ? '去拾取' : '去找') + goal.pick, 1200);   /* 12-11 查bug：去找人也写成「去拾取据点长老」 */ return; } }
       if (goal && goal.pt && goal.map === here) { walkTo(goal.pt[0], goal.pt[1] + 50, 3, () => stop('到了')); toast('自动寻路中……', 1200); return; }
       if (goal && goal.hunt && goal.map === here) {   // 后山历练：走向最近的兽火，碰到就开打
         const m = (world.mobs || []).filter(a => !a.hidden).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
@@ -16926,7 +16926,7 @@ window.MarketEffects = (() => {
 <script src="r504_xtlayout.js?v=3"></script>
 <script src="r599_towerrun.js?v=8"></script>
 <script src="r599b_towerart.js?v=7"></script>
-<script src="r641_bugfix.js?v=1"></script>
+<script src="r641_bugfix.js?v=2"></script>
 <script src="asset_ready.js"></script>
 <script src="r681_newskills.js?v=2"></script>
 <script src="r684_bossspeed.js?v=14"></script>
