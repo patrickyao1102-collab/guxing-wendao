@@ -6,7 +6,7 @@
 // 没到货的形态：用该形态主姿静图（r651/pN/pose.webp）+ 呼吸顶着。所有素材清单在 r651/index.json（tools 生成）。
 (function () {
   if (typeof drawUnit !== 'function' || window.R651) return;
-  const V = '?v=8', REF = [326, 504], FPS = 24;
+  const V = '?v=9', REF = [326, 504], FPS = 24;
   // 作者 12-10：首领站位和我方不搭 → 脚底从 Codex 参考站位 (326,504) 挪到 (360,565)、整体放大 1.15 倍。素材仍按参考站位算，画的时候整体换算：屏幕 = 脚底 + (参考坐标 − REF) × K
   const FOOT = [360, 565], K = 1.15; let IX = null;
   fetch('r651/index.json' + V).then(r => r.json()).then(j => { IX = j; }).catch(() => {});
@@ -80,22 +80,25 @@
     if (!u.alive && !s.dead) { s.dead = t; if (clipOf(F, 'death')) { play(u, 'death'); s.t0 = now() - 1e-4; } s.deathEnd = t + (clipOf(F, 'death') ? clipOf(F, 'death').n / FPS + .5 : 1.4); }
     if (u.alive) { s.dead = 0; if (u.hurt > .6 && s.clip === 'idle' && clipOf(F, 'hit') && !s.hitLock) { play(u, 'hit'); s.t0 = now() - 1e-4; s.hitLock = 1; }   /* 受击在画这一帧时起播：这一帧就画受击第 1 帧，不重复 */ if (u.hurt < .2) s.hitLock = 0; }
     if (u.alive) { const keep = u.key; u.key = '__r651_none'; try { orig.apply(this, arguments); } finally { u.key = keep; } }   // 影子、血条、名字照旧
-    const TR = s.trans && s.trans.T && s.trans.T.mode === 'actor' ? s.trans : null;
+    const TR = s.trans && s.trans.T && s.trans.T.mode === 'actor' && !s.trans.pre ? s.trans : null;
     if (TR) { const T = TR.T, f = Math.max(0, Math.min(T.n - 1, Math.floor((t - TR.t0) * FPS + 1e-6))), tim = img('trans/' + TR.k + '/' + pad(f + 1) + '.webp') || TR.lim;   // 变身演出顶替本体（同一位置、同一大小，首尾帧对齐前后形态待机）
+      const ra = Math.max(0, 1 - f / 10), F0 = form(TR.fi); if (ra > 0 && F0) ringBack(u, F0, TR.fi, t, ra);   // R667 素材里不带光轮 / 脚下阵：头 10 帧让上一形态的光轮淡出，免得一下没了
       if (tim) { TR.lim = tim; const q = T.n > 1 ? f / (T.n - 1) : 1, A = T.a, B = T.b, k = A[0] + (B[0] - A[0]) * q, ox = A[1] + (B[1] - A[1]) * q, oy = A[2] + (B[2] - A[2]) * q, c = T.crop;
         ctx.save(); ctx.drawImage(tim, u.x + (u.ox || 0) + (ox + (c[0] - T.anchor[0]) * k) * K, u.y + (u.oy || 0) + (oy + (c[1] - T.anchor[1]) * k) * K, c[2] * k * K, c[3] * k * K); ctx.restore(); }
+      if (ra > 0 && F0) ringFront(u, F0, TR.fi, t, ra); s.ringIn = t;
       return; }
     if (SKA && SKA.u === u && SKA.hide && SKA.f >= SKA.hide[0] && SKA.f <= SKA.hide[1]) return;
+    if (s.trans && s.trans.pre) { s.clip = 'idle'; s.t0 = t - (s.trans.ff + .5) / FPS; }   // 变身素材还没拉完：停在变身前那一帧待机等着
     let im = null, x, y, w, h, sy = 1;
     if (F.anim) { const fr = curFrame(u); s.shown = fr.k + ':' + (fr.f + 1); if (fr.c) { im = img(frPath(F, fr.k, fr.f)); const P = F.place, S = F.anim.scale, c = fr.c.crop;
         if (!im && s.last && s.last.F === F) ({ im, x, y, w, h } = s.last); else if (im) { x = P.x0 + c[0] / S * P.s; y = P.y0 + c[1] / S * P.s; w = c[2] / S * P.s; h = c[3] / S * P.s; } } }
     if (!im && F.pose) { im = img(F.id + '/pose.webp'); const p = F.pose; x = p.x; y = p.y; w = p.w; h = p.h; sy = 1 + Math.sin(t * 2.1) * .011; }   // 静图顶着：轻呼吸
     if (!im) { if (u.alive) { const keep = u._mkP; u._mkP = ['yinwushe_f1', 'yinwushe_f2', 'yinwushe_f3']; try { return orig.apply(this, arguments); } finally { u._mkP = keep; } } return; }
     if (F.anim && im) s.last = { F, im, x, y, w, h };
-    const fade = !u.alive ? Math.max(0, Math.min(1, (s.deathEnd - t) / .6)) : 1; ringBack(u, F, s.form, t, fade);
+    const fade = !u.alive ? Math.max(0, Math.min(1, (s.deathEnd - t) / .6)) : 1, rin = s.ringIn ? Math.max(0, Math.min(1, (t - s.ringIn) / .6)) : 1; ringBack(u, F, s.form, t, fade * rin);   // 变身完新形态的光轮 0.6 秒淡入
     ctx.save(); if (!u.alive) ctx.globalAlpha *= fade;
     if (u.hurt > .5) ctx.filter = 'brightness(1.6)';
-    const X0 = u.x + (u.ox || 0) + (x - REF[0]) * K, B0 = u.y + (u.oy || 0) + (y + h - REF[1]) * K; ctx.drawImage(im, X0, B0 - h * K * sy, w * K, h * K * sy); ctx.restore(); ringFront(u, F, s.form, t, fade);
+    const X0 = u.x + (u.ox || 0) + (x - REF[0]) * K, B0 = u.y + (u.oy || 0) + (y + h - REF[1]) * K; ctx.drawImage(im, X0, B0 - h * K * sy, w * K, h * K * sy); ctx.restore(); ringFront(u, F, s.form, t, fade * rin);
     if (F.anim && u.alive) { const ci = F.anim.clips.idle.crop, S0 = F.anim.scale, P0 = F.place; u.h = Math.round((REF[1] - (P0.y0 + ci[1] / S0 * P0.s)) * K * .92); }   // r377 光、血条按这一形态实际身高
   })(drawUnit);
 
@@ -134,10 +137,16 @@
   }
 
   // ---------- 转阶段（阻塞战斗）----------
-  async function runTrans(u) { const s = ST(u), b = battle, fi = s.form, T = IX.trans['t' + (fi + 1)], st0 = b.state; b.state = 'yws'; s.trans = { t0: now(), T, k: 't' + (fi + 1), fi };
+  // 作者 12-10「变身太快」→ Codex R667 加长版：四段各 100 帧、24fps 原速（约 4.2 秒）：1–20 帧蓄势、21–76 变化、77–100 亮相（第 80 帧光爆，聚能 / 冲击波都画在素材里）。
+  //   代码这边只配合：素材没拉完前首领定在当前待机帧等着；蓄势段地面轻震、画面压暗（人物不暗），第 80 帧光爆时震屏 + 一下淡闪光，亮相段压暗退掉；
+  //   末帧 = 新形态待机第 1 帧（Codex 核过投影差 0），直接接新形态待机。台词照常念完再开打（r657 holding）。
+  async function runTrans(u) { const s = ST(u), b = battle, fi = s.form, T = IX.trans['t' + (fi + 1)], st0 = b.state; b.state = 'yws';
+    const actor = T && T.mode === 'actor'; let ff = 0; { const c = clipOf(form(fi), 'idle'); if (c && s.clip === 'idle') ff = Math.max(0, Math.floor((now() - s.t0) * FPS + 1e-6)) % c.n; }
+    s.trans = { t0: now(), T, k: 't' + (fi + 1), fi, pre: actor ? now() : 0, ff };
     FXQ.length = 0;
+    if (actor) { const p0 = now(); while (!readyList(wantTrans(fi)) && now() - p0 < 6) await nextFrame(); s.trans.pre = 0; }
     if (T) { for (let i = 0; i < 120 && !readyList(wantTrans(fi)); i++) await sleep(50); s.trans.t0 = now(); const dur = T.n / FPS; let swapped = false;
-      while (now() - s.trans.t0 < dur) { if (!swapped && now() - s.trans.t0 > dur * (T.swap || .5)) { swapped = true; s.form = fi + 1; s.clip = 'idle'; s.t0 = now(); } await nextFrame(); }
+      let burst = false; while (now() - s.trans.t0 < dur) { const f = (now() - s.trans.t0) * FPS; if (T.burst && !burst && f >= T.burst - 1) { burst = true; S.flash = .35; S.flashColor = '#fff4e6'; S.shake = 16; } if (!swapped && now() - s.trans.t0 > dur * (T.swap || .5)) { swapped = true; s.form = fi + 1; s.clip = 'idle'; s.t0 = now(); } await nextFrame(); }
       s.form = fi + 1; if (T.mode === 'actor') { s.clip = 'idle'; s.t0 = now(); s.trans = { t0: s.trans.t0, T: null, k: s.trans.k, fi, hold: now(), line: T.line || IX.lines[s.trans.k], tl: dur }; const h0 = now(); while (now() - h0 < 1.3) await nextFrame(); } }
     else { const t0 = now(); s.trans.t0 = t0; while (now() - t0 < 1.5) { if (now() - t0 > .7 && s.form === fi) { s.form = fi + 1; s.clip = 'idle'; s.t0 = now(); S.shake = 14; } await nextFrame(); } }
     if (!(s.trans && s.trans.hold)) { s.clip = 'idle'; s.t0 = now(); } s.trans = null; s.pend = segOf(u) > s.form ? segOf(u) : 0;
@@ -264,6 +273,14 @@
       const b = X[L ? 'front' : 'back'][f]; if (!b) continue; const im = img('fx663/' + q.key + '/' + (L ? 'front' : 'back') + '/' + pad(f + 1) + '.webp'); if (!im) continue; const k = W / 1280;
       ctx.drawImage(im, (X.org[0] + b[0]) * k, (X.org[1] + b[1]) * k, b[2] * k, b[3] * k); } }
   drawFx = (orig => function (layer) { const L = layer || 0; if (L === 0 && F6Q.length && typeof battle !== 'undefined' && battle) draw663(0); const r = orig.apply(this, arguments); if (L === 1 && F6Q.length && typeof battle !== 'undefined' && battle) draw663(1); return r; })(drawFx);
+  // ---------- 变身时画面压暗（背景之上、人物之下）+ 蓄势段地面轻震 ----------
+  drawFx = (orig => function (layer) { const L = layer || 0; const r = orig.apply(this, arguments);
+    try { const b = typeof battle !== 'undefined' && battle; if (!b || !IX || L !== 0) return r; const u = b.enemies && b.enemies.find(isYws); const s = u && u._r651, tr = s && s.trans; if (!tr || !tr.T || tr.T.mode !== 'actor') return r;
+      const f = tr.pre ? 0 : (now() - tr.t0) * FPS, A = tr.T.acts || {}, a1 = (A['蓄势'] || [1, 20])[1], a2 = (A['亮相'] || [77, 100])[0], n = tr.T.n;
+      const dim = .4 * Math.max(0, Math.min(1, f / a1, (n - f) / Math.max(1, n - a2)));
+      if (!tr.pre && f < a1) S.shake = Math.max(S.shake || 0, 1.5 + 4 * f / a1);
+      if (dim > .005) { ctx.save(); ctx.fillStyle = 'rgba(8,2,18,' + dim.toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+    } catch (e) {} return r; })(drawFx);
   window.R651 = { r663: () => ({ SH, AU, F6 }), skx: () => SKX, ska: () => SKA, skNext, skWant, force: [], play, ix: () => IX, st: u => ST(u), ready: () => { const b = typeof battle !== 'undefined' && battle, u = b && b.enemies.find(isYws); return !!IX && (!u || readyList(want(ST(u).form))); },
     readyForm: i => !!IX && readyList(want(i)) && (i < 1 || readyList(wantTrans(i - 1))),
     readyAll: () => { if (!IX) return false; let ok = true; for (let i = 0; i < 5; i++) { if (!readyList(want(i))) ok = false; if (!readyList(wantTrans(i))) ok = false; } return ok; } };
