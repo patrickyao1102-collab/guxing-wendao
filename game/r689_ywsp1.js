@@ -13,12 +13,15 @@
 // 占位特效（等正式素材）：召兵 = 首领「点卯」动作 + fx3_burst_violet；圣旨 = 首领「朕言即律」动作 + 借 r651/fx/p1_skill 第 22 帧里那道金色圣旨（裁出来飞到目标头顶）；
 //   兵符 = 首领「冥印镇压」动作 + fx3_burst_gold + 阴兵身上 r410/body_aura_5 金焰；灵潮崩 = 首领「退朝」动作 + fx3_sun_gold / fx3_burst_gold。
 //   TODO(美术)：冥判 / 巫祝 / 锁魂使 还没有专属阴兵图，暂借 r666/e 的阴卒 / 阴骑 / 校尉加色相滤镜（见 TYPES.tint），出图后换 art。
+// R692（12-11 作者定）：P1 随机池加第四招「大圣旨·朕言即律」——全队各自 2 个回合不得施展仙术（同单体圣旨的封印界面）；出手那一刻身上有免控（林雪「冰心」= bx.ctrlImm）的人不受，飘「免」。
+//   权重 10（低）；距上次大圣旨至少 4 次首领出手；不与单体圣旨前后相连（两边都挡）。喊话专用旧版「朕言即律」原配音 yws_p1_skill；单体圣旨不变（仍是新配两句）。
 // 测试：window.R689.log（每次出手 / 关键事件都记），R689.stats() 汇总，R689.CFG 可调；R689_OFF = true 或网址带 ?r689off 整个停用。
 (function () {
   const OFF = () => { try { return !!window.R689_OFF || /[?&]r689off\b/.test(location.search); } catch (e) { return false; } };
   if (window.R689 || typeof enemyAct !== 'function' || typeof updateBattle !== 'function' || typeof applyDamage !== 'function') return;
 
-  const CFG = { MAX: 5, W: { zhao: 50, zhi: 25, fu: 25 }, RED_SOL: .05, RED_XW: .2, RED_WZ: .1, RED_CAP: .6, SEAL_TURNS: 2, FU_ACTS: 2, FU_ATK: 2, FU_SPD: 1.5, BURST: .8, WZ_HEAL: .025, LOCK_GAUGE: -45 };
+  const CFG = { MAX: 5, W: { zhao: 50, zhi: 25, fu: 25 }, RED_SOL: .05, RED_XW: .2, RED_WZ: .1, RED_CAP: .6, SEAL_TURNS: 2, FU_ACTS: 2, FU_ATK: 2, FU_SPD: 1.5, BURST: .8, WZ_HEAL: .025, LOCK_GAUGE: -45, DZ_EVERY: 4 };
+  CFG.W.dzhi = 10;   // R692：大圣旨「朕言即律」进 P1 随机池（权重低；距上次大圣旨至少 4 次首领出手；不与单体圣旨相连）
   // 阴兵：art = r666/e 下现成的图（zu 阴卒 / qi 阴骑 / xiaowei 校尉）；tint = 没有专属图的暂借色相滤镜（TODO 美术）
   const TYPES = {
     zu: { n: '阴卒', art: 'zu', w: 22, hp: 1.2, h: 240 },
@@ -32,6 +35,7 @@
   const LN = {
     zhao: ['来人——护驾。', '朕的臣子，都给朕站出来。', '点卯。上殿。'],
     zhi: ['圣旨到——此人仙术，朕不准。', '朕言即律。你，不得施法。'],
+    dzhi: ['朕说的话，便是此间的天理。'],   // R692：大圣旨专用 = 旧版「朕言即律」原配音（yws_p1_skill）；单体圣旨不用
     fu: ['御赐兵符——阴兵听令，给朕杀！', '兵符在此，众卿还等什么？'],
     warn: '满朝文武在此——灵潮，起！',
     burst: ['灵潮——崩！', '朝堂之上，跪下。'],
@@ -51,7 +55,7 @@
   // ---------- 配音（12-11 小云雀 Seed Audio 1.5，挂 ref_yinwushe 参考音 = P1 人形帝王声线，干声，响度 -16 LUFS 同 ywsm_tide_*）----------
   // 每句台词 3 个候选：r657/vo/<键>_c1..c3.mp3，游戏默认用 VOPICK 那一个（复制成 r657/vo/<键>.mp3）；其余候选进声音测试（VOICE_LAB）。
   // 走 R657.vo 单声道排队：殷无赦自己的话永不叠；字幕随配音一起出（R657 画）。召兵 / 圣旨 / 兵符 = yws_p1n_*（排队超 1.2 秒作废）；满员警告 / 灵潮崩 = ywsm_p1n_*（必念）。
-  const VO = { zhao: ['yws_p1n_zhao_1', 'yws_p1n_zhao_2', 'yws_p1n_zhao_3'], zhi: ['yws_p1n_zhi_1', 'yws_p1n_zhi_2'], fu: ['yws_p1n_fu_1', 'yws_p1n_fu_2'], warn: 'ywsm_p1n_warn', burst: ['ywsm_p1n_burst_1', 'ywsm_p1n_burst_2'] };
+  const VO = { zhao: ['yws_p1n_zhao_1', 'yws_p1n_zhao_2', 'yws_p1n_zhao_3'], zhi: ['yws_p1n_zhi_1', 'yws_p1n_zhi_2'], dzhi: ['yws_p1_skill'], fu: ['yws_p1n_fu_1', 'yws_p1n_fu_2'], warn: 'ywsm_p1n_warn', burst: ['ywsm_p1n_burst_1', 'ywsm_p1n_burst_2'] };
   const VODUR = { "yws_p1n_zhao_1": 2.53, "yws_p1n_zhao_2": 3.76, "yws_p1n_zhao_3": 2.46, "yws_p1n_zhi_1": 5.25, "yws_p1n_zhi_2": 4.0, "yws_p1n_fu_1": 3.76, "yws_p1n_fu_2": 3.32, "ywsm_p1n_warn": 4.55, "ywsm_p1n_burst_1": 1.96, "ywsm_p1n_burst_2": 2.64 };   // 键 → 秒（默认候选的时长）
   const VOPICK = { "yws_p1n_zhao_1": 1, "yws_p1n_zhao_2": 3, "yws_p1n_zhao_3": 3, "yws_p1n_zhi_1": 1, "yws_p1n_zhi_2": 3, "yws_p1n_fu_1": 1, "yws_p1n_fu_2": 1, "ywsm_p1n_warn": 2, "ywsm_p1n_burst_1": 2, "ywsm_p1n_burst_2": 3 };   // 键 → 默认用第几个候选
   const VODESC = { "yws_p1n_zhao_1": ["沉声召唤，来人拉长、威严地向殿外传唤，停顿，护驾冷硬下令，不慌不忙", "从容傲慢，来人声音洪亮传遍大殿，护驾两个字压低、斩钉截铁", "冷冷开口，像随手一挥袖，护驾带一丝轻蔑的笑意"], "yws_p1n_zhao_2": ["傲然下令，声音浑厚洪亮，都给朕站出来一字一顿", "居高临下，像对满殿阴魂发号施令，后半句加重", "缓慢威严，前半句平静，后半句骤然加重喝令"], "yws_p1n_zhao_3": ["冷淡简短，点卯之后停顿，上殿干脆有力", "慢条斯理，像在金殿上例行点名，带一点不耐烦", "低沉威压，两个词都一字一顿，掷地有声"], "yws_p1n_zhi_1": ["宣旨般拖长圣旨到，停顿，后半句冷冷宣判，朕不准重重落下", "庄严高声宣圣旨到，后半句转为轻蔑的冷声", "圣旨到气势磅礴，后半句低沉缓慢、不容置疑"], "yws_p1n_zhi_2": ["平静冷傲，朕言即律一字一顿，你之后停顿，像点名罪臣，末句冷冷落下", "淡然，带一丝讥诮，你字加重，不得施法轻描淡写却不容违抗", "低沉威压，慢慢地说，最后四个字咬得很重"], "yws_p1n_fu_1": ["高举兵符号令三军，御赐兵符庄严有力，阴兵听令洪亮，给朕杀暴喝", "先沉声宣令，越说越激昂，最后给朕杀怒吼而出", "威严冷厉，节奏紧凑，给朕杀短促狠绝"], "yws_p1n_fu_2": ["傲然，后半句带不耐烦的讥诮催促", "缓慢冷笑，众卿还等什么像在斥责群臣迟缓", "低沉威压，兵符在此掷地有声，后半句陡然加重"], "ywsm_p1n_warn": ["气势磅礴，由沉到扬，满朝文武在此威严宣告，停顿，灵潮，起如施法号令，越来越响", "缓慢而骄傲，像在展示满殿臣子，最后起字拉长、气势冲天", "低沉开口，逐渐蓄力，灵潮之后停顿，起字爆发"], "ywsm_p1n_burst_1": ["灵潮拉长蓄力，停顿，崩字暴喝炸开", "灵潮低沉压迫，崩字斩钉截铁、短促有力的怒喝", "声如雷霆，灵潮——崩一气呵成，崩字最响"], "ywsm_p1n_burst_2": ["低沉威压，朝堂之上缓慢，跪下重重落下，不容反抗", "冷冷开口，跪下两个字带着怒意喝出", "居高临下，平静而冷酷，跪下轻声却令人胆寒"] };   // 键 → [候选1语气, 候选2语气, 候选3语气]（小云雀提示词原话）
@@ -70,7 +74,7 @@
   const M6 = b => b && b._r666;
   function p1(b) { const M = M6(b); return !!(M && M.e && M.e.alive && M.lock && M.mode === 'tide' && !M.enraged && !OFF()); }
   const solAlive = P => P.sol.filter(u => u.alive);
-  function st(b) { const M = M6(b); if (!M || !M.e) return null; let P = b._r689; if (!P || P.e !== M.e) P = b._r689 = { e: M.e, sol: [], last: null, warned: false, fu: null, wz: 0, acts: 0 }; return P; }
+  function st(b) { const M = M6(b); if (!M || !M.e) return null; let P = b._r689; if (!P || P.e !== M.e) P = b._r689 = { e: M.e, sol: [], last: null, warned: false, fu: null, wz: 0, acts: 0, bigAt: -99 }; return P; }
   function reduction(P) { let r = 0; for (const u of solAlive(P)) r += u._r689.t === 'xw' ? CFG.RED_XW : CFG.RED_SOL; if (P.wz > 0) r += CFG.RED_WZ; return Math.min(CFG.RED_CAP, r); }
 
   // ---------- 素材 ----------
@@ -135,6 +139,26 @@
     P.fly = { t0: nowS(), x0: e.x + 40, y0: e.y - 360, H }; await wait(700); if (B() !== b) return;
     H._r689seal = CFG.SEAL_TURNS; H._r689cur = false; ft(H.x, H.y - H.h - 70, '圣旨·禁仙术', '#ffe08a', 38, 1.4); pfx('fx3_burst_gold', { x: H.x, y: H.y - H.h * .6, scale: .8, alpha: 1.2 });
     log('zhi', { tgt: H.name, n: solAlive(P).length }); await done(); }
+  // ---------- R692 · 大圣旨「朕言即律」：全队封仙术（各自 2 个回合）；身上有免控（林雪「冰心」等 = bx.ctrlImm）的不受，飘「免」----------
+  // 首领「圣旨谕令」本体动作 + 旧版 r651/fx/p1_skill 整屏特效（48 帧，滤色叠加，按三人站位平移，同 r651 画法）；降旨事件帧起播特效，特效命中帧（31）落封印。
+  const BIGFX = { n: 48, hit: 31, url: f => 'r651/fx/p1_skill/' + String(f + 1).padStart(3, '0') + '.jpg?v=12', FEET: [[975, 615], [1115, 490], [1180, 640]] };   // 与 r651 同一网址（共用缓存）
+  let BIGQ = null;
+  function preBig() { for (let f = 0; f < BIGFX.n; f++) img(BIGFX.url(f)); }
+  const ctrlImm = H => !!(H && ((H.bx && H.bx.ctrlImm && H.bx.ctrlImm.n > 0) || H.ctrlImm > 0));
+  function startBig(b) { const hs = aliveH(b); let dx = 0, dy = 0;
+    if (hs.length === 3) { const H2 = hs.map(h => [h.x, h.y]).sort((a, c) => a[0] - c[0]); for (let i = 0; i < 3; i++) { dx += (H2[i][0] - BIGFX.FEET[i][0]) / 3; dy += (H2[i][1] - BIGFX.FEET[i][1]) / 3; } }
+    BIGQ = { t0: nowS(), dx, dy, b }; }
+  async function doDzhi(b, P, e) { const open = !P.bigOnce; P.bigOnce = true; preBig(); shout('dzhi'); const done = await bodyClip(e, 'skill', '朕言即律', '#ffe08a'); if (B() !== b) return;
+    startBig(b); await wait((BIGFX.hit - 1) / 24 * 1000); if (B() !== b) return;
+    const sealed = [], res = [];
+    for (const H of aliveH(b)) { if (ctrlImm(H)) { res.push(H.name); ft(H.x, H.y - H.h - 70, '免', '#dff8ff', 40, 1.2); try { particleBurst(H.x, H.y - H.h * .6, 22, ['#dff8ff', '#fff', '#9fd3ff'], 260, .6, 6); } catch (er) {} continue; }
+      H._r689seal = CFG.SEAL_TURNS; H._r689cur = false; sealed.push(H.name); ft(H.x, H.y - H.h - 70, '圣旨·禁仙术', '#ffe08a', 38, 1.4); pfx('fx3_burst_gold', { x: H.x, y: H.y - H.h * .6, scale: .8, alpha: 1.2 }); }
+    S.shake = 10; P.bigAt = P.acts; log('dzhi', { open, sealed, resist: res, n: solAlive(P).length });
+    await done(); const left = BIGFX.n / 24 - (nowS() - (BIGQ ? BIGQ.t0 : 0)); if (left > 0 && BIGQ) await wait(left * 1000); }
+  if (typeof drawFx === 'function') drawFx = (o => function (layer) { const r = o.apply(this, arguments);
+    try { const q = BIGQ; if ((layer || 0) === 1 && q) { const b = B(); if (!b || b !== q.b) BIGQ = null; else { const f = Math.floor((nowS() - q.t0) * 24 + 1e-6);
+        if (f >= BIGFX.n) BIGQ = null; else if (f >= 0) { const im = img(BIGFX.url(f)) || q.lim; if (im) { q.lim = im; const k = W / 1280; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im, q.dx * k, q.dy * k, W, H); ctx.restore(); } } } } } catch (e) {}
+    return r; })(drawFx);
   async function doFu(b, P, e) { shout('fu'); const done = await bodyClip(e, 'attack', '御赐兵符', '#ffd86a'); if (B() !== b) return;
     P.fu = { n: CFG.FU_ACTS }; for (const u of solAlive(P)) { applyFu(u, true); pfx('fx3_burst_gold', { x: u.x, y: u.y - u.h * .5, scale: 1, alpha: 1.3 }); ft(u.x, u.y - u.h - 50, '攻×2 速+50%', '#ffd86a', 28); }
     S.shake = 8; log('fu', { n: solAlive(P).length }); await done(); }
@@ -148,10 +172,11 @@
 
   function legal(b, P, a) { const n = solAlive(P).length;
     if (a === 'zhao') return n < CFG.MAX;
-    if (a === 'zhi') return P.last !== 'zhi' && !!zhiTarget(b);
+    if (a === 'zhi') return P.last !== 'zhi' && P.last !== 'dzhi' && !!zhiTarget(b);
+    if (a === 'dzhi') return P.last !== 'zhi' && P.last !== 'dzhi' && P.acts - P.bigAt >= CFG.DZ_EVERY && !!zhiTarget(b);
     if (a === 'fu') return n >= 2 && !P.fu; return false; }
   function pickAct(b, P, list) { const L = list.filter(a => legal(b, P, a)); if (!L.length) return null; const tot = L.reduce((s, a) => s + CFG.W[a], 0); let r = Math.random() * tot; for (const a of L) { r -= CFG.W[a]; if (r <= 0) return a; } return L[L.length - 1]; }
-  const RUN = { zhao: doZhao, zhi: doZhi, fu: doFu };
+  const RUN = { zhao: doZhao, zhi: doZhi, fu: doFu, dzhi: doDzhi };
   async function bossAct(e, b) { const P = st(b); if (!P) return null; P.acts++;
     await vIdle(8000); if (B() !== b) return null;   // 上一句（r666 灵潮 / 打断 / 开场台词等，开场可能连着两句）念完再出招喊话
     // 兵符 / 巫祝护持：按首领出手计
@@ -164,7 +189,7 @@
       { const A = newClip(e, 'warn'); if (A) { const t0 = performance.now(); await wait((A.ev - 1) / 24 * 1000); ft(e.x + 40, e.y - 400, '满朝文武', '#ffe08a', 58, 1.6); await wait(Math.max(0, A.n / 24 * 1000 - (performance.now() - t0))); }
         else { ft(e.x + 40, e.y - 400, '满朝文武', '#ffe08a', 58, 1.6); await wait(900); } } await vIdle(4500); if (B() !== b) return 'warn'; a = pickAct(b, P, ['zhi', 'fu']);
       if (!a) { log('warnOnly'); await wait(600); P.last = 'warn'; return 'warn'; }
-    } else { P.warned = false; a = pickAct(b, P, ['zhao', 'zhi', 'fu']); }
+    } else { P.warned = false; a = pickAct(b, P, ['zhao', 'zhi', 'fu', 'dzhi']); }   // R692：大圣旨随机（见 legal）
     if (!a) return null; await RUN[a](b, P, e); P.last = a; return a; }
 
   // 包装首领自己的 ai（r684 主轨经 enemyAct → e.ai、副轨直接调 e.ai，两路都经过这里）
@@ -220,7 +245,7 @@
   updateBattle = (o => function (dt) { const b = B(), act0 = b && b.active; const r = o.apply(this, arguments);
     try { if (!b || battle !== b || b.state === 'end') return r; const M = M6(b); if (!M || !M.e) return r; const P = st(b); if (!P) return r;
       if (!p1(b)) { if (P.sol.some(u => u.alive)) dismiss(b, P, 'leaveP1'); return r; }
-      wrapAi(M.e);
+      wrapAi(M.e); if (!P._pre) { P._pre = 1; preBig(); }
       if (b.state === 'menu' && b.active && b.active !== act0 && b.active.side === 'hero') { const u = b.active; if (u._r689seal > 0) { u._r689cur = true; u._r689seal--; log('sealTurn', { hero: u.name, left: u._r689seal }); } else u._r689cur = false; }
       for (const u of P.sol) if (!u.alive && !u._r689.gone) { u._r689.gone = 1; removeLater(b, P, u, 1500); log('solDie', { t: u._r689.t, n: solAlive(P).length }); }
     } catch (er) { console.warn('R689 tick', er); }
@@ -258,6 +283,6 @@
 
   // ---------- 测试 ----------
   function stats() { const c = {}; for (const r of LOG) c[r.a] = (c[r.a] || 0) + 1; let maxSol = 0; for (const r of LOG) if (typeof r.n === 'number' && /zhao|warn|fu|zhi/.test(r.a)) maxSol = Math.max(maxSol, r.n);
-    return { counts: c, maxSol, reds: [...new Set(LOG.filter(r => r.a === 'red').map(r => r.pct))].sort((a, b) => a - b), seq: LOG.filter(r => /zhao|zhi|fu|warn|burst/.test(r.a)).map(r => r.a) }; }
+    return { counts: c, maxSol, reds: [...new Set(LOG.filter(r => r.a === 'red').map(r => r.pct))].sort((a, b) => a - b), seq: LOG.filter(r => /zhao|zhi|fu|warn|burst/.test(r.a)).map(r => r.a) }; }   // seq 里 dzhi = 大圣旨
   window.R689 = { CFG, TYPES, log: LOG, stats, reduction: () => { const b = B(); return b && b._r689 ? reduction(b._r689) : 0; }, spawn: t => { const b = B(), P = b && st(b); return P ? spawn(b, P, t || pickType()) : null; }, p1: () => p1(B()) };
 })();
