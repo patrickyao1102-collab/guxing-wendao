@@ -24,6 +24,8 @@
 // P2 待机（Codex「其他 P2 招式没有改造」，旧剑仍烘在其他动作里）：P2 待机 / 受击时，r651 画旧待机那一笔换成新版本体（0155 那张）+ 新七剑 / 帝剑 / 剑阵光层（0155–0202 循环）；
 //   出其他招式时本体照旧（旧剑在动作里），新剑光层 6 帧淡出、回待机再 6 帧淡入（光层可以淡，本体不交叉淡）。
 // 开关：window.R698_OFF = true 或网址带 ?r698off → 旧过场 + 旧待机。
+// R702（12-11）：P2 换 Codex R698「A 版剑环」后，第 95–156 帧（文件 94–155）的 帝剑 / 剑阵 / 七剑 / 泛光 改由 R702 画 v2 版（剑环后层 111 起、定势 133–156 扇形收成剑环，末帧 = 剑环 0000），
+//   这里不再画 v1 的 jz / j1–j7 / dijian 和这几帧的 v1 泛光；P2 待机 / 受击也交给 R702（r702_ywsp2ring.js）。R702 关掉（R702_OFF）就照旧。
 (function () {
   const OFF = () => { try { return !!window.R698_OFF || /[?&]r698off\b/.test(location.search); } catch (e) { return false; } };
   if (window.R698 || typeof drawUnit !== 'function' || typeof ctx === 'undefined') return;
@@ -43,16 +45,17 @@
   const off = () => { try { return typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode); } catch (e) { return false; } };
 
   // ---------- 预载 ----------
-  function want(idleOnly) { const L = []; if (!MJ) return L;
+  const R7 = () => !!(window.R702 && R702.owns && R702.owns());   // R702 接管第 94 帧起的剑 / 剑阵 / 帝剑 / 泛光 和 P2 待机
+  function want(idleOnly) { const L = []; if (!MJ) return L; const r7 = R7();
     if (!idleOnly) for (let i = 0; i < 156; i++) L.push('b/' + p4(i) + '.webp');
     L.push('b/0155.webp');
-    for (const k in MJ.L) { if (idleOnly && !IDLE_L.includes(k)) continue; for (const f in MJ.L[k].f) { if (idleOnly && +f < 155) continue; L.push(k + '/' + p4(+f) + '.webp'); } }
-    if (!idleOnly) for (const f of MJ.bloom) if (f <= 155) L.push('bl/' + p4(f) + '.jpg');
+    for (const k in MJ.L) { if (idleOnly && !IDLE_L.includes(k)) continue; for (const f in MJ.L[k].f) { if (idleOnly && +f < 155) continue; if (r7 && IDLE_L.includes(k) && +f >= 94) continue; L.push(k + '/' + p4(+f) + '.webp'); } }
+    if (!idleOnly) for (const f of MJ.bloom) if (f <= 155 && !(r7 && f >= 94)) L.push('bl/' + p4(f) + '.jpg');
     return L; }
   let preT = 0, preI = 0;
   function pre() { if (!MJ) return false; if (!preT) { preT = 1; for (const p of want(false)) img(p, 1); } return true; }
   function preIdle() { if (!MJ) return false; if (!preI) { preI = 1; for (const p of want(true)) img(p, 1); } return true; }
-  function pending(idleOnly) { if (!MJ) return 1e9; let n = 0; for (const p of want(idleOnly)) { const im = IM[p] || (img(p, 1), IM[p]); if (!(im.complete && im.naturalWidth)) { n++; if (im.__q && window.IMG_GUARD) IMG_GUARD.bump(im); } } return n; }
+  function pending(idleOnly) { if (!MJ) return 1e9; let n = 0; if (!idleOnly && R7()) { try { R702.preTail(); n += R702.pendingTail(); } catch (e) {} } for (const p of want(idleOnly)) { const im = IM[p] || (img(p, 1), IM[p]); if (!(im.complete && im.naturalWidth)) { n++; if (im.__q && window.IMG_GUARD) IMG_GUARD.bump(im); } } return n; }
   function release() { const keep = new Set(want(true)); for (const p in IM) if (!keep.has(p)) { try { IM[p].src = ''; } catch (e) {} delete IM[p]; } preT = 0; }
 
   // ---------- 过场状态 ----------
@@ -128,16 +131,17 @@
       ctx.restore(); return; }
     ctx.save(); cover(r, (x, y) => [xf.x + (x - FOOT[0]) * xf.k, xf.y + (y - FOOT[1]) * xf.k], xf.x, xf.y - 200 * xf.k);
     ctx.drawImage(im, xf.x + (r[0] - FOOT[0]) * xf.k, xf.y + (r[1] - FOOT[1]) * xf.k, r[2] * xf.k, r[3] * xf.k); ctx.restore(); }
-  function drawPlane(f, plane, a, only) { const xf = bossXf(); ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    for (const k in MJ.L) { if (MJ.L[k].plane !== plane) continue; if (only && !only.includes(k)) continue; drawLayer(k, f, xf, a); }
-    if (plane === 'front' && !only && MJ.bloom.includes(f)) { const im = img('bl/' + p4(f) + '.jpg'); if (im) { ctx.save(); ctx.globalAlpha = a; cover([0, 0, 1280, 720], (x, y) => [xf.x + (x - FOOT[0]) * xf.k, xf.y + (y - FOOT[1]) * xf.k], xf.x, xf.y - 200 * xf.k); ctx.drawImage(im, xf.x - FOOT[0] * xf.k, xf.y - FOOT[1] * xf.k, 1280 * xf.k, 720 * xf.k); ctx.restore(); } }
+  function drawPlane(f, plane, a, only) { const xf = bossXf(), r7 = !only && f >= 94 && R7(); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const k in MJ.L) { if (MJ.L[k].plane !== plane) continue; if (only && !only.includes(k)) continue; if (r7 && IDLE_L.includes(k)) continue; drawLayer(k, f, xf, a); }
+    if (r7) { try { R702.tail(f, plane, a, xf); } catch (e) {} }
+    if (plane === 'front' && !only && (r7 ? R702.tailBloom(f) : MJ.bloom.includes(f))) { const im = r7 ? R702.tailBloom(f) : img('bl/' + p4(f) + '.jpg'); if (im) { ctx.save(); ctx.globalAlpha = a; cover([0, 0, 1280, 720], (x, y) => [xf.x + (x - FOOT[0]) * xf.k, xf.y + (y - FOOT[1]) * xf.k], xf.x, xf.y - 200 * xf.k); ctx.drawImage(im, xf.x - FOOT[0] * xf.k, xf.y - FOOT[1] * xf.k, 1280 * xf.k, 720 * xf.k); ctx.restore(); } }
     ctx.restore(); }
 
   // ---------- P2 新版待机 ----------
   const IDL = { t0: 0, a: 0, at: 0 };
-  function idleState(u) { if (!MJ || OFF() || !isYws(u) || !u.alive) return 0; const b = B(), M = b && b._r666; let s; try { s = R651.st(u); } catch (e) { return 0; }
+  function idleState(u) { if (!MJ || OFF() || R7() || !isYws(u) || !u.alive) return 0; const b = B(), M = b && b._r666; let s; try { s = R651.st(u); } catch (e) { return 0; }
     if (!s || s.form !== 1 || s.trans) return 0; if (M && M.body) return 0; return (s.clip === 'idle' || s.clip === 'hit') ? 2 : 1; }   // 2 = 待机 / 受击（换新本体）；1 = P2 在出别的招（旧本体，光层淡出）
-  function p2form(u) { if (!MJ || OFF()) return false; try { const s = R651.st(u); return s.form === 1 && !s.trans; } catch (e) { return false; } }
+  function p2form(u) { if (!MJ || OFF() || R7()) return false; try { const s = R651.st(u); return s.form === 1 && !s.trans; } catch (e) { return false; } }
   function idleFile() { const t = nowS(); if (!IDL.t0) IDL.t0 = t; const f = Math.floor((t - IDL.t0) * FPS + 1e-6); return 155 + ((f + 1) % 48); }
 
   // ---------- 挂点 ----------
