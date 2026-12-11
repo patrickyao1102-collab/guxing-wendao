@@ -21,7 +21,7 @@
   const BACK = XF(GC, { x: 376, y: 584, w: 96, h: 40 }), CONF = XF(GC, { x: 677, y: 582, w: 215, h: 47 }), IN = (p, r) => p && p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;
   function r86Ring(b) { if (!R86ON() || typeof addFx !== 'function') return; addFx({ life: 9999, layer: 0, draw(f) { if (battle !== b || b.state !== 'pick') { f.t = f.life; return; } const e = b.pickSel; if (!e || !e.alive) return;
     const now = performance.now() / 1000; ctx.save(); ctx.globalAlpha = .82 + .18 * Math.sin(now * 3.2); window.R86.D('target_ring', e.x - 95, e.y - 24, 190, 60); ctx.restore(); } }); }
-  const hit = (t, e) => Math.abs(t.x - e.x) < Math.max(70, (e.w || 120) * .5) && t.y < e.y + 30 && t.y > e.y - (e.h || 200) - 30;
+  const hit = (t, e) => (t = window.R711 ? R711.toW(t) : t, Math.abs(t.x - e.x) < Math.max(70, (e.w || 120) * .5) && t.y < e.y + 30 && t.y > e.y - (e.h || 200) - 30);
   updateBattle = (orig => function (dt) {
     const b = battle; if (!b || b.state !== 'pick') return orig.apply(this, arguments);
     const t = input.tapped; if (!t) return; input.tapped = null;
@@ -42,7 +42,7 @@
     orig.apply(this, arguments); const b = battle; if (!b || b.state !== 'pick') return;
     if (R86ON()) { const es = aliveEnemies(); if (!b.pickSel || !b.pickSel.alive) b.pickSel = es[0]; const e = b.pickSel, R = window.R86, now = performance.now() / 1000;
       const k0 = Math.min(1, (performance.now() - b.pickT0) / 180), ez = 1 - Math.pow(1 - k0, 3); ctx.save(); ctx.globalAlpha = ez;
-      if (e) { const bob = Math.sin(now * 4) * 4; R.D('target_marker', e.x - 18, e.y - e.h - 108 + bob, 36, 72); }
+      if (e) { const bob = Math.sin(now * 4) * 4, c7 = window.R711 && R711.push(); try { R.D('target_marker', e.x - 18, e.y - e.h - 108 + bob, 36, 72); } finally { if (c7) R711.pop(); } }
       const G = g => { ctx.translate(g[0], g[1]); ctx.scale(g[2], g[2]); ctx.translate(-g[3], -g[4]); };
       ctx.save(); ctx.translate(0, -(1 - ez) * 16); G(GB); R.D('target_banner', 338, 150, 570, 126); R.D(b.pickK === 'atk' ? 'icon_attack_normal' : 'icon_spell_normal', 375, 181, 64, 64);
       R.txt(b.pickName || '选择目标', 488, 182, 346, 36, 30); R.txt('请选择敌方单体目标 · 再点一次直接出手', 488, 222, 346, 25, 21); ctx.restore();
@@ -51,9 +51,9 @@
       R.txt('返回', 386, 589, 75, 26, 24, 'center'); R.txt('目标：' + (e ? (e.name || '') : ''), 486, 588, 166, 29, 23, 'center'); R.txt('确认施展', 713, 587, 163, 30, 28, 'center'); ctx.restore();
       ctx.restore(); return; }
     const now = performance.now() / 1000; ctx.save();
-    for (const e of aliveEnemies()) { const x = e.x;
+    const c7 = window.R711 && R711.push(); for (const e of aliveEnemies()) { const x = e.x;
       { const pa = .55 + Math.sin(now * 4) * .25; ctx.save(); ctx.translate(x, e.y - 6); ctx.scale(1, .32); ctx.lineWidth = 4; ctx.strokeStyle = `rgba(255,214,120,${pa})`; ctx.beginPath(); ctx.arc(0, 0, 86, 0, 7); ctx.stroke(); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(255,240,200,${pa * .8})`; ctx.rotate(now * .8); for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.arc(0, 0, 100, 0, .5); ctx.stroke(); } ctx.restore(); }
-      ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, e.y - 10, 4, x, e.y - 10, 70); g.addColorStop(0, 'rgba(255,220,120,.35)'); g.addColorStop(1, 'rgba(255,220,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, e.y - 6, 80, 26, 0, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+      ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, e.y - 10, 4, x, e.y - 10, 70); g.addColorStop(0, 'rgba(255,220,120,.35)'); g.addColorStop(1, 'rgba(255,220,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, e.y - 6, 80, 26, 0, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; } if (c7) R711.pop();
     if (window.R79 && R79.target_banner) { ctx.drawImage(R79.target_banner, 376, 2, 570, 52); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `700 20px "STSongti-SC","Songti SC","Noto Serif SC",serif`; ctx.fillStyle = '#0E2424'; ctx.fillText('选择目标 · 点敌人出手 · 点空白处返回', 661, 29); }
     else { ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `30px ${BRUSH}`; textOutline('选择目标', 245, 96, '#ffe9b0', '#1a0800', 5);
     ctx.font = `600 16px ${FONT}`; textOutline('点敌人出手 · 点空白处返回', 245, 130, '#f0e2c0', 'rgba(0,0,0,.8)', 3); }

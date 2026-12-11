@@ -188,7 +188,7 @@
     return r; })(drawFx);
 
   // ---------- 点选：阴兵热区放大，与首领重叠时先选阴兵 ----------
-  function hitSol(t, list) { let best = null, bd = 1e9; for (const u of list) { if (!u.alive || !u._r695) continue; const m = meta(u._r695.v, u._r695.t), bx = m && m.idle ? m.idle.box : [-120, -240, 240, 240];
+  function hitSol(t, list) { if (window.R711) t = R711.toW(t); let best = null, bd = 1e9; for (const u of list) { if (!u.alive || !u._r695) continue; const m = meta(u._r695.v, u._r695.t), bx = m && m.idle ? m.idle.box : [-120, -240, 240, 240];
       const hw = Math.max(80, Math.min(92, bx[2] * .36 * LAY.q)), top = u.y + bx[1] * LAY.q, bot = u.y + 20;
       if (t.x < u.x - hw || t.x > u.x + hw || t.y < top || t.y > bot) continue;   // R698：热区按缩小后的身形，五个角互不重叠（R699：这句上一版被并进注释里了 → 点哪都选中阴兵，修回）
       const d = Math.abs(t.x - u.x) + Math.abs(t.y - (u.y - (u.h || 240) * .5)) * .6; if (d < bd) { bd = d; best = u; } } return best; }

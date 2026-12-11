@@ -36,11 +36,11 @@
   window.R625 = { _ok: () => !!M && Object.keys(M.fx).every(k => img('fx/' + k + '.jpg')) && Object.keys(M.e).every(id => ['idle', 'attack', 'hit'].every(c => img('e/' + id + '/' + c + '.webp'))), fx(key, cx, cy, w) { if (!M || !M.fx[key] || !img('fx/' + key + '.jpg')) return 0; FX.push({ key, cx, cy, w: w || W * .6, t0: performance.now() / 1000 }); return Math.round((M.fx[key].hit - 1) / M.fps * 1000); },
     fxAt(key, cx, cy, w, hitMs) { if (!M || !M.fx[key]) return; const h = (M.fx[key].hit - 1) / M.fps * 1000; setTimeout(() => R625.fx(key, cx, cy, w), Math.max(0, hitMs - h)); } };   // 让命中帧落在 hitMs 毫秒后
   if (typeof drawBattle === 'function') drawBattle = (orig => function () {
-    const r = orig.apply(this, arguments); if (!FX.length || !M) return r; const now = performance.now() / 1000;
+    const r = orig.apply(this, arguments); if (!FX.length || !M) return r; const now = performance.now() / 1000; const c7 = window.R711 && R711.push();
     for (let i = FX.length - 1; i >= 0; i--) { const e = FX[i], m = M.fx[e.key], im = img('fx/' + e.key + '.jpg'), f = Math.floor((now - e.t0) * M.fps);
       if (!im || f >= m.n) { FX.splice(i, 1); continue; } const h = e.w * 9 / 16;
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im, (f % 8) * 640, Math.floor(f / 8) * 360, 640, 360, e.cx - e.w / 2, e.cy - h / 2, e.w, h); ctx.restore(); }
-    return r; })(drawBattle);
+    if (c7) R711.pop(); return r; })(drawBattle);
   window.R625.impactMs = u => {
     const id = M && idOf(u), c = id && M.e[id] && M.e[id].attack;
     return c && c.hit ? (c.hit - 1) * 1000 / M.fps : 0;

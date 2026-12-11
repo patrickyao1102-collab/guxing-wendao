@@ -226,7 +226,7 @@
   const ICON = 26, IGAP = 30;
   function iconRects(M) { if (!M.p4) return []; const a = R693on() ? R693.iconAnchor() : R666._.headAnchor(M.e), n = M.p4.heads.length, x0 = a.x - (n * IGAP) / 2; return M.p4.heads.map((h, i) => ({ h, x: x0 + i * IGAP, y: a.y, w: ICON, h2: ICON })); }
   updateBattle = (orig => function (dt) { const b = B(), M = b && b._r666;
-    try { if (M && M.p4 && typeof input !== 'undefined' && input.tapped && (b.state === 'pick' || b.state === 'menu')) { const t = input.tapped, hit = iconRects(M).find(r => t.x >= r.x && t.x <= r.x + r.w && t.y >= r.y && t.y <= r.y + r.h2);
+    try { if (M && M.p4 && typeof input !== 'undefined' && input.tapped && (b.state === 'pick' || b.state === 'menu')) { const t = window.R711 ? R711.toW(input.tapped) : input.tapped, hit = iconRects(M).find(r => t.x >= r.x && t.x <= r.x + r.w && t.y >= r.y && t.y <= r.y + r.h2);
         if (hit && hit.h.alive) { input.tapped = null; M.p4.sel = hit.h; try { playSnd('ui_click'); } catch (er) {} if (b.state === 'pick') { if (window.R86 && R86.READY && R86.READY()) b.pickSel = hit.h; else { b.__picked = hit.h; b.state = 'act'; doHeroAction(b.pickK); } } return; } } } catch (er) {}
     const kg = M && M.p5 && b.state === 'run' ? heroes(b).filter(u => u._r666kneel && u.alive).map(u => [u, u.gauge || 0]) : null;   // 跪伏减速：记下本帧前的行动条
     const r = orig.apply(this, arguments);

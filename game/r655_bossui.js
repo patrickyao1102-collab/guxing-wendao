@@ -32,7 +32,8 @@
     track = { inv, box: { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 } };
     try { return orig.apply(this, arguments); } finally { const B = track.box; track = null;
       if (B.x1 > B.x0 && !zm) { const o = u._r655 || (u._r655 = { x0: B.x0, y0: B.y0, x1: B.x1, y1: B.y1 }), k = .12; for (const kk of ['x0', 'y0', 'x1', 'y1']) o[kk] += (B[kk] - o[kk]) * k; } } })(drawUnit);
-  const boxOf = u => u && u._r655 ? u._r655 : u ? { x0: u.x - 130, x1: u.x + 130, y0: u.y - (u.h || 300), y1: u.y } : null;
+  const boxOf0 = u => u && u._r655 ? u._r655 : u ? { x0: u.x - 130, x1: u.x + 130, y0: u.y - (u.h || 300), y1: u.y } : null;
+  const boxOf = u => { const B = boxOf0(u); return window.R711 ? R711.box(B) : B; };   // R711 拉远镜头：世界框 → 屏幕框
 
   // ---------- ③ 脚下光轮减半（r377 读这个钩子） ----------
   window.R377_SEALK = u => (bossFight() && isBossU(u)) ? { a: .5, s: .82 } : null;

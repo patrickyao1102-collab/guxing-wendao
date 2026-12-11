@@ -15,10 +15,10 @@
   const FXQ = [];
   function fxFor(n, k) { try { const L = M[n] && M[n]._fx && M[n]._fx[k]; if (!L || !L.length || typeof battle === 'undefined' || !battle) return; const e = L[Math.floor(Math.random() * L.length)], hs = battle.heroes.filter(u => u.alive);
     if (!hs.length) return; FXQ.push({ e, src: DIRS[n] + 'fx/' + e.f + '.jpg', cx: hs.reduce((a, u) => a + u.x, 0) / hs.length, cy: hs.reduce((a, u) => a + u.y, 0) / hs.length - 110, t0: performance.now() / 1000 + .15 }); img(DIRS[n] + 'fx/' + e.f + '.jpg'); } catch (er) {} }
-  if (typeof drawBattle === 'function') drawBattle = (orig => function () { const r = orig.apply(this, arguments); if (!FXQ.length) return r; const now = performance.now() / 1000;
+  if (typeof drawBattle === 'function') drawBattle = (orig => function () { const r = orig.apply(this, arguments); if (!FXQ.length) return r; const now = performance.now() / 1000; const c7 = window.R711 && R711.push();
     for (let i = FXQ.length - 1; i >= 0; i--) { const q = FXQ[i], f = Math.floor((now - q.t0) * 24); if (f < 0) continue; const im = img(q.src); if (!im || f >= q.e.n) { if (f >= q.e.n || now - q.t0 > 3) FXQ.splice(i, 1); continue; }
       const w = W * .62, h = w * q.e.h / q.e.w; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im, (f % 8) * q.e.w, Math.floor(f / 8) * q.e.h, q.e.w, q.e.h, q.cx - w / 2, q.cy - h / 2, w, h); ctx.restore(); }
-    return r; })(drawBattle);
+    if (c7) R711.pop(); return r; })(drawBattle);
   window.R627M.fx = fxFor;
   drawUnit = (orig => function (u) {
     if (u && u._mkP && !u._r377) u._r377 = 'yws';   // 多形态首领（殷无赦）：首领光轮幽紫

@@ -132,7 +132,7 @@
     const u = PK.u || b.P; if (!u) return;
     const fi = Math.min(9, Math.floor(t * 10)), a = t <= FX_DUR ? 1 : Math.max(0, 1 - (t - FX_DUR) / FX_FADE);
     const hh = u.h || 240, s = Math.max(280, hh * 1.2), cx = u.x + (u.ox || 0), cy = u.y - hh * .45;   // 空间门中心对胸腹
-    ctx.save(); ctx.globalAlpha = a; ctx.drawImage(FXI, (fi % 5) * 384, Math.floor(fi / 5) * 384, 384, 384, cx - s / 2, cy - s / 2, s, s); ctx.restore();
+    const c7 = window.R711 && R711.push(); ctx.save(); ctx.globalAlpha = a; ctx.drawImage(FXI, (fi % 5) * 384, Math.floor(fi / 5) * 384, 384, 384, cx - s / 2, cy - s / 2, s, s); ctx.restore(); if (c7) R711.pop();
   })(drawBattle);
 
   // ================= I · 地图徽章（进门前「是否进入 ××」）=================

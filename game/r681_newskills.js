@@ -184,7 +184,7 @@
       if (L.length > 1) { const i = L.findIndex(x => x.k === 'none'); if (i >= 0) L.splice(i, 1); } } catch (e) { console.warn('R681 mi', e); } return L; }; }
 
   // ---------- 每帧：回合开始（回春 / 冷却 / 替命计时）、替命点选 ----------
-  const hitU = (t, u) => Math.abs(t.x - u.x) < Math.max(70, (u.w || 120) * .5) && t.y < u.y + 30 && t.y > u.y - (u.h || 200) - 30;
+  const hitU = (t, u) => (t = window.R711 ? R711.toW(t) : t, Math.abs(t.x - u.x) < Math.max(70, (u.w || 120) * .5) && t.y < u.y + 30 && t.y > u.y - (u.h || 200) - 30);
   updateBattle = (o => function (dt) { const b = B();
     if (b && b.state === 'r681pick') { const t = typeof input !== 'undefined' && input.tapped; if (t && performance.now() - b.r681T0 > 150) { input.tapped = null;
         const pk = PICK[b.r681k], u = pk && pk.cand(b.P).find(u => hitU(t, u));
@@ -197,10 +197,10 @@
         const h = u._r681hot; if (h && h.n > 0 && u.alive) { const v = Math.min(u.maxhp - u.hp, Math.round(u.maxhp * h.v)); u.hp += v; h.n--; ft(u, '+' + v, '#7dffa8', 38); ft(u, '回春', '#dff8ff', 26, 36); FX.xuehuiTick(u); LOG.push(['hot', u.name, v, h.n]); if (h.n <= 0) u._r681hot = null; } } } catch (e) { console.warn('R681 tick', e); }
     return r; })(updateBattle);
   drawBattle = (o => function () { o.apply(this, arguments); const b = B(); if (!b) return; const now = performance.now() / 1000;
-    try { for (const u of allHeroes()) if (u.alive && u._r681tm > 0) FX.timingMark(u, now);
+    try { const c7 = window.R711 && R711.push(); try { for (const u of allHeroes()) if (u.alive && u._r681tm > 0) FX.timingMark(u, now); } finally { if (c7) R711.pop(); }
       if (b.state === 'r681pick') { ctx.save();
         const pk = PICK[b.r681k] || PICK[ID.tm];
-        for (const u of pk.cand(b.P)) { const sel = u === b.r681sel, a = .55 + Math.sin(now * 4) * .25; ctx.save(); ctx.translate(u.x, u.y - 6); ctx.scale(1, .32); ctx.lineWidth = sel ? 6 : 4; ctx.strokeStyle = `rgba(255,214,140,${sel ? .95 : a})`; ctx.beginPath(); ctx.arc(0, 0, 86, 0, 7); ctx.stroke(); ctx.restore(); }
+        const c7b = window.R711 && R711.push(); for (const u of pk.cand(b.P)) { const sel = u === b.r681sel, a = .55 + Math.sin(now * 4) * .25; ctx.save(); ctx.translate(u.x, u.y - 6); ctx.scale(1, .32); ctx.lineWidth = sel ? 6 : 4; ctx.strokeStyle = `rgba(255,214,140,${sel ? .95 : a})`; ctx.beginPath(); ctx.arc(0, 0, 86, 0, 7); ctx.stroke(); ctx.restore(); } if (c7b) R711.pop();
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `30px ${typeof BRUSH !== 'undefined' ? BRUSH : 'serif'}`; textOutline(pk.title, 640, 258, '#ffe9b0', '#1a0800', 5);
         ctx.font = `600 16px ${typeof FONT !== 'undefined' ? FONT : 'sans-serif'}`; textOutline(pk.hint + ' · 点空白处返回', 640, 292, '#f0e2c0', 'rgba(0,0,0,.8)', 3); ctx.restore(); } } catch (e) {} })(drawBattle);
 

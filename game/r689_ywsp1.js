@@ -182,7 +182,7 @@
   if (typeof drawFx === 'function') drawFx = (o => function (layer) { const r = o.apply(this, arguments);
     try { const b = B(), P = b && b._r689; if ((layer || 0) === 1 && P && p1(b)) { const now = nowS(), au = img(AURA);
         if (au && P.fu) for (const u of solAlive(P)) { if (!u._r695) continue; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .45 + .15 * Math.sin(now * 7 + u._r689.slot); const ah = u.h * 1.2, aw = ah * .75; ctx.drawImage(au, u.x - aw / 2, u.y - ah + 14 + Math.sin(now * 5) * 3, aw, ah); ctx.restore(); }
-        for (const H of heroes(b)) { if (!H.alive || !(H._r695mark > 0)) continue; ctx.save(); ctx.font = `26px ${typeof BRUSH !== 'undefined' ? BRUSH : 'serif'}`; ctx.textAlign = 'center'; textOutline('名×' + H._r695mark, H.x - 54, H.y - (H.h || 220) - 18 + Math.sin(now * 3) * 3, '#e6b8ff', '#24062e', 4); ctx.restore(); } } } catch (e) {}
+        for (const H of heroes(b)) { if (!H.alive || !(H._r695mark > 0)) continue; ctx.save(); ctx.font = `${window.R711 && !window.R711_OFF ? 21 : 26}px ${typeof BRUSH !== 'undefined' ? BRUSH : 'serif'}`; ctx.textAlign = 'center'; textOutline('名×' + H._r695mark, H.x - 54, H.y - (H.h || 220) - 18 + Math.sin(now * 3) * 3, '#e6b8ff', '#24062e', 4); ctx.restore(); } } } catch (e) {}
     return r; })(drawFx);
   async function doFu(b, P, e) { shout('fu'); const done = await bodyClip(e, 'attack', '御赐兵符', '#ffd86a'); if (B() !== b) return;
     P.fu = { n: CFG.FU_ACTS }; for (const u of solAlive(P)) { applyFu(u, true); pfx('fx3_burst_gold', { x: u.x, y: u.y - u.h * .5, scale: 1, alpha: 1.3 }); ft(u.x, u.y - u.h - 50, '攻×2 速+50%', '#ffd86a', 28); }
@@ -312,7 +312,7 @@
   // ---------- 画：首领「护驾」小牌、我方头顶圣旨、圣旨飞行 ----------
   function drawScroll(x, y, w, a) { const sc = img(SCROLL); if (!sc) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, a); const h = w * SC_CROP[3] / SC_CROP[2]; for (let i = 0; i < 2; i++) ctx.drawImage(sc, SC_CROP[0], SC_CROP[1], SC_CROP[2], SC_CROP[3], x - w / 2, y - h / 2, w, h); ctx.restore(); }
   if (typeof drawBattle === 'function') drawBattle = (o => function () { const r0 = o.apply(this, arguments);
-    try { const b = B(), P = b && b._r689; if (!P || !p1(b)) return r0; const e = P.e, now = nowS(), red = reduction(P);
+    const c7 = window.R711 && R711.push(); try { const b = B(), P = b && b._r689; if (!P || !p1(b)) return r0; const e = P.e, now = nowS(), red = reduction(P);
       if (red > 0 && e.alive) { const txt = '护驾 -' + Math.round(red * 100) + '%', x = e.x + 20, y = Math.max(140, e.y - (e.h || 380) - 18);
         ctx.save(); ctx.font = `24px ${typeof BRUSH !== 'undefined' ? BRUSH : 'serif'}`; const w = ctx.measureText(txt).width + 26; ctx.fillStyle = 'rgba(28,12,30,.82)'; ctx.fillRect(x - w / 2, y - 17, w, 34); ctx.strokeStyle = '#c9a35a'; ctx.lineWidth = 2; ctx.strokeRect(x - w / 2, y - 17, w, 34);
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; textOutline(txt, x, y + 1, red >= CFG.RED_CAP ? '#ffb08a' : '#ffe08a', '#1a0800', 4); ctx.restore(); }
@@ -320,7 +320,7 @@
         const y = H.y - (H.h || 220) - 78 + Math.sin(now * 2.4 + H.x) * 4; drawScroll(H.x, y, 140, .85 + .15 * Math.sin(now * 4));
         ctx.save(); ctx.font = `600 16px ${typeof FONT !== 'undefined' ? FONT : 'sans-serif'}`; ctx.textAlign = 'center'; textOutline('禁仙术 ' + (H._r689seal + (H._r689cur ? 1 : 0)), H.x, y + 34, '#ffe08a', '#1a0800', 4); ctx.restore(); }
       if (P.fly) { const k = (now - P.fly.t0) / .7; if (k >= 1) P.fly = null; else { const H = P.fly.H, ez = k * k * (3 - 2 * k), x = P.fly.x0 + (H.x - P.fly.x0) * ez, y = P.fly.y0 + (H.y - (H.h || 220) - 78 - P.fly.y0) * ez - Math.sin(k * Math.PI) * 80; drawScroll(x, y, 360 - 240 * ez, 1); } }
-    } catch (e) {}
+    } catch (e) {} finally { if (c7) R711.pop(); }
     return r0; })(drawBattle);
 
   // ---------- 测试 ----------

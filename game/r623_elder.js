@@ -40,13 +40,13 @@
   window.R623 = { _d: () => ({ fx: FX.map(e => e.key + '@' + Math.round(e.cx) + ',' + Math.round(e.cy)), M: !!M, im: Object.keys(IMR).filter(k => IMR[k] && IMR[k].src).map(k => k + ':' + IMR[k].complete + '/' + IMR[k].naturalWidth) }), fx(key, cx, cy, w) { if (!M || !M.fx[key] || !img('fx/' + key + '.jpg')) return 0; FX.push({ key, cx, cy, w: w || W * .62, t0: performance.now() / 1000 }); return M.fx[key].n / M.fps * 1000; }, ready };
   if (typeof drawBattle === 'function') drawBattle = (orig => function () {
     const r = orig.apply(this, arguments); if (!FX.length || !M) return r;
-    const now = performance.now() / 1000;
+    const now = performance.now() / 1000; const c7 = window.R711 && R711.push();
     for (let i = FX.length - 1; i >= 0; i--) { const e = FX[i], m = M.fx[e.key], im = img('fx/' + e.key + '.jpg'), f = Math.floor((now - e.t0) * (e.rate || M.fps));
       if (f < 0) continue;
       if (!im || f >= m.n) { FX.splice(i, 1); continue; }
       const h = e.w * M.fxh / M.fxw; ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.drawImage(im, (f % M.fxcols) * M.fxw, Math.floor(f / M.fxcols) * M.fxh, M.fxw, M.fxh, e.cx - e.w / 2, e.cy - h / 2, e.w, h); ctx.restore(); }
-    return r; })(drawBattle);
+    if (c7) R711.pop(); return r; })(drawBattle);
 
   // ---------- 阵眼 · 骷髅符印（战斗里）：Codex 静态符印，打碎时播 12 帧碎裂 ----------
   drawUnit = (orig => function (u) {
