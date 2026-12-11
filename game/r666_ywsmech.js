@@ -554,6 +554,15 @@
   function enrageSoon() { const M = B() && B()._r666; if (!M) { try { toast('先进殷无赦的战斗'); } catch (e) {} return; } M.enT0 = nowS() - (ENRAGE - 10); }
   function mountBar() { const bar = document.getElementById('r640bar'); if (!bar) return false; if (bar.querySelector('[data-r666]')) return true;
     for (const [t, f] of [['托玺', () => forceMode('tide')], ['持剑', () => forceMode('sword')], ['灵潮→金', tideGold], ['口谕答案', answer], ['狂暴前10秒', enrageSoon]]) { const x = document.createElement('button'); x.textContent = t; x.dataset.r666 = 1; x.onclick = f; bar.insertBefore(x, bar.firstChild); }
+    // 12-11 修：r640「下一形态」只把血压到门槛，但 P1/P2 锁血期间形态由这里定（每帧把 r651 的 pend 清掉）→ 殷无赦一直停在 P2、血却一路掉到「第 5 / 5 形态」。
+    //   锁血中改走正式流程：P1 托玺 → 直接触发暴怒（R698 五拍转 P2）；P2 持剑 → 按「七剑归一成功」解锁（不扣血）→ r651 t2 变身进 P3；P3 起照旧按血量换形态。
+    const nb = [...bar.querySelectorAll('button')].find(x => x.textContent === '下一形态' && !x.dataset.r666n);
+    if (nb) { nb.dataset.r666n = 1; const o = nb.onclick; nb.onclick = function () { const b = B(), M = b && b._r666; if (!M || !M.lock || !M.e || !M.e.alive || OFF()) return o && o.apply(this, arguments);
+        const e = M.e, s = window.R651 && R651.st(e); if (s && s.trans) { try { toast('等这次变身演完再换'); } catch (er) {} return; }
+        if (M.mode === 'tide') { M.ints = Math.max(M.ints, INT_RAGE - 1); M.rage = true; M.stagger = 0; e.gauge = Math.max(e.gauge || 0, 100); LOG.push(['test', 'p1→p2']); try { toast('第 2 / 5 形态（暴怒 → 御驾·亲征）', 1600); } catch (er) {} return; }
+        if (M.mode === 'sword') { clearMinion(b, M); M.mode = 'free'; M.lock = false; M.noheal = false; M.caps.clear(); M.sw = null; M.extra = false; M.mergeFx = null; M.body = null;
+          e.hp = Math.max(1, Math.floor(e.maxhp * LOCK) - 1); M.bhp = e.hp; startEnrage(M); LOG.push(['test', 'p2→p3']); try { toast('第 3 / 5 形态', 1600); } catch (er) {} return; }
+        try { toast('正在换架势，稍等再点'); } catch (er) {} }; }
     return true; }
   { let n = 0; const iv = setInterval(() => { if (mountBar() || ++n > 60) clearInterval(iv); }, 500); }
 

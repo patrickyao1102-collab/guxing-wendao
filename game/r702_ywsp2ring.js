@@ -20,11 +20,13 @@
 //   寒月七剑：第 27/32/37/42/47/52/57 帧七剑依次打 叶 / 林 / 云 / 叶 / 林 / 云 / 叶（少于三人按在场的人轮换），每人总伤害仍是原来的 0.72 倍（原来每段全队 0.72/7，现在打到谁谁分摊）。
 //   旧的 r651 P2 招式整屏特效、旧光轮（一圈旧剑 + 冰剑阵）、R691 带旧剑的动作本体全部不画。
 // 画法：剑阵 / 剑环后层 / 招式光 / 后飞剑（drawFx 0，人物之后）→ 本体（drawUnit 里顶替 r651 那一笔）→ 帝剑 / 剑环前层 / 前飞剑 / 命中光（drawFx 1）。全部 lighter 加色；本体不淡入淡出，光层（帝剑、剑阵）出招时 4 帧左右淡出、回待机淡入。
+// R702b（12-11）：手持帝剑接 Codex 动作_v2_持剑（hs/<招>/b|f）：出招 / 受击当帧从待机帝剑层切到该动作的逐帧持剑层（后层在本体下、前层在本体上，同本体挪 (−7,−5)）；
+//   转 P3 用变身舞台坐标的持剑层，第 40 帧起帝剑化光融进变身、60 帧结束。
 // 开关：window.R702_OFF = true 或网址带 ?r702off → 回到 R698 的 P2（v1 七剑扇形 + R691 本体）。
 (function () {
   const OFF = () => { try { return !!window.R702_OFF || /[?&]r702off\b/.test(location.search); } catch (e) { return false; } };
   if (window.R702 || typeof drawUnit !== 'function' || typeof ctx === 'undefined' || !window.R651) return;
-  const V = '?v=1', FPS = 24, nowS = () => performance.now() / 1000;
+  const V = '?v=2', FPS = 24, nowS = () => performance.now() / 1000;
   const B = () => (typeof battle !== 'undefined' && battle) || null;
   const isYws = u => u && u.side === 'enemy' && (u._yws || (u._mkP && /^yinwushe_f/.test(u._mkP[0] || '')));
   const p3 = n => String(n).padStart(3, '0'), p4 = n => String(n).padStart(4, '0');
@@ -42,11 +44,12 @@
   function wantIdle() { const L = ['i/body.webp'], I = MJ.idle; for (const k of ['rb', 'rf']) I[k].forEach((r, f) => { if (r) L.push('i/' + k + '/' + p4(f) + '.webp'); });
     for (const k of ['jz', 'dj']) I[k].forEach((r, f) => { if (r) L.push('i/' + k + '/' + p4(f) + '.webp'); }); return L; }
   function wantTail() { const L = [], T = MJ.trans; for (const k in T.L) for (const f in T.L[k].f) L.push('t/' + k + '/' + p4(+f) + '.webp'); for (const f of T.bloom) L.push('t/bl/' + p4(f) + '.jpg'); return L; }
-  function wantAct(k) { const A = MJ.act[k], L = [], D = 'a/' + k + '/'; for (let f = 1; f <= A.n; f++) L.push(D + 'b/' + p3(f) + '.webp'); if (k === 'hit') return L;
+  function wantHS(k) { const H = MJ.hs && MJ.hs[k], L = []; if (H) for (const ly of ['b', 'f']) H[ly].forEach((r, i) => { if (r) L.push('hs/' + k + '/' + ly + '/' + p3(i + 1) + '.webp'); }); return L; }
+  function wantAct(k) { const A = MJ.act[k], L = wantHS(k), D = 'a/' + k + '/'; for (let f = 1; f <= A.n; f++) L.push(D + 'b/' + p3(f) + '.webp'); if (k === 'hit') return L;
     for (const ly of ['rb', 'rf', 'g']) (A[ly] || []).forEach((r, i) => { if (r) L.push(D + ly + '/' + p3(i + 1) + '.webp'); });
     A.sp.forEach((s, i) => { if (s) L.push(D + 'sp/' + p3(i + 1) + '.webp'); });
     for (const h in A.hl) for (const f in A.hl[h]) L.push(D + 'h' + h + '/' + p3(+f) + '.webp'); return L; }
-  function wantPP() { const P = MJ.pp, L = []; for (let f = 1; f <= P.n; f++) L.push('pp/b/' + p3(f) + '.webp'); for (const k of ['rb', 'rf']) for (const f in P[k]) L.push('pp/' + k + '/' + p3(+f) + '.webp'); return L; }
+  function wantPP() { const P = MJ.pp, L = wantHS('pp'); for (let f = 1; f <= P.n; f++) L.push('pp/b/' + p3(f) + '.webp'); for (const k of ['rb', 'rf']) for (const f in P[k]) L.push('pp/' + k + '/' + p3(+f) + '.webp'); return L; }
   const PRE = {}; function pre(key, fn) { if (!MJ || PRE[key]) return; PRE[key] = 1; for (const p of fn()) img(p, 1); }
   function pending(fn) { if (!MJ) return 1e9; let n = 0; for (const p of fn()) { const im = IM[p] || (img(p, 1), IM[p]); if (!ok(im)) { n++; if (im.__q && window.IMG_GUARD) IMG_GUARD.bump(im); } } return n; }
   function release(prefix) { for (const p in IM) if (p.startsWith(prefix)) { try { IM[p].src = ''; } catch (e) {} delete IM[p]; } for (const k in PRE) if (k.startsWith(prefix.replace(/\/$/, ''))) delete PRE[k]; }
@@ -122,14 +125,23 @@
   function bodyDraw(di, P, key, f) { const xf = bossXf(P.e); let im, r;
     if (key === 'idle') { im = img('i/body.webp'); r = MJ.idle.body; } else { im = img('a/' + key + '/b/' + p3(f + 1) + '.webp'); const q = MJ.act[key].body[f]; r = q && [q[0] + SH[0], q[1] + SH[1], q[2], q[3]]; }
     if (im && r) lastB = { im, r }; else if (lastB) ({ im, r } = lastB); else return false;
-    const p = Sx(xf, r); di.call(ctx, im, p[0], p[1], r[2] * xf.k, r[3] * xf.k); return true; }
+    const p = Sx(xf, r), hs = key !== 'idle' && MJ.hs && MJ.hs[key];
+    if (hs) handSword(di, hs, key, f, 'b', q => { const a = Sx(xf, [q[0] + SH[0], q[1] + SH[1]]); return [a[0], a[1], q[2] * xf.k, q[3] * xf.k]; });
+    di.call(ctx, im, p[0], p[1], r[2] * xf.k, r[3] * xf.k);
+    if (hs) handSword(di, hs, key, f, 'f', q => { const a = Sx(xf, [q[0] + SH[0], q[1] + SH[1]]); return [a[0], a[1], q[2] * xf.k, q[3] * xf.k]; });
+    return true; }
+  // 手持帝剑（Codex 动作_v2_持剑）：后层（含被手指、袖口挡住的握柄）在本体下、前层在本体上，都 lighter；随本体一起挪 / 缩放
+  function handSword(di, hs, key, f, ly, map) { const r = hs[ly][f]; if (!r) return; const im = img('hs/' + key + '/' + ly + '/' + p3(f + 1) + '.webp'); if (!im) return; const d = map(r);
+    ctx.save(); ctx.filter = 'none'; ctx.globalCompositeOperation = 'lighter'; di.call(ctx, im, d[0], d[1], d[2], d[3]); ctx.restore(); }
   // P2→P3 变身开头（r651 trans/t2 第 1–39 帧）：剑环后层 → 去旧剑本体 → 剑环前层
-  function ppDraw(di, f, args) { const P = MJ.pp, c = P.crop, im = img('pp/b/' + p3(f) + '.webp'); const [x, y, w, h] = args, sb = w / c[2], O = [x - c[0] * sb, y - c[1] * sb];
+  function ppDraw(di, f, args, orgIm) { const P = MJ.pp, c = P.crop, im = f <= P.n ? img('pp/b/' + p3(f) + '.webp') : orgIm; const [x, y, w, h] = args, sb = w / c[2], O = [x - c[0] * sb, y - c[1] * sb];
     const ring = plane => { const r = P[plane][f]; if (!r) return; const ri = img('pp/' + plane + '/' + p3(f) + '.webp'); if (!ri) return; const e = RG && RG.e, xf = e ? bossXf(e) : null;
       // 第 1 帧对上待机剑环（位置 / 大小），19 帧内平滑过渡到 Codex 收环轨迹（随本体）
       let o = O, s = sb; if (xf) { const q = Math.min(1, (f - 1) / 19), wgt = 1 - q * q * (3 - 2 * q), Cs = Sx(xf, RC0), io = [Cs[0] - 640 * xf.k, Cs[1] - 303 * xf.k]; o = [O[0] + (io[0] - O[0]) * wgt, O[1] + (io[1] - O[1]) * wgt]; s = sb + (xf.k - sb) * wgt; }
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; di.call(ctx, ri, o[0] + r[0] * s, o[1] + r[1] * s, r[2] * s, r[3] * s); ctx.restore(); };
-    ring('rb'); if (im) di.call(ctx, im, x, y, w, h); else return false; ring('rf'); return true; }
+    // 手持帝剑（变身舞台坐标，同本体换算）：第 40 帧起化光，第 60 帧结束
+    const hs = MJ.hs && MJ.hs.pp, hm = q => [O[0] + q[0] * sb, O[1] + q[1] * sb, q[2] * sb, q[3] * sb];
+    if (!im) return false; ring('rb'); if (hs) handSword(di, hs, 'pp', f - 1, 'b', hm); di.call(ctx, im, x, y, w, h); if (hs) handSword(di, hs, 'pp', f - 1, 'f', hm); ring('rf'); return true; }
   drawUnit = (orig => function (u) {
     const b = B(); if (!isYws(u) || !owns() || !b) return orig.apply(this, arguments);
     let P = p2State(b); if (P && P.e !== u) P = null;
@@ -143,7 +155,7 @@
       if (src) { if (/\/r651\/aura\/p2_/.test(src)) return;   // 旧光轮（一圈旧剑 + 冰剑阵）
         if (!done) { const m = /\/(?:r651|r691)\/p2\/(idle|hit|attack|skill[123])\/(\d{3})\.webp/.exec(src);
           if (m && P) { done = true; const key = m[1] === 'idle' ? 'idle' : m[1]; if (bodyDraw(di, P, MJ.act[key] || key === 'idle' ? key : 'idle', +m[2] - 1)) return; return di.apply(this, arguments); }
-          const t2 = /\/r651\/trans\/t2\/(\d{3})\.webp/.exec(src); if (t2 && +t2[1] <= MJ.pp.n) { done = true; if (ppDraw(di, +t2[1], [].slice.call(arguments, 1, 5))) return; } } }
+          const t2 = /\/r651\/trans\/t2\/(\d{3})\.webp/.exec(src); if (t2 && +t2[1] <= Math.max(MJ.pp.n, (MJ.hs && MJ.hs.pp && MJ.hs.pp.n) || 0)) { done = true; if (ppDraw(di, +t2[1], [].slice.call(arguments, 1, 5), im)) return; } } }
       return di.apply(this, arguments); };
     let r; try { r = orig.apply(this, arguments); } finally { if (own) Object.defineProperty(ctx, 'drawImage', own); else delete ctx.drawImage; }
     // P2→P3：r651 要变身了 → 先把剑环转到 0095 再放行（转的这几帧把 pend 压住）
@@ -184,7 +196,7 @@
       else if (k === 'skill2') { for (const P of hs) hurt(e, P, .72); S.shake = 14; }
       else { hurt(e, tgt, k === 'attack' ? 1 : 1.5); S.shake = 9; }
       if (typeof playSnd === 'function' && (!hi || hi === hits.length - 1)) playSnd('sfx_boom', .6); }
-    await waitF(e, k, A.n); e.pose = null; setTimeout(() => { if (!(CAST && CAST.k === k && nowS() < CAST.tA + A.n / FPS)) release('a/' + k + '/'); }, 400); await sleep(120); return true; }
+    await waitF(e, k, A.n); e.pose = null; setTimeout(() => { if (!(CAST && CAST.k === k && nowS() < CAST.tA + A.n / FPS)) { release('a/' + k + '/'); release('hs/' + k + '/'); } }, 400); await sleep(120); return true; }
 
   // ---------- 每帧：预载、帝剑 / 剑阵淡入淡出、光层 ----------
   updateBattle = (o => function (dt) { const b = B();
@@ -192,11 +204,11 @@
         if (e) { const s = R651.st(e);
           if ((M && M.mode === 'tide' && M.ints >= 1) || (window.R698 && R698.active && R698.active())) { pre('t', wantTail); pre('i', wantIdle); }
           if (s && s.form === 1) { pre('i', wantIdle); pre('a/hit', () => wantAct('hit')); if (s.pend > 1) pre('pp', wantPP); }   // 招式素材出招时才拉、打完放掉（四招一起留着手机内存吃不消）
-          if (s && s.form >= 2 && !s.trans && PRE.i) { release('i/'); release('t/'); release('a/'); release('pp/'); RG = null; CAST = null; log('release'); } } } } catch (er) { console.warn('R702 upd', er); }
+          if (s && s.form >= 2 && !s.trans && PRE.i) { release('i/'); release('t/'); release('a/'); release('pp/'); release('hs/'); RG = null; CAST = null; TS = null; log('release'); } } } } catch (er) { console.warn('R702 upd', er); }
     return o.apply(this, arguments); })(updateBattle);
   drawBattle = (o => function () { try { wasAct = !!(window.R698 && R698.active && R698.active()); const b = B(), P = p2State(b);
-      if (P && RG) { const t = nowS(), dt = Math.min(.1, Math.max(0, t - (JAt || t))); JAt = t; const want = P.k === 'idle' ? 1 : 0;   // 手持帝剑：待机（含出招前转环那几帧，本体还是静态待机）一直在手；Codex 招式 / 受击本体手里没有剑，起手 2 帧内收掉、回待机淡回（缺的手持剑见报告，等 Codex 补）
-        JA += (want - JA) * Math.min(1, dt * (want ? 6 : 14)); if (Math.abs(want - JA) < .01) JA = want; const rw = P.k === 'body' ? 0 : 1; RA += (rw - RA) * Math.min(1, dt * 6); if (Math.abs(rw - RA) < .01) RA = rw;
+      if (P && RG) { const t = nowS(), dt = Math.min(.1, Math.max(0, t - (JAt || t))); JAt = t; const want = P.k === 'idle' ? 1 : 0;   // 待机帝剑层：待机（含出招前转环）在手；出招 / 受击当帧切成该动作的逐帧持剑层（Codex：不要同时画两把帝剑），回待机当帧切回
+        if (P.k === 'idle' || (MJ.hs && MJ.hs[P.k])) JA = want; else JA += (want - JA) * Math.min(1, dt * 6); if (Math.abs(want - JA) < .01) JA = want; const rw = P.k === 'body' ? 0 : 1; RA += (rw - RA) * Math.min(1, dt * 6); if (Math.abs(rw - RA) < .01) RA = rw;
         if (CAST && P.k === 'idle' && t > CAST.tA + 1 && !RG.seek) CAST = null; } } catch (er) {}
     return o.apply(this, arguments); })(drawBattle);
   drawFx = (orig => function (layer) { const L = layer || 0, r = orig.apply(this, arguments);
