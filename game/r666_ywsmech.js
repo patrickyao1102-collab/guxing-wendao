@@ -40,6 +40,10 @@
   // P1+P2 防拖延（12-10）：从首领第一次行动起满 PRE_CAP 秒还没进 P3 → 首领下一次行动直接收剑进 P3，进之前全队扣 PRE_PEN 最大血（必中）。
   //   理由：P1 灵潮反冲有误判（实测 39 次反冲 37 次是误判），可能永远打不进 P2；P1/P2 锁血 + 不计狂暴后若没有上限，战斗会无限拖下去
   const ENRAGE = 600, ENRAGE_WARN = 60, PRE_CAP = 720, PRE_PEN = .3;
+  // 作者 12-12：防拖延只在测试时开——首领测试面板进的战斗（battle._r640）、宣传录制（R721）、网址带 ?ywstest / ?bosstest、或 window.R666_PRECAP = true；
+  //   正常玩家进六层打殷无赦时关掉（机制走不对就永远进不了 P3）。P3–P5 的狂暴时限（ENRAGE）不受影响。验证时可设 R666.PRE_CAP_T = 秒数 临时调短（不设 = PRE_CAP）。
+  const preCapOn = b => { try { if (window.R666_PRECAP != null) return !!window.R666_PRECAP; if (b && (b._r640 || b._r721)) return true; if (window.R721 && R721.on) return true;
+      return /[?&](ywstest|bosstest)\b/.test(location.search); } catch (e) { return false; } };
   const SOFT_SPD = 3, SOFT_ATK = 3;   // 软狂暴（最后 ENRAGE_WARN 秒）：首领速度、攻击 ×3（= +200%）
   const P2_NAME = '御驾·亲征';        // 作者 12-10：P2 显示名（内部 id 仍是 p2；r651/index.json 里原名「拔剑·御剑」，运行时改）
   const TYPES = ['dan', 'qun', 'kong', 'zeng', 'wx'];
@@ -177,7 +181,8 @@
   // M = battle._r666 = { mode: 'tide' | 'sword' | 'free', lock, form, viaTrans, tide, ints, stagger, rage, bhp, noheal, caps, sw }
   function init(b) { const e = bossOf(b); if (!e) return null;
     const M = b._r666 = { e, mode: 'free', lock: true, form: 0, viaTrans: false, tide: 0, ints: 0, stagger: 0, rage: false, bhp: e.hp, noheal: false, caps: new Map(), sw: null, t0: nowS(), acts: 0 };
-    const pick = R666.next || (Math.random() < .5 ? 'tide' : 'sword'); R666.next = null;
+    // 作者 12-12：开局固定进 P1 托玺（原来随机进托玺或持剑）；测试可先设 R666.next = 'sword' 直接从持剑开
+    const pick = R666.next || 'tide'; R666.next = null;
     if (pick === 'sword') enterSword(b, M, false); else enterTide(b, M, false);
     LOG.push(['init', pick, +nowS().toFixed(2)]); return M; }
 
@@ -245,7 +250,7 @@
     if (M && M.e === e && !M.lock && !M.enT0) startEnrage(M);   // 狂暴计时兜底（测试栏跳 P4/P5 等不走七剑归一的路）
     if (M && M.enraged) return;
     if (M && !alive(b).length) return;   // 我方已全灭：不出手，交给随后的 afterAct 判团灭
-    if (M && M.e === e && M.lock && isYws(e) && nowS() - M.preT0 >= PRE_CAP && !M.preCapped) return preCap(e, b, M);
+    if (M && M.e === e && M.lock && isYws(e) && nowS() - M.preT0 >= (R666.PRE_CAP_T || PRE_CAP) && !M.preCapped && preCapOn(b)) return preCap(e, b, M);
     if (!M || !isYws(e) || !M.lock || M.e !== e) return orig.apply(this, arguments);
     M.acts++;
     if (M.mode === 'tide' && M.rage) { M.stagger = 0; return doRage(e, b, M); }
