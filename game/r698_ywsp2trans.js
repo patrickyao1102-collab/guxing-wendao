@@ -160,16 +160,38 @@
   function p2form(u) { if (!MJ || OFF() || R7()) return false; try { const s = R651.st(u); return s.form === 1 && !s.trans; } catch (e) { return false; } }
   function idleFile() { const t = nowS(); if (!IDL.t0) IDL.t0 = t; const f = Math.floor((t - IDL.t0) * FPS + 1e-6); return 155 + ((f + 1) % 48); }
 
+  // ---------- 开演前：等我方技能演出播完（12-11）----------
+  // 第三次砸玺是我方这一手结算完才判的，那一刻我方的技能特效、招名横幅、伤害飘字往往还在播，五拍直接开演会叠在一起。
+  //   → 暴怒已判但先不开演：战斗停走（state = yws698，首领气条清零、不播 r666 的碎玺本体——碎玺由五拍第一拍演），等场上我方演出播完再开演；
+  //   最多等 PREW_MAX 秒，到点还没播完的我方特效直接收掉（寿命截到当前，回调照常走）。砸玺那一下自带的「玺碎」飘字 / 碎光是结算后才加的，不算我方特效、不等也不收。
+  //   「还在播」= 我方这一手还没收招（state = act 且出手的是我方）/ 我方出手期间加进通用特效表 FX 的东西（特效、伤害飘字；addFx 时打标记）还有没播完的（剩 6 秒以上的当常驻光，不管）/ 书法招名横幅（S.overlay 里带 t 的那种）还在。
+  let PREW = null; const PREW_MAX = 2;
+  const fxList = () => { try { return typeof FX !== 'undefined' && Array.isArray(FX) ? FX : []; } catch (e) { return []; } };
+  if (typeof addFx === 'function') addFx = (o => function (f) { try { const b = B(); if (f && b && b.state === 'act' && b.active && b.active.side === 'hero') f.__r698h = 1; } catch (e) {} return o.apply(this, arguments); })(addFx);
+  const fxLive = f => f && f.__r698h && typeof f.life === 'number' && f.life - f.t > .1 && f.life - f.t < 6;
+  function heroBusy(b, H) { try {
+      if (b.state === 'act' && b.active && b.active.side === 'hero') return 'act';
+      for (const f of fxList()) if (fxLive(f)) return 'fx';
+      for (const o of (S.overlay || [])) if (o && typeof o.t === 'number' && typeof o.draw === 'function' && Object.keys(o).length <= 2) return 'banner';
+    } catch (e) {} return ''; }
+  function sweepFx(H) { let n = 0; try { for (const f of fxList()) if (fxLive(f)) { f.life = f.t; n++; } } catch (e) {} return n; }
+
   // ---------- 挂点 ----------
   updateBattle = (o => function (dt) { const b = B();
     try { if (b && !OFF() && MJ) { const M = b._r666;
         if (!X && M && M.e && M.lock && M.mode === 'tide' && M.ints >= 1) pre();   // 第一次砸玺之后就开始拉过场素材
-        if (!X && M && M.e && M.e.alive && M.lock && M.mode === 'tide' && M.rage && b.state !== 'end') start(b, M);
+        if (!X && M && M.e && M.e.alive && M.lock && M.mode === 'tide' && M.rage && b.state !== 'end') { pre();
+          if (!PREW || PREW.M !== M) { PREW = { b, M, t0: nowS() }; M.body = null; M.stagger = 0; log('hold', { fx: fxList().filter(fxLive).length, st: b.state }); }
+          const why = heroBusy(b, PREW), el = nowS() - PREW.t0;
+          if (!why || el >= PREW_MAX) { const n = why ? sweepFx(PREW) : 0; log('go', { wait: +el.toFixed(2), why: why || '', swept: n }); PREW = null; start(b, M); }
+          else { M.e.gauge = 0; if (b.state === 'run') b.state = 'yws698'; } }
+        else if (PREW) { if (PREW.b === b && !X && b.state === 'yws698') b.state = 'run'; PREW = null; }
         if (X && X.b === b && b.state === 'run') b.state = 'yws698';
         if (X && X.b === b) { X.e.gauge = 0; for (const h of b.heroes || []) if (h.gauge > 96) h.gauge = 96; } } } catch (er) { console.warn('R698 upd', er); }
     return o.apply(this, arguments); })(updateBattle);
   // 过场中首领那一手：等过场完（过场末尾直接进持剑，这一手算掉）
-  enemyAct = (o => async function (e) { if (X && X.e === e) { for (let i = 0; i < 400 && X && X.e === e; i++) await new Promise(r => setTimeout(r, 50)); return; } return o.apply(this, arguments); })(enemyAct);
+  const mine = e => (X && X.e === e) || (PREW && PREW.M.e === e);
+  enemyAct = (o => async function (e) { if (mine(e)) { for (let i = 0; i < 460 && mine(e); i++) await new Promise(r => setTimeout(r, 50)); return; } return o.apply(this, arguments); })(enemyAct);
   drawBattle = (o => function () { try { tick(); } catch (er) { console.warn('R698 tick', er); X = null; }
     try { const b = B(), e = b && b._r666 && b._r666.e; if (e && !X) { const st = idleState(e), t = nowS(), dt = Math.min(.1, t - (IDL.at || t)); IDL.at = t; if (st) preIdle(); IDL.a += ((st === 2 ? 1 : 0) - IDL.a) * Math.min(1, dt * 6); if (IDL.a < .01 && st !== 2) IDL.a = 0; } } catch (er) {}
     return o.apply(this, arguments); })(drawBattle);
@@ -192,5 +214,5 @@
     return r; })(drawFx);
 
   window.R698 = { V, LOG, meta: () => MJ, pre, preIdle, pending, ready: () => pending(false) === 0, st: () => X, idle: () => IDL, on: () => !OFF() && !!MJ,
-    frame: () => (X ? X.fi : -1), active: () => !!X };
+    frame: () => (X ? X.fi : -1), active: () => !!X, holding: () => !!PREW };
 })();

@@ -67,6 +67,21 @@
         ctx.save(); if (X.blend !== 'normal') ctx.globalCompositeOperation = 'lighter'; const k = W / 1280; if (q.self) { ctx.translate((q.self.x + (q.self.ox || 0)) * k, (q.self.y + (q.self.oy || 0)) * k); ctx.scale(K, K); ctx.translate(-REF[0] * k, -REF[1] * k); } else if (q.T) { ctx.translate(q.T.cx * k, q.T.cy * k); ctx.scale(q.T.s, q.T.s); ctx.translate(-q.T.ax * k, -q.T.ay * k); } if (X.crop) ctx.drawImage(im, (X.crop[0] + q.dx) * k, (X.crop[1] + q.dy) * k, X.crop[2] * k, X.crop[3] * k); else ctx.drawImage(im, q.dx * k, q.dy * k, W, H); ctx.restore(); } }
     return r; })(drawFx);
 
+  // ---------- 真身（P5）倒下演出：跟配音等长 ----------
+  // 12-11 作者 / 录全程的同事：倒下配音 yws_death 长 10.3 秒，原来消散 + 字幕只有约 4 秒，之后空场只剩声音在念。→ 演出拉到和配音等长，不改画面内容只改时序：
+  //   倒下后先照常播待机循环（24fps 原帧，不慢放、不抽帧），身后光轮 / 环身光在 DV.aura 秒内慢慢散掉；等待机循环走到接缝（待机末帧 → death 第 1 帧，两帧对齐）
+  //   再原速播 death，让消散的收尾对上配音末尾；字幕按配音里的停顿分三句出（时间点量自 r657/vo/yws_death.mp3 的静音段：1.02–2.86 / 3.92–6.23 / 7.23–8.62 秒）。
+  //   配音真正开口的时刻从 R657.LOG 的 vo+ 记录取（r657 让倒下台词插队，正常就是倒下那一帧）；没有这条配音（R657 没载入）就照旧约 4 秒。演完才出胜利结算（下面 endBattle 等 deathEnd）。
+  const DV = { segs: [[0, 2.7, '散了吧……'], [2.86, 6.05, '都散了吧。'], [6.23, 10.95, '……原来站着的人，是这个样子。']], aura: 5 };
+  function dvDur() { try { const v = window.R657 && R657.D && R657.D.vo && R657.D.vo.yws_death; return v && v[2] > 5 ? v[2] : 0; } catch (e) { return 0; } }
+  function dvStart(t0) { try { const L = R657.LOG; for (let i = L.length - 1; i >= 0; i--) if (L[i][0] === 'vo+' && L[i][1] === 'yws_death') return L[i][2] >= t0 - .3 ? L[i][2] : 0; } catch (e) {} return 0; }
+  function deathTick(u, s, F, t) { const D = s.dth, dc = clipOf(F, 'death'), ci = clipOf(F, 'idle');
+    if (!D.tv) { D.tv = dvStart(D.t0) || (t - D.t0 > 3 ? D.t0 : 0); if (!D.tv) return; }
+    if (s.clip === 'death') { D.ts = s.t0; return; }
+    if (s.clip !== 'idle') { curFrame(u); if (s.clip !== 'idle') return; }   // 倒下时正在受击 / 出招：等这段播完回到待机
+    if (D.plan == null || D.pt0 !== s.t0) { const want = D.tv + D.dur - dc.n / FPS - .1, P = ci.n / FPS; D.pt0 = s.t0; D.plan = s.t0 + Math.ceil((Math.max(t, want - .7) - s.t0) / P - 1e-6) * P; }   // death 起播 = 不早于「配音末尾 − death 时长 − 0.8 秒」的第一个待机接缝
+    if (t >= D.plan - 1e-4) { D.ts = D.plan; s.clip = 'death'; s.t0 = D.plan; s.deathEnd = Math.max(D.plan + dc.n / FPS + .5, D.tv + D.dur + .4); } }
+
   // ---------- 画首领 ----------
   try { Object.defineProperty(IMG, '__r651_none', { get() { return undefined; }, configurable: true }); } catch (e) {}
   function initUnit(u) { if (u._yws) return; u._yws = 1; u._r377k = .4; u._mkP = ['yws1', 'yws2', 'yws3', 'yws4', 'yws5']; u._r377 = 'yws'; u.ai = u.ai || AI; u.h = 380; }
@@ -78,8 +93,11 @@
     if (u.alive) { const seg = segOf(u); if (seg > s.form && !s.trans) s.pend = seg; }
     const F = form(s.form), dx = u.x + (u.ox || 0) - REF[0], dy = u.y + (u.oy || 0) - REF[1], t = now();
     // 死亡：有 death 动作就播，没有就当前姿势淡出
-    if (!u.alive && !s.dead) { s.dead = t; if (clipOf(F, 'death')) { play(u, 'death'); s.t0 = now() - 1e-4; } s.deathEnd = t + (clipOf(F, 'death') ? clipOf(F, 'death').n / FPS + .5 : 1.4); }
-    if (u.alive) { s.dead = 0; if (u.hurt > .6 && s.clip === 'idle' && clipOf(F, 'hit') && !s.hitLock) { play(u, 'hit'); s.t0 = now() - 1e-4; s.hitLock = 1; }   /* 受击在画这一帧时起播：这一帧就画受击第 1 帧，不重复 */ if (u.hurt < .2) s.hitLock = 0; }
+    if (!u.alive && !s.dead) { s.dead = t; const dc = clipOf(F, 'death'), vd = dc && s.form === 4 ? dvDur() : 0;
+      if (vd) { s.dth = { t0: t, tv: 0, ts: 0, dur: vd }; s.deathEnd = t + 30; }   // 真身倒下：演出跟配音走（见 deathTick），deathEnd 等 death 起播时再定
+      else { s.dth = null; if (dc) { play(u, 'death'); s.t0 = now() - 1e-4; } s.deathEnd = t + (dc ? dc.n / FPS + .5 : 1.4); } }
+    if (!u.alive && s.dth) { if (!s.dth.ts) deathTick(u, s, F, t); try { if (typeof battle !== 'undefined' && battle) battle._cineHide = true; } catch (er) {} }   // 倒下演出期间收起顶栏「××行动中」（同大招演出）
+    if (u.alive) { s.dead = 0; if (s.dth) s.dth = null; if (u.hurt > .6 && s.clip === 'idle' && clipOf(F, 'hit') && !s.hitLock) { play(u, 'hit'); s.t0 = now() - 1e-4; s.hitLock = 1; }   /* 受击在画这一帧时起播：这一帧就画受击第 1 帧，不重复 */ if (u.hurt < .2) s.hitLock = 0; }
     if (u.alive) { const keep = u.key; u.key = '__r651_none'; try { orig.apply(this, arguments); } finally { u.key = keep; } }   // 影子、血条、名字照旧
     const TR = s.trans && s.trans.T && s.trans.T.mode === 'actor' && !s.trans.pre ? s.trans : null;
     if (TR) { const T = TR.T, f = Math.max(0, Math.min(T.n - 1, Math.floor((t - TR.t0) * FPS + 1e-6))), tim = img('trans/' + TR.k + '/' + pad(f + 1) + '.webp') || TR.lim;   // 变身演出顶替本体（同一位置、同一大小，首尾帧对齐前后形态待机）
@@ -96,7 +114,7 @@
     if (!im && F.pose) { im = img(F.id + '/pose.webp'); const p = F.pose; x = p.x; y = p.y; w = p.w; h = p.h; sy = 1 + Math.sin(t * 2.1) * .011; }   // 静图顶着：轻呼吸
     if (!im) { if (u.alive) { const keep = u._mkP; u._mkP = ['yinwushe_f1', 'yinwushe_f2', 'yinwushe_f3']; try { return orig.apply(this, arguments); } finally { u._mkP = keep; } } return; }
     if (F.anim && im) s.last = { F, im, x, y, w, h };
-    const fade = !u.alive ? Math.max(0, Math.min(1, (s.deathEnd - t) / .6)) : 1, rin = s.ringIn ? Math.max(0, Math.min(1, (t - s.ringIn) / .6)) : 1; ringBack(u, F, s.form, t, fade * rin);   // 变身完新形态的光轮 0.6 秒淡入
+    const fade = !u.alive ? Math.max(0, Math.min(1, (s.deathEnd - t) / .6)) : 1, rin = (s.ringIn ? Math.max(0, Math.min(1, (t - s.ringIn) / .6)) : 1) * (!u.alive && s.dth ? Math.max(0, 1 - (t - s.dth.t0) / DV.aura) : 1); ringBack(u, F, s.form, t, fade * rin);   // 变身完新形态的光轮 0.6 秒淡入
     ctx.save(); if (!u.alive) ctx.globalAlpha *= fade;
     if (u.hurt > .5) ctx.filter = 'brightness(1.6)';
     const X0 = u.x + (u.ox || 0) + (x - REF[0]) * K, B0 = u.y + (u.oy || 0) + (y + h - REF[1]) * K; ctx.drawImage(im, X0, B0 - h * K * sy, w * K, h * K * sy); ctx.restore(); ringFront(u, F, s.form, t, fade * rin);
@@ -113,6 +131,8 @@
     if (P.buffs.def) { d = Math.round(d * .4); delete P.buffs.def; floatText(P.x, P.y - P.h - 10, '格挡', '#9fd3ff', 36); } else if (P.buffs.shield) d = Math.round(d * .5);
     applyDamage(P, d, crit); }
   async function AI(e, b) {
+    // R702（P2 新剑环）：P2 的出招由 r702 接手（去旧剑本体 + 剑环配合光层）。在 AI 入口直接问它，不在外面给 e.ai 套包装（套包装没带标记会被 r684 / r693 反复再包，爆栈）
+    if (window.R702 && R702.ai) { const r7 = await R702.ai(e, b); if (r7 !== undefined) return r7; }
     // 首领的重要台词（转阶段、P5 现身）还没念完：先别出招，最多等 11 秒（r657 的喊话队列）
     for (let i = 0; i < 220 && window.R657 && R657.holding && R657.holding(); i++) await sleep(50);
     const s = ST(e), F = form(s.form);
@@ -156,7 +176,9 @@
   drawBattle = (orig => function () { const r = orig.apply(this, arguments); const b = typeof battle !== 'undefined' && battle; if (!b || !IX) return r;
     const u = b.enemies.find(isYws); if (!u) return r; const s = ST(u);
     if (s.pend > s.form && !s.trans && u.alive && b.state === 'run' && !dialog && !sysPanel) { runTrans(u); }
-    if (s.trans) drawTrans(s); else if (!u.alive && s.dead && now() < s.deathEnd && IX.lines.death && s.form === 4) sub(IX.lines.death, Math.min(1, (now() - s.dead) * 2));
+    if (s.trans) drawTrans(s); else if (!u.alive && s.dead && now() < s.deathEnd && IX.lines.death && s.form === 4) {
+      if (s.dth) { const el = s.dth.tv ? now() - s.dth.tv : -1; for (const g of DV.segs) if (el >= g[0] && el < g[1]) sub(g[2], Math.max(0, Math.min(1, (el - g[0]) * 4, (g[1] - el) * 4))); }   // 字幕分三句跟着配音出
+      else sub(IX.lines.death, Math.min(1, (now() - s.dead) * 2)); }
     return r; })(drawBattle);
   function sub(text, a) { text = String(text).replace(/（[^）]*）/g, ''); ctx.save(); ctx.globalAlpha = a; ctx.font = `600 30px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; textOutline(text, W / 2, window.R657_SUBY ? R657_SUBY() : H - 112, '#f3e2ff', '#140620', 6); ctx.restore(); }
   function drawTrans(s) { const tr = s.trans, t = now() - tr.t0, T = tr.T, line = (T && T.line) || IX.lines[tr.k];
@@ -170,7 +192,7 @@
 
   // 死亡动作播完再收场
   endBattle = (orig => async function (win) { const b = typeof battle !== 'undefined' && battle; const u = b && b.enemies && b.enemies.find(isYws);
-    if (win && u && u._r651) { for (let i = 0; i < 400 && (!u._r651.dead || now() < u._r651.deathEnd); i++) await nextFrame(); }
+    if (win && u && u._r651) { const w0 = now(); while ((!u._r651.dead || now() < u._r651.deathEnd) && now() - w0 < 20) await nextFrame(); }   // 12-11：按时间等（原来最多等 400 帧，60 帧屏上不到 7 秒，盖不住拉长后的倒下演出）
     return orig.apply(this, arguments); })(endBattle);
 
 

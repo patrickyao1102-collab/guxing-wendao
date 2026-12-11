@@ -36,6 +36,7 @@
   let VA = null, busyTo = 0; const VQ = [];
   const nowS = () => performance.now() / 1000;
   function vo(key, opt) { log('vo', key); const v = VO[key]; if (!v) return; const it = { key, opt: opt || {}, t: nowS(), keep: KEEP.test(key) };
+    if (key === 'yws_death') { VQ.length = 0; try { if (VA) VA.pause(); } catch (e) {} busyTo = 0; }   // 12-11：倒下台词插队——人都倒了，上一句招式喊话不必念完，队里的也作废；倒下演出（r651）按这一句的开口时刻对时序
     if (nowS() < busyTo || VQ.length) { if (!it.keep) { for (let i = VQ.length - 1; i >= 0; i--) if (!VQ[i].keep) VQ.splice(i, 1); } VQ.push(it); VQ.sort((a, b) => (b.keep - a.keep) || (a.t - b.t)); return; }
     say0(it); }
   let curKeep = false;

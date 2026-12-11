@@ -557,7 +557,12 @@
     // 12-11 修：r640「下一形态」只把血压到门槛，但 P1/P2 锁血期间形态由这里定（每帧把 r651 的 pend 清掉）→ 殷无赦一直停在 P2、血却一路掉到「第 5 / 5 形态」。
     //   锁血中改走正式流程：P1 托玺 → 直接触发暴怒（R698 五拍转 P2）；P2 持剑 → 按「七剑归一成功」解锁（不扣血）→ r651 t2 变身进 P3；P3 起照旧按血量换形态。
     const nb = [...bar.querySelectorAll('button')].find(x => x.textContent === '下一形态' && !x.dataset.r666n);
-    if (nb) { nb.dataset.r666n = 1; const o = nb.onclick; nb.onclick = function () { const b = B(), M = b && b._r666; if (!M || !M.lock || !M.e || !M.e.alive || OFF()) return o && o.apply(this, arguments);
+    if (nb) { nb.dataset.r666n = 1; const o = nb.onclick; nb.onclick = function () { const b = B(), M = b && b._r666;
+        // 12-11 修：P3 / P4 要点两次——r640 按血量推算「现在第几形态」，首领蜕鳞 / 再生把血回到门槛以上时，点一次只把血压回本形态。
+        //   解锁后先把血对齐到当前实际形态的范围（形态以 r651 为准），再交给 r640 压到下一形态门槛 → 点一次必进下一形态（照常走 r651 变身流程）。
+        if (M && !M.lock && M.e && M.e.alive && !OFF()) { try { const e = M.e, s = window.R651 && R651.st(e); if (s) { if (s.trans) { try { toast('等这次变身演完再换'); } catch (er) {} return; }
+              if (s.form < 4) { const top = Math.max(1, Math.floor(e.maxhp * (1 - s.form / 5)) - 1); if (Math.floor((1 - Math.max(0, e.hp) / e.maxhp) * 5) !== s.form) e.hp = top; } } } catch (er) {} return o && o.apply(this, arguments); }
+        if (!M || !M.lock || !M.e || !M.e.alive || OFF()) return o && o.apply(this, arguments);
         const e = M.e, s = window.R651 && R651.st(e); if (s && s.trans) { try { toast('等这次变身演完再换'); } catch (er) {} return; }
         if (M.mode === 'tide') { M.ints = Math.max(M.ints, INT_RAGE - 1); M.rage = true; M.stagger = 0; e.gauge = Math.max(e.gauge || 0, 100); LOG.push(['test', 'p1→p2']); try { toast('第 2 / 5 形态（暴怒 → 御驾·亲征）', 1600); } catch (er) {} return; }
         if (M.mode === 'sword') { clearMinion(b, M); M.mode = 'free'; M.lock = false; M.noheal = false; M.caps.clear(); M.sw = null; M.extra = false; M.mergeFx = null; M.body = null;

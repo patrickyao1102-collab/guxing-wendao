@@ -26,7 +26,7 @@
 (function () {
   const OFF = () => { try { return !!window.R702_OFF || /[?&]r702off\b/.test(location.search); } catch (e) { return false; } };
   if (window.R702 || typeof drawUnit !== 'function' || typeof ctx === 'undefined' || !window.R651) return;
-  const V = '?v=2', FPS = 24, nowS = () => performance.now() / 1000;
+  const V = '?v=4', FPS = 24, nowS = () => performance.now() / 1000;
   const B = () => (typeof battle !== 'undefined' && battle) || null;
   const isYws = u => u && u.side === 'enemy' && (u._yws || (u._mkP && /^yinwushe_f/.test(u._mkP[0] || '')));
   const p3 = n => String(n).padStart(3, '0'), p4 = n => String(n).padStart(4, '0');
@@ -146,7 +146,8 @@
     const b = B(); if (!isYws(u) || !owns() || !b) return orig.apply(this, arguments);
     let P = p2State(b); if (P && P.e !== u) P = null;
     if (P && P.k !== 'trans' && (!RG || RG.b !== b || RG.e !== u)) initRG(b, u, wasAct ? 1 : 0);
-    if (u.ai && !u.ai.__r702) { const o = u.ai; u.ai = function (e, bb) { const Q = p2State(bb); if (Q && Q.e === e && Q.k === 'idle' && RG) return castP2(e, bb, o); return o.apply(this, arguments); }; u.ai.__r702 = 1; }
+    // 12-11 修：原来在这里给 u.ai 套了一层包装却没把 __r684 / __r689 / __r693 / __o 标记带过去 → r684 / r689 / r693 每帧发现标记不在又各包一层，越包越深，打久了首领出手爆栈（Maximum call stack size exceeded）。
+    //   现在不再包 u.ai：r651 的 AI 入口直接问 R702.ai()（见 r651_yws.js），P2 待机时由这里出招；没有包装，也就不存在重复包装。
     let tr = null; try { const s = R651.st(u); if (s && s.trans && s.trans.k === 't2' && !s.trans.pre) tr = s; } catch (er) {}
     if (!P && !tr) return orig.apply(this, arguments);
     syncHit(P);
@@ -168,10 +169,10 @@
   function hurt(e, P, mult) { if (!P || !P.alive) return; let { d, crit } = dmgCalc(e, P, mult, .06);
     if (P.buffs && P.buffs.def) { d = Math.round(d * .4); delete P.buffs.def; floatText(P.x, P.y - P.h - 10, '格挡', '#9fd3ff', 36); } else if (P.buffs && P.buffs.shield) d = Math.round(d * .5);
     applyDamage(P, d, crit); }
-  async function castP2(e, b, orig) {
+  async function castP2(e, b) {
     for (let i = 0; i < 220 && window.R657 && R657.holding && R657.holding(); i++) await sleep(50);
     for (let i = 0; i < 240 && TS && R651.st(e).form === 1; i++) await nextFrame();   // 正在转环准备变身 P3：等变身完，这一手按 P3 出
-    const s = R651.st(e), F = R651.ix() && R651.ix().forms[1]; if (!F || !F.anim || s.form !== 1 || s.trans || !RG) return orig(e, b);
+    const s = R651.st(e), F = R651.ix() && R651.ix().forms[1]; if (!F || !F.anim || s.form !== 1 || s.trans || !RG || !e.alive) return undefined;   // 不归这里管（已经变身 / 关掉了）：交回 r651 原来的 AI
     const ks = Object.keys(F.anim.clips).filter(k => F.anim.clips[k].hit), sk = ks.filter(k => k !== 'attack');
     e.turn = (e.turn || 0) + 1;
     let k = (R651.force && R651.force.length) ? R651.force.shift() : (e.turn % 2 && ks.includes('attack')) || !sk.length ? 'attack' : sk[Math.floor(e.turn / 2) % sk.length];
@@ -224,7 +225,13 @@
     for (const k in T) { if (T[k].plane !== plane) continue; const r = T[k].f[f]; if (r) lit('t/' + k + '/' + p4(f) + '.webp', r, xf, a); } ctx.restore(); }
   const tailBloom = f => (MJ && MJ.trans.bloom.includes(f)) ? img('t/bl/' + p4(f) + '.jpg') : null;
 
-  window.R702 = { V, LOG, meta: () => MJ, owns, on: owns, tail, tailBloom, TAIL0: 94, preTail: () => (pre('t', wantTail), pre('i', wantIdle)), pendingTail: () => MJ ? pending(wantTail) + pending(wantIdle) : 0,
+  // r651 的 AI 入口调用：P2 归 R702 管时在这里出招并返回结果；返回 undefined = 不归这里管，r651 照原样出招。
+  //   首领轮到出手时如果还在受击动作里，先等受击播完回到待机（最多 1 秒）再出招，免得走到旧招式那条路上。
+  async function ai(e, b) { let Q = p2State(b); if (!Q || Q.e !== e || !RG) return undefined;
+    for (let i = 0; i < 60 && Q && Q.k === 'hit'; i++) { await nextFrame(); Q = p2State(b); }
+    if (!Q || Q.e !== e || Q.k !== 'idle' || !RG) return undefined;
+    try { return await castP2(e, b); } catch (er) { console.warn('R702 cast', er); try { e.pose = null; } catch (e2) {} return true; } }
+  window.R702 = { V, LOG, ai, meta: () => MJ, owns, on: owns, tail, tailBloom, TAIL0: 94, preTail: () => (pre('t', wantTail), pre('i', wantIdle)), pendingTail: () => MJ ? pending(wantTail) + pending(wantIdle) : 0,
     pendingAll: () => MJ ? pending(wantIdle) + ACTS.concat('hit').reduce((n, k) => n + pending(() => wantAct(k)), 0) + pending(wantPP) : 1e9,
     prePP: () => pre('pp', wantPP), pendingPP: () => MJ ? pending(wantPP) : 1e9,
     preAct: k => pre('a/' + k, () => wantAct(k)), pendingAct: k => MJ ? pending(() => wantAct(k)) : 1e9,
