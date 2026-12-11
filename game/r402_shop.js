@@ -63,8 +63,9 @@
       D(on ? 'card_s_9' : 'card_n_9', r.x, r.y, r.w, r.h);
       ctx.save(); if (poor) ctx.globalAlpha *= .5; try { itemIcon(id, r.x + 48, r.y + 50, 31); } catch (e) {} const wx = !it.slot && wxOf(id); if (wx) { try { WX5.emblem(wx, r.x + 17, r.y + 18, 10, 1); } catch (e) {} } ctx.restore();   /* 装备的图标自己带五行小标，材料没有，这里补一个 */
       ctx.font = `600 19px ${KAI()}`; T(fitW(shortName(it.name), r.w - 104), r.x + 92, r.y + 33, 19, poor ? C.sub : (it.slot && window.GEAR_COL && GEAR_COL(id)) || C.text, KAI(), 600);   // 11-28：装备名字按颜色品级着色（r467）
-      const ps = String(pr); T(ps, r.x + 92, r.y + 66, 20, poor ? C.red : C.gold2, NUM(), 700); ctx.font = `700 20px ${NUM()}`; const pw = ctx.measureText(ps).width; T('灵石', r.x + 97 + pw, r.y + 68, 13, C.sub, KAI(), 500);
-      if (!sell && it.xs) T('悬赏 ' + it.xs, r.x + r.w - 12, r.y + 68, 13, (it.xs || 0) > (S.hero.xs || 0) ? C.red : C.blue, KAI(), 600, 'right');
+      const xo = !sell && !pr && it.xs > 0;   // R705：只收悬赏点的货（万宝谷宝库）——单价直接写悬赏点，不写「0 灵石」
+      const ps = String(xo ? it.xs : pr); T(ps, r.x + 92, r.y + 66, 20, poor ? C.red : xo ? C.blue : C.gold2, NUM(), 700); ctx.font = `700 20px ${NUM()}`; const pw = ctx.measureText(ps).width; T(xo ? '悬赏点' : '灵石', r.x + 97 + pw, r.y + 68, 13, C.sub, KAI(), 500);
+      if (!sell && it.xs && !xo) T('悬赏 ' + it.xs, r.x + r.w - 12, r.y + 68, 13, (it.xs || 0) > (S.hero.xs || 0) ? C.red : C.blue, KAI(), 600, 'right');
       if (sell) T('×' + n, r.x + r.w - 12, r.y + 68, 17, C.text, NUM(), 700, 'right'); else if (n) T('已有 ' + n, r.x + r.w - 12, r.y + 68, 14, C.sub, KAI(), 500, 'right');
       if (!sell) { const b = better(id); if (b) T(b > 0 ? '▲' : '▼', r.x + r.w - 20, r.y + 20, 15, b > 0 ? C.green : C.red, KAI(), 700, 'center'); } });
     if (np > 1) { btn(PG.prev, '上一页', UI.page > 0 ? 'n' : 'd', 16); btn(PG.next, '下一页', UI.page < np - 1 ? 'n' : 'd', 16); T((UI.page + 1) + ' / ' + np, GL.x + GL.w / 2, PG.prev.y + 19, 16, C.sub, NUM(), 600, 'center'); } }
@@ -105,10 +106,11 @@
     const pr = priceOf(id), mx = maxQty(id); UI.qty = Math.max(1, Math.min(UI.qty, Math.max(1, mx)));
     T('数量', x0, B_MINUS.y + 26, 17, C.text, KAI(), 600); btn(B_MINUS, '−', UI.qty > 1 ? 'n' : 'd', 28); T(String(UI.qty), (B_MINUS.x + B_MINUS.w + B_PLUS.x) / 2, B_MINUS.y + 26, 26, C.gold2, NUM(), 700, 'center'); btn(B_PLUS, '+', UI.qty < mx ? 'n' : 'd', 28); btn(B_MAX, '最多', mx > 1 && UI.qty < mx ? 'n' : 'd', 18);
     const total = pr * UI.qty, gold = S.hero.gold || 0, xsN = sell ? 0 : (it.xs || 0) * UI.qty, left = sell ? gold + total : gold - total, xl = (S.hero.xs || 0) - xsN;
-    T(sell ? '卖得' : '合计', x0, BY - 58, 17, C.text, KAI(), 600); const ts = String(total); T(ts, x0 + 50, BY - 58, 30, C.gold2, NUM(), 700); ctx.font = `700 30px ${NUM()}`; const tw = ctx.measureText(ts).width; T('灵石', x0 + 56 + tw, BY - 54, 14, C.sub, KAI(), 500);
-    ctx.font = `500 14.5px ${KAI()}`; T(fitW(sell ? '卖后有 ' + left + ' 灵石' : xl < 0 ? '悬赏点还差 ' + (-xl) + '，去做支线' : left < 0 ? '灵石不够，还差 ' + (-left) : (xsN ? '另需悬赏点 ' + xsN + '　' : '') + '买后余 ' + left + ' 灵石', B_GO.x - x0 - 12), x0, BY - 26, 14.5, !sell && (left < 0 || xl < 0) ? C.red : C.sub, KAI(), 500);   /* 这一行不能顶到「买入」那颗按钮上：单价格子里有了，这里不再写 */
+    const xo = !sell && !pr && it.xs > 0;   // R705：只收悬赏点的货
+    T(sell ? '卖得' : '合计', x0, BY - 58, 17, C.text, KAI(), 600); const ts = String(xo ? xsN : total); T(ts, x0 + 50, BY - 58, 30, xo ? C.blue : C.gold2, NUM(), 700); ctx.font = `700 30px ${NUM()}`; const tw = ctx.measureText(ts).width; T(xo ? '悬赏点' : '灵石', x0 + 56 + tw, BY - 54, 14, C.sub, KAI(), 500);
+    ctx.font = `500 14.5px ${KAI()}`; T(fitW(xo && xl >= 0 ? '换后余 ' + xl + ' 悬赏点' : sell ? '卖后有 ' + left + ' 灵石' : xl < 0 ? '悬赏点还差 ' + (-xl) + '，去做支线' : left < 0 ? '灵石不够，还差 ' + (-left) : (xsN ? '另需悬赏点 ' + xsN + '　' : '') + '买后余 ' + left + ' 灵石', B_GO.x - x0 - 12), x0, BY - 26, 14.5, !sell && (left < 0 || xl < 0) ? C.red : C.sub, KAI(), 500);   /* 这一行不能顶到「买入」那颗按钮上：单价格子里有了，这里不再写 */
     const can = sell ? have(id) >= UI.qty : left >= 0 && xl >= 0, armed = sell && UI.arm && UI.arm.id === id && now - UI.arm.t < 3500, pressed = now - UI.press < 160;
-    btn(B_GO, sell ? (armed ? '再点一下' : '卖　出') : '买　入', !can ? 'd' : pressed ? 'p' : 'n', 24); }
+    btn(B_GO, sell ? (armed ? '再点一下' : '卖　出') : xo ? '兑　换' : '买　入', !can ? 'd' : pressed ? 'p' : 'n', 24); }
 
   // ---------- 总的：画 ----------
   function draw() { if (!UI.open || (UI.hide && !UI.under)) return; kitLoad(); const now = performance.now(), a = Math.min(1, (now - UI.t0) / 180);
@@ -137,12 +139,12 @@
     if (UI.mode === 'buy') { const cost = pr * n, xc = (it.xs || 0) * n;
       if (xc > (S.hero.xs || 0)) { note('悬赏点不够，去做几件支线。'); snd('ui_cancel'); return; }
       if ((S.hero.gold || 0) < cost) { note('灵石不够，还差 ' + (cost - (S.hero.gold || 0)) + '。'); snd('ui_cancel'); return; }
-      S.hero.gold -= cost; if (xc) S.hero.xs = (S.hero.xs || 0) - xc; addItem(id, n); UI.press = now; UI.qty = 1; snd('ui_confirm'); note('买下了 ' + it.name + (n > 1 ? ' ×' + n : ''), true);
+      S.hero.gold -= cost; if (xc) S.hero.xs = (S.hero.xs || 0) - xc; addItem(id, n); UI.press = now; UI.qty = 1; snd('ui_confirm'); note((!cost && xc ? '换到了 ' : '买下了 ') + it.name + (n > 1 ? ' ×' + n : ''), true);
       // 作者 11-10：买完要有物品获得提示（带音效）——获得框要压在最上面，先把商店收一下，点掉再放回来
       if (window.itemGet) { UI.hide = true; const li = S.overlay.indexOf(layer); if (li >= 0) S.overlay.splice(li, 1);
         const gi = S.overlay.findIndex(o => o && o.draw && /IG\.items|itemget_frame/.test(String(o.draw))); if (gi >= 0) { S.overlay.splice(gi, 0, layer); UI.under = true; }   // 商店垫在获得框底下接着画，不露出地图
         try { input.tapped = null; } catch (e) {}
-        try { await itemGet([{ icon: 'item:' + id, id, name: it.name, count: '×' + n, desc: it.desc || '' }], '购入'); } catch (e) {}
+        try { await itemGet([{ icon: 'item:' + id, id, name: it.name, count: '×' + n, desc: it.desc || '' }], !cost && xc ? '兑换成功' : '购入'); } catch (e) {}
         { const i2 = S.overlay.indexOf(layer); if (i2 >= 0) S.overlay.splice(i2, 1); } if (UI.open) S.overlay.push(layer); UI.hide = false; UI.under = false; UI.taps.length = 0; UI.msgT = performance.now(); try { input.tapped = null; } catch (e) {} }
     } else { if (have(id) < n) return;
       if (it.slot && !(UI.arm && UI.arm.id === id && now - UI.arm.t < 3500)) { UI.arm = { id, t: now }; note('装备卖了就没了，确定的话再点一下「卖出」。'); snd('ui_click'); return; }
