@@ -20,6 +20,28 @@
   // DATA>>
   const VO = D.vo || {}, SFX = new Set(D.sfx || []), BGM = D.bgm || {}, BGMIN = D.bgmin || {};
   const V = '?v=3';
+  // ---------- 兽声（作者 12-12）：殷无赦第三、四形态不说人话 ----------
+  //   P3 九首冥蛇放技能 = 蛇嘶，P4 三首冥龙 = 龙吼龙鸣；转 P3 只说「……够了。」就裂成蛇嘶（字幕只出这两个字），转 P4 蛇嘶拔高成龙吼（不出字幕）；P5 照旧说人话。
+  //   文件：r657/beast/<键>.mp3（小云雀 12-12，按 /mnt/user-data/outputs/殷无赦兽声_1212/清单.txt 标【合集用】的那条），表 BV = { 键: 秒数 }。
+  //   P3 / P4 里会念到的通用喊话（受重击「你们……竟能伤朕到这个地步！」等）改放该形态的受击兽声；狂暴预警 / 狂暴技改放该形态最响的一声（P3 九幽吐息、P4 龙啸）。
+  //   原人声文件（r657/vo/）一个没删。回退开关：localStorage.r657_beast_off = '1'、网址带 ?humanvo、或 R657.beast(false) —— 全部回到原来的人声 + 字幕。
+  const BV = { yws_t2: 4.00, yws_p3_attack: 1.04, yws_p3_skill: 2.74, yws_p3_skill2: 3.00, yws_p3_skill3: 1.83, yws_p3_hurt: 1.15, yws_t3: 4.41, yws_p4_attack: 1.41, yws_p4_skill: 2.85, yws_p4_skill2: 3.42, yws_p4_skill3: 3.81, ywsm_p4_regrow: 2.80, ywsm_p4_seal: 2.32, ywsm_p4_soul: 2.95, yws_p4_hurt: 1.44 };
+  const BTEXT = { yws_t2: '……够了。', yws_t3: '' };   // 转阶段字幕（r651 画）：转 P3 只出「……够了。」，转 P4 不出
+  let BON = true; try { if (localStorage.getItem('r657_beast_off') === '1' || /[?&]humanvo\b/.test(location.search)) BON = false; } catch (e) {}
+  const ywsForm = () => { try { const u = battle.enemies.find(isYws); return u && window.R651 ? R651.st(u).form : -1; } catch (e) { return -1; } };
+  // 人声键 → 兽声键（不换就返回 null）
+  function beastKey(key) { if (!BON) return null; if (BV[key]) return key;
+    const k0 = key.replace(/_\d+$/, ''); if (BV[k0] && /^ywsm_p4_/.test(k0)) return k0;   // r666 的「断首再生 / 断颈烧住 / 魂首护体」两句随机 → 同一声兽声
+    if (/^(yws_hurt\d|ywsm_enrage|ywsm_enrage_warn)$/.test(key)) { const f = ywsForm(); if (f !== 2 && f !== 3) return null; const p = f === 2 ? 'yws_p3_' : 'yws_p4_';
+      return /enrage/.test(key) ? (f === 2 ? 'yws_p3_skill' : 'yws_p4_skill3') : p + 'hurt'; }
+    return null; }
+  // 转阶段台词（r651 的 IX.lines / IX.trans[tk].line）：兽声开着就换成 BTEXT，关了还原
+  let BIX = null;
+  function beastLines() { try { const IX = window.R651 && R651.ix && R651.ix(); if (!IX || !IX.lines) return;
+      if (!BIX) { BIX = {}; for (const k in BTEXT) { const tk = k.slice(4), T = IX.trans && IX.trans[tk]; BIX[tk] = [IX.lines[tk], T ? T.line : undefined]; } }
+      for (const k in BTEXT) { const tk = k.slice(4), T = IX.trans && IX.trans[tk], [l0, t0] = BIX[tk];
+        IX.lines[tk] = BON ? BTEXT[k] : l0; if (T && t0 !== undefined) T.line = BON ? BTEXT[k] : t0; } } catch (e) {} }
+  setInterval(beastLines, 1000);
   const LOG = [];
   const t = () => +(performance.now() / 1000).toFixed(2);
   const log = (k, key) => { LOG.push([k, key, t()]); if (LOG.length > 120) LOG.shift(); };
@@ -35,14 +57,14 @@
   const KEEP = /^(ywsm_\w+|yws_(cry|kneel|death|t\d|p5_enter)|mz_(cry|turn)|sh_(cry|death)|fenyu_(cry|turn|defeat|reborn|charge_\w+))$/;
   let VA = null, busyTo = 0; const VQ = [];
   const nowS = () => performance.now() / 1000;
-  function vo(key, opt) { log('vo', key); const v = VO[key]; if (!v) return; const it = { key, opt: opt || {}, t: nowS(), keep: KEEP.test(key) };
+  function vo(key, opt) { log('vo', key); const bk = beastKey(key); const v = bk ? 1 : VO[key]; if (!v) return; const it = { key: bk || key, beast: !!bk, opt: opt || {}, t: nowS(), keep: KEEP.test(key) };
     if (key === 'yws_death') { VQ.length = 0; try { if (VA) VA.pause(); } catch (e) {} busyTo = 0; }   // 12-11：倒下台词插队——人都倒了，上一句招式喊话不必念完，队里的也作废；倒下演出（r651）按这一句的开口时刻对时序
     if (nowS() < busyTo || VQ.length) { if (!it.keep) { for (let i = VQ.length - 1; i >= 0; i--) if (!VQ[i].keep) VQ.splice(i, 1); } VQ.push(it); VQ.sort((a, b) => (b.keep - a.keep) || (a.t - b.t)); return; }
     say0(it); }
   let curKeep = false;
   const holding = () => VQ.some(x => x.keep) || (curKeep && nowS() < busyTo - .6);   // r651 出招前问一下：重要台词没念完（留最后 0.6 秒给出招起手）就再等等
-  function say0(it) { curKeep = it.keep; const v = VO[it.key]; busyTo = nowS() + (v[2] || 2) + .1; log('vo+', it.key); if (!it.opt.nosub) sub(v[0], v[1], v[2] && v[2] + .6);
-    if (off() || voOff()) return; try { const a = new Audio('r657/vo/' + it.key + '.mp3' + V); a.volume = .98; VA = a; a.play().catch(() => {}); } catch (e) {} duck(v[2] || 2); }
+  function say0(it) { curKeep = it.keep; const v = it.beast ? ['殷无赦', '', BV[it.key]] : VO[it.key]; busyTo = nowS() + (v[2] || 2) + .1; log('vo+', it.key); if (!it.opt.nosub) sub(v[0], v[1], v[2] && v[2] + .6);   // 兽声 v[1] 为空 → 不出字幕
+    if (off() || voOff()) return; try { const a = new Audio((it.beast ? 'r657/beast/' : 'r657/vo/') + it.key + '.mp3' + V); a.volume = .98; VA = a; a.play().catch(() => {}); } catch (e) {} duck(v[2] || 2); }
   // 作者 12-10：配乐要听得清 → 殷无赦配乐整体抬到约 -20 LUFS（见下面 YP），首领开口时配乐让 5 dB，念完 0.5 秒回来
   function duck(sec) { try { if (!inB() || typeof AC === 'undefined' || !AC || !AUD.musicGain) return; const g = AUD.musicGain.gain, t0 = AC.currentTime, base = .45;
       g.cancelScheduledValues(t0); g.setValueAtTime(g.value, t0); g.linearRampToValueAtTime(base * .56, t0 + .12); g.setValueAtTime(base * .56, t0 + .12 + sec); g.linearRampToValueAtTime(base, t0 + .62 + sec); } catch (e) {} }
@@ -53,7 +75,8 @@
   function sfx(key, delay = 0, vol = .85) { log('sfx', key); if (!SFX.has(key) || off()) return; const go = () => { try { const a = new Audio('r657/sfx/' + key + '.mp3' + V); a.volume = vol; a.play().catch(() => {}); } catch (e) {} }; if (delay > 0) setTimeout(go, delay); else go(); }
   try { const L = window.VOICE_LAB || (window.VOICE_LAB = []);
     for (const k in VO) L.push({ group: '万妖塔四～六层首领配音（小云雀 12-10）', name: VO[k][0] + ' ' + VO[k][1].slice(0, 12), desc: VO[k][0] + '：' + VO[k][1], src: 'r657/vo/' + k + '.mp3' });
-    for (const k of SFX) L.push({ group: '万妖塔四～六层首领技能音效（小云雀 12-10）', name: k, desc: (D.sdesc || {})[k] || k, src: 'r657/sfx/' + k + '.mp3' }); } catch (e) {}
+    for (const k of SFX) L.push({ group: '万妖塔四～六层首领技能音效（小云雀 12-10）', name: k, desc: (D.sdesc || {})[k] || k, src: 'r657/sfx/' + k + '.mp3' });
+    for (const k in BV) L.push({ group: '殷无赦 P3 / P4 兽声（小云雀 12-12）', name: k, desc: '殷无赦兽声 ' + k, src: 'r657/beast/' + k + '.mp3' }); } catch (e) {}
 
   // ---------- 认首领 ----------
   const isYws = u => u && u.side === 'enemy' && (u._yws || (u._mkP && /^yinwushe_f/.test(u._mkP[0] || '')));
@@ -101,8 +124,11 @@
   // ---------- 殷无赦受重击（一下掉 6% 血以上，20 秒内只说一次，每句只说一次）----------
   if (typeof applyDamage === 'function') applyDamage = (o => function (tg, d) { let r; const kk = (isYws(tg) || isMz(tg)) && tg.alive && d >= tg.hp ? tg.key : null;   // 殷无赦、庙祝借的是兵甲的 key：致命一击时先换掉，免得 r481 把「兵甲倒下」的叫声也放出来，盖住他的倒下台词
     if (kk) { tg.key = '__yws_die'; try { r = o.apply(this, arguments); } finally { tg.key = kk; } } else r = o.apply(this, arguments);
-    try { if (isYws(tg) && tg.alive && d >= tg.maxhp * .06) { const s = R651.st(tg), k = s.form <= 1 ? 'yws_hurt1' : s.form <= 3 ? 'yws_hurt2' : null, n = performance.now();
-        if (k && !s.trans && !(tg._r657h || {})[k] && !(tg._r657ht && n - tg._r657ht < 20000)) { (tg._r657h || (tg._r657h = {}))[k] = 1; tg._r657ht = n; setTimeout(() => vo(k), 250); } } } catch (e) {} return r; })(applyDamage);
+    try { if (isYws(tg) && tg.alive && d >= tg.maxhp * .06) { const s = R651.st(tg), n = performance.now();
+        // 兽声开着：P3 / P4 受重击放该形态的受击兽声（不是人话，可以重复，仍是 20 秒内最多一次）
+        const bh = BON && (s.form === 2 || s.form === 3) ? (s.form === 2 ? 'yws_p3_hurt' : 'yws_p4_hurt') : null;
+        const k = bh || (s.form <= 1 ? 'yws_hurt1' : s.form <= 3 ? 'yws_hurt2' : null);
+        if (k && !s.trans && (bh || !(tg._r657h || {})[k]) && !(tg._r657ht && n - tg._r657ht < 20000)) { (tg._r657h || (tg._r657h = {}))[k] = 1; tg._r657ht = n; setTimeout(() => vo(k), 250); } } } catch (e) {} return r; })(applyDamage);
 
   // ---------- 焚羽（r429 AI，走 R370_H）----------
   const RH = window.R370_H;
@@ -178,5 +204,6 @@
           const k = { yws: 'yws_cry', mz: 'mz_cry', fy: 'fenyu_cry' }[w]; setTimeout(() => vo(k), 700); } catch (er) {} }, 40); } } catch (e) {}
     return r; })(startBattle);
 
-  window.R657 = { D, LOG, vo, sfx, music, entrance, SUB, VQ, holding, busy: () => nowS() < busyTo || VQ.length > 0 };
+  window.R657 = { D, LOG, vo, sfx, music, entrance, SUB, VQ, holding, busy: () => nowS() < busyTo || VQ.length > 0, BV, beastKey,
+    beast: on => { if (on != null) { BON = !!on; beastLines(); } return BON; } };   // R657.beast(false) 回到人声
 })();
