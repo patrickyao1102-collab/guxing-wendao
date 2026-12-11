@@ -11,4 +11,11 @@
   //    → 只有测试版有 r239，所以这里（也只进测试版）加一条：任务里写「据点禀报」的，目的地改成据点正厅、去找据点长老。
   try { const R = window.QUEST_ROUTE && QUEST_ROUTE.RULES; if (R && TMAPS.xt_sect_hall && (TMAPS.xt_sect_hall.npcs || []).some(n => n.name === '据点长老'))
     R.unshift([/据点禀报/, () => ({ map: 'xt_sect_hall', pick: '据点长老' })]); } catch (e) {}
+  // ③ 12-11 查bug：第四章「苍月炼魂」的任务在寻路表里一条都没有——「去城主府」被当成玄天城城主府（第六章那条规则），
+  //    点任务栏会领着人出苍月城南门往幽影林走；后面「北郊荒林 / 白岩坑底 / 地底 / 炼魂密室」点了只说「没有固定地点」。补上：
+  try { const R = window.QUEST_ROUTE && QUEST_ROUTE.RULES; if (R && TMAPS.m_cy_council && TMAPS.m_cy_north && TMAPS.m_xx_b1 && TMAPS.m_xx_b2) {
+    R.unshift([/苍月炼魂：下到炼魂密室/, () => ({ map: 'm_xx_b2' })]);
+    R.unshift([/苍月炼魂：(顺着石阶下到地底|救下被关的人)/, () => ({ map: 'm_xx_b1' })]);
+    R.unshift([/苍月炼魂：(出北门|去林中白岩坑底)/, () => ({ map: 'm_cy_north' })]);
+    R.unshift([/苍月炼魂：去城主府/, () => ({ map: 'm_cy_council' })]); } } catch (e) {}
 })();
