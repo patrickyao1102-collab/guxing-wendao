@@ -29,8 +29,26 @@
   //   殷无赦退到画面左后方（foot，比例 bk），六芒星阵整体挪到他身前偏右、他和我方三人之间的地面上（阵心 c，不再在他脚下），按地面透视压扁（sx / sy），
   //   阴兵缩到 q；上排兵头顶 + 名牌在状态卡之下、下排脚底在行动条之上、最左一角和他之间、最右两角和叶孤星之间都留空。
   //   灵脉仍汇聚在阵心上方（Codex 原玺心位置，跟着阵走），再由一道兵符金光（r690 单束金光）从汇聚点流到他手中玉玺 —— flow()。
-  const LAY = Object.assign({ c0: [466, 462], c: [625, 505], sx: .6, sy: .66, q: .68, bk: .84, foot: [205, 495], sealOff: [82.72, -288.37] }, window.R698_LAY || {});
+  const LAY = Object.assign({ c0: [466, 462], c: [620, 505], sx: .59, sy: .66, q: .74, bk: .84, foot: [205, 495], sealOff: [82.72, -288.37] }, window.R698_LAY || {});
   const TX = (x, y) => [LAY.c[0] + (x - LAY.c0[0]) * LAY.sx, LAY.c[1] + (y - LAY.c0[1]) * LAY.sy];
+  // R700（12-11 作者：六芒星的兵「看不见」——深色铠甲压在深色殿堂地面上）：阴兵缩到 q 后再放大一点（.68 → .74），并让他们从背景里「跳」出来：
+  //   本体整体提亮 / 提对比（GLOW.fl，canvas filter；不支持 filter 的浏览器退回「同帧 lighter 叠一层」）；
+  //   脚下一圈幽青魂火地面光（nayue/bloom 柔光贴图预先染成幽青，lighter，压扁成躺在地上的椭圆，约脚宽 1.3 倍，轻微呼吸明暗）；
+  //   身后一层很淡的幽青背光（同一张柔光贴图，竖长，lighter，低透明度）——让轮廓和地面分开。升起 / 消散时两层光跟着淡入淡出。
+  const GLOW = Object.assign({ fl: 'brightness(1.18) contrast(1.1)', gw: 1.3, ga: .9, ba: .36, bw: .72, bh: 1.15, gp: .45 }, window.R700_GLOW || {});
+  //   （nayue/ 在开局排队里属「最后下」：真要画时插队）
+  let GT = null; const GI = new Image(); GI.decoding = 'async'; GI.src = 'nayue/bloom.webp?v=1';
+  function glowTex() { if (GT) return GT; if (!(GI.complete && GI.naturalWidth)) { if (GI.__q && window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(GI); return null; } const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+    g.drawImage(GI, 0, 0, 256, 256);   // 原图衰减很陡（亮的只有正中一小点）→ 透明度开个根号把光晕铺开，再整张染成幽青
+    try { const D = g.getImageData(0, 0, 256, 256), d = D.data; for (let i = 0; i < d.length; i += 4) { const v = d[i + 3] / 255 * Math.max(d[i], d[i + 1], d[i + 2]) / 255; d[i] = 70; d[i + 1] = 235; d[i + 2] = 215; d[i + 3] = Math.round(255 * Math.pow(v, GLOW.gp)); } g.putImageData(D, 0, 0); }
+    catch (e) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgb(70,235,215)'; g.fillRect(0, 0, 256, 256); } return (GT = c); }
+  const FILT = typeof ctx.filter === 'string';
+  function drawGlow(u, q, fx, fy, front) { const T = glowTex(); if (!T) return; const S = u._r695, m = meta(S.v, S.t), bw = (m && m.idle ? m.idle.box[2] : 300) * LAY.q, n = q.c.n || 1;
+    let k = 1; if (q.k === 'rise') k = Math.min(1, q.f / (n * .7)); else if (q.k === 'death') k = Math.max(0, 1 - q.f / (n * .6)); if (k <= .02) return;
+    const t = nowS() + (S.ph == null ? (S.ph = Math.random() * 6) : S.ph); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    if (!front) { const w = bw * .5 * GLOW.gw / .55, h = w * .3, a = GLOW.ga * k * (.8 + .2 * Math.sin(t * 2.4)); ctx.globalAlpha = a; ctx.drawImage(T, fx - w / 2, fy - h * .55, w, h); }
+    else { const H = (u.h || 180) * GLOW.bh, w = bw * GLOW.bw; ctx.globalAlpha = GLOW.ba * k * (.9 + .1 * Math.sin(t * 1.7)); ctx.drawImage(T, fx - w / 2, fy - H * .5 - H * .55, w, H * 1.1); }
+    ctx.restore(); }
   const NAME = { zu: '阴卒', qi: '阴骑', xiaowei: '校尉', mingpan: '冥判', wuzhu: '巫祝', suohun: '锁魂使' };
   const meta = (v, t) => MS && MS[v] && MS[v][t];
   const clipM = (S, k) => { const m = meta(S.v, S.t); return m && (m[k] || (k === 'skill' || k === 'extra' ? m.attack : null)); };
@@ -76,9 +94,12 @@
   function drawBody(u) { const S = u._r695; if (S.hide) return true; const q = cur(u); if (!q) return false; if (q.f < 0) return true;
     const d = 's/' + S.v + '/' + S.t + '/' + q.k + '/', rt = rootAt(u, q), fx = u.x + (u.ox || 0) + rt[0], fy = u.y + (u.oy || 0) + rt[1], b = q.c.box;
     let im = img(d + p3(q.f + 1) + '.webp'); if (im) S.lastB = im; else im = S.lastB; if (!im) return false;
+    drawGlow(u, q, u.x + (u.ox || 0) + (q.k === 'rise' || q.k === 'death' ? 0 : rt[0]), u.y + (u.oy || 0) + (q.k === 'rise' || q.k === 'death' ? 0 : rt[1]), 0); drawGlow(u, q, fx, Math.min(fy, u.y + (u.oy || 0) + 40), 1);
     ctx.save(); if (q.c.gc) { ctx.beginPath(); ctx.rect(0, 0, W, u.y + (u.oy || 0) + 1); ctx.clip(); }
-    if (u.hurt > .5 && u.alive) ctx.filter = 'brightness(1.6)';
-    const q8 = LAY.q; ctx.drawImage(im, fx + b[0] * q8, fy + b[1] * q8, b[2] * q8, b[3] * q8); ctx.restore();
+    const hl = u.hurt > .5 && u.alive, q8 = LAY.q, bx = [fx + b[0] * q8, fy + b[1] * q8, b[2] * q8, b[3] * q8];
+    if (FILT) ctx.filter = hl ? 'brightness(1.6)' : GLOW.fl; else if (hl) ctx.filter = 'brightness(1.6)';
+    ctx.drawImage(im, bx[0], bx[1], bx[2], bx[3]);
+    if (!FILT && !hl) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .14; ctx.drawImage(im, bx[0], bx[1], bx[2], bx[3]); } ctx.restore();
     if (q.c.L || q.c.C) LQ.push({ u, q, d, fx, fy });
     return true; }
   function drawLights(e) { const { u, q, d, fx, fy } = e, S = u._r695, L = q.c.L, f = q.f;
@@ -175,5 +196,5 @@
   // R699：P1 殷无赦退到左后方（脚 y≈495），按「脚 − 345 / 360 / 400」飘的招式名（召阴兵、御赐兵符、满朝文武、玺碎…）会顶进左上血条 → P1 时左半屏飘字最高到 y=240（字自己还会往上飘 50）
   if (typeof floatText === 'function') floatText = (o => function (x, y) { try { if (y < 240 && x < 600 && window.R689 && R689.p1 && R689.p1()) { const a = [...arguments]; a[1] = 240; return o.apply(this, a); } } catch (e) {} return o.apply(this, arguments); })(floatText);
   const pending = () => { let n = 0; for (const p in IM) { const im = IM[p]; if (!(im.complete && im.naturalWidth)) { n++; if (im.__q && window.IMG_GUARD) IMG_GUARD.bump(im); } } return n; };   // 测试 / 录屏：已请求的全部插队，返回还没到的张数
-  window.R695 = { V, NAME, meta: () => MS, pre, ready, pending, attach, play, chest, hex, hitSol, isYws, dbg: () => ({ ms: !!MS, mh: !!MH, imgs: Object.keys(IM).length }) };
+  window.R695 = { V, NAME, meta: () => MS, pre, ready, pending, attach, play, chest, hex, hitSol, isYws, glow: GLOW, dbg: () => ({ ms: !!MS, mh: !!MH, imgs: Object.keys(IM).length }) };
 })();
