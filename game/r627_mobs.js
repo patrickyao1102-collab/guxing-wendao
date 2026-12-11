@@ -10,6 +10,7 @@
   const NAME = { tw_jiaowei: '守殿蛟卫', tw_shuiling: '泪水灵', tw_beijia: '贝甲巡使', tw_mingjiao: '鸣蛟', tw_huiyu: '烬羽', tw_dantong: '丹童傀儡', tongling: '铜翎监炉使', danmu: '丹母',
     tw_wajia: '瓦甲鳖', tw_chuanyan: '穿岩甲', tw_lingshi: '铜铃石狮', tw_miaozhu: '负城庙祝', tw_bingjia: '冰甲残兵', tw_mengkui: '梦傀', tw_yinbing: '执戈阴兵', tw_dengyong: '铜灯俑', tw_zhijie: '执节使', tw_tunming: '吞名獬', yinwushe_f1: '殷无赦' };
   window.R627M = { name: k => NAME[k] };
+  const RING = { yinwushe_f1: 'yws', tw_miaozhu: 'shanshen' };   // 多形态首领第一形态的模型名 → r377 的光轮颜色（殷无赦幽紫、庙祝 / 山神土黄琥珀）；没列的用它自己的默认
   try { Object.defineProperty(IMG, '__r627m_none', { get() { return undefined; }, configurable: true }); } catch (e) {}
   // 招式特效：怪出手时在我方队伍中间播一段（黑底加色）
   const FXQ = [];
@@ -21,7 +22,7 @@
     if (c7) R711.pop(); return r; })(drawBattle);
   window.R627M.fx = fxFor;
   drawUnit = (orig => function (u) {
-    if (u && u._mkP && !u._r377) u._r377 = 'yws';   // 多形态首领（殷无赦）：首领光轮幽紫
+    if (u && u._mkP && !u._r377 && RING[u._mkP[0]]) u._r377 = RING[u._mkP[0]];   // 首领光轮颜色按各自指定（R712：原来「凡是多形态首领一律幽紫」，以后新做的多形态首领会被套上殷无赦的颜色）
     if (u && u._mkP && typeof battle !== 'undefined' && battle && !battle._r627lay) { battle._r627lay = 1; u.x = W * .26; u.y = H * .68; }   // 居中靠后
     const k = u && u.side === 'enemy' && (u._mkP ? u._mkP[Math.min(u._mkP.length - 1, Math.floor((1 - Math.max(0, u.hp) / u.maxhp) * u._mkP.length))] : u._mk || (u._tw && u._tw.n === 3 ? (u._ph2 ? 'longnv_f2' : 'longnv_f1') : null)), F = k && find(k); if (!F) return orig.apply(this, arguments);   // 多形态首领：血量分段换形态
     const now = performance.now() / 1000, s = u._r627 || (u._r627 = { clip: 'idle', t0: now - Math.random() });

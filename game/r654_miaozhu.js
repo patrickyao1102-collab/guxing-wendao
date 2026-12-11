@@ -83,7 +83,7 @@
 
   // ---------- 画首领 ----------
   try { Object.defineProperty(IMG, '__r654_none', { get() { return undefined; }, configurable: true }); } catch (e) {}
-  function initUnit(u) { if (u._r654) return; u._r654 = 1; u._mkP = ['tw_miaozhu', 'tw_shanshen']; u.ai = AI; u.h = FM[0].h; }
+  function initUnit(u) { if (u._r654) return; u._r654 = 1; u._mkP = ['tw_miaozhu', 'tw_shanshen']; u.ai = AI; u.h = FM[0].h; if (!u._r377) u._r377 = 'shanshen'; }   // R712：脚下光圈 / 光轮用土黄琥珀（r377 里登记的 shanshen），原来没指定 → 通用的红
   drawUnit = (orig => function (u) {
     if (!isMz(u)) return orig.apply(this, arguments);
     initUnit(u); const s = ST(u), t = now();
