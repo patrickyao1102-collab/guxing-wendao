@@ -278,8 +278,8 @@
     const p = world.player; await wait(200);
     await L(['石门之后是一座宽敞的石殿。一排排青玉石架高低错落，架上的宝物外面都罩着一层若隐若现的灵光。',
       '林雪：好浓的灵气……']);
-    focus(1000, 560); await mv(p, 1000, 700, 200); p.face = 'up';
-    castOut({ yunting: [900, 740, 'up'], linxue: [1100, 740, 'up'] });
+    focus(1036, 380); await mv(p, 1036, 452, 200); p.face = 'up';   // 12-12 宝库换 Codex v7：书案北移到 (1036,365)，人物 65px 高，站位跟着收拢
+    castOut({ yunting: [966, 478, 'up'], linxue: [1106, 478, 'up'] });
     await L(['长案后，一位黑袍白发的老者放下手里的旧账，抬起头来。',
       '黑袍长老：令牌我看看。……（目光落在叶孤星脸上）你是——孤星吧？',
       '叶孤星：前辈认得我？',
@@ -364,8 +364,10 @@
   // 12-11 重排站位：原来四个人挤在院子最南边栏杆前，人在对话框上沿、石灯柱和老竹都在镜头外，冻碎时看不到 →
   //   挪到小池西边那片草坪：云霆盘坐正中，叶孤星在他南边、林雪在他西边（离石灯柱一个身位）；冻石灯柱、冻老竹前镜头先转过去，
   //   林雪出剑时有一道冰蓝剑气从她剑上飞到目标；云雷剑出鞘悬在云霆头顶（剑形光 + 电弧），合鸣时剑落回鞘。
-  const YT0 = [900, 1060], P0 = [905, 1190], LX0 = [748, 1075], YT_DASH = [1235, 868], ROC_TOP = [1560, 1215];
+  // 12-12：云霆原来站在 (900,1060)——落在小池那张图（脚底线 1156）的范围里，被池子盖住、整场看不见人只见剑 → 挪到池西边石径 (800,1055)，林雪跟着往西让一个身位
+  const YT0 = [800, 1055], P0 = [905, 1190], LX0 = [705, 1080], YT_DASH = [1235, 868], ROC_TOP = [1560, 1215];
   async function s95() {
+    try { await R704.fxLoad('sword'); } catch (e) {}   // 云雷剑光图集先下好
     await wait(200); SET_TOD('');
     busy.skip = true; await goMapPx('qingzhu_court', P0[0], P0[1], 'up'); busy.skip = false; S.hud = false; if (world.banner) world.banner.t = 99; await wait(100);
     const p = world.player;   // 换过图，主角是新的对象：这之后才取
@@ -450,16 +452,18 @@
     F().c9 = 5; quest('万宝谷：去演武广场 · 看云霆和林雪切磋'); save();
   }
   // 云雷剑出鞘悬空：一柄剑形的光（剑身、剑格、剑柄）在云霆头顶上下浮动，剑身上走电弧；合鸣那一下落回鞘里
-  function floatSword(a) { const o = { t0: nowS(), hold: true, drop: 0, kill: 0, dur: 1 };
+  // 12-12：换成 Codex R704 v6 云雷剑光（36 帧出鞘 → 末帧悬停；剑鞘固定，鞘口在原格 (160,306)）。图集没下到时退回原来的代码剑形光
+  const SW_W = 120;   // 画出来的宽度（原格 320 宽 → 连鞘全长约 170，人物 108 高）
+  function floatSword(a) { const o = { t0: nowS(), hold: true, drop: 0, kill: 0, dur: 1 }; try { R704.fxLoad('sword'); } catch (e) {}
     o.draw = (k, now) => { if (o.kill) { const i = MFX.indexOf(o); if (i >= 0) MFX.splice(i, 1); return; }
-      const up = Math.min(1, (now - o.t0) / .6), dn = o.drop ? Math.min(1, (now - o.drop) / .35) : 0, al = up * (1 - dn);
-      if (al <= 0) return; const x = a.x, y = a.y - 120 - 40 * up * (1 - dn) + Math.sin(now * 2.2) * 6, L2 = 118;
+      const dn = o.drop ? Math.min(1, (now - o.drop) / .35) : 0, al = 1 - dn; if (al <= 0) return;
+      const n = Math.min(35, Math.floor((now - o.t0) * 24)), bob = n >= 35 ? Math.sin((now - o.t0) * 2.2) * 3 : 0;
+      const x = a.x + 46, y = a.y - 96 + bob;   // 鞘口：云霆身后右上方，剑鞘下端在他肩头高度
+      if (window.R704 && R704.fxDraw && R704.fxDraw('sword', n, x, y, SW_W, .5, 306 / 492, al, .9)) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y - 50, 0, x, y - 50, 90); g.addColorStop(0, `rgba(170,190,255,${.22 * al * Math.min(1, n / 12)})`); g.addColorStop(1, 'rgba(170,190,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - 90, y - 140, 180, 180); ctx.restore(); return; }
+      const up = Math.min(1, (now - o.t0) / .6), x0 = a.x, y0 = a.y - 120 - 40 * up * (1 - dn) + Math.sin(now * 2.2) * 6, L2 = 118, al2 = up * al;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      const g = ctx.createRadialGradient(x, y, 0, x, y, 120); g.addColorStop(0, `rgba(200,185,255,${.45 * al})`); g.addColorStop(1, 'rgba(200,185,255,0)'); ctx.fillStyle = g; ctx.fillRect(x - 120, y - 120, 240, 240);
-      for (const [w, c, aa] of [[16, '170,150,255', .25], [7, '210,200,255', .6], [3, '255,255,255', .95]]) { ctx.strokeStyle = `rgba(${c},${aa * al})`; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y - L2 * .62); ctx.lineTo(x, y + L2 * .38); ctx.stroke(); }
-      ctx.strokeStyle = `rgba(235,225,255,${.9 * al})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - 20, y + L2 * .38); ctx.lineTo(x + 20, y + L2 * .38); ctx.stroke();
-      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, y + L2 * .38); ctx.lineTo(x, y + L2 * .58); ctx.stroke();
-      ctx.strokeStyle = `rgba(225,215,255,${.85 * al})`; ctx.lineWidth = 1.8; for (let i = 0; i < 3; i++) { ctx.beginPath(); let px = x, py = y - L2 * .5 + i * 30; ctx.moveTo(px, py); for (let j = 0; j < 4; j++) { px += (Math.random() - .5) * 34; py += 10 + Math.random() * 8; ctx.lineTo(px, py); } ctx.stroke(); }
+      for (const [w, c, aa] of [[16, '170,150,255', .25], [7, '210,200,255', .6], [3, '255,255,255', .95]]) { ctx.strokeStyle = `rgba(${c},${aa * al2})`; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0 - L2 * .62); ctx.lineTo(x0, y0 + L2 * .38); ctx.stroke(); }
       ctx.restore(); };
     MFX.push(o); return o; }
   // 冰蓝剑气：从林雪剑上飞向目标（亮芯 + 拖尾 + 沿途冰屑）
