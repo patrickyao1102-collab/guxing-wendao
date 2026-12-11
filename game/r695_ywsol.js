@@ -162,7 +162,10 @@
   let FB = null, FBM = null; fetch('r690/meta.json?v=2').then(r => r.json()).then(j => { FBM = j.beam; }).catch(() => {});
   function sealNow() { const b = B(), e = b && b._r666 && b._r666.e; if (!e || !isYws(e)) return null; const k = e._r695k || 1, fx = e.x + (e.ox || 0), fy = e.y + (e.oy || 0), S = e._r690;
     if (S && S.sx != null && window.R690 && R690.on(e)) return [fx + (S.sx - fx) * k, fy + (S.sy - fy) * k]; return [fx + LAY.sealOff[0] * k, fy + LAY.sealOff[1] * k]; }
-  function flow(st) { if (!FBM || !MH) return; if (!FB) { FB = new Image(); FB.src = 'r690/fu_beam.webp?v=2'; } if (!(FB.complete && FB.naturalWidth)) return;
+  // R722（12-12 作者看宣传片：「玉玺那个黄光是什么意思？没看懂，不需要有那个黄光」）：这道阵心 → 玉玺的常连金光是代码挂的（借 r690 兵符单束金光贴图），
+  //   默认关掉；要看回来：页面里 window.R722_SEALBEAM = true，或网址带 ?sealbeam
+  const BEAM_ON = () => { try { return !!window.R722_SEALBEAM || /[?&]sealbeam\b/.test(location.search); } catch (e) { return false; } };
+  function flow(st) { if (!BEAM_ON() || !FBM || !MH) return; if (!FB) { FB = new Image(); FB.src = 'r690/fu_beam.webp?v=2'; } if (!(FB.complete && FB.naturalWidth)) return;
     const t = nowS(), n = st.lit.reduce((s, v) => s + v, 0), bu = st.bu != null ? Math.max(0, 1 - (t - st.bu) * FPS / 20) : 1;
     let a = st.a * bu * (st.ch != null || st.hold ? .95 + .05 * Math.sin(t * 9) : .3 + .5 * n / 5); if (a < .02) return;
     const p0 = TX(MH.seal[0], MH.seal[1]), p1 = sealNow(); if (!p1) return; const dx = p1[0] - p0[0], dy = p1[1] - p0[1], d = Math.hypot(dx, dy); if (d < 30) return;
