@@ -148,8 +148,12 @@
   function ypReg() { try { const L = window.BGM_LIB && BGM_LIB.tracks; if (!L) return; for (const k in YP) { let [src, vol, nm] = YP[k]; src = typeof src === 'function' ? src() : src; const o = L[src]; if (!o || !o.file) continue;
         if (LUFS[src] == null) vol = Math.min(1.4, Math.pow(10, (-20 + 12) / 20) / .45);   // 作者在曲库里另换了战斗 / 首领战曲：没测过响度，按库里音量的平均水平抬
         L['lib_r657_' + k] = Object.assign({}, o, { no: '首' + k.toUpperCase(), name: '殷无赦 · ' + nm, group: G, vol, desc: '殷无赦 ' + nm + ' ← ' + (o.name || src) + '（同一文件，音量抬到约 -20 LUFS）' }); BGM[k] = o.dur || 120; } } catch (e) {} }
-  ypReg(); setTimeout(ypReg, 3000);
-  D.form.yws = ['yp1', 'yp2', 'yp3', 'yp4', 'yp5'];
+  // 作者 12-12 改回：P5 用不散朝（最燃）——12-10 重排时换成了通用首领曲 lib_nk2（yp5，留着作备选），作者说「声音远不如从前那版」。
+  //   yws_04 响度 -14.1 LUFS，曲库默认音量 .75 只有约 -21；抬到 1.13 → 游戏里约 -20 LUFS，和其他形态一样响。
+  const Y4VOL = 1.13;
+  function y4Vol() { try { const o = window.BGM_LIB && BGM_LIB.tracks && BGM_LIB.tracks.lib_r657_yws_04; if (o) { o.vol = Y4VOL; o.name = '殷无赦 · P5 · 不散朝（最燃）'; } } catch (e) {} }
+  ypReg(); y4Vol(); setTimeout(() => { ypReg(); y4Vol(); }, 3000);
+  D.form.yws = ['yp1', 'yp2', 'yp3', 'yp4', 'yws_04'];
   // 形态 → 曲：D.form[w] = [形态0 的曲, 形态1 的曲, …]
   const curTrack = {};
   function music(w, form) { try { if (w === 'yws') ypReg(); const L = (D.form || {})[w]; if (!L || !window.BGM29 || !inB()) return; const k = L[Math.min(form, L.length - 1)]; if (!k || !BGM[k] || curTrack.k === k) return; curTrack.k = k; log('bgm', k); BGM29.audition('lib_r657_' + k); } catch (e) {} }
