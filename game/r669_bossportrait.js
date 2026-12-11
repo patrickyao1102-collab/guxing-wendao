@@ -85,14 +85,20 @@
     try { if (!on) return r; const U = window.R657 && R657.SUB; if (!U || !U.text) return r;
       const n = performance.now() / 1000, el = n - U.t0; if (el < 0 || el >= U.dur) return r;
       if (typeof dialog !== 'undefined' && dialog) return r;
-      if (CUR.text !== U.text || CUR.t0 !== U.t0) { CUR.text = U.text; CUR.t0 = U.t0; CUR.key = pick(U.who, U.text); if (CUR.key) log('sub', U.who, U.text, CUR.key); }
+      if (CUR.text !== U.text || CUR.t0 !== U.t0) { CUR.text = U.text; CUR.t0 = U.t0; CUR.key = pick(U.who, U.text); CUR.cut = null; if (CUR.key) log('sub', U.who, U.text, CUR.key); }
       if (!CUR.key) return r;
+      // 12-12 主会话：殷无赦变身（r651 s.trans，含变身后台词停留那 1.3 秒）期间不出立绘——0.25 秒淡出，别挡变身画面；
+      //   被变身打断的这句台词，变身完也不再滑回来（下一句新台词照常出）
+      const yu = ywsUnit(), ytr = !!(yu && R651.st(yu).trans);
+      if (ytr && CUR.cut == null) { CUR.cut = n; log('cut', U.text); }
+      const cutA = CUR.cut == null ? 1 : ytr ? Math.max(0, 1 - (n - CUR.cut) * 4) : 0; if (cutA <= 0) return r;
       if (/^yws_long_/.test(CUR.key)) return r;   // 12-11 作者：龙形（P4 三头冥龙）说话不出立绘，只留 r657 的「殷无赦：台词」字幕（原位置）；其他阶段照旧
       const im = ok(CUR.key); if (!im) return r;
-      const a = Math.max(0, Math.min(1, el * 4, (U.dur - el) * 3)), slide = 1 - Math.pow(1 - Math.min(1, el * 4), 3);
+      const a = cutA * Math.max(0, Math.min(1, el * 4, (U.dur - el) * 3)), slide = 1 - Math.pow(1 - Math.min(1, el * 4), 3);
       // 让开左下角「五行」钮那一列（r419 BTN：圆心 x 54、半径 40 → 右沿 94），立绘从 x≈104 起
       // 12-11：殷无赦 P1（托玺，人站在左侧）说话时，原尺寸立绘会盖住首领下半身 → 缩到 0.42 屏高、贴最左（首领身体左沿约 x=200，立绘宽约 200，不再压到首领）；按钮亮着时 reBtn 照旧补画在上面
-      const yu = ywsUnit(), p1L = /^yws/.test(CUR.key) && yu && yu.alive && yu.x < W / 2 && ywsForm() === 0;
+      // 12-12：P2（御驾亲征，人形持剑，也站在左侧）同样缩小贴最左，不压首领下半身
+      const p1L = /^yws/.test(CUR.key) && yu && yu.alive && yu.x < W / 2 && ywsForm() <= 1;
       const ph = Math.round(H * (p1L ? .42 : .56)), pw = ph * im.width / im.height, L0 = p1L ? 0 : 104, x = L0 - pw * .35 * (1 - slide), y = H - ph - 4;
       ctx.save(); ctx.globalAlpha = a;
       const g = ctx.createLinearGradient(L0 - 6, 0, L0 + pw * 1.1, 0); g.addColorStop(0, 'rgba(10,4,18,.55)'); g.addColorStop(1, 'rgba(10,4,18,0)');
