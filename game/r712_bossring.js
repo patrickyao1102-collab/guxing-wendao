@@ -5,6 +5,7 @@
 //   前三层由 r377 在画本体之前调 R712R.back（r377 原来的代码光圈让出来）；前层在最外层 drawUnit 之后补画（这个脚本最后加载）。
 //   绛蘅 / 玄锋 / 霁月 / 焚羽 按塔层首领 id；寒蛟·潜鳞 按 r631 给的冰蓝标记；负城庙祝 / 山神 按 r654，山神形态换成更大的「山神光轮」（交付说明 formOverrides）。
 //   霁月的七相月轮：Codex 提醒手机宽 360 下偏小 → 显示放大 15%。
+// 绛蘅不换（作者 12-12：原来的就很好看），在 R712_SKIP 排除名单里，照旧走 r377；她那套素材留在 r712/jianghen/ 不加载。
 // 开关：window.R712_RING = false 或网址带 ?oldring → 回到 r377 的老光圈（素材没拉完时也自动用老的）。
 (function () {
   if (typeof drawUnit !== 'function') return;
@@ -26,6 +27,8 @@
     if (u._r654 || u._r377 === 'shanshen') return 'miaozhu';
     if (u._r377 === 'ice') return 'hanjiao';
     return (u._tw && IDS[u._tw.id]) || IDS[u._id] || null; }
+  // 按首领排除：名单里的首领不换新光圈，照旧走 r377 的代码光圈和光轮。作者 12-12 看了实录：「绛蘅原来的光圈就很好看，不要换」
+  const SKIP = window.R712_SKIP = window.R712_SKIP || new Set(['jianghen']);
   const isShan = u => !!(u && u._r654s && u._r654s.form === 1);
 
   const IM = {}, LAST = {};
@@ -51,7 +54,7 @@
     ready(k) { preload(k); const ls = ['halo', 'back', 'seal', 'front'].concat(k === 'miaozhu' ? [SHANSHEN.dir] : []); for (const l of ls) for (let i = 1; i <= N; i++) if (!img(k + '/' + l + '/' + pad(i) + '.webp')) return false; return true; },   // 录屏用：这一套 96 帧都解码好了没有
     // r377 画本体之前调：画 halo / back / seal，返回 true = 接管了（r377 不再画代码光圈）
     back(u, x, y, a0) { for (const f of EXTRA_BACK) { try { f(u, x, y); } catch (e) {} }
-      u._r712on = 0; if (!on() || !u.alive) return false; const k = setOf(u); if (!k) return false; preload(k);
+      u._r712on = 0; if (!on() || !u.alive) return false; const k = setOf(u); if (!k || SKIP.has(k)) return false; preload(k);
       const a = alphaOf(u); if (!frame(k, 'seal', fi())) return false;
       layer(u, k, 'halo', x, y, a); layer(u, k, 'back', x, y, a); layer(u, k, 'seal', x, y, a); u._r712on = 1; return true; },
   };
