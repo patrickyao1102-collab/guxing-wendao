@@ -4,7 +4,7 @@
   if (typeof drawUnit !== 'function') return;
   const DIRS = { 3: 'r627b/', 4: 'r628b/', 5: 'r629b/', 6: 'r630b/' }, M = {}, IMR = {}, V = '?v=5';
   for (const n in DIRS) fetch(DIRS[n] + 'meta.json' + V).then(r => r.json()).then(j => { M[n] = j; }).catch(() => {});
-  const img = p => { let im = IMR[p]; if (!im) { im = IMR[p] = document.createElement('img'); im.src = p + V; } return im.complete && im.naturalWidth ? im : null; };
+  const img = p => { let im = IMR[p]; if (!im) { im = IMR[p] = document.createElement('img'); im.src = p + (p.indexOf('?') < 0 ? V : ''); } return im.complete && im.naturalWidth ? im : null; };
   const find = k => { const fl = window.world && world.mapName && /^wyt(\d)_/.exec(world.mapName); const order = fl ? [fl[1], 6, 5, 4, 3] : [6, 5, 4, 3];
     for (const n of order) { const m = M[n] && M[n][k]; if (m && m.idle && m.idle.n >= 8) return { n, m }; } return null; };
   const NAME = { tw_jiaowei: '守殿蛟卫', tw_shuiling: '泪水灵', tw_beijia: '贝甲巡使', tw_mingjiao: '鸣蛟', tw_huiyu: '烬羽', tw_dantong: '丹童傀儡', tongling: '铜翎监炉使', danmu: '丹母',
@@ -28,9 +28,11 @@
     const now = performance.now() / 1000, s = u._r627 || (u._r627 = { clip: 'idle', t0: now - Math.random() });
     if (!u.alive && !s.dead) { s.dead = 1; s.clip = 'death'; s.t0 = now; }
     if (u.alive) { s.dead = 0; if (u.pose === 'atk' && s.lp !== 'atk') { s.clip = F.m.attack2 && Math.random() < .4 ? 'attack2' : 'attack'; s.t0 = now; fxFor(F.n, k); } else if (u.hurt > .6 && s.clip === 'idle') { s.clip = 'hit'; s.t0 = now; } } s.lp = u.pose;
-    let c = F.m[s.clip]; if (!c || (s.clip !== 'idle' && c.n < 8)) { s.clip = u.alive ? 'idle' : 'death'; c = F.m[s.clip] || F.m.idle; }
-    let f = Math.floor((now - s.t0) * 24); if (f >= c.n) { if (s.clip === 'idle') f %= c.n; else if (s.clip === 'death') f = c.n - 1; else { s.clip = 'idle'; s.t0 = now; c = F.m.idle; f = 0; } }
-    const im = img(DIRS[F.n] + k + '/' + s.clip + '.webp'); if (!im) return orig.apply(this, arguments);
+    // R716（12-12）：额外的循环动作（window.R627X[模型].hold，如霁月人形「举珠」蓄势）：蓄力中（_charge）或脚本要求（_r716hold）时代替待机循环；出手 / 倒下照旧优先
+    const X = window.R627X && R627X[k] && R627X[k].hold; if (X && u.alive && (u._charge || u._r716hold) && (s.clip === 'idle' || s.clip === 'hit' || s.clip === 'hold')) { if (s.clip !== 'hold') { s.clip = 'hold'; s.t0 = now; } } else if (s.clip === 'hold') { s.clip = 'idle'; s.t0 = now; }
+    let c = s.clip === 'hold' ? X : F.m[s.clip]; if (!c || (s.clip !== 'idle' && c.n < 8)) { s.clip = u.alive ? 'idle' : 'death'; c = F.m[s.clip] || F.m.idle; }
+    let f = Math.floor((now - s.t0) * 24); if (f >= c.n) { if (s.clip === 'idle' || s.clip === 'hold') f %= c.n; else if (s.clip === 'death') f = c.n - 1; else { s.clip = 'idle'; s.t0 = now; c = F.m.idle; f = 0; } }
+    const im = img(s.clip === 'hold' ? c.src : DIRS[F.n] + k + '/' + s.clip + '.webp'); if (!im) return orig.apply(this, arguments);
     if (u.alive) { const keep = u.key; u.key = '__r627m_none'; try { orig.apply(this, arguments); } finally { u.key = keep; } }
     const sc = u.h / (c.h * .78), x = u.x + u.ox, y = u.y + u.oy;
     ctx.save(); if (!u.alive) ctx.globalAlpha *= Math.max(0, 1 - Math.max(0, now - s.t0 - .5) * 1.5); if (u.hurt > .5) ctx.filter = 'brightness(1.8)';

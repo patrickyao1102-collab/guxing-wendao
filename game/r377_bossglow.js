@@ -55,6 +55,9 @@
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     // 地上的光
     { const rw = H * 1.05 * ks, g = ctx.createRadialGradient(x, y, 4, x, y, rw); g.addColorStop(0, rgba(c, .42 * a0 * ka)); g.addColorStop(.55, rgba(c, .14 * a0 * ka)); g.addColorStop(1, rgba(c, 0)); ctx.fillStyle = g; ctx.save(); ctx.translate(x, y); ctx.scale(1, .3); ctx.translate(-x, -y); ctx.beginPath(); ctx.arc(x, y, rw, 0, 7); ctx.fill(); ctx.restore(); }
+    // R712（12-12）：塔里六位首领有了 Codex 画的专属光轮 / 环身后层 / 脚下阵（r712_bossring.js），接管了就不再画下面这套代码光圈；window.R712_RING = false 或网址带 ?oldring 回到老的
+    let r712 = false; try { r712 = !!(curU && window.R712R && R712R.back(curU, x, y, a0)); } catch (e) {}
+    if (r712) { ctx.restore(); return; }
     // 妖阵
     const seal = art('seal_' + id) || art('seal_boss'), sw = H * 1.95 * ks;
     if (seal) { ctx.globalAlpha = Math.min(1, (.55 + pulse * .25) * a0 * 1.1) * ka; ctx.drawImage(seal, x - sw / 2, y - sw / 4 + H * .01, sw, sw / 2); ctx.globalAlpha = 1; }
