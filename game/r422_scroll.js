@@ -9,7 +9,7 @@
   const ART = {}; function art(src) { let a = ART[src]; if (!a) { a = ART[src] = { im: new Image(), ok: false }; a.im.onload = () => { a.ok = true; }; a.im.onerror = () => { a.bad = true; }; a.im.src = src; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(a.im); } catch (e) {} } return a.ok ? a.im : null; }
   const SCROLL = (n, open) => 'r416/floor' + n + (open ? '_open' : '_sealed') + '.webp?v=1';
   const STORYPIC = (n, k) => (window.R517_PIC && R517_PIC(n, k)) || ('r419/f' + n + '_story_' + k + '.webp?v=3');
-  const NAME = ['', '彼岸花精 · 绛蘅', '白虎之魂 · 玄锋', '沉渊龙女 · 霁月', '堕凰 · 焚羽', '负山古龟 · 玄岳', '幽冥帝君 · 殷无赦', '', '', ''];
+  const NAME = ['', '彼岸花精 · 绛蘅', '白虎之魂 · 玄锋', '沉渊龙女 · 霁月', '堕凰 · 焚羽', '负城山神', '幽冥帝君 · 殷无赦', '', '', ''];
   const RIDDLE = ['', '花开不见叶，梦里有人等。', '北关不破，十九碗酒倒扣雪中。', '沉渊之下，有一轮不照人间的月。', '焚尽一身羽，只为再飞一回。', '负山万载，背上是谁的家国？', '幽冥有帝，赦与不赦，只在一念。', '封印未启，其名不可知。', '封印未启，其名不可知。', '塔顶没有门，只有一道光。'];
   // ---------- 故事（[画, 谁, 话]：画 = 's' 卷轴画像 / 数字 = 第几张故事画 / null = 不换） ----------
   const STORY = {
@@ -63,12 +63,12 @@
   let selN = 0, armT = 0;
   function draw(B, K) { const { T, C } = K; const now = performance.now();
     T('镇 妖 图 卷', B.x + B.w / 2, B.y + 24, 26, '#E9D9A8', K.BR(), 400, 'center');
-    for (let i = 0; i < 9; i++) { const n = i + 1, r = cardR(B, i), open = cleared(n) && !!STORY[n], im = art(SCROLL(n, open));
+    for (let i = 0; i < 9; i++) { const n = i + 1, r = cardR(B, i), open = cleared(n) && (!!STORY[n] || n <= 6) /* R712：五、六层还没有首领故事，镇下了卷轴也展开（展开图 r416 里有） */, im = art(SCROLL(n, open));
       ctx.save(); if (selN === n) { ctx.shadowColor = open ? 'rgba(255,210,140,.9)' : 'rgba(200,120,90,.7)'; ctx.shadowBlur = 22; }
       if (im) ctx.drawImage(im, r.x, r.y, r.w, r.h); ctx.restore();
       T('第' + '一二三四五六七八九'[i] + '层', r.x + r.w / 2, r.y + r.h + 16, 15, open ? '#E9D9A8' : '#8E958F', K.KAI(), 600, 'center'); }
     const n = selN; let line = '点一幅卷轴看看。打通一层，那一层的卷轴就会展开。';
-    if (n) line = cleared(n) && STORY[n] ? NAME[n] + ' —— 再点一下，重看它的故事。' : '「' + RIDDLE[n] + '」';
+    if (n) line = cleared(n) && STORY[n] ? NAME[n] + ' —— 再点一下，重看它的故事。' : cleared(n) && n <= 6 ? NAME[n] + ' —— 已镇。' : '「' + RIDDLE[n] + '」';
     T(line, B.x + B.w / 2, B.y + B.h - 18, 17, n && cleared(n) ? '#F2E4B8' : '#C9B9A0', K.KAI(), 500, 'center'); }
   let pend = null;
   function tap(tp, B, K) { for (let i = 0; i < 9; i++) { const r = cardR(B, i); if (tp.x >= r.x && tp.x <= r.x + r.w && tp.y >= r.y && tp.y <= r.y + r.h) { const n = i + 1;

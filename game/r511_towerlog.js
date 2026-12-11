@@ -12,7 +12,7 @@
   const CN = '一二三四五六七八九';
   const LOG = () => (F().r511 = F().r511 || {});
   const rec = n => (LOG()[n] = LOG()[n] || { first: '', best: 0, tries: 0, wins: 0 });
-  const floorOf = m => { const k = /^wyt_f(\d)/.exec(m || ''); return k ? +k[1] : 0; };
+  const floorOf = m => { const k = /^wyt_f(\d)/.exec(m || '') || /^wyt(\d)_/.exec(m || ''); return k ? +k[1] : 0; };   // R712（12-11）：新图叫 wytN_段；原来一走进新图就当「离开这一层」，用时作废
 
   // ---------- 计时：只算画面在跑的时间（切后台、关屏不算），单帧最多记 0.25 秒 ----------
   let CLK = 0, last = 0;
@@ -27,14 +27,17 @@
   const fmt = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s % 60; return m ? m + '分' + String(r).padStart(2, '0') + '秒' : r + '秒'; };
 
   // ---------- 首领战：记次数 / 用时 ----------
+  // R712：五层庙祝、六层殷无赦是 r627_floor.js 现做的首领，不走 TOWER.fightBoss —— 开打 / 打赢时它直接调这两个（R511.noteTry / noteWin）
+  const noteTry = n => { rec(n).tries++; };
+  function noteWin(n) { const r = rec(n); r.wins++; if (!r.first) r.first = today();
+    if (RUN && RUN.n === n) { const t = CLK - RUN.t0; if (t > 5 && (!r.best || t < r.best)) { const old = r.best; r.best = t; if (old) toast('第' + CN[n - 1] + '层 · 新的最快用时 ' + fmt(t), 2600); } }
+    RUN = null;
+    if (!(F().r511_rw || {})[n]) setTimeout(() => { try { toast('第' + CN[n - 1] + '层已镇 —— 回悬剑台见守剑长老', 3200); } catch (e) {} }, 1200); }
   const hookBoss = () => { if (!window.TOWER || TOWER.__r511) return false; TOWER.__r511 = 1;
     const o = TOWER.fightBoss;
-    TOWER.fightBoss = async function (n) { const r0 = rec(n); r0.tries++;
+    TOWER.fightBoss = async function (n) { noteTry(n);
       const win = await o.apply(this, arguments);
-      try { if (win === true) { const r = rec(n); r.wins++; if (!r.first) r.first = today();
-          if (RUN && RUN.n === n) { const t = CLK - RUN.t0; if (t > 5 && (!r.best || t < r.best)) { const old = r.best; r.best = t; if (old) toast('第' + CN[n - 1] + '层 · 新的最快用时 ' + fmt(t), 2600); } }
-          RUN = null;
-          if (!(F().r511_rw || {})[n]) setTimeout(() => { try { toast('第' + CN[n - 1] + '层已镇 —— 回悬剑台见守剑长老', 3200); } catch (e) {} }, 1200); } } catch (e) { console.warn('R511 boss', e); }
+      try { if (win === true) noteWin(n); } catch (e) { console.warn('R511 boss', e); }
       return win; };
     return true; };
   if (!hookBoss()) { const iv = setInterval(() => { if (hookBoss()) clearInterval(iv); }, 500); setTimeout(() => clearInterval(iv), 20000); }
@@ -98,5 +101,5 @@
     const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r511]')) add(); }).observe(p, { childList: true }); };
     if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
 
-  window.R511 = { LOG, readLog, giveRewards, pend, RW, get RUN() { return RUN; }, get CLK() { return CLK; } };
+  window.R511 = { LOG, readLog, giveRewards, pend, RW, noteTry, noteWin, get RUN() { return RUN; }, get CLK() { return CLK; } };
 })();

@@ -49,7 +49,7 @@
     ['霁月', '你们是从城里来的吗', 'jy_meet_1'], ['霁月', '原来不是来接我的', 'jy_meet_2'], ['霁月', '这些信我一封都没舍得丢', 'jiyue_defeat'],
     ['叶孤星', '你用花毒迷人心智', 'tw1_ye_1'], ['叶孤星', '前辈便是三百年前', 'tw2_ye_1'], ['叶孤星', '妖潮早在三百年前', 'tw2_ye_2'], ['叶孤星', '我们是来闯塔的', 'tw3_ye_1'],
     ['星旋', '龙宫沉在塔里的龙宫', 'tw3_xx_1'], ['星旋', '每一苑都丢了一颗镇水明珠', 'tw3_xx_2'], ['星旋', '小子当心潮要涨了', 'tw3_xx_3']];
-  const inTower = () => { try { return /^wyt_/.test((world && world.mapName) || '') || !!(typeof battle !== 'undefined' && battle && battle.cfg && battle.cfg.tower); } catch (e) { return false; } };
+  const inTower = () => { try { return /^wyt(_|\d_)/.test((world && world.mapName) || '') /* R712：新图叫 wytN_段 */ || !!(typeof battle !== 'undefined' && battle && battle.cfg && battle.cfg.tower); } catch (e) { return false; } };
   if (typeof say === 'function') say = (o => function (who, text) { try { if (lineA) { try { lineA.pause(); } catch (e) {} lineA = null; } if ((BOSS_VO.size || HAVE.size) && inTower()) { const n = String(text || '').replace(/（[^）]*）/g, '').replace(/[^一-鿿]/g, '');
         for (const [w, k, id] of LINES) if (w === who && n.startsWith(k)) { if (BOSS_VO.has(id)) bvo(id); else if (HAVE.has(id)) line(id); break; } } } catch (e) {} return o.apply(this, arguments); })(say);
 
@@ -112,7 +112,7 @@
       was = on; } catch (e) {} }, 100); }
   if (typeof say === 'function') say = (o => function (who, text) { try { const n = String(text || '').replace(/（[^）]*）/g, '').replace(/[^一-鿿]/g, '');
       if (who === '玄锋' && n.startsWith('胡言乱语')) entrance('xuanfeng', 1);
-      else if (who === '星旋' && n.startsWith('小子当心潮要涨了') && /^wyt_f3/.test((world && world.mapName) || '')) entrance('jiyue', 1); } catch (e) {} return o.apply(this, arguments); })(say);
+      else if (who === '星旋' && n.startsWith('小子当心潮要涨了') && /^wyt_f3|^wyt3_/.test((world && world.mapName) || '')) entrance('jiyue', 1); } catch (e) {} return o.apply(this, arguments); })(say);
   for (const k in BGM_IN) { if (!lib) break; const w = k.split('_')[0]; lib['lib_r481_' + k] = { no: '登' + k.split('_')[2], name: (WHO[w] || w) + ' · 出场 第' + k.split('_')[2] + '版', group: G, kind: 'bgm', file: 'r481/bgm/' + k + '.mp3', vol: .8, desc: '小云雀 Seed Audio 1.0 · ' + (WHO[w] || w) + '出场曲（爆发点 ' + BGM_IN[k] + ' 秒）', dur: 40 }; }
   const trackFor = w => { const vs = versions(w); if (!vs.length) return null; const k = vs.includes(PICK[w]) ? PICK[w] : vs[0]; return 'lib_r481_' + k; };
   if (typeof startBattle === 'function') startBattle = (orig => function (cfg) { const r = orig.apply(this, arguments);

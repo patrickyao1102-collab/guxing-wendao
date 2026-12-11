@@ -3,8 +3,10 @@
 // 进图那块小木匾（r169）在塔里各层的图上改成两行：上一行小字「万妖塔 · 第X层」，下一行「彼岸花海 - 外苑」。塔下荒原、塔外的图照旧一行。
 (function () {
   const CN = '一二三四五六七八九';
-  const lines = () => { try { const m = (world && world.mapName) || '', mm = /^wyt_f(\d)/.exec(m); if (!mm) return null; const t = (TMAPS[m] && TMAPS[m].title) || '';
-      return ['万妖塔 · 第' + CN[+mm[1] - 1] + '层', t.replace(/^万妖塔\s*[·・]\s*/, '').replace(/\s*[·・]\s*/g, ' - ')]; } catch (e) { return null; } };
+  // R712（12-11）：新图叫 wytN_段（二层后两段 / 蛟窟 / 三～六层），原来只认 wyt_fN → 新图还是一行「万妖塔 · 第三层 · 珊瑚津」。
+  //   下一行里开头重复的「第X层」也去掉：「万妖塔 · 第三层」/「沉渊龙宫 - 珊瑚津」。
+  const lines = () => { try { const m = (world && world.mapName) || '', mm = /^wyt_f(\d)/.exec(m) || /^wyt(\d)_/.exec(m); if (!mm) return null; const t = (TMAPS[m] && TMAPS[m].title) || '';
+      return ['万妖塔 · 第' + CN[+mm[1] - 1] + '层', t.replace(/^万妖塔\s*[·・]\s*/, '').replace(/^第[一二三四五六七八九]层\s*[·・]\s*/, '').replace(/\s*[·・]\s*/g, ' - ')]; } catch (e) { return null; } };
   const install = () => { const O = window.R169_DRAWBANNER; if (!O || O._r524) return !!O;
     const N = window.R169_DRAWBANNER = function (bn, a, by) { const L = lines(); if (!L || !bn) return O.apply(this, arguments);
       const HEAD = '"GuxingDF",' + (typeof BRUSH !== 'undefined' ? BRUSH : 'serif');

@@ -79,7 +79,12 @@
       b: [[10, 8, [['h_huanhun', 1], ['m_yingpi', 2], ['p_mp', 2]]], [19, 14, [['bk_linxue_bingdun', 1], ['moon_dew', 2]]], [14, 2, [['m_gupian', 2], ['q_yu', 1]]], [20, 6, [['g_shui2', 1], ['h_wangyou', 3]]]],
       c: [[2, 8, [['w_hanguang', 1], ['m_yingya', 2]]], [20, 14, [['h_huanhun', 2], ['q_sui', 1]]], [16, 2, [['m_neidan', 1], ['m_wx_jin', 2], ['moon_dew', 2]]], [6, 3, [['juan5', 1], ['p_revive', 1]]]] } };
   const MOBN = { a: 5, b: 5, c: 4 };
-  if (R619) for (const z of ZS) { const cells = (R619_F2.chestCells || {})[z] || [], old = CHEST[2][z]; CHEST[2][z] = cells.map((c, i) => [c[0], c[1], i === cells.length - 1 ? old.slice(i).flatMap(o => o[2]) : old[i][2]]); }   // 旧二层宝箱里的东西挪到新图的 R 格
+  // R712（12-11 审计第一档）：R621 新迷宫图换上以后没有 chestCells 这张表了（原来取不到就当空表 → 二层前三段一个箱子都没有）。
+  //   新图的格子图里每段标了 3 个 R 格，Codex 在这 3 格上各画了一件小物件（卷轴 / 封蜡信函 / 小木箱，单独一张物件图）——就用它们当箱子：
+  //   点它拿东西、拿过以后物件消失；不再另画引擎的宝箱。老二层每段 3 只箱子的东西按行序一对一搬过来（九格都用碰撞格验过：走得到、离主路至少 5 小格、离最近的法阵 640 像素以上）。
+  const gridCells = (z, ch) => { const out = []; try { (R619_F2.courts[z].grid || []).forEach((row, r) => [...row].forEach((c, i) => { if (c === ch) out.push([i + 1, r + 1]); })); } catch (e) {} return out; };
+  const PROP2 = R619 && !R619_F2.chestCells;   // 箱子 = 地图上画好的小物件
+  if (R619) for (const z of ZS) { const cells = (R619_F2.chestCells || {})[z] || gridCells(z, 'R'), old = CHEST[2][z]; CHEST[2][z] = cells.map((c, i) => [c[0], c[1], i === cells.length - 1 ? old.slice(i).flatMap(o => o[2]) : (old[i] || [0, 0, []])[2]]); }   // 旧二层宝箱里的东西挪到新图的 R 格
   // ---------- 存档里的进度（每层一份：各苑机关、明珠、绞盘、踩过的假阵、遗物） ----------
   const ST = n => { const t = F().tw69 || (F().tw69 = {}); return t['f' + n] || (t['f' + n] = { act: {}, pearl: {}, win: {}, used: {}, relic: {}, told: {}, gate: 0, seen: 0 }); };
   const flagsOf = n => { const a = ST(n).act; return { court_1_activated: !!a.a, court_2_activated: !!a.b, court_3_activated: !!a.c }; };
@@ -119,7 +124,10 @@
     const onRoute = new Set(); for (const s of META[n].route) { if (s[0] === z) onRoute.add(s[1] + ',' + s[2]); if (s[5] === z) onRoute.add(s[6] + ',' + s[7]); }
     for (const o of C.objs) { const t = o.type || '', fc = cellOf2(o.bx, o.by - 4); if (/冰像|香案|烽火台/.test(t) && !onRoute.has(fc.join(','))) blk(o.bx - Math.min(40, o.w * .4), o.by - 26, o.bx + Math.min(40, o.w * .4), o.by + 2); }
     const objs = [];
-    for (const [r, x, y, w, h, sy, name] of C.ov) objs.push({ id: 'r469_ov', uid: K(n, z, name), img: K(n, z, name), x, y, w, h, sy, flat: false, flip: false, noBlock: true, noPre: true });
+    const props = {};   // R712：二层 R 格上画的小物件 → 第几只箱子
+    if (n === 2 && PROP2) (CHEST[2][z] || []).forEach(([cc, rr], i) => { const o = C.ov.find(o2 => o2[3] <= 130 && o2[4] <= 100 && o2[1] >= (cc - 1) * TS && o2[1] + o2[3] <= cc * TS && o2[2] >= (rr - 1) * TS && o2[2] + o2[4] <= rr * TS); if (o) props[i] = o; });
+    for (const [r, x, y, w, h, sy, name] of C.ov) { const o = { id: 'r469_ov', uid: K(n, z, name), img: K(n, z, name), x, y, w, h, sy, flat: false, flip: false, noBlock: true, noPre: true };
+      for (const i in props) if (props[i][1] === x && props[i][2] === y && props[i][6] === name) { o.r469loot = z + i; o.uid += '_loot' + i; } objs.push(o); }
     for (const o of C.objs) objs.push({ id: 'r469_obj', uid: K(n, z, o.id), img: K(n, z, 'base'), r469: { n, z, o }, x: o.x, y: o.y, w: o.w, h: o.h, sy: o.sy, flat: false, flip: false, noBlock: true, noPre: true });
     const B = C.B[0];
     if (B) { const [bx, by] = ctr(...B); objs.push({ id: 'r469_obj', uid: K(n, z, 'boss_pic'), img: K(n, z, 'base'), r469: { n, z, o: { id: 'boss_pic', bx, by } }, x: bx - 200, y: by - 520, w: 400, h: 600, sy: by + 30, flat: false, flip: false, noBlock: true, noPre: true }); }
@@ -128,6 +136,7 @@
     for (const Pc of C.P) { const [x, y] = ctr(...Pc); spot('镇水明珠', x, y + 20, () => onCell(n, z, Pc, true), 80, { cond: () => !ST(n).pearl[z] }); }
     for (const g of C.G) { const [x, y] = ctr(...g); spot(n === 2 ? '铁闸' : '首领门', x, y + 70, () => shut(n), 140, { cond: () => !gateOpen(n, z, g) }); }
     C.objs.filter(o => typeOf(o) === 'relic').forEach(o => spot('遗物', o.bx, o.by + 30, () => relic(n, z), 60));
+    for (const i in props) { const o = props[i]; spot('宝箱', o[1] + o[3] / 2, o[5] + 30, () => loot2(z, +i), 70, { cond: () => !LOOT2()[z + i], r469loot: z + i }); }
     if (B) { const [x, y] = ctr(...B); spot(cfg.boss ? (TOWER.BOSS[cfg.boss] || {}).name || '首领' : '镇魔碑', x, y + 40, () => boss(n), 200); }
     // 二层：演武场香案（虎卫之诺）、烽火台陆不归、城楼虎卫十九（R427 的支线，搬进三苑）
     if (n === 2 && window.R427) {
@@ -142,13 +151,14 @@
     else if (back) { const [lx, ly] = ctr(...back[1]); exits.push({ x: Math.floor((E[0] - 1) * TS / CS), y: rows - 1, w: Math.ceil(TS / CS), h: 1, to: MAPN(n, back[0]), at: P(lx, ly), face: 'down', label: '回' + M(n, back[0]).name }); }
     const avoid = [[ex, ey, 560], ...C.pads.map(p => [p.fx[0], p.fx[1], 220]), ...C.L.map(c => [...ctr(...c), 240]), ...C.P.map(c => [...ctr(...c), 200]), ...C.B.map(c => [...ctr(...c), 640])];
     TMAPS[MAPN(n, z)] = { title: '万妖塔 · 第' + CN[n - 1] + '层 · ' + cfg.title + ' · ' + C.name, name: MAPN(n, z), indoor: false, leaves: false,
-      chests: ((CHEST[n] || {})[z] || []).map(([cc, rr, items]) => ({ c: (cc - .5) * TS / 64 - .5, r: ((rr - .5) * TS + 50) / 64 - 1, items })),   // 宝箱按 64 像素一格记
+      chests: (n === 2 && PROP2 ? [] : (CHEST[n] || {})[z] || []).map(([cc, rr, items]) => ({ c: (cc - .5) * TS / 64 - .5, r: ((rr - .5) * TS + 50) / 64 - 1, items })),   // 宝箱按 64 像素一格记（二层新迷宫的箱子是画在图上的小物件，见 props）
       npcs, start: P(ex, ey - 20),
       baked: { ground: K(n, z, 'base'), w: C.w, h: C.h, cs: CS, cols, rows, blocked: bl.join(''), objs },
       // 明雷：飘鬼火，碰到才开打；入口、法阵、机关格、首领台附近不刷
       mobs: { n: MOBN[z], get types() { const t = cfg.mobs.filter(k => typeof MOB_DB !== 'undefined' && MOB_DB[k]); return t.length ? t : ['tw_bingjia']; }, bg: cfg.bg, lv: cfg.lv, lvR: cfg.lvR, tower: n,
         zone: (c, r) => { const x = (c + .5) * CS, y = (r + .5) * CS; for (const [ax, ay, rad] of avoid) if (Math.hypot(x - ax, y - ay) < rad) return false; return true; } },
       exits };
+    TMAPS[MAPN(n, z)].r469props = props;
     if (typeof MAP_ZOOM === 'object') MAP_ZOOM[MAPN(n, z)] = MAP_ZOOM.qingzhu_upper_pavilion || 1; }
   const buildAll = () => { for (const n of FLOORS) for (const z of ZS) build(n, z); }; buildAll();
   // ---------- 门 ----------
@@ -182,7 +192,8 @@
     ctx.strokeStyle = 'rgba(20,22,24,.8)'; ctx.lineWidth = 2; ctx.stroke();
     ctx.font = `600 26px ${typeof BRUSH !== 'undefined' ? BRUSH : 'serif'}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#b8261e';
     ['镇', '魔', '碑'].forEach((ch, i) => ctx.fillText(ch, x, y0 + 40 + i * 34)); ctx.restore(); }
-  drawBaked = (orig => function (o, now) { if (!o || o.id !== 'r469_obj') return orig.apply(this, arguments);
+  drawBaked = (orig => function (o, now) { if (o && o.r469loot && LOOT2()[o.r469loot]) return;   // R712：二层 R 格的小物件拿过就没了
+    if (!o || o.id !== 'r469_obj') return orig.apply(this, arguments);
     const { n, z, o: d } = o.r469;
     if (d.id === 'boss_pic') { const cfg = CFG[n];
       if (!cfg.boss) { drawStele(d.bx, d.by + 30); return; }
@@ -248,6 +259,7 @@
       else if (t === 'soul' && st.act[z]) { const k = .8 + .2 * Math.sin(now * 2 * Math.PI / 3) + .06 * Math.sin(now * 13); glow(o.bx, o.by - o.h * .62, 110, '120,170,255', .42 * k); }
       else if ((t === 'winch' && !st.win[o.id]) || ((t === 'seat' || t === 'furnace' || t === 'plaque' || t === 'soul') && !st.act[z])) glow(o.bx, o.by - 40, 70, n === 4 ? '255,190,120' : '255,232,190', .16 + .16 * f);
       else if (t === 'relic' && !st.relic[z]) glow(o.bx, o.by - 10, 34, '255,232,190', .3 + .3 * f); }
+    try { const pr = n === 2 && TMAPS[MAPN(n, z)].r469props, L = LOOT2(); if (pr) for (const i in pr) if (!L[z + i]) { const o = pr[i]; glow(o[1] + o[3] / 2, o[2] + o[4] / 2, 46, '255,226,150', .28 + .26 * (.5 + .5 * Math.sin(now * 3 + o[1] * .01))); } } catch (e) {}   // R712：没拿过的箱子物件一点暖光
     ctx.restore(); }
   if (typeof tileAmbientLow === 'function') tileAmbientLow = (orig => function (T, cam, now) { orig.apply(this, arguments); const q = cur(); if (!q) return; const [n, z] = q;
     try { const zm = VZ(), vw = W / zm, vh = H / zm, C = M(n, z);
@@ -304,6 +316,14 @@
     else toast(M(n, z).name + '的' + cfg.mech + '解开了（' + k + ' / 3）· 出口法阵亮了', 2400); }
   async function guard() { if (!window.R427 || T7().hu) return; const p = world.player, back = [PREV.x, PREV.y]; await R427.hu(); if (!T7().hu && p) settle(back[0], back[1]); }
   async function shut(n) { await narrate(CFG[n].gateShut); await say('星旋', CFG[n].gateHint); }
+  // R712：二层 R 格的箱子（地图上画的卷轴 / 信函 / 小木箱）。拿过记在 tw69.f2.loot 里；塔里开箱子有机会带一颗灵晶（r467 的规矩）
+  const LOOT2 = () => { const st = ST(2); return st.loot || (st.loot = {}); };
+  async function loot2(z, i) { const L = LOOT2(), k = z + i, ch = (CHEST[2][z] || [])[i]; if (L[k] || !ch) return; L[k] = 1; const items = ch[2].slice();
+    try { world.actors = world.actors.filter(a => !(a.npc && a.npc.r469loot === k)); } catch (e) {}   // 拿过就把这个点位撤掉（引擎只在进图时按条件摆点位）
+    try { const g = window.GEARFUSE && GEARFUSE.towerGem && GEARFUSE.towerGem(2, 'chest'); if (g && ITEM_DB[g]) items.push([g, 1]); } catch (e) {}
+    try { playSnd('ui_confirm'); } catch (e) {} const out = [];
+    for (const [id, c] of items) { if (id === 'gold') { S.hero.gold += c; out.push('灵石 ×' + c); } else if (ITEM_DB[id]) { addItem(id, c); out.push(ITEM_DB[id].name + ' ×' + c); } }
+    S.flash = .3; S.flashColor = '#ffe9a0'; if (out.length) await showPanel('打开宝箱', out.map(l => '!' + l)); }
   async function relic(n, z) { const st = ST(n); if (st.relic[z]) { await narrate('这件东西已经看过了。'); return; } st.relic[z] = 1; const R = n === 2 && MZ.TXT[2].relics[ZS.indexOf(z)]; if (R) await lines(R); }
   async function boss(n) { const cfg = CFG[n];
     if (!cfg.boss || !TOWER.BOSS[cfg.boss]) { await lines(STELE); return; }
@@ -379,5 +399,5 @@
       lab(); b.onclick = () => { OLD2 = !OLD2; try { localStorage.setItem('gx_r469_old2', OLD2 ? '1' : '0'); } catch (e) {} lab(); toast(OLD2 ? '二层改回旧单张迷宫（记在本机）' : '二层用新三苑', 1800); }; row.appendChild(b); p.appendChild(row); };
     const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r469]')) add(); }).observe(p, { childList: true }); };   // 12-09：面板每次打开都整个重画，盯着补回来
     if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
-  window.R469 = { land, CFG, CHEST, ST, M, MAPN, goZone, solve, tp, cur, FX, MUST, LAST, enter, enterOld, build, buildAll, applyGates, ctr, onCell, get OLD2() { return OLD2; } };
+  window.R469 = { land, CFG, CHEST, ST, M, MAPN, goZone, solve, tp, cur, FX, MUST, LAST, enter, enterOld, build, buildAll, applyGates, ctr, onCell, loot2, LOOT2, get OLD2() { return OLD2; } };
 })();
