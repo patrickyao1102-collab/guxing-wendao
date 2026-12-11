@@ -151,7 +151,8 @@
         if (win === true) { F0()['tw_clear_' + s.n] = 1; try { window.R511 && R511.noteWin && R511.noteWin(s.n); } catch (er) {} } }   // 五、六层入档：塔亮一层、镇妖碑能选下一层、守剑长老发赏、闯塔录、镇妖图卷；「回塔下荒原」由 r472 接着问
       else { partyRevive(.3); backOff(s); toast(LOST, 3000); }
       world.locked = false; return; }
-    if (boss) { await bossMeet(s); world.locked = true; await fadeOut(240); const win = await TOWER.fightBoss(s.n); world.locked = true; S.scene = drawMap;
+    if (boss) { const st = window.R720 ? await R720.pre(name, s, e) : false; if (st === 'skip') { world.locked = false; return; } if (!st) await bossMeet(s);   // R720：有地图演出的层由它接管见面（看过演出 / 打输再来只放最后一句）
+      world.locked = true; await fadeOut(240); const win = await TOWER.fightBoss(s.n); world.locked = true; S.scene = drawMap;
       if (win) { setF(e.set, ns); await fadeIn(240); await bossPrize(s.n); } else { partyRevive(.3); backOff(s); await fadeIn(240); toast(LOST, 3000); }
       world.locked = false; return; }
     const byName = nm => { if (typeof MOB_DB === 'undefined') return null; for (const k in MOB_DB) if (MOB_DB[k].name === nm) return k; return null; };
@@ -246,7 +247,7 @@
         F[flag] = true; (async () => { world.locked = true; world.path = null; world.walkTarget = null; if (flag === 'memorySeen') F.memoryPlaying = true; try { for (const i of ids) await line(s.n, i); } finally { if (flag === 'memorySeen') F.memoryPlaying = false; world.locked = false; } })(); return; } } catch (er) {} }, 600);   // 旧院内室回忆播放时记 memoryPlaying（街坊孩子的点位认它；孩子还没有图）
   // 明雷 / 首领：走近就开打
   setInterval(() => { try { const s = cur(); if (!s || world.locked || (typeof battle !== 'undefined' && battle) || (typeof dialog !== 'undefined' && dialog)) return; const p = world.player; if (!p) return;
-    for (const e of s.g.ev) if ((e.k === 'fight' || e.k === 'boss') && when(e.when, s.ns) && Math.hypot(p.x - e.x, p.y - e.y) < (e.r || 85) + (s.g.sub ? 90 : 0)) { fight(world.mapName, e, e.k === 'boss' || /longnv|fenyu|xuanyue/.test(e.enemy || '')); return; } } catch (er) {} }, 200);
+    for (const e of s.g.ev) if ((e.k === 'fight' || e.k === 'boss') && when(e.when, s.ns) && (Math.hypot(p.x - e.x, p.y - e.y) < (e.r || 85) + (s.g.sub ? 90 : 0) || (e.k === 'boss' && window.R720 && R720.crossed(world.mapName, e, p)))) { /* R720：有地图演出的层，走过殿中线就触发（给镜头留出路程） */ fight(world.mapName, e, e.k === 'boss' || /longnv|fenyu|xuanyue/.test(e.enemy || '')); return; } } catch (er) {} }, 200);
   try { for (const z of 'abc') if (typeof MAP_ZOOM === 'object' && TMAPS['wyt_f2' + z]) MAP_ZOOM['wyt_f2' + z] = ZM; } catch (e) {}   // 二层前三段（r469）一起缩
   // 二层关城街巷 → 第七夜（虎卫值夜）、旧院内室（梅院）
   try { const Bm = TMAPS.wyt_f2b; if (Bm) for (const [k, x, y, nm, t] of [['8', 2908, 1975, '巷口', '巷子深处还亮着一点灯火，像是有人在值夜。'], ['9', 692, 2425, '梅院', '院门虚掩着，里头那间屋子许久没人住了。']]) if (SEG['wyt2_' + k]) { const [c, r] = P(x, y + 20);
