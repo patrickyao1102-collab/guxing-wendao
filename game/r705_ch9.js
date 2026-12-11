@@ -245,12 +245,12 @@
   if (typeof ITEM_DB !== 'undefined') ITEM_DB.k_wbg_token = { name: '万宝谷令牌', key: true, desc: '剑尘长老给的令牌，青玉为底，刻着一柄小剑。凭它进出万宝谷宗门宝库。（剧情物品）' };
   // 9-3 谷口：石碑剑意
   async function s93a() {
-    F().c9_stele = 1; await wait(200);
+    F().c9_stele = 1; await wait(200); focus(760, 1480);   // 镜头带上谷口西边那块石碑（和人一起）
     await L(['山道尽头是一座幽静的深谷。谷口立着一块青石碑，「万宝谷」三个大字铁画银钩。',
       '林雪：这三个字……看久了，眉心都发紧。',
       '星旋：留下这几个字的人，剑道修为比你那个爹还要高出一截。天剑宗的老底子，比我想的厚。',
       '叶孤星：（连你都这么说。）']);
-    quest('万宝谷：向守门长老出示令牌');
+    focus(); quest('万宝谷：向守门长老出示令牌');
   }
   R704.MARK.elder = () => c9() === 2;
   R704.MARK.uncle = () => c9() === 3;
@@ -258,7 +258,7 @@
   R704.hook.guard = async i => { if (c9() !== 2 || F().c9_guard) return false; await guardCheck(); return true; };
   async function guardCheck() { F().c9_guard = 1; await L(['守谷弟子：宝库重地，请出示令牌。', '叶孤星取出剑尘长老给的令牌。守谷弟子仔细看过，退开一步。', '守谷弟子：少宗主，两位师弟师妹，请。']); }
   R704.hook.elder = async () => { if (c9() !== 2) return false;
-    focus(1200, 690); if (world.banner) world.banner.t = 99; const pp = world.player; if (Math.hypot(pp.x - 1200, pp.y - 780) > 60) await mv(pp, 1200, 790, 200); face(pp, 'up');
+    S.hud = false; focus(1200, 690); if (world.banner) world.banner.t = 99; const pp = world.player; if (Math.hypot(pp.x - 1200, pp.y - 780) > 60) await mv(pp, 1200, 790, 200); face(pp, 'up');
     castOut({ yunting: [1110, 830, 'up'], linxue: [1290, 830, 'up'] });
     if (!F().c9_guard) await guardCheck();
     await L(['石门前，白袍老者闭目盘坐，周身气息与整座山谷融成一片。',
@@ -272,7 +272,7 @@
       '白袍老者抬手掐了一道法诀——']);
     await R704.openGate();
     await L(['石门上的剑纹一道道亮起，中缝裂开一线灵光，向两侧缓缓推开。', '守门长老：进去吧。']);
-    castIn(); focus(); F().c9 = 3; quest('万宝谷：进石门，入宝库'); save(); return true; };
+    castIn(); focus(); S.hud = true; F().c9 = 3; quest('万宝谷：进石门，入宝库'); save(); return true; };
   // 9-4 宝库：叔祖
   async function s94() {
     const p = world.player; await wait(200);
@@ -482,9 +482,9 @@
   const mapBgm = () => { setTimeout(() => { try { if (!battle && world.map) playBgm('bgm_shanmen', true); } catch (e) {} }, 300); };
   const A1 = [1650, 1605], A2 = [1930, 1605];   // 两个对手的站位
   async function s98() {
-    await fadeOut(300); await goMapPx('tj_front', 1568, 1532, 'right'); const p = world.player; camSnap(); crowdIn();
+    await fadeOut(300); await goMapPx('tj_front', 1568, 1532, 'right'); if (world.banner) world.banner.t = 99; const p = world.player; camSnap(); crowdIn();
     const C = castOut({ linxue: [A1[0], A1[1], 'right'], yunting: [A2[0], A2[1], 'left'], luochen: [2026, 1532, 'left'] });
-    focus(1790, 1560); await wait(60); await fadeIn(400);
+    focus(1790, 1470); await wait(60); await fadeIn(400);   // 镜头往北抬一点：南边山门牌楼的大屋顶别占半个画面
     await L(['听说云霆师兄和林师姐要在演武广场切磋，不到一盏茶的工夫，四周就围满了弟子。']);
     bub(0, '两个引魂境！这可是头一回！', 1400); await wait(500); bub(5, '我押云霆师兄。', 1400); await wait(500); await bub(2, '我押林师姐！', 1400); await bub(6, '让一让，让一让，我看不见了！', 1300);
     await L(['林雪：云霆，请赐教。', '云霆：师姐请。']);
@@ -544,7 +544,7 @@
   // 落地扬尘（白玉地上一圈灰白的气浪）
   function dust(x, y) { const t0 = nowS(); MFX.push({ t0, dur: .9, draw(k) { const a = 1 - k; ctx.save(); for (let i = 0; i < 9; i++) { const ang = i / 9 * Math.PI * 2, r = 20 + k * 90, px = x + Math.cos(ang) * r, py = y + Math.sin(ang) * r * .35 - k * 10; const g = ctx.createRadialGradient(px, py, 0, px, py, 30 + k * 26); g.addColorStop(0, `rgba(235,232,222,${.5 * a})`); g.addColorStop(1, 'rgba(235,232,222,0)'); ctx.fillStyle = g; ctx.fillRect(px - 60, py - 60, 120, 120); } ctx.restore(); } }); }
   async function s911() {
-    SET_TOD('night'); busy.skip = true; await goMapPx('tj_room', 560, 600, 'down'); busy.skip = false;
+    SET_TOD('night'); busy.skip = true; await goMapPx('tj_room', 560, 600, 'down'); busy.skip = false; if (world.banner) world.banner.t = 99;
     for (const f of world.followers || []) f.hidden = true;
     const xx = act('w_xingxuan', 760, 470, 'left'); xx.alpha = .92; focus(640, 480);
     await fadeIn(700);

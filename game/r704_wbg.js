@@ -87,6 +87,13 @@
     else if (key === 'r704_empty') { const hh = o.w * (im.naturalHeight || im.height) / (im.naturalWidth || im.width); ctx.drawImage(im, o.x, o.y + o.h - hh, o.w, hh); }   // 开了的箱子连箱盖比关着的高：底边对齐、宽度不变（Codex 试走里把它压扁了）
     else ctx.drawImage(im, o.x, o.y, o.w, o.h);
     ctx.restore();
+    // 12-11：石门开了以后门洞是 Codex 图里的一块纯黑——录屏里像缺了一块图。门洞里补一层宝库的幽光（滤色叠在黑上：深青往下渐亮、正中一道光、几点浮游灵光），门开到哪亮到哪
+    if (o.kind === 'gate') { const fr = gateFrame(now); if (fr > 0) { const k = fr / 7, cx = 1200, hw = 97 * k, y0 = 233, y1 = 588; ctx.save(); ctx.beginPath(); ctx.rect(cx - hw, y0, hw * 2, y1 - y0); ctx.clip(); ctx.globalCompositeOperation = 'screen';
+      const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(4,9,14,1)'); g.addColorStop(.6, 'rgba(12,28,36,1)'); g.addColorStop(1, 'rgba(34,62,70,1)'); ctx.fillStyle = g; ctx.fillRect(cx - hw, y0, hw * 2, y1 - y0);
+      const br = .26 + .06 * Math.sin(now * 1.7), r = ctx.createRadialGradient(cx, y1 - 40, 6, cx, y1 - 40, 150); r.addColorStop(0, `rgba(150,215,240,${br})`); r.addColorStop(1, 'rgba(170,230,255,0)'); ctx.fillStyle = r; ctx.fillRect(cx - hw, y0, hw * 2, y1 - y0);
+      for (let i = 0; i < 3; i++) { const sx = cx + (i - 1) * 46 + Math.sin(now * .6 + i) * 6, sg = ctx.createLinearGradient(sx - 14, 0, sx + 14, 0); sg.addColorStop(0, 'rgba(120,200,230,0)'); sg.addColorStop(.5, `rgba(110,190,220,${.08 + .04 * Math.sin(now * 1.3 + i * 2)})`); sg.addColorStop(1, 'rgba(120,200,230,0)'); ctx.fillStyle = sg; ctx.fillRect(sx - 14, y0, 28, y1 - y0); }
+      for (let i = 0; i < 9; i++) { const t = (now * .12 + i * .37) % 1, mx = cx + Math.sin(i * 2.3 + now * .5) * hw * .8, my = y1 - t * (y1 - y0), a = Math.sin(t * Math.PI) * .6; ctx.fillStyle = `rgba(210,245,255,${a})`; ctx.beginPath(); ctx.arc(mx, my, 2.2, 0, 7); ctx.fill(); }
+      ctx.restore(); } }
     // 石门开启：门缝灵光（代码光效）
     if (o.kind === 'gate' && ST.glow > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gx = o.ax, gy = o.ay - 200, k = ST.glow, h = 380 * k;
       const g = ctx.createLinearGradient(gx - 60, 0, gx + 60, 0); g.addColorStop(0, 'rgba(160,230,255,0)'); g.addColorStop(.5, `rgba(235,250,255,${.85 * k})`); g.addColorStop(1, 'rgba(160,230,255,0)');
