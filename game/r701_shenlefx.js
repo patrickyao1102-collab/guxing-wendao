@@ -13,7 +13,9 @@
 //   神罚仙音  84 帧：F30 / 42 / 54 三击（五敌版第一击按 Codex 落点 F30–34 逐人；之后两击由近及远每人晚 1 帧），每击每人 40% 魂伤（同原数值）。
 //   清心曲    42 帧：F23 解异常，F25 回血（35% × 层数加成，同原）；目标 = 气血比例最低的队友（同原），是神乐自己时用「自疗」版。
 //   音障      60 帧：F40 全队护盾（25% × 层数加成，2 / 3 回合，同原）+ R681 的受伤 -15%；之后每人身上挂 48 帧循环，护盾被打穿时放 12 帧碎裂。
-//   寂灭仙曲 144 帧：F72–96 全场去色定格；F90 全体 170% 必中穿透（同原）+ 顿帧 90ms + 轻震屏；F110 全队回 18% 气血（同原）。
+//   寂灭仙曲 144 帧：F72–96「定格」只给背景和人物压饱和度（最多 60%，光层保持原色）；F90 全体 170% 必中穿透（同原）+ 顿帧 90ms + 轻震屏；F110 全队回 18% 气血（同原）。
+//     （12-11 审片：原来整屏去色 + 白光叠成灰白一片 → 压暗打 6 折、泛光降到 0.3、光层亮度 F90–93 满亮后 6 帧内回落到一半，F112 起再回升；月轮星宿颜色和敌人轮廓都看得见）
+//   飘字：放招期间同一目标的伤害 / 暴击字归一组，组内每条晚 0.11 秒、左右竖直错开；不同目标的组上下错层；全屏同时最多 4 组，多的等最早那组散了再出。
 //   万籁归元 120 帧：F84 全队回满（R681 原规则）+ 顿帧 90ms + 轻震屏；凤鸣用 Codex 实战片的整段音轨（5 秒，约 F24 那一声），和画面同时起。
 //   风弦      36 帧：F18 生效。替命施放 48 帧：F30 系命；挂着时每人身上 48 帧同心结循环；触发 24 帧（F3 那一下）。回魂引 72 帧：F48 复起（回 30%）。
 // 施法动作沿用现有本体（P.pose = 'cast'），人物帧不改。技能数值、目标规则不改。
@@ -77,9 +79,9 @@
     return out; }
 
   // ---------- 画一帧 ----------
-  function drawFrame(c, i, L, mp, alpha) { const m = c.m, fr = m && m.fr[i]; if (!fr || !fr[L] || !c.lru) return; if (L === 'b') want(c, i, AHEAD); const e = imgOf(c, L, i), im = e && e.im; if (!im || !im.complete || !im.naturalWidth) return;
+  function drawFrame(c, i, L, mp, alpha, glowK) { const m = c.m, fr = m && m.fr[i]; if (!fr || !fr[L] || !c.lru) return; if (L === 'b') want(c, i, AHEAD); const e = imgOf(c, L, i), im = e && e.im; if (!im || !im.complete || !im.naturalWidth) return;
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = alpha == null ? 1 : alpha; ctx.imageSmoothingEnabled = true;
-    for (const r of fr[L]) { const T = mp[r[0]]; if (!T) continue; const gk = r[9] ? .55 : 1; if (gk !== 1) ctx.globalAlpha = (alpha == null ? 1 : alpha) * gk;
+    for (const r of fr[L]) { const T = mp[r[0]]; if (!T) continue; const gk = r[9] ? (glowK == null ? .55 : glowK) : 1; if (gk !== 1) ctx.globalAlpha = (alpha == null ? 1 : alpha) * gk;
       for (const t of T) ctx.drawImage(im, r[1], r[2], r[3], r[4], t.bx + (r[5] - t.ax) * t.s, t.by + (r[6] - t.ay) * t.s, r[7] * t.s, r[8] * t.s);
       if (gk !== 1) ctx.globalAlpha = alpha == null ? 1 : alpha; }
     ctx.restore(); }
@@ -90,16 +92,31 @@
     let mp = maps(m, cx), lastMap = 0; const remap = () => { const t = NOW(); if (t - lastMap > 250) { lastMap = t; mp = maps(m, cx); } };
     const useTl = opt.tl !== false, dimK = opt.dimK == null ? 1 : opt.dimK;
     const done = new Promise(res => { st.res = res; });
-    const fin = () => { if (!st.end) { st.end = true; if (useTl && b0) { try { if (b0.mono === 'r701') b0.mono = 0; } catch (e) {} } st.res(); } };
+    const fin = () => { if (!st.end) { st.end = true; FTA = Math.max(0, FTA - 1); st.res(); } }; FTA++;
+    const env = i => (opt.env ? opt.env(i) : 1) * (opt.alpha == null ? 1 : opt.alpha);
+    const grayOf = i => opt.gray ? Math.min(.6, ((m.tl[Math.max(0, Math.min(m.n - 1, i))] || [0, 0, 0])[1]) * .6) : 0;
+    const desat = (g, rects) => { if (g <= .01) return; ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.globalAlpha = g; ctx.fillStyle = '#808080';
+      if (rects) for (const u of rects) ctx.fillRect(u.x + (u.ox || 0) - u.h * .45, u.y + (u.oy || 0) - u.h * 1.08, u.h * .9, u.h * 1.15); else ctx.fillRect(0, 0, W, H); ctx.restore(); };
     addFx({ life: 9999, layer: 0, update(f) { if (st.end || B() !== b0) { f.t = f.life; fin(); return; } const i = frame(); if (i >= m.n) { f.t = f.life; fin(); return; }
-        if (useTl && b0) { const tl = m.tl[Math.max(0, i)] || [0, 0, 0]; b0.dim = tl[0] * dimK; if (opt.gray && tl[1] > .5) b0.mono = 'r701'; else if (b0.mono === 'r701') b0.mono = 0; if (tl[2] > .03) { S.flash = Math.max(S.flash || 0, tl[2]); S.flashColor = '#ffffff'; } } },
-      draw() { if (st.end) return; remap(); const i = frame(); if (i >= 0 && i < m.n) drawFrame(c, i, 'b', mp, opt.alpha); } });
-    addFx({ life: 9999, layer: 1, update(f) { if (st.end) f.t = f.life; }, draw() { if (st.end) return; const i = frame(); if (i >= 0 && i < m.n) drawFrame(c, i, 'f', mp, opt.alpha); } });
+        if (useTl && b0) { const tl = m.tl[Math.max(0, i)] || [0, 0, 0]; b0.dim = tl[0] * dimK; if (tl[2] > .03) { S.flash = Math.max(S.flash || 0, tl[2]); S.flashColor = '#ffffff'; } } },
+      draw() { if (st.end) return; remap(); const i = frame(); if (i >= 0 && i < m.n) { desat(grayOf(i)); drawFrame(c, i, 'b', mp, env(i), opt.glowK); } } });   // 先压背景饱和度，再画后层光
+    addFx({ life: 9999, layer: 1, update(f) { if (st.end) f.t = f.life; }, draw() { if (st.end) return; const i = frame(); if (i >= 0 && i < m.n) { const g = grayOf(i); if (g > .01 && b0) desat(g, b0.units.filter(u => u.alive)); drawFrame(c, i, 'f', mp, env(i), opt.glowK); } } });   // 人物身上同样压饱和度，前层光保持原色
     const api = { n: m.n, frame, done, stop: fin, cid,
       until: async fi => { for (let k = 0; k < 400 && !st.end; k++) { const i = frame(); if (i >= fi) return; const ms = st.frz ? st.frz.until - NOW() : (fi - i) * 1000 / FPS - ((NOW() - st.t0 - st.held) % (1000 / FPS)); await sleep(Math.max(4, Math.min(ms, 200))); } },
       hold: ms => { const f = frame(); st.frz = { f, until: NOW() + ms, ms }; } };
     window.R701 && (R701.last = api); return api;
   }
+  // ---------- 飘字分组：放招期间同一目标的伤害 / 暴击字一组，组内错开位置和时间；全屏同时最多 4 组，多的排队 ----------
+  let FTA = 0, curT = null; const FG = new Map(), GL = 750;
+  if (typeof applyDamage === 'function') applyDamage = (o => function (t) { if (!FTA || !t) return o.apply(this, arguments); const pv = curT; curT = t; try { return o.apply(this, arguments); } finally { curT = pv; } })(applyDamage);
+  if (typeof floatText === 'function') floatText = (o => function (x, y) { if (!FTA || !curT || OFF()) return o.apply(this, arguments);
+    const a = [...arguments], t = curT, now = NOW(); let g = FG.get(t);
+    if (!g || now - g.last > GL) { const act = [...FG.entries()].filter(([k, v]) => k !== t && v.last > now - GL).map(([, v]) => v);
+      let start = now; if (act.length >= 4) start = Math.min(...act.map(v => v.last)) + GL;   // 已有 4 组：等最早那组散了再出
+      g = { n: 0, last: start, start, row: act.length % 4 }; FG.set(t, g); }
+    const k = g.n++, at = Math.max(now, g.start + k * 110); g.last = at;
+    a[0] = Math.max(64, Math.min(W - 64, x + (k ? (k % 2 ? 28 : -28) : 0)));   // 靠屏幕边的敌人：字不出画 a[1] = y - g.row * 26 - (k % 3) * 40;
+    if (at - now > 8) { setTimeout(() => o.apply(null, a), at - now); return; } return o.apply(this, a); })(floatText);
   async function ready(cid) { if (OFF()) return false; try { const ok = await Promise.race([loadClip(cid), sleep(6000).then(() => false)]); return !!(ok && CL[cid].ok); } catch (e) { return false; } }
   const hitStop2 = async (pl, ms, shake) => { pl.hold(ms); S.shake = Math.max(S.shake || 0, shake); try { await hitStop(ms); } catch (e) { await sleep(ms); } };
 
@@ -151,7 +168,7 @@
   ALLY2_ACT.shenle.ult = async function (P) {
     if (!(await ready('jm'))) return OLD.ult.apply(this, arguments);
     P.pose = 'cast'; try { await portraitPop(P); } catch (e) {} try { skillBanner('九音录 · 寂灭仙曲', '#fff4d8', '天地无声，神魂寂灭'); } catch (e) {} snd('sfx_charge');
-    const es = aliveEnemies().slice(); const pl = play('jm', { P, E: es }, { gray: true });
+    const es = aliveEnemies().slice(); const pl = play('jm', { P, E: es }, { gray: true, dimK: .6, glowK: .3, env: i => i < 72 ? 1 : i < 90 ? .8 : i < 94 ? 1 : i < 100 ? 1 - (i - 94) / 6 * .5 : i < 112 ? .5 : i < 120 ? .5 + (i - 112) / 8 * .4 : .9 });
     await pl.until(72); snd('sfx_wind', .3);
     await pl.until(90); snd('sfx_ult');   // 爆点不再额外闪白 / 暴击红闪（去色定格里会糊成一片）
     { const qc = battle.quietCrit; battle.quietCrit = true; try { for (const t of es) if (t.alive) { const { d } = dmgCalc(P, t, 1.7, 0); applyDamage(t, d, true, { pierce: true }); } } finally { battle.quietCrit = qc; } }
