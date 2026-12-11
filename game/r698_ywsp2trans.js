@@ -19,7 +19,8 @@
 //   帝威波 / 地裂（从首领脚下扫到我方）：首领端跟首领锚点、我方端跟三人重心，中间线性（横向伸缩 + 纵向错切）。
 // 玩法：P1 第三次砸玉玺（r666 连续打断 3 次 → M.rage）那一刻接管（不再播 r666 的旧「暴怒 + 拔剑」两段），战斗停走（state = yws698），过场完直接进持剑（R666.forceMode）。
 //   帝威波 58 / 60 / 62 帧各打我方一人（叶孤星 / 云霆 / 林雪）：沿用 P1 原暴怒数值 —— 打到只剩 20 血（不致死，防御减 60%），P2 第一剑「最大血 60%」的设计不变。
-//   顿帧：时序表 3 / 53 / 58 / 60 / 62 帧各停 0.1 秒（声音同停）。台词一 = r657 现成配音 ywsm_rage_1；台词二「既然如此——朕，御驾亲征。」还没有配音，只出字幕（缺配音）。
+//   顿帧：时序表 3 / 53 / 58 / 60 / 62 帧各停 0.1 秒（声音同停）。台词一 = r657 现成配音 ywsm_rage_1；台词二「既然如此——朕，御驾亲征。」12-11 傍晚补了配音
+//   （r657/vo/ywsm_t12_qinzheng.mp3，小云雀 3 个候选，见下面「台词二配音」；之前只出字幕）。
 //   帝威（49 帧）起配乐切 P2「七剑出鞘」。
 // P2 待机（Codex「其他 P2 招式没有改造」，旧剑仍烘在其他动作里）：P2 待机 / 受击时，r651 画旧待机那一笔换成新版本体（0155 那张）+ 新七剑 / 帝剑 / 剑阵光层（0155–0202 循环）；
 //   出其他招式时本体照旧（旧剑在动作里），新剑光层 6 帧淡出、回待机再 6 帧淡入（光层可以淡，本体不交叉淡）。
@@ -43,6 +44,18 @@
   const IDLE_L = ['jz', 'j1', 'j2', 'j3', 'j4', 'j5', 'j6', 'j7', 'dijian'], LINE2 = '既然如此——朕，御驾亲征。';
   const LOG = []; const log = (a, o) => { LOG.push(Object.assign({ t: +nowS().toFixed(2), a }, o || {})); if (LOG.length > 500) LOG.shift(); };
   const off = () => { try { return typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode); } catch (e) { return false; } };
+
+  // ---------- 台词二配音（12-11 小云雀 Seed Audio 1.5，挂 ref_yinwushe 参考音 = P1 人形帝王声线，干声，响度 -16 LUFS 同 yws_p1n_* / ywsm_precap；做法见 小云雀配音流程备忘_1211.md）----------
+  // 3 个候选：r657/vo/ywsm_t12_qinzheng_c1..c3.mp3，游戏默认用 L2PICK 那一个（复制成 r657/vo/ywsm_t12_qinzheng.mp3）；三个候选都进测试面板「声音测试」（VOICE_LAB，写法同 r689）。
+  // 键用 ywsm_ 开头 = R657 里的「必念」台词（排队不作废，首领等它快念完才出下一手）；走 R657.vo 单声道排队，字幕随配音一起出（R657 画）。
+  // 小云雀原声句内两处停顿各 1.0–1.3 秒（整句约 5 秒，过场只剩 2.7 秒），剪成「既然如此」后 0.62 秒、「朕」后 0.50 秒 → 整句约 4 秒；没剪的原声在云端 /home/claude/ywsm4/seg/*_orig.wav。
+  const L2KEY = 'ywsm_t12_qinzheng', L2DUR = 4.02, L2PICK = 1;   // L2DUR = 默认候选的时长（秒）
+  const L2DESC = ['冷而慢，压着怒意，像从牙缝里一个字一个字挤出来；朕之后顿半秒；御驾亲征一字一顿，沉稳落地，最后一个字往下收',
+    '平静得可怕，声音压得很低，怒意藏在冷里；既然如此轻而慢，朕加重后停顿，御驾亲征低沉厚重、不紧不慢，像在金殿上宣一道旨',
+    '前半句冷冷带过，带一丝被冒犯后的冷笑，随即收住；朕字沉下去、顿住；御驾亲征比前面更重更慢，杀意和帝王威压都在里面，但不提高音量、不喊'];   // 候选 1–3 的语气（小云雀提示词原话）
+  function l2reg() { try { const A = window.R657, D = A && A.D && A.D.vo; if (!D) return false; if (!D[L2KEY]) D[L2KEY] = ['殷无赦', LINE2, L2DUR]; return true; } catch (e) { return false; } }
+  l2reg();
+  try { const L = window.VOICE_LAB || (window.VOICE_LAB = []); L2DESC.forEach((d, j) => L.push({ group: '殷无赦·转 P2「御驾亲征」配音候选（小云雀 12-11）', name: '既然如此——朕，御驾亲征 候选' + (j + 1) + (L2PICK === j + 1 ? '（游戏默认）' : ''), desc: '“' + LINE2 + '” ' + d, src: 'r657/vo/' + L2KEY + '_c' + (j + 1) + '.mp3' })); } catch (e) {}
 
   // ---------- 预载 ----------
   const R7 = () => !!(window.R702 && R702.owns && R702.owns());   // R702 接管第 94 帧起的剑 / 剑阵 / 帝剑 / 泛光 和 P2 待机
@@ -83,8 +96,11 @@
     if (tl === 49) { try { if (window.R657 && R657.music) R657.music('yws', 1); } catch (e) {} log('bgm'); }
     if (tl === 58) hitHero(0); if (tl === 60) hitHero(1); if (tl === 62) hitHero(2);
     if (tl === 80) X.l2 = 1; }
-  // 台词二（暂无配音，只出字幕）：第 80 帧起，等台词一念完再出（台词一配音 3.2 秒，会念到 99 帧左右）
-  function line2() { if (X.l2 !== 1) return; let busy = false; try { busy = !!(window.R657 && R657.busy && R657.busy()); } catch (e) {} if (busy && X.fi < 140) return; X.l2 = 2; sub(LINE2, 3.4); log('line2', { vo: false, f: X.fi }); }
+  // 台词二：第 80 帧起，等台词一念完再出（台词一配音 3.2 秒，实际约第 91 帧出）。有配音 → R657.vo（字幕跟着配音出；到 140 帧台词一还没念完就交给 R657 排队，必念不丢）；
+  //   R657 不在 / 没登记上 → 只出字幕（旧做法）。配音约 4 秒，会念到过场结束后 1.3 秒左右（P2 开打头一息），R657.holding() 会让首领等它念完再出手。
+  function line2() { if (X.l2 !== 1) return; let busy = false; try { busy = !!(window.R657 && R657.busy && R657.busy()); } catch (e) {} if (busy && X.fi < 140) return; X.l2 = 2;
+    let ok = false; try { const A = window.R657; if (l2reg() && typeof A.vo === 'function') { A.vo(L2KEY); ok = true; } } catch (e) {}
+    if (!ok) sub(LINE2, 3.4); log('line2', { vo: ok, f: X.fi }); }
   function tick() { if (!X) return; const b = B(); if (b !== X.b) { X = null; return; }
     const t = nowS(); let dt = Math.min(.1, Math.max(0, t - X.last)); X.last = t;
     for (let i = X.kb.length - 1; i >= 0; i--) { const q = X.kb[i], a = (t - q.t0) / .42; if (a >= 1) { q.H.ox = 0; X.kb.splice(i, 1); continue; } q.H.ox = 34 * (a < .22 ? Math.sin(a / .22 * Math.PI / 2) : Math.cos((a - .22) / .78 * Math.PI / 2)); }   // 受击后仰：往右推 34 再回来
