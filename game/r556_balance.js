@@ -8,7 +8,7 @@
 // ③ 新招：
 //    形态一（花中人）加「花缚」——花根从地下缠住一人：伤害 0.8，被缚的人下一轮动不了。四手一轮：花刃 / 花缚 / 花刃 / 入梦蓄力→入梦。
 //    形态二（花冢）加「血根汲」——血根扎进全队，按打出伤害的一半回血。五手一轮：刀瓣 / 血根汲 / 刀瓣 / 花葬蓄力→花葬（花开照旧穿插）。
-// ④ 第三阶段「残花 · 噬心」：形态二血掉到一成时触发（一下打穿也会先停在一成，让她变）。
+// ④ 第三阶段「残花 · 噬心」：形态二血掉到一成半时触发（一下打穿也会先停在一成半，让她变；R712 12-11 由一成改一成半）。
 //    全身转成暗血色、红光翻涌；攻击 +25%、速度 +3；每回合出手两次；所有伤害按 60% 吸回（每回合最多回 6% 血，整个阶段最多回 35%）。
 //    两个新招轮着放：「千刃血华」——花刃连斩全队五刀；「噬心」——专挑血最多的人，2.2 倍伤害，吸满。
 //    （残忍形态的正式美术之后让 Codex 画；现在先用定稿花冢加暗血色调和红光顶着。）
@@ -33,6 +33,9 @@
   startBattle = (o => function (cfg) { try { for (const u of (cfg && cfg.enemies) || []) if (JH(u) && !u._r556) { u._r556 = 1; u.maxhp = Math.round(u.maxhp * 2.2); u.hp = u.maxhp;   /* 作者 12-03 03:25：三个阶段都太快 */ u.spd = (u.spd || 10) + 2; u.atk = Math.round(u.atk * 1.5); /* 作者 12-03：有来有回——她一下要打掉一人约两成血 */ setTimeout(() => { try { window.R486HZ && R486HZ.p3load && R486HZ.p3load(); } catch (er) {} }, 8000); } } catch (e) {} return o.apply(this, arguments); })(startBattle);
 
   const alive = b => b.heroes.filter(u => u.alive);
+  // R712（12-11 审计第 22 条，作者 12-03 傍晚定的三条，原来都没改）：进三阶段的血线 15%；两人队不放迷惑；每放一道噬心，她自己掉当前气血的三成
+  const P3LINE = .15, DUO = b => ((b && b.heroes) || []).length <= 2;
+  const selfCost = e => { try { if (!e || !e.alive || e._weak) return; const c = Math.round(e.hp * .3); if (c > 0 && e.hp - c >= 1) { e.hp -= c; floatText(e.x + 40, e.y - e.h * .75, '噬心自损 −' + c, '#ffb0b0', 36); } } catch (er) {} };
   const sumHp = b => b.heroes.reduce((s, u) => s + (u.alive ? u.hp : 0), 0);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   // 打出多少就按比例吸回来
@@ -54,7 +57,7 @@
   applyDamage = (o => function (t, d) { try { if (ABSORB && JH(t) && t._ph2 && !t._p3 && t.alive && typeof battle !== 'undefined' && battle && bothShou(battle, t)) { const lim = Math.round(t.maxhp * .3); if (t.hp - d < lim) { arguments[1] = Math.max(0, t.hp - lim); t._absorbGo = 1; } } } catch (e) {} return o.apply(this, arguments); })(applyDamage);
   applyDamage = (o => function (t, d) { try { if (JH(t) && t._weak && t.alive && d > 0) arguments[1] = d * 10; } catch (e) {} return o.apply(this, arguments); })(applyDamage);   // 虚弱：受到伤害 ×10
   // ④ 一成血：先停在一成，下一手变
-  applyDamage = (o => function (t, d) { try { if (JH(t) && t._ph2 && !t._p3 && !t._p3go && t.alive) { const lim = Math.round(t.maxhp * .1); if (t.hp - d < lim) { arguments[1] = Math.max(0, t.hp - lim); t._p3go = 1; t.gauge = 999; } } } catch (e) {} return o.apply(this, arguments); })(applyDamage);
+  applyDamage = (o => function (t, d) { try { if (JH(t) && t._ph2 && !t._p3 && !t._p3go && t.alive) { const lim = Math.round(t.maxhp * P3LINE) /* R712：作者 12-03 傍晚定的 15%，原来一直是一成 */; if (t.hp - d < lim) { arguments[1] = Math.max(0, t.hp - lim); t._p3go = 1; t.gauge = 999; } } } catch (e) {} return o.apply(this, arguments); })(applyDamage);
 
   // 残忍形态被打死：先喊最后一句（之后 r473 的收场对话照旧）
   applyDamage = (o => function (t) { const was = t && t.alive; const r = o.apply(this, arguments); try { if (was && JH(t) && !t.alive) { if (t._p3 && !t._p3dead) { t._p3dead = 1; VO('jh_p3_death'); SFX('jh_p3death'); }   // 她一死，召出来的梦仆一起枯倒（不然战斗还得接着打小怪）
@@ -121,6 +124,7 @@
   const SHIXIN = async (e, b) => { await voIdle(); let P = e._mark; e._mark = null;
       if (!e._charge) { try { e._lockOff && e._lockOff(); } catch (er) {} e._lockOff = null; floatText(e.x, e.y - e.h * .9, '噬心被打断', '#ffe27a', 44); VO('jh_p3_cut'); try { await narr('蓄力被打断——这一手噬心落空了。'); } catch (er) {} return; }   // 撼山 / 缚 能把蓄力打断（r370 的 _charge）
       e._charge = null; try { e._lockOff && e._lockOff(); } catch (er) {} e._lockOff = null;
+      selfCost(e);   // R712：这一道噬心放出去（没被打断），她掉自己当前气血的三成
       // R561 血柱：第 22 帧砸下＝命中，第 40 帧心飞到树的心核＝吸血
       if (window.R486HZ && R486HZ.r561ok && R486HZ.r561ok()) { H.big('噬心', '#ff2a3a', 76); VO('jiangheng_shixin'); SFX('jh_pillar'); const t0 = performance.now(), X = R486HZ.blood61(P);
         if (X) { await atT(t0, X.hitT); S.flash = .7; S.flashColor = '#ff1a2a'; S.shake = 18; try { playSnd('sfx_hit_heavy', 1); } catch (er) {} const d = P.alive ? lethal(e, P) : 0; if (d) applyDamage(P, d, false, { pierce: true }); setTimeout(() => VO(P.alive ? 'jh_p3_survive' : 'jh_p3_kill'), 900); if (P.alive) floatText(P.x, P.y - P.h - 60, '扛住了', '#9fd3ff', 44);
@@ -135,7 +139,7 @@
     if (FXR('r563')) { R566.hide(e, 2.05); R566.play('r563', 'sanzhu/core', { mode: 'stage' }); await WS(36 / 24); }
     const t0 = performance.now(); let X = null; for (const P of hs) { try { const x = window.R486HZ && R486HZ.blood61 && R486HZ.blood61(P); if (x) X = x; } catch (er) {} }
     await atT(t0, X ? X.hitT : .5); S.flash = .8; S.flashColor = '#ff1a2a'; S.shake = 30; let tot = 0;
-    for (const P of hs) { if (!P.alive) continue; const d = lethal(e, P); applyDamage(P, d, false, { pierce: true }); tot += d; if (P.alive) floatText(P.x, P.y - P.h - 60, '扛住了', '#9fd3ff', 44); }
+    for (const P of hs) { if (!P.alive) continue; const d = lethal(e, P); applyDamage(P, d, false, { pierce: true }); tot += d; selfCost(e); if (P.alive) floatText(P.x, P.y - P.h - 60, '扛住了', '#9fd3ff', 44); }   /* R712：三柱每一道也各掉三成 */
     await atT(t0, X ? X.dur : 1.5); }
   const WEAKHIT = async (e, b) => { await voIdle(); const hs = alive(b); if (!hs.length) return; await H.strike(e, b, pick(hs), '残瓣', .7, 'fx3_slash_gold'); };
 
@@ -181,7 +185,7 @@
     b_shenle: [{ n: '九音录 · 仙音镇魂', t: 1, m: 1.1, st: 1 }, { n: '神 罚 仙 音', t: 2, m: .8 }] };
   const FXR = p => window.R566 && R566.ready(p), WS = t => new Promise(r => setTimeout(r, t * 1000));
   const ctrlHero = (V, k) => { if (!V.alive) return; if (V.bx && V.bx.ctrlImm && V.bx.ctrlImm.n > 0) { floatText(V.x, V.y - V.h - 50, '免控', '#bff0ff', 36); return; } const bf = V.buffs || (V.buffs = {}); if (k === 'fz') { bf.frozen = 1; V.frozenFx = 1; floatText(V.x, V.y - V.h - 50, '冰封', '#bff0ff', 40); try { fx('fx4_ring_ice', { x: V.x, y: V.y, scale: .4, alpha: 1.2 }); } catch (er) {} } else { bf.stun = 1; floatText(V.x, V.y - V.h - 50, '眩晕', '#ffe08a', 40); } V.gauge = 0; };
-  async function mihuo(e, b, A, V) { const hs = alive(b); if (hs.length < 2) return;
+  async function mihuo(e, b, A, V) { const hs = alive(b); if (hs.length < 2 || DUO(b)) return;   /* R712：两人队不放迷惑 */
     /* 作者 06:39：林雪的「冰心」（解控 · 免疫）在身上，迷惑就控不住——反制手段 */ const imm = u => !!(u.bx && u.bx.ctrlImm && u.bx.ctrlImm.n > 0); const can = hs.filter(u => !imm(u));
     if (!can.length) { H.big('迷惑', '#ff9ac0', 64); VO('jiangheng_mihuo'); await sleep(900); for (const u of hs) floatText(u.x, u.y - u.h - 40, '冰心护体 · 迷惑无效', '#bff0ff', 34); await sleep(900); return; }
     if (!A || imm(A)) A = pick(can); const others = hs.filter(x => x !== A); if (!others.length) return; V = V && V.alive && V !== A ? V : pick(others);
@@ -263,7 +267,7 @@
       // 一阶段（花中人）：六手一轮——花缚 / 唤妖（召两只花下小妖：花魇、花缚石狻猊、血蝶魂，场上最多四只）/ 原招 / 迷惑（操控我方一人用他的招打队友）/ 原招 / 原招
       if (!e._ph2 && !e._turnNow) { const t = e.turn % 6, hs = alive(b);
         if (t === 2 && H.addsAlive(b, e).length < 3) { H.big('唤妖', '#ff7a8a', 64); VO('jiangheng_huanyao'); try { playSnd('sfx_ult', .5); } catch (er) {} await sleep(700); const pool = ['tw_huayan', 'tw_shini', 'tw_xuedie'].filter(k => typeof MOB_DB !== 'undefined' && MOB_DB[k]); H.summon(b, e, [pick(pool), pick(pool)].slice(0, 4 - H.addsAlive(b, e).length)); await sleep(500); return true; }
-        if (t === 4 && hs.length >= 2) { const A = pick(hs), V = pick(hs.filter(x => x !== A)); await mihuo(e, b, A, V); return true; } }
+        if (t === 4 && hs.length >= 2 && !DUO(b)) { const A = pick(hs), V = pick(hs.filter(x => x !== A)); await mihuo(e, b, A, V); return true; } }   /* R712：两人队这一手照常出招，不空过 */
       // 二阶段（花冢）：一进来就召梦傀 + 梦仆；之后每三手补两只（场上最多四只），第二波必定是梦傀首领 + 梦仆首领
       /* 二阶段（花冢），作者 12-03 04:56～04:59 定的规矩：
          ① 转阶段先吞掉一阶段没打死的小怪：每只回一成血、攻击 +10%（五回合）
