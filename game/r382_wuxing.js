@@ -47,7 +47,7 @@
   const ST = () => { const f = F(); const s = f.xs || (f.xs = { wins: 0, kills: {}, ke: 0, hi: 0 }); if (!s.kills) s.kills = {}; return s; };
 
   // ---------- 徽记 / 字样（Codex R386 到了就用图，没到先用字）----------
-  const ART = {}; function art(n) { let a = ART[n]; if (!a) { a = ART[n] = { im: new Image(), ok: false }; a.im.onload = () => { a.ok = true; }; a.im.onerror = () => { a.bad = true; }; a.im.src = (n.indexOf('/') > 0 ? n : 'r386/' + n) + '.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(a.im); } catch (e) {} } return a.ok ? a.im : null; }
+  const ART = {}; function art(n) { if (!n) return null;   /* 12-11 查bug：没有图的字（如「被克」）直接写字，不去要不存在的图 */ let a = ART[n]; if (!a) { a = ART[n] = { im: new Image(), ok: false }; a.im.onload = () => { a.ok = true; }; a.im.onerror = () => { a.bad = true; }; a.im.src = (n.indexOf('/') > 0 ? n : 'r386/' + n) + '.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(a.im); } catch (e) {} } return a.ok ? a.im : null; }
   setTimeout(() => { for (const n of ['wx_jin', 'wx_mu', 'wx_shui', 'wx_huo', 'wx_tu', 'txt_ke', 'txt_sheng', 'mk_up', 'mk_down', 'r413/txt_cike']) art(n); }, 9000);
   function emblem(el, x, y, r, a) { if (!el || !WX[el]) return; const im = art('wx_' + el); ctx.save(); if (a != null) ctx.globalAlpha *= a;
     if (im) ctx.drawImage(im, x - r, y - r, r * 2, r * 2);
@@ -73,7 +73,7 @@
   applyDamage = (orig => function (t, d, crit, opts) {
     try { const b = battle, att = b && b.active; if (on(b) && t && t.alive && t.side === 'hero' && att && att.side === 'enemy' && !(opts && opts.noWx)) { const a = unitWx(att), e = unitWx(t);
         const rr = rel(a, e); if (rr > 0) { arguments[1] = d = Math.max(1, Math.round(d * (rr >= 1 ? KE_MULT : CIKE_MULT)));
-          const an = b._actNo || 0; if (t._wxBeiAct !== an) { t._wxBeiAct = an; const x = t.x + (t.ox || 0) + 8, y = t.y - Math.min(t.h || 200, 340) - 50; pop('txt_beike', rr >= 1 ? '被克' : '被次克', x, y, '#ff9a8a', 120); }
+          const an = b._actNo || 0; if (t._wxBeiAct !== an) { t._wxBeiAct = an; const x = t.x + (t.ox || 0) + 8, y = t.y - Math.min(t.h || 200, 340) - 50; pop(null, rr >= 1 ? '被克' : '被次克', x, y, '#ff9a8a', 120); }
           const f = F(); if (!f.wx_tip_bei) { f.wx_tip_bei = 1; b._wxTip = { t0: performance.now(), s: WX[a].n + (rr >= 1 ? '克' : '次克') + WX[e].n + ' —— 它打' + (t.name || '你') + '也更疼。换一把克它的剑，它就克不着你；衣甲、鞋上的「调和」能少挨这一截' }; } } } } catch (e) { console.warn('R382 bei', e); }
     return orig.apply(this, arguments); })(applyDamage);
   function mark(b, att, t, r, a, e) { const an = b._actNo || 0, st = ST(), f = F();
