@@ -86,6 +86,57 @@
       if (gk !== 1) ctx.globalAlpha = alpha == null ? 1 : alpha; }
     ctx.restore(); }
 
+  // ================= R707 · 光效衬底（亮背景上让加色光「亮起来」，光本身不做实）=================
+  // 光层是黑底 RGB 用 lighter 叠加：蓝天白云、亮色山景上加色几乎不显、颜色被洗成白。每帧画光之前，在背景上（人物之前）做三件事：
+  //   ① 局部压暗衬底：同一帧前后两层光按 1/4 分辨率画一张小图 → 灰度 × GAIN → 模糊（半径 BLUR 像素 @1/4）× LIFT，
+  //      背景乘上 (1 − KD × 它)：光周围背景暗一圈柔晕，光就跳出来；光本身不变。
+  //   ② 颜色保真：背景再乘上 (1 − KC × (灰度×GAIN − 光色))（逐通道，≤ 1）：光底下的背景往光的色相上偏，
+  //      加色后保留自己的颜色、不被洗成白（黑处系数 = 1，不出方框）。
+  //   ③ 施法微压暗：寂灭仙曲 / 万籁归元 / 神罚仙音群体版，整段背景（不含人物、UI）再压 CAST，开头 8 帧渐入、最后 12 帧渐回。
+  //   强度按背景亮度自适应：bf = (背景平均亮度 × (1 − 招式自带压暗/2) − L0) / (L1 − L0)，夹在 0–1；暗背景（殷无赦大殿）bf ≈ 0 → 基本不加。
+  //   背景平均亮度：战斗背景图缩到 32×18 算一次（按图缓存；开战 1.2 秒时先算）。
+  // 参数 window.R707 可现场改；window.R707_OFF = true 或网址带 ?r707off → 关掉衬底（光效照旧）。不改素材、不改数值。
+  const UOFF = () => { try { return !!window.R707_OFF || /[?&]r707off\b/.test(location.search); } catch (e) { return false; } };
+  const R7 = window.R707 = Object.assign({ KD: .42, KC: .4, GAIN: 2, BLUR: 6, LIFT: 1.5, CAST: .16, L0: .25, L1: .5, DS: 4 }, window.R707 || {});
+  const LUMC = new Map(); let LC = null;
+  function lumOf(src) { if (!LC) { LC = document.createElement('canvas'); LC.width = 32; LC.height = 18; } const x = LC.getContext('2d', { willReadFrequently: true });
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = '#000'; x.fillRect(0, 0, 32, 18); x.drawImage(src, 0, 0, 32, 18);
+    const d = x.getImageData(0, 0, 32, 18).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]; return s / (d.length / 4) / 255; }
+  function bgLum(b) { const k = b && b.cfg && b.cfg.bg, im = k && typeof IMG !== 'undefined' ? IMG[k] : null, key = k + '|' + (im && im.src || '');
+    if (LUMC.has(key)) return LUMC.get(key); let v = .5;
+    try { if (im) { if (!im.complete || !im.naturalWidth) return .5; v = lumOf(im); } else v = lumOf(ctx.canvas) / Math.max(.3, .85 - (b.dim || 0)); } catch (e) {}   // 没有背景图（渐变底）：量画面
+    LUMC.set(key, v); return v; }
+  const brightK = b => { const L = bgLum(b) * (1 - .5 * Math.min(.6, b.dim || 0)); return Math.max(0, Math.min(1, (L - R7.L0) / Math.max(.01, R7.L1 - R7.L0))); };
+  const HAS_FILTER = (() => { try { const x = document.createElement('canvas').getContext('2d'); x.filter = 'blur(2px)'; return x.filter === 'blur(2px)'; } catch (e) { return false; } })();
+  let UC = null;
+  function ucv() { const ds = Math.max(2, R7.DS || 4), w = Math.max(16, Math.round(W / ds)), h = Math.max(9, Math.round(H / ds));
+    if (!UC || UC.w !== w || UC.h !== h) { const mk = (a, b2) => { const c = document.createElement('canvas'); c.width = a; c.height = b2; return { c, x: c.getContext('2d') }; };
+      UC = { w, h, s: w / W, m: mk(w, h), g: mk(w, h), g2: mk(w, h), d: mk(w, h), c: mk(w, h), t: mk(w, h), q: mk(Math.max(8, w >> 2), Math.max(5, h >> 2)) }; }
+    return UC; }
+  const fill = (o, col, op, a) => { o.x.filter = 'none'; o.x.globalCompositeOperation = op || 'source-over'; o.x.globalAlpha = a == null ? 1 : a; o.x.fillStyle = col; o.x.fillRect(0, 0, o.c.width, o.c.height); };
+  const put = (o, src, op, a, f) => { o.x.globalCompositeOperation = op; o.x.globalAlpha = a; if (f) o.x.filter = f; o.x.drawImage(src.c || src, 0, 0, o.c.width, o.c.height); if (f) o.x.filter = 'none'; };
+  // 通用：画衬底。rects(cb) 逐块回调 cb(img, sx, sy, sw, sh, dx, dy, dw, dh, alpha)（游戏坐标）；cast 0–1 = 施法微压暗进度。在画背景之后、画人物和光之前调用。
+  function underlay(b, rects, cast) { if (UOFF() || !b) return; const bf = brightK(b), kd = R7.KD * bf, kc = R7.KC * bf, cd = (cast || 0) * R7.CAST * (.35 + .65 * bf);
+    if (cd > .004) { ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(.5, cd); ctx.fillStyle = '#000'; ctx.fillRect(-W, -H, W * 3, H * 3); ctx.restore(); }
+    if (kd < .01 && kc < .01) return;
+    const U = ucv(), s = U.s; fill(U.m, '#000'); U.m.x.globalCompositeOperation = 'lighter'; let any = 0;
+    rects((im, sx, sy, sw, sh, dx, dy, dw, dh, a) => { if (a <= .003) return; U.m.x.globalAlpha = Math.min(1, a); U.m.x.drawImage(im, sx, sy, sw, sh, dx * s, dy * s, dw * s, dh * s); any = 1; });
+    if (!any) return;
+    fill(U.g, '#000'); put(U.g, U.m, 'source-over', 1); fill(U.g, '#808080', 'saturation');                       // 灰度（亮度）
+    fill(U.g2, '#000'); for (let k = R7.GAIN; k > .001; k -= 1) put(U.g2, U.g, 'lighter', Math.min(1, k));          // × GAIN
+    fill(U.d, '#000');                                                                                               // 模糊外扩 × LIFT
+    if (HAS_FILTER) { for (let k = R7.LIFT; k > .001; k -= 1) put(U.d, U.g2, 'lighter', Math.min(1, k), 'blur(' + R7.BLUR + 'px)'); }
+    else { fill(U.q, '#000'); U.q.x.imageSmoothingEnabled = true; put(U.q, U.g2, 'source-over', 1); U.d.x.imageSmoothingEnabled = true; for (let k = R7.LIFT; k > .001; k -= 1) put(U.d, U.q, 'lighter', Math.min(1, k)); }
+    fill(U.t, '#fff'); if (kd >= .01) put(U.t, U.d, 'difference', kd);                                                // 1 − KD·D
+    if (kc >= .01) { fill(U.c, '#fff'); put(U.c, U.g2, 'difference', kc); put(U.c, U.m, 'lighter', kc); put(U.t, U.c, 'multiply', 1); }   // × (1 − KC·(G − 光色))
+    ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true; ctx.drawImage(U.t.c, 0, 0, W, H); ctx.restore(); }
+  // R701 片段的逐块遍历（前后两层一起算衬底）
+  function clipRects(c, i, mp, alpha, glowK) { return cb => { const fr = c.m && c.m.fr[i]; if (!fr || !c.lru) return;
+    for (const L of ['b', 'f']) { if (!fr[L]) continue; const e = imgOf(c, L, i), im = e && e.im; if (!im || !im.complete || !im.naturalWidth) continue;
+      for (const r of fr[L]) { const T = mp[r[0]]; if (!T) continue; const a = alpha * (r[9] ? (glowK == null ? .55 : glowK) : 1);
+        for (const t of T) cb(im, r[1], r[2], r[3], r[4], t.bx + (r[5] - t.ax) * t.s, t.by + (r[6] - t.ay) * t.s, r[7] * t.s, r[8] * t.s, a); } } }; }
+  if (typeof startBattle === 'function') startBattle = (o => function () { const r = o.apply(this, arguments); setTimeout(() => { try { if (B()) bgLum(B()); } catch (e) {} }, 1200); return r; })(startBattle);   // 开战时先量背景亮度
+
   // ---------- 播放：返回 { until(帧), hold(ms), done } —— 帧时钟按 performance.now，顿帧时画面停在当帧 ----------
   function play(cid, cx, opt = {}) { const c = CL[cid], m = c.m, b0 = B(); const st = { t0: NOW(), held: 0, frz: null, end: false };
     const frame = () => { const t = NOW(); if (st.frz) { if (t < st.frz.until) return st.frz.f; st.held += st.frz.ms; st.frz = null; } return Math.floor((t - st.t0 - st.held) * FPS / 1000 + 1e-6); };
@@ -99,7 +150,7 @@
       if (rects) for (const u of rects) ctx.fillRect(u.x + (u.ox || 0) - u.h * .45, u.y + (u.oy || 0) - u.h * 1.08, u.h * .9, u.h * 1.15); else ctx.fillRect(0, 0, W, H); ctx.restore(); };
     addFx({ life: 9999, layer: 0, update(f) { if (st.end || B() !== b0) { f.t = f.life; fin(); return; } const i = frame(); if (i >= m.n) { f.t = f.life; fin(); return; }
         if (useTl && b0) { const tl = m.tl[Math.max(0, i)] || [0, 0, 0]; b0.dim = tl[0] * dimK; if (tl[2] > .03) { S.flash = Math.max(S.flash || 0, tl[2]); S.flashColor = '#ffffff'; } } },
-      draw() { if (st.end) return; remap(); const i = frame(); if (i >= 0 && i < m.n) { desat(grayOf(i)); drawFrame(c, i, 'b', mp, env(i), opt.glowK); } } });   // 先压背景饱和度，再画后层光
+      draw() { if (st.end) return; remap(); const i = frame(); if (i >= 0 && i < m.n) { if (opt.under !== false) try { underlay(b0, clipRects(c, i, mp, env(i), opt.glowK), opt.cast ? Math.min(1, i / 8, (m.n - 1 - i) / 12) : 0); } catch (e) {} desat(grayOf(i)); drawFrame(c, i, 'b', mp, env(i), opt.glowK); } } });   // 先压背景饱和度，再画后层光
     addFx({ life: 9999, layer: 1, update(f) { if (st.end) f.t = f.life; }, draw() { if (st.end) return; const i = frame(); if (i >= 0 && i < m.n) { const g = grayOf(i); if (g > .01 && b0) desat(g, b0.units.filter(u => u.alive)); drawFrame(c, i, 'f', mp, env(i), opt.glowK); } } });   // 人物身上同样压饱和度，前层光保持原色
     const api = { n: m.n, frame, done, stop: fin, cid,
       until: async fi => { for (let k = 0; k < 400 && !st.end; k++) { const i = frame(); if (i >= fi) return; const ms = st.frz ? st.frz.until - NOW() : (fi - i) * 1000 / FPS - ((NOW() - st.t0 - st.held) % (1000 / FPS)); await sleep(Math.max(4, Math.min(ms, 200))); } },
@@ -131,7 +182,7 @@
     const one = es0.length === 1, cid = (SFA() ? 'sfA' : 'sfB') + (one ? '1' : '5');
     if (!(await ready(cid))) return OLD.shenfa.apply(this, arguments);
     P.pose = 'cast'; try { await portraitPop(P); } catch (e) {} try { skillBanner('神 罚 仙 音', '#e6d8ff', '漫天音符 · 自上压落'); } catch (e) {} snd('sfx_charge', .7);
-    const es = es0.slice(); const pl = play(cid, { P, E: es });
+    const es = es0.slice(); const pl = play(cid, { P, E: es }, { cast: !one });
     const firstAt = i => one ? 30 : 30 + Math.min(i, 4);
     for (const [w, base] of [[0, 30], [1, 42], [2, 54]]) {
       const at = es.map((t, i) => w === 0 ? firstAt(i) : base + Math.min(i, 4)); let f0 = Math.min(...at);
@@ -168,7 +219,7 @@
   ALLY2_ACT.shenle.ult = async function (P) {
     if (!(await ready('jm'))) return OLD.ult.apply(this, arguments);
     P.pose = 'cast'; try { await portraitPop(P); } catch (e) {} try { skillBanner('九音录 · 寂灭仙曲', '#fff4d8', '天地无声，神魂寂灭'); } catch (e) {} snd('sfx_charge');
-    const es = aliveEnemies().slice(); const pl = play('jm', { P, E: es }, { gray: true, dimK: .6, glowK: .3, env: i => i < 72 ? 1 : i < 90 ? .8 : i < 94 ? 1 : i < 100 ? 1 - (i - 94) / 6 * .5 : i < 112 ? .5 : i < 120 ? .5 + (i - 112) / 8 * .4 : .9 });
+    const es = aliveEnemies().slice(); const pl = play('jm', { P, E: es }, { cast: true, gray: true, dimK: .6, glowK: .3, env: i => i < 72 ? 1 : i < 90 ? .8 : i < 94 ? 1 : i < 100 ? 1 - (i - 94) / 6 * .5 : i < 112 ? .5 : i < 120 ? .5 + (i - 112) / 8 * .4 : .9 });
     await pl.until(72); snd('sfx_wind', .3);
     await pl.until(90); snd('sfx_ult');   // 爆点不再额外闪白 / 暴击红闪（去色定格里会糊成一片）
     { const qc = battle.quietCrit; battle.quietCrit = true; try { for (const t of es) if (t.alive) { const { d } = dmgCalc(P, t, 1.7, 0); applyDamage(t, d, true, { pierce: true }); } } finally { battle.quietCrit = qc; } }
@@ -182,7 +233,7 @@
   function installR681() { const R = window.R681; if (!R || !R.FX || R.FX.__r701) return !!(R && R.FX && R.FX.__r701); const F = R.FX, O = Object.assign({}, F); F.__r701 = 1;
     F.wanlai = async function (P, apply) { if (!(await ready('wl'))) return O.wanlai.apply(this, arguments);
       P.pose = 'cast'; try { await portraitPop(P); } catch (e) {} try { skillBanner('九音录 · 万籁归元', '#fff4d8', '万籁归于一音 · 伤尽愈'); } catch (e) {} snd('sfx_heal', .6);
-      const pl = play('wl', { P }); try { if (phoenix) { phoenix.currentTime = 0; phoenix.volume = .85; phoenix.play().catch(() => {}); } } catch (e) {}
+      const pl = play('wl', { P }, { cast: true }); try { if (phoenix) { phoenix.currentTime = 0; phoenix.volume = .85; phoenix.play().catch(() => {}); } } catch (e) {}
       await pl.until(84); snd('sfx_heal', .8); apply(); await hitStop2(pl, 90, 6); LOG.push(['wanlai']);
       await pl.until(112); P.pose = null; await pl.done; try { dimTo(0, 250); } catch (e) {} };
     F.fengxian = async function (P, u, apply) { if (!(await ready('fx'))) return O.fengxian.apply(this, arguments);
@@ -216,5 +267,5 @@
   // 新循环在时，旧 R77「音律墙」护罩不再叠画（只在画这个人时临时藏起护盾，画完放回）
   if (typeof drawUnit === 'function') drawUnit = (o => function (u) { const hs = u && u.bx && u.bx.hs; if (hs && hs.r701 && !OFF() && CL.yzl && CL.yzl.ok) { u.bx.hs = undefined; try { return o.apply(this, arguments); } finally { u.bx.hs = hs; } } return o.apply(this, arguments); })(drawUnit);
 
-  window.R701 = { CL, loadClip, loadMeta, play, maps, LOG, OLD, installR681 };
+  window.R701 = { CL, loadClip, loadMeta, play, maps, LOG, OLD, installR681, underlay, bgLum, brightK };
 })();
