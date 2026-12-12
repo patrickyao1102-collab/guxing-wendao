@@ -107,6 +107,14 @@
   // 每帧：离开殷无赦 P1（暴怒转 P2、超时进 P3、战斗结束）就把本体动作收掉；B4 硬直循环只在 r666 还在硬直 / 暴怒待发时留着
   setInterval(() => { try { const b = B(), M = b && b._r666; if (!BODY) return; if (!M || !M.lock || M.mode !== 'tide') { BODY = null; return; } } catch (e) {} }, 200);
 
+  // ---------- 作者 12-12：技能列表里能打断灵潮的技能（R666.BREAK_K 白名单）图标右上角加小「断」字：只在殷无赦 P1 托玺（灵潮）战里显示 ----------
+  const BADGE = [125, 13];   // 相对技能行左上角（= 图标右上角）
+  if (typeof drawBattleMenu === 'function') drawBattleMenu = (o => function () { const r = o.apply(this, arguments);
+    try { const b = B(), M = b && b._r666, R6 = window.R666; if (!M || M.mode !== 'tide' || !M.lock || !b.menu || !b.menu.sub || !b.P || !R6 || !R6.canBreak || typeof skillRects !== 'function') return r;
+      const L = skillRects(); b.menu.sub.forEach((it, i) => { const q = L[i]; if (!q || q.w < 40 || q.x < -1000 || !R6.canBreak(b.P, it.k)) return; const x = q.x + BADGE[0], y = q.y + BADGE[1];
+        ctx.save(); ctx.fillStyle = '#7a1010'; ctx.strokeStyle = '#ffd86a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.font = `bold 15px ${typeof BRUSH !== 'undefined' ? BRUSH : 'serif'}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff2c0'; ctx.fillText('断', x, y + 1); ctx.restore(); }); } catch (e) {}
+    return r; })(drawBattleMenu);
   window.R722T = { crash, hitAt, shatter, regain, stopBody, preAll, ready: () => { if (!preAll()) return false; for (const p in IM) if (!(IM[p].complete && IM[p].naturalWidth)) return false; return true; },
     body: () => BODY && BODY.k, live: () => LIVE.map(o => o.k), meta: () => MJ, OFF };
 })();

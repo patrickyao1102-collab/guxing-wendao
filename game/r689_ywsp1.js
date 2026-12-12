@@ -26,6 +26,8 @@
 
   const CFG = { MAX: 5, W: { zhao: 50, zhi: 25, fu: 25 }, RED_SOL: .05, RED_XW: .2, RED_WZ: .1, RED_CAP: .6, SEAL_TURNS: 2, FU_ACTS: 2, FU_ATK: 2, FU_SPD: 1.5, BURST: .8, WZ_HEAL: .025, LOCK_GAUGE: -45, DZ_EVERY: 4 };
   CFG.W.dzhi = 10;   // R692：大圣旨「朕言即律」进 P1 随机池（权重低；距上次大圣旨至少 4 次首领出手；不与单体圣旨相连）
+  // R722（作者 12-12 灵潮最终机制）：圣旨·禁仙术不再随机放——开场第一手固定放一次全团「朕言即律」，之后只在我方「太早打断」灵潮时按概率放（r666 置 P.dzNext）；单体圣旨也退出随机池
+  CFG.W.zhi = 0; CFG.W.dzhi = 0; CFG.OPEN_DZ = true;
   // 阴兵：art = r666/e 下现成的图（zu 阴卒 / qi 阴骑 / xiaowei 校尉）；tint = 没有专属图的暂借色相滤镜（TODO 美术）
   const TYPES = {
     zu: { n: '阴卒', art: 'zu', ct: 'zu', w: 22, hp: 1.2, h: 240, sk: ['阴枪突刺'], m: 1 },
@@ -210,13 +212,14 @@
     if (a === 'zhi') return P.last !== 'zhi' && P.last !== 'dzhi' && !!zhiTarget(b);
     if (a === 'dzhi') return P.last !== 'zhi' && P.last !== 'dzhi' && P.acts - P.bigAt >= CFG.DZ_EVERY && !!zhiTarget(b);
     if (a === 'fu') return n >= 2 && !P.fu; return false; }
-  function pickAct(b, P, list) { const L = list.filter(a => legal(b, P, a)); if (!L.length) return null; const tot = L.reduce((s, a) => s + CFG.W[a], 0); let r = Math.random() * tot; for (const a of L) { r -= CFG.W[a]; if (r <= 0) return a; } return L[L.length - 1]; }
+  function pickAct(b, P, list) { const L = list.filter(a => (CFG.W[a] || 0) > 0 && legal(b, P, a)); if (!L.length) return null; const tot = L.reduce((s, a) => s + CFG.W[a], 0); let r = Math.random() * tot; for (const a of L) { r -= CFG.W[a]; if (r <= 0) return a; } return L[L.length - 1]; }
   const RUN = { zhao: doZhao, zhi: doZhi, fu: doFu, dzhi: doDzhi };
   async function bossAct(e, b) { const P = st(b); if (!P) return null; P.acts++;
     await vIdle(8000); if (B() !== b) return null;   // 上一句（r666 灵潮 / 打断 / 开场台词等，开场可能连着两句）念完再出招喊话
     // 兵符 / 巫祝护持：按首领出手计
     if (P.fu && --P.fu.n <= 0) { P.fu = null; for (const u of P.sol) applyFu(u, false); log('fuEnd'); }
     if (P.wz > 0) P.wz--;   // 巫祝护持只管到首领下一次出手
+    if ((CFG.OPEN_DZ && !P.openDz) || P.dzNext) { const why = P.openDz ? 'early' : 'open'; P.openDz = 1; P.dzNext = 0; if (zhiTarget(b)) { log('dzForce', { why }); await doDzhi(b, P, e); P.last = 'dzhi'; return 'dzhi'; } }   // R722：开场 / 太早打断后的全团禁仙术
     const n = solAlive(P).length; let a = null;
     if (n >= CFG.MAX) {
       if (P.warned) { P.warned = false; await doBurst(b, P, e); P.last = 'burst'; return 'burst'; }
