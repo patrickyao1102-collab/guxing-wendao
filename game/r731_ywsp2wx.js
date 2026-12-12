@@ -104,13 +104,16 @@
     const K = CFG.SW_K; ctx.drawImage(im, x - 32 * K, y - 77 * K, 64 * K, 154 * K); ctx.restore(); }
   function drawTag(s, x, y) { const D = s.D, u = s.u, c = COL[D.el || D.ce], t = nowS(); ctx.save();
     // 属性字
-    ctx.font = `34px ${BRUSH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const top = y - 77 * CFG.SW_K; textOutline(D.n, x, Math.max(150, top - 40), c, '#1a0a00', 6);
+    ctx.font = `34px ${BRUSH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const top = y - 77 * CFG.SW_K;
+    // R731d（作者 12-13）：大悬浮剑的字和血条挡住了剑柄、剑格 → 大剑时挪到剑身右侧（剑格下方、不压剑）
+    const BIGT = big(D.slot), lx = BIGT ? x + 105 : x, ly = BIGT ? y - 60 : Math.max(150, top - 40);
+    textOutline(D.n, lx, ly, c, '#1a0a00', 6);
     // 血条
-    const w = 120, h = 9, bx = x - w / 2, by = Math.max(150, top - 40) + 22, k = Math.max(0, Math.min(1, u.hp / u.maxhp));
+    const w = 120, h = 9, bx = lx - w / 2, by = ly + 22, k = Math.max(0, Math.min(1, u.hp / u.maxhp));
     ctx.fillStyle = 'rgba(10,6,4,.75)'; ctx.fillRect(bx - 2, by - 2, w + 4, h + 4); ctx.fillStyle = c; ctx.fillRect(bx, by, w * k, h);
     ctx.strokeStyle = 'rgba(255,240,200,.6)'; ctx.lineWidth = 1; ctx.strokeRect(bx - 2, by - 2, w + 4, h + 4);
     // 自爆倒数：还剩几次行动
-    if (s.i < 6) { const left = Math.max(0, CFG.LIFE - s.acts); ctx.font = `16px ${FONT}`; ctx.fillStyle = left <= 2 ? `rgba(255,120,100,${.7 + .3 * Math.sin(t * 8)})` : '#e8dcc0'; ctx.fillText('爆 ' + left, x + w / 2 + 22, by + 5); }
+    if (s.i < 6) { const left = Math.max(0, CFG.LIFE - s.acts); ctx.font = `16px ${FONT}`; ctx.fillStyle = left <= 2 ? `rgba(255,120,100,${.7 + .3 * Math.sin(t * 8)})` : '#e8dcc0'; ctx.fillText('爆 ' + left, lx + w / 2 + 22, by + 5); }
     // 选中
     const b = B(); if (b && (b.pickSel === u)) { ctx.strokeStyle = `rgba(255,242,192,${.7 + .3 * Math.sin(t * 7)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y + 77 * CFG.SW_K - 6, 56, 16, 0, 0, 7); ctx.stroke(); }
     ctx.restore(); }
