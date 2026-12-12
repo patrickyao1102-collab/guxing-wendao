@@ -602,7 +602,7 @@
     let turn = 0;
     foe.ai = async (e, b) => { turn++; const t = b.heroes.find(u => u.alive); if (!t) return true;
       if (turn % 2 === 1 && !SPAR.zy) { SPAR.zy = 1; floatText(e.x + 40, e.y - e.h - 40, '紫云护罩', '#d8b4ff', 44); snd('sfx_charge', .6); await sleep(500); }
-      const big = turn % 2 === 1; floatText(W / 2, 220, big ? '天剑三式·寒星' : '天剑二式·群星', '#cfeeff', 60, 1.1, typeof BRUSH !== 'undefined' ? BRUSH : FONT); snd(big ? 'sfx_ice' : 'sfx_sword_ring', .9); await sleep(550);
+      const big = turn % 2 === 1; floatText(W / 2, 220, big ? '天剑三式·杀星' : '天剑二式·群星', '#cfeeff', 60, 1.1, typeof BRUSH !== 'undefined' ? BRUSH : FONT); snd(big ? 'sfx_ice' : 'sfx_sword_ring', .9); await sleep(550);
       try { fx(big ? 'fx4_ring_ice' : 'fx3_slash_gold', { x: t.x, y: t.y - t.h * .5, scale: big ? .7 : 1.1, alpha: 1.3 }); } catch (x) {}
       const d = Math.round(t.maxhp * (big ? .16 : .1)); b.active = e; applyDamage(t, d, false); S.shake = big ? 12 : 6; await sleep(650); return true; };
     const pr = startBattle({ title: '演武广场 · 切磋', bg: 'bg_plaza', enemies: [foe], party: ['yunting'], exp: 0, gold: 0, normalBgm: true, cannotLose: true, noWx: true });   // noWx：云霆单人切磋，不出叶孤星星痕剑那个「换星纹」

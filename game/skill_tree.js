@@ -77,7 +77,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
         ['辅助', [N('qianggong', 'qianggong', '强攻'), N('jifeng', 'jifeng', '疾风'), N('boming', 'boming', '搏命')]],
         ['秘传', [N('yunlei', 'yunlei', '云雷踏影')]]] },
     linxue: { title: '天剑诀', gongfa: 'tianjian', ult: N('ult', 'daxue', '大雪纷飞', { name: '大雪纷飞', cost: '怒气 100', desc: '漫天风雪冰封全体敌人' }),
-      cols: [['剑式', [N('dianxing', 'dianxing', '点星'), N('qunxing', 'qunxing', '群星'), N('shaxing', 'shaxing', '寒星')]],
+      cols: [['剑式', [N('dianxing', 'dianxing', '点星'), N('qunxing', 'qunxing', '群星'), N('shaxing', 'shaxing', '杀星')]],
         ['辅助', [N('shuangjia', 'shuangjia', '霜甲'), N('bingxin', 'bingxin', '冰心'), N('bingdun', 'bingdun', '冰盾')]],
         ['秘传', [N('bingfeng', 'bingfeng', '冰封')]]] },
     shenle: { title: '九音录', gongfa: 'jiuyin', ult: N('ult', 'tianlai', '寂灭仙曲', { name: '九音录·寂灭仙曲', cost: '怒气 100', desc: '一曲寂灭，音杀全场' }),
@@ -109,7 +109,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
       return { name: xd.name, cost: xd.cost ? '灵力 ' + xd.cost : '不耗灵力', desc: xd.desc, lore: xd.lore, learned: ok, why: bk ? (lvNeedText(xd.lv) + '，持《' + xd.name + '》' + (xd.kind === 'mi' ? '秘传' : '辅助') + '参悟（' + (xd.shopTxt || '典籍阁 ' + (xd.kind === 'mi' ? 1200 : 600) + ' 灵石') + '）') : (xd.why || lvNeedText(xd.lv) + '领悟'), max: xd.max || 5, tier: Math.max(1, LV()[key(who, n.id)] || 1), book: bk && !ok ? { item: bid, lvok, has: itemCount(bid) > 0, lv: xd.lv } : null }; }
     if (who === 'hero' && n.id === 'sun') { const sd = SKILL_DB.sun || {}; return { name: sd.name || n.name, cost: '灵力 ' + (sd.cost || 80), desc: sd.desc || n.desc, learned: !!(S.flags && S.flags.sun_unlocked), why: '解锁条件：无上境', max: 1, tier: 1 }; }
     if (who === 'hero') { src = SKILL_DB[n.id] || {}; learned = S.hero.skills.includes(n.id); why = src.lv ? lvNeedText(src.lv) + '领悟' : '剧情中领悟'; if (!learned && window.SK_REQ_TXT) { const rq = SK_REQ_TXT(n.id); if (rq) why = (src.lv ? lvNeedText(src.lv) + '，' : '') + rq; } }
-    else if (who === 'yunting' || who === 'linxue') { src = Object.assign({}, ALLY_SKILLS[n.id] || {}); if (who === 'linxue' && n.id === 'shaxing') { src.name = '杀星·寒星'; src.desc = '杀星的寒冰版：单体 230%，冻结中的目标再 +50%'; } learned = S.hero.lv >= (src.lv || 0); why = lvNeedText(src.lv || 1) + '领悟'; }
+    else if (who === 'yunting' || who === 'linxue') { src = Object.assign({}, ALLY_SKILLS[n.id] || {}); if (who === 'linxue' && n.id === 'shaxing') { src.name = '杀星'; src.desc = '杀星的寒冰版：单体 230%，冻结中的目标再 +50%'; } learned = S.hero.lv >= (src.lv || 0); why = lvNeedText(src.lv || 1) + '领悟'; }
     else { src = (ALLY2_SKILLS[who] || {})[n.id] || {}; learned = true; }
     const solo = TREE[who].solo, mx = solo ? 1 : MAXT(who, n.id);
     return { name: (solo ? n.short : src.name) || n.short, cost: solo ? '随时可放' : (src.rage ? '怒气 ' + src.rage : '灵力 ' + (src.cost || 0)), desc: n.d || src.desc || '', lore: window.SK4 && SK4.LORE[n.id] || '', learned, why, max: mx, tier: solo ? 1 : Math.max(1, LV()[key(who, n.id)] || 1), solo };
