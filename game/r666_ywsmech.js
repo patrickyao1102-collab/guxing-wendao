@@ -477,7 +477,8 @@
         if (!M.noheal) continue; if (!u.alive) { u._r666dead = 1; continue; }
         const c = M.caps.has(u) ? M.caps.get(u) : u.hp; if (u.hp > c) { u.hp = c; if (!u._r666nt || nowS() - u._r666nt > 1.2) { u._r666nt = nowS(); ft(u, '禁疗', '#ff7a7a', 36); } } M.caps.set(u, Math.min(c, u.hp)); }
       // 狂暴
-      if (M.enT0 && !M.enraged) { const left = ENRAGE - (nowS() - M.enT0); if (left <= ENRAGE_WARN && !M.enWarn) { M.enWarn = true; line('ywsm_enrage_warn'); LOG.push(['enrageWarn']); if (!M.soft) { M.soft = { spd: e.spd, atk: e.atk }; e.spd = e.spd * SOFT_SPD; e.atk = Math.round(e.atk * SOFT_ATK); try { floatText(e.x + 40, e.y - 360, '狂暴', '#ff7a6a', 56, 1.3, BRUSH); } catch (er) {} } } if (left <= 0) enrage(b, M); }
+      // R737b：首领已倒（或场上敌人全灭）就不再走狂暴计时——实测首领死后计时照走、把全队杀了判负
+      if (M.enT0 && !M.enraged && e.alive && !(b && b.enemies && !b.enemies.some(x => x && x.alive))) { const left = ENRAGE - (nowS() - M.enT0); if (left <= ENRAGE_WARN && !M.enWarn) { M.enWarn = true; line('ywsm_enrage_warn'); LOG.push(['enrageWarn']); if (!M.soft) { M.soft = { spd: e.spd, atk: e.atk }; e.spd = e.spd * SOFT_SPD; e.atk = Math.round(e.atk * SOFT_ATK); try { floatText(e.x + 40, e.y - 360, '狂暴', '#ff7a6a', 56, 1.3, BRUSH); } catch (er) {} } } if (left <= 0) enrage(b, M); }
       // 护命：被保护的人自己的回合开始时减一
       if (b.state === 'menu' && b.active && b.active !== act0 && b.active._r666hm > 0) b.active._r666hm--;
       // P2→P3 变身开始那一刻：固定再扣全队 10%（必中）

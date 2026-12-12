@@ -11,7 +11,7 @@
 // 要撤掉：从 index.html 里删掉这一个文件的引用即可（主文件里的 GXLV / GXLVO / lvNeedText 会照老样子走）。
 (function () {
   if (window.GX_LV10 || typeof realmOf !== 'function' || typeof lvOfRealm !== 'function' || typeof ITEM_DB === 'undefined' || typeof SKILL_DB === 'undefined') return;
-  const CN9 = '一二三四五六七八九', BIG = ['练气', '凝丹', '引魂', '归元', '灵台', '洞虚', '万劫', '法相', '无上'];
+  const CN9 = '一二三四五六七八九', BIG = ['练气', '凝丹', '引魂', '归元', '灵台', '洞虚', '法相', '万劫', '无上'];
   const C = n => { n = +n || 0; return n <= 9 ? n : n + Math.floor((n - 1) / 9); };   // 老表上的数字 → 新表上同一个境界的数字（10「凝丹一重」→ 11，19「引魂一重」→ 21）
   const O = n => { n = +n || 0; return n - Math.floor(n / 10); };                      // 新表 → 老表（圆满算九重：10 → 9，20 → 18）
   window.GX_LVC = C; window.GX_LVOLD = O; window.GX_LV10 = 1;

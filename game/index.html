@@ -3979,9 +3979,9 @@ part6 = async function () {
 // 广场组队 → 宗主居所赠宝 → 突破凝丹 → 山门送别 → 山外树林（妖狼、犀牛、烈焰妖豹，救下林溪）
 // → 青阳镇林府 → 黑风谷 → 黑风寨（周虎、方烈、魔族高手）→ 云霆重伤、突破凝丹二重、兑换星罗
 S.flags = S.flags || {};
-// 境界（原著九境）：练气 → 凝丹 → 引魂 → 归元 → 灵台 → 洞虚 → 万劫 → 法相 → 无上，每境九重
-realmOf = function (lv) { const CN9 = '一二三四五六七八九'; const big = ['练气', '凝丹', '引魂', '归元', '灵台', '洞虚', '万劫', '法相', '无上']; const i = Math.min(big.length - 1, Math.floor((lv - 1) / 9)); return big[i] + CN9[(lv - 1) % 9] + '重'; };
-lvOfRealm = function (r) { const CN9 = '一二三四五六七八九'; const big = ['练气', '凝丹', '引魂', '归元', '灵台', '洞虚', '万劫', '法相', '无上']; for (let i = 0; i < big.length; i++) if (r.startsWith(big[i])) { const m = CN9.indexOf(r[big[i].length]); if (m >= 0) return i * 9 + m + 1; if (/初期/.test(r)) return i * 9 + 1; if (/中期/.test(r)) return i * 9 + 4; if (/后期/.test(r)) return i * 9 + 7; } return 0; };
+// 境界（原著九境）：练气 → 凝丹 → 引魂 → 归元 → 灵台 → 洞虚 → 法相 → 万劫 → 无上，每境九重
+realmOf = function (lv) { const CN9 = '一二三四五六七八九'; const big = ['练气', '凝丹', '引魂', '归元', '灵台', '洞虚', '法相', '万劫', '无上']; const i = Math.min(big.length - 1, Math.floor((lv - 1) / 9)); return big[i] + CN9[(lv - 1) % 9] + '重'; };
+lvOfRealm = function (r) { const CN9 = '一二三四五六七八九'; const big = ['练气', '凝丹', '引魂', '归元', '灵台', '洞虚', '法相', '万劫', '无上']; for (let i = 0; i < big.length; i++) if (r.startsWith(big[i])) { const m = CN9.indexOf(r[big[i].length]); if (m >= 0) return i * 9 + m + 1; if (/初期/.test(r)) return i * 9 + 1; if (/中期/.test(r)) return i * 9 + 4; if (/后期/.test(r)) return i * 9 + 7; } return 0; };
 SKILL_DB.jueying.lv = 15;
 Object.assign(ITEM_DB, {
   p_mp: { name: '回灵丹', use: 'heal', hp: 0, mp: 80, price: 30, desc: '迅速恢复 80 灵力' },
