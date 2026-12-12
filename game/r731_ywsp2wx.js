@@ -20,6 +20,7 @@
   const CFG = {
     HP: 9999, KE_DMG: 10000, ULT: .3, LIFE: 6, WS_BLOCK: true,
     HOVER: [705, 308],
+    SW_K: 3.2,   // 作者 12-12：悬在战场中间的要是又长又大的光剑（约原剑 3–4 倍）；Codex 大尺寸悬浮剑（R730 第3批 v2）到之前先用剑环原剑图放大占位
     // 七剑归一：回到身边的剑数 K → 结果（作者 16:11；最终数字待作者给）
     MERGE: [{ max: 2, fail: true }, { max: 3, pct: .3 }, { max: 4, pct: .5 }, { max: 5, pct: .8 }, { max: 99, wipe: true }],
   };
@@ -75,26 +76,26 @@
 
   // ---------- 悬剑（敌方单位：可被选中、可被打；不出手）----------
   function makeSword(b, M, i) { const D = SW[i], [hx, hy] = CFG.HOVER;
-    const u = unit({ side: 'enemy', name: D.n === '承天' || D.n === '无赦' ? D.n : D.n + '剑', key: '__r731sw', hp: CFG.HP, maxhp: CFG.HP, atk: 0, def: 0, spd: 0, h: 175, gauge: -1e9 });
-    Object.assign(u, { x: hx, y: hy + 92, _wx: D.el, _r731sw: null, _noBar: 1 });
+    const u = unit({ side: 'enemy', name: D.n === '承天' || D.n === '无赦' ? D.n : D.n + '剑', key: '__r731sw', hp: CFG.HP, maxhp: CFG.HP, atk: 0, def: 0, spd: 0, h: 154 * CFG.SW_K, gauge: -1e9 });
+    Object.assign(u, { x: hx, y: hy + 77 * CFG.SW_K, _wx: D.el, _r731sw: null, _noBar: 1 });
     const s = { i, D, u, st: 'hover', t0: nowS(), acts: 0, fl: null }; u._r731sw = s; b.enemies.push(u); b.units.push(u); return s; }
   function dropUnit(b, s) { const u = s.u; u.alive = false; u.hp = 0; setTimeout(() => { try { for (const L of [b.enemies, b.units]) { const k = L.indexOf(u); if (k >= 0) L.splice(k, 1); } } catch (e) {} }, 300); }
 
   // ---------- 画 ----------
   function drawSwordBody(s, x, y, a = 1) { const f = Math.floor((nowS() - s.t0) * FPS), im = swIdle(s.D.slot, f); if (!im) return;
-    ctx.save(); ctx.globalAlpha *= a; { const g = ctx.createRadialGradient(x, y, 4, x, y, 90), c = COL[s.D.el || s.D.ce] || '#fff'; g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= .35 + .1 * Math.sin(nowS() * 3); ctx.fillStyle = g; ctx.fillRect(x - 90, y - 90, 180, 180); ctx.restore(); }
-    ctx.drawImage(im, x - 32, y - 77, 64, 154); ctx.restore(); }
+    ctx.save(); ctx.globalAlpha *= a; { const g = ctx.createRadialGradient(x, y, 4, x, y, 90), c = COL[s.D.el || s.D.ce] || '#fff'; g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= .35 + .1 * Math.sin(nowS() * 3); ctx.fillStyle = g; ctx.translate(x, y); ctx.scale(1, CFG.SW_K * .9); ctx.fillRect(-90, -90, 180, 180); ctx.restore(); }
+    const K = CFG.SW_K; ctx.drawImage(im, x - 32 * K, y - 77 * K, 64 * K, 154 * K); ctx.restore(); }
   function drawTag(s, x, y) { const D = s.D, u = s.u, c = COL[D.el || D.ce], t = nowS(); ctx.save();
     // 属性字
-    ctx.font = `34px ${BRUSH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; textOutline(D.n, x, y - 120, c, '#1a0a00', 6);
+    ctx.font = `34px ${BRUSH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const top = y - 77 * CFG.SW_K; textOutline(D.n, x, Math.max(150, top - 40), c, '#1a0a00', 6);
     // 血条
-    const w = 120, h = 9, bx = x - w / 2, by = y - 96, k = Math.max(0, Math.min(1, u.hp / u.maxhp));
+    const w = 120, h = 9, bx = x - w / 2, by = Math.max(150, top - 40) + 22, k = Math.max(0, Math.min(1, u.hp / u.maxhp));
     ctx.fillStyle = 'rgba(10,6,4,.75)'; ctx.fillRect(bx - 2, by - 2, w + 4, h + 4); ctx.fillStyle = c; ctx.fillRect(bx, by, w * k, h);
     ctx.strokeStyle = 'rgba(255,240,200,.6)'; ctx.lineWidth = 1; ctx.strokeRect(bx - 2, by - 2, w + 4, h + 4);
     // 自爆倒数：还剩几次行动
     if (s.i < 6) { const left = Math.max(0, CFG.LIFE - s.acts); ctx.font = `16px ${FONT}`; ctx.fillStyle = left <= 2 ? `rgba(255,120,100,${.7 + .3 * Math.sin(t * 8)})` : '#e8dcc0'; ctx.fillText('爆 ' + left, x + w / 2 + 22, by + 5); }
     // 选中
-    const b = B(); if (b && (b.pickSel === u)) { ctx.strokeStyle = `rgba(255,242,192,${.7 + .3 * Math.sin(t * 7)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y + 70, 46, 14, 0, 0, 7); ctx.stroke(); }
+    const b = B(); if (b && (b.pickSel === u)) { ctx.strokeStyle = `rgba(255,242,192,${.7 + .3 * Math.sin(t * 7)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y + 77 * CFG.SW_K - 6, 56, 16, 0, 0, 7); ctx.stroke(); }
     ctx.restore(); }
   drawUnit = (orig => function (u) { const s = u && u._r731sw; if (!s) return orig.apply(this, arguments); if (!u.alive && s.st === 'gone') return;
     try { const [x, y] = CFG.HOVER, bob = Math.sin(nowS() * 1.7) * 4;
@@ -105,7 +106,7 @@
   if (typeof drawFx === 'function') drawFx = (orig => function (layer) { const r = orig.apply(this, arguments);
     try { if ((layer || 0) === 1) { const b = B(), M = b && b._r666, Wx = M && M.wx; if (Wx) { const fl = Wx.fly;
           if (fl) { const t = (nowS() - fl.t0) * FPS; if (t >= 0 && t <= fl.n) { const q = Math.max(0, Math.min(1, t / fl.n)), e = q * q * (3 - 2 * q), x = fl.x0 + (fl.x1 - fl.x0) * e, y = fl.y0 + (fl.y1 - fl.y0) * e - fl.arc * Math.sin(Math.PI * e);
-              ctx.save(); ctx.translate(x, y); ctx.rotate(fl.rot0 + (fl.rot1 - fl.rot0) * e); const im = swIdle(fl.slot, Math.floor(t)); if (im) ctx.drawImage(im, -32, -77, 64, 154);
+              ctx.save(); ctx.translate(x, y); ctx.rotate(fl.rot0 + (fl.rot1 - fl.rot0) * e); const im = swIdle(fl.slot, Math.floor(t)), K = 1 + (CFG.SW_K - 1) * e; if (im) ctx.drawImage(im, -32 * K, -77 * K, 64 * K, 154 * K);
               ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .55 * (1 - e * .6); ctx.fillStyle = COL[fl.col] || '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, 22, 70, 0, 0, 7); ctx.fill(); ctx.restore(); } } }
         for (let i = PLAY.length - 1; i >= 0; i--) if (!drawSeq(PLAY[i])) PLAY.splice(i, 1);
         for (let i = FB.length - 1; i >= 0; i--) if (!FB[i]()) FB.splice(i, 1); } } catch (er) { console.warn('R731W fx', er); }
@@ -136,8 +137,9 @@
     await sleepT(t0 + 12 / FPS); await ultimate(b, s, 'absorb'); if (s.st === 'absorb') s.st = 'hover'; }   // 吸收后剑和血量都留着
   async function selfBoom(b, M, s) { if (s.st !== 'hover') return; s.st = 'charge'; LOG.push(['boom', s.D.n]); const t0 = nowS(), C = SEQ('charge'), Wx = WS(M);
     try { floatText(CFG.HOVER[0], CFG.HOVER[1] - 150, '剑爆', '#ff8a6a', 50, 1.1, BRUSH); } catch (e) {}
+    if (s.i === 0) {   // 承天到期（Codex 第3批 chengtianExpiry）：不蓄力，剑碎第 5 帧起「天子令」
+      const pS = shatter(b, M, s, { t0, boom: true }); await sleepT(t0 + 4 / FPS); Wx.res[0] = 'boom'; Wx.ret = (Wx.ret || 0) + 1; await Promise.all([pS, ultimate(b, s, 'boom')]); s.st = 'gone'; Wx.cur = null; return; }
     if (C) playSeq('charge', { t0 }); else fbFlash('#ffb070', .7, .25);
-    if (s.i === 0) say('ywsm_wx1b', 3);
     const offx = C && C.offx ? C.offx.slice(12) : null;
     const pS = shatter(b, M, s, { t0: t0 + 12 / FPS, offx, boom: true });
     await sleepT(t0 + 16 / FPS); Wx.res[s.i] = 'boom'; Wx.ret = (Wx.ret || 0) + 1; await Promise.all([pS, ultimate(b, s, 'boom')]); s.st = 'gone'; Wx.cur = null; }
@@ -172,11 +174,11 @@
   // ---------- 殷无赦这一手（r666 的 enemyAct 在 P2 时转到这里）----------
   let NODMG = false;
   applyDamage = (orig => function (t) { if (NODMG && t && t.side === 'hero') return; return orig.apply(this, arguments); })(applyDamage);   // 出剑借用「飞剑直刺」动作：不打人
-  if (typeof floatText === 'function') floatText = (orig => function (x, y, text) { if (NODMG && text === '飞剑直刺') return; return orig.apply(this, arguments); })(floatText);
+  if (typeof floatText === 'function') floatText = (orig => function (x, y, text) { if (NODMG && (text === '飞剑直刺' || text === '无赦')) return; return orig.apply(this, arguments); })(floatText);
   // 出剑那一手：r702 的飞剑 / 命中光不画（第 27 帧起剑改由这里飞到悬剑点）
   let LAUNCH = null;
   if (typeof drawFx === 'function') drawFx = (orig => function () { if (!LAUNCH) return orig.apply(this, arguments); const own = Object.getOwnPropertyDescriptor(ctx, 'drawImage'), di = ctx.drawImage;
-    ctx.drawImage = function (im) { const src = im && im.src; if (src && /\/r702\/a\/attack\/(h[YLT])\//.test(src)) return; if (src && /\/r702\/a\/attack\/sp\//.test(src)) { const m = /sp\/(\d{3})/.exec(src); if (m && +m[1] >= 27) return; } return di.apply(this, arguments); };
+    ctx.drawImage = function (im) { const src = im && im.src; if (src && /\/r702\/a\/(attack|skill3)\/(h[YLT])\//.test(src)) return; if (src && /\/r702\/a\/skill3\/(sp|g)\//.test(src)) return; if (src && /\/r702\/a\/attack\/sp\//.test(src)) { const m = /sp\/(\d{3})/.exec(src); if (m && +m[1] >= 27) return; } return di.apply(this, arguments); };
     try { return orig.apply(this, arguments); } finally { if (own) Object.defineProperty(ctx, 'drawImage', own); else delete ctx.drawImage; } })(drawFx);
   async function launch(e, b, M, i) { const D = SW[i], Wx = WS(M); LOG.push(['launch', D.n]); say('ywsm_wx' + (i + 1), Math.max(2.6, D.line.length * .26 + 1));
     for (const id of ['ult_' + D.ce, 'shatter_' + D.ce, 'absorb_' + D.ce, 'charge']) preSeq(id);
@@ -200,13 +202,21 @@
       // 前六把处理完：无赦落下 → 七剑归一
       await wushe(e, b, M); if (B() !== b || !alive(b).length) return; await sleep(700); await merge(e, b, M);
     } catch (er) { console.warn('R731W act', er); NODMG = false; LAUNCH = null; } }
+  // 第七剑「无赦」（Codex 第3批 wusheUnavoidable）：剑飞到悬剑点 → 殷无赦举剑指向（r702 skill3 动作，原招式光不画）；起手锁定当前血最少的人，
+  //   动作第 21 帧起放「无赦」（按那人站位选叶孤星 / 云霆 / 林雪三版之一），第 41 帧（特效第 21 帧）命中，致命（CFG.WS_BLOCK：防御 / 护命能挡）。
+  const SEAT = { hero: 'yeguxing', yunting: 'yunting', linxue: 'linxue' };
+  const seatOf = P => { const k = SEAT[heroKey(P)]; if (k) return k; let bi = 0, bd = 1e9; REVIEW.forEach((f, i) => { const d = Math.hypot(P.x - f[0], P.y - f[1]); if (d < bd) { bd = d; bi = i; } }); return ['yeguxing', 'yunting', 'linxue'][bi]; };
   async function wushe(e, b, M) { const Wx = WS(M), D = SW[6]; Wx.i = 7; await launch(e, b, M, 6); if (B() !== b) return;
-    const lo = alive(b).sort((a, c) => a.hp - c.hp)[0]; if (!lo) return; const [hx, hy] = CFG.HOVER, tx = lo.x, ty = lo.y - lo.h * .55, t0 = nowS() + .5;
-    preSeq('ult_wushe'); const tmp = { D, t0: nowS(), st: 'hover', acts: 0, i: 6, u: { hp: 1, maxhp: 1 } }; Wx.ws = tmp;
-    FB.push(() => { const t = nowS(); if (t > t0 + .45) return false; const q = Math.max(0, (t - t0) / .45); const x = hx + (tx - hx) * q * q, y = hy + (ty - hy) * q * q;
-      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(ty - hy, tx - hx) - Math.PI / 2); const im = swIdle(7, Math.floor(t * 24)); if (im) ctx.drawImage(im, -32, -77, 64, 154); ctx.restore(); return true; });
-    await sleepT(t0 + .45); Wx.ws = null;
-    if (SEQ('ult_wushe')) playSeq('ult_wushe', {}); else fbFlash('#ff5a4a', .8, .45);   // ART.ult.wushe 挂点
+    const lo = alive(b).sort((a, c) => a.hp - c.hp)[0]; if (!lo) return; const id = 'ult_wushe_' + seatOf(lo); preSeq(id);
+    const tmp = { D, t0: nowS(), st: 'hover', acts: 0, i: 6, u: { hp: 1, maxhp: 1, alive: true } }; Wx.ws = tmp;
+    FB.push(() => { if (!Wx.ws) return false; const [x, y] = CFG.HOVER; drawSwordBody(tmp, x, y + Math.sin(nowS() * 1.7) * 4); return true; });
+    let t0 = null; const R7 = window.R702, R5 = window.R651;
+    if (R7 && R7.ai && R5) { NODMG = true; LAUNCH = { i: 6, k: 'skill3' }; R5.force = ['skill3']; const p = R7.ai(e, b);
+      for (let k = 0; k < 400; k++) { const st = R5.st(e); if (st && st.clip === 'skill3' && st.t0) { t0 = st.t0; break; } await nextFrame(); if (B() !== b) break; }
+      if (t0 == null) t0 = nowS(); await sleepT(t0 + 20 / FPS);
+      Wx.ws = null; if (SEQ(id)) playSeq(id, {}); else fbFlash('#ff5a4a', .8, .45);
+      await sleepT(t0 + 40 / FPS); const fin = (async () => { try { await p; } catch (er) {} NODMG = false; })(); void fin; setTimeout(() => { LAUNCH = null; }, 200); }
+    else { Wx.ws = null; if (SEQ(id)) playSeq(id, {}); else fbFlash('#ff5a4a', .8, .45); await sleep(870); }
     S.shake = 18; try { playSnd('sfx_boom', .8); } catch (er) {}
     const r = hit(lo, lo.hp + lo.maxhp, CFG.WS_BLOCK ? { def: true, block: true, hm: true } : {}); burst(lo.x, lo.y - lo.h * .55, ['#ff5a4a', '#fff'], 60);
     LOG.push(['ws', lo.name, r]); Wx.res[6] = 'ws'; if (r === 'blocked' || r === 'saved') say('ywsm_wsblk'); await sleep(900); }
@@ -225,5 +235,5 @@
 
   window.R731W = { CFG, SW, LOG, act, st: () => { const b = B(), M = b && b._r666; return M && M.wx; }, meta: () => MJ, pendSeq, preSeq,
     ringCount: () => { const b = B(), M = b && b._r666, Wx = M && M.wx; if (!Wx) return 7; return 7 - Wx.i + (Wx.ret || 0) + (Wx.res[6] ? 1 : 0); },
-    ART: { ult: { chengtian: 'ult_chengtian', wushe: 'ult_wushe' } } };
+    ART: { ult: { chengtian: 'ult_chengtian', wushe: 'ult_wushe_<站位>' } } };
 })();
