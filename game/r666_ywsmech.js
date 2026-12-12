@@ -156,6 +156,7 @@
       if (A && A.SUB) { Object.assign(A.SUB, { who: '殷无赦', text, t0: performance.now() / 1000, dur: dur || Math.max(2.4, text.length * .28 + 1) }); return k; } } catch (e) {}
     try { toast('殷无赦：' + text, 2600); } catch (e) {} return k; }
   const LOG = [];
+  const wxOn = () => { try { return window.R666 && R666.WX5 !== false && !!window.R731W; } catch (e) { return false; } };   // R731 五行剑开关
 
   // ---------- Codex R665 正式素材（r666/：七剑分层 sw/、护命 hm/、灵潮条 / 状态图标 / 最后 60 秒暗角 ui/、九首坐标 heads.json；帧按 0.5 存，画回原尺寸）----------
   const AV = '?v=3', AIM = {}, pad3 = n => String(n).padStart(3, '0');
@@ -233,7 +234,7 @@
     M.sw = { arr, n: 0, next: 1, pend: null, born: nowS() };
     arr[0].st = 'lit'; setTgt(arr[0], lowBias(b)); arr[0].t = nowS();
     M.noheal = true; M.caps.clear(); for (const u of heroes(b)) M.caps.set(u, u.alive ? u.hp : 0);
-    setTimeout(() => { try { if (B() !== b || b._r666 !== M || M.mode !== 'sword') return; for (const u of alive(b)) ft(u, '禁疗', '#ff7a7a', 36); line('ywsm_sw1'); } catch (er) {} }, viaTrans ? 2600 : 1600); }
+    setTimeout(() => { try { if (B() !== b || b._r666 !== M || M.mode !== 'sword') return; for (const u of alive(b)) ft(u, '禁疗', '#ff7a7a', 36); if (!wxOn()) line('ywsm_sw1'); } catch (er) {} }, viaTrans ? 2600 : 1600); }
 
   // ---------- 五行：阴兵 ----------
   const WXN = () => window.WX5;
@@ -279,6 +280,7 @@
       try { const T = window.R722T; if (T && !T.OFF() && T.body() === 'b4') await T.regain(); } catch (er) {} M.loopT0 = nowS(); return; }   // R722：硬直完放 B5 回玺
     if (M.mode === 'tide') { if (M.rage) return doRage(e, b, M); return orig.apply(this, arguments); }
     if (M.mode !== 'sword' || !M.sw) return orig.apply(this, arguments);
+    if (wxOn()) return R731W.act(e, b, M);   // R731（作者 12-12）：P2 改五行剑玩法，口谕猜谜 / 镇剑 / 剑落这套停用（代码留着，R666.WX5 = false 回旧版）
     const S2 = M.sw; S2.n++;
     // 第 1 把：剑落（这一手就是剑落）
     if (S2.n === 1) { const s = S2.arr[0]; let P = s.tgt && s.tgt.alive ? s.tgt : lowBias(b); await wait(250); await dropSword(s, P);
@@ -590,7 +592,7 @@
   drawFx = (orig => function (layer) { const r = orig.apply(this, arguments);
     try { const b = B(); if ((layer || 0) === 1 && b && b.state !== 'end') { const M = b._r666; if (M && M._bq && M._bq.front) drawBody(M, M._bq, true);
         if (M && M._bq && M._bq.q && BJ.clips[M._bq.q.k + '_fx']) { const q = M._bq.q, k = q.k + '_fx', c = BJ.clips[k], f = Math.min(q.f, c.n - 1), im = aimg('b/' + k + '/' + pad3(f + 1) + '.webp') || (M._fxl && M._fxl.k === k ? M._fxl.im : null);
-          if (im) { M._fxl = { k, im }; ctx.save(); const [dx, dy] = relXf(M.e, true); ctx.globalCompositeOperation = 'screen'; ctx.drawImage(im, c.x + dx, c.y + dy, c.w, c.h); ctx.restore(); } } if (M) { if (M.mode === 'tide' && M.lock) drawTide(M); drawSwords(b, M); }
+          if (im) { M._fxl = { k, im }; ctx.save(); const [dx, dy] = relXf(M.e, true); ctx.globalCompositeOperation = 'screen'; ctx.drawImage(im, c.x + dx, c.y + dy, c.w, c.h); ctx.restore(); } } if (M) { if (M.mode === 'tide' && M.lock) drawTide(M); if (!wxOn()) drawSwords(b, M); }
         if (heroes(b).some(u => u._r666hm > 0 || u._r666hmFx) || (M && M.noheal)) drawMarks(b, M); } } catch (e) {}
     return r; })(drawFx);
 
@@ -634,5 +636,6 @@
   const R666 = window.R666 = { OFF, next: null, LINES, LOG, MERGE, CONST: { LOCK, TIDE_ACTS, WIN, BACKLASH, CRASH, INT_RAGE, RAGE_HP, SW1_DMG, FALL_DMG, FALL_HEAL, ORACLE_EVERY, TRANS_EXTRA, HM_TURNS, HM_COST, ENRAGE, ENRAGE_WARN, PRE_CAP, PRE_PEN, SOFT_SPD, SOFT_ATK, P2_NAME },
     st: () => { const b = B(); return b && b._r666; }, _: { line, hitHero, burst, ft, heroes, alive, isYws, wait, nowS, headAnchor }, enrageSoon, forceMode, tideGold, answer, line, classify, last: null,
     tideBreak: () => { const b = B(), M = b && b._r666; if (M && M.mode === 'tide') tideBreak(b, M); },   // R698 测试 / 录屏：直接算一次「打断砸玺」（同玩家在金色窗口里用控制 / 重击打中）
-    CRASH, crashDmg, BREAK_K, canBreak, TIDE_MUL: 1, KEEP1: false, BAR2: true };   // R698 测试 / 录屏：直接算一次「打断砸玺」（同玩家在金色窗口里用控制 / 重击打中）
+    CRASH, crashDmg, BREAK_K, canBreak, TIDE_MUL: 1, KEEP1: false, BAR2: true,
+    WX5: true, _wx: { enterTide, startEnrage, clearMinion, setBossHp, lowBias, lowest } };   // R731：P2 五行剑（r731_ywsp2wx.js）用的内部接口；WX5 = false → 回到口谕猜谜旧版   // R698 测试 / 录屏：直接算一次「打断砸玺」（同玩家在金色窗口里用控制 / 重击打中）
 })();

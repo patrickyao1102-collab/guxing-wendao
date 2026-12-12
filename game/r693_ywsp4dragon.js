@@ -19,14 +19,18 @@
   const V = '?v=9', FPS = 24, REF = [326, 504], KF = 1.15, FEET = [[975, 615], [1115, 490], [1180, 640]];
   const SL = ['fire', 'soul', 'ice', 'youngFire', 'youngSoul', 'youngIce'], SLOTK = ['yan', 'hun', 'shuang'], YOUNG = { yan: 3, hun: 4, shuang: 5 };
   const PNAME = ['叶孤星', '云霆', '林雪'], TGT = [[974, 466, 615], [1114, 337, 490], [1180, 502, 640]];   // Codex 三个站位：[胸口 X, 胸口 Y, 脚底 Y]
-  const NAME = { attack: '撕咬三连', breath: '冥焰吐息', shot: '追加火弹', call: '万戈齐发', stomp: '铁蹄踏朝' };
+  const NAME = { attack: '撕咬三连', breath: '冥焰吐息', shot: '追加火弹', call: '万戈齐发', stomp: '铁蹄踏朝', breath3: '三首齐喷' };
   const DYNHIT = { attack: [12, 18, 24], shot: [12], breath: [12, 13, 14] };
   // 冲击：每段命中的顿帧秒数 / 震屏 / 击退像素（作者要有打击感）
-  const IMPACT = { attack: [[.07, 9, 18], [.07, 10, 20], [.13, 15, 34]], shot: [[.08, 10, 22]], breath: [[.1, 15, 28], [.05, 8, 22], [.05, 8, 22]], call: [[.1, 14, 26], [.06, 10, 24], [.06, 10, 24]], stomp: [[.12, 18, 32], [.06, 11, 26], [.06, 11, 26]] };
-  const MULT = { attack: 1 / 3 * 1.05, shot: .3, breath: .72, call: .72, stomp: .72 };
+  const IMPACT = { breath3: [[.12, 16, 30], [.1, 15, 30], [.12, 18, 34]], attack: [[.07, 9, 18], [.07, 10, 20], [.13, 15, 34]], shot: [[.08, 10, 22]], breath: [[.1, 15, 28], [.05, 8, 22], [.05, 8, 22]], call: [[.1, 14, 26], [.06, 10, 24], [.06, 10, 24]], stomp: [[.12, 18, 32], [.06, 11, 26], [.06, 11, 26]] };
+  const MULT = { attack: 1 / 3 * 1.05, shot: .3, breath: .72, call: .72, stomp: .72, breath3: 1.15 };
   const TOFF = 16, TN = 84, TBURST = { p34: 54, p45: 30 };   // 变身：从 r651 第 16 帧起播 84 帧；光最盛那帧震一下
   let J = null, patched = false;
-  fetch('r693/v9/v9.json' + V).then(r => r.json()).then(j => { J = j; }).catch(() => {});
+  // R731（作者 12-12 16:06）：Codex R723D「冥焰吐息」三首错峰喷吐 = 龙的大招 breath3（三首齐喷）；旧的 breath（单头细光束）保留作普通喷吐，两种都会出。
+  //   素材 r693/v9/N|C/breath3（同 v9 拼图格式，84 帧，原点换算到 v9）+ r693/v9/b3L/<fire|soul|ice>/（三路光层，0.5 倍存、黑底 lighter，框是战场坐标）；b3.json 记帧表和光层框。
+  //   起手条件：成年焰 / 魂 / 霜三首都在（没断、没封）；命中按 Codex：焰首 27 帧打叶孤星站位、魂首 30 帧打云霆站位、霜首 33 帧打林雪站位（不在站位上的人跟第一下）。
+  let B3 = null;
+  fetch('r693/v9/v9.json' + V).then(r => r.json()).then(j => { J = j; return fetch('r693/v9/b3.json' + V).then(r => r.json()).then(b3 => { B3 = b3; J.acts.breath3 = b3.act; }).catch(() => {}); }).catch(() => {});
   const on = () => !!(J && patched && !window.R693_OFF);
   const now = () => performance.now() / 1000, p3 = n => String(n).padStart(3, '0'), clamp = v => Math.max(0, Math.min(1, v)), ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
   const B = () => (typeof battle !== 'undefined' && battle) || null;
@@ -42,6 +46,7 @@
   function wantFx(ks) { const L = []; for (const k of ks) for (let i = 0; i < (J.fx[k] || 0); i++) L.push('v9/fx/' + k + '/' + p3(i) + '.jpg'); return L; }
   function wantTr(key) { const T = J && J.tr[key]; if (!T) return []; const L = []; T.fr.forEach((q, t) => { if (q[0]) L.push('v9/tr/' + key + '/' + p3(t) + '_b.webp'); if (q[1]) L.push('v9/tr/' + key + '/' + p3(t) + '_l.webp'); }); return L; }
   const FX_STATE = ['cut', 'grow', 'fire', 'ice', 'heal'], FX_DYN = ['charge', 'beam', 'bite', 'burst', 'ring', 'spark', 'dust', 'ground'];
+  function wantB3() { const L = []; if (B3) for (const s of ['fire', 'soul', 'ice']) B3.lights[s].f.forEach((r, i) => { if (r) L.push('v9/b3L/' + s + '/' + p3(i) + '.jpg'); }); return L; }
   function wantBase(cut) { const L = [...wantAct('idle', cut), ...wantAct('hit', cut), ...wantFx(FX_STATE)]; for (let f = 0; f < 48; f++) L.push('orb/' + p3(f) + '.jpg'); return L; }
 
   // ---------- ① 改 r651 的 P4 动作表 + 帧路径改指空图 ----------
@@ -50,7 +55,7 @@
     F.name = '三头冥龙·狂暴'; F._r693 = 1;
     // 顺序有意：r657 认不出的招名按「非普攻里的第几个」配音（铁蹄 skill / 万戈 skill2 / 吐息 skill3 = 原冥焰齐喷）；shot 无 hit → 不进随机出招
     F.anim.clips = { idle: mk(48, { loop: true, name: '待机' }), attack: mk(60, { hit: 13, hits: [13, 19, 25], name: NAME.attack, target: '单体' }), stomp: mk(60, { hit: 13, name: NAME.stomp, target: '全队' }),
-      call: mk(60, { hit: 13, name: NAME.call, target: '全队' }), breath: mk(72, { hit: 13, name: NAME.breath, target: '全队' }), shot: mk(24, { name: NAME.shot, target: '单体' }), hit: mk(24, { name: '受击' }) };
+      call: mk(60, { hit: 13, name: NAME.call, target: '全队' }), breath: mk(72, { hit: 13, name: NAME.breath, target: '全队' }), breath3: mk(84, { hit: 27, hits: [27, 30, 33], name: NAME.breath3, target: '全队' }), shot: mk(24, { name: NAME.shot, target: '单体' }), hit: mk(24, { name: '受击' }) };
     delete F.pose; for (const k of Object.keys(IX.fx || {})) if (/^p4_/.test(k)) delete IX.fx[k];
     for (const k of ['t3', 't4']) if (IX.trans && IX.trans[k]) IX.trans[k].burst = 0;   // r651 自己第 80 帧那下淡闪光不要（Codex 变身素材里自带光爆）
     patched = true;
@@ -224,6 +229,9 @@
           g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.7, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); m.fillStyle = g; m.fillRect(mx - 46, my - 46, 92, 92); }
         m.globalCompositeOperation = 'source-over'; src = MC; }
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; if (src === MC) ctx.drawImage(MC, 0, 0, w, h, box[0] + A.ox, box[1] + A.oy, w, h); else ctx.drawImage(im, box[0] + A.ox, box[1] + A.oy, w, h); ctx.restore(); return; }
+    if (A.mode === 'b3') { ctx.save(); ctx.globalCompositeOperation = 'lighter';   // 三首冥焰：三路光层（框 = 战场坐标，跟着龙的临时位移）
+      for (const s of ['fire', 'soul', 'ice']) { const r = B3.lights[s].f[t]; if (!r) continue; const im = img('v9/b3L/' + s + '/' + p3(t) + '.jpg'); if (im) ctx.drawImage(im, r[0] + A.ox, r[1] + A.oy, r[2], r[3]); }
+      ctx.restore(); return; }
     // 动态版（Codex dragon.mjs plan() 的出招光路）：活头嘴点 → 目标实际位置
     const fr = c.fr[t], ox = J.origin[0] + A.ox, oy = J.origin[1] + A.oy, alive = A.alive.map(id => [id, ox + fr.L[id].mouth[0], oy + fr.L[id].mouth[1]]); if (!alive.length) return;
     if (t < 10) for (const [, x, y] of alive) fxd(ctx, 'charge', t, x, y, 88 - 7 * t, 88 - 7 * t, 0, .21 + .14 * t);
@@ -253,9 +261,10 @@
     if (single) { tgt = tgt0 && tgt0.alive ? tgt0 : hs.slice().sort((a, z) => Math.hypot(a.x - FEET[0][0], a.y - FEET[0][1]) - Math.hypot(z.x - FEET[0][0], z.y - FEET[0][1]))[0]; st = slotOfHero(tgt);
       const need = k === 'attack' ? ['fire', 'ice', 'soul'] : ['fire']; if (st >= 0 && need.every(id => S[id] === 'normal')) key = k + '_' + st; else mode = 'dyn'; }
     else if (k === 'breath') { if (deadIds.length) mode = 'dyn'; else key = 'breath_g'; }
+    else if (k === 'breath3') { mode = 'b3'; }
     else key = k + '_g';   // 铁蹄 / 万戈：Codex 仍用固定群攻（缺头只抠蓄力光）
     if (mode === 'fixed' && !(J.fixed[key])) mode = 'dyn';
-    const L = [...wantAct(k, cut), ...(mode === 'fixed' ? wantFixed(key) : wantFx(FX_DYN))]; for (let i = 0; i < 240 && !ready(L); i++) await nextFrame();   // 帧拉完再起手（最多约 4 秒）
+    const L = [...wantAct(k, cut), ...(mode === 'fixed' ? wantFixed(key) : mode === 'b3' ? wantB3() : wantFx(FX_DYN))]; for (let i = 0; i < 240 && !ready(L); i++) await nextFrame();   // 帧拉完再起手（最多约 4 秒）
     { const t = now(), f = ((Math.floor((t - P.idleT0) * FPS + 1e-6) % 48) + 48) % 48; if (!P.act && R651.st(e).clip !== 'hit' && f >= 32) for (let i = 0; i < 20; i++) { const g = ((Math.floor((now() - P.idleT0) * FPS + 1e-6) % 48) + 48) % 48; if (g === 47 || g < f) break; await nextFrame(); } }   // 待机快走完就等接缝（招式首帧 = 待机 000）
     const [ox, oy] = offs(e);
     const A = { k, b, t0: now() + .5 / FPS, hs: 0, frz: null, ox, oy, mode, key, dead: deadIds, alive: aliveIds, tp: tgt ? (st >= 0 ? TGT[st] : [tgt.x, tgt.y - 148, tgt.y]) : null }; P.act = A;
@@ -265,6 +274,7 @@
     // 命中表：单体 → 目标挨每一段；全队 → 按 Codex 每人事件帧（站位 → 叶孤星 / 云霆 / 林雪；不在站位上的跟第一下）。同人多段只第一段扣血，其余只给反馈
     const G = new Map(); const put = (fr, u, dmg) => { if (!G.has(fr)) G.set(fr, []); G.get(fr).push([u, dmg]); };
     if (single) (mode === 'fixed' ? J.fixed[key].hits : DYNHIT[k]).forEach(fr => put(fr, tgt, true));
+    else if (mode === 'b3') { const HF = [B3.lights.fire.hit, B3.lights.soul.hit, B3.lights.ice.hit]; for (const u of hs) { const si = slotOfHero(u); put(si >= 0 ? HF[si] : HF[0], u, true); } }
     else { const ev = mode === 'fixed' ? J.fixed[key].ev : PNAME.map((n, i) => [n, DYNHIT.breath[i]]), first = (mode === 'fixed' ? J.fixed[key].hits : DYNHIT.breath)[0];
       for (const u of hs) { const si = slotOfHero(u), frs = si >= 0 ? [...new Set(ev.filter(x => x[0] === PNAME[si]).map(x => x[1]))].sort((a, z) => a - z) : []; if (!frs.length) frs.push(first); frs.forEach((fr, j) => put(fr, u, j === 0)); } }
     const frames = [...G.keys()].sort((a, z) => a - z), IMP = IMPACT[k] || IMPACT.call;
@@ -279,7 +289,8 @@
   async function p4AI(e, b) {
     for (let i = 0; i < 220 && window.R657 && R657.holding && R657.holding(); i++) await sleep(50);
     let k = R651.force && R651.force.length ? R651.force.shift() : null;
-    if (!k || !NAME[k] || k === 'shot') { const P = ST(e), sk = ['stomp', 'call', 'breath'].filter(x => x !== P.lastSk);   // 没人指定：普攻 55%，连续 3 次普攻必出技能，技能不连放同一招
+    if (k === 'breath3' && !(B3 && J.acts.breath3 && ['fire', 'soul', 'ice'].every(id => slotStates(e)[id] === 'normal'))) k = 'breath';
+    if (!k || !NAME[k] || k === 'shot') { const P = ST(e), S3 = slotStates(e), big = !!(B3 && J.acts.breath3) && ['fire', 'soul', 'ice'].every(id => S3[id] === 'normal'), sk = ['stomp', 'call', 'breath'].concat(big ? ['breath3'] : []).filter(x => x !== P.lastSk);   // 没人指定：普攻 55%，连续 3 次普攻必出技能，技能不连放同一招
       P.atkRun = P.atkRun || 0; k = P.atkRun < 3 && (P.lastK !== 'attack' || Math.random() < .55) && Math.random() < .55 ? 'attack' : sk[Math.floor(Math.random() * sk.length)]; }
     { const P = ST(e); P.lastK = k; if (k === 'attack') P.atkRun = (P.atkRun || 0) + 1; else { P.atkRun = 0; P.lastSk = k; } }
     const ok = await cast(e, b, k, window.R693_TGT || null); if (!ok) return false;
