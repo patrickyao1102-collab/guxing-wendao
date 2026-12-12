@@ -189,6 +189,12 @@
     S.shake = 8; log('fu', { n: solAlive(P).length }); await done(); }
   // R695：灵潮崩 = Codex「强制爆发」96 帧（浪墙压顶 → 第 60 帧三道光柱落在我方 → 回潮）；首领「灵潮爆发」本体动作晚 28 帧起播，让它的下镇帧（32）正好对上第 60 帧
   async function doBurst(b, P, e) { const M = M6(b), A6 = R6() && P.hex; shout('burst', 2.6);
+    // R722（12-12）：灵潮崩改放 Codex R722「灵潮崩散」A 段（殷无赦 A5 怒举玉玺 + 潮水从天而降砸全场，每人被砸中那一刻扣 80%、最少留 1 血）；素材没加载 / R722T_OFF 时照旧走六芒星强制爆发
+    { const T = window.R722T; if (T && !T.OFF() && T.ready && T.ready()) { const hp = [];
+        if (A6) { try { R695.hex.calm(P.hex); } catch (er) {} }
+        const pr = T.crash({ pow: CFG.BURST / .9, boost: .2, body: true, onHit: u => { if (B() !== b || !u.alive) return; const h0 = u.hp, d = Math.round(u.maxhp * CFG.BURST); u.hp = Math.max(1, u.hp - d); u.hurt = 1; hp.push([u.name, h0, u.hp, u.maxhp]); try { floatText(u.x, u.y - u.h * .7, String(h0 - u.hp), '#ff6a5a', 56); } catch (er) {} } });
+        if (pr) { if (M) { M.tide = 0; M.flashT = nowS(); } try { const R = window.R666; if (R && R.LOG) R.LOG.push(['crash', 'burst689', CFG.BURST]); } catch (er) {}
+          await wait(50 / 24 * 1000); log('burst', { hp, sol: solAlive(P).length, r722: 1 }); return; } } }
     if (A6) { R695.hex.burst(P.hex); log('hexBurst'); await wait((R695.hex.hit() - 32) / 24 * 1000); if (B() !== b) return; }
     const pr = bodyClip(e, 'skill3', '灵潮 · 崩', '#ffe08a'); if (A6) { try { if (e._r690) e._r690.td = null; } catch (er) {} }   // 不叠 R690 的灵潮落地层（换 Codex 爆发）
     const done = await pr; if (B() !== b) return;
