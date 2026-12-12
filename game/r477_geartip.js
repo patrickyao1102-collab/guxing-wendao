@@ -61,7 +61,7 @@
     const gw = f && gi >= 0 ? f.GRADES[gi][0] + '装' : '';
     let tier = ''; const xian = !!(f && f.XIAN && f.XIAN[id]);
     try { if (xian) tier = '仙器'; else { const t = (g6 && g6.tierOf(id)) || (f && f.tierOfId ? f.tierOfId(id) : ((it.lvReq || 0) >= 11 ? 2 : 1)); tier = (g6 && g6.TIER_CN && g6.TIER_CN[t]) || ['', '练气档', '凝丹档'][t] || ''; } } catch (e) {}
-    M.head = { name: baseName(it.name), col: (window.GEAR_COL && GEAR_COL(id)) || '#e9d9a8', slot: SLOT_CN[it.slot] || '', tier, gw, wx: (window.WX5 && WX5.GEAR && WX5.GEAR[id] && WX5.WX[WX5.GEAR[id]]) ? WX5.WX[WX5.GEAR[id]].n + '性' : '',
+    M.head = { name: baseName(it.name), col: (window.GEAR_COL && GEAR_COL(id)) || '#e9d9a8', slot: SLOT_CN[it.slot] || '', tier, gw, wx: (window.WX5 && WX5.GEAR && WX5.GEAR[id] && WX5.WX[WX5.GEAR[id]]) ? WX5.WX[WX5.GEAR[id]].n + '性' : '', el: (window.WX5 && WX5.GEAR && WX5.GEAR[id]) || (it.wx && /~/.test(id) ? it.wx : null) || null,
       only: !!it.heroOnly || (window.ALLY_EQ_OK && !ALLY_EQ_OK(id)) };
     // 2 主属性
     M.main = KEYS.filter(k => it[k] || (ci && ci[k])).map(k => { const v = it[k] || 0; return { k, n: SN[k], v, d: ci ? v - (ci[k] || 0) : null }; });
@@ -153,11 +153,15 @@
 
   // 抬头（弹框里画；嵌在铁匠铺里时铺子自己有抬头）
   const HEAD_H = 86;
+  const WXC = { jin: '#f2cf4a', mu: '#6fd36a', shui: '#58a8ff', huo: '#ff5b45', tu: '#b98a55' }, WXN = { jin: '金', mu: '木', shui: '水', huo: '火', tu: '土' };   // R737：五行标签颜色（同灵窍小圆点那一套）
   function drawHead(M, x, y, w) {
     try { itemIcon(M.id, x + 34, y + 42, 31); } catch (e) {}
     const h = M.head; ctx.font = F(30, 400, 0, BR()); let nm = h.name; const lim = w - 84 - (M.lv ? 46 : 0); while (nm.length > 2 && ctx.measureText(nm).width > lim) nm = nm.slice(0, -1); if (nm !== h.name) nm = nm.slice(0, -1) + '…';
     const nw = txt(nm, x + 80, y + 27, F(30, 400, 0, BR()), h.col); if (M.lv) txt('+' + M.lv, x + 88 + nw, y + 28, F(24, 700, 0, NUM()), COL.star);
     let sx = x + 81; const s1 = [h.slot, h.tier].filter(Boolean).join(' · '); sx += txt(s1, sx, y + 63, F(17, 500), COL.head2);
+    // R737（作者 12-13）：五行不再写死在装备上（剑炉随机），名字前缀之外，抬头第二行再单独标一个带颜色的五行字（金金色、木绿、水蓝、火红、土黄褐）
+    if (h.el && WXC[h.el]) { sx += 12; const c = y + 57, r = 11; ctx.save(); ctx.fillStyle = WXC[h.el]; ctx.globalAlpha = .22; ctx.beginPath(); ctx.arc(sx + r, c, r, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = WXC[h.el]; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+      txt(WXN[h.el], sx + r, y + 63, F(16, 700), WXC[h.el], 'center'); sx += 2 * r + 4; txt('性', sx, y + 63, F(15, 500), WXC[h.el]); sx += 18; }
     // 作者 11-29 05:05：「把『金装』两个字去掉……金、紫、蓝体现在装备名字的颜色上面」→ 品级不再写字，只看名字的颜色
     if (h.only) { sx += 10; txt('· 叶孤星专属', sx, y + 63, F(15, 500), COL.head2); } }
 
