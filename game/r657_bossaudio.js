@@ -174,7 +174,7 @@
   // 作者 12-10 重排殷无赦配乐（原来的 yws_01–04 留在库里作备选）：P1 平时的普通战斗曲；P5 游戏的首领战曲（剑风疾·对决）；
   //   P2–P4 从配乐库挑三首递进：P2 冷冽剑意「雪阵」、P3 诡谲压迫「诡夜沉鼓」、P4 狂暴激烈「破阵·史诗」（一到五层首领都没用过）。
   //   音量按响度测过（ebur128）统一到游戏里约 -20 LUFS（原来同一套音量下只有约 -25，比喊话低 8 dB，听不清）。
-  const YP = { yp1: [() => (window.BGM29 && BGM29.T && BGM29.T.battle) || 'bgm_battle_kuaida', 1.3, 'P1 · 普通战斗曲'], yp2: ['lib_m23', .9, 'P2 · 雪阵（冷冽剑意）'], yp3: ['lib_m24', .8, 'P3 · 诡夜沉鼓（诡谲压迫）'], yp4: ['lib_m18', .76, 'P4 · 破阵·史诗（狂暴）'], yp5: [() => (window.BGM29 && BGM29.T && BGM29.T.boss) || 'lib_nk2', .96, 'P5 · 首领战曲'] };
+  const YP = { yp1: [() => (window.BGM29 && BGM29.T && BGM29.T.battle) || 'bgm_battle_kuaida', 1.3, 'P1 · 普通战斗曲'], yp2: ['lib_m23', .9, 'P2 · 雪阵（冷冽剑意）'], yp3: ['lib_m24', .8, 'P3 · 诡夜沉鼓（诡谲压迫）'], yp4: ['lib_m18', .76, 'P4 · 破阵·史诗（狂暴）'], yp5: ['lib_nk2', .96, 'P5 · 首领战曲（剑风疾·对决）'] };
   const LUFS = { bgm_battle_kuaida: -16.4, lib_nk2: -12.7, lib_m23: -12.2, lib_m24: -11.1, lib_m18: -10.7 };
   function ypReg() { try { const L = window.BGM_LIB && BGM_LIB.tracks; if (!L) return; for (const k in YP) { let [src, vol, nm] = YP[k]; src = typeof src === 'function' ? src() : src; const o = L[src]; if (!o || !o.file) continue;
         if (LUFS[src] == null) vol = Math.min(1.4, Math.pow(10, (-20 + 12) / 20) / .45);   // 作者在曲库里另换了战斗 / 首领战曲：没测过响度，按库里音量的平均水平抬
@@ -184,10 +184,13 @@
   const Y4VOL = 1.13;
   function y4Vol() { try { const o = window.BGM_LIB && BGM_LIB.tracks && BGM_LIB.tracks.lib_r657_yws_04; if (o) { o.vol = Y4VOL; o.name = '殷无赦 · P5 · 不散朝（最燃）'; } } catch (e) {} }
   ypReg(); y4Vol(); setTimeout(() => { ypReg(); y4Vol(); }, 3000);
-  D.form.yws = ['yp1', 'yp2', 'yp3', 'yp4', 'yws_04'];
+  // R739（12-13 作者看紫装全程：「P5 应该放首领战斗音乐，放的不对」）：P5 改回游戏的通用首领战曲《剑风疾·对决》（yp5 = lib_nk2，作者 12-13 指定，不跟配乐设置里换过的首领战曲走），
+  //   不散朝 yws_04 留在库里作备选（要换回：D.form.yws[4] = 'yws_04'，或页面里 window.R739_P5BGM = 'yws_04'）。
+  D.form.yws = ['yp1', 'yp2', 'yp3', 'yp4', window.R739_P5BGM || 'yp5'];
   // 形态 → 曲：D.form[w] = [形态0 的曲, 形态1 的曲, …]
   const curTrack = {};
-  function music(w, form) { try { if (w === 'yws') ypReg(); const L = (D.form || {})[w]; if (!L || !window.BGM29 || !inB()) return; const k = L[Math.min(form, L.length - 1)]; if (!k || !BGM[k] || curTrack.k === k) return; curTrack.k = k; log('bgm', k); BGM29.audition('lib_r657_' + k); } catch (e) {} }
+  function music(w, form) { try { if (w === 'yws') ypReg(); const L = (D.form || {})[w]; if (!L || !window.BGM29 || !inB()) return; const k = L[Math.min(form, L.length - 1)]; if (k === 'yp5' && !BGM[k] && curTrack.k !== k && typeof playBgm === 'function') { curTrack.k = k; log('bgm', 'bgm_boss'); playBgm('bgm_boss', true); return; }   /* R739：首领战曲不在曲库（BGM29 自带曲）→ 走游戏自己的首领战曲 */
+      if (!k || !BGM[k] || curTrack.k === k) return; curTrack.k = k; log('bgm', k); BGM29.audition('lib_r657_' + k); } catch (e) {} }
   // 出场曲：爆发点前 1 秒起放，首领开口那一刻正好炸
   const INN = { on: false };
   { const prev = window.R428_HOLD; window.R428_HOLD = () => (prev ? prev() : false) || (INN.on && !inB()); }

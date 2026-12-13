@@ -9,7 +9,7 @@
   const V = '?v=12', REF = [326, 504], FPS = 24;
   // 作者 12-10：首领站位和我方不搭 → 脚底从 Codex 参考站位 (326,504) 挪到 (360,565)、整体放大 1.15 倍。素材仍按参考站位算，画的时候整体换算：屏幕 = 脚底 + (参考坐标 − REF) × K
   const FOOT = [360, 565], K = 1.15; let IX = null;
-  fetch('r651/index.json' + V).then(r => r.json()).then(j => { IX = window.R691 && R691.patch ? R691.patch(j) : j; })   // R691：P2/P3/P5 补帧版动作（只进测试版）改帧数 / 命中帧.catch(() => {});
+  fetch('r651/index.json' + V).then(r => r.json()).then(j => { IX = window.R691 && R691.patch ? R691.patch(j) : j; try { borrow5(IX); } catch (er) { console.warn('R739 borrow', er); } })   // R691：P2/P3/P5 补帧版动作（只进测试版）改帧数 / 命中帧.catch(() => {});
   const IMR = {};
   const img = p => { let im = IMR[p];
     if (im && im.complete && !im.naturalWidth && performance.now() - im._t > 2500 && (im._n || 0) < 5) { IMR['_n' + p] = (im._n || 0) + 1; im = null; }
@@ -20,13 +20,25 @@
   const now = () => performance.now() / 1000;
   const form = i => IX && IX.forms[Math.max(0, Math.min(4, i))];
   const clipOf = (F, k) => F && F.anim && F.anim.clips[k];
-  const frPath = (F, k, f) => F.id + '/' + k + '/' + pad(f + 1) + '.webp';
+  const frPath = (F, k, f) => F.id + '/' + ((F.anim && F.anim.clips[k] && F.anim.clips[k].body) || k) + '/' + pad(f + 1) + '.webp';   // R739：借招（clip.body）用本形态已有动作的帧
+  // R739（12-13 作者：P5「只有一两招」）：帝君真身收回前几形态的人形招式——本体动作用 P5 自己的「阴兵出阵 / 百官叩首」，特效用 P1 / P2 原有整屏特效（不新画）。
+  //   寒月七剑 / 剑冢 / 无赦（P2 御剑）、朕言即律（P1 圣旨）。特效按「本体命中帧 − 特效命中帧」晚起手，命中对齐。c.w = r684 抽招权重，c.m = 伤害倍率。
+  const BORROW = { p5: { x_hanyue: { body: 'attack', fx: 'p2_skill1', name: '寒月七剑', target: '全队', m: 1, w: .8, small: 1 }, x_jianzhong: { body: 'attack', fx: 'p2_skill2', name: '剑冢', target: '全队', m: 1.2, w: .7 },
+      x_wushe: { body: 'attack', fx: 'p2_skill3', name: '无赦', target: '单体', m: 1.8, w: 1.2 }, x_zhenyan: { body: 'bow', fx: 'p1_skill', name: '朕言即律', target: '全队', m: .9, w: .6, mpDrain: .08, small: 1 } },
+    // R739b（12-13 作者：P3「技能太少」）：九首冥蛇唤阴兵「万戈齐发」（P4 原特效：阴兵长戈斜落三人）、「冥蛇扑咬」（P4 俯冲扑咬特效挪到目标脚下，重击单体）；本体动作用 P3 自己的吐息 / 噬咬
+    p3: { x_wange: { body: 'breath', fx: 'p4_call', name: '万戈齐发', target: '全队', m: .9, w: .9, small: 1 }, x_pu: { body: 'attack', fx: 'p4_attack', name: '冥蛇扑咬', target: '单体', m: 1.5, w: 1 } } };
+  function borrow5(J) { if (!J || !J.forms || window.R739_OFF) return;
+    for (const fid in BORROW) { const F = J.forms.find(f => f.id === fid); if (!F || !F.anim) continue; const C = F.anim.clips;
+      for (const k in BORROW[fid]) { const o = BORROW[fid][k], B0 = C[o.body], X = J.fx[o.fx]; if (!B0 || !X || !B0.hit) continue; const d = B0.hit - X.hit;
+        C[k] = Object.assign({}, B0, o, { hit: B0.hit, fxDelay: d, hits: o.fx === 'p2_skill1' && X.hit === 16 ? [16, 17, 18, 19, 20, 23, 24].map(h => h + d) : undefined }); } }
+    try { const F3 = J.forms.find(f => f.id === 'p3'); if (F3 && F3.anim.clips.shed) F3.anim.clips.shed.w = .3; } catch (er) {}   // R739b（R745 ★03）：蜕鳞（回血）权重压到 0.3，不再六手里三手回血 
+  }
   const fxPath = (k, f) => 'fx/' + k + '/' + pad(f + 1) + '.' + ((IX && IX.fx[k] && IX.fx[k].ext) || 'jpg');
   const segOf = u => u.hp <= 0 ? 4 : Math.min(4, Math.floor((1 - u.hp / u.maxhp) * 5));
 
   // ---------- 预载：当前形态全部帧 + 招式特效；空了再拉下一形态和下一段转阶段 ----------
   function want(fi) { const F = form(fi); if (!F) return [];
-    const L = []; if (F.anim) for (const k in F.anim.clips) { const c = F.anim.clips[k]; for (let f = 0; f < c.n; f++) L.push(frPath(F, k, f)); const fk = F.id + '_' + k, X = IX.fx[fk]; if (X && !(SKX && SKX[fk]) && !(F.id === 'p5' && F6 && F6[k])) for (let f = 0; f < X.n; f++) L.push(fxPath(fk, f)); }
+    const L = []; if (F.anim) for (const k in F.anim.clips) { const c = F.anim.clips[k]; for (let f = 0; f < c.n; f++) L.push(frPath(F, k, f)); const fk = c.fx || (F.id + '_' + k), X = IX.fx[fk]; if (X && !(SKX && SKX[fk]) && !(F.id === 'p5' && F6 && F6[k])) for (let f = 0; f < X.n; f++) L.push(fxPath(fk, f)); }
     if (F.pose) L.push(F.id + '/pose.webp'); return L.concat(want663(F)); }
   function wantTrans(fi) { const T = IX && IX.trans['t' + (fi + 1)]; if (!T) return []; const L = []; for (let f = 0; f < T.n; f++) L.push('trans/t' + (fi + 1) + '/' + pad(f + 1) + '.' + (T.ext || 'jpg')); return L; }
   function release(fi) { const F = form(fi); if (!F) return; for (const k in IMR) { const p = k.replace(/^_n/, ''); if (p.startsWith(F.id + '/') || p.startsWith('fx/' + F.id + '_') || p.startsWith('trans/t' + (fi + 1) + '/')) { const im = IMR[k]; if (im && im.src) im.src = ''; delete IMR[k]; } } }   // 上一形态的帧换完就放掉，手机内存吃不消五形态全留着
@@ -51,7 +63,7 @@
   const RET = { p2_skill1: [933, 318, 441], p2_skill2: [944, 358, 420], p5_bow: [900, 460, 549], p5_moon: [900, 455, 345], p5_night: [887, 312, 349] };
   const CORR = { p2_attack: [-25, 190] };   // 飞剑直刺命中帧剑光画在叶孤星头顶上方约 200 像素：往下挪到胸口
   const LAG = key => { try { return window.R691 && R691.lag ? R691.lag(key) / FPS : 0; } catch (e) { return 0; } };   // R691 补帧版动作变长：特效晚起手这么多帧，命中帧仍与人物命中帧对齐
-  function startFx(key, u, target) { const X = IX && IX.fx[key]; if (!X) return; let dx = 0, dy = 0; const now = () => performance.now() / 1000 + LAG(key); if (target === 'self') { FXQ.push({ key, t0: now(), dx: 0, dy: 0, self: u }); return; }
+  function startFx(key, u, target, dl) { const X = IX && IX.fx[key]; if (!X) return; let dx = 0, dy = 0; const now = () => performance.now() / 1000 + (dl != null ? dl : LAG(key)); if (target === 'self') { FXQ.push({ key, t0: now(), dx: 0, dy: 0, self: u }); return; }
     const hs = ((battle && battle.heroes) || []).filter(h => h.alive);
     if (target) { dx = target.x - FEET[0][0] + (CORR[key] ? CORR[key][0] : 0); dy = target.y - FEET[0][1] + (CORR[key] ? CORR[key][1] : 0); }   // 单体：参考落点画在叶孤星身上，打谁就整层挪到谁脚下
     else if (key === 'p4_stomp') { FXQ.push({ key, t0: now(), dx: 0, dy: 0, T: { ax: 330, ay: 560, cx: u.x, cy: u.y, s: 1.3 } }); return; }
@@ -147,12 +159,12 @@
     if (SKX && SKX[F.id + '_' + k]) return skCast(e, b, F, k, c);   // R661 全屏技能
     const all = /全/.test(c.target || '') , hs = (b.heroes || [b.P]).filter(u => u.alive), tgt = all ? null : hs.slice().sort((a, c) => Math.hypot(a.x - FEET[0][0], a.y - FEET[0][1]) - Math.hypot(c.x - FEET[0][0], c.y - FEET[0][1]))[0];   // 单体招的整屏特效从首领手里飞向参考站位（叶孤星），所以打离那里最近的人，特效不用挪
     await toSeam(e, k); if (k !== 'attack') floatText(e.x + 40, e.y - 345, c.name || k, '#d9b8ff', 56, 1.2, BRUSH);
-    play(e, k); if (!(F.id === 'p5' && start663(k, tgt))) startFx(F.id + '_' + k, e, /自/.test(c.target || '') ? 'self' : tgt); e.pose = 'cast';
+    play(e, k); if (c.fx) startFx(c.fx, e, tgt, (c.fxDelay || 0) / FPS); else if (!(F.id === 'p5' && start663(k, tgt))) startFx(F.id + '_' + k, e, /自/.test(c.target || '') ? 'self' : tgt); e.pose = 'cast';
     if (typeof playSnd === 'function') playSnd(k === 'attack' ? 'sfx_charge' : 'sfx_ult', .6);
     const self = /自/.test(c.target || ''), hits = c.hits && c.hits.length > 1 ? c.hits : [c.hit];
     for (let hi = 0; hi < hits.length; hi++) { await waitFrame(e, k, hits[hi] - 1); if (ST(e).clip !== k) break;   // 多段命中（寒月七剑七剑）按帧号分摊伤害
       if (self) { const hp = Math.round(e.maxhp * .03); e.hp = Math.min(e.maxhp, e.hp + hp); floatText(e.x, e.y - 300, '+' + hp, '#9dffb0', 40); S.shake = 6; }
-      else if (all) { for (const P of hs) hurt(e, P, .72 / hits.length); S.shake = hi ? 6 : 14; } else { hurt(e, tgt, (k === 'attack' ? 1 : 1.5) / hits.length); S.shake = 9; }
+      else if (all) { for (const P of hs) { hurt(e, P, .72 * (c.m || 1) / hits.length); if (c.mpDrain && !hi && P.alive && P.maxmp && P.mp) { const d = Math.round(P.maxmp * c.mpDrain); P.mp = Math.max(0, P.mp - d); floatText(P.x, P.y - P.h - 40, '灵力 -' + d, '#9fb0ff', 28); } } S.shake = hi ? 6 : 14; } else { hurt(e, tgt, (c.m || (k === 'attack' ? 1 : 1.5)) / hits.length); S.shake = c.m > 1.8 ? 16 : 9; }
       if (typeof playSnd === 'function' && (!hi || hi === hits.length - 1)) playSnd('sfx_boom', .6); }
     await waitFrame(e, k, c.n); e.pose = null; await sleep(120); return true;
   }

@@ -17,7 +17,10 @@
   const CFG = { K: 2.7, DPS: 1.5, P_ATK: .55, PITY: 3, SK_CHAIN: 2, BIG_GAP: 2, MOB_K: 1.3, CTRL_CD: 4, BIG_W: .45, HERO_RATIO: 1.6, K_MAX: 7,
     // 按首领 + 形态单独定「出手频率 ≥ 我方平均每人的几倍」（形态序号从 0 起；0 = 这一形态不提速，副轨关闭、伤害不补偿）。没写的首领 / 形态用 HERO_RATIO。
     // 键：yws = 殷无赦，mz = 庙祝，tw_bianhua / tw_baihu / tw_longnv / tw_fenyu = 一至四层，jiao = 寒蛟，其他首领用它的 _id（妖王）或 default
-    RATIO_BY: { yws: [0.85, 2.0, 1.6, 1.6, 1.6] } };   // 作者 12-10：殷无赦 P1 临朝·托玺「帝王坐朝」保持原速；P2 御驾·亲征「猛快」≥2 倍；P3–P5 ≥1.6 倍   // HERO_RATIO：首领出手频率至少是我方平均每人的几倍（不足时自动提高 K）
+    RATIO_BY: { yws: [0.85, 2.0, 1.8, 1.6, 2.0] },
+    // R739（12-13 作者看紫装全程：P3「出手太慢、几乎不放技能」，P5「一点压迫力都没有」）：P3 1.8 倍、P5 2.0 倍；P3 普攻概率 40%、P5 30%（多放技能）
+    P_ATK_BY: { yws: [.55, .55, .4, .55, .3] },
+    DMGK_MIN: { yws: [0, 0, 0, 0, .4] } };   // R739：P5 每下至少原伤害 40%（原来 K≈4 时只剩 38%，P5「不痛不痒」）   // 作者 12-10：殷无赦 P1 临朝·托玺「帝王坐朝」保持原速；P2 御驾·亲征「猛快」≥2 倍；P3–P5 ≥1.6 倍   // HERO_RATIO：首领出手频率至少是我方平均每人的几倍（不足时自动提高 K）
   const API = window.R684 = { CFG, OFF: false };
   const B = () => (typeof battle !== 'undefined' && battle) || null;
   const nowS = () => performance.now() / 1000;
@@ -52,7 +55,7 @@
     if (mob && e.spd > 0) k = Math.max(k, CFG.MOB_K * mob / e.spd);   // 本来就不慢的首领：至少比同场（同层）最快的小怪快 30%
     try { const hs = ((b && (b.heroes || [b.P])) || []).filter(u => u && u.spd > 0); if (hs.length && e.spd > 0) { const avg = hs.reduce((s, u) => s + u.spd, 0) / hs.length; k = Math.max(k, tgt * avg / e.spd); } } catch (er) {}   // 作者：首领要「速度极快」——至少是我方平均每人出手频率的 1.6 倍
     return Math.min(k, CFG.K_MAX); }
-  const dmgK = e => Math.min(1, CFG.DPS / ((e._r684 && e._r684.k) || CFG.K));   // 不提速的形态（K=1）不补偿
+  const dmgK = e => { let lo = 0; try { const L = CFG.DMGK_MIN && CFG.DMGK_MIN[bossKey(e)]; if (Array.isArray(L)) lo = L[Math.min(formIdx(e) || 0, L.length - 1)] || 0; } catch (er) {} return Math.max(lo, Math.min(1, CFG.DPS / ((e._r684 && e._r684.k) || CFG.K))); };   // R739：DMGK_MIN = 这一形态每下伤害至少保留几成（提速后不再把每下压得太轻）   // 不提速的形态（K=1）不补偿
 
   // ---------- 伤害补偿 ----------
   dmgCalc = (o => function (att, def) { const r = o.apply(this, arguments);
@@ -111,8 +114,9 @@
   const NO_PICK = new Set(['idle', 'hit', 'death', 'moon', 'night']);
   function clipTable(e) {
     if (isYws(e)) { const IX = R651.ix(), f = formYws(e), F = IX && IX.forms[f]; if (!F || !F.anim) return null; const atk = [], sk = [], big = [];
-      for (const k in F.anim.clips) { const c = F.anim.clips[k]; if (!c.hit || NO_PICK.has(k)) continue; if (k === 'attack') atk.push(k); else if (/全/.test(c.target || '')) big.push(k); else sk.push(k); }
-      return { atk, sk, big, name: k => (F.anim.clips[k] || {}).name || k, q: R651.force }; }
+      for (const k in F.anim.clips) { const c = F.anim.clips[k]; if (!c.hit || NO_PICK.has(k) || (F.id === 'p5' && k === 'bow')) continue; if (k === 'attack') atk.push(k);   // R739b（R745 ★01）：P5 百官叩首只由主轨按节奏发（r666b p5Act），副轨抽到会绕过跪伏结算
+      else if (/全/.test(c.target || '') && !c.small) big.push(k); else sk.push(k); }
+      return { atk, sk, big, name: k => (F.anim.clips[k] || {}).name || k, q: R651.force, w: k => (F.anim.clips[k] || {}).w }; }
     if (isMz(e)) { const s = R654.st(e), F = R654.FM && R654.FM[s.form]; if (!F || !F.clips) return null; const atk = [], sk = [], big = [];
       for (const k in F.clips) { const c = F.clips[k]; if (!c.hit || NO_PICK.has(k)) continue; if (k === 'attack') atk.push(k); else if (c.tg === '群体' && c.m >= 1) big.push(k); else sk.push(k); }
       return { atk, sk, big, name: k => (F.clips[k] || {}).name || k, q: R654.force }; }
@@ -121,13 +125,13 @@
   // ---------- 出招规则 ----------
   // opts: list = [{k, kind:'atk'|'sk'|'big', w, ctrl}]
   function choose(e, list) {
-    const R = st(e), atks = list.filter(x => x.kind === 'atk'), bigOk = x => x.kind !== 'big' || (R.sinceBig >= CFG.BIG_GAP && R.lastBig !== x.k);
+    const R = st(e), pAtk = pAtkOf(e), atks = list.filter(x => x.kind === 'atk'), bigOk = x => x.kind !== 'big' || (R.sinceBig >= CFG.BIG_GAP && R.lastBig !== x.k);
     const sks = list.filter(x => x.kind !== 'atk' && bigOk(x) && !(x.ctrl && R.ctrlCd > 0));
     let pickSk;
     if (!atks.length) pickSk = true;
     else if (R.skRun >= CFG.SK_CHAIN || !sks.length) pickSk = false;          // 连续技能满 2 次 → 普攻
     else if (R.atkRun >= CFG.PITY) pickSk = true;                              // 保底：连续 3 次普攻 → 技能
-    else pickSk = Math.random() >= CFG.P_ATK;
+    else pickSk = Math.random() >= pAtk;
     if (!pickSk || !sks.length) return atks.length ? rnd(atks) : rnd(list);
     const tot = sks.reduce((s, x) => s + x.w, 0); let r = Math.random() * tot; for (const x of sks) { r -= x.w; if (r <= 0) return x; } return sks[sks.length - 1]; }
   function note(e, kind, k, name, tr, big) {
@@ -140,6 +144,7 @@
     if (big) { R.sinceBig = 0; R.lastBig = k || name; } else R.sinceBig++;
     if (R.ctrlCd > 0) R.ctrlCd--;
     R.log.push({ t: +nowS().toFixed(2), tr, kind, k, name, big: !!big, form: formIdx(e) }); if (R.log.length > 400) R.log.shift(); }
+  function pAtkOf(e) { const L = CFG.P_ATK_BY && CFG.P_ATK_BY[bossKey(e)]; if (!Array.isArray(L)) return CFG.P_ATK; let f = 0; try { f = formIdx(e) || 0; } catch (er) {} const v = L[Math.min(f, L.length - 1)]; return v == null ? CFG.P_ATK : v; }
   const formIdx = e => isYws(e) ? formYws(e) : isMz(e) ? (R654.st(e) || {}).form : e._p3 ? 2 : e._ph2 ? 1 : 0;
 
   // ---------- 逐帧首领：包装它自己的 ai（主轨、副轨的普通出手都从这里抽）----------
@@ -148,7 +153,8 @@
     const w = async function (en, b) { const T = clipTable(en), R = st(en);
       if (API.OFF || !T || !T.q) return o.apply(this, arguments);
       if (T.q.length) { R.cur = { kind: 'forced', k: T.q[0], name: T.name(T.q[0]), big: /moon|night|bow/.test(T.q[0]) || T.big.includes(T.q[0]) }; return o.apply(this, arguments); }
-      const list = T.atk.map(k => ({ k, kind: 'atk', w: 1 })).concat(T.sk.map(k => ({ k, kind: 'sk', w: 1 })), T.big.map(k => ({ k, kind: 'big', w: CFG.BIG_W })));
+      const wt = (k, d) => (T.w && T.w(k) != null ? T.w(k) * (d < 1 ? d : 1) : d);   // R739：借招自带权重（大招仍乘 BIG_W）
+      const list = T.atk.map(k => ({ k, kind: 'atk', w: 1 })).concat(T.sk.map(k => ({ k, kind: 'sk', w: wt(k, 1) })), T.big.map(k => ({ k, kind: 'big', w: wt(k, CFG.BIG_W) })));
       if (!list.length) return o.apply(this, arguments);
       const x = choose(en, list); T.q.push(x.k); R.cur = { kind: x.kind, k: x.k, name: T.name(x.k), big: x.kind === 'big' };
       const r = await o.apply(this, arguments);

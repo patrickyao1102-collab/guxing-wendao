@@ -212,6 +212,7 @@
     // 2) 被控 / 跪伏：林雪冰心
     if (who === 'linxue' && mpOk('bingxin') && hs.some(u => ctrl(u) && u !== P)) return R('bingxin', null, '解控');
     if (who === 'linxue' && mpOk('bingxin') && M && M.p5 && M.p5.bowNext) return R('bingxin', null, '预防跪伏');
+    if (who === 'linxue' && mpOk('bingxin') && M && M.p5 && M.p5.night && (b.heroes || []).some(u => u.alive && u._r666kneel)) return R('bingxin', null, '扶起跪伏');   // R739b
     // 2.4) 进 P2 第一回合禁疗（首领出第一把剑才解除；暴怒把全队血设成 20）：治疗、吃药都没用 → 护命 / 替命 / 防御撑过去
     if (M && M.noheal) { const lo = hs.slice().sort((a, c) => a.hp - c.hp)[0];
       if (!(P.buffs && P.buffs.def)) return R('def', null, '禁疗：防御');
@@ -274,7 +275,7 @@
     if (M && M.p4) { const H = M.p4.heads.filter(h => h.alive); const neck = H.find(h => h._r666h.kind === 'neck' && (elOf(P) === 'huo' || elOf(P) === 'shui' || who === 'yunting'));
       pick = neck || H.find(h => h._r666h.kind === 'hun') || null; }
     const sols = enemies.filter(u => !isYws(u) && !u._r666h && u !== bound);
-    if (!pick && sols.length) { const pr = u => (u._r689 && ({ wu: 0, xw: 1, pan: 2, suo: 3, qi: 4, zu: 5 })[u._r689.t]) ?? (u._r666s && ({ wuzhu: 0, xiaowei: 1, mingpan: 2, suohun: 3, qi: 4, zu: 5 })[u._r666s.ct]) ?? 6;
+    if (!pick && sols.length) { const pr = u => (u._r666s && u._r666s.guard ? -1 : null) ?? (u._r689 && ({ wu: 0, xw: 1, pan: 2, suo: 3, qi: 4, zu: 5 })[u._r689.t]) ?? (u._r666s && ({ wuzhu: 0, xiaowei: 1, mingpan: 2, suohun: 3, qi: 4, zu: 5 })[u._r666s.ct]) ?? 6;
       pick = sols.slice().sort((a, c) => pr(a) - pr(c) || a.hp - c.hp)[0]; }
     if (!pick) pick = tideLocked ? (sols[0] || e) : e;
     const D = DMG[who] || { one: [], all: [] };
@@ -293,6 +294,7 @@
     let d; try { d = BAD && BAD.has('__all') ? { k: 'def', why: '都出不去' } : decide(b, P); if (BAD && BAD.has(d.k) && d.k !== 'def') d = { k: BAD.has('atk') ? 'def' : 'atk', t: d.t, why: d.why + '→退回' }; } catch (er) { console.warn('R737 decide', er); d = { k: 'atk', t: null, why: 'ERR' }; }
     BUSY = true; ST.acts = (ST.acts || 0) + 1; ST.byK[d.k] = (ST.byK[d.k] || 0) + 1;
     lg('act', phaseOf(b), P.name, d.k, d.t ? d.t.name : '', d.why, Math.round(P.hp) + '/' + P.maxhp, Math.round(P.mp));
+    if (d.k === 'r681hh' && !d.ally) d.ally = (b.heroes || []).find(u => !u.alive && !u._r666dead);   // R739b：两人倒地时回魂引要点选目标（r681pick），测试 AI 没给目标会卡死在点选
     if (d.ally) b.__r681ally = d.ally;
     if (d.t && d.t.alive) b.__picked = d.t; else if (SINGLE.has(d.k)) { const t = b.enemies.find(u => u.alive && !u._r731sw && u !== (b._r666 && b._r666.p5 && b._r666.p5.bind && b._r666.p5.bind.m)); if (t) b.__picked = t; }
     if (d.k === 'item') { ST.items++; }

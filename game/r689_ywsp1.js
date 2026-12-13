@@ -100,7 +100,7 @@
     if (slot == null) return null;   // R695：六芒星按 Codex 召兵次序 1→5 占角（旧版：校尉先站前排）
     let m; try { m = makeEnemy('tw_bingjia', 6); } catch (e) { return null; }
     const T = TYPES[t], hp = Math.round(m.maxhp * T.hp), spd = m.spd || 9;
-    const xy = slotXY(slot), u = unit(Object.assign({}, m, { side: 'enemy', name: T.n, key: 'r689_' + t, x: xy[0], y: xy[1], hp, maxhp: hp, h: T.h, gauge: Math.random() * 30, spd,
+    const xy = slotXY(slot), u = unit(Object.assign({}, m, { side: 'enemy', name: T.n, key: 'r689_' + t, x: xy[0], y: xy[1], hp, maxhp: hp, h: T.h, gauge: 45 + Math.random() * 30,   /* R739：升起后很快先放一招技能（原 0–30） */ spd,
       def: t === 'xw' ? Math.round((m.def || 0) * 1.6) : m.def, _r689: { t, slot, art: T.art, spd0: spd, clip: t === 'xw' ? 'skill' : 'idle', t0: nowS() } }));
     u.ai = async (en, bb) => { try { await solAct(en, bb); } catch (er) { console.warn('R689 sol', er); } return true; };
     if (P.fu) applyFu(u, true);
@@ -120,15 +120,23 @@
     if (H.buffs && H.buffs.def) { d = Math.round(d * .4); delete H.buffs.def; ft(H.x, H.y - H.h - 10, '格挡', '#9fd3ff', 34); } else if (H.buffs && H.buffs.shield) d = Math.round(d * .5);
     applyDamage(H, d, crit); }
   const CASTER = new Set(['pan', 'wu', 'suo']);
+  const SK2 = { zu: '破阵连刺', qi: '踏阵冲锋', xw: '军旗号令' };
   async function solAct(u, b) { const P = b._r689; if (!P || !p1(b) || !u.alive) return; const S5 = u._r689, t = S5.t, T = TYPES[t], hs = aliveH(b); if (!hs.length) return;
-    const k = P.fu ? CFG.FU_ATK : 1, e = P.e, M = M6(b), sk = CASTER.has(t) && ((S5.n = (S5.n || 0) + 1) % 2 === 1);   // 三职：技能 / 普攻轮流（先放技能）
+    const k = (P.fu ? CFG.FU_ATK : 1) * (u._r739buff > 0 ? 1.5 : 1), e = P.e, M = M6(b), hasSk = CASTER.has(t) || !!(u._r695 && u._r695.g), sk = hasSk && ((S5.n = (S5.n || 0) + 1) % 2 === 1);   // 三职：技能 / 普攻轮流（先放技能）
+    // R739（12-13 作者：「鬼兵技能完全看不到」）：阴卒 / 阴骑 / 校尉原来只会普攻——R729 鬼兵新素材三类都有技能动作 + 光层（连刺 / 冲阵 / 军旗号令），现在六类都「先放技能、再和普攻轮流」
+    if (u._r739buff > 0) u._r739buff--;
     let tl = [], tl2 = [], tgt = null;
-    if (sk) { if (t === 'pan') tl = hs; else if (t === 'wu') { tl = [e]; tl2 = solAlive(P).filter(x => x !== u); } else { tgt = R(hs); tl = [tgt]; } }
+    if (sk) { if (t === 'pan') tl = hs; else if (t === 'wu') { tl = [e]; tl2 = solAlive(P).filter(x => x !== u); } else if (t === 'xw') { tl = solAlive(P).filter(x => x !== u).slice(0, 2); if (!tl.length) tl = [u]; } else if (t === 'qi') { tgt = hs.slice().sort((a, c) => c.x - a.x)[0]; tl = [tgt]; } else { tgt = R(hs); tl = [tgt]; } }
     else { tgt = t === 'qi' ? hs.slice().sort((a, c) => c.x - a.x)[0] : R(hs); tl = [tgt]; }
-    const A = window.R695 && u._r695 ? R695.play(u, sk ? 'skill' : 'attack', { tl, tl2, dir: tgt || tl[0] }) : null, name = T.sk[sk ? 1 : 0];
+    const A = window.R695 && u._r695 ? R695.play(u, sk ? 'skill' : 'attack', { tl, tl2, dir: tgt || tl[0] }) : null, name = sk && !CASTER.has(t) ? SK2[t] : T.sk[sk ? 1 : 0];
     ft(u.x, u.y - (u.h || 240) - 46, name, sk ? '#f0d8ff' : '#d9b8ff', sk ? 36 : 30, 1.2);
     if (!A) { S5.clip = 'attack'; S5.t0 = nowS(); } u.pose = 'atk'; const t0 = performance.now(); await wait(((A ? A.ev[0] : 14) - 1) / 24 * 1000); if (B() !== b || !u.alive) { u.pose = null; return; }
-    if (!sk) { const H = tgt; if (H && H.alive) { if (!A) pfx(t === 'xw' ? 'fx3_slash_gold' : t === 'qi' ? 'fx3_slash_violet' : 'fx3_claw_red', { x: H.x, y: H.y - H.h * .5, scale: .6, rot: -.25 });
+    if (sk && !CASTER.has(t)) {   // R739：阴卒「破阵连刺」三刺 / 阴骑「踏阵冲锋」打后排 / 校尉「军旗号令」友军攻 ×1.5（各自下 2 次出手）——按技能动作事件帧结算
+      const ev = A ? A.ev : [14]; if (t === 'zu') { for (let i = 0; i < ev.length; i++) { if (i) await wait(Math.max(0, (ev[i] - 1) / 24 * 1000 - (performance.now() - t0))); if (B() !== b || !u.alive) break; hurt(u, tgt, .5 * T.m * k); } }
+      else if (t === 'qi') { hurt(u, tgt, 1.5 * T.m * k); S.shake = 8; ft(tgt.x, tgt.y - tgt.h - 40, '后排', '#d9b8ff', 30); }
+      else if (t === 'xw') for (const x of tl) if (x !== u && x.alive) { x._r739buff = 2; ft(x.x, x.y - (x.h || 240) - 20, '攻×1.5', '#ffd86a', 28); }
+      log('sol', { t, k, act: name, sk: 1 }); }
+    else if (!sk) { const H = tgt; if (H && H.alive) { if (!A) pfx(t === 'xw' ? 'fx3_slash_gold' : t === 'qi' ? 'fx3_slash_violet' : 'fx3_claw_red', { x: H.x, y: H.y - H.h * .5, scale: .6, rot: -.25 });
         if (t === 'qi') ft(H.x, H.y - H.h - 40, '后排', '#d9b8ff', 30); hurt(u, H, T.m * k); } log('sol', { t, k, act: name, tgt: H && H.name }); }
     else if (t === 'pan') { for (const H of hs) { if (!A) pfx('fx3_burst_violet', { x: H.x, y: H.y - H.h * .5, scale: .7, alpha: 1.1 }); hurt(u, H, .35 * k); if (H.alive) { H._r695mark = CFG.MARK; ft(H.x, H.y - H.h - 70, '勾名', '#e6b8ff', 34); } } S.shake = 6; log('sol', { t, k, act: name, n: hs.length }); }
     else if (t === 'wu') { const sols = solAlive(P).filter(x => x !== u); let hv = 0;
