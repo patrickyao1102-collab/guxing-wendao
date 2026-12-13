@@ -23,7 +23,14 @@
 
   // ---------- 常量（作者以后可能要调）----------
   const LOCK = .6;                 // P1/P2 锁血线
-  const TIDE_ACTS = 3;             // 灵潮涨满 ≈ 首领几次行动
+  const TIDE_ACTS = 3;             // （旧）灵潮涨满 ≈ 首领几次行动——R738 起不用，改按战斗秒数（TIDE_SEC）
+  // R738（作者 12-13 准）：灵潮按「真实战斗时间」涨，不再按首领行动——原来身法越快的队伍（好装备）P1 / P2 反而越长。
+  //   战斗时间 = 战斗在跑（行动条在走 / 有人在出手）的秒数；对话、系统面板、暂停、我方选招菜单都不算（M.clk）。
+  //   两段涨法：窗口前（< WIN[0] = 80%）慢涨，TIDE_PRE 秒涨满一整条（单靠时间约 0.8 × TIDE_PRE 秒进窗口）；进窗口后按 TIDE_SEC 秒一整条的速度涨（80%→100% 约 0.2 × TIDE_SEC 秒，打断反应时间固定）。
+  //   我方在 P1 打敌人（首领 + 他的阴兵）的伤害把灵潮往上推：累计打出首领最大血 TIDE_DMG 倍 = 灵潮 +100%，但伤害只推到 TIDE_DMG_CAP（= 窗口起点）为止，
+  //   窗口里只按时间走，不会被一下推过去打满成大浪——输出越强，窗口来得越快，P1 越短；窗口长短对谁都一样。
+  const TIDE_PRE = 200, TIDE_SEC = 90, TIDE_DMG = .08, TIDE_DMG_CAP = .8;
+  const BREATH = 3;                // R738：P2 开场（暴怒全队 20 血 + 禁疗）之后首领主轨 / 副轨都停 BREATH 秒战斗时间，给我方喘口气
   const WIN = [.8, .99];           // 有效打断窗口（作者 12-12 最终：80%–99%；原 85%–95%）
   const BACKLASH = .35;            // （旧）灵潮反冲：R722 灵潮崩散美术没加载时的后备伤害
   // 作者 12-12 灵潮机制（最终版，R722 接「灵潮崩散」A 段）：灵潮条一直涨；用控制 / 单体重击打断 → 潮水从天而降砸全队，越早打断越接近团灭（伤害按灵潮值阶梯下降，中间线性）：
@@ -234,6 +241,7 @@
     M.sw = { arr, n: 0, next: 1, pend: null, born: nowS() };
     arr[0].st = 'lit'; setTgt(arr[0], lowBias(b)); arr[0].t = nowS();
     M.noheal = true; M.caps.clear(); for (const u of heroes(b)) M.caps.set(u, u.alive ? u.hp : 0);
+    M.breath = R666.BREATH != null ? R666.BREATH : BREATH; LOG.push(['breath', M.breath, +(M.clk || 0).toFixed(1)]);   // R738：P2 开场喘息（暴怒 / r698 五拍过场之后都经这里）
     setTimeout(() => { try { if (B() !== b || b._r666 !== M || M.mode !== 'sword') return; for (const u of alive(b)) ft(u, '禁疗', '#ff7a7a', 36); if (!wxOn()) line('ywsm_sw1'); } catch (er) {} }, viaTrans ? 2600 : 1600); }
 
   // ---------- 五行：阴兵 ----------
@@ -420,7 +428,7 @@
     if (!art) { if (BJ) { playBody(M, 'brk', false, 'stag'); preClip('b', BJ, 'stag'); } burst(e.x, e.y - 330, ['#ffe08a', '#fff', '#c9a35a'], 70); S.shake = 12; }
     M.seal = { t0: nowS(), broke: nowS() }; tideCrash(b, M, crashDmg(tv == null ? WIN[0] : tv), { why: 'win' });   // 窗口内打断：玺碎 + 潮水轻砸
     try { floatText(e.x + 40, e.y - 360, '玺碎', '#ffe08a', 56, 1.2, BRUSH); } catch (er) {}
-    LOG.push(['break', M.ints]); if (M.ints >= INT_RAGE) { M.ints = 0; M.rage = true; M.stagger = 0; M.rageSaid = 1; line('ywsm_rage_2', 4.4); } else { M.stagger = 1; line(M.ints === 1 ? 'ywsm_break_1' : 'ywsm_break_2'); } }   // 作者 12-12：第 1 / 2 / 3 次各一句
+    LOG.push(['break', M.ints, +(tv || 0).toFixed(2), +(M.clk || 0).toFixed(1), Math.round(M.p1dmg || 0)]); if (M.ints >= INT_RAGE) { M.ints = 0; M.rage = true; M.stagger = 0; M.rageSaid = 1; line('ywsm_rage_2', 4.4); } else { M.stagger = 1; line(M.ints === 1 ? 'ywsm_break_1' : 'ywsm_break_2'); } }   // 作者 12-12：第 1 / 2 / 3 次各一句
   // 窗口外打断（早 / 晚）：灵潮提前崩下，越早越重；首领放 A5 怒举玉玺
   function tideBacklash(b, M, tv) { if (tv == null) tv = M.tide; line(tv < .4 ? 'ywsm_vearly' : 'ywsm_early'); M.tide = 0; LOG.push(['backlash', +tv.toFixed(2)]);   // 作者 12-12：<40% 极早专用台词，40%–80% 用 early；太早：不计入、也不清零进 P2 的次数
     if (tv < WIN[0]) { const pz = CRASH.dz[0] + (CRASH.dz[1] - CRASH.dz[0]) * Math.max(0, tv) / WIN[0], P9 = b._r689;   // 越早越可能下一手全团禁仙术
@@ -448,6 +456,10 @@
     if (t && t.side === 'enemy' && CUR && !CUR.post) { CUR.dmg.add(t); try { const X = WXN(), att = (b.active && b.active.side === 'hero') ? b.active : CUR.P; if (X && t._r666m && t.alive && X.rel(X.unitWx(att), t._wx) >= 1) CUR.wx = true; } catch (e) {} }
     const hm = t && t.side === 'hero' && t.alive && t._r666hm > 0;
     if (M && M.lock && t === M.e && t.alive) { const fl = lockHp(t); if (t.hp - d < fl) arguments[1] = Math.max(0, t.hp - fl); }
+    // R738：P1 我方打首领 / 阴兵的伤害推灵潮（按原始伤害算，不受锁血截断），推到 TIDE_DMG_CAP 为止
+    try { if (M && M.mode === 'tide' && M.lock && !M.rage && t && t.side === 'enemy' && t.alive && d > 0 && !t._r731sw && b.active && b.active.side === 'hero') {
+        const x = +d || 0; M.p1dmg = (M.p1dmg || 0) + x;
+        const cap = R666.TIDE_DMG_CAP != null ? R666.TIDE_DMG_CAP : TIDE_DMG_CAP; if (M.tide < cap) M.tide = Math.min(cap, M.tide + x / (M.e.maxhp * (R666.TIDE_DMG || TIDE_DMG))); } } catch (er) {}
     const r = orig.apply(this, arguments);
     try { if (M && M.lock && t === M.e) { const fl = lockHp(t); if (t.hp < fl || !t.alive) { t.hp = Math.max(t.hp, fl); t.alive = true; } M.bhp = Math.min(M.bhp, t.hp); }
       if (hm && !t.alive) { t.alive = true; t.hp = 1; t._r666hm = 0; t._r666hmFx = { k: 'trigger', t0: nowS() }; t.pose = null; ft(t, '护命', '#ffd86a', 50); burst(t.x, t.y - t.h * .5, ['#ffd86a', '#fff7c0'], 50); } } catch (e) {}
@@ -463,13 +475,20 @@
     const b = B(); if (b && OFF()) { if (b._r666) delete b._r666; return orig.apply(this, arguments); }
     if (b && !b._r666 && b.enemies && b.enemies.some(isYws)) init(b);
     const M = b && b._r666, e = M && M.e, st0 = b && b.state, g0 = e ? e.gauge : 0, act0 = b && b.active;
-    const r = orig.apply(this, arguments);
+    const brz = M && e && M.breath > 0 && e.spd > 0 ? e.spd : 0; if (brz) e.spd = 0;   // R738 喘息：首领行动条不涨
+    let r; try { r = orig.apply(this, arguments); } finally { if (brz && e.spd === 0) e.spd = brz; }
     try { if (!M || battle !== b || b.state === 'end') return r;
       // 12-10 修：我方全员倒下（例如死于灵潮反冲——它是延时结算，不走 afterAct）→ 立即走正常团灭流程，别让首领出手找不到目标卡住
       if ((b.state === 'run' || b.state === 'menu' || b.state === 'pick') && !alive(b).length) { b.state = 'act'; b.active = null; b.menu = null; afterAct().catch(er => console.warn('R666 wipe', er)); return r; }
-      // 灵潮：按首领气条涨（约 TIDE_ACTS 次行动涨满）；对话 / 面板 / 出手中不涨
-      if (M.mode === 'tide' && M.lock && st0 === 'run' && !M.rage && e.alive) { const g1 = e.gauge; let d = g1 >= g0 ? g1 - g0 : Math.max(0, 100 - g0); d = Math.min(d, 40);
-        M.tide += d / (100 * TIDE_ACTS) * (R666.TIDE_MUL || 1); if (M.tide >= 1) { M.tide = 0; M.ints = 0; M.flashT = nowS(); line('ywsm_full_1'); tideFull(b, M); try { floatText(e.x, e.y - 300, '灵潮回满', '#9dffb0', 46, 1.2, BRUSH); } catch (er) {} LOG.push(['full']); } }
+      // R738：战斗时钟（只在行动条在走 / 有人出手时走；对话、面板、暂停时 updateBattle 根本不跑，选招菜单也不算）
+      const live = (st0 === 'run' || st0 === 'act') && (typeof dialog === 'undefined' || !dialog) && (typeof sysPanel === 'undefined' || !sysPanel), dts = live ? Math.min(.1, Math.max(0, +dt || 0)) : 0;
+      M.clk = (M.clk || 0) + dts;
+      // R738：P2 开场喘息：按战斗时钟数（我方出手也算时间）
+      if (M.breath > 0 && dts > 0) { M.breath -= dts; if (M.breath <= 0) { M.breath = 0; LOG.push(['breathEnd', +M.clk.toFixed(1)]); } }
+      // 灵潮：按战斗时间涨（TIDE_SEC 秒涨满）；我方出手动画中最多涨到 98.5%（不会在自己打断的动作里被涨满）
+      if (M.mode === 'tide' && M.lock && dts > 0 && !M.rage && e.alive) { const inc = dts / (M.tide < WIN[0] ? (R666.TIDE_PRE || TIDE_PRE) : (R666.TIDE_SEC || TIDE_SEC)) * (R666.TIDE_MUL || 1);
+        const heroAct = st0 === 'act' && b.active && b.active.side === 'hero';
+        M.tide = heroAct ? Math.min(M.tide + inc, Math.max(M.tide, .985)) : M.tide + inc; if (M.tide >= 1) { M.tide = 0; M.ints = 0; M.flashT = nowS(); line('ywsm_full_1'); tideFull(b, M); try { floatText(e.x, e.y - 300, '灵潮回满', '#9dffb0', 46, 1.2, BRUSH); } catch (er) {} LOG.push(['full']); } }
       // 锁血期间首领不回血（灵潮回满 / 剑落回 5% 走 setBossHp）
       if (M.lock && e.alive) { if (e.hp > M.bhp) e.hp = M.bhp; else M.bhp = e.hp; }
       // 禁疗：血只降不升；禁疗期间倒下的人本场不能复活
@@ -634,7 +653,7 @@
   // R665 素材到了要换的占位：
   //   ART.tideBar / ART.seal（灵潮条框、玉玺、玺碎）→ drawTide；ART.sword_idle / lit / lock / fall → drawSwords（现为 drawSword 代码画）；
   //   ART.minion（点卯阴兵，现借 tw_bingjia 冰甲残兵）→ spawnMinion；ART.huming（护命金环 / 图标）、禁疗标记 → drawMarks；暴怒全团大招（现借 fx3_burst_violet）→ doRage；七剑归一吸剑 → doMerge。
-  const R666 = window.R666 = { OFF, next: null, LINES, LOG, MERGE, CONST: { LOCK, TIDE_ACTS, WIN, BACKLASH, CRASH, INT_RAGE, RAGE_HP, SW1_DMG, FALL_DMG, FALL_HEAL, ORACLE_EVERY, TRANS_EXTRA, HM_TURNS, HM_COST, ENRAGE, ENRAGE_WARN, PRE_CAP, PRE_PEN, SOFT_SPD, SOFT_ATK, P2_NAME },
+  const R666 = window.R666 = { OFF, next: null, LINES, LOG, MERGE, CONST: { LOCK, TIDE_ACTS, TIDE_PRE, TIDE_SEC, TIDE_DMG, TIDE_DMG_CAP, BREATH, WIN, BACKLASH, CRASH, INT_RAGE, RAGE_HP, SW1_DMG, FALL_DMG, FALL_HEAL, ORACLE_EVERY, TRANS_EXTRA, HM_TURNS, HM_COST, ENRAGE, ENRAGE_WARN, PRE_CAP, PRE_PEN, SOFT_SPD, SOFT_ATK, P2_NAME },
     st: () => { const b = B(); return b && b._r666; }, _: { line, hitHero, burst, ft, heroes, alive, isYws, wait, nowS, headAnchor }, enrageSoon, forceMode, tideGold, answer, line, classify, last: null,
     tideBreak: () => { const b = B(), M = b && b._r666; if (M && M.mode === 'tide') tideBreak(b, M); },   // R698 测试 / 录屏：直接算一次「打断砸玺」（同玩家在金色窗口里用控制 / 重击打中）
     CRASH, crashDmg, BREAK_K, canBreak, TIDE_MUL: 1, KEEP1: false, BAR2: true,

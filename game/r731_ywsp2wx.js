@@ -22,6 +22,10 @@
   if (window.R731W || typeof enemyAct !== 'function' || typeof afterAct !== 'function' || typeof applyDamage !== 'function') return;
   const CFG = {
     HP: 9999, KE_DMG: 10000, ULT: .3, LIFE: 6, WS_BLOCK: true,
+    // R738（作者 12-13 准）：自爆倒数改按真实战斗时间（秒，r666 的战斗时钟 M.clk：对话 / 面板 / 暂停 / 选招菜单不算），不再数行动次数（LIFE 留着不用）——
+    //   原来按行动数，身法越快的队伍剑悬得越久、P2 越长。BREAK_GAUGE：剑被打碎 / 自爆完，首领行动条至少推到这么多（下一手马上出下一把：碎得快，下一把来得也快）。
+    //   BOOM_DMG：剑悬着时我方打殷无赦本体（或用不克不生的属性打这把剑）的原始伤害，累计到首领最大血 × BOOM_DMG → 倒数提前 LIFE_SEC 秒（攻其本体、剑阵不稳；输出越强，想放的剑爆得越快）。
+    LIFE_SEC: 30, BREAK_GAUGE: 90, BOOM_DMG: .06,
     HOVER: [705, 308],
     SW_K: 3.2, BIG: true, FX_K: null,   // 作者 12-12：悬在战场中间的要是又长又大的光剑（约原剑 3–4 倍）；Codex 大尺寸悬浮剑（R730 第3批 v2）到之前先用剑环原剑图放大占位
     // 七剑归一：回到身边的剑数 K → 结果（作者 16:11；最终数字待作者给）
@@ -86,7 +90,7 @@
   function makeSword(b, M, i) { const D = SW[i], [hx, hy] = CFG.HOVER;
     const u = unit({ side: 'enemy', name: D.n === '承天' || D.n === '无赦' ? D.n : D.n + '剑', key: '__r731sw', hp: CFG.HP, maxhp: CFG.HP, atk: 0, def: 0, spd: 0, h: 154 * CFG.SW_K, gauge: -1e9 });
     Object.assign(u, { x: hx, y: hy + 77 * CFG.SW_K, _wx: D.el, _r731sw: null, _noBar: 1 });
-    const s = { i, D, u, st: 'hover', t0: nowS(), acts: 0, fl: null }; u._r731sw = s; b.enemies.push(u); b.units.push(u); return s; }
+    const s = { i, D, u, st: 'hover', t0: nowS(), acts: 0, fl: null, c0: M.clk || 0 }; u._r731sw = s; b.enemies.push(u); b.units.push(u); return s; }
   function dropUnit(b, s) { const u = s.u; u.alive = false; u.hp = 0; setTimeout(() => { try { for (const L of [b.enemies, b.units]) { const k = L.indexOf(u); if (k >= 0) L.splice(k, 1); } } catch (e) {} }, 300); }
 
   // ---------- 画 ----------
@@ -113,7 +117,7 @@
     ctx.fillStyle = 'rgba(10,6,4,.75)'; ctx.fillRect(bx - 2, by - 2, w + 4, h + 4); ctx.fillStyle = c; ctx.fillRect(bx, by, w * k, h);
     ctx.strokeStyle = 'rgba(255,240,200,.6)'; ctx.lineWidth = 1; ctx.strokeRect(bx - 2, by - 2, w + 4, h + 4);
     // 自爆倒数：还剩几次行动
-    if (s.i < 6) { const left = Math.max(0, CFG.LIFE - s.acts); ctx.font = `16px ${FONT}`; ctx.fillStyle = left <= 2 ? `rgba(255,120,100,${.7 + .3 * Math.sin(t * 8)})` : '#e8dcc0'; ctx.fillText('爆 ' + left, lx + w / 2 + 22, by + 5); }
+    if (s.i < 6) { const M6 = B() && B()._r666, left = Math.max(0, Math.ceil(CFG.LIFE_SEC - ((M6 && M6.clk) || 0) + (s.c0 || 0))); ctx.font = `16px ${FONT}`; ctx.fillStyle = left <= 6 ? `rgba(255,120,100,${.7 + .3 * Math.sin(t * 8)})` : '#e8dcc0'; ctx.fillText('爆 ' + left, lx + w / 2 + 22, by + 5); }
     // 选中
     const b = B(); if (b && (b.pickSel === u)) { ctx.strokeStyle = `rgba(255,242,192,${.7 + .3 * Math.sin(t * 7)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y + 77 * CFG.SW_K - 6, 56, 16, 0, 0, 7); ctx.stroke(); }
     ctx.restore(); }
@@ -151,24 +155,27 @@
   async function shatter(b, M, s, o = {}) { const id = 'shatter_' + s.D.ce, Q = SEQ(id), t0 = o.t0 || nowS(); s.st = 'shatter'; s.u.hp = 0;
     if (Q) playSeq(id, { t0, offx: o.offx, k: fxK(s) }); else { const [x, y] = CFG.HOVER; burst(x, y, [COL[s.D.el || s.D.ce], '#fff', '#ffe9c0'], 70); fbFlash(COL[s.D.el || s.D.ce] || '#fff', .5, .3); }
     S.shake = Math.max(S.shake || 0, 12); try { playSnd('sfx_boom', .7); } catch (e) {}
-    await sleepT(t0 + 5 / FPS); dropUnit(b, s); if (!o.boom) { s.st = 'gone'; WS(M).cur = null; } await sleepT(t0 + ((Q ? Q.n : 12) - 1) / FPS); }
+    await sleepT(t0 + 5 / FPS); dropUnit(b, s); if (!o.boom) { s.st = 'gone'; WS(M).cur = null; nextSoon(M); LOG.push(['brokenAt', s.D.n, +((M.clk || 0) - (s.c0 || 0)).toFixed(1)]); } await sleepT(t0 + ((Q ? Q.n : 12) - 1) / FPS); }
   async function absorb(b, M, s) { if (s.st !== 'hover') return; s.st = 'absorb'; const id = 'absorb_' + s.D.ce, Q = SEQ(id), t0 = nowS(); LOG.push(['absorb', s.D.n]);
     try { floatText(CFG.HOVER[0], CFG.HOVER[1] - 150, '生', '#b9d8bf', 54, 1.1, BRUSH); } catch (e) {}
     if (Q) playSeq(id, { t0, k: fxK(s) }); else burst(CFG.HOVER[0], CFG.HOVER[1], [COL[s.D.el], '#fff'], 40);
     await sleepT(t0 + 12 / FPS); await ultimate(b, s, 'absorb'); if (s.st === 'absorb') s.st = 'hover'; }   // 吸收后剑和血量都留着
-  async function selfBoom(b, M, s) { if (s.st !== 'hover') return; s.st = 'charge'; LOG.push(['boom', s.D.n]); const t0 = nowS(), C = SEQ('charge'), Wx = WS(M);
+  async function selfBoom(b, M, s) { if (s.st !== 'hover') return; s.st = 'charge'; LOG.push(['boom', s.D.n, +(s.rush || 0).toFixed(1)]); const t0 = nowS(), C = SEQ('charge'), Wx = WS(M);
     try { floatText(CFG.HOVER[0], CFG.HOVER[1] - 150, '剑爆', '#ff8a6a', 50, 1.1, BRUSH); } catch (e) {}
     if (s.i === 0) {   // 承天到期（Codex 第3批 chengtianExpiry）：不蓄力，剑碎第 5 帧起「天子令」
-      const pS = shatter(b, M, s, { t0, boom: true }); await sleepT(t0 + 4 / FPS); Wx.res[0] = 'boom'; Wx.ret = (Wx.ret || 0) + 1; await Promise.all([pS, ultimate(b, s, 'boom')]); s.st = 'gone'; Wx.cur = null; return; }
+      const pS = shatter(b, M, s, { t0, boom: true }); await sleepT(t0 + 4 / FPS); Wx.res[0] = 'boom'; Wx.ret = (Wx.ret || 0) + 1; await Promise.all([pS, ultimate(b, s, 'boom')]); s.st = 'gone'; Wx.cur = null; nextSoon(M); return; }
     if (C) { playSeq('charge', { t0, k: fxK(s) }); s.ch = { t0, offx: (C.offx || []).map(v => v * fxK(s)) }; } else fbFlash('#ffb070', .7, .25);
     const offx = C && C.offx ? C.offx.slice(12) : null;   // 剑碎前 4 帧的剑体横颤（drawSeq 里随 k 一起放大）
     const pS = shatter(b, M, s, { t0: t0 + 12 / FPS, offx, boom: true });
-    await sleepT(t0 + 16 / FPS); Wx.res[s.i] = 'boom'; Wx.ret = (Wx.ret || 0) + 1; await Promise.all([pS, ultimate(b, s, 'boom')]); s.st = 'gone'; Wx.cur = null; }
+    await sleepT(t0 + 16 / FPS); Wx.res[s.i] = 'boom'; Wx.ret = (Wx.ret || 0) + 1; await Promise.all([pS, ultimate(b, s, 'boom')]); s.st = 'gone'; Wx.cur = null; nextSoon(M); }
+  function nextSoon(M) { try { const e = M.e; if (e && e.alive && CFG.BREAK_GAUGE) e.gauge = Math.max(e.gauge || 0, CFG.BREAK_GAUGE); } catch (er) {} }
 
   // ---------- 我方打剑：克 / 生 / 平 / 断 ----------
   let CURK = null;   // 我方这一手：{ P, k, an: 行动号, abs: 已触发吸收 }
   doHeroAction = (orig => async function (k) { const b = B(); CURK = { P: b && b.P, k, abs: false }; try { return await orig.apply(this, arguments); } finally { CURK = null; } })(doHeroAction);
-  applyDamage = (orig => function (t, d) { const s = t && t._r731sw; if (!s) return orig.apply(this, arguments);
+  function rush(M, s, d) { try { const e = M.e; if (!e || !(d > 0) || !CFG.BOOM_DMG) return; const k = d / (e.maxhp * CFG.BOOM_DMG) * CFG.LIFE_SEC; s.c0 = (s.c0 || 0) - k; s.rush = (s.rush || 0) + k; } catch (er) {} }
+  applyDamage = (orig => function (t, d) { const s = t && t._r731sw;
+    if (!s) { try { const b = B(), M = b && b._r666, c = M && M.wx && M.wx.cur; if (M && M.mode === 'sword' && t === M.e && t.alive && c && c.st === 'hover' && c.i < 6 && b.active && b.active.side === 'hero') rush(M, c, +d || 0); } catch (er) {} return orig.apply(this, arguments); }
     try { const b = B(), M = b && b._r666; if (!M || s.st !== 'hover' || !t.alive) return; s.hitT = nowS(); const att = (b.active && b.active.side === 'hero') ? b.active : (CURK && CURK.P), k = CURK && CURK.k;
       const x = CFG.HOVER[0] + (Math.random() * 40 - 20), y = CFG.HOVER[1] - 60;
       if (s.i === 0) { if (att && R6().canBreak(att, k)) { floatText(x, y - 40, '断', '#ffe08a', 64, 1.1, BRUSH); LOG.push(['break', s.D.n, heroKey(att), k]); WS(M).res[0] = 'broken'; queue(M, shatter(b, M, s)); }
@@ -177,7 +184,7 @@
       if (r >= 1) { t.hp = Math.max(0, t.hp - CFG.KE_DMG); floatText(x, y, String(CFG.KE_DMG), '#ffe9a0', 52); floatText(x, y - 50, '克', '#ffe9a0', 60, 1.1, BRUSH); LOG.push(['ke', s.D.n, heroKey(att), k]);
         if (t.hp <= 0) { WS(M).res[s.i] = 'broken'; queue(M, shatter(b, M, s)); } return; }
       if (r < 0) { if (CURK && CURK.abs) return; if (CURK) CURK.abs = true; queue(M, absorb(b, M, s)); return; }
-      t.hp = Math.max(1, t.hp - 1); floatText(x, y, '1', '#d8d0c0', 34); t.hurt = 1;
+      t.hp = Math.max(1, t.hp - 1); floatText(x, y, '1', '#d8d0c0', 34); t.hurt = 1; rush(M, s, d);
     } catch (er) { console.warn('R731W dmg', er); } })(applyDamage);
   function queue(M, p) { const Wx = WS(M), prev = Wx.busy; Wx.busy = (async () => { try { if (prev) await prev; } catch (e) {} try { await p; } catch (e) { console.warn('R731W', e); } })(); }
   // 默认目标：悬剑在场就先打剑
@@ -189,7 +196,7 @@
   afterAct = (orig => async function () { const b = B(), M = b && b._r666;
     try { if (M && M.wx && M.mode === 'sword') { const Wx = M.wx; if (Wx.busy) await Wx.busy;
         const s = Wx.cur; if (s && s.st === 'hover' && B() === b) { if (Wx.skip) Wx.skip = false; else s.acts++;
-          if (s.acts >= CFG.LIFE && alive(b).length) { b.state = 'act'; await selfBoom(b, M, s); } } } } catch (er) { console.warn('R731W after', er); }
+          if ((M.clk || 0) - (s.c0 || 0) >= CFG.LIFE_SEC && alive(b).length) { b.state = 'act'; await selfBoom(b, M, s); } } } } catch (er) { console.warn('R731W after', er); }
     return orig.apply(this, arguments); })(afterAct);
 
   // ---------- 殷无赦这一手（r666 的 enemyAct 在 P2 时转到这里）----------

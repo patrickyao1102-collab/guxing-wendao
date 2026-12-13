@@ -83,7 +83,7 @@
     if (e._break > 0 || e._turnNow || e._weak) return false;   // 力竭 / 破绽是给我方的输出窗口：这时不加手（蓄力中照常加手——按我方回合算的防御窗口不受影响）
     const bf = e.buffs || {}; if (bf.stun > 0 || bf.frozen > 0) return false;
     if (transNow(e) || b.__warm) return false;
-    const M = M6(b, e); if (M && (M.enraged || M.stagger || M.rage || M.enCast)) return false;
+    const M = M6(b, e); if (M && (M.enraged || M.stagger || M.rage || M.enCast || M.breath > 0 || (M.noheal && M.mode === 'sword'))) return false;   // R738：P2 开场喘息 / 禁疗那一段（全队 20 血）副轨不加手
     if (e._tw && e._tw.n === 1 && e._cap > 0) return false;
     return true; }
 

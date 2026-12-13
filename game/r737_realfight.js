@@ -147,7 +147,8 @@
   // 12-13 实测（紫装、最优解 AI、林雪 + 神乐出战）后定：spd 2.5（原 9 → 22.5：原速时我方出手远比首领多，P1 灵潮三次打断要 7～8 分钟、首领几乎打不到人；
   //   试过 ×5 = 45：灵潮 30 秒一满、来不及打断，开场一分钟被两次 90% 大浪团灭）；hp 1.35（P3～P5 原来不到 3 分钟就打穿）；atk3 1.6（P3 起普攻再重一些，原来 P3 / P4 全程掉血不到全队一成）。
   //   P1 / P2 不加攻击：那两段的压力来自机制（灵潮、剑爆、暴怒后全队 20 血）。阴兵暂不调（solHp / solAtk = 1）。
-  const BAL = { on: !Q.has('r737nobal'), hp: 1.35, atk: 1, def: 1, spd: 2.5, atk3: 1.6, solHp: 1, solAtk: 1 };
+  // R738（12-13）：P1 / P2 改按真实时间 + 伤害推进后，P1+P2 各档都短了一截、金紫差距主要靠 P3–P5 → hp 1.35→1.45、atk3 1.6→1.9（压力落在低档装备的治疗负担上）。
+  const BAL = { on: !Q.has('r737nobal'), hp: 1.45, atk: 1, def: 1, spd: 2.5, atk3: 1.9, solHp: 1, solAtk: 1 };
   function applyBal(b) { if (b._r737bal) return; const e = b.enemies.find(isYws); if (!e) return; b._r737bal = 1; if (!BAL.on) return;
     e.maxhp = Math.round(e.maxhp * BAL.hp); e.hp = e.maxhp; e.atk = Math.round(e.atk * BAL.atk); e.def = Math.round(e.def * BAL.def); e.spd = Math.round(e.spd * BAL.spd * 10) / 10;
   }
@@ -260,7 +261,12 @@
     let tgts = enemies.filter(u => u !== bound && !(u._r666h && u._r666h.kind === 'neck' && false));
     // P2 剑悬着：生它的人不打群攻（会被吸收放大招）；P2 首领锁血，打首领没用 → 防御攒怒
     if (Wx) { const s = Wx.cur; const risky = s && s.st === 'hover' && relTo(P, s.D.el) < 0;
-      if (M.lock) { if (hurt.length && who === 'shenle' && mpOk('qxq')) return R('qxq', null, '单疗'); return R('def', null, 'P2 锁血：防御'); }
+      if (M.lock) { if (hurt.length && who === 'shenle' && mpOk('qxq')) return R('qxq', null, '单疗');
+        // R738：这把剑打算让它自爆（或碎不了）→ 打殷无赦本体催爆（r731 BOOM_DMG）；血不够就照旧防御
+        const pl = wxPlan(b); if (s && s.st === 'hover' && s.u && s.u.alive && s.i < 6 && (pl.boom.has(s.i) || !pl.can[s.i]) && pct(P) >= .45 && e && e.alive) {
+          for (const k of (DMG[who] || { one: [] }).one) if (mpOk(k) && !KILL.has(k)) return R(k, e, '催爆');
+          return R('atk', e, '催爆'); }
+        return R('def', null, 'P2 锁血：防御'); }
       if (risky) tgts = tgts.filter(u => !u._r731sw); }
     // P1：首领锁血 60% 打不动 → 清阴兵；阴兵越多越危险（满 5 个强制灵潮崩）
     const tideLocked = M && M.mode === 'tide' && M.lock;
@@ -397,7 +403,7 @@
     if (ST.phases) { const P = ST.phases.concat([['end', ST.t1 != null ? ST.t1 : +(nowS() - ST.t0).toFixed(1)]]); r.dur = {}; for (let i = 0; i < P.length - 1; i++) r.dur[P[i][0]] = +((r.dur[P[i][0]] || 0) + P[i + 1][1] - P[i][1]).toFixed(1); }
     return r; }
   const R737 = window.R737 = { on: false, busy: false, done: false, run, setup, outfit, timers, buildGear, rollEl, stampEl, decide, report, ST, BAL, QUAL, LIST, LV,
-    BAL_NOTE: '12-13 实测：原数值紫装 P1 要 7～8 分钟、P2 开场全灭；spd×2.5 后紫装 9.6 分钟赢但 P3～P5 不到 3 分钟、不痛不痒；定 spd 2.5 / hp 1.35 / atk3 1.6 → 紫 10.4～11.1、蓝 12.4、金 14 分钟（金装更快的身法让 P1 / P2 更长），红一局死在 P2 开场。' };
+    BAL_NOTE: '12-13 实测：原数值紫装 P1 要 7～8 分钟、P2 开场全灭；spd×2.5 后紫装 9.6 分钟赢但 P3～P5 不到 3 分钟、不痛不痒；定 spd 2.5 / hp 1.35 / atk3 1.6 → 紫 10.4～11.1、蓝 12.4、金 14 分钟（金装更快的身法让 P1 / P2 更长），红一局死在 P2 开场。R738（12-13）：灵潮 / 剑爆改按真实战斗秒数 + 伤害推进、P2 开场喘息 3 秒，hp 1.45 / atk3 1.9 → 金 6.2～7.8、紫 9.9～11.1、红 9.0、蓝 11.2 分钟（各一两局，全胜）。' };
 
   // 网址开关：?r737real[=blue|purple|red|gold]——等标题画面点过开始（S.started）再跑
   if (Q.has('r737real')) { const qk = Q.get('r737real') || 'purple', lu = Q.get('lineup') || undefined;
