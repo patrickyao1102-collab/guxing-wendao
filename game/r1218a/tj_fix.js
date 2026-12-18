@@ -10,12 +10,15 @@
   'use strict';
   const F = () => (S.flags = S.flags || {});
   // ---------- ① 竹林侧廊落脚点 ----------
-  const SIDE_AT = [1440 / 64 - .5, 1072 / 64 - .8];   // 世界坐标 (1440,1072)：右侧书架之间的过道
+  // 12-18 晚：一层换回最早原版（CXB2 布局），(1440,1072) 在原版里是柱子；改落在右下开阔处 (1376,1120)
+  const SIDE_AT = [1376 / 64 - .5, 1120 / 64 - .8];
+  // 一层原版素材是 1 倍图（1536×1280）：镜头不再放大（地图倍率 × 清爽模式 1.15 = 1.0），屏幕上按原图 1:1 显示
+  try { if (typeof MAP_ZOOM === 'object' && !MAP_ZOOM.tj_library) MAP_ZOOM.tj_library = 1 / 1.15; } catch (e) {}
   const fixSide = () => { try { const M = TMAPS.tj_scripture; for (const e of [].concat(M.exits || [], M.doors || [])) if (e && e.to === 'tj_library' && /侧廊/.test(e.label || '')) { e.at = SIDE_AT.slice(); e.face = 'left'; } } catch (e) {} };
   fixSide();
   if (typeof tileSetMap === 'function') { const o = tileSetMap; tileSetMap = function (name) { if (name === 'tj_scripture') fixSide(); return o.apply(this, arguments); }; for (const k of Object.keys(o)) try { tileSetMap[k] = o[k]; } catch (e) {} }
   // 已经站在那条窄缝里的（老存档）：进图时挪到过道上
-  const inSlot = p => p && p.y > 1150 && p.y < 1190 && p.x > 960 && p.x < 1460;
+  const inSlot = p => false;   // 原版一层没有那条窄缝（拼接版才有），不再挪人
 
   // ---------- 火折子 / 点灯的目标 ----------
   const here = () => world.mapName === 'tj_forbidden' && !!F().lib_ch1;
@@ -82,7 +85,7 @@
       } else od.apply(this, arguments);
       try {
         const p = world.player;
-        if (m === 'tj_library' && p && fixedOld !== world.map && inSlot(p)) { fixedOld = world.map; p.x = 1440; p.y = 1072; world.cam = null; }
+        if (m === 'tj_library' && p && fixedOld !== world.map && inSlot(p)) { fixedOld = world.map; p.x = 1376; p.y = 1120; world.cam = null; }
         if (m !== 'tj_library') fixedOld = null;
         if (!want() || (typeof battle !== 'undefined' && battle) || !p) { nearSaid = -1; return; }
         if (S.quest === QUEST0) S.quest = QUEST1;

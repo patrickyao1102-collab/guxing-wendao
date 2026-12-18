@@ -12,6 +12,8 @@
   const MAPS = ['lin_study', 'qy_house', 'qy_herb', 'qy_smith', 'qy_tea', 'qy_grocery', 'qy_treasure', 'qy_tavern', 'lin_manor', 'lin_guest_west', 'lin_guest_east', 'lin_guest_xue', 'lin_yi_room', 'lin_service', 'lin_teahouse', 'lin_servants', 'tj_library', 'qingzhu_steward_room', 'qingzhu_garden2_watch_room', 'ml_huapo',
     'xt_home_zhou', 'xt_home_feng', 'xt_home_shen', 'xt_home_xu', 'xt_home_luo', 'xt_home_liang', 'xt_home_liu', 'xt_home_qian', 'xt_home_he', 'qy_home_li', 'qy_home_wang', 'qy_home_chen', 'qy_home_sun',
     'dh_zheng', 'dh_zheng_in', 'dh_tang', 'dh_tang_in', 'dh_song', 'dh_song_in', 'dh_fang', 'dh_fang_in', 'dh_han', 'dh_han_in', 'dh_xie', 'dh_xie_in'];
+  // 后山NPC与仙鹤（插队）12-18：作者要藏经阁一层用回最早原版（CXB2 底图 + 原书架），拼接版不再覆盖一层；r646/tj_library 文件都留着，?lib646 可看拼接版。
+  if (!/[?&]lib646\b/.test(location.search) && MAPS.includes('tj_library')) MAPS.splice(MAPS.indexOf('tj_library'), 1);
   const V = '?v=4';   // 12-10：陈宅躺椅、醉仙楼坐客、唐府虎旗遮罩补过；R652：props.json / mask.png / 新立件更新过（坐客、正厅侧门、内室家具、民宅夜景），换版号让手机重新下
   const night = () => { try { return window.TOD ? TOD() === 'night' : false; } catch (e) { return false; } };
   const load = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });

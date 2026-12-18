@@ -150,6 +150,7 @@
     return patches;
   }
   function high(b,t){
+    if(b.r871)return b.r871.high(t);   // R871 星湖：自带 207/208 夜层
     motion28(b,t);
     loop(b,'front',t);
     const day=period(b);
@@ -628,15 +629,16 @@
         'r60_life_beast_keeper.webp','r60_life_keeper_beast_keeper.webp',
         'r60_life_guest_aheng.webp','r60_life_crane.webp','r60_life_deer.webp','r782/stand.webp'
       ]);
-      const dir='r777/'+id+'/',r=await fetch(dir+'map.json?v='+(floorRev[id+'/map.json']||'7814'));
-      if(!r.ok)throw Error(r.status);
-      const b=await r.json();
+      const own871=window.R871?.claims?.(id)?R871:window.R872?.claims?.(id)?R872:null;   // R872 藏经阁一层（?lib872）同一接口   // 星湖与藏经阁一层 12-18：R871 星湖由 r871/xinghu.js 按 301 布局现场拼（?xh871off 回本版）
+      const dir='r777/'+id+'/',r=own871?null:await fetch(dir+'map.json?v='+(floorRev[id+'/map.json']||'7814'));
+      if(r&&!r.ok)throw Error(r.status);
+      const b=own871?await own871.pack(id):await r.json();
       if(window.R646?.pending(id))await R646.prep(id);
       const D=TMAPS[id];
       if(b.mapId!==id||b.version!==2||b.w+b.x0!==D.baked.w||b.h!==D.baked.h)throw Error('地图版本或尺寸错误');
-      const files=new Set([b.ground,b.groundNight||b.ground,b.glow,b.night,...b.objects.map(o=>o.src[0]),...b.fx.map(f=>f.file)]);
+      const files=own871?new Set():new Set([b.ground,b.groundNight||b.ground,b.glow,b.night,...b.objects.map(o=>o.src[0]),...b.fx.map(f=>f.file)]);
       if(id===market&&b.clouds18)files.add('mist18.png');
-      b.images={};
+      if(!own871)b.images={};
       await Promise.all([...files].map(async f=>{const i=new Image();
         await new Promise((ok,fail)=>{
           i.onload=ok; i.onerror=()=>fail(Error(f));
@@ -745,6 +747,7 @@
     world.cam=null;return result;
   };
   window.R779Maps={ids,placeFrontChest,prepare,get,ready,failed,paint,high,ground(b,t){
+    if(b.r871)return b.r871.ground(t);   // R871 星湖：地面静态段与水效段按表交替
     rim35.length=0;
     const key=period(b)==='night'&&b.groundNight||b.ground, im=b.images[key];
     if(R846Memory.mobile && !b.x0 && !b.y0 && im.width===b.w && im.height===b.h && b.w*b.h>4194304)
