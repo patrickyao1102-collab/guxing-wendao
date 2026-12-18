@@ -78,7 +78,11 @@
   }
   const SPEED = 62;
   const rowOf = f => f === 'up' ? [1, false] : f === 'left' ? [2, false] : f === 'right' ? [2, true] : [0, false];
+  // 12-19：弟子行走图（R118）不透明身高比叶孤星原版行走图高约 3.3%（实测 115.5 : 111.8 像素）；R550 自动缩放只在首帧量一次、量到叶孤星走路帧时会漏缩。
+  //   这里固定缩到 0.968，和叶孤星站立时一般高（误差 <1%），脚底不动（R550 以脚点为中心缩放）。
+  const HS_FIT = .968;
   function brain(a, dt, now) {
+    a._r550m = world.mapName; a._r550f = HS_FIT;
     const d = a.npc.hs1218;
     if (!a.hs) {
       const T = world.map.T, base = [a.x, a.y];

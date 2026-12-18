@@ -11,7 +11,7 @@
   'use strict';
   if (typeof choose !== 'function' || typeof drawChoice !== 'function' || typeof choiceRects !== 'function') return;
   const IMGS = {}, RAWS = []; let ok = 0;
-  for (const k of ['f_confirm_panel', 'f_btn_teal', 'f_btn_ivory', 'f_choice_plate']) { const im = new Image(); im.onload = () => { IMGS[k] = im; ok++; }; im.src = 'r1219ui/' + k + '.webp?v=1'; RAWS.push(im); }
+  for (const k of ['f_confirm_panel', 'f_btn_teal', 'f_btn_ivory', 'f_choice_plate']) { const im = new Image(); im.onload = () => { IMGS[k] = im; ok++; }; im.src = 'r1219ui/' + k + '.webp?v=2';   /* 12-19：确认框、两枚按钮换成 Codex R875 17_确认弹窗 透明原件（等比缩到 1×，旧版在 _backup_F接入1219/r1219ui/） */ RAWS.push(im); }
   const bumpAll = () => { if (window.IMG_GUARD && IMG_GUARD.bump) for (const im of RAWS.concat([ICONS])) if (!im.complete || !im.naturalWidth) try { IMG_GUARD.bump(im); } catch (e) {} };
   setTimeout(bumpAll, 0); setTimeout(bumpAll, 1500);   // 素材小（共约 370KB），开局排队里直接插队，免得第一次弹框时还是旧框
   const ICONS = new Image(); ICONS.src = 'r135c/mapicons.webp';

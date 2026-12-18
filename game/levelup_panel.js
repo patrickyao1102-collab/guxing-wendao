@@ -60,7 +60,7 @@
   consumeTap = (o => function () { if (P) { const t = o(); P.pressed = !!input.down; if (t && performance.now() - P.t0 > 500) { const r = P.res; P = null; r(); } return null; } return o(); })(consumeTap);
   (function tick() { if (P) { P.pressed = !!input.down; if (input.tapped) consumeTap(); } requestAnimationFrame(tick); })();
 
-  window.levelPanel = (o = {}) => new Promise(res => {
+  window.levelPanel = (o = {}) => (window.F875 && F875.lvOn()) ? F875.level(o) : new Promise(res => {   // F875：R875 镂云衔珠等级提升 / 境界突破（?f875off=lv 退回）
     if (!ready()) return res(false);
     P = { who: o.who || 'hero', name: o.name || NAME[o.who || 'hero'], lv0: o.lv0, lv1: o.lv1, rows: (o.rows || []).slice(0, 6), title: o.title || '等级提升', t0: performance.now(), res: () => res(true) };
     if (P.rows.length < 3) P.rows = P.rows.concat(STATS.slice(0, 3 - P.rows.length).map(([k, l]) => [l, 0, 0]));

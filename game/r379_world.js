@@ -183,7 +183,7 @@
     return r; })(tileMobs);
   setTimeout(() => { for (const n of ['pick_herb', 'pick_ore', 'pick_relic', 'sparkle_1', 'sparkle_2', 'sparkle_3', 'sparkle_4', 'fire_beast_1', 'fire_beast_2', 'fire_beast_3', 'fire_beast_4', 'fire_beast_5', 'fire_beast_6', 'fire_ghost_1', 'fire_ghost_2', 'fire_ghost_3', 'fire_ghost_4', 'fire_ghost_5', 'fire_ghost_6']) art(n); }, 9000);
   // ---------- ⑥ 对话快进：对话框右上角「快进 ▶▶」，点一下自动往下翻，遇到要选的地方 / 开打 / 再点一下就停 ----------
-  let FF = false, ffT = 0, ffIdle = 0; const FFR = { x: 1086, y: 482, w: 150, h: 40 };
+  let FF = false, ffT = 0, ffIdle = 0; const FFR = { x: 1086, y: 482, w: 150, h: 40 }; window.R379_FFR = FFR;   /* F875：F 对话框把快进签挪到框右上方，点击区跟着挪 */
   const ffShow = () => typeof dialog !== 'undefined' && dialog && !(typeof choice !== 'undefined' && choice) && !(typeof sysPanel !== 'undefined' && sysPanel);
   try { cv.addEventListener('pointerdown', e => { if (!ffShow() && !FF) return; const p = toLogical(e), pad = 14 /* 手机上这枚小签只有二十来像素高，点击范围放宽一圈 */, hit = p.x >= FFR.x - pad && p.x <= FFR.x + FFR.w + pad && p.y >= FFR.y - pad && p.y <= FFR.y + FFR.h + 6;
       if (FF) { FF = false; e.stopImmediatePropagation(); e.preventDefault(); try { input.tapped = null; } catch (er) {} return; }

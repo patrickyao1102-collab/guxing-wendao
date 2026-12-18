@@ -29,7 +29,9 @@
     const cgOn = !!(window.CG_ON && CG_ON()), pim = !cgOn && d.p && has(d.p) ? IMG[d.p] : null, pbb = pim && bbox(pim), hasP = !!(pbb && pbb.r - pbb.l > .08);
     let tx = 84;
     if (hasP) { const im = pim, ph = 540 * (PSC[d.p] || 1), pw = ph * im.width / im.height; ctx.save(); ctx.globalAlpha = k; ctx.drawImage(im, lerp(-pw, -10, k), H - ph + 6, pw, ph); ctx.restore();
-      tx = TX_P; }   // 作者 12-01：字有时从左边起、有时空一大块——不再按立绘宽窄算（手机上读不到立绘像素就一律退到 400），有立绘的人一律从同一处起
+      tx = TX_P; }
+    if (window.F875 && F875.dlgOn()) { F875.drawDlg(d, k); return; }   // F875：R875 镂云衔珠对话框（?f875off=dlg 退回）
+    // 作者 12-01：字有时从左边起、有时空一大块——不再按立绘宽窄算（手机上读不到立绘像素就一律退到 400），有立绘的人一律从同一处起
     ctx.save(); ctx.globalAlpha = Math.min(1, k * 1.5); ctx.drawImage(V.dlg_box, bx, by, bw, bh);
     if (d.who) { ctx.font = `34px ${BRUSH}`; const tw = ctx.measureText(d.who).width, nw = Math.max(140, Math.round(tw + 64)), nx = tx - 20; nineH(V.dlg_name, nx, by - 25, nw, 48, 26);
       ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; if (MODE === 'a') { ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1; } ctx.fillStyle = C.name; ctx.fillText(d.who, nx + nw / 2 + (MODE === 'b' ? 4 : 0), by + 1); ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
@@ -41,16 +43,16 @@
   function plain(o, self, args) { const d = dialog, p0 = d.p; if (p0 && !has(p0)) d.p = null; try { return o.apply(self, args); } finally { d.p = p0; } }
   drawDialog = (o => function () {
     const d = dialog; if (!d || d === SENT) return o.apply(this, arguments); if (MODE === 'off') return plain(o, this, arguments);
-    if (!ok(MODE)) { load(MODE); return plain(o, this, arguments); }
+    if (!ok(MODE) && !(window.F875 && F875.dlgOn())) { load(MODE); return plain(o, this, arguments); }   /* F875 */
     const g0 = UI.grainA; reached = false; dialog = SENT; UI.grainA = 0; try { o.apply(this, arguments); } finally { dialog = d; UI.grainA = g0; }
     if (!reached) return;
     try { draw(d); ffChip(); } catch (e) { console.warn('R381', e); } })(drawDialog);
   // 「快进」小签：底换成 Codex 的件（字还是游戏写）。R379 那边看到这个标记就不再自己写字。
   const FFR = { x: 1056, y: 474, w: 180, h: 46 };   // 12-10 手机上太小：150×40→180×46、字 17→20
-  function ffChip() { if (!window.R379 || (typeof choice !== 'undefined' && choice) || (typeof sysPanel !== 'undefined' && sysPanel)) return; const V = A[MODE], C = CFG[MODE], on = !!R379.ff, now = performance.now();
+  function ffChip() { if (!window.R379 || (typeof choice !== 'undefined' && choice) || (typeof sysPanel !== 'undefined' && sysPanel)) return; if (window.F875 && F875.dlgOn()) return F875.drawFF(); const V = A[MODE], C = CFG[MODE], on = !!R379.ff, now = performance.now();
     ctx.save(); ctx.globalAlpha = on ? .86 + Math.sin(now / 170) * .14 : .94; ctx.drawImage(on ? V.dlg_ff_on : V.dlg_ff, FFR.x, FFR.y, FFR.w, FFR.h);
     ctx.font = `600 20px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = on ? C.ffOn : C.ff; ctx.fillText(on ? '快进中 · 点一下停' : '快进 ▶▶', FFR.x + FFR.w / 2 + (MODE === 'b' ? 4 : 0), FFR.y + FFR.h / 2 + 1); ctx.restore(); }
-  Object.defineProperty(window, 'R381_FF', { get() { return MODE !== 'off' && ok(MODE); } });
+  Object.defineProperty(window, 'R381_FF', { get() { return MODE !== 'off' && (ok(MODE) || !!(window.F875 && F875.dlgOn())); } });
   window.R381 = { get mode() { return MODE; }, set(v) { MODE = v === 'off' ? 'off' : 'a'; try { localStorage.setItem(KEY, MODE); } catch (e) {} if (MODE !== 'off') load(MODE); }, ready: () => MODE === 'off' || ok(MODE) };
   // 测试面板
   try { const add = () => { const p = document.getElementById('dbgPanel'); if (!p || p.querySelector('[data-r381]')) return; const h = document.createElement('h4'); h.textContent = '11-27 新加 · 对话框（R381）'; h.setAttribute('data-r381', '1');
