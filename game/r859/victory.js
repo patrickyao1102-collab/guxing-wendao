@@ -28,7 +28,8 @@
     let best = 'group_1', sc = -Infinity;
     for (const [k, set] of Object.entries(GROUPS)) {
       const hit = set.filter(a => allies.includes(a)).length, miss = set.length - hit, extra = allies.length - hit;
-      const s = hit * 10 - miss * 6 - extra * 2 - (set.length !== allies.length ? 1 : 0);
+      // 12-18：合照里不能出现没上场的人（原来 叶孤星+林雪+洛尘+神乐 会挑到五人合照、多出云霆）→ 宁可合照少画一个，也不多画一个
+      const s = hit * 10 - miss * 40 - extra * 2 - (set.length !== allies.length ? 1 : 0);
       if (s > sc) { sc = s; best = k; }
     }
     return best;
@@ -45,6 +46,7 @@
     const ctr = (x, y, w, h = w) => [x - w / 2, y - h / 2, w, h];
     function t(str, x, y, sz, color = ink, font = fontF(), w = 500, align = 'center', bold = 600) {
       C.save(); C.font = bold + ' ' + sz + 'px ' + font; C.textBaseline = 'alphabetic'; C.textAlign = align; C.fillStyle = color;
+      { const w0 = C.measureText(str).width; if (w0 > w) C.font = bold + ' ' + Math.max(sz * .7, sz * w / w0).toFixed(1) + 'px ' + font; }   // 放不下先整体缩小字号（最多缩到七成），不把字横向压扁
       const m = C.measureText(str), dy = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
       if (color === snow) { C.shadowColor = '#040e1b'; C.shadowBlur = 3; C.shadowOffsetY = 1; }
       C.fillText(str, x, Math.round(y + dy), w); C.restore();
@@ -209,9 +211,11 @@
       const drops = [...cnt].map(([name, n]) => ({ name, n, id: idOf(name) }));
       const gk = pickGroup(roles);
       let realm = ''; try { realm = typeof realmOf === 'function' ? realmOf(lv) : ''; } catch (e) {}
-      // 12-18 续做：慢手机上 2.5 秒载不完就退回了旧 R164 页 → 改成多等一会儿、再重试一次；合照载不出来也照样出米白页（只缺合照），只有底板等界面图真载不出才退旧页
+      // 12-18 续做：慢手机上 2.5 秒载不完就退回了旧 R164 页 → 不再按秒数退：图没到就一直等（载失败自动重试 4 次）；合照载不出来也照样出米白页（只缺合照）。
+      //   只有界面图重试完还载不出、或者等满 90 秒（网络彻底断了）才退旧页，免得卡死在战场上
       const want = () => Promise.all([loadUI(), loadGroup(gk).catch(() => null)]);
-      return timeout(want(), 12000).catch(() => timeout(want(), 12000)).then(([, group]) => {
+      const tries = n => want().catch(e => n > 0 ? new Promise(r => setTimeout(r, 700)).then(() => tries(n - 1)) : Promise.reject(e));
+      return timeout(tries(4), 90000).then(([, group]) => {
         const k = Math.max(1, Math.min(2, cv.width / W));
         const d = { members, drops, gold, total: drops.reduce((s, x) => s + x.n, 0), lv, lv0, realm, need, cur: cur0, frac, text, group };
         const base = buildBase(d, k);
