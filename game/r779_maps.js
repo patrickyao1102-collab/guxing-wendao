@@ -2,6 +2,9 @@
 (()=>{
   const market='tj_market', ids=['qingzhu_bamboo', 'qingzhu_garden2', 'qingzhu_garden2_watch_room', 'qingzhu_kitchen', 'qingzhu_room_afu', 'qingzhu_room_qinghe', 'qingzhu_room_xiaotao', 'qingzhu_steward_room', 'r634_study', 'tj_forbidden', 'tj_front', 'tj_hall', 'tj_library', 'tj_luoxing', 'tj_market', 'tj_room', 'tj_scripture', 'tj_shanmen', 'tj_xiashan', 'tj_yj_b', 'tj_yj_c', 'tj_yunjie', 'wbg_gate', 'wbg_vault', 'xt_sect_court', 'xt_sect_hall', 'xt_sect_rest'];
   ids.push('xt_road','hf_valley','hf_camp','qy_shelter');
+  // 天剑宗实玩修整A 12-18：作者实玩说新版藏经阁一层太暗、布局也变了、往左走会卡住——一层先整张换回 R777 之前的老版（r646 拼接版）。
+  //   r777/tj_library 的文件都留着不删；要接回新版把下面这行删掉即可。（卡住的病根是竹林侧廊落脚点，已在 r1218a/tj_fix.js 修）
+  if(ids.includes('tj_library'))ids.splice(ids.indexOf('tj_library'),1);
   const ready=new Map(),failed={},old=new URLSearchParams(location.search).get('maps')==='old';
   const P=([x,y])=>[x/64-.5,y/64-.8];
   const get=(id=world.mapName)=>ready.get(id);
@@ -60,6 +63,8 @@
       ctx.drawImage(b.images[f.file],i%f.cols*f.fw,Math.floor(i/f.cols)*f.fh,f.fw,f.fh,f.x,f.y,f.w,f.h);ctx.restore();
     }
   }
+  // 天剑宗实玩修整A 12-18：夜色层浓度由 r1218a/tj_fix.js 的 R1218A_DIM 给（天剑宗各图 .5；二层点灯后褪到 0），没有就照旧。
+  const DIM1218=id=>{try{const v=window.R1218A_DIM?.(id);return typeof v==='number'?v:1}catch(e){return 1}};
   const period=b=>['r634_study','tj_luoxing'].includes(b.mapId)||(/^tj_(scripture|library|forbidden)$/.test(b.mapId)&&S.flags.lib_ch1)?'night':window.TOD?.();
   // 第28轮只换美术件。谷门继续调用 R704 的开门状态机和门后光效，门楼沿用新图。
   if(!old){
@@ -149,7 +154,8 @@
     loop(b,'front',t);
     const day=period(b);
     const night=b.market?window.R80_MODE?.()!=='day':day==='night';
-    const k=night?1:day==='dusk'?.55:day==='dawn'?.24:0;
+    // 天剑宗实玩修整A 12-18：作者「夜里不要太暗，宁亮勿暗」——天剑宗各图夜色层只盖一半（外院 / 二层接近老版的明快）。
+    const k=(night?1:day==='dusk'?.55:day==='dawn'?.24:0)*DIM1218(b.mapId);
     if(k){
       const moon=marketLight35(b);
       ctx.save();ctx.globalAlpha*=k;ctx.globalCompositeOperation=b.nightBlend||'source-over';worldRect(b,b.night);
