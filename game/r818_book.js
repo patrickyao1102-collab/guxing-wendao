@@ -13,8 +13,9 @@ function box(x,y,w,h,fill,edge=line,n=1){
  C.fillStyle=fill;C.strokeStyle=edge;C.lineWidth=n;C.beginPath();
  C.roundRect(x+.5,y+.5,w-1,h-1,5);C.fill();C.stroke()
 }
-function rule(x,y,w){C.fillStyle=line;C.fillRect(x,y,w,1)}
-function btn(x,y,w,t,on=false){box(x,y,w,34,on?'#78421e':'#2e1c11',on?gold:line);text(t,x+w/2,y+17,17,on?white:gold,'center',w-6)}
+function rule(x,y,w){if(window.R882?.on?.()&&R882.hline(w>=400?'divider_long':'divider_short',x,y,w))return;C.fillStyle=line;C.fillRect(x,y,w,1)}
+const K8=()=>window.R882?.on?.()?window.R882:null; // R882 手绘部件（?r882off 退回）
+function btn(x,y,w,t,on=false){const k8=K8();if(k8&&(t==='‹'||t==='›')){if(k8.btn(x,y,w,34,'','normal',{size:'mini'})){k8.center(t==='‹'?'arrow_left':'arrow_right',x+w/2,y+17,12,18);return}}if(k8?.btn(x,y,w,34,t,on?'primary':'normal'))return;box(x,y,w,34,on?'#78421e':'#2e1c11',on?gold:line);text(t,x+w/2,y+17,17,on?white:gold,'center',w-6)}
 function icon(id,x,y,r,t){
  C.save();
  if(t&&window.R815)R815.inlay(id,t,x,y,r);else itemIcon(id,x,y,r);
@@ -26,7 +27,7 @@ function orbs(s){
  const a=performance.now()*.00059;
  for(const [im,n,t] of [[I.sun,s.d,a],[I.moon,s.n,a+Math.PI]]){
   if(!im.naturalWidth)continue;
-  const d=Math.sin(t),z=(51+8*n)*(1+.105*d),x=311+111*Math.cos(t),y=275+59*d-29*Math.cos(t);
+  const d=Math.sin(t),z=(51+8*n)*(1+.105*d),x=311+130*Math.cos(t),y=258+30*d-18*Math.cos(t); // R1219小修 E9：轨道放宽到立绘两侧，并改画在立绘背后（r833/book.js stage）
   C.save();C.globalAlpha=Math.min(1,.78+.065*n+.04*d);
   C.filter='brightness('+(.82+.12*n+.04*d)+')';C.drawImage(im,x-z/2,y-z/2,z,z);C.restore()
  }
@@ -65,7 +66,7 @@ function detail(m,s){
  if(!window.GX_RELEASE) text('降服待开放 · 攻防限契约兽',958,237,14,muted);
  const stamps=R831.marks(R.ID);
  if(stamps.length)text('词印  '+stamps.map(l=>R831.lineText(l).replace(' ','')).join('  '),958,258,14,gold,'left',269);
- box(643,273,593,37,'#482812ad');
+ if(!K8()?.nine('cycle_banner',643,273,593,37))box(643,273,593,37,'#482812ad');
  text('昼夜流转',659,292,20,gold,'left',104,BRUSH);
  text('切换昼夜首招增伤 35%，蚀日五件 50%',784,292,17);
  text('灵窍  '+a.filter(Boolean).length+' / '+n,651,330,19,gold);
@@ -74,8 +75,10 @@ function detail(m,s){
  for(let i=0;i<6;i++){
   const x=644+301*(i%2),y=348+55*Math.floor(i/2),e=R.convert(a[i]),on=i===selected;
   const edge=e?(e.side==='night'?'#9460cf':'#ffe6a0'):i<n?line:'#503927';
-  box(x,y,290,48,e?e.side==='night'?'#1b0d29':'#4a351d':on?'#583419':'#170f0ccb',edge,e?2:1);
-  if(on)box(x-3,y-3,296,54,'transparent','#fff3d0',1.3);
+  const k8=K8();
+  if(k8&&k8.nine(on?'inlay_row_selected':'inlay_row_normal',x,y,290,48)){if(e)k8.center(on?'socket_selected':'socket_set',x+25,y+24,40,40);else if(i<n)k8.center('socket_empty',x+25,y+24,28,28);else k8.center('socket_sealed',x+25,y+24,28,28)}
+  else{box(x,y,290,48,e?e.side==='night'?'#1b0d29':'#4a351d':on?'#583419':'#170f0ccb',edge,e?2:1);
+  if(on)box(x-3,y-3,296,54,'transparent','#fff3d0',1.3)}
   if(e){
    icon(e.id,x+25,y+24,21,e.t);text(title(e),x+53,y+15,16,tone(e));
    text(gemName(e),x+102,y+15,15,white,'left',162);
@@ -93,7 +96,7 @@ function detail(m,s){
  btn(644,586,38,'‹');btn(1197,586,38,'›');
  rows.forEach(({gid,n,tok,blocked},i)=>{
   const x=696+i*62;
-  box(x,577,52,51,'#1b110e',m.rChoice===tok?white:line,m.rChoice===tok?2:1);
+  if(!K8()?.nine(m.rChoice===tok?'orbit_item_selected':'orbit_item_normal',x,577,52,51))box(x,577,52,51,'#1b110e',m.rChoice===tok?white:line,m.rChoice===tok?2:1);
   C.save();
   if(blocked)C.filter='grayscale(100%)';
   icon(gid,x+26,602,22,tok);

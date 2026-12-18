@@ -31,6 +31,7 @@
   const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
   // 星位名牌：深色小牌 + 本色细边，已收集时字用本色、未收集用暖白
   function label(x, y, text, i, on) {
+    if (window.R882?.on?.() && R882.img('sq_name_normal')) { ctx.save(); ctx.font = `700 15px ${R882.KAI}`; const w8 = Math.max(52, ctx.measureText(text).width + 26); R882.nine(on ? 'sq_name_selected' : 'sq_name_normal', x - w8 / 2, y - 12, w8, 24); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = on ? '#2c1907' : '#f0d9a8'; ctx.fillText(text, x, y + 1); ctx.restore(); return; }   /* R882 位名小名牌 */
     const col = COLORS[i]; ctx.save(); ctx.font = `700 15px ${FONT}`; const w = ctx.measureText(text).width + 22, h = 22;
     ctx.fillStyle = 'rgba(14,10,34,.86)'; ctx.strokeStyle = hexA(col, on ? .95 : .7); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - h / 2, w, h, 11) : ctx.rect(x - w / 2, y - h / 2, w, h); ctx.fill(); ctx.stroke();
     ctx.fillStyle = hexA(col, 1); ctx.beginPath(); ctx.arc(x - w / 2 + 8, y, 2.4, 0, 7); ctx.arc(x + w / 2 - 8, y, 2.4, 0, 7); ctx.fill();
@@ -110,7 +111,8 @@
         ctx.restore(); ctx.globalAlpha = 1; }
       if (own[i] && !PURE) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y); ctx.rotate(t * .8 + i); const g = ctx.createConicGradient ? ctx.createConicGradient(0, 0, 0) : null;
         if (g) { g.addColorStop(0, 'rgba(255,240,200,0)'); g.addColorStop(.08, 'rgba(255,236,190,.85)'); g.addColorStop(.16, 'rgba(255,220,150,0)'); g.addColorStop(1, 'rgba(255,220,150,0)'); ctx.strokeStyle = g; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 0, 86, 0, 7); ctx.stroke(); } ctx.restore(); }
-      if (opts.sel === i) { const p = .7 + .3 * Math.sin(t * 4); ctx.strokeStyle = `rgba(255,240,196,${p})`; ctx.lineWidth = 6; ctx.shadowColor = COLORS[i]; ctx.shadowBlur = 18; ctx.beginPath(); ctx.arc(x, y, 104, 0, 7); ctx.stroke(); ctx.shadowBlur = 0; }
+      if (opts.sel === i && window.R882?.on?.() && R882.center('sq_focus', x, y, 250, 250)) {}   /* R882 神器选中环（?r882off 退回） */
+      else if (opts.sel === i) { const p = .7 + .3 * Math.sin(t * 4); ctx.strokeStyle = `rgba(255,240,196,${p})`; ctx.lineWidth = 6; ctx.shadowColor = COLORS[i]; ctx.shadowBlur = 18; ctx.beginPath(); ctx.arc(x, y, 104, 0, 7); ctx.stroke(); ctx.shadowBlur = 0; }
     }
     ctx.restore();
   }

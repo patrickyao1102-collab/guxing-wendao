@@ -1,3 +1,5 @@
+// R882 手绘部件（乌木星纹底、节点光环、星级、分支名牌、详情底、参悟按钮）；?r882off 退回
+var K8_ST = () => window.R882?.on?.() ? window.R882 : null;
 // R201：行囊换成白玉宣纸后，功法页跟着换浅色（只在行囊里画时；J() 把原来的夜空深色换成白玉 + 墨字）
 const J = (() => { const M = {'#120a04':'rgba(255,253,246,.92)','#0a0604':'rgba(255,253,246,.92)','#1a0800':'rgba(90,58,18,.85)','#f6e6bf':'#3E2D18','#f5ead2':'#3E2D18','#9fe28a':'#2f7a2a','#ff9a7a':'#A43B2E','#b8402a':'#c99446','#6e1a10':'#8a5a22','rgba(60,46,34,.9)':'rgba(212,208,200,.95)','rgba(34,26,20,.9)':'rgba(186,182,174,.95)','#18213a':'#F8F6F1','#0b0f1d':'#EDE9E0','rgba(22,13,8,.96)':'rgba(251,250,246,.97)','rgba(12,10,20,.9)':'rgba(252,250,244,.96)','rgba(12,10,20,.92)':'rgba(252,250,244,.96)','#2a3150':'#ddd6c8','#cfe0ff':'rgba(176,132,62,.9)','rgba(232,194,122,.45)':'rgba(198,155,87,.75)','rgba(232,194,122,.7)':'rgba(198,155,87,.8)','rgba(232,194,122,.55)':'rgba(198,155,87,.7)','rgba(232,194,122,.5)':'rgba(198,155,87,.7)','rgba(232,194,122,.3)':'rgba(198,155,87,.5)','rgba(232,194,122,.35)':'rgba(198,155,87,.5)','#eadcbc':'#3E2D18','#e9dcc0':'#3E2D18','#a8957a':'#77746E','#c9b48c':'#5a4a34','rgba(214,196,150,.8)':'#5a4a34','rgba(232,210,160,.75)':'#5a4a34','rgba(232,210,160,.7)':'#5a4a34','#9cc3ff':'#315E90','#ffd76a':'#9A671F','#ff8a7a':'#A43B2E','#f6dfa6':'#3E2D18','#8f8370':'#77746E','#ffb070':'#a8622a','rgba(142,42,28,.85)':'rgba(168,116,44,.92)','rgba(200,170,110,.28)':'rgba(150,115,60,.38)','rgba(255,214,130,.22)':'rgba(198,155,87,.38)','#f0cf86':'#C69B57','#d8c49a':'#77746E','rgba(8,10,18,.35)':'rgba(120,110,95,.22)','rgba(8,10,18,.66)':'rgba(120,110,95,.45)'}; return c => (window.R201_IN && !window.R202_TREE && !window.BAG_DARK && M[c]) || c; })();
 // R202 作者 11-11 选定 Codex「苍青星图」：行囊里技能页的星图底、说明卡、功法光环 / 名牌、分支签、招式圈、重数菱形、参悟按钮都换成拆件
@@ -223,7 +225,12 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
     const root = roots.find(r => r.on) || roots[0] || null;   // 最上面最大的是功法本身，当前看的那本亮，另一本小一点、点一下切换
     if (T.ult) nodes.push({ n: T.ult, x: TA.x + TA.w / 2 + (root ? 150 : 0), y: TA.y + (root ? 72 : 84), r: root ? 32 : 42, col: -1 });
     const m = Math.max(1, ...cols.map(c => c.ns.length)), compact = !T.solo && m > 3, tall = m > 4, y0 = tall ? 200 : (compact ? 222 : 232) + (root && !T.solo ? 12 : 0), dy = tall ? 64 : compact ? (root ? 66 : 76) : (root ? (m <= 2 ? 112 : 86) : 104), rr = tall ? 22 : compact ? 25 : 31;
-    cols.forEach(({ ci, lab, ns }, i) => { const cx = TA.x + sp * (i + .5); ns.forEach((nd, j) => nodes.push({ n: nd, x: cx, y: T.solo ? TA.y + TA.h / 2 + 10 : TA.y + y0 + j * dy, r: T.solo ? 46 : rr, col: ci, j, lab })); });
+    // R1219小修 S2：按技能树实际高度排节点——招式名和下一个图标之间至少留 12 像素，最下一排的名字离底边至少 14 像素；排不下时略缩图标，实在不行才保持原样。
+    let Y0 = y0, DY = dy, RR = rr;
+    if (root && !T.solo && m > 1) { const off = compact ? 11 : 15, lim = TA.h - 14, top = r => root.y - TA.y + root.r + 90 + r;
+      for (let r = rr; r >= 20; r--) { const minDY = 2 * r + off + 21, dyr = Math.max(minDY, Math.min(Math.max(dy, minDY), (lim - r - off - 9 - top(r)) / (m - 1))), y0r = Math.min(y0, lim - (m - 1) * dyr - r - off - 9);
+        if (y0r >= top(r)) { Y0 = y0r; DY = dyr; RR = r; break; } } }
+    cols.forEach(({ ci, lab, ns }, i) => { const cx = TA.x + sp * (i + .5); ns.forEach((nd, j) => nodes.push({ n: nd, x: cx, y: T.solo ? TA.y + TA.h / 2 + 10 : TA.y + Y0 + j * DY, r: T.solo ? 46 : RR, col: ci, j, lab })); });
     const btn = { x: DP.x + 20, y: DP.y + DP.h - 74, w: DP.w - 40, h: 56 };
     return { who, T, TA, DP, nodes, sp, btn, compact, root, roots, multi };
   }
@@ -237,7 +244,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
   };
   const rootSel = G => { if (!selKey || !selKey.startsWith('root:' + G.who + ':')) return null; const g = selKey.split(':')[2]; return G.roots.find(r => r.gongfa === g) || null; };
   function drawRootDetail(G, R, t) {
-    const { DP, who, T } = G; ctx.save(); if (R2.on()) R2.nine('panel_detail_9', DP.x, DP.y, DP.w, DP.h, 52, 44, 52, 22); else { roundRect(DP.x, DP.y, DP.w, DP.h, 12); ctx.fillStyle = J('rgba(22,13,8,.96)'); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = J('rgba(232,194,122,.45)'); ctx.stroke(); }
+    const { DP, who, T } = G; ctx.save(); if (R2.on()) R2.nine('panel_detail_9', DP.x, DP.y, DP.w, DP.h, 52, 44, 52, 22); else if (!K8_ST()?.nine('detail_9', DP.x, DP.y, DP.w, DP.h)) { roundRect(DP.x, DP.y, DP.w, DP.h, 12); ctx.fillStyle = J('rgba(22,13,8,.96)'); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = J('rgba(232,194,122,.45)'); ctx.stroke(); }
     const x = DP.x + 20, y = DP.y + 56, im = GF[R.gongfa]; if (im) ctx.drawImage(im, x, y - 38, 76, 76);
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `30px ${BRUSH}`; textOutline(R.name, x + 92, y - 12, J('#f6dfa6'), J('#120a04'), 4);
     const all = R.cols.flatMap(c => (T.cols[c] || [, []])[1]).filter(n => !n.future), got = all.filter(n => info(who, n).learned).length;
@@ -260,13 +267,13 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
     const RZ = R2.on(); window.R202_TREE = RZ;
     // 星图剑谱底
     if (RZ) { R2.D('panel_star_fixed', TA.x, TA.y, TA.w, TA.h); if (T.title === '功法双修') R2.D('title_gfsx', TA.x + 14, TA.y + 8, 142, 42); else { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `30px ${BRUSH}`; textOutline(T.title, TA.x + 18, TA.y + 28, '#FFF2D0', 'rgba(20,40,42,.8)', 4); }
-      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `600 13px ${FONT}`; ctx.fillStyle = '#FFF2D0'; ctx.fillText(memberInfo(who).name + ' · ' + (window.GX_LV10 ? memberInfo(who).lv + ' 级 · ' : '') + (memberInfo(who).realm || ''), TA.x + 20, TA.y + 56); } else {
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `600 13px ${FONT}`; ctx.fillStyle = '#FFF2D0'; ctx.fillText(memberInfo(who).name + ' · ' + (window.GX_LV10 ? memberInfo(who).lv + ' 级 · ' : '') + (memberInfo(who).realm || ''), TA.x + 20, TA.y + 56); } else { const k8bg = !!K8_ST()?.draw('skill_wood', TA.x, TA.y, TA.w, TA.h); if (!k8bg) {
     ctx.save(); roundRect(TA.x, TA.y, TA.w, TA.h, 12); const bg = ctx.createLinearGradient(0, TA.y, 0, TA.y + TA.h); bg.addColorStop(0, J('#18213a')); bg.addColorStop(1, J('#0b0f1d')); ctx.fillStyle = bg; ctx.fill(); ctx.clip();
     if (!stars) { stars = []; let s = 7; const R = () => (s = (s * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < 90; i++) stars.push([R(), R(), R()]); }
     for (const [u, v, w] of stars) { ctx.globalAlpha = .25 + .5 * w * (.6 + .4 * Math.sin(t * 1.5 + w * 20)); ctx.fillStyle = J('#cfe0ff'); ctx.fillRect(TA.x + u * TA.w, TA.y + v * TA.h, 1 + w * 1.6, 1 + w * 1.6); }
     ctx.globalAlpha = .08; ctx.strokeStyle = '#e8c27a'; ctx.lineWidth = 1; for (const rr of [150, 230, 320]) { ctx.beginPath(); ctx.arc(TA.x + TA.w / 2, TA.y + (G.root ? 66 : 84), rr, 0, 7); ctx.stroke(); } ctx.globalAlpha = 1;
     ctx.restore();
-    roundRect(TA.x, TA.y, TA.w, TA.h, 12); ctx.lineWidth = 1.5; ctx.strokeStyle = J('rgba(232,194,122,.55)'); ctx.stroke();
+    roundRect(TA.x, TA.y, TA.w, TA.h, 12); ctx.lineWidth = 1.5; ctx.strokeStyle = J('rgba(232,194,122,.55)'); ctx.stroke(); }
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `30px ${BRUSH}`; textOutline(T.title, TA.x + 18, TA.y + 28, J('#f6dfa6'), J('#120a04'), 4);
     ctx.font = `600 13px ${FONT}`; ctx.fillStyle = J('rgba(214,196,150,.8)'); ctx.fillText(memberInfo(who).name + ' · ' + (window.GX_LV10 ? memberInfo(who).lv + ' 级 · ' : '') + (memberInfo(who).realm || ''), TA.x + 20, TA.y + 56); }
     // 连线
@@ -287,7 +294,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
       const BK = RZ && ({ '剑式': 'branch_jian', '辅助': 'branch_fu' })[ns[0].lab];
       if (BK) R2.D(BK, hx - 38, hy - 15, 76, 30); else if (RZ && R2.D('branch_blank', hx - 38, hy - 15, 76, 30) !== false) {   // 11-11：秘传 / 破军 / 贪狼 这些列名也用同一枚金色签，不再是红底
         ctx.save(); ctx.font = `600 17px "R201WK",${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff1cf'; ctx.shadowColor = 'rgba(90,50,10,.55)'; ctx.shadowBlur = 2; ctx.fillText(ns[0].lab, hx, hy + 1); ctx.restore(); } else {
-      ctx.save(); const lab = ns[0].lab, tw = 54; roundRect(hx - tw / 2, hy - 13, tw, 26, 13); ctx.fillStyle = J('rgba(142,42,28,.85)'); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#e8c27a'; ctx.stroke();
+      ctx.save(); const lab = ns[0].lab, tw = 54; if (!K8_ST()?.nine('branch_blank', hx - 40, hy - 13, 80, 26)) { roundRect(hx - tw / 2, hy - 13, tw, 26, 13); ctx.fillStyle = J('rgba(142,42,28,.85)'); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#e8c27a'; ctx.stroke(); }
       ctx.font = `18px ${BRUSH}`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff2cc'; ctx.fillText(lab, hx, hy + 1); ctx.restore(); }
       if (!T.solo) link([hx, hy + 13], [ns[0].x, ns[0].y - ns[0].r - 4], L0, false); }
     // 功法根节点
@@ -299,22 +306,24 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
       if (im) ctx.drawImage(im, R.x - R.r * 1.12, R.y - R.r * 1.12, R.r * 2.24, R.r * 2.24);
       if (RZ) { const hs = R.r * 2 * 96 / 68; R2.D(R.on ? 'manual_halo_s' : 'manual_halo_n', R.x - hs / 2, R.y - hs / 2, hs, hs); }
       if (selRoot === R) { ctx.lineWidth = 2.5; ctx.strokeStyle = `rgba(255,236,170,${.6 + Math.sin(t * 5) * .35})`; ctx.setLineDash([R.r * .3, R.r * .18]); ctx.lineDashOffset = -t * 30; ctx.beginPath(); ctx.arc(R.x, R.y, R.r + 10, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
-      ctx.font = `20px ${BRUSH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const nw = ctx.measureText(R.name).width + 26; if (RZ) { ctx.globalAlpha = 1; const pw = Math.max(100, nw + 10); R2.D(R.on ? 'manual_plate_s' : 'manual_plate_n', R.x - pw / 2, R.y + R.r + 3, pw, 30); ctx.fillStyle = window.BAG_DARK ? (R.on ? '#F3E3B2' : '#A6AEA6') : R.on ? '#49391F' : '#777065'; ctx.fillText(R.name, R.x, R.y + R.r + 18); } else { roundRect(R.x - nw / 2, R.y + R.r + 4, nw, 26, 13); ctx.fillStyle = J('rgba(12,10,20,.9)'); ctx.fill(); ctx.strokeStyle = J('rgba(232,194,122,.7)'); ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = J('#f6dfa6'); ctx.fillText(R.name, R.x, R.y + R.r + 18); }
+      ctx.font = `20px ${BRUSH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const nw = ctx.measureText(R.name).width + 26; if (RZ) { ctx.globalAlpha = 1; const pw = Math.max(100, nw + 10); R2.D(R.on ? 'manual_plate_s' : 'manual_plate_n', R.x - pw / 2, R.y + R.r + 3, pw, 30); ctx.fillStyle = window.BAG_DARK ? (R.on ? '#F3E3B2' : '#A6AEA6') : R.on ? '#49391F' : '#777065'; ctx.fillText(R.name, R.x, R.y + R.r + 18); } else { if (!K8_ST()?.nine('branch_blank', R.x - nw / 2, R.y + R.r + 4, nw, 26)) { roundRect(R.x - nw / 2, R.y + R.r + 4, nw, 26, 13); ctx.fillStyle = J('rgba(12,10,20,.9)'); ctx.fill(); ctx.strokeStyle = J('rgba(232,194,122,.7)'); ctx.lineWidth = 1; ctx.stroke(); } ctx.fillStyle = J('#f6dfa6'); ctx.fillText(R.name, R.x, R.y + R.r + 18); }
       if (G.multi && !R.on) { ctx.globalAlpha = .8; ctx.font = `600 11px ${FONT}`; ctx.fillStyle = RZ ? '#FFF2D0' : J('#c9b48c'); ctx.fillText('点此切换', R.x, R.y + R.r + 40); }
       ctx.restore(); }
     // 节点
     for (const o of G.nodes) { const I = info(who, o.n), cu = canUp(G, o), isSel = o === sel;
-      icon(o.n.icon, o.x, o.y, o.r, { locked: !I.learned, sel: isSel && !RZ, glow: o.col < 0 && I.learned });
+      icon(o.n.icon, o.x, o.y, o.r, { locked: !I.learned, sel: isSel && !RZ && !K8_ST(), glow: o.col < 0 && I.learned });
+      if (!RZ && K8_ST()) { const z = (2 * o.r + 6) / 66; K8_ST().center(isSel ? 'node_selected' : 'node_normal', o.x, o.y, (isSel ? 76 : 66) * z, (isSel ? 76 : 66) * z); }
       if (RZ) { const rs = o.r * 2 * 92 / 60; R2.D(!I.learned ? 'skill_ring_d' : isSel ? 'skill_ring_s' : 'skill_ring_n', o.x - rs / 2, o.y - rs / 2, rs, rs); }
       if (anim && anim.k === key(who, o.n.id)) drawAnim(o, t);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = o.col < 0 ? `24px ${BRUSH}` : `600 15px ${FONT}`;
       if (o.col < 0) { const tw = ctx.measureText(o.n.short).width + 28; ctx.save(); roundRect(o.x - tw / 2, o.y + o.r + 6, tw, 30, 15); ctx.fillStyle = J('rgba(12,10,20,.92)'); ctx.fill(); ctx.strokeStyle = J('rgba(232,194,122,.5)'); ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
       textOutline(o.n.short, o.x, o.y + o.r + (o.col < 0 ? 20 : G.compact ? 11 : 15), I.learned ? J('#f6e6bf') : J('#8f8370'), J('#0a0604'), 3);
-      const SIDE = RZ && o.col >= 0 && G.nodes.some(q => q.col === o.col && q.j === o.j + 1), nwid = SIDE ? ctx.measureText(o.n.short).width : 0;   // 苍青星图：招式排得密时，重数菱形放到名字右边（原来压在下一个招式底下看不见）
+      const SIDE = o.col >= 0 && !T.solo,   /* R1219小修 S2：重数菱形一律放在招式名右边，不再占名字下面一行 */ nwid = SIDE ? ctx.measureText(o.n.short).width : 0;   // 苍青星图：招式排得密时，重数菱形放到名字右边（原来压在下一个招式底下看不见）
       if (I.max > 1 && I.learned) for (let k = 1; k <= I.max; k++) { const px = SIDE ? o.x + nwid / 2 + 12 + (k - 1) * 11 : o.x + (k - (I.max + 1) / 2) * (G.compact && o.col >= 0 ? (I.max > 5 ? 7.5 : 9) : (I.max > 5 ? 9.5 : 11)), py = SIDE ? o.y + o.r + (G.compact ? 11 : 15) : o.y + o.r + (G.compact && o.col >= 0 ? -2 : 32); ctx.save(); ctx.translate(px, py); ctx.rotate(Math.PI / 4);
-        const lit = k <= I.tier; if (RZ) { ctx.rotate(-Math.PI / 4); const rz = SIDE ? 12 : 14; R2.D(lit ? 'rank_lit' : 'rank_dim', -rz / 2, -rz / 2, rz, rz); ctx.restore(); continue; } ctx.fillStyle = lit ? J('#ffd76a') : 'rgba(120,100,70,.5)'; if (lit) { ctx.shadowColor = '#ffcc55'; ctx.shadowBlur = 6; } ctx.fillRect(-3.5, -3.5, 7, 7); ctx.restore(); }
+        const lit = k <= I.tier; if (!RZ && K8_ST()?.img('star_lit')) { ctx.rotate(-Math.PI / 4); K8_ST().draw(lit ? 'star_lit' : 'star_dim', -6, -6, 12, 12); ctx.restore(); continue; } if (RZ) { ctx.rotate(-Math.PI / 4); const rz = SIDE ? 12 : 14; R2.D(lit ? 'rank_lit' : 'rank_dim', -rz / 2, -rz / 2, rz, rz); ctx.restore(); continue; } ctx.fillStyle = lit ? J('#ffd76a') : 'rgba(120,100,70,.5)'; if (lit) { ctx.shadowColor = '#ffcc55'; ctx.shadowBlur = 6; } ctx.fillRect(-3.5, -3.5, 7, 7); ctx.restore(); }
       if (o.col < 0) { ctx.font = `600 12px ${FONT}`; ctx.fillStyle = I.learned ? J('#ffb070') : J('#8f8370'); ctx.fillText(I.learned ? '绝 技' : '未领悟', o.x, o.y - o.r - 12); }
       if (cu && cu.ok && RZ) { const bx = o.x + o.r * .78, by = o.y - o.r * .78, p = 1 + Math.sin(t * 6) * .08; ctx.save(); ctx.translate(bx, by); ctx.scale(p, p); R2.D('badge_upgrade', -10, -12, 20, 24); ctx.restore(); }
+      else if (cu && cu.ok && K8_ST()?.img('upgrade_blank')) { const bx = o.x + o.r * .8, by = o.y - o.r * .8; K8_ST().nine('upgrade_blank', bx - 17, by - 9, 34, 18); ctx.save(); ctx.font = `600 11px ${K8_ST().KAI}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f5d690'; ctx.fillText('可悟', bx, by + 1); ctx.restore(); }
       else if (cu && cu.ok) { const bx = o.x + o.r * .78, by = o.y - o.r * .78, p = 1 + Math.sin(t * 6) * .12; ctx.save(); ctx.translate(bx, by); ctx.scale(p, p); ctx.beginPath(); ctx.arc(0, 0, 10, 0, 7); ctx.fillStyle = '#3fae5a'; ctx.fill(); ctx.strokeStyle = '#eaffd8'; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(5, 1); ctx.lineTo(1.8, 1); ctx.lineTo(1.8, 6); ctx.lineTo(-1.8, 6); ctx.lineTo(-1.8, 1); ctx.lineTo(-5, 1); ctx.closePath(); ctx.fill(); ctx.restore(); } }
     if (T.solo) { ctx.textAlign = 'center'; ctx.font = `600 15px ${FONT}`; ctx.fillStyle = J('rgba(232,210,160,.75)'); ctx.fillText('烛龙血脉 · 灵力怒气无限，四大本源绝技随时可放', TA.x + TA.w / 2, TA.y + TA.h - 60); }
@@ -333,7 +342,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
   function wrap(s, w) { const out = []; let line = ''; for (const ch of s) { if (ctx.measureText(line + ch).width > w && line) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; }
   function drawDetail(G, o, t) {
     const { DP, who } = G, I = info(who, o.n), cu = canUp(G, o);
-    ctx.save(); if (R2.on()) R2.nine('panel_detail_9', DP.x, DP.y, DP.w, DP.h, 52, 44, 52, 22); else { roundRect(DP.x, DP.y, DP.w, DP.h, 12); ctx.fillStyle = J('rgba(22,13,8,.96)'); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = J('rgba(232,194,122,.45)'); ctx.stroke(); }
+    ctx.save(); if (R2.on()) R2.nine('panel_detail_9', DP.x, DP.y, DP.w, DP.h, 52, 44, 52, 22); else if (!K8_ST()?.nine('detail_9', DP.x, DP.y, DP.w, DP.h)) { roundRect(DP.x, DP.y, DP.w, DP.h, 12); ctx.fillStyle = J('rgba(22,13,8,.96)'); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = J('rgba(232,194,122,.45)'); ctx.stroke(); }
     let x = DP.x + 20, y = DP.y + 54;
     // 作者 11-07：手机上字放大了，行距跟着拉开；背景故事那几行手机上不显示，留位置给数值
     const LF = window.GX_TEXT_BOOST && GX_TEXT_BOOST() > 1 ? Math.min(1.3, GX_TEXT_BOOST() * 1.05) : 1, PHONE = LF > 1;
@@ -361,7 +370,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
     }
     // 参悟按钮
     if ((!I.ult || (cu && cu.learn)) && !I.solo && cu && (cu.q || cu.learn)) { const b = G.btn, ok = cu.ok;
-      if (R2.on()) { R2.D(ok ? 'btn_n' : 'btn_d', b.x - 2, b.y - 2, b.w + 4, b.h + 4); if (ok) { ctx.save(); roundRect(b.x + 4, b.y + 4, b.w - 8, b.h - 8, 10); ctx.clip(); const sx = b.x + ((t * 160) % (b.w + 200)) - 100, g = ctx.createLinearGradient(sx - 60, 0, sx + 60, 0); g.addColorStop(0, 'rgba(255,250,220,0)'); g.addColorStop(.5, 'rgba(255,250,220,.25)'); g.addColorStop(1, 'rgba(255,250,220,0)'); ctx.fillStyle = g; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.restore(); } } else {
+      if (R2.on()) { R2.D(ok ? 'btn_n' : 'btn_d', b.x - 2, b.y - 2, b.w + 4, b.h + 4); if (ok) { ctx.save(); roundRect(b.x + 4, b.y + 4, b.w - 8, b.h - 8, 10); ctx.clip(); const sx = b.x + ((t * 160) % (b.w + 200)) - 100, g = ctx.createLinearGradient(sx - 60, 0, sx + 60, 0); g.addColorStop(0, 'rgba(255,250,220,0)'); g.addColorStop(.5, 'rgba(255,250,220,.25)'); g.addColorStop(1, 'rgba(255,250,220,0)'); ctx.fillStyle = g; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.restore(); } } else if (K8_ST()?.btn(b.x, b.y, b.w, b.h, '参 悟', ok ? 'primary' : 'disabled', { size: 'skill', z: 28 })) { } else {
       lacquer(b.x, b.y, b.w, b.h, { r: 12, top: ok ? J('#b8402a') : J('rgba(60,46,34,.9)'), bot: ok ? J('#6e1a10') : J('rgba(34,26,20,.9)') });
       if (ok) { ctx.save(); roundRect(b.x, b.y, b.w, b.h, 12); ctx.clip(); const sx = b.x + ((t * 160) % (b.w + 200)) - 100, g = ctx.createLinearGradient(sx - 60, 0, sx + 60, 0); g.addColorStop(0, 'rgba(255,240,200,0)'); g.addColorStop(.5, 'rgba(255,240,200,.35)'); g.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = g; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.restore(); }
       ctx.textAlign = 'center'; ctx.font = `30px ${BRUSH}`; textOutline('参 悟', b.x + b.w / 2, b.y + b.h / 2 + 1, ok ? '#fff2cc' : '#8a7a5c', J('#1a0800'), 4); } }

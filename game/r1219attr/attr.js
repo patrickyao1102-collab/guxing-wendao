@@ -90,7 +90,8 @@ function eqOf(who){try{return GEAR5.eqOf(who)||{}}catch(e){return {}}}
 function hotspots(){
  const m=S.menu,who=m.who,mi=memberInfo(who),fx=GEAR5.activeFx(who),out=[];
  out.push({r:local(645,138,585,28),k:mi.ally?'rage':'exp',val:mi.ally?(allyState(who).rage||0)+' / 100':R854.label()});
- ORDER.forEach((k,i)=>{const x=652+i%3*200,y=226+28*Math.floor(i/3);out.push({r:local(x-6,y-13,186,26),k,val:value(k,fx,who)})});
+ if(R833.statCells)R833.statCells().forEach(c=>out.push({r:local(c.x-6,c.y-12,c.w+4,24),k:c.k,val:value(c.k,fx,who)})); // R1219小修 P8：跟分组后的排版走
+ else ORDER.forEach((k,i)=>{const x=652+i%3*200,y=226+28*Math.floor(i/3);out.push({r:local(x-6,y-13,186,26),k,val:value(k,fx,who)})});
  for(const [i,pre] of [['el','el_'],['dmgX','dmg_']].map((a,i)=>[i,a])){
   const y=494+32*i;out.push({r:local(645,y-14,104,28),k:pre[0],val:''});
   EL.forEach((e,j)=>{const x=757+j*97;out.push({r:local(x-8,y-14,95,28),k:pre[0],el:j,val:percent(fx[pre[1]+e])})})

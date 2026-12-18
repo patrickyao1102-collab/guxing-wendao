@@ -38,7 +38,7 @@
   wrapAll(); setTimeout(wrapAll, 3000);   // 后面模块再加的装备（如寒星剑、星痕剑中品）也包进来
 
   const MAT = { weapon: ['m_fang'], armor: ['m_hide'], acc: ['m_fang', 'm_hide'] };
-  const costOf = (id, l) => { const it = ITEM_DB[id], p = BASE[id] && (it.price || 120); return { gold: Math.round((40 + (p || 120) * .35) * (l + 1)), n: l + 1, mats: MAT[it.slot] || ['m_fang'] }; };
+  const costOf = (id, l) => { const it = ITEM_DB[id], p = BASE[id] && (it.price || 120); return { gold: 0, n: l + 1, mats: MAT[it.slot] || ['m_fang'] }; };
   const have = id => (S.hero.bag[id] || 0);
   const matName = ms => ms.map(m => ITEM_DB[m].name).join('或');
   const matHave = ms => ms.reduce((s, m) => s + have(m), 0);
@@ -53,7 +53,7 @@
       const list = [...slots.map(s => eq[s]), ...bagGear].slice(0, 6);
       if (!list.length) { await say(who, '你身上连件像样的家伙都没有，拿什么来强化？'); return; }
       const opts = list.map(id => { const l = lvOf(id); if (l >= MAXLV) return ITEM_DB[id].name + '　已到 +' + MAXLV;
-        const c = costOf(id, l); return ITEM_DB[id].name + ' → +' + (l + 1) + '　灵石 ' + c.gold + '，' + matName(c.mats) + ' ×' + c.n + '（有 ' + matHave(c.mats) + '）' + (RATE[l] < 1 ? '　成功率 ' + Math.round(RATE[l] * 100) + '%' : ''); });
+        const c = costOf(id, l); return ITEM_DB[id].name + ' → +' + (l + 1) + '　' + matName(c.mats) + ' ×' + c.n + '（有 ' + matHave(c.mats) + '）' + (RATE[l] < 1 ? '　成功率 ' + Math.round(RATE[l] * 100) + '%' : ''); });
       opts.push('不强化了');
       const k = await choose(who + ' · 强化装备（身上 ' + h.gold + ' 灵石）', opts);
       if (k < 0 || k >= list.length) return;

@@ -108,7 +108,8 @@
     return orig.apply(this, arguments);
   })(drawActorT);
   drawQuest = (orig => function (B) { const r = orig.apply(this, arguments); if (!(S.menu && MTABS[S.menu.tab] === '出战')) return r;
-    const b = R(B), on = !off(); ctx.save(); roundRect(b.x, b.y, b.w, b.h, 20); ctx.fillStyle = on ? (window.R201_IN ? 'rgba(198,150,72,.92)' : 'rgba(142,42,28,.85)') : UI.slot; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = on ? UI.gold2 : UI.line; ctx.stroke();
+    const b = R(B), on = !off(); if (window.R882?.on?.() && R882.draw(on ? 'lu_follow_on' : 'lu_follow_off', b.x, b.y, b.w, b.h)) { ctx.save(); ctx.font = `600 15px ${R882.KAI}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#efd6a0'; ctx.fillText('队友跟随', on ? b.x + 62 : b.x + b.w - 62, b.y + b.h / 2 + 1); ctx.fillStyle = on ? '#2c1907' : '#d9c4a0'; ctx.fillText(on ? '开' : '关', on ? b.x + b.w - 62 : b.x + 62, b.y + b.h / 2 + 1); ctx.restore(); return r; }   /* R882 开关 */
+    ctx.save(); roundRect(b.x, b.y, b.w, b.h, 20); ctx.fillStyle = on ? (window.R201_IN ? 'rgba(198,150,72,.92)' : 'rgba(142,42,28,.85)') : UI.slot; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = on ? UI.gold2 : UI.line; ctx.stroke();
     ctx.font = `600 16px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = on ? '#fff2d6' : UI.text; ctx.fillText('大地图队友跟随：' + (on ? '开' : '关'), b.x + b.w / 2, b.y + b.h / 2 + 1); ctx.restore(); return r; })(drawQuest);
   menuUpdate = (orig => function () { const m = S.menu, t = input.tapped;
     if (m && t && !t.key && MTABS[m.tab] === '出战') { const L = menuLayout(); if (inR(t, R(L.body))) { input.tapped = null; F().noFollow = off() ? 0 : 1; try { playSnd('ui_click'); } catch (e) {} try { toast(off() ? '队友不再在大地图上跟随' : '队友恢复跟随'); } catch (e) {} return; } }

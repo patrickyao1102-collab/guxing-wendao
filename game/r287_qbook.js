@@ -338,25 +338,50 @@
   function pal() { const light = !QB.solo && !window.BAG_DARK; /* 行囊默认是白玉宣纸（浅色）*/ return light
     ? { card: 'rgba(255,252,244,.92)', cardOn: 'rgba(255,238,200,.98)', line: 'rgba(120,80,30,.38)', gold: '#7a4a08', text: '#2a1f12', sub: '#5f5446', box: 'rgba(255,230,170,.55)', btn: 'rgba(120,80,30,.10)' }
     : { card: 'rgba(255,255,255,.05)', cardOn: 'rgba(232,201,138,.16)', line: 'rgba(226,190,112,.35)', gold: '#e8c98a', text: '#f2ead8', sub: '#a9b3bd', box: 'rgba(232,201,138,.10)', btn: 'rgba(255,255,255,.07)' }; }
+  // R1219小修 Q3：问道录任务页的报酬改成物品格（格子暂用问道录乾坤袋同款格子，等 Codex 的物品格素材到了再换）
+  function rewardCells(it, x0, IW, y0, P, setY) {
+    const R2 = rw(it), cells = [];
+    if (R2.xs) cells.push({ ic: 'ic_xs', s: 26, name: '悬赏点 +' + R2.xs });
+    if (R2.gold) cells.push({ ic: 'ic_stone', s: 34, name: '灵石 +' + R2.gold });
+    if (R2.exp) cells.push({ t: '修为', name: '修为 +' + R2.exp });
+    for (const [id, n] of R2.books.concat(R2.other)) cells.push({ id, name: inm(id) + (n > 1 ? ' ×' + n : '') });
+    if (!cells.length) return false;
+    let y = y0; ctx.fillStyle = P.gold; ctx.font = fnt(15, 700); ctx.fillText('报酬', x0, y);
+    if (R2.diff) { ctx.fillStyle = P.sub; ctx.font = fnt(13.5); ctx.fillText(String(R2.diff).replace(/[【】]/g, ''), x0 + 44, y + 1); }
+    y += 16; const CS = 56, STEP = 92, per = Math.max(1, Math.floor((IW + STEP - CS) / STEP));
+    const oct = (x, yy, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, yy); ctx.lineTo(x + w - r, yy); ctx.lineTo(x + w, yy + r); ctx.lineTo(x + w, yy + h - r); ctx.lineTo(x + w - r, yy + h); ctx.lineTo(x + r, yy + h); ctx.lineTo(x, yy + h - r); ctx.lineTo(x, yy + r); ctx.closePath(); };
+    cells.forEach((c, i) => { const cx = x0 + (i % per) * STEP + (STEP - CS) / 2 - (STEP - CS) / 2, cy = y + Math.floor(i / per) * (CS + 32);
+      if (!K8q()?.draw(c.id && K8q().quality(c.id) ? 'bag_' + K8q().quality(c.id) : 'bag_normal', cx, cy, CS, CS)) { ctx.save(); oct(cx, cy, CS, CS, 5); ctx.fillStyle = '#140b08a6'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#69492c'; ctx.stroke(); ctx.restore(); }
+      if (c.id && typeof ITEM_DB !== 'undefined' && ITEM_DB[c.id]) { ctx.save(); itemIcon(c.id, cx + CS / 2, cy + CS / 2, 23); ctx.restore(); }
+      else if (c.ic) img(c.ic, cx + (CS - c.s) / 2, cy + (CS - c.s) / 2, c.s, c.s);
+      else if (c.t) { ctx.save(); ctx.font = '22px ' + (typeof BRUSH !== 'undefined' ? BRUSH : FONT); ctx.textAlign = 'center'; ctx.fillStyle = P.gold; ctx.fillText(c.t, cx + CS / 2, cy + CS / 2 + 1); ctx.restore(); }
+      ctx.save(); ctx.font = fnt(13); ctx.textAlign = 'center'; ctx.fillStyle = P.text; ctx.fillText(ell(c.name, STEP - 6), cx + CS / 2, cy + CS + 13); ctx.restore(); });
+    y += Math.ceil(cells.length / per) * (CS + 32) + 10; setY(y); return true;
+  }
+  const K8q = () => window.R882?.on?.() ? window.R882 : null;   // R882 手绘部件（?r882off 退回）
+  const SEAL8 = { '主': 'main', '接': 'accept', '交': 'turnin' };
+  function tag8(t, col, x, y, s) { const k = K8q(); if (!k) return tag(t, col, x, y, s); const z = s >= 28 ? 30 : 24, n = SEAL8[t];
+    if (n && k.draw('q_seal_' + n + '_' + z, x, y, s, s)) return; if (k.draw('q_seal_' + (n || 'accept') + '_blank_' + z, x, y, s, s)) { ctx.save(); ctx.font = fnt(Math.round(s * .58), 800); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3dcaa'; ctx.fillText(t, x + s / 2, y + s / 2 + 1); ctx.restore(); return; } tag(t, col, x, y, s); }
   function drawBook(B) {
     const P = pal(), A = all(); QB.hits = [];
-    const LX = B.x + 22, LY = B.y + 64, LW = Math.min(410, B.w * .4), LH = B.h - 82, DX = LX + LW + 22, DW = B.x + B.w - 22 - DX, DY = B.y + 18, DH = B.h - 36;
+    const LX = B.x + 22, LY = B.y + 64, LW = Math.min(410, B.w * .4), LH0 = B.h - 82, DX = LX + LW + 22, DW = B.x + B.w - 22 - DX, DY = B.y + 18, DH = B.h - 36;
     ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     // 标题 + 三个分页
     const tabs = [['doing', '进行中', A.doing.length], ['avail', QB.mode === 'board' ? '榜上可接' : '可接', A.avail.length], ['done', '已完成', A.done.length]];
     let tx = LX; if (QB.mode === 'board') { ctx.fillStyle = P.gold; ctx.font = fnt(20, 700); ctx.fillText(QB.title || '任务榜', LX, B.y + 22); }
     const ty = QB.mode === 'board' ? B.y + 30 : B.y + 18, th = 34; if (QB.mode === 'board') { /* 榜：分页放在标题下 */ }
     const tw = (LW - 16) / 3;
-    tabs.forEach(([k, n, c], i) => { const x = LX + i * (tw + 8), on = QB.filter === k; ctx.fillStyle = on ? P.cardOn : P.btn; rr(x, ty + (QB.mode === 'board' ? 6 : 0), tw, th - (QB.mode === 'board' ? 6 : 0), 8); ctx.fill(); ctx.strokeStyle = on ? P.gold : P.line; ctx.lineWidth = on ? 2 : 1; ctx.stroke();
-      ctx.fillStyle = on ? P.gold : P.sub; ctx.font = fnt(16, 700); ctx.textAlign = 'center'; ctx.fillText(n + ' ' + c, x + tw / 2, ty + th / 2 + (QB.mode === 'board' ? 3 : 0)); ctx.textAlign = 'left'; QB.hits.push({ a: 'filter', k, r: [x, ty, tw, th] }); });
+    tabs.forEach(([k, n, c], i) => { const x = LX + i * (tw + 8), on = QB.filter === k, k8 = K8q()?.nine(on ? 'q_tab_selected' : 'q_tab_normal', x, ty + (QB.mode === 'board' ? 6 : 0), tw, th - (QB.mode === 'board' ? 6 : 0)); if (!k8) { ctx.fillStyle = on ? P.cardOn : P.btn; rr(x, ty + (QB.mode === 'board' ? 6 : 0), tw, th - (QB.mode === 'board' ? 6 : 0), 8); ctx.fill(); ctx.strokeStyle = on ? P.gold : P.line; ctx.lineWidth = on ? 2 : 1; ctx.stroke(); }
+      ctx.fillStyle = k8 ? (on ? '#ffe6a6' : '#cbb089') : on ? P.gold : P.sub; ctx.font = fnt(16, 700); ctx.textAlign = 'center'; ctx.fillText(n + ' ' + c, x + tw / 2, ty + th / 2 + (QB.mode === 'board' ? 3 : 0)); ctx.textAlign = 'left'; QB.hits.push({ a: 'filter', k, r: [x, ty, tw, th] }); });
     // 列表
     const items = A[QB.filter] || []; if (!QB.sel || !items.find(x => x.id === QB.sel)) QB.sel = items[0] ? items[0].id : null;
+    const LH = LH0 - (items.length * 84 - 8 > LH0 ? 28 : 0);   // R1219小修 Q5：列表放不下时，底下让出一条给「下面还有 N 条」，不再压在卡片上
     const CH = 76, GAP = 8, total = items.length * (CH + GAP); QB.maxS = Math.max(0, total - LH); QB.scroll = Math.max(0, Math.min(QB.maxS, QB.scroll)); QB.list = [LX, LY, LW, LH];
     ctx.save(); ctx.beginPath(); ctx.rect(LX - 2, LY - 2, LW + 4, LH + 4); ctx.clip();
     if (!items.length) { ctx.fillStyle = P.sub; ctx.font = fnt(16); ctx.fillText(QB.filter === 'avail' ? '这一带暂时没有能接的事。' : QB.filter === 'done' ? '还没有办完的支线。' : '眼下没有在做的任务。', LX + 6, LY + 24); }
     items.forEach((it, i) => { const y = LY + i * (CH + GAP) - QB.scroll; if (y + CH < LY || y > LY + LH) return; const on = it.id === QB.sel, [t, col] = tagOf(it);
-      ctx.fillStyle = on ? P.cardOn : P.card; rr(LX, y, LW - 14, CH, 10); ctx.fill(); ctx.strokeStyle = on ? P.gold : P.line; ctx.lineWidth = on ? 2 : 1; ctx.stroke();
-      tag(t, col, LX + 12, y + 13, 24);
+      if (!K8q()?.nine(on ? 'q_quest_row_selected' : 'q_quest_row_normal', LX, y, LW - 14, CH)) { ctx.fillStyle = on ? P.cardOn : P.card; rr(LX, y, LW - 14, CH, 10); ctx.fill(); ctx.strokeStyle = on ? P.gold : P.line; ctx.lineWidth = on ? 2 : 1; ctx.stroke(); }
+      tag8(t, col, LX + 12, y + 13, 24);
       ctx.fillStyle = on ? P.gold : P.text; ctx.font = fnt(18, 700); ctx.fillText(ell(it.name, LW - 120), LX + 46, y + 25);
       ctx.fillStyle = P.sub; ctx.font = fnt(13); ctx.textAlign = 'right'; ctx.fillText(it.region || '', LX + LW - 28, y + 25); ctx.textAlign = 'left';
       ctx.fillStyle = P.text; ctx.globalAlpha = .85; ctx.font = fnt(14.5); ctx.fillText(ell(it.step, LW - 64), LX + 46, y + 54); ctx.globalAlpha = 1;
@@ -364,23 +389,24 @@
     ctx.restore();
     if (QB.maxS > 0) { // 滚动条 + 提示
       const sx = LX + LW - 6, thH = Math.max(40, LH * LH / total), thY = LY + (QB.scroll / QB.maxS) * (LH - thH);
-      ctx.fillStyle = P.btn; rr(sx - 3, LY, 6, LH, 3); ctx.fill(); ctx.fillStyle = P.gold; rr(sx - 3, thY, 6, thH, 3); ctx.fill();
-      const left = Math.max(0, Math.ceil((total - QB.scroll - LH) / (CH + GAP))); if (left > 0) { ctx.fillStyle = P.gold; ctx.font = fnt(13, 700); ctx.textAlign = 'center'; ctx.fillText('↓ 下面还有 ' + left + ' 条，按住往上拖', LX + LW / 2 - 8, LY + LH + 9); ctx.textAlign = 'left'; } }
+      if (K8q()?.nine('q_scroll_track', sx - 3, LY, 6, LH)) K8q().nine('q_scroll_thumb', sx - 3, thY, 6, thH); else { ctx.fillStyle = P.btn; rr(sx - 3, LY, 6, LH, 3); ctx.fill(); ctx.fillStyle = P.gold; rr(sx - 3, thY, 6, thH, 3); ctx.fill(); }
+      const left = Math.max(0, Math.ceil((total - QB.scroll - LH) / (CH + GAP))); if (left > 0) { ctx.fillStyle = P.gold; ctx.font = fnt(13, 700); ctx.textAlign = 'center'; ctx.fillText('↓ 下面还有 ' + left + ' 条，按住往上拖', LX + LW / 2 - 8, LY + LH + 16); ctx.textAlign = 'left'; } }
     // 详情
     const it = items.find(x => x.id === QB.sel); QB.detail = [DX, DY, DW, DH - 64];
-    ctx.strokeStyle = P.line; ctx.lineWidth = 1; rr(DX, DY, DW, DH, 12); ctx.stroke();
+    if (!K8q()?.nine('q_quest_detail', DX, DY, DW, DH)) { ctx.strokeStyle = P.line; ctx.lineWidth = 1; rr(DX, DY, DW, DH, 12); ctx.stroke(); }
+    if (!it && K8q()?.center('empty_quest', DX + DW / 2, DY + DH / 2 - 30, 160, 112)) { ctx.fillStyle = P.sub; ctx.font = fnt(16); ctx.textAlign = 'center'; ctx.fillText(QB.filter === 'avail' ? '这一带暂时没有能接的事' : QB.filter === 'done' ? '还没有办完的支线' : '眼下没有在做的任务', DX + DW / 2, DY + DH / 2 + 50); ctx.textAlign = 'left'; }
     if (it) {
       const pad = 22, IW = DW - pad * 2; ctx.save(); ctx.beginPath(); ctx.rect(DX + 2, DY + 2, DW - 4, DH - 66); ctx.clip();
       let y = DY + 30 - QB.dscroll; const [t, col] = tagOf(it);
-      tag(t, col, DX + pad, y - 15, 30); ctx.fillStyle = P.gold; ctx.font = fnt(25, 700); ctx.fillText(ell(it.name, IW - 44), DX + pad + 42, y + 1); y += 32;
+      tag8(t, col, DX + pad, y - 15, 30); ctx.fillStyle = P.gold; ctx.font = fnt(25, 700); ctx.fillText(ell(it.name, IW - 44), DX + pad + 42, y + 1); y += 32;
       ctx.fillStyle = P.sub; ctx.font = fnt(14.5); ctx.fillText([it.kind === 'main' ? '主线' : '支线', it.region, { doing: '进行中', ready: '可以交了', avail: '可以接', done: '已完成' }[it.status]].filter(Boolean).join('　·　'), DX + pad, y); y += 26;
       // 现在该做（大字框）
       ctx.font = fnt(19, 600); const sl = lines(it.step, IW - 28); const bh = 34 + sl.length * 27;
-      ctx.fillStyle = P.box; rr(DX + pad, y, IW, bh, 10); ctx.fill(); ctx.strokeStyle = P.gold; ctx.lineWidth = 1.5; ctx.stroke();
+      if (!K8q()?.nine('q_quest_now', DX + pad, y, IW, bh)) { ctx.fillStyle = P.box; rr(DX + pad, y, IW, bh, 10); ctx.fill(); ctx.strokeStyle = P.gold; ctx.lineWidth = 1.5; ctx.stroke(); }
       ctx.fillStyle = P.gold; ctx.font = fnt(13.5, 700); ctx.fillText(it.status === 'done' ? '结果' : '现在该做', DX + pad + 14, y + 16);
       ctx.fillStyle = P.text; ctx.font = fnt(19, 600); sl.forEach((l, i) => ctx.fillText(l, DX + pad + 14, y + 42 + i * 27)); y += bh + 18;
       const field = (k, v) => { if (!v) return; ctx.fillStyle = P.gold; ctx.font = fnt(15, 700); ctx.fillText(k, DX + pad, y); ctx.fillStyle = P.text; ctx.font = fnt(15.5); const ls = lines(v, IW - 62); ls.forEach((l, i) => ctx.fillText(l, DX + pad + 62, y + i * 23)); y += ls.length * 23 + 10; };
-      field('地点', it.where); if (it.kind === 'side' && it.giverWhere && it.giverWhere !== it.where) field('发话人', it.giverWhere); field('报酬', it.reward);
+      field('地点', it.where); if (it.kind === 'side' && it.giverWhere && it.giverWhere !== it.where) field('发话人', it.giverWhere); if (!rewardCells(it, DX + pad, IW, y, P, v => { y = v; })) field('报酬', it.reward);
       if (it.desc) { y += 4; ctx.fillStyle = P.gold; ctx.font = fnt(15, 700); ctx.fillText(it.kind === 'main' ? '章节' : '来龙去脉', DX + pad, y); y += 24; ctx.fillStyle = P.text; ctx.font = fnt(15); lines(it.desc, IW).forEach(l => { ctx.fillText(l, DX + pad, y); y += 22; }); y += 8; }
       if (it.notes && it.notes.length) { y += 4; ctx.fillStyle = P.gold; ctx.font = fnt(15, 700); ctx.fillText('证词本（' + it.notes.length + ' 条）', DX + pad, y); y += 24; ctx.font = fnt(14.5);
         it.notes.forEach((n, i) => { const ls = lines(n, IW - 26); ctx.fillStyle = P.gold; ctx.fillText((i + 1) + '.', DX + pad, y); ctx.fillStyle = P.text; ls.forEach(l => { ctx.fillText(l, DX + pad + 24, y); y += 21; }); y += 5; }); }
@@ -388,7 +414,7 @@
       ctx.restore();
       if (QB.maxD > 0) { ctx.fillStyle = P.sub; ctx.font = fnt(12.5); ctx.textAlign = 'right'; ctx.fillText(QB.dscroll < QB.maxD ? '↓ 按住往上拖看下面' : '', DX + DW - 16, DY + DH - 72); ctx.textAlign = 'left'; }
       // 按钮
-      const by = DY + DH - 54, b = (x, w, t, a, hot) => { ctx.fillStyle = hot ? 'rgba(232,201,138,.9)' : P.btn; rr(x, by, w, 40, 9); ctx.fill(); ctx.strokeStyle = P.gold; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = hot ? '#1b1408' : P.gold; ctx.font = fnt(17, 700); ctx.textAlign = 'center'; ctx.fillText(t, x + w / 2, by + 21); ctx.textAlign = 'left'; QB.hits.push({ a, it, r: [x, by, w, 40] }); };
+      const by = DY + DH - 54, b = (x, w, t, a, hot) => { if (K8q()?.btn(x, by, w, 40, t, hot ? 'primary' : 'normal')) { QB.hits.push({ a, it, r: [x, by, w, 40] }); return; } ctx.fillStyle = hot ? 'rgba(232,201,138,.9)' : P.btn; rr(x, by, w, 40, 9); ctx.fill(); ctx.strokeStyle = P.gold; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = hot ? '#1b1408' : P.gold; ctx.font = fnt(17, 700); ctx.textAlign = 'center'; ctx.fillText(t, x + w / 2, by + 21); ctx.textAlign = 'left'; QB.hits.push({ a, it, r: [x, by, w, 40] }); };
       if (it.status !== 'done') b(DX + pad, 150, it.status === 'avail' ? (QB.mode === 'board' ? '揭榜 · 去接' : '去找发话人') : '带我去', 'go', true);
       if (it.kind === 'side' && (it.status === 'doing' || it.status === 'ready')) { const on = track().includes(it.id); b(DX + pad + 166, 210, on ? '✓ 已放进任务栏' : '放进右上任务栏', 'track', false); }
     }

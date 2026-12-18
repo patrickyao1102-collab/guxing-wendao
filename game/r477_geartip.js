@@ -140,7 +140,7 @@
     }
     // 3 副属性
     if (M.subs.length || M.note) { sec();
-      for (const s of M.subs) R.push({ h: 27, draw(x, y) { const c = y + 13, tw = txt(s.t, x, c, F(19, 600), s.sp ? COL.sp : COL.sub); if (s.top) badge('最大', x + tw + 8, c, COL.top, '#2a1a06');   /* 作者 11-29 05:05：「极」改「最大」——这一条摇到了当前这件装备的上限（以后高档装备上限更高） */ } });
+      for (const s of M.subs) R.push({ h: 27, draw(x, y) { const c = y + 13, tw = txt(s.t, x, c, F(19, 600), s.sp ? COL.sp : COL.sub); if (s.top) { if (window.R882?.on?.()) txt('最大', x + tw + 10, c + 1, F(14, 800), '#e3c27a'); else badge('最大', x + tw + 8, c, COL.top, '#2a1a06'); }   /* R882：去掉亮黄胶囊，只写暗金「最大」二字（作者 11-29 定「最大」不要「极」） */   /* 作者 11-29 05:05：「极」改「最大」——这一条摇到了当前这件装备的上限（以后高档装备上限更高） */ } });
       if (M.note) for (const l of wrapLines(M.note, w, F(17, 500))) R.push({ h: 25, draw(x, y) { txt(l, x, y + 12, F(17, 500), COL.sub); } }); }
     if (M.socks.length) { sec();
       R.push({h:28,draw(x,y){txt('镶嵌孔位',x,y+13,F(16,700),COL.title);}});
@@ -196,16 +196,16 @@
     const bs = (TIP.o.btns || []).map((b, i, A) => { const bw = A.length === 3 ? 136 : A.length > 1 ? 180 : 220, gap = A.length === 3 ? 14 : 24, tot = A.length * bw + (A.length - 1) * gap; return Object.assign({}, b, { r: { x: x + BOX_W / 2 - tot / 2 + i * (bw + gap), y: y + h - BTN_H - 16, w: bw, h: BTN_H } }); });
     return { M, R, ch, x, y, h, vy, vh, max, bs }; }
   // 深色描金的底：就是原来行囊详情框用的那一款（lacquer + 四角描金），颜色固定用「玄青」那一套，换主题也不变
-  function frame(x, y, w, h) { if (TIP?.o.book833) return R833.tipFrame(x,y,w,h); const keep = { gold: UI.gold, line: UI.line, grainA: UI.grainA }; try { Object.assign(UI, { gold: '#C2AD78', line: 'rgba(143,124,84,.55)', grainA: .12 });
+  function frame(x, y, w, h) { if (window.R882?.on?.() && R882.nine('tip_9', x, y, w, h)) return; if (TIP?.o.book833) return R833.tipFrame(x,y,w,h);   /* R882：详情弹层统一用乌木 tip_9 */ const keep = { gold: UI.gold, line: UI.line, grainA: UI.grainA }; try { Object.assign(UI, { gold: '#C2AD78', line: 'rgba(143,124,84,.55)', grainA: .12 });
       lacquer(x, y, w, h, { r: 16, corners: true, top: 'rgba(28,50,60,.97)', bot: 'rgba(12,27,35,.98)' }); } finally { Object.assign(UI, keep); } }
-  function button(b) { if (TIP?.o.book833) return R833.tipButton(b); const ok = b.ok !== false, st = ok ? (b.primary === false ? 'n' : 'n') : 'd';
+  function button(b) { if (TIP?.o.book833) return R833.tipButton(b); if (window.R882?.on?.() && R882.btn(b.r.x, b.r.y, b.r.w, b.r.h, b.label, b.ok === false ? 'disabled' : b.label === '关闭' || b.label === '取消' ? 'normal' : 'primary')) return; const ok = b.ok !== false, st = ok ? (b.primary === false ? 'n' : 'n') : 'd';
     let drew = false; try { drew = KIT.D('button_' + st, b.r.x, b.r.y, b.r.w, b.r.h); } catch (e) {}
     if (!drew) { ctx.save(); roundRect(b.r.x, b.r.y, b.r.w, b.r.h, 10); ctx.fillStyle = 'rgba(20,40,48,.95)'; ctx.fill(); ctx.strokeStyle = '#C2AD78'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); }
     txt(b.label, b.r.x + b.r.w / 2, b.r.y + b.r.h / 2 + 1, F(20, 700), ok ? '#E9D9A8' : '#7d8687', 'center'); }
   function drawBody(L, sc) { let y = L.vy + 4 - sc; for (const r of L.R) { if (y + r.h > L.vy - 4 && y < L.vy + L.vh + 4) r.draw(L.x + PAD, y); y += r.h; } }
   function scrollBar(x, y, h, sc, max, ch) { if (max <= 0) return; ctx.save(); ctx.fillStyle = 'rgba(194,173,120,.14)'; ctx.fillRect(x, y, 4, h); const th = Math.max(30, h * h / (ch + 8)), ty = y + (h - th) * (sc / max); ctx.fillStyle = 'rgba(233,217,168,.6)'; ctx.fillRect(x, ty, 4, th); ctx.restore(); }
-  function fades(x, y, w, h, sc, max) { ctx.save(); if (sc > 2) { const g = ctx.createLinearGradient(0, y, 0, y + 22); g.addColorStop(0, 'rgba(24,44,54,.95)'); g.addColorStop(1, 'rgba(24,44,54,0)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, 22); }
-    if (sc < max - 2) { const g = ctx.createLinearGradient(0, y + h - 30, 0, y + h); g.addColorStop(0, 'rgba(14,30,38,0)'); g.addColorStop(1, 'rgba(14,30,38,.96)'); ctx.fillStyle = g; ctx.fillRect(x, y + h - 30, w, 30); txt('▼ 往上滑看更多', x + w / 2, y + h - 9, F(13, 600), 'rgba(233,217,168,.7)', 'center'); } ctx.restore(); }
+  function fades(x, y, w, h, sc, max) { ctx.save(); if (sc > 2) { const g = ctx.createLinearGradient(0, y, 0, y + 22); const k8 = !!window.R882?.on?.(); g.addColorStop(0, k8 ? 'rgba(30,19,12,.95)' : 'rgba(24,44,54,.95)'); g.addColorStop(1, k8 ? 'rgba(30,19,12,0)' : 'rgba(24,44,54,0)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, 22); }
+    if (sc < max - 2) { const g = ctx.createLinearGradient(0, y + h - 30, 0, y + h); const k9 = !!window.R882?.on?.(); g.addColorStop(0, k9 ? 'rgba(26,16,10,0)' : 'rgba(14,30,38,0)'); g.addColorStop(1, k9 ? 'rgba(26,16,10,.96)' : 'rgba(14,30,38,.96)'); ctx.fillStyle = g; ctx.fillRect(x, y + h - 30, w, 30); txt('▼ 往上滑看更多', x + w / 2, y + h - 9, F(13, 600), 'rgba(233,217,168,.7)', 'center'); } ctx.restore(); }
   let LAST = null;
   const GLOW = (ph, x, y, w, h, id, o) => { try { if (window.GEAR_GLOW) GEAR_GLOW.box(ph, x, y, w, h, id, o); } catch (e) {} };   // 外框按品级发光（r489；没有那个文件就什么都不画）
   function drawModal() { if (!TIP) return; const L = layout(); if (!L) { TIP = null; return; } LAST = L; TIP.sc = Math.max(0, Math.min(L.max, TIP.sc));

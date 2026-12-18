@@ -100,7 +100,7 @@
   //   23 种，分四类：百分比 9（界面写「攻击 +6%」）、固定数值 5（「攻击 +4」，故意偏弱，后期鸡肋）、特殊 6、杂项 3。「会心效果」不要。
   //   五行不再是副属性，不参与单色灵珠的加成。内部记法照旧「键:数」。
   //   [名字, 单位, 类]：P 百分比 / F 固定 / S 特殊 / M 杂项
-  const SUB2 = { atkP: ['攻击', '%', 'P'], hpP: ['气血', '%', 'P'], defP: ['防御', '%', 'P'], crit: ['暴击', '%', 'P'], cd: ['会心增伤', '%', 'P'], pj: ['破防', '%', 'P'], penFlat: ['穿透', '点', 'F'], spdP: ['身法', '%', 'P'], heal: ['治疗强度', '%', 'P'], hlP: ['回灵', '%', 'P'],
+  const SUB2 = { atkP: ['攻击', '%', 'P'], hpP: ['气血', '%', 'P'], defP: ['防御', '%', 'P'], crit: ['暴击', '%', 'P'], cd: ['暴击增伤', '%', 'P'], pj: ['破防', '%', 'P'], penFlat: ['穿透', '点', 'F'], spdP: ['身法', '%', 'P'], heal: ['治疗强度', '%', 'P'], hlP: ['回灵', '%', 'P'],
     atkF: ['攻击', '', 'F'], hpF: ['气血', '', 'F'], defF: ['防御', '', 'F'], mpF: ['灵力', '', 'F'], spdF: ['身法', '', 'F'],
     xx: ['吸血', '%', 'S'], fz: ['反震', '%', 'S'], dx: ['定心', '%', 'S'], xj: ['先机', '%', 'S'], ny: ['怒意', '', 'S'], ke: ['克制', '%', 'S'],
     jc: ['聚财', '%', 'M'], wu: ['悟性', '%', 'M'], xb: ['寻宝', '%', 'M'] };
@@ -133,7 +133,7 @@
   const SUBN = { guard: ['减伤', '减伤'], regen: ['出手回血', '回血'], mpRegen: ['出手回灵', '回灵'], tx: ['调息', '调息'] };   // 老的几条（新方案里没有了；+5 那一条「减伤」、套装效果还在用）
   const elN = el => (WX[el] ? WX[el].n : el);
   const DMGN = { dmg: ['五行伤害', '五行伤'], resA: ['受到所有五行伤害', '五行伤'] };   // r491：五行灵珠那两条（dmg_<五行> 写「X系伤害」，见第六节）
-  const subName = (k, short) => SUB2[k] ? (short && k === 'cd' ? '会伤' : SUB2[k][0]) : /^el_/.test(k) ? elN(k.slice(3)) + (short ? '伤' : '系伤害') : /^res_/.test(k) ? (short ? elN(k.slice(4)) + '伤' : '受到' + elN(k.slice(4)) + '系伤害') : DMGN[k] ? DMGN[k][short ? 1 : 0] : /^dmg_/.test(k) ? elN(k.slice(4)) + (short ? '伤' : '系伤害') : (SUBN[k] || [k, k])[short ? 1 : 0];
+  const subName = (k, short) => SUB2[k] ? (short && k === 'cd' ? '暴伤' : SUB2[k][0]) : /^el_/.test(k) ? elN(k.slice(3)) + (short ? '伤' : '系伤害') : /^res_/.test(k) ? (short ? elN(k.slice(4)) + '伤' : '受到' + elN(k.slice(4)) + '系伤害') : DMGN[k] ? DMGN[k][short ? 1 : 0] : /^dmg_/.test(k) ? elN(k.slice(4)) + (short ? '伤' : '系伤害') : (SUBN[k] || [k, k])[short ? 1 : 0];
   const unitOf = k => SUB2[k] ? SUB2[k][1] : k === 'mpRegen' ? '' : '%';
   for (const k in SUB2) if (!CR.SUB[k]) CR.SUB[k] = [k, k, SUB2[k][1]];
   for (const k of ['dmg', 'resA', ...ORDER.map(e => 'dmg_' + e)]) if (!CR.SUB[k]) CR.SUB[k] = [k, k, '%'];   // r491：灵窍的「X系伤害 +N%」「五行伤害 +N%」「受到所有五行伤害 -N%」
@@ -565,7 +565,7 @@
     const p2=cl.filter(id=>MAT[id].g>=2).length/cl.length, FEE=CR.FEE;
     const cands=R847.pool(slot,el,p2,soul,3,Hh);
     return Object.assign(o,{ok:true,why:null,kind:'mix',cls,slot,tier:soul?3:p2>=.5?2:1,
-      p2:soul?0:p2,el,cands,fee:soul?FEE[3]:Math.round((FEE[1]+(FEE[2]-FEE[1])*p2)/10)*10,
+      p2:soul?0:p2,el,cands,fee:0,
       pSub: n >= 5 ? CR.ROLL(Hh)[2] : FORGE.SUB[n], vf: FORGE.VAL(n) || [.9, 1 + .05 * Math.max(0, Math.min(5, Hh))], pSock: Math.min(.6, FORGE.SOCK[n] + (n >= 5 ? FORGE.SOCK_H * Math.max(0, Hh) : 0)),
       accP: slot === 'acc' && n >= 5 ? CR.ACC_P(Hh) : 0, lined: new Set(fl.filter(u => CR.allow(slot, u.ln)).map(u => CR.parse(u.ln)[0])).size, lost: new Set(fl.filter(u => u.ln && !CR.allow(slot, u.ln)).map(u => CR.parse(u.ln)[0])).size }); }
   function craft(slots,opts) { const us = slots.map(U).filter(Boolean), a = analyze(slots,opts); if (!a.ok) return { err: a.why, a };
@@ -598,7 +598,7 @@
   const FUSE = {
     MAXL:5, SOCK_KEEP:.5, REDO:'f_lunhui835', SUPER:'f_superlunhui835',
     FAIL_LOSE_LINE:.7, FAIL_LOSE_SOCK:.5,
-    FEE:{1:200,2:500}, WARD:'f_hulingfu', WARD_PRICE:300,
+    FEE:{1:0,2:0}, WARD:'f_hulingfu', WARD_PRICE:300,
     UNDO:'f_suhuiyu', DP:'f_dingpoxiang', DP_K:.5, DP_PRICE:800
   };
   function validLines(r){return (r.s||[]).filter(l=>SUBK(CR.parse(l)[0])).slice(0,5);}
@@ -1142,7 +1142,7 @@
     btn(K.B_CLEAR, '清　空', a.n ? 'n' : 'd', 17);
     const ng = H().gold || 0, B = K.B_GO;
     if(res && ITEM_DB[res.id]?.slot)btn(B,'强化这件','n',18); else if(a.method && !a.ok)btn(B,'已放 '+a.n+' / '+UI.slots.length+' 份','d',17); else if (a.n < 3) btn(B, '至少放三样', 'd', 18); else if (!a.ok) btn(B, '这一炉开不了', 'd', 18); else if (a.kind === 'recipe' && K.owned(a.recipe.id)) btn(B, '已经有一件了', 'd', 18); else if (ng < a.fee) btn(B, '灵石不够（要 ' + a.fee + '）', 'd', 17);
-    else btn(B, armed('go') ? (a.kind !== 'recipe' && a.rare ? '里面有珍稀料 · 再点才开炉' : '再点一次 · 开炉') : '打　造　· 灵石 ' + a.fee, armed('go') ? 'p' : 'n', armed('go') && a.kind !== 'recipe' && a.rare ? 15 : 18);
+    else btn(B, armed('go') ? (a.kind !== 'recipe' && a.rare ? '里面有珍稀料 · 再点才开炉' : '再点一次 · 开炉') : (a.fee ? '打　造　· 灵石 ' + a.fee : '打　造　· 免费'), armed('go') ? 'p' : 'n', armed('go') && a.kind !== 'recipe' && a.rare ? 15 : 18);
     if(UI.method)return;
     R813.pager();
   }
@@ -1289,7 +1289,7 @@
     { const ng = H().gold || 0, fee = main ? FUSE.FEE[Math.min(2, tierOfId(main.id))] : 0, ok = main && subs.length===3 && subs.every(id => canFuseSub(main.id, id)) && ng >= fee, ar = armed('fuse');
       if (ar) { ctx.save(); const g = ctx.createRadialGradient(B_FUSE.x + B_FUSE.w / 2, B_FUSE.y + B_FUSE.h / 2, 10, B_FUSE.x + B_FUSE.w / 2, B_FUSE.y + B_FUSE.h / 2, 160); g.addColorStop(0, `rgba(255,214,120,${.35 + .15 * Math.sin(now / 160)})`); g.addColorStop(1, 'rgba(255,214,120,0)'); ctx.fillStyle = g; ctx.fillRect(B_FUSE.x - 40, B_FUSE.y - 30, B_FUSE.w + 80, B_FUSE.h + 60); ctx.restore(); }
       if (!panelLayer('panel_button', ok ? 1 : .4)) btn(B_FUSE, '合　成', ok ? (ar ? 'p' : 'n') : 'd', 19);
-      const cap = (f.res||!main ? '' : subs.length<3 ? '还需 '+(3-subs.length)+' 件副装备' : ng < fee ? '灵石不够（要 ' + fee + '）' : ar ? '再点一次 · 开炉' : '灵石 ' + fee);
+      const cap = (f.res||!main ? '' : subs.length<3 ? '还需 '+(3-subs.length)+' 件副装备' : ng < fee ? '灵石不够（要 ' + fee + '）' : ar ? '再点一次 · 开炉' : fee ? '灵石 ' + fee : '免费');
       if (cap) T(cap, B_FUSE.x + B_FUSE.w / 2, B_FUSE.y + B_FUSE.h + 16, 15, ar ? C.gold2 : ng < fee && subs.length ? C.red : C.sub, KAI(), 600, 'center');
       if(f.res)drawCycleButtons(f); }
     // 8. 合成那一下的光（Codex 的帧序列：成功按合出来的颜色，失败散灰；18 帧 0.6 秒，盖在主装备上）
@@ -1486,7 +1486,7 @@
     const fee = FUSE.FEE[Math.min(2, tierOfId(main.id))]; if ((H().gold || 0) < fee) { speak('炭火钱不够，要 ' + fee + ' 灵石。'); snd('ui_cancel'); return; }
     if(!have(FUSE.WARD))f.ward=false;
     if(!have(FUSE.DP))f.dp=false;
-    if (!armed('fuse')) { arm('fuse'); snd('ui_click'); speak('消耗 '+subs.length+' 件副装、'+fee+' 灵石。'+'失败可能损失属性或孔位。'); if (subs.some(s => refLv(s) > 0)) speak('副装备上的强化会跟着它一起没了，想好了再点。'); return; }
+    if (!armed('fuse')) { arm('fuse'); snd('ui_click'); speak('消耗 '+subs.length+' 件副装'+(fee?'、'+fee+' 灵石':'')+'。'+'失败可能损失属性或孔位。'); if (subs.some(s => refLv(s) > 0)) speak('副装备上的强化会跟着它一起没了，想好了再点。'); return; }
     UI.arm = null; const r = fuse(main, subs, f.ward, f.dp); if (r.err) { speak(r.err === 'gold' ? '炭火钱不够。' : r.err === 'ward' ? '护灵符没了。' : '东西不齐了。'); snd('ui_cancel'); return; }
     UI.gsel=r.id;UI.gwho=main.who;UI.sock=0;UI.gsk=null;f.main = { id: r.id, who: main.who }; f.subs = [null, null, null]; if (f.ward && have(FUSE.WARD) <= 0) f.ward = false; if (f.dp && have(FUSE.DP) <= 0) f.dp = false; f.res = { id: r.id, res: r.res, before: r.before, snap: r.snap }; f.snap = r.snap; f.fx = fxOf(f.res);
     if (r.res.fail) { try { S.flash = .2; S.flashColor = '#7a2a1a'; S.shake = 6; playSnd('sfx_hurt', .5); } catch (e) {} }
@@ -1547,7 +1547,7 @@
     T('要用的料', GD.x + 330, y1, 17, C.sub);
     if (c.mat) { try { itemIcon(c.mat, GD.x + 356, y1 + 54, 26); } catch (e) {} T(ITEM_DB[c.mat].name + ' ×' + c.n, GD.x + 396, y1 + 46, 19, C.text, KAI(), 600); T('身上有 ' + hv, GD.x + 396, y1 + 72, 15, hv >= c.n ? C.green : C.red, KAI(), 500); }
     if(c.sand)T('剥灵砂 ×'+c.sand+'　持有 '+have(SAND)+' · 王铁匠有售',GD.x+330,y1+108,16,have(SAND)>=c.sand?C.green:C.red);
-    T('灵石 '+ng+' / '+c.gold,GD.x+330,y1+140,17,ng>=c.gold?C.green:C.red);
+    T(c.gold?'灵石 '+ng+' / '+c.gold:'不收灵石',GD.x+330,y1+140,17,ng>=c.gold?C.green:C.red);
     T('下一级成功率 '+Math.round(100*RATE[l])+'%',GD.x+30,y1+202,19,C.gold2,KAI(),700);
     T('失败时降一级概率 '+Math.round(c.drop*100)+'%'+(c.drop?' · 失败照常耗料和灵石':''),GD.x+275,y1+202,17,c.drop?'#ffb68c':C.sub);
     if (K.saying(now)) { ctx.font = `500 16px ${KAI()}`; T(fitW(K.smith() + '：' + UI.say, GD.w - 60), GD.x + 30, GD.y + GD.h - 100, 16, C.gold2); }

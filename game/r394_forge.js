@@ -232,7 +232,7 @@
   // 这件装备算哪一档：排进格子的看格子；别的看需要等级（11 级起算凝丹档）。引魂、归元两档的装备还没做，先封在凝丹档
   const gearTier = id => { const g = G6(), t = g ? g.tierOf(id) : 0; if (t) return t; return (ITEM_DB[id].lvReq || 0) >= (window.GX_LV10 ? 11 : 10) ? 2 : 1; };
   const quenchOf = id => { const g = G6(), q = g && g.QUENCH[gearTier(id)]; return q && ITEM_DB[q] ? q : null; };
-  const refCost = (id, l) => { const t = gearTier(id); return { gold: (t >= 2 ? 200 : 80) * (l + 1), n: l + 1, mat: quenchOf(id), tier: t, sand: [0,0,0,3,5][l], drop: [0,0,0,.30,.50][l] }; };
+  const refCost = (id, l) => { const t = gearTier(id); return { gold: 0, n: l + 1, mat: quenchOf(id), tier: t, sand: [0,0,0,3,5][l], drop: [0,0,0,.30,.50][l] }; };
   const moveFee = (to, lv) => (gearTier(to) >= 2 ? 150 : 60) * lv;
   // 下一级是多少：把等级临时拨高一格读一遍再拨回来（数是 equip_plus 那套读数算的，这里不另算一套）
   function peekNext(id, l) { const R = (S.hero.refine = S.hero.refine || {}), old = R[id], out = {}; R[id] = l + 1; try { for (const k of KEYS.concat('baseHeal')) out[k] = ITEM_DB[id][k] || 0; } finally { if (old) R[id] = old; else delete R[id]; } return out; }
@@ -386,7 +386,7 @@
     const h=S.hero,w=h.equip?.weapon,wheel=!!UI.wheel843;
     const id=wheel ? (S.party?.includes(R818.LC)||S.allyEq?.[R818.LC]?.weapon===R818.ID ? R818.ID : null)
       : WX5.isXH(w)?w:['w_xinghen2','w_xinghen'].find(k=>have(k)>0);
-    const prev=R844.stage(wheel),stage=prev+1,fee=100*stage*(stage+1);
+    const prev=R844.stage(wheel),stage=prev+1,fee=0;
     const mats=stage>9?[]:R844.materials(stage,wheel);
     const lack=mats.find(m=>have(m[0])<1);
     const reason=!id?(wheel?'洛尘尚未入队':'尚未获得星痕剑'):stage>9?'已达最高境界'
@@ -453,7 +453,7 @@
       });
       itemIcon('ui_gold',704,454,20);
       T('灵石',754,454,21,C.text);
-      T((S.hero.gold||0)+' / '+fee,1149,454,21,S.hero.gold<fee?C.red:C.gold2,NUM(),600,'right');
+      T(fee?(S.hero.gold||0)+' / '+fee:'免费',1149,454,21,S.hero.gold<fee?C.red:C.gold2,NUM(),600,'right');
     }else center('已达无上境',918,365,27,C.gold2);
     btn(advanceBtn,reason||(armed(key)?'再点一次确认进阶':'进　阶'),reason?'d':armed(key)?'p':'n',23);
     center(saying(now)?UI.say:wheel?'日月材料各需一份。进阶保留副属性、已开孔位与宝石。':'逐境进阶，保留五属、孔位、宝石、强化和星纹。',640,628,21,saying(now)?C.gold2:C.sub);

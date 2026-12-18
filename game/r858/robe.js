@@ -10,7 +10,7 @@ const DEF=ARMOR_IDIOM.map(v=>Math.round(v*1.125));      // 流云仙衣：20 28 
 const stage=()=>Math.min(9,Math.max(1,H()?.lyStage858||1));
 // 各阶进阶材料：云 / 流云 / 仙衣主题。下标 0 对应进阶到凝丹（第 2 阶）。
 const NAMES=['流云纱','云魄丝','云髓玉','霓云锦','九霄云罗','天孙云绡','劫云心','太初云絮'];
-const SOURCE=['玉佩 · 星辰宝库凝丹层（350 点）','九曜试炼、万妖塔或讨伐妖王'];
+const SOURCE=['玉佩 · 星辰宝库凝丹层（300 点）','九曜试炼、万妖塔或讨伐妖王'];
 const MATS=NAMES.map((name,j)=>{
   const id='m_858_ly'+(j+2);
   ITEM_DB[id]={name,price:0,sell:0,cat:'材料',rare:1,
@@ -68,7 +68,7 @@ const {D,T,C,BR,KAI,NUM,inR}=R386_KIT;
 const tab3=i=>({x:76+i*175,y:159,w:171,h:54});
 const advBtn={x:763,y:494,w:310,h:64};
 function plan(){
-  const h=H(),prev=stage(),next=prev+1,fee=100*next*(next+1),mat=matOf(next),has=!!(h.equip?.armor===ID||(h.bag||{})[ID]>0);
+  const h=H(),prev=stage(),next=prev+1,fee=0,mat=matOf(next),has=!!(h.equip?.armor===ID||(h.bag||{})[ID]>0);
   const reason=!has?'尚未取得流云仙衣':next>9?'已达最高境界':R844.tier(h.lv)<next?R844.realm(next)+'境开放'
     :!(h.bag?.[mat]>0)?ITEM_DB[mat].name+'不足':(h.gold||0)<fee?'灵石不足':'';
   return {prev,next,fee,mat,reason,key:'ly858_'+next};
@@ -88,7 +88,7 @@ function drawPage(now){
     T(ITEM_DB[mat].name,754,327,22,C.text,KAI(),600);T(SOURCE[next===2?0:1],754,354,16,C.sub);
     T(n+' / 1',1149,339,22,n?C.gold2:C.red,NUM(),600,'right');
     itemIcon('ui_gold',704,454,20);T('灵石',754,454,21,C.text);
-    T((H().gold||0)+' / '+fee,1149,454,21,(H().gold||0)<fee?C.red:C.gold2,NUM(),600,'right');
+    T(fee?(H().gold||0)+' / '+fee:'免费',1149,454,21,(H().gold||0)<fee?C.red:C.gold2,NUM(),600,'right');
   }else center('已达无上境',918,365,27,C.gold2);
   K.btn(advBtn,reason||(K.armed(key)?'再点一次确认进阶':'进　阶'),reason?'d':K.armed(key)?'p':'n',23);
   center(K.saying(now)?UI.say:'逐境进阶，保留五属、孔位、宝石和强化。',640,628,21,K.saying(now)?C.gold2:C.sub);
