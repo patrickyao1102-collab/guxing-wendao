@@ -36,7 +36,9 @@
     const p = world.player;
     asking = true; world.locked = true; world.path = null; world.walkTarget = null; if (p) p.moving = false;
     let i = 1;
-    try { i = await choose('是否传送到「' + titleOf(name, d) + '」？', ['确定', '取消']); }
+    // 12-19 作者：要回到很早那版——上面地图图标，问「是否进入「××」？ 进入 / 暂不进入」；框换成 F 套确认弹窗（r1219ui/f_confirm.js）
+    const tt = titleOf(name, d), txt = '是否进入「' + tt + '」？';
+    try { i = await (window.F_CONFIRM ? F_CONFIRM.ask({ title: '前往', text: txt, sub: F_CONFIRM.areaOf(name), map: name, options: ['进入', '暂不进入'] }) : choose(txt, ['进入', '暂不进入'])); }
     catch (e) { i = 0; }
     finally { asking = false; }
     if (i === 0) { world.locked = false; return go.apply(this, arguments); }
@@ -46,5 +48,5 @@
     world.locked = false;
   };
   for (const k of Object.keys(go)) { try { goMap[k] = go[k]; } catch (e) {} }
-  window.PORTAL_ASK = { ver: 1 };
+  window.PORTAL_ASK = { ver: 2 };
 })();

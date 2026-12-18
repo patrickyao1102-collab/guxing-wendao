@@ -9,12 +9,21 @@
   const ID = 'tj_yj_b';
   if (new URLSearchParams(location.search).has('xh871off')) return;
   if (typeof TMAPS === 'undefined' || !TMAPS[ID]) return;
-  const ROOT = 'r871/tj_yj_b/制作/';
+  const ROOT = 'r871/tj_yj_b/定稿2/';   // 12-19 晚 换 Codex「拼接修正」：湖面=水地块 002/003 平铺+遮罩 202/203，护岸=400–424 重复短段件，211 改为小张水影、新增 217 浅滩柔光；整张旧 211 水岸投影不再用。上一版 定稿/ 留到验收后再删
   const LAYOUT = '08_拼接与核对/301_星湖布局.json', PASS = '08_拼接与核对/304_亭区通行建议与验路.json';
-  const VER = '?v=871a';
+  const VER = '?v=871c';
   const url = f => encodeURI(ROOT + f) + VER;
   const isFx = id => id >= 101 && id <= 199;
   const NIGHT_IDS = new Set([207, 208]);
+
+  // ---- 12-19 人物与建筑比例：作者「人和建筑比例不协调，星亭/栏杆/灯/巨剑太大、人太小」。以后山崖顶为准实测（报告：_claude_tmp/智能体_1219/星湖剑坪比例/报告.md）：
+  //      同一个叶孤星，本图的栏杆/宫灯/台阶/地砖相对人物比后山大约 VIEW 倍 → 人物相对地图放大 VIEW 倍。
+  // 做法：人物屏幕大小不变（和全游戏统一的约 112 像素），本图镜头拉远 VIEW 倍（MAP_ZOOM = 后山倍率 ÷ VIEW）→ AZ（人物相对地图倍数）×VIEW，走速按 AZ 自动换算、屏幕上一样快。
+  //      地图缩小后仍比屏幕大（1894×1066 × 约 0.8 > 1280×720），镜头照常跟人滚动，不露黑边；底图 2 倍素材在屏幕上约 2.5 倍像素，更清楚。
+  //      世界坐标一律不动：拼接、通行格、遮挡 sy、出入口、触发、落点、水效/剑光位置、小地图都照旧，所以功能不受影响。
+  const VIEW = 1.3;
+  const setView = () => { try { MAP_ZOOM[ID] = +((MAP_ZOOM.tj_houshan || .9) / VIEW).toFixed(4); } catch (e) {} };
+  setView(); setTimeout(setView, 0); setTimeout(setView, 2000);
 
   // ---- 通行：304 建议格 ----
   let pass = null;
@@ -71,7 +80,10 @@
     const objs = [], late = [];
     const sobs = [];   // 已出现的 sy 物件（判断后面无 sy 的花草压在谁身上）
     let nightLayers = [];
+    // R874 星阙旗：撤下旧 032 剑幡这两处实例，换成 24fps 新旗（r874/xingque.js）
+    const XQ = window.R874 ? R874.drops(ID) : new Set();
     layers.forEach((l, i) => {
+      if (l.id === 32 && XQ.has(l.inst)) return;
       if (NIGHT_IDS.has(l.id)) { nightLayers.push(l); return; }
       if (firstSy < 0 || i < firstSy) {
         const kind = isFx(l.id) ? 'fx' : 'still', last = segs[segs.length - 1];
@@ -126,6 +138,9 @@
     const sheet = {};
     for (const s of segs) if (s.kind === 'fx') for (const l of s.ls) { const a = A[l.id] || A[String(l.id)]; images['fx' + l.id] = imgs[l.id]; sheet[l.id] = a; }
 
+    // R874 新旗：图集整张作贴图，按脚线 sy 与人物一起排序；每帧改取格
+    let xq = [];
+    if (window.R874 && XQ.size) { try { images.xq874 = await R874.sheet(); xq = R874.objects(ID, 'r874xh_'); for (const it of xq) objects.push(it.o); } catch (e) { console.warn(String(e)); } }
     const k24 = (l, t) => { const a = sheet[l.id]; return (Math.floor(t * 24) + (l.phase || 0)) % a.count; };
     const kNight = () => { const d = window.TOD && TOD(); return d === 'night' ? 1 : d === 'dusk' ? .55 : d === 'dawn' ? .24 : 0; };
     function drawFx(l, t, kn) {
@@ -140,6 +155,7 @@
       K, plan, night,
       ground(t) {
         const kn = kNight(), sm = ctx.imageSmoothingQuality; ctx.imageSmoothingQuality = 'high';
+        if (xq.length) R874.tick(xq, t);
         for (const p of plan) {
           if (p.still) ctx.drawImage(images[p.still], p.x, p.y, p.w, p.h);
           else for (const l of p.fx) drawFx(l, t, kn);

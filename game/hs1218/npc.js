@@ -139,7 +139,8 @@
 
   // ---------- 3. 仙鹤 ----------
   // 底图像素 (3788×2842) → 地图坐标 (2462×1847)，数据来自 Codex R869 meta.json
-  const CR = { foot: [860.53, 900.75], size: [71.494, 117.515], patch: [1244, 1174, 160, 240], fps: 24, idle: [48, 8], call: [34, 7], fw: 219, fh: 360 };
+  // 作者 12-19：仙鹤挪到练剑弟子旁边的池边浅水里，转身朝右看两人练剑（原位 860.53,900.75；底图旧鹤照旧用 patch 盖掉）
+  const CR = { foot: [1626, 879], flip: true, size: [71.494, 117.515], patch: [1244, 1174, 160, 240], fps: 24, idle: [48, 8], call: [34, 7], fw: 219, fh: 360 };
   const sheet = {}, crane = { t0: performance.now(), call: 0 };
   let asked = false;
   function loadCrane() {
@@ -150,7 +151,7 @@
   objs.push({ bk: true, id: 'hs1218_crane', uid: 'hs1218_crane', n: '仙鹤', x: fx - cw / 2, y: fy - ch, w: cw, h: ch, sy: fy, ax: fx, ay: fy, hs1218crane: true });
   {
     // 热点放在鹤脚前下方的石板路上：走过去点它时叶孤星停在鹤的前面，不会叠在鹤身上；点击范围往上盖住整只鹤
-    const [c, r] = P(fx + 12, fy + 66);
+    const [c, r] = P(fx + 6, fy + 62);   // 鹤脚前下方的石板上
     map.npcs.push({ key: 'none', c, r, name: '仙鹤', hidden: true, h: 175, noLabel: true, talk: async () => {
       crane.call = performance.now();
       if (CRANE_SND) playFile(CRANE_SND, sfxVol(), sfxOff);   // 鹤鸣音效（文件补上前静默）
@@ -175,6 +176,7 @@
       if (!im) return;
       const cols = (sheet[k] ? CR[k] : CR.idle)[1], j = sheet[k] ? i : 0;
       ctx.save(); ctx.imageSmoothingQuality = 'high';
+      if (CR.flip) { ctx.translate(o.x + o.w / 2, 0); ctx.scale(-1, 1); ctx.translate(-(o.x + o.w / 2), 0); }   // 原画朝左，翻成朝右看弟子
       ctx.drawImage(im, (j % cols) * CR.fw, Math.floor(j / cols) * CR.fh, CR.fw, CR.fh, o.x, o.y, o.w, o.h);
       ctx.restore();
       return;
@@ -201,5 +203,56 @@
     try { return ground.apply(this, arguments); }
     finally { if (own) ctx.drawImage = prev; else delete ctx.drawImage; }
   };
+  // ---------- 4. R874 星阙宗门旗（12-19）----------
+  // 底图里画死的两面旧旗（水亭西瀑、练剑坪东）用 Codex 去旗补片盖掉：紧跟底图画，在水流之下；
+  // 两面新旗按脚线 sy 作独立物件，与人物一起遮挡排序，24fps 飘动（帧和落位见 r874/xingque.js）。
+  if (window.R874) {
+    const XQ = R874.at(id), pat = {};
+    let xqIm = null, xqAsk = false;
+    const xqLoad = () => {
+      if (xqAsk) return; xqAsk = true;
+      R874.sheet().then(im => {
+        xqIm = im;
+        const c = document.createElement('canvas'); c.width = R874.A.fw; c.height = R874.A.fh;   // 小地图用的静帧（000 帧）
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height, 0, 0, c.width, c.height); IMG.r874_xq0 = c;
+      }).catch(() => { xqAsk = false; });
+      for (const p of XQ) R874.load(p.erase.file).then(im => { pat[p.inst] = im; }).catch(() => {});
+    };
+    for (const p of XQ) {
+      const [x, y, w, h] = p.rect;
+      objs.push({ bk: true, id: 'r874_xingque', uid: 'r874hs_' + p.inst, n: '星阙旗', img: 'r874_xq0', x, y, w, h, sy: p.sy, ax: x + w / 2, ay: p.sy, flip: p.flip, r874: p });
+    }
+    const paint2 = drawBaked;
+    drawBaked = function (o) {
+      if (o && o.r874) {
+        if (!on()) return; xqLoad(); if (!xqIm) return;
+        const [sx, sy] = R874.cell(o.r874.phase, performance.now() / 1000);
+        ctx.save(); ctx.imageSmoothingQuality = 'high';
+        if (o.r874.flip) { ctx.translate(o.x + o.w / 2, 0); ctx.scale(-1, 1); ctx.translate(-(o.x + o.w / 2), 0); }
+        ctx.drawImage(xqIm, sx, sy, R874.A.fw, R874.A.fh, o.x, o.y, o.w, o.h);
+        ctx.restore(); return;
+      }
+      return paint2.apply(this, arguments);
+    };
+    const ground2 = drawGroundVis;
+    drawGroundVis = function (g) {
+      const R = window.R768HS;
+      if (!on() || !R || !R.im || g !== R.im) return ground2.apply(this, arguments);
+      xqLoad();
+      if (!XQ.some(p => pat[p.inst])) return ground2.apply(this, arguments);
+      const prev = ctx.drawImage, own = Object.hasOwn(ctx, 'drawImage'); let done = false;
+      ctx.drawImage = function (im, ...q) {
+        const r = prev.call(this, im, ...q);
+        if (!done && im === g && q.length === 4) {
+          done = true;
+          const kx = q[2] / g.naturalWidth, ky = q[3] / g.naturalHeight;
+          for (const p of XQ) { const pt = pat[p.inst]; if (!pt) continue; const [x, y, w, h] = p.erase.rect; prev.call(this, pt, q[0] + x * kx, q[1] + y * ky, w * kx, h * ky); }
+        }
+        return r;
+      };
+      try { return ground2.apply(this, arguments); }
+      finally { if (own) ctx.drawImage = prev; else delete ctx.drawImage; }
+    };
+  }
   window.HS1218 = { crane, sheet, DIS, LINES, CHAT, VO, chat };
 })();
