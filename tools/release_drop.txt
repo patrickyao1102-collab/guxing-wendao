@@ -1,6 +1,8 @@
 # 手游正式版（APK / iOS / Pages 根目录）不打包的文件：游戏里实际用不到的旧配乐、旧地图层、旧特效、旧模型和预览图。
 # 仓库原文件保留（开发版 / 测试面板还能用），只是不进安装包。由 tools/build_release.py 读取，一行一个 game/ 下的相对路径。
 # 2026-11-07 生成：运行时全量预载 + 走遍全部地图的请求记录 + 逐个模块代码审查。
+# 2026-12-18 复查：489 条全部还在 game/ 里；现行加载代码里能搜到全路径的 61 条，都在已关掉的代码（if (1) return null）、未加载的 story_vo.js、作者否决的 npc_sheet1、或只是指纹 / 图集清单里，不会被真的取，名单不变。
+# 首发范围外的素材不写在这里（这里的文件测试版也没有），写在 build_release.py 的 TEST_ONLY_*（只进测试版）。
 assets/portrait_father.webp
 assets/portrait_xingxuan.webp
 assets/walk_father.webp

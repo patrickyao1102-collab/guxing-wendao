@@ -25,6 +25,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: 腾磁盘空间（纯净版 1.8GB + 分包 0.85GB + APK，runner 默认空间偏紧）
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/share/swift /opt/hostedtoolcache/CodeQL /usr/local/.ghcup || true
+          df -h / | tail -1
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: "17" }
       - name: 接受 SDK 许可并装 build-tools（runner 自带 Android SDK）
@@ -49,13 +54,20 @@ jobs:
           fi
       - name: 装 numpy（加扰用）
         run: pip install numpy
-      - name: 构建加扰正式版并打进 APK 的 assets（去测试面板 / 删废图 / 素材加扰）
+      - name: 构建加扰正式版并打进 APK 的 assets（去测试面板 / 删废图 / 素材加扰）；万妖塔一层单独打成分包 tower1
         run: |
-          python3 tools/build_release.py release
+          python3 tools/build_release.py release --packs=packs
           python3 tools/make_manifest.py release "${GITHUB_SHA::7}"
           # 整包素材只进纯净版（pure）；测试版（dev）是个小壳，直接开线上测试页
-          mkdir -p android/app/src/pure/assets
-          cp -r release/. android/app/src/pure/assets/
+          mkdir -p android/app/src/pure
+          rm -rf android/app/src/pure/assets && mv release android/app/src/pure/assets
+          du -sh android/app/src/pure/assets packs
+          # 分包没变（索引第一行的版本号和 Release 上现有的一样）就不重新上传
+          OLD=$(curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/releases/download/latest/tower1.txt" | head -1 || true)
+          NEW=$(head -1 packs/tower1.txt)
+          echo "分包 tower1：Release 上「$OLD」，这次「$NEW」"
+          if [ "$OLD" = "$NEW" ]; then echo "分包没变，不重新上传"; rm -f packs/tower1-*.zip packs/tower1.txt; fi
+          ls -la packs || true
       - name: 完整版（只在手动触发、勾了 full 时打）：测试版全部内容 + 去测试面板 + 加扰，完全离线
         if: (github.event_name == 'workflow_dispatch' && inputs.full == 'true') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full]'))
         run: |
@@ -103,6 +115,8 @@ jobs:
           if [ -d android/app/src/full/assets ]; then cp android/app/build/outputs/apk/full/release/app-full-release.apk out/guxing-wendao-full.apk; fi
           if [ -d android/app/src/promo/assets ]; then cp android/app/build/outputs/apk/promo/release/app-promo-release.apk out/guxing-wendao-promo.apk; fi
           ls -la out
+          S=$(stat -c %s out/guxing-wendao.apk); echo "纯净版 APK $((S/1048576)) MB"
+          if [ "$S" -ge 2093796557 ]; then echo "::error::纯净版 APK 超过 1.95GB（GitHub Release 单文件上限 2GB）：在 tools/build_release.py 里再拆分包或挪内容"; exit 1; fi
       - uses: actions/upload-artifact@v4
         with: { name: guxing-wendao-apk, path: out/ }
       - name: 发布到 Releases（latest）
@@ -110,10 +124,12 @@ jobs:
         with:
           tag_name: latest
           name: 孤星问道 安卓包（自动更新版）
-          body: "安装一次即可；之后每次打开自动检查并下载更新。构建 ${{ github.sha }}"
+          body: "安装一次即可；之后每次打开自动检查并下载更新。万妖塔第一层的素材（tower1.txt + tower1-NN.zip）不在安装包里，第一次进万妖塔时游戏里会提示下载。构建 ${{ github.sha }}"
           files: |
             out/guxing-wendao.apk
             out/guxing-wendao-test.apk
+            packs/tower1.txt
+            packs/tower1-*.zip
           prerelease: false
       - name: 发布完整版（单独一个 Release：full）
         if: (github.event_name == 'workflow_dispatch' && inputs.full == 'true') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[full]'))

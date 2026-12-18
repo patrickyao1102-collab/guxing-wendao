@@ -39,13 +39,8 @@ def kind(rel):   # 只进测试版的文件归哪一类：a 配乐配音视频 /
 
 def ext_only(code):   # 素材仓库那边：只把这一类加扰写出来
     out = os.path.join(SITE, 't'); shutil.rmtree(out, ignore_errors=True); n = b = 0
-    for name in sorted(os.listdir(SRC)):
-        p = os.path.join(SRC, name)
-        rels = []
-        if name in R.TEST_ONLY_DIRS and os.path.isdir(p):
-            for d, _, fs in os.walk(p): rels += [os.path.relpath(os.path.join(d, f), SRC) for f in sorted(fs) if not f.startswith('.')]
-        elif name in R.TEST_ONLY_JS and os.path.isfile(p): rels.append(name)
-        for rel in rels:
+    for rel in R.test_only_files(SRC):   # 12-18：只进测试版的文件改由 build_release.test_only_files() 统一给（按首发范围，含目录里的单个文件）
+        if True:
             if kind(rel) != code: continue
             data = R.xor_bytes(open(os.path.join(SRC, rel), 'rb').read()); o = os.path.join(out, rel); os.makedirs(os.path.dirname(o), exist_ok=True); open(o, 'wb').write(data); n += 1; b += len(data)
     open(os.path.join(SITE, 'index.html'), 'w', encoding='utf8').write('<!doctype html><meta charset=utf-8><title>孤星问道 · 素材</title><p>《孤星问道》测试版的素材站（%s），由 guxing-wendao 自动发布。</p>' % EXT['repos'].get(code, code))
@@ -73,15 +68,8 @@ def main():
         out = os.path.join(tdir, rel); os.makedirs(os.path.dirname(out), exist_ok=True)
         open(out, 'wb').write(data)
         files[rel.replace(os.sep, '/')] = 't' + sha16(data); tn += 1; tb += len(data)
-    for name in sorted(os.listdir(SRC)):
-        p = os.path.join(SRC, name)
-        if name in R.TEST_ONLY_DIRS and os.path.isdir(p):
-            for d, _, fs in os.walk(p):
-                for f in sorted(fs):
-                    if f.startswith('.'): continue
-                    put(os.path.relpath(os.path.join(d, f), SRC))
-        elif name in R.TEST_ONLY_JS and os.path.isfile(p):
-            put(name)
+    for rel in R.test_only_files(SRC):   # 12-18：名单统一由 build_release.test_only_files() 给
+        put(rel)
     # ③ 游戏页（明文，带测试面板）：最前面塞进开场检查，写上这次发布的提交号和时间
     built = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
     boot = open(os.path.join(HERE, 'play', 'boot.js'), encoding='utf8').read().replace('__GX_SHA__', SHA).replace('__GX_TIME__', built)

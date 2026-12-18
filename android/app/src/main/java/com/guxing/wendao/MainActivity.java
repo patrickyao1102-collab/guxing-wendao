@@ -15,13 +15,14 @@ public class MainActivity extends Activity {
     private WebView web;
     private Updater updater;
     private volatile boolean gameLoaded = false;
+    private File updateDir;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideBars();
-        File updateDir = new File(getFilesDir(), "update");
+        updateDir = new File(getFilesDir(), "update");
         try { WebView.setWebContentsDebuggingEnabled(true); } catch (Exception ignored) {}
         web = new WebView(this);
         WebSettings s = web.getSettings();
@@ -84,6 +85,10 @@ public class MainActivity extends Activity {
     class Bridge {
         @JavascriptInterface public String version() { return updater == null ? "" : updater.installedVersion(); }
         @JavascriptInterface public void skip() { if (updater != null) updater.cancel(); runOnUiThread(MainActivity.this::startGame); }
+        // 12-19 分包（万妖塔一层等，见 PackLoader.java / game/pack_dl.js）：已装版本、开始下载、下载进度
+        @JavascriptInterface public String packInfo(String name) { return PackLoader.installed(updateDir, name); }
+        @JavascriptInterface public void packStart(String name, String base) { PackLoader.start(name, base, updateDir, new File(getFilesDir(), "pack_tmp")); }
+        @JavascriptInterface public String packStatus(String name) { return PackLoader.status(name); }
     }
 
     private void hideBars() {
