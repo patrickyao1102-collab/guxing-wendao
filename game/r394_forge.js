@@ -5,7 +5,7 @@
 //   · 合成：左边是身上的材料，点一下放上阵盘；五样围成一圈，放满点「合成」，盘心出东西。不告诉玩家会出什么。
 //           相邻两样相生，那条边亮绿，成色高；相克亮红，成色低（14:25 作者说不要「走火」）。材料自己带的副属性有机会留进成品（14:35：要靠运气）。
 //           右边是「合成秘籍」，只记各人的专属套装。
-//   · 强化：原来就有的那套（最高 +5，+4 七成、+5 五成，失败只损材料），换成带图标的界面。11-27 傍晚：材料换成淬灵砂 / 淬灵晶（不再和合成抢料）；能把强化挪到同部位的另一件上。
+//   · 强化：原来就有的那套（R813 强化上限 +5，+4 起需要额外的剥灵砂，失败可能降级），换成带图标的界面。11-27 傍晚：材料换成淬灵砂 / 淬灵晶（不再和合成抢料）；能把强化挪到同部位的另一件上。
 //   · 镶嵌：五行灵珠镶到装备上（星痕剑不镶珠，它点星纹）。11-27 傍晚：灵珠能升级（两颗合一颗，一到五级），换下来的珠子退回行囊。  · 精炼：把用不上的材料炼成五行之精。  · 星纹：上午做的，没动。
 // 界面用行囊「玄青星图」那套件；阵盘、页签图标、灵珠等 Codex R400 的图，到了自动换上，没到先用简单的线顶着。
 (function () {
@@ -13,10 +13,10 @@
   const { KIT, D, T, C, BR, KAI, NUM, fit: fitW, wrap, kitLoad, kitReady, inR } = K, WX = WX5.WX, ORDER = WX5.ORDER, MAT = CR.MAT;
   const F = () => (S.flags = S.flags || {});
   let SMITH = '铸剑师'; const RUNE = [6, 300];   // SMITH：这一回是谁在炉子边说话（青阳镇的王铁匠也用这一套界面）
-  const STAT_NAME = { atk: '攻击', def: '防御', maxhp: '气血', maxmp: '灵力', spd: '速度' }, KEYS = ['atk', 'def', 'maxhp', 'maxmp', 'spd'], SLOT_CN = { weapon: '兵器', wrist: '护腕', armor: '衣甲', shoe: '鞋履', acc: '饰品' };
+  const STAT_NAME = { atk: '攻击', def: '防御', maxhp: '气血', maxmp: '灵力', spd: '身法', baseHeal:'基础治疗' }, KEYS = ['atk', 'def', 'maxhp', 'maxmp', 'spd'], SLOT_CN = { weapon: '兵器', wrist: '护腕', armor: '衣甲', shoe: '鞋履', acc: '饰品' };
   const UI = { open: false, t0: 0, taps: [], tab: 0, arm: null, say: '', sayT: 0, slots: [null, null, null, null, null], mf: 0, mp: 0, res: null, fx: [], gsel: null, gp: 0, msel: null, sock: 0, mv: null, gsk: null, gmp: 0 };
   const P = { x: 20, y: 96, w: 1240, h: 604 }, BODY = { x: 40, y: 112, w: 1200, h: 572 }, CLOSE = { x: 1126, y: 34, w: 124, h: 46 };
-  const TABS = ['合成', '强化', '镶嵌', '精炼', '星纹'], TABK = ['hecheng', 'qianghua', 'xiangqian', 'jinglian', 'xingwen'], tabR = i => TABS.length > 5 ? { x: 226 + i * 128, y: 36, w: 124, h: 44 } : ({ x: 232 + i * 150, y: 36, w: 142, h: 44 });   // 11-28：r467 加了「合成」一页，六个页签挤一挤，别压到右上角的灵石数
+  const TABS = ['合成', '强化', '镶嵌', '精炼', '星纹'], TABK = ['hecheng', 'qianghua', 'xiangqian', 'jinglian', 'xingwen'], tabR = i => TABS.length > 5 ? { x: 228 + i * 93, y: 36, w: 90, h: 44 } : ({ x: 232 + i * 150, y: 36, w: 142, h: 44 });   // 11-28：r467 加了「合成」一页，六个页签挤一挤，别压到右上角的灵石数
   const snd = (n, v) => { try { playSnd(n, v || .7); } catch (e) {} };
   const speak = s => { UI.say = s; UI.sayT = performance.now(); };
   const saying = now => UI.say && now - UI.sayT < 7000;
@@ -51,11 +51,19 @@
   const LINE_COL = k => /^el_/.test(k) ? (GLOWS[k.slice(3)] || '#9FC98F') : k === 'crit' || k === 'ke' ? '#f0c86a' : '#9CC3E8';
   const GLOWS = { jin: '#dfe4ea', mu: '#8fd69a', shui: '#8cc4f2', huo: '#f59a6a', tu: '#e0b46a' };
   function matList(only, byLine) { const ord = { W: 0, A: 1, null: 2 }, out = [];
-    const ids = Object.keys(MAT).filter(id => have(id) > 0 && (!only || only(id)) && (UI.mf === 0 || (UI.mf === 1 && MAT[id].c === 'W') || (UI.mf === 2 && MAT[id].c === 'A') || (UI.mf === 3 && !MAT[id].c)))
+    const advanced=byLine&&UI.tab===0&&UI.method;
+    const visible=id=>{
+      const m=MAT[id];
+      if(advanced)return R847.accepts(id,UI.part)&&[true,m.part847!=='common',m.part847==='common',m.g===3][UI.mf];
+      return !UI.mf||(UI.mf===1&&m.c==='W')||(UI.mf===2&&m.c==='A')||(UI.mf===3&&!m.c);
+    };
+    const ids = Object.keys(MAT).filter(id => have(id)>0&&(!only||only(id))&&visible(id))
       .sort((a, b) => ord[MAT[a].c] - ord[MAT[b].c] || MAT[a].g - MAT[b].g || (a < b ? -1 : 1));
     for (const id of ids) { if (byLine) for (const s of CR.stacks(id)) out.push(s); else out.push({ id, n: have(id) }); } return out; }
   function drawMats(title, only, selId, byLine) { D('panel_well_9', ML.x, ML.y, ML.w, ML.h); T(title, ML.x + 16, ML.y + 24, 20, C.gold2, BR(), 400);
-    MFIL.forEach((t, i) => { const r = mfR(i), on = UI.mf === i, mk = i === 1 ? art('mark_bing') : i === 2 ? art('mark_fang') : null; D(on ? 'category_s' : 'category_n', r.x, r.y, r.w, r.h);
+    const advanced=byLine&&UI.tab===0&&UI.method;
+    const filters=advanced?['全部','专用','通用','珍稀']:MFIL;
+    filters.forEach((t, i) => { const r = mfR(i), on = UI.mf === i, mk = advanced?null:i === 1 ? art('mark_bing') : i === 2 ? art('mark_fang') : null; D(on ? 'category_s' : 'category_n', r.x, r.y, r.w, r.h);
       if (mk) { ctx.save(); if (!on) ctx.globalAlpha *= .7; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(mk, r.x + 5, r.y + 3, 28, 28); ctx.restore(); }
       T(t, r.x + r.w / 2 + (mk ? 13 : 0), r.y + r.h / 2 + 1, 16, on ? C.gold2 : C.text, KAI(), 600, 'center'); });
     const list = matList(only, byLine), per = MCOLS * MROWS, np = Math.max(1, Math.ceil(list.length / per)); UI.mp = Math.min(UI.mp, np - 1);
@@ -63,7 +71,9 @@
     list.slice(UI.mp * per, UI.mp * per + per).forEach((c, i) => { const r = mcR(i), id = c.id, m = MAT[id], n = c.n - used(c), on = selId === id; ctx.save(); if (n <= 0) ctx.globalAlpha *= .35;
       D(on ? 'card_s_9' : 'card_n_9', r.x, r.y, r.w, r.h); try { itemIcon(id, r.x + r.w / 2, r.y + 34, 25); } catch (e) {}
       if (m.wx) { try { WX5.emblem(m.wx, r.x + 16, r.y + 16, 13, 1); } catch (e) {} }
-      if (m.c) T(m.c === 'W' ? '兵' : '防', r.x + r.w - 15, r.y + 15, 13, C.sub, KAI(), 600, 'center');
+      if(byLine&&m.yin)T(m.yin,r.x+r.w-14,r.y+32,14,m.yin==='阳'?'#ffd481':'#96d8ff',KAI(),700,'center');
+      if (m.g===3) T('珍',r.x+13,r.y+49,14,C.gold2,KAI(),700,'center');
+      if (advanced||m.c) T(advanced?(m.part847==='common'?'通':'专'):m.c === 'W' ? '兵' : '防', r.x + r.w - 15, r.y + 15, 13, C.sub, KAI(), 600, 'center');
       T(String(Math.max(0, n)), r.x + r.w - 10, r.y + 52, 16, C.gold2, NUM(), 700, 'right');
       ctx.font = `500 13px ${KAI()}`; T(fitW(ITEM_DB[id].name, r.w - 8), r.x + r.w / 2, r.y + (byLine ? 69 : 78), 13, C.text, KAI(), 500, 'center');
       if (byLine && c.ln) { const k = CR.parse(c.ln)[0]; T(CR.lineText(c.ln, true), r.x + r.w / 2, r.y + 85, 12.5, LINE_COL(k), KAI(), 700, 'center'); }
@@ -126,7 +136,7 @@
     else if (a.el && a.n) { try { WX5.emblem(a.el, CX, CY, 22, .32 + .1 * Math.sin(now / 400)); } catch (e) {} } }
   const GRADE_COL = ['#aab3b6', '#E9D9A8', '#8cc4f2', '#f6c65a', '#ff9a6a'];
   const CHENG = v => { const n = Math.round(v * 10); return n >= 10 ? '十成' : '一二三四五六七八九'[n - 1] + '成'; };
-  const tierText = a => { const T6 = window.GEAR6 ? GEAR6.TIER_CN : { 1: '练气档', 2: '凝丹档' }; return a.p2 >= 1 ? '这一炉出' + T6[2] : a.p2 <= 0 ? '这一炉出' + T6[1] : '这一炉：' + T6[2] + CHENG(a.p2) + '，' + T6[1] + CHENG(1 - a.p2); };
+  const tierText = a => { const T6 = window.GEAR6 ? GEAR6.TIER_CN : { 1: '练气档', 2: '凝丹档' }; if (a.tier === 3) return '这一炉出' + T6[3]; return a.p2 >= 1 ? '这一炉出' + T6[2] : a.p2 <= 0 ? '这一炉出' + T6[1] : '这一炉：' + T6[2] + CHENG(a.p2) + '，' + T6[1] + CHENG(1 - a.p2); };
   function drawSynth(now) { const a = CR.analyze(UI.slots);
     drawMats('材料', null, null, true);
     drawDisc(now, a);
@@ -212,25 +222,25 @@
   function subsShort(id, w) { const it = ITEM_DB[id], long = it.subs.join('　'); try { if (ctx.measureText(long).width <= w) return long; const e = (S.hero.fg || {})[id]; if (e && e.s) return e.s.map(l => CR.lineText(l, true)).filter(Boolean).join(' '); } catch (e) {} return long; }
 
   // =====================================================================================================
-  // 二、强化（+5 封顶、每级各项加一成半、前三级必成——equip_plus 那一套不变；11-27 傍晚换了材料，加了「挪强化」）
+  // 二、强化（+5 封顶、按底数逐级取整、前三级必成——equip_plus 那一套不变；11-27 傍晚换了材料，加了「挪强化」）
   // =====================================================================================================
   // 设计稿第五节：强化不再和合成抢料。练气档的装备用淬灵砂，凝丹档的用淬灵晶；强化到第几级，就用几份。
   //   炭火钱按档算：练气档每级 80、凝丹档每级 200（+1 一倍、+2 两倍……）。
   // 挪强化：把一件装备的强化原样挪到同一个部位的另一件上（那一件得比它低），旧的那件清零——换了新装备，前面的强化不白费。
-  const MAXLV = 5, RATE = [1, 1, 1, .7, .5], B_REF = { x: GD.x + GD.w - 250, y: GD.y + GD.h - 76, w: 226, h: 54 }, B_MOVE = { x: GD.x + GD.w - 250 - 196, y: GD.y + GD.h - 76, w: 184, h: 54 };
+  const MAXLV = 5, RATE = [1, 1, 1, .55, .35], B_REF = { x: GD.x + GD.w - 250, y: GD.y + GD.h - 76, w: 226, h: 54 }, B_MOVE = { x: GD.x + GD.w - 250 - 196, y: GD.y + GD.h - 76, w: 184, h: 54 };
   const G6 = () => window.GEAR6 || null;
   // 这件装备算哪一档：排进格子的看格子；别的看需要等级（11 级起算凝丹档）。引魂、归元两档的装备还没做，先封在凝丹档
-  const gearTier = id => { const g = G6(), t = g ? g.tierOf(id) : 0; if (t) return Math.min(2, t); return (ITEM_DB[id].lvReq || 0) >= (window.GX_LV10 ? 11 : 10) ? 2 : 1; };
+  const gearTier = id => { const g = G6(), t = g ? g.tierOf(id) : 0; if (t) return t; return (ITEM_DB[id].lvReq || 0) >= (window.GX_LV10 ? 11 : 10) ? 2 : 1; };
   const quenchOf = id => { const g = G6(), q = g && g.QUENCH[gearTier(id)]; return q && ITEM_DB[q] ? q : null; };
-  const refCost = (id, l) => { const t = gearTier(id); return { gold: (t >= 2 ? 200 : 80) * (l + 1), n: l + 1, mat: quenchOf(id), tier: t }; };
+  const refCost = (id, l) => { const t = gearTier(id); return { gold: (t >= 2 ? 200 : 80) * (l + 1), n: l + 1, mat: quenchOf(id), tier: t, sand: [0,0,0,3,5][l], drop: [0,0,0,.30,.50][l] }; };
   const moveFee = (to, lv) => (gearTier(to) >= 2 ? 150 : 60) * lv;
   // 下一级是多少：把等级临时拨高一格读一遍再拨回来（数是 equip_plus 那套读数算的，这里不另算一套）
-  function peekNext(id, l) { const R = (S.hero.refine = S.hero.refine || {}), old = R[id], out = {}; R[id] = l + 1; try { for (const k of KEYS) out[k] = ITEM_DB[id][k] || 0; } finally { if (old) R[id] = old; else delete R[id]; } return out; }
+  function peekNext(id, l) { const R = (S.hero.refine = S.hero.refine || {}), old = R[id], out = {}; R[id] = l + 1; try { for (const k of KEYS.concat('baseHeal')) out[k] = ITEM_DB[id][k] || 0; } finally { if (old) R[id] = old; else delete R[id]; } return out; }
   const canMoveTo = (src, id) => !!src && id !== src && ITEM_DB[id] && ITEM_DB[src] && ITEM_DB[id].slot === ITEM_DB[src].slot && CR.refineOf(id) < CR.refineOf(src);
   function drawRefine(now) { const mv = UI.mv && ITEM_DB[UI.mv] && CR.refineOf(UI.mv) > 0 ? UI.mv : (UI.mv = null);
     drawGears(mv ? '挪到哪一件上' : '强化哪一件', id => { const l = CR.refineOf(id); return mv ? (id === mv ? '+' + l : canMoveTo(mv, id) ? '可' : '') : (l ? '+' + l : ''); }); D('panel_well_9', GD.x, GD.y, GD.w, GD.h);
     const id = UI.gsel && ITEM_DB[UI.gsel] ? UI.gsel : null;
-    if (!id) { ctx.font = `500 17px ${KAI()}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.sub; wrap('点左边的一件装备。每强化一级，这件装备的各项属性加一成半，最高 +5。练气档的装备用淬灵砂，凝丹档的用淬灵晶：强化到第几级，就用几份。前三级必成；+4 七成、+5 五成，不成只损材料，装备不坏。换了新装备，可以把旧装备的强化挪过去。', GD.x + 26, GD.y + 44, GD.w - 52, 28, 6); return; }
+    if (!id) { ctx.font = `500 17px ${KAI()}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.sub; wrap('点左边的一件装备。每级按底数加 ' + REFINE_WRAP.steps.join('%、') + '%，最高 +5。练气档的装备用淬灵砂，凝丹档的用淬灵晶：强化到第几级，就用几份。前三级必成。+4 与 +5 还要用剥灵砂，失败可能降一级。换了新装备，可以把旧装备的强化挪过去。', GD.x + 26, GD.y + 44, GD.w - 52, 28, 6); return; }
     gearHead(id); const l = CR.refineOf(id), it = ITEM_DB[id], ng = S.hero.gold || 0;
     // 正在挪：右边写清楚从哪一件挪到哪一件
     if (mv) { const lv = CR.refineOf(mv), ok = canMoveTo(mv, id), fee = ok ? moveFee(id, lv) : 0;
@@ -246,7 +256,7 @@
     const nx = peekNext(id, l); let y = GD.y + 196; for (const k of KEYS) { const v = it[k]; if (!v || v <= 0) continue; T(STAT_NAME[k], GD.x + 30, y, 17, C.sub); T(String(v), GD.x + 100, y, 19, C.text, NUM(), 700); T('→', GD.x + 150, y, 17, C.sub); T(String(nx[k]), GD.x + 186, y, 19, C.green, NUM(), 700); y += 32; }
     T('要用的料', GD.x + 330, GD.y + 150, 17, C.sub);
     if (c.mat) { try { itemIcon(c.mat, GD.x + 356, GD.y + 204, 26); } catch (e) {} T(ITEM_DB[c.mat].name + ' ×' + c.n, GD.x + 396, GD.y + 196, 19, C.text, KAI(), 600); T('身上有 ' + hv, GD.x + 396, GD.y + 222, 15, hv >= c.n ? C.green : C.red, KAI(), 500); }
-    T('灵石 ' + ng + ' / ' + c.gold, GD.x + 330, GD.y + 276, 17, ng >= c.gold ? C.green : C.red, NUM(), 600); T('成功率 ' + Math.round(RATE[l] * 100) + '%' + (RATE[l] < 1 ? '（不成只损材料）' : ''), GD.x + 330, GD.y + 308, 17, RATE[l] < 1 ? '#d9b46a' : C.text);
+    T('灵石 ' + ng + ' / ' + c.gold, GD.x + 330, GD.y + 276, 17, ng >= c.gold ? C.green : C.red, NUM(), 600); T('成功率 ' + Math.round(RATE[l] * 100) + '%' + (RATE[l] < 1 ? '（失败可能降级）' : ''), GD.x + 330, GD.y + 308, 17, RATE[l] < 1 ? '#d9b46a' : C.text);
     if (saying(now)) T(SMITH + '：' + UI.say, GD.x + 30, GD.y + GD.h - 100, 16, C.gold2);
     if (l > 0) btn(B_MOVE, '把强化挪走', 'n', 17);
     if (!c.mat || hv < c.n) btn(B_REF, '料不够', 'd', 18); else if (ng < c.gold) btn(B_REF, '灵石不够', 'd', 18); else btn(B_REF, armed('ref') ? '再点一次 · 下锤' : '强　化', armed('ref') ? 'p' : 'n'); }
@@ -368,15 +378,120 @@
       UI.arm = null; CR.take(J.ID(el), RUNE[0]); S.hero.gold -= RUNE[1]; o.own[el] = 1; o.cur = el; const rr = runeR(i); burst(rr.x + rr.w / 2, rr.y + 62, el, .9); snd('ui_confirm'); try { playSnd('jingle_levelup', .6); } catch (e) {}
       speak(WX[el].n + '纹亮了。这剑认主，我只是替它添了把火。'); return; } }
 
-  // =====================================================================================================
-  // 总的：画、点、开关
-  // =====================================================================================================
+  // R844 · 逐境进阶。保留 R843 首阶任务和中品换号，开孔仍按 R818 自动结算。
+  const advanceBtn = { x: 763, y: 494, w: 310, h: 64 };
+  const weaponTab = i => ({ x: 102 + i * 240, y: 159, w: 224, h: 54 });
+  const compareBtn = {x:172,y:506,w:324,h:53};
+  function advancePlan() {
+    const h=S.hero,w=h.equip?.weapon,wheel=!!UI.wheel843;
+    const id=wheel ? (S.party?.includes(R818.LC)||S.allyEq?.[R818.LC]?.weapon===R818.ID ? R818.ID : null)
+      : WX5.isXH(w)?w:['w_xinghen2','w_xinghen'].find(k=>have(k)>0);
+    const prev=R844.stage(wheel),stage=prev+1,fee=100*stage*(stage+1);
+    const mats=stage>9?[]:R844.materials(stage,wheel);
+    const lack=mats.find(m=>have(m[0])<1);
+    const reason=!id?(wheel?'洛尘尚未入队':'尚未获得星痕剑'):stage>9?'已达最高境界'
+      : (stage===2&&!wheel?!XH843.unlocked():R844.tier(h.lv)<stage)?R844.realm(stage)+'境开放'
+      : lack?ITEM_DB[lack[0]].name+'不足':(h.gold||0)<fee?'灵石不足':'';
+    return {id,wheel,prev,stage,fee,mats,reason,key:'advance_'+id+'_'+stage};
+  }
+  function drawAdvance(now) {
+    const {id,wheel,prev,stage,fee,mats,reason,key}=advancePlan(), G=GEARFUSE;
+    const center=(t,x,y,size,col=C.text,font=KAI())=>T(t,x,y,size,col,font,600,'center');
+    const realm=R844.realm, cur=R844.stats(prev,wheel), next=R844.stats(Math.min(stage,9),wheel);
+    D('panel_well_9',64,138,540,444); D('panel_well_9',620,138,596,444);
+    btn(weaponTab(0),'星痕剑',wheel?'n':'p',24);
+    btn(weaponTab(1),'昼夜轮',wheel?'p':'n',24);
+    if(id){
+      itemIcon(id,334,302,62);
+      center((wheel?'洛尘 · 本命兵器':S.hero.equip.weapon===id?'叶孤星 · 已佩戴':'行囊中')+'　强化 +'+G.refLv(id),334,392,22);
+      center('副属性 '+G.linesOf(id).length+' / 5　　镶嵌 '+G.gemsOf(id).filter(Boolean).length+' / '+G.socksOf(id),334,431,20,C.sub);
+      if(wheel){
+        const holes = R818.slots();
+        center('自动开窍　' + holes + ' / 6 孔' + (holes < 6 ? '　下一孔 ' + realm(holes-1) + '境' : '　已全开'),334,472,18,C.gold2);
+      }
+      else {
+        const lit=ORDER.filter(k=>WX5.XH().own[k]);
+        lit.forEach((el,i)=>WX5.emblem(el,334+(i-(lit.length-1)/2)*51,472,20));
+      }
+    }else center(reason,334,360,26,C.sub);
+    btn(compareBtn,UI.compare844?'返回进阶材料':'同阶主属性对比',UI.compare844?'p':'n',21);
+    const name=wheel?'昼夜轮':'星痕剑';
+    if(UI.compare844){
+      center(realm(prev)+'境 · 主属性对比',918,190,32,C.gold2,BR());
+      center('装备',756,248,19,C.sub);center('基础攻击',979,248,19,C.sub);center('基础治疗',1112,248,19,C.sub);
+      const row=(y,icon,n,atk,hp,active)=>{
+        D(active?'card_s_9':'card_n_9',650,y-39,536,78);
+        if(icon)itemIcon(icon,701,y,27);
+        T(n,747+R847.prefix(icon,747,y,24),y,22,active?C.gold2:C.text,KAI(),600);
+        center(atk,979,y,24,active?C.green:C.text,NUM());
+        center(hp||'—',1112,y,24,active?C.green:C.text,NUM());
+      };
+      row(313,id,name,cur.atk,cur.baseHeal,true);
+      const top=type=>R831Gear.rows.find(r=>r.tier===prev&&r.type===type)?.ids[3];
+      const sword=top('weapon'),flute=top('di');
+      row(400,sword,sword?REFINE_WRAP.raw844(sword).name:'同阶剑基准',sword?REFINE_WRAP.baseAttack(sword):R844.swords[prev]);
+      if(wheel)row(487,flute,flute?REFINE_WRAP.raw844(flute).name:'同阶笛基准',flute?REFINE_WRAP.baseAttack(flute):'—',flute?REFINE_WRAP.raw844(flute).baseHeal:R844.flutes[prev]);
+      const pct=(v,base)=>'+'+Number(((v/base-1)*100).toFixed(1))+'%';
+      center('比同阶剑攻击 '+pct(cur.atk,R844.swords[prev])+(wheel?'　比同阶笛治疗 '+pct(cur.baseHeal,R844.flutes[prev]):''),918,wheel?551:499,20,C.green);
+      center('按当前兵器阶比较，未计强化、五属和宝石。',640,628,21,C.sub);
+      return;
+    }
+    const title = !wheel && stage === 2 ? '星痕剑  →  下品玄器 · 凝丹'
+      : !wheel && stage === 3 ? '下品玄器  →  中品玄器 · 引魂'
+      : name+' · '+realm(prev)+(stage<=9?'  →  '+realm(stage):'境圆满');
+    center(title,918,184,31,C.gold2,BR());
+    const change=(k)=>cur[k]+(stage<=9?' → '+next[k]:'');
+    center('基础攻击 '+change('atk')+(wheel?'　　基础治疗 '+change('baseHeal'):''),918,240,26,C.green);
+    if(stage<=9){
+      mats.forEach(([mat,source],i)=>{
+        const y=wheel?305+79*i:339,n=have(mat);
+        D('card_n_9',656,y-36,524,72);
+        itemIcon(mat,702,y,28);
+        T(ITEM_DB[mat].name,754,y-12,22,C.text,KAI(),600);
+        T(source,754,y+15,16,C.sub);
+        T(n+' / 1',1149,y,22,n?C.gold2:C.red,NUM(),600,'right');
+      });
+      itemIcon('ui_gold',704,454,20);
+      T('灵石',754,454,21,C.text);
+      T((S.hero.gold||0)+' / '+fee,1149,454,21,S.hero.gold<fee?C.red:C.gold2,NUM(),600,'right');
+    }else center('已达无上境',918,365,27,C.gold2);
+    btn(advanceBtn,reason||(armed(key)?'再点一次确认进阶':'进　阶'),reason?'d':armed(key)?'p':'n',23);
+    center(saying(now)?UI.say:wheel?'日月材料各需一份。进阶保留副属性、已开孔位与宝石。':'逐境进阶，保留五属、孔位、宝石、强化和星纹。',640,628,21,saying(now)?C.gold2:C.sub);
+  }
+  function tapAdvance(tp) {
+    if(battle)return;
+    for(let i=0;i<2;i++)if(inR(tp,weaponTab(i))){
+      UI.wheel843=!!i; UI.arm=null; UI.say=''; snd('ui_click');return;
+    }
+    if(inR(tp,compareBtn)){UI.compare844=!UI.compare844;UI.arm=null;snd('ui_click');return;}
+    if(UI.compare844||!inR(tp,advanceBtn))return;
+    const {id,wheel,stage,mats,fee,reason,key}=advancePlan();
+    if(reason){UI.arm=null;speak(reason);snd('ui_cancel');return;}
+    if(!armed(key)){UI.arm={k:key,t:performance.now()};snd('ui_click');return;}
+    UI.arm=null;
+    const h=S.hero, before=R844.stats(stage-1,wheel);
+    if(!wheel&&stage>=3&&id!=='w_xinghen2'&&!WX5.temperSword())return;
+    const target=wheel||stage===2?id:'w_xinghen2',old=ITEM_DB[target].atk;
+    for(const [mat] of mats)CR.take(mat,1);
+    h.gold-=fee;
+    if(wheel)h.wheelStage844=stage;
+    else{
+      F().xh_grade=1;h.xhStage843=stage;
+      if(F().xhQuest843===1)F().xhQuest843=2;
+      if(h.equip.weapon===target)h.atk+=ITEM_DB[target].atk-old;
+    }
+    GEARFUSE.heroSync();
+    burst(334,302,'jin',1.2);snd('jingle_levelup');
+    const after=R844.stats(stage,wheel);
+    speak((wheel?'昼夜轮':stage===2?'星痕剑 · 下品玄器':stage===3?'星痕剑 · 中品玄器':'星痕剑')+' · '+R844.realm(stage)+'境　攻击 '+before.atk+' → '+after.atk+(wheel?'　基础治疗 '+before.baseHeal+' → '+after.baseHeal:''));
+  }
+
   const DRAW = [drawSynth, drawRefine, drawInlay, drawMelt, drawRune], TAP = [tapSynth, tapRefine, tapInlay, tapMelt, tapRune];
   function draw() { if (!UI.open) return; kitLoad(); const now = performance.now(), a = Math.min(1, (now - UI.t0) / 180);
     ctx.save(); ctx.fillStyle = `rgba(5,13,19,${.9 * a})`; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = a;
     if (!kitReady()) { T('炉火正旺……', W / 2, H / 2, 22, C.gold2, KAI(), 500, 'center'); ctx.restore(); return; }
     D('curtain_9', 0, 0, W, H); ctx.font = `400 62px ${BR()}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; textOutline('剑炉', 28, 60, C.gold2, 'rgba(6,16,24,.85)', 6);
-    TABS.forEach((t, i) => { const r = tabR(i), on = UI.tab === i, ic = art('tab_' + TABK[i]); D(on ? 'category_s' : 'category_n', r.x, r.y, r.w, r.h); if (ic) { ctx.save(); if (!on) ctx.globalAlpha *= .62; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(ic, r.x + 16, r.y + 5, 34, 34); ctx.restore(); }
+    TABS.forEach((t, i) => { const r = tabR(i), on = UI.tab === i, ic = art('tab_' + TABK[i]); D(on ? 'category_s' : 'category_n', r.x, r.y, r.w, r.h); if (ic) { ctx.save(); if (!on) ctx.globalAlpha *= .62; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(ic, r.x + 9, r.y + 7, 30, 30); ctx.restore(); }
       T(t, r.x + r.w / 2 + (ic ? 18 : 0), r.y + r.h / 2 + 1, 19, on ? C.gold2 : C.text, KAI(), 600, 'center'); });
     T('灵石 ' + (S.hero.gold || 0), CLOSE.x - 24, CLOSE.y + CLOSE.h / 2 + 1, 18, C.gold, NUM(), 600, 'right');
     D('close_n', CLOSE.x, CLOSE.y, CLOSE.w, CLOSE.h); T('关　闭', CLOSE.x + CLOSE.w / 2, CLOSE.y + CLOSE.h / 2 + 1, 19, C.gold2, KAI(), 600, 'center');
@@ -391,12 +506,17 @@
   try { S.overlay.push({ draw() { try { draw(); } catch (e) { console.warn('R394', e); try { ctx.restore(); } catch (e2) {} } } }); } catch (e) {}
 
   async function open(tab, who) { if (UI.open || (typeof battle !== 'undefined' && battle)) return; SMITH = who || '铸剑师'; kitLoad(); artAll(); try { if (window.REFINE_WRAP) REFINE_WRAP(); } catch (e) {} try { if (window.IMG_GUARD && IMG_GUARD.bumpMatch) IMG_GUARD.bumpMatch(['fx/fx3_burst_']); } catch (e) {} const lock0 = world.locked, hud0 = S.hud; S.hud = false; world.locked = true; world.path = null; if (world.player) world.player.moving = false;
-    UI.open = true; UI.tips = false; UI.t0 = performance.now(); UI.taps.length = 0; UI.arm = null; UI.say = ''; UI.res = null; UI.fx.length = 0; UI.slots = [null, null, null, null, null]; UI.mp = 0; UI.gp = 0; UI.mv = null; if (typeof tab === 'number') UI.tab = tab; snd('ui_open'); let forged = 0;
-    try { for (;;) { await nextFrame(); const tp = UI.taps.shift(); if (!tp) continue; if (!kitReady()) continue; if (UI.tips) { UI.tips = false; snd('ui_cancel'); continue; } if (inR(tp, CLOSE)) break;
+    window.R831?.reset(); window.R813?.reset();
+    Object.assign(UI,{gsel:null,gwho:null,gsk:null,sock:0,gmp:0,meltId:null,receipt:null});
+    UI.open = true; UI.wheel843 = false; UI.compare844 = false; UI.tips = false; UI.t0 = performance.now(); UI.taps.length = 0; UI.arm = null; UI.say = ''; UI.res = null; UI.fx.length = 0; UI.slots = [null, null, null, null, null]; UI.mp = 0; UI.gp = 0; UI.mv = null; if (typeof tab === 'number') UI.tab = tab; snd('ui_open'); let forged = 0;
+    window.GEARFUSE?.restoreChoice();
+    try { for (;;) { await nextFrame(); const tp = UI.taps.shift(); if (!tp) continue; if (!kitReady()) continue;
+        if(UI.tab===1 && UI.fu?.snap?.choice){TAP[1](tp);continue;}
+        if (UI.tips) { UI.tips = false; snd('ui_cancel'); continue; } if (inR(tp, CLOSE)) break;
         if (Math.hypot(tp.x - TIPB.x, tp.y - TIPB.y) <= TIPB.r + 8) { UI.tips = true; snd('ui_confirm'); continue; }
-        let hit = false; for (let i = 0; i < TABS.length; i++) if (inR(tp, tabR(i))) { hit = true; if (UI.tab !== i) { UI.tab = i; UI.arm = null; UI.say = ''; UI.mf = 0; UI.mp = 0; UI.gp = 0; UI.mv = null; snd('ui_click'); } } if (hit) continue;
+        let hit = false; for (let i = 0; i < TABS.length; i++) if (inR(tp, tabR(i))) { hit = true; if (UI.tab !== i) { window.R831?.reset(); window.R813?.enter(i); UI.tab = i; UI.arm = null; UI.say = ''; UI.mf = 0; UI.mp = 0; UI.gp = 0; UI.mv = null; snd('ui_click'); } } if (hit) continue;
         if (TAP[UI.tab](tp) === 'forged') forged++; } }
-    finally { UI.open = false; world.locked = lock0; S.hud = hud0; try { input.tapped = null; } catch (e) {} snd('ui_click'); }
+    finally { window.R831?.reset(); UI.open = false; world.locked = lock0; S.hud = hud0; try { input.tapped = null; } catch (e) {} snd('ui_click'); }
     if (forged && !F().forge_tip && window.SAY_LATER) { F().forge_tip = 1; SAY_LATER(async () => { await say('星旋', '新打的东西在行囊里。点左上角的头像，看看穿在谁身上合适——各人灵根不同，合的十成，不合的八折。'); }); } }
   try { cv.addEventListener('pointerdown', e => { if (!UI.open) return; e.stopImmediatePropagation(); e.preventDefault(); UI.taps.push(toLogical(e)); try { input.tapped = null; } catch (e2) {} }, true); } catch (e) {}
 
@@ -413,7 +533,7 @@
     await open(0); }
   window.R394 = { open, talk, isOpen: () => UI.open, UI, RUNE, ARTN, art, sockN, gemsOf, setGem };
   // 11-28：新装备系统（r467_gearfuse.js）要换掉打造 / 强化 / 镶嵌三页、加一页「合成」——把这里的画法和小工具借给它用（不改这里的老逻辑）
-  window.R394.K = { TABS, TABK, DRAW, TAP, UI, P, BODY, CLOSE, btn, speak, saying, armed, burst, snd, have, owned, statText, drawMats, tapMats, matList, drawDisc, fillRecipe, slotXY, CX, CY, DISC, SEAT, SLOT_R, CORE_R, B_CLEAR, B_GO, RB, rcR, GL, GD, GPG, gcR, gearList, refCost, quenchOf, gearTier, moveFee, peekNext, RATE, MAXLV, B_REF, B_MOVE, smith: () => SMITH, LINE_COL, GLOW, edgeText, tierText, mergeFee, STAT_NAME, KEYS, SLOT_CN, MCOLS, MROWS, mcR };
+  window.R394.K = { drawAdvance, tapAdvance, TABS, TABK, DRAW, TAP, UI, P, BODY, CLOSE, btn, speak, saying, armed, burst, snd, have, owned, statText, drawMats, tapMats, matList, drawDisc, fillRecipe, slotXY, CX, CY, DISC, SEAT, SLOT_R, CORE_R, B_CLEAR, B_GO, RB, rcR, GL, GD, GPG, gcR, gearList, refCost, quenchOf, gearTier, moveFee, peekNext, RATE, MAXLV, B_REF, B_MOVE, smith: () => SMITH, LINE_COL, GLOW, edgeText, tierText, mergeFee, STAT_NAME, KEYS, SLOT_CN, MCOLS, MROWS, mcR };
 })();
 
 // ================= 剑炉和铸剑师摆进云海大亭（Codex R389 的画）=================
@@ -452,7 +572,8 @@
   // 点他：直接开剑炉的界面（合成 / 强化 / 镶嵌 / 精炼 / 星纹），不走原来只有「强化装备」的那一层
   if (typeof doInteract === 'function') doInteract = (orig => async function (h) { if (!(h && h.type === 'npc' && h.a && h.a.npc && h.a.npc.forge)) return orig.apply(this, arguments);
     // r502（作者 11-29）：万妖塔改从演武广场悬剑台的守剑长老那里进（r502_towergate.js），铸剑师这里只剩「开炉 / 告辞」
-    world.locked = true; try { const i = await choose(SMITH, ['开炉（合成 · 强化 · 镶嵌）', '告辞']); if (i === 0) await R394.talk(); } catch (e) { console.warn('R394 talk', e); } finally { world.locked = false; } })(doInteract);
+    if (window.XH843?.pending()) return R394.open(7, SMITH);
+    world.locked = true; try { const i = await choose(SMITH, ['开炉（打造 · 合成 · 强化 · 镶嵌 · 回炉）', '告辞']); if (i === 0) await R394.talk(); } catch (e) { console.warn('R394 talk', e); } finally { world.locked = false; } })(doInteract);
   // 玉佩里多一桩事迹：开炉
   try { const R = window.R386; if (R && Array.isArray(R.TASKS) && !R.TASKS.some(t => t.id === 'lq1')) { const i = R.TASKS.findIndex(t => t.id === 'x4');
       R.TASKS.splice(i < 0 ? R.TASKS.length : i, 0, { id: 'lq1', cat: '修行', name: '开炉', desc: '带五样材料去云海大亭的剑炉，合成一件东西', n: () => [Math.min(1, F().forged || 0), 1], pts: 30, show: () => !!(F().forged || F().wxj_said), quip: '自己攒料、自己开炉，这才像个修士。料怎么配、五行怎么搭，多试几炉就摸出门道了。' }); } } catch (e) {}

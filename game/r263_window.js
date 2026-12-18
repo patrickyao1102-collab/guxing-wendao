@@ -13,7 +13,7 @@
   const B = TMAPS.tj_room.baked; if (!B || !B.objs) return;
   const X = 100, Y = 27, W1 = 340, H1 = 193, W2 = 680, H2 = 386;
   const FR = { day: [], dusk: [], night: [], open: [], openDusk: [] };
-  const cut = (k, f, n) => { const im = new Image(); im.onload = () => { const out = []; for (let i = 0; i < n; i++) { const c = document.createElement('canvas'); c.width = W2; c.height = H2; c.getContext('2d').drawImage(im, i * W2, 0, W2, H2, 0, 0, W2, H2); out.push(c); } FR[k] = out; }; im.src = 'r263/' + f + '.webp'; };
+  const cut = (k, f, n) => { const im = new Image(); im.onload = () => { const out = []; for (let i = 0; i < n; i++) { const c = R846Memory.region(im, i * W2, 0, W2, H2); out.push(c); } FR[k] = out; }; im.src = 'r263/' + f + '.webp'; };
   cut('day', 'window_day_6', 6); cut('dusk', 'window_dusk_6', 6); cut('night', 'window_night', 1); cut('open', 'window_open_6', 6); cut('openDusk', 'window_open_dusk_6', 6);
   const LI = {}; for (const k of ['day', 'dusk']) { const im = new Image(); im.onload = () => { LI[k] = im; }; im.src = 'r263/light_' + k + '.webp'; }
   const LR = { day: [110, 60, 350, 350], dusk: [110, 60, 440, 400] };

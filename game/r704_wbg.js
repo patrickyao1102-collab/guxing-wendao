@@ -35,8 +35,15 @@
   const NEED = m => { const s = new Set(['r704g_' + m]); for (const a of DATA[m].it) { s.add(a[8] ? 'r704a_' + a[8] : 'r704_' + a[0]); if (a[0] === 'elder') s.add('r704a_awake'); if (a[0] === 'box') s.add('r704_empty'); } return [...s]; };
   const SRC = k => k.startsWith('r704g_') ? B + DATA[k.slice(6)].g + '.webp' + V : k.startsWith('r704a_') ? B + 'a_' + k.slice(6) + '.webp' + V : B + k.slice(5) + '.webp' + V;
   const LOADING = {};
-  function ensure(m) { if (!DATA[m]) return Promise.resolve(); return Promise.all(NEED(m).map(k => IMG[k] ? null : (LOADING[k] || (LOADING[k] = load(SRC(k)).then(im => { delete LOADING[k]; if (im) IMG[k] = im; }))))); }
-  function release(keep) { const want = new Set(); for (const m of keep) for (const k of NEED(m)) want.add(k); for (const m in DATA) for (const k of NEED(m)) if (!want.has(k)) delete IMG[k]; }
+  function ensure(m) { if (!DATA[m]) return Promise.resolve(); return Promise.all(NEED(m).map(k => {
+      if (IMG[k] || LOADING[k]) return LOADING[k];
+      const task = LOADING[k] = load(SRC(k)).then(im => {
+        if (LOADING[k] !== task) return;
+        delete LOADING[k]; if (im) IMG[k] = im;
+      });
+      return task;
+    })); }
+  function release(keep) { const want = new Set(); for (const m of keep) for (const k of NEED(m)) want.add(k); for (const m in DATA) for (const k of NEED(m)) if (!want.has(k)) { delete IMG[k]; delete LOADING[k]; } }
   window.R704_PRELOAD = () => ensure('wbg_gate');
 
   // ---------- 地图 ----------
@@ -111,7 +118,9 @@
 
   // ---------- 进图：按需下图 ----------
   tileSetMap = (orig => function (name) { const r = orig.apply(this, arguments);
-    try { if (DATA[name]) { ensure(name); if (name === 'wbg_gate') ensure('wbg_vault'); } else if (name !== 'tj_front') release([]); if (name === 'tj_front' && (F().c9 || 0) >= 2) ensure('wbg_gate'); } catch (e) {}
+    try { if (DATA[name]) { release([name]); ensure(name); }
+      else if (name === 'tj_front' && (F().c9 || 0) >= 2) { release(['wbg_gate']); ensure('wbg_gate'); }
+      else release([]); } catch (e) {}
     return r; })(tileSetMap);
 
   // ---------- 配乐：两张图共用一首（静、古）----------

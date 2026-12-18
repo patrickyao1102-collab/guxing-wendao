@@ -15,7 +15,6 @@
   function loadSheet(p) {
     return new Promise(res => {
       const im = new Image(); im.onload = async () => {
-        try { if (window.createImageBitmap) { res(await createImageBitmap(im)); return; } } catch (e) {}
         try { await im.decode(); } catch (e) {} res(im);
       }; im.onerror = () => res(null);
       im.src = LOC ? p : (BLOB[p] ? '/_blob/' + BLOB[p] : p);
@@ -49,6 +48,11 @@
         const kx = dw / sw, ky = dh / sh;
         return od.call(this, V.sheets[c[4]], c[5] + x0 - c[0], c[6] + y0 - c[1], x1 - x0, y1 - y0, dx + (x0 - sx) * kx, dy + (y0 - sy) * ky, (x1 - x0) * kx, (y1 - y0) * ky);
       } }
+  };
+  window.CXFX_RELEASE = img => {
+    const v = VIRT.get(img);
+    if (v) { v.sheets.forEach(R846Memory.drop); VIRT.delete(img); }
+    else R846Memory.drop(img);
   };
   window.CXFX_TILES = TILES;
 })();

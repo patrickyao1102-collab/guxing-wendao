@@ -111,6 +111,19 @@
     POP.push({ x: p.x, y: p.y, t0: performance.now() / 1000, text: got.join('、'), c: KINDS[p.kind].c, big: p.kind === 'relic' });
     if (p.kind === 'relic') { const [a, b] = R379_COUNT(name); setTimeout(() => toast('拾得遗落之物：' + got.join('、').slice(0, 9), 2200), 200); } }
   function drawPick(p, now) { const K = KINDS[p.kind], c = K.c, im = p.kind === 'coin' ? null : art('pick_' + p.kind), t = now + p.i * 1.7, x = p.x, y = p.y; ctx.save();
+    // 新版山门剑徽左侧的拾取点。保留判定和奖励，日间白玉上仅画小金芒。
+    if (p.kind==='coin' && x===1452 && y===1588 && world.mapName==='tj_shanmen' &&
+        window.R779Maps?.get() && window.TOD?.()!=='night') {
+      ctx.translate(x,y-8+1.6*Math.sin(t*2));
+      ctx.scale(1,1.3);
+      const r=5.2+1.4*Math.sin(t*3);
+      ctx.beginPath();
+      ctx.moveTo(0,-r);ctx.quadraticCurveTo(.9,-.9,r,0);ctx.quadraticCurveTo(.9,.9,0,r);
+      ctx.quadraticCurveTo(-.9,.9,-r,0);ctx.quadraticCurveTo(-.9,-.9,0,-r);
+      ctx.closePath();ctx.fillStyle='#fff7c8';ctx.fill();
+      ctx.lineWidth=.95;ctx.strokeStyle='rgba(183,123,39,.83)';ctx.stroke();
+      ctx.restore();return;
+    }
     let g = ctx.createRadialGradient(x, y - 6, 2, x, y - 6, 44); g.addColorStop(0, rgba(c, .4 + Math.sin(t * 3) * .12)); g.addColorStop(1, rgba(c, 0)); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y - 4, 44, 26, 0, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
     if (im) { const w = p.kind === 'relic' ? 62 : 54, h = w * im.height / im.width; ctx.drawImage(im, x - w / 2, y - h + 8, w, h); }
     else if (p.kind === 'coin') { /* 只闪光 */ }

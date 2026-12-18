@@ -65,7 +65,7 @@
       [ME, '前三层……弟子也能去？'],
       [WHO, '能。塔下有座法坛，撑不住就站上去，能回到这里。去不去，你自己定。']],
     yun: [['云霆', '……走。']],          // 选了进塔、云霆在队里才说
-    go: [[WHO, '站到阵纹里来。进哪一层，塔下的碑自有分晓。']],
+    go: [[WHO, '站到阵纹里来。到了荒原，向北走，推开塔门。']],
     notNow: [[WHO, '也好。想清楚了再来，老夫一直在这儿。']],
     again: [[WHO, '去吧。撑不住就退回法坛。']] };
   const lines = async A => { for (const [w, t] of A) await say(w, t); };
@@ -74,11 +74,17 @@
   let BUSY = false;
   async function talk() { if (BUSY) return true; BUSY = true;
     try { const f = F();
-      if (!f.r502_met) { await lines(hinted() ? L.firstSent : L.firstSelf); await lines(L.firstTail);
+      if (!inParty('yunting') && !f.ch2_depart && !f.tw_clear_1) {
+        await say(WHO, '塔下凶险。等云霆与你会合，再来我这里入阵。'); return true;
+      }
+      R855.resume();
+      const advice = R855.eligible() ? ' · 外苑初试' : ' · 绛蘅建议三人 19 级';
+      if (!f.r502_met) { await lines((hinted() ? L.firstSent : L.firstSelf).slice(-3)); await say(WHO, '塔不在人间。悬剑是锁，脚下的阵纹才是门。想回来，站上塔下的法坛便是。');
         f.r502_met = 1; f.r502_hint = 1; f.tw_told = 1;   // tw_told：r472 进塔前那两句兜底的话不再说，这里已经交代过了
-        const i = await choose(WHO, ['进万妖塔', '改日再来']); if (i !== 0) { await lines(L.notNow); return true; }
+        const i = await choose(WHO + advice, ['进万妖塔', '改日再来']); if (i !== 0) { await lines(L.notNow); return true; }
         if (inParty('yunting')) await lines(L.yun); await lines(L.go); await TOWER.enter(); return true; }
-      const i = await choose(WHO, ['进万妖塔', '告辞']); if (i !== 0) return true;
+      const cleared = f.tw_clear_1 && window.R779Limit?.();
+      const i = await choose(WHO + (cleared ? ' · 第一层已镇' : advice), [cleared ? '重访万妖塔' : '进万妖塔', '告辞']); if (i !== 0) return true;
       await lines(L.again); await TOWER.enter(); return true;
     } catch (e) { console.warn('R502 talk', e); return true; } finally { BUSY = false; } }
 

@@ -38,8 +38,16 @@
     ctx.drawImage(hand, x0, y0, C.canvas[0] * s, C.canvas[1] * s);
     ctx.restore(); return true; };
   // ---- 宝石 / 药材 / 丹方 / 溯洄玉 / 定魄香：Codex 的新图标（宝石按种类一张，几品叠一个小数字）----
-  const PIC = { g_defd: 1, f_dinghun: 1, g_atkd: 1, g_wx: 1, g_hpd: 1, f_dingpoxiang: 1, h_bahua: 1, h_wangyou: 1, g_hpb: 1, h_mengtan: 1, f_suhuiyu: 1, g_atkb: 1, g_atkc: 1, g_def: 1, g_defb: 1, g_atk: 1, h_huanhun: 1, g_defc: 1, g_hpc: 1, g_hp: 1 }, IP = {};
-  const ipic = k => { let o = IP[k]; if (!o) { o = IP[k] = new Image(); o.src = 'r531it/' + k + '.webp?v=' + V; } return o.complete && o.naturalWidth ? o : null; };
+  const extra = { f_huihun: 1, k_wbg_token: 1, k_r496_zan: 1 };
+  const PIC = { ...extra, g_defd: 1, f_dinghun: 1, g_atkd: 1, g_wx: 1, g_hpd: 1, f_dingpoxiang: 1, h_bahua: 1, h_wangyou: 1, g_hpb: 1, h_mengtan: 1, f_suhuiyu: 1, g_atkb: 1, g_atkc: 1, g_def: 1, g_defb: 1, g_atk: 1, h_huanhun: 1, g_defc: 1, g_hpc: 1, g_hp: 1 }, IP = {};
+  const ipic = k => { let o = IP[k]; if (!o) { o = IP[k] = new Image(); o.src = 'r531it/' + k + '.webp?v=' + V; if (extra[k]) window.IMG_GUARD?.bump(o); } return o.complete && o.naturalWidth ? o : null; };
+  // R809 线装册读原图，复用丹药及任务物品的缓存。
+  const bookIcon = window.R370_ICON;
+  if (bookIcon) window.R370_ICON = id => {
+    if (extra[id]) return ipic(id);
+    if (id === 'p_huihun' || id === 'p_huihun_ling' || id === 'p_cuihun' || id === 'p_shengling') return window.R178_PILL?.(id);
+    return bookIcon(id);
+  };
   const baseOf = id => { if (PIC[id]) return id; const m = /^(g_[a-z]+?)([2-5])$/.exec(id); return m && PIC[m[1]] ? m[1] : null; };
   if (typeof itemIcon === 'function') itemIcon = (orig => function (id, x, y, r) {
     const b = baseOf(id), im = b && ipic(b); if (!im) return orig.apply(this, arguments);

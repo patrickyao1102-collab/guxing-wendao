@@ -17,5 +17,10 @@
     R.unshift([/苍月炼魂：下到炼魂密室/, () => ({ map: 'm_xx_b2' })]);
     R.unshift([/苍月炼魂：(顺着石阶下到地底|救下被关的人)/, () => ({ map: 'm_xx_b1' })]);
     R.unshift([/苍月炼魂：(出北门|去林中白岩坑底)/, () => ({ map: 'm_cy_north' })]);
+    // R839 与寒星剑宝箱共用调查光点、标签和方向提示。按存档进度一次只指一处。
+    const rock = () => S.flags.cyn_fm === 1 ? '巨石阵眼' : '巨石残纹';
+    if (window.R134_BEACON) R134_BEACON.list.push({ map: 'm_cy_north', name: rock, label: rock,
+      when: () => S.flags.ch4s === 2 && (S.flags.cyn_fm || 0) < 2 });
+    R.unshift([/苍月炼魂：去林中白岩坑底/, () => ({ map: 'm_cy_north', pick: rock() })]);
     R.unshift([/苍月炼魂：去城主府/, () => ({ map: 'm_cy_council' })]); } } catch (e) {}
 })();

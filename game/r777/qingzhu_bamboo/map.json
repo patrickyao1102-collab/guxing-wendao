@@ -1,0 +1,230 @@
+{
+ "version": 2,
+ "mapId": "qingzhu_bamboo",
+ "name": "竹林归径",
+ "w": 2048,
+ "h": 1536,
+ "x0": 0,
+ "y0": 0,
+ "ground": "ground.webp",
+ "night": "night.webp",
+ "glow": "glow.webp",
+ "objects": [
+  {
+   "id": "wild_bamboo_lantern_r3",
+   "uid": "r777_qingzhu_bamboo_0",
+   "match": {
+    "uid": "r24-21",
+    "id": "wild_bamboo_lantern_r3",
+    "x": 744.6074402412899,
+    "y": 63.00311449994362,
+    "w": 67.13265306122449,
+    "h": 153
+   },
+   "x": 632,
+   "y": 113,
+   "w": 46,
+   "h": 122,
+   "sy": 321,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    326,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "wild_bamboo_lantern_r3",
+   "uid": "r777_qingzhu_bamboo_1",
+   "match": {
+    "uid": "r24-22",
+    "id": "wild_bamboo_lantern_r3",
+    "x": 1006.2648988048257,
+    "y": 317.58874985905965,
+    "w": 67.13265306122449,
+    "h": 153
+   },
+   "x": 1064.5,
+   "y": 152,
+   "w": 53,
+   "h": 140,
+   "sy": 321,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    326,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "wild_bamboo_lantern_r3",
+   "uid": "r777_qingzhu_bamboo_3",
+   "match": {
+    "uid": "r24-26",
+    "id": "wild_bamboo_lantern_r3",
+    "x": 1861.9555065396323,
+    "y": 968.1964846656895,
+    "w": 67.13265306122449,
+    "h": 153
+   },
+   "x": 1874.5,
+   "y": 1045,
+   "w": 53,
+   "h": 140,
+   "sy": 1184,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    434,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "rock",
+   "uid": "r777_qingzhu_bamboo_7",
+   "match": null,
+   "x": 1033,
+   "y": 620,
+   "w": 182,
+   "h": 182,
+   "sy": 801,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    290,
+    3,
+    182,
+    182
+   ]
+  },
+  {
+   "id": "rock",
+   "uid": "r777_qingzhu_bamboo_8",
+   "match": null,
+   "x": 1098,
+   "y": 1091,
+   "w": 166,
+   "h": 166,
+   "sy": 1256,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    478,
+    3,
+    166,
+    166
+   ]
+  },
+  {
+   "id": "rim22_山径野花",
+   "uid": "r22_rim_0",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    1626,
+    282,
+    208,
+    105
+   ],
+   "flat": true,
+   "x": 795,
+   "y": 716,
+   "w": 92,
+   "h": 46,
+   "sy": 764,
+   "flip": false
+  },
+  {
+   "id": "rim22_岩间白花",
+   "uid": "r22_rim_1",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    1836,
+    282,
+    184,
+    93
+   ],
+   "flat": true,
+   "x": 992,
+   "y": 876,
+   "w": 116,
+   "h": 59,
+   "sy": 937,
+   "flip": false
+  },
+  {
+   "id": "rim22_山蕨",
+   "uid": "r22_rim_2",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3169,
+    282,
+    82,
+    61
+   ],
+   "flat": true,
+   "x": 1497.5,
+   "y": 1078,
+   "w": 47,
+   "h": 35,
+   "sy": 1115,
+   "flip": false
+  },
+  {
+   "id": "rim22_白野花",
+   "uid": "r22_rim_3",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3333,
+    282,
+    79,
+    55
+   ],
+   "flat": true,
+   "x": 1834.5,
+   "y": 1157,
+   "w": 53,
+   "h": 37,
+   "sy": 1196,
+   "flip": false
+  }
+ ],
+ "remove": [
+  {
+   "uid": "r24-23",
+   "id": "wild_bamboo_lantern_r3",
+   "x": 758.7510866501297,
+   "y": 657.0362636712143,
+   "w": 67.13265306122449,
+   "h": 153
+  },
+  {
+   "uid": "r24-25",
+   "id": "wild_bamboo_lantern_r3",
+   "x": 1451.789760683279,
+   "y": 979.5114017927613,
+   "w": 67.13265306122449,
+   "h": 153
+  },
+  {
+   "uid": "r24-24",
+   "id": "wild_bamboo_lantern_r3",
+   "x": 1027.4803684180854,
+   "y": 1003.5556006877889,
+   "w": 67.13265306122449,
+   "h": 153
+  }
+ ],
+ "fx": [],
+ "notes": "竹冠与竹根拆分。保留广场、外院与小院三方向。转角不放有阻挡的大灯。",
+ "nightBlend": "multiply"
+}

@@ -73,5 +73,19 @@
     else ctx.drawImage(im, (fr % 4) * 256, Math.floor(fr / 4) * 320, 256, 320, a.x - 128 * sc, a.y - 309 * sc + br, 256 * sc, 320 * sc);
     ctx.restore();
   })(drawActorT);
-  setTimeout(() => { if (!M) return; for (const id in M.e) for (const c in M.e[id]) img('e/' + id + '/' + c + '.webp'); for (const k in M.fx) img('fx/' + k + '.jpg'); }, 5000);
+  R846Memory.onBattleEnd(() => {
+    FX.length = 0;
+    for (const key of Object.keys(IMR)) if (/^(e|fx)\//.test(key)) delete IMR[key];
+  });
+  const start = startBattle;
+  startBattle = function () {
+    const result = start.apply(this, arguments);
+    if (M && battle) for (const u of battle.enemies) {
+      const id = idOf(u);
+      if (!id || !M.e[id]) continue;
+      for (const clip in M.e[id]) img('e/' + id + '/' + clip + '.webp');
+      for (const k in M.fx) img('fx/' + k + '.jpg');
+    }
+    return result;
+  };
 })();

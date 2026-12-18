@@ -98,9 +98,12 @@
   const layer = { draw };
   const prev = openShop;
   openShop = async function (ids, who) {
-    ids = (ids || []).filter(id => ITEM_DB[id]); if (!ids.length) return;
+    if(who==='兵甲坊' && window.R402_SHOP)return R402_SHOP.open([],who);
+    ids = (ids || []).filter(id => ITEM_DB[id] && (!window.R831Gear || R831Gear.allowed(id))); if (!ids.length) return;
+    // R800 兵甲坊自带独立素材，不能因旧柜台尚未加载就绕开专属货单。
+    if (window.R402_SHOP && ((who === '玄兵阁掌柜' && S.flags?.c9 >= 7) || who === '万宝谷 · 宝库')) return R402_SHOP.open(ids,who);
     try { if (window.R402_SHOP && R402_SHOP.on()) return await R402_SHOP.open(ids, who); } catch (e) { console.warn('R402 shop', e); }   // 作者 11-27：换成像商店的商店（r402_shop.js，只在测试版里有）；出了岔子就还走下面旧的
-    if (!ok()) return prev.apply(this, arguments);
+    if (!ok()) return prev.call(this,ids,who);
     const dec = window.R178_SHOP_DECOR ? R178_SHOP_DECOR(who || '') : null;   // R178：每家店的镇店之物 + 店名招牌
     const cfg = dec ? Object.assign({}, cfgOf(who || ''), { keeper: dec.keeper }) : cfgOf(who || ''); if (cfg.keeper) keeper(cfg.keeper);
     ST = { ids, who: (dec && dec.sign) || who || '商铺', label: dec && dec.label, cfg, mode: 'buy', page: 0, sel: ids[0], qty: 1, fx: [], gs: S.hero.gold, t0: performance.now() / 1000, hi: cfg.hi[Math.floor(Math.random() * cfg.hi.length)] };

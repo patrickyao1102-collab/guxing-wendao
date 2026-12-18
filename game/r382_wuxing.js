@@ -2,7 +2,7 @@
 // 作者 11-27 晨：「那个破绽什么的，我觉得真的没有必要。我觉得可以用五行吧，用五行属性去区分怪物。」
 // 之后一句一句定下来的规矩（08:00–08:30）：
 //   · 妖兽、敌人各带一个五行；神族（月明、洛尘那一档）不入五行，游戏里基本碰不到。
-//   · 每个人只有一个属性，普攻、剑招、秘术、大招全是它。队友 = 本命灵根，永远不变：神乐木、林雪水、云霆火（雷按火算，也能激发金）、洛尘常态土。
+//   · 每个人只有一个属性，普攻、剑招、秘术、大招全是它。队友 = 本命灵根，永远不变：神乐木、林雪水、云霆火（雷按火算，也能激发金）、洛尘无五行。
 //   · 全队只有叶孤星会变：他灵根为无，手里的剑是什么属性他就是什么属性（剑本来属金，所以平时是金）。
 //     星痕剑是唯一能「植入属性」的成长型仙器——剑里的星纹点亮了几道，就能在几系之间换；战斗里每一手可以免费换一次。
 //   · 对敌只有三种结果：克它（金克木、木克土、土克水、水克火、火克金）伤害 +30%；
@@ -20,7 +20,7 @@
   const rel = (a, t) => !a || !t ? 0 : KE[a] === t ? 1 : SHENG[t] === a ? .5 : SHENG[a] === t ? -1 : 0;
   const KE_MULT = 1.5, CIKE_MULT = 1.2, SHENG_MULT = .7;   // 作者 12-01：克 1.3→1.5，次克 1.15→1.2
   // 本命灵根（云霆的雷：出手按火；装备和套装上金也算合，见 r389）
-  const ROOT = { yunting: 'huo', linxue: 'shui', shenle: 'mu', luochen: 'tu' }, ROOT2 = { yunting: 'jin' };
+  const ROOT = { yunting: 'huo', linxue: 'shui', shenle: 'mu', luochen: null }, ROOT2 = { yunting: 'jin' };
   // 装备的五行（没列的 = 无属性）。按名字和来历定：寒、霜、雪 = 水；雷、电、火、霞 = 火；木、藤、丝、风 = 木；铁、钢、鳞、金 = 金；皮、骨、岩、牙 = 土
   const GEAR = {
     w_wood: 'mu', w_qingfeng: 'jin', w_hantie: 'shui', w_hanxing: 'shui', w_chixiao: 'huo', w_qingxiao: 'mu', w_yunlei: 'huo', w_liuguang: 'jin', w_xuanshuang: 'shui', w_zidian: 'huo',
@@ -99,15 +99,53 @@
     return r; })(drawBattle);
 
   // ---------- 星痕剑：战斗里换星纹（每一手免费换一次）----------
-  const DIAL = { x: 836, y: 396, r: 30 };
-  const xhOn = b => { try { return on(b) && b.state === 'menu' && b.active && b.active === b.P && isXH(S.hero.equip.weapon) && Object.keys(XH().own).length >= 2; } catch (e) { return false; } };
-  function dial(b) { if (!xhOn(b)) return; const o = XH(), now = performance.now(), used = b._wxSw === (b._actNo || 0), pu = .5 + .5 * Math.sin(now / 300);
-    ctx.save(); ctx.globalAlpha = used ? .55 : 1; ctx.beginPath(); ctx.arc(DIAL.x, DIAL.y, DIAL.r + 7, 0, 7); ctx.fillStyle = 'rgba(8,10,14,.62)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = used ? 'rgba(160,160,160,.5)' : `rgba(255,224,150,${.5 + pu * .4})`; ctx.stroke();
-    emblem(o.cur, DIAL.x, DIAL.y, DIAL.r); ctx.font = `700 15px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; textOutline(used ? '已换' : '换星纹', DIAL.x, DIAL.y + DIAL.r + 20, used ? '#b8b8b8' : '#ffe9a0', '#1a0800', 4); ctx.restore(); }
-  function cycle(b) { const o = XH(), own = ORDER.filter(k => o.own[k]); if (own.length < 2) return; if (b._wxSw === (b._actNo || 0)) { try { toast('这一手已经换过了', 1400); } catch (e) {} return; }
-    o.cur = own[(own.indexOf(o.cur) + 1) % own.length]; b._wxSw = b._actNo || 0; const P = b.P; try { playSnd('ui_confirm', .6); } catch (e) {}
-    try { if (typeof floatText === 'function') floatText(P.x, P.y - P.h - 44, '星纹 · ' + WX[o.cur].n, WX[o.cur].c, 38, 1.2, BRUSH); } catch (e) {} }
-  try { cv.addEventListener('pointerdown', e => { const b = typeof battle !== 'undefined' && battle; if (!xhOn(b) || dialog || choice || sysPanel) return; const p = toLogical(e); if (Math.hypot(p.x - DIAL.x, p.y - DIAL.y) > DIAL.r + 12) return; e.stopImmediatePropagation(); e.preventDefault(); try { input.tapped = null; } catch (e2) {} cycle(b); }, true); } catch (e) {}
+  // 两个剧情品阶共用一份进阶记录。每十级一境，练气至无上。
+  const growth = (stage = R844.stage(false)) => R844.stats(stage || 1,false).atk - R844.stats(1,false).atk;
+  const DIAL = { x: 54, y: 480, r: 34 };
+  const xhOn = b => on(b) && isXH(S.hero?.equip?.weapon) && b.main && !b.main.ally && (!b.heroes || b.heroes.includes(b.main));
+  const canSwitch = b => b.active === b.main && b.main.alive && (b.state === 'menu' || b.state === 'pick');
+  // 选敌、取消、重新选敌都可能改变 _actNo，只有结算出手才重置次数。
+  afterAct = (orig => function () {
+    if (battle) battle._wxSw = null;
+    return orig.apply(this, arguments);
+  })(afterAct);
+  function dial(b) {
+    if (!xhOn(b)) return;
+    const o = XH(), used = b._wxSw === b.main;
+    const dim = used || !canSwitch(b) || !ORDER.some(k => k !== o.cur && o.own[k]);
+    const {x,y,r} = DIAL;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 7);
+    ctx.fillStyle = 'rgba(8,10,14,.86)'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = dim ? '#85878c' : '#e3bd72'; ctx.stroke();
+    if (dim) {
+      ctx.fillStyle = '#45484c'; ctx.beginPath(); ctx.arc(x,y,r-3,0,7); ctx.fill();
+      ctx.font = '32px ' + BRUSH; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#c4c5c8'; ctx.fillText(WX[o.cur].n, x, y+2);
+    } else emblem(o.cur, x, y, r);
+    ctx.font = '700 20px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    textOutline('换星纹', x, y + 54, dim ? '#c3c4c6' : '#ffe9a0', '#171310', 5);
+    ctx.restore();
+  }
+  function cycle(b) {
+    const o = XH(), own = ORDER.filter(k => o.own[k]);
+    if (own.length < 2) return toast('去剑炉点亮更多星纹', 1800);
+    if (!canSwitch(b)) return toast('轮到叶孤星时可换星纹', 1400);
+    if (b._wxSw === b.main) return toast('这一手已经换过了', 1400);
+    o.cur = own[(own.indexOf(o.cur) + 1) % own.length];
+    b._wxSw = b.main;
+    const P = b.main;
+    playSnd('ui_confirm', .6);
+    floatText(P.x, P.y - P.h - 44, '星纹 · ' + WX[o.cur].n, WX[o.cur].c, 38, 1.2, BRUSH);
+  }
+  cv.addEventListener('pointerdown', e => {
+    const b = battle;
+    if (!xhOn(b) || dialog || choice || sysPanel || S.menu) return;
+    const p = toLogical(e);
+    if (Math.abs(p.x - DIAL.x) > 45 || p.y < DIAL.y - 44 || p.y > DIAL.y + 68) return;
+    e.stopImmediatePropagation(); e.preventDefault(); input.tapped = null;
+    cycle(b);
+  }, true);
 
   // ---------- 拿到星痕剑：星旋再点亮一道星纹（玩家自己挑）----------
   const OPTS = [['mu', '木纹 · 克土（山魈、山贼、獠牙猪）'], ['shui', '水纹 · 克火（妖狼、妖豹）'], ['huo', '火纹 · 克金（银纹妖狼、黑甲犀）'], ['tu', '土纹 · 克水（幽影狼、邪修）']];
@@ -140,6 +178,6 @@
           await say('星旋', '看见没有？' + foe + '是' + WX[e].n + '性，' + (hero ? '你手里的剑属' + WX[a].n : who + '是' + WX[a].n + '灵根') + '——' + WX[a].n + '克' + WX[e].n + '，打上去格外疼。');
           await say('星旋', '谁是什么性，名字旁边那个字写着呢。' + (a === 'shui' ? '反过来可别拿水剑去砍树妖：水生木，那是给它浇水。' : '反过来也一样：' + WX[a].n + '生' + WX[SHENG[a]].n + '，拿它去打' + WX[SHENG[a]].n + '性的东西，等于给它添力气。')); } } catch (e) { console.warn('R382 intro', e); } }; }
 
-  window.WX5 = { WX, ORDER, KE, SHENG, rel, ROOT, ROOT2, GEAR, ENEMY, YW, gearWx, heroWx, unitWx, enemyWx, isXH, XH, stat: ST, baseKey, emblem, arrow, art, KE_MULT, CIKE_MULT, SHENG_MULT };
+  window.WX5 = { WX, ORDER, KE, SHENG, rel, ROOT, ROOT2, GEAR, ENEMY, YW, gearWx, heroWx, unitWx, enemyWx, isXH, XH, growth, stat: ST, baseKey, emblem, arrow, art, KE_MULT, CIKE_MULT, SHENG_MULT };
   window.R382 = { stat: ST, baseKey };   // 旧名字留给别的文件用
 })();

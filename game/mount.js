@@ -109,7 +109,7 @@
   const images = {}, loadStates = {};
   const has = () => !window.MOUNT_OFF && !!F().mount_duo && !!images[activeId];   // 作者 11-07：坐骑系统暂不开放（MOUNT_OFF），代码和存档里的坐骑都保留
   for (const [id, spec] of Object.entries(CATALOG)) {
-    if (!spec.available) { loadStates[id] = 'pending'; continue; }
+    if (window.MOUNT_OFF || !spec.available) { loadStates[id] = 'pending'; continue; }
     loadStates[id] = 'loading';
     const im = new Image();
     im.onload = () => {

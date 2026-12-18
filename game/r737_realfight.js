@@ -1,4 +1,4 @@
-// ================= R737 · 殷无赦「真人实战」测试配置 + 引魂档（29 级）装备（作者 12-13 要的；只进测试版）=================
+// ================= R737 · 殷无赦「真人实战」测试配置 + 引魂档（21 级）装备（作者 12-13 要的；只进测试版）=================
 // 作者想看「正常人怎么打、哪里会出问题」：不开无敌、不锁血，伤害、死亡都真实，我方由「最优解」AI 自动出手。
 // 用法：网址带 ?r737real=purple（档位 blue / purple / red / gold，不写档位 = purple），进游戏（标题点开始）后自动：
 //   存档快照 → 五人入队（叶孤星 + 云霆 / 林雪 / 神乐 / 洛尘，按游戏规则同时上场三人：叶孤星 + 出战阵容两人）→ 全队 29 级、技能按 29 级学齐、
@@ -10,13 +10,13 @@
 //   注意 r627_floor.js 里 makeEnemy('tw_bingjia', 6 + 6 × 2 = 18) 的 18 是数值加成（boost），不是等级。
 //
 // 一、引魂档装备（作者 12-13 定稿名录 装备名录_七档.md 的「引魂 · 21–30级」）：剑 6、笛 4、拳甲 4、护腕 / 衣 / 鞋 / 饰各 6，共 38 件原型（每类一件 ★ 成语精品），
-//   需要 29 级，详情框写「引魂 · 29级」。装备不带五行：五行在剑炉打造时随机（R737.rollEl，放五行灵石更容易出那种——剑炉还没接，只留接口），
+//   需要 21 级，正式剑炉依材料定五行。录像用本命五行。
 //   显示名 = 五行前缀 + 底名（金 太白 / 木 青帝 / 水 玄冥 / 火 朱明 / 土 后土），详情框抬头另标带颜色的五行字（改在 r477_geartip.js）。
 //   主属性 = 凝丹档同部位同等（五行平均）× 1.8；笛攻击低一点带灵力，拳甲攻击低一点带防御。图标先借凝丹档同部位同等那件。
-//   剧情特殊装备四件（承天剑、帝冕金旒、朱笔、招魂铃）只放数据和说明，特殊词条效果未接（等作者审）。
+//   另有固定五行的四件（承天剑、帝冕金旒、朱笔、招魂铃）。详见 r810_gear.js。
 // 二、配装：四档各一套，每人五个部位，五行都打成本命（叶孤星金——他的五行跟剑走；神乐穿笛、洛尘穿拳甲）：
 //   蓝：普通件，3 条副属性 + 1 窍（2 级灵珠），强化 +2；紫：普通件 3 条 + 2 窍（3 级珠），强化 +3；
-//   红：★ 精品，5 条 + 3 窍（4 级珠），强化 +4；金：★ 精品，5 条 + 3 窍（5 级珠）+ 灵韵，强化 +5。副属性落在「低～高」区间（蓝 35%、紫 50%、红 65%、金 80% 处），不摇极品。
+//   红：★ 精品，5 条 + 3 窍（4 级珠），强化 +4；金：★ 精品，5 条 + 3 窍（5 级珠），强化 +5。副属性落在「低～高」区间（蓝 35%、紫 50%、红 65%、金 80% 处），不摇极品。
 // 三、AI（最优解）：见 decide()。灵潮 80%～99% 用打断技（叶孤星 夺魄 / 绝影、林雪 冰封 / 杀星、云霆 杀星 / 九天神雷）；被控 / 跪伏 → 林雪冰心；残血 → 神乐 / 林雪治疗，没人奶就吃药；
 //   五行剑：克制属性去碎、承天用断技打断，只留够两把自爆 → 七剑归一时回剑 3 把；无赦落剑前给血最少的人挂护命 / 让他防御；P4 先砍魂首、封断颈；P5 点卯防御、别打绑了君臣印的阴兵、阴兵别攒到 5 个。
 // 四、首领数值调整（BAL，测试版里每一场殷无赦都生效，不只在实战开关下；?r737nobal 关掉）：只动这一场的首领（血 ×1.35、速度 ×2.5、P3 起攻击 ×1.6），不动全局公式。理由和四档实测见 BAL 上方注释、R737.BAL_NOTE。
@@ -29,76 +29,19 @@
   const LV = 29;
   const ELS = ['jin', 'mu', 'shui', 'huo', 'tu'], SLOTS = ['weapon', 'wrist', 'armor', 'shoe', 'acc'];
 
-  // =====================================================================================================
-  // 一、引魂档装备（作者 12-13 定稿名录 /mnt/user-data/outputs/装备名录_七档.md「引魂 · 21–30级」那一档）+ 剧情特殊 4 件
-  // =====================================================================================================
-  // 新规矩（作者 12-13）：装备本身不带五行；五行在五行剑炉打造时随机出一个（放某种五行灵石更容易出那种，见 R737.rollEl），
-  //   显示名 = 五行前缀 + 底名（金 太白、木 青帝、水 玄冥、火 朱明、土 后土，例「朱明·霜华剑」），详情框抬头另标带颜色的五行字（r477）。
-  //   兵器分三类不互换（剑 / 神乐的笛 / 洛尘的拳甲），记在 wtype；每档每类一件 ★ 成语精品（rk 3，什么副属性都能开），其余是普通件。♀ = 女性风，谁都能穿。
-  //   档次：引魂档，需要 29 级（= 殷无赦的等级），详情框写「引魂 · 29级」。这里只做殷无赦那一档，其余六档等作者定数值再接。
-  const TIER = 3, TIER_LABEL = '引魂 · ' + LV + '级';
-  // [部位, 兵器类, [底名…]]（★ 放最后，♀ 照名录标在注释里）
-  const LIST = [
-    ['weapon', 'jian', ['霜华剑', '裂空剑', '摇光剑', '斩妖剑', '落英剑', '惊鸿照影剑']],   // 落英剑♀
-    ['weapon', 'di', ['幽冥笛', '寒玉笛', '落雁笛', '空山引凤笛']],                         // 落雁笛♀
-    ['weapon', 'quan', ['裂魂拳甲', '狮王臂铠', '赤焰爪', '狮吼碎魂拳']],
-    ['wrist', '', ['锁魂腕', '银鳞护腕', '镇妖腕', '缚灵护腕', '月华腕钏', '锁魂银鳞腕']],     // 月华腕钏♀
-    ['armor', '', ['银鳞宝甲', '玄羽法袍', '镇魂甲', '赤霞袍', '月影纱衣', '玄羽流光袍']],     // 月影纱衣♀
-    ['shoe', '', ['踏云靴', '幽影靴', '逐月靴', '飞羽靴', '步莲履', '幽影逐月靴']],           // 步莲履♀
-    ['acc', '', ['引魂玉', '青冥坠', '七星佩', '照妖镜', '双鱼佩', '七星照魂佩']] ];          // 双鱼佩♀
-  const FEM = new Set(['落英剑', '落雁笛', '月华腕钏', '月影纱衣', '步莲履', '双鱼佩']);
-  const PREFIX = { jin: '太白', mu: '青帝', shui: '玄冥', huo: '朱明', tu: '后土' };
-  const SLOT_CN = { weapon: '兵器', wrist: '护腕', armor: '衣甲', shoe: '鞋履', acc: '饰品' }, WT_CN = { jian: '剑', di: '笛', quan: '拳甲' };
-  const WT_WHO = { jian: ['hero', 'yunting', 'linxue'], di: ['shenle'], quan: ['luochen'] };
-  const EL_CN = { jin: '金', mu: '木', shui: '水', huo: '火', tu: '土' };
-  const K_MAIN = 1.8;   // 主属性 = 凝丹档同部位同等（五行平均）× 1.8（凝丹 11 级 → 引魂 29 级；29 级叶孤星裸身攻击约 109，剑的精品约 +58）
-  const STATS5 = ['atk', 'def', 'maxhp', 'maxmp', 'spd'];
-  const BASES = [];   // 引魂档全部原型的名字牌
-  const ICON = {};    // 新装备 → 借图的名字牌（Codex 出图前）
-  function tier2Avg(sl, rk) { const G = GEAR6.GRID[sl] && GEAR6.GRID[sl][2], o = {}; let n = 0; if (!G) return o;
-    for (const el of ELS) for (const id of G[el] || []) { const it = ITEM_DB[id]; if (!it || it.rk !== rk) continue; n++; for (const k of STATS5) o[k] = (o[k] || 0) + (it[k] || 0); }
-    for (const k of STATS5) o[k] = n ? o[k] / n : 0; return o; }
-  function buildGear() {
-    if (!GEAR6.GRID) return 0; let n = 0;
-    try { GEAR6.TIER_CN[TIER] = TIER_LABEL; } catch (e) {}
-    for (const [sl, wt, names] of LIST) names.forEach((nm, i) => { const top = i === names.length - 1, rk = top ? 3 : Math.min(2, Math.floor(i * 3 / (names.length - 1))), id = 'g7_' + (wt || sl) + '_' + (i + 1);
-      if (!ITEM_DB[id]) { const src = tier2Avg(sl, rk), it = { name: nm, slot: sl, price: 0, sell: top ? 1500 : 900 + rk * 120, lvReq: LV, r737: 1, rk, dang: TIER, _lv10: 1, noWx: 1,
-          desc: (top ? '引魂档' + (WT_CN[wt] || SLOT_CN[sl]) + '的精品，剑炉里什么副属性都能开。' : '引魂档' + (WT_CN[wt] || SLOT_CN[sl]) + '。') + '五行在剑炉里随机。（需要 ' + LV + ' 级）' };
-        if (wt) { it.wtype = wt; it.wtypeWho = WT_WHO[wt]; } if (FEM.has(nm)) it.fem = 1;
-        for (const k of STATS5) if (src[k] >= .5) it[k] = Math.max(1, Math.round(src[k] * (k === 'spd' ? 1.4 : K_MAIN)));
-        if (wt === 'di') { it.atk = Math.round((it.atk || 0) * .85); it.maxmp = (it.maxmp || 0) + 40 + rk * 10; }   // 笛：攻击低一点、带灵力
-        if (wt === 'quan') { it.atk = Math.round((it.atk || 0) * .9); it.def = (it.def || 0) + 6 + rk * 2; }     // 拳甲：攻击低一点、带防御
-        ITEM_DB[id] = it; n++; }
-      if (!BASES.includes(id)) BASES.push(id);
-      const ref = ((GEAR6.GRID[sl] || {})[2] || {}).jin || []; ICON[id] = ref.find(x => ITEM_DB[x] && ITEM_DB[x].rk === rk) || ref[0]; });
-    // 剧情特殊装备：不按五行（固定名字、固定属性）；特殊词条效果未接，等作者审
-    const SP = [['g7_chengtian', '承天剑', 'weapon', 'jin', { atk: 66, spd: 2 }, '七剑之首。打败殷无赦后在空殿高台上拾得——剑已认主散去，只留剑身。（独有词条「断：打断技伤害提高」待接）'],
-      ['g7_dimian', '帝冕金旒', 'acc', 'tu', { atk: 9, def: 9 }, '殷无赦散朝时留在龙椅上的冠旒。（全队防御小幅提高，同队只生效一件：待接）'],
-      ['g7_zhubi', '朱笔', 'acc', 'huo', { atk: 14 }, '冥判鬼兵消散后掉落的判笔，笔尖的朱砂还没干。（「判：对首领首击必会心」待接）'],
-      ['g7_zhaohun', '招魂铃', 'acc', 'shui', { atk: 9, maxmp: 90 }, '巫祝鬼兵消散后掉落的铜铃，摇起来没有声音。（回蓝提高，神乐、洛尘穿戴额外加成：待接）']];
-    for (const [id, nm, sl, el, st, d] of SP) { if (!ITEM_DB[id]) { ITEM_DB[id] = Object.assign({ name: nm, slot: sl, price: 0, sell: 0, lvReq: LV, wx: el, r737: 1, r737sp: 1, rk: 3, dang: TIER, _lv10: 1, desc: d + '（需要 ' + LV + ' 级）' }, st); n++; }
-      if (sl === 'weapon') ITEM_DB[id].wtype = 'jian'; WX5.GEAR[id] = el; ICON[id] = ICON['g7_' + (sl === 'weapon' ? 'jian' : sl) + '_6']; }
-    return n; }
-  // 打造时的五行：每个五行底子 1 份，放一块某五行的灵石再加 3 份（剑炉接入时调用；现在只给测试配装用）
+  // 录像仍按 29 级配队，物品和读档登记与正式剑炉共用。
+  const { TIER, LIST, BASES, stampEl } = R810;
+  const STATS5 = ['atk','def','maxhp','maxmp','spd'];
+  const buildGear = () => BASES.length;
   function rollEl(stones, rnd) { const w = {}; for (const el of ELS) w[el] = 1; for (const s of stones || []) if (w[s] != null) w[s] += 3; let r = (rnd ? rnd() : Math.random()) * ELS.reduce((a, el) => a + w[el], 0); for (const el of ELS) { r -= w[el]; if (r <= 0) return el; } return ELS[0]; }
-  // 一件打出来的装备定下五行：记在剑炉的记录里（h.fg[xid].el），名字挂前缀，五行表里登记（详情框、图标徽记、灵根合不合都按它）
-  const baseId = id => String(id || '').replace(/~\d+$/, '');
-  function stampEl(xid, el) { const it = ITEM_DB[xid]; if (!it || !el) return; const r = S.hero && S.hero.fg && S.hero.fg[xid]; if (r) r.el = el;
-    const b = ITEM_DB[baseId(xid)] || {}; it.wx = el; WX5.GEAR[xid] = el; const bn = String(b.name || it.name).replace(/^(太白|青帝|玄冥|朱明|后土)·/, ''); it.name = PREFIX[el] + '·' + bn; }
-  if (typeof window.FG_REG === 'function') window.FG_REG = (o => function (xid, it, e) { const r = o.apply(this, arguments); try { if (e && e.el) stampEl(xid, e.el); } catch (er) {} return r; })(window.FG_REG);
-  // 图标：借凝丹档同部位同等那件（Codex 出图后放 r406i/<名字牌>.webp）
-  try { const g0 = window.R370_ICON; if (typeof g0 === 'function') window.R370_ICON = id => { const b = baseId(id); return g0(ICON[b] || id); }; } catch (e) {}
-  try { const ic = GEAR6.icon; if (typeof ic === 'function') GEAR6.icon = id => { const b = baseId(id); return ICON[b] ? (ic(b) || ic(ICON[b])) : ic(id); }; } catch (e) {}
-  buildGear(); setTimeout(buildGear, 4000);
-
   // =====================================================================================================
   // 二、配装（四档）
   // =====================================================================================================
   const QUAL = {
-    blue: { n: '蓝', rk: [0, 1, 2], lines: 3, socks: 1, cnt: 4, gem: 2, ref: 2, ly: false, f: .35 },
-    purple: { n: '紫', rk: [0, 1, 2], lines: 3, socks: 2, cnt: 5, gem: 3, ref: 3, ly: false, f: .5 },
-    red: { n: '红', rk: [3], lines: 5, socks: 3, gem: 4, ref: 4, ly: false, f: .65 },
-    gold: { n: '金', rk: [3], lines: 5, socks: 3, gem: 5, ref: 5, ly: true, f: .8 } };
+    blue: { n: '蓝', rk: [0, 1, 2], lines: 3, socks: 1, cnt: 4, gem: 2, ref: 2, f: .35 },
+    purple: { n: '紫', rk: [0, 1, 2], lines: 3, socks: 2, cnt: 5, gem: 3, ref: 3, f: .5 },
+    red: { n: '红', rk: [3], lines: 5, socks: 3, gem: 4, ref: 4, f: .65 },
+    gold: { n: '金', rk: [3], lines: 5, socks: 3, gem: 5, ref: 5, f: .8 } };
   // 每人每个部位想要的副属性（排在前面的更想要）
   const DPS = { weapon: ['atkP', 'crit', 'cd', 'pj', 'atkF'], wrist: ['atkP', 'crit', 'pj', 'atkF', 'ke', 'xx'], armor: ['hpP', 'defP', 'dx', 'fz', 'hpF'], shoe: ['spdP', 'xj', 'hpP', 'defP', 'dx'], acc: ['crit', 'cd', 'atkP', 'spdP', 'ny'] };
   const WANT = {
@@ -106,7 +49,6 @@
     linxue: { weapon: ['atkP', 'crit', 'cd', 'pj', 'atkF'], wrist: ['atkP', 'hlP', 'crit', 'mpF', 'hpF'], armor: ['hpP', 'defP', 'dx', 'hpF', 'mpF'], shoe: ['spdP', 'xj', 'hpP', 'defP', 'dx'], acc: ['hlP', 'crit', 'atkP', 'spdP', 'cd'] },
     shenle: { weapon: ['heal', 'atkP', 'crit', 'cd'], wrist: ['hlP', 'hpP', 'mpF', 'hpF', 'defF'], armor: ['hpP', 'defP', 'dx', 'mpF', 'hpF'], shoe: ['spdP', 'xj', 'hpP', 'defP', 'dx'], acc: ['heal', 'hlP', 'mpF', 'spdP', 'crit'] } };
   const ROOT = { hero: 'jin', yunting: 'huo', linxue: 'shui', shenle: 'mu', luochen: 'tu' };
-  const LY_PICK = { weapon: 'zhanyao', wrist: 'poshi', armor: 'huxin', shoe: 'tafeng', acc: 'juling' };
   const wScore = (who, sl, keys) => { const W = WANT[who][sl]; let s = 0; for (const k of keys) { const i = W.indexOf(k); s += i < 0 ? .3 : 5 - i; } return s; };
   const WT_OF = { hero: 'jian', yunting: 'jian', linxue: 'jian', shenle: 'di', luochen: 'quan' };
   function makePiece(who, sl, q) { const GF = window.GEARFUSE, el = ROOT[who], wt = sl === 'weapon' ? WT_OF[who] : '';
@@ -118,7 +60,7 @@
     for (const k of R.keys) if (keys.length < q.lines && !keys.includes(k)) keys.push(k);
     const lines = keys.map(k => { const a = GF.valOf(k, TIER) || [1, 1, 1]; return [k, Math.min(a[1], Math.round(a[0] + (a[1] - a[0]) * q.f))]; });
     const socks = Math.min(3, Math.max(q.socks, (q.cnt || 0) - lines.length));   // 路数只有两条的件多开一窍，品级照样落在这一档
-    const xid = GF.newInst(base, lines, socks, q.ly ? LY_PICK[sl] : null); stampEl(xid, el);   // 测试配装：五行直接定成穿的人的本命（相当于放了对应灵石、打到想要的那种）
+    const xid = GF.newInst(base, lines, socks); stampEl(xid, el);   // 测试配装：五行直接定成穿的人的本命（相当于放了对应灵石、打到想要的那种）
     return { xid, base, lines, socks }; }
   // 穿上（照 r489 的 wear：增量加减，不走 equipItem 的等级挡和换装面板）
   function wearHero(id) { const h = S.hero, it = ITEM_DB[id], sl = it.slot; h.equip = h.equip || {}; h.bag = h.bag || {}; const old = h.equip[sl]; if (old === id) return;
@@ -129,12 +71,12 @@
     if (e[sl]) h.bag[e[sl]] = (h.bag[e[sl]] || 0) + 1; e[sl] = id; if ((h.bag[id] || 0) > 0) { h.bag[id]--; if (h.bag[id] <= 0) delete h.bag[id]; } }
   function outfit(qk) { const q = QUAL[qk] || QUAL.purple, GF = window.GEARFUSE, CR = window.CRAFT, h = S.hero, out = {};
     if (!GF || !GF.newInst) { // newInst 不在 GEARFUSE 导出里时，用 r467 同样的记法登记
-      GF.newInst = function (base, s, k, ly) { h.fgn = (h.fgn || 0) + 1; const xid = base + '~' + h.fgn; h.fg = h.fg || {}; h.fg[xid] = { b: base, m: 1, s: s.map(l => l[0] + ':' + l[1]), k: k || 0, ly: ly || null, v: 467 }; CR.reg(xid, true); return xid; }; }
+      GF.newInst = function (base, s, k) { h.fgn = (h.fgn || 0) + 1; const xid = base + '~' + h.fgn; h.fg = h.fg || {}; h.fg[xid] = { b: base, m: 1, s: s.map(l => l[0] + ':' + l[1]), k: k || 0, v: 467 }; CR.reg(xid, true); return xid; }; }
     h.gems = h.gems || {}; h.refine = h.refine || {}; h.bag = h.bag || {};
     for (const who of Object.keys(ROOT)) { out[who] = [];
-      for (const sl of SLOTS) { const p = makePiece(who, sl, q); if (!p.xid) continue; 
+      for (const sl of SLOTS) { if (who==='luochen' && sl==='weapon') { R818.bind(); out[who].push({sl,id:R818.ID,lines:[],socks:R818.slots()}); continue; } const p = makePiece(who, sl, q); if (!p.xid) continue; 
         try { CR.setRefine(p.xid, q.ref); } catch (e) {}
-        h.gems[p.xid] = Array.from({ length: p.socks }, () => ROOT[who] + q.gem);
+        h.gems[p.xid] = Array.from({ length: p.socks }, () => GF.presetOrb(ROOT[who], q.gem, sl));
         if (who === 'hero') wearHero(p.xid); else wearAlly(who, p.xid);
         out[who].push({ sl, id: p.xid, name: ITEM_DB[p.xid].name, lines: p.lines, socks: p.socks }); } }
     try { GF.heroSync(); } catch (e) {}
@@ -212,7 +154,6 @@
     // 2) 被控 / 跪伏：林雪冰心
     if (who === 'linxue' && mpOk('bingxin') && hs.some(u => ctrl(u) && u !== P)) return R('bingxin', null, '解控');
     if (who === 'linxue' && mpOk('bingxin') && M && M.p5 && M.p5.bowNext) return R('bingxin', null, '预防跪伏');
-    if (who === 'linxue' && mpOk('bingxin') && M && M.p5 && M.p5.night && (b.heroes || []).some(u => u.alive && u._r666kneel)) return R('bingxin', null, '扶起跪伏');   // R739b
     // 2.4) 进 P2 第一回合禁疗（首领出第一把剑才解除；暴怒把全队血设成 20）：治疗、吃药都没用 → 护命 / 替命 / 防御撑过去
     if (M && M.noheal) { const lo = hs.slice().sort((a, c) => a.hp - c.hp)[0];
       if (!(P.buffs && P.buffs.def)) return R('def', null, '禁疗：防御');
@@ -251,7 +192,7 @@
     if (ph !== 'P1' || (M && M.tide > .3)) {
       if (who === 'hero' && mpOk('huti') && !hs.some(u => hasBx(u, 'dr'))) return R('huti', null, '护体');
       if (who === 'shenle' && mpOk('yinzhang') && !hs.some(u => hasBx(u, 'hs')) && hs.filter(u => pct(u) < .8).length >= 2) return R('yinzhang', null, '音障');
-      if (who === 'linxue' && mpOk('shuangjia') && !hs.some(u => hasBx(u, 'dr')) && ph !== 'P2') return R('shuangjia', null, '霜甲'); }
+      if (who === 'linxue' && mpOk('shuangjia') && !hs.some(u => u._r785Ice) && ph !== 'P2') return R('shuangjia', null, '霜甲'); }
     // 君臣同命：被绑的人吃到增益 / 护命就解印
     if (M && M.p5 && M.p5.bind && M.p5.bind.h && M.p5.bind.h.alive && can(o, 'r666_hm') && !M.p5.bind.h._r666hm) return R('r666_hm', null, '护命解君臣印');
     // 7) 必杀（怒气满）——托玺里云霆的九天神雷是打断技，窗口外别放
@@ -275,7 +216,7 @@
     if (M && M.p4) { const H = M.p4.heads.filter(h => h.alive); const neck = H.find(h => h._r666h.kind === 'neck' && (elOf(P) === 'huo' || elOf(P) === 'shui' || who === 'yunting'));
       pick = neck || H.find(h => h._r666h.kind === 'hun') || null; }
     const sols = enemies.filter(u => !isYws(u) && !u._r666h && u !== bound);
-    if (!pick && sols.length) { const pr = u => (u._r666s && u._r666s.guard ? -1 : null) ?? (u._r689 && ({ wu: 0, xw: 1, pan: 2, suo: 3, qi: 4, zu: 5 })[u._r689.t]) ?? (u._r666s && ({ wuzhu: 0, xiaowei: 1, mingpan: 2, suohun: 3, qi: 4, zu: 5 })[u._r666s.ct]) ?? 6;
+    if (!pick && sols.length) { const pr = u => (u._r689 && ({ wu: 0, xw: 1, pan: 2, suo: 3, qi: 4, zu: 5 })[u._r689.t]) ?? (u._r666s && ({ wuzhu: 0, xiaowei: 1, mingpan: 2, suohun: 3, qi: 4, zu: 5 })[u._r666s.ct]) ?? 6;
       pick = sols.slice().sort((a, c) => pr(a) - pr(c) || a.hp - c.hp)[0]; }
     if (!pick) pick = tideLocked ? (sols[0] || e) : e;
     const D = DMG[who] || { one: [], all: [] };
@@ -294,7 +235,6 @@
     let d; try { d = BAD && BAD.has('__all') ? { k: 'def', why: '都出不去' } : decide(b, P); if (BAD && BAD.has(d.k) && d.k !== 'def') d = { k: BAD.has('atk') ? 'def' : 'atk', t: d.t, why: d.why + '→退回' }; } catch (er) { console.warn('R737 decide', er); d = { k: 'atk', t: null, why: 'ERR' }; }
     BUSY = true; ST.acts = (ST.acts || 0) + 1; ST.byK[d.k] = (ST.byK[d.k] || 0) + 1;
     lg('act', phaseOf(b), P.name, d.k, d.t ? d.t.name : '', d.why, Math.round(P.hp) + '/' + P.maxhp, Math.round(P.mp));
-    if (d.k === 'r681hh' && !d.ally) d.ally = (b.heroes || []).find(u => !u.alive && !u._r666dead);   // R739b：两人倒地时回魂引要点选目标（r681pick），测试 AI 没给目标会卡死在点选
     if (d.ally) b.__r681ally = d.ally;
     if (d.t && d.t.alive) b.__picked = d.t; else if (SINGLE.has(d.k)) { const t = b.enemies.find(u => u.alive && !u._r731sw && u !== (b._r666 && b._r666.p5 && b._r666.p5.bind && b._r666.p5.bind.m)); if (t) b.__picked = t; }
     if (d.k === 'item') { ST.items++; }
@@ -359,7 +299,7 @@
     buildGear();
     // 五人入队；出战阵容（游戏规矩：index.html「出战阵容：五人选三」——叶孤星必定出战 + 两位队友；洛尘出战每场要扣好感）
     S.party = ['yunting', 'linxue', 'shenle', 'luochen']; S.lineup = lineup.slice(0, 2);
-    F.q406_gift = 1; F.yt_jiutian = 1; F.lc_bond = Math.max(F.lc_bond || 0, 100);
+    F.r854Awake=1; F.q406_gift = 1; F.yt_jiutian = 1; F.lc_bond = Math.max(F.lc_bond || 0, 100);
     // 29 级
     { let n = 0; while (h.lv < LV && n++ < 80) gainExp(expNeed(h.lv) - h.exp + 1); }
     // 技能：29 级该会的都会（叶孤星剑诀、辅助自动领悟；秘传按书学齐），重数：秘传 3～4、其余 3
@@ -370,7 +310,7 @@
     for (const id of h.skills) setT('hero', id, 3); for (const id of ['dianxing', 'qunxing', 'shaxing']) for (const w of ['yunting', 'linxue']) setT(w, id, 3);
     for (const who in SKX) for (const id in SKX[who]) setT(who, id, SKX[who][id].kind === 'mi' ? 3 : 3);
     for (const id of ['qingxin']) setT('shenle', id, 3); for (const id of ['jinwu', 'zhouye']) setT('luochen', id, 3);
-    for (const k of MI4) S.skillLv[k] = 4; for (const k of ['hero.jueying', 'hero.xingyun']) S.skillLv[k] = 4;
+    for (const k of MI4) S.skillLv[k] = Math.min(4,R854.cap(...k.split("."))); for (const k of ['hero.jueying', 'hero.xingyun']) S.skillLv[k] = 4;
     // 装备
     ST.outfit = outfit(qk);
     // 丹药：打到六层的正常玩家身上大概有这些

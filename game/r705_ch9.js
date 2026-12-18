@@ -10,7 +10,7 @@
 //   9-8 演武广场：玩家操作云霆打林雪（教学战：紫云护罩只护正面 → 云雷踏影绕后；可跳过）
 //   9-9 演武广场：叶孤星打洛尘（必败战：剑气凝滞散掉、左眼一点金光、时空停滞、吞噬之力护主、一掌拍飞；洛尘这一招不弹招名）
 //   9-10 赵师弟（赵鸿轩）嘲讽，云霆一道雷霆剑气劈在他脚前，吓瘫
-//   9-11 回去路上洛尘宽慰 → 夜，居室，星旋先损后劝 →「第九章 · 万宝谷 完」→ 任务栏「第十章 · 青云问茶（制作中）」
+//   9-11 回去路上洛尘宽慰 → 夜，居室，星旋先损后劝 →「第九章 · 万宝谷 完」→ 任务栏「第十章 · 青云问茶：回青竹小院见洛尘」
 // 进度 S.flags.c9：0 未开始 1 去大殿 2 去万宝谷 3 进宝库 4 回小院 5 去演武广场 6 夜（居室） 7 本章完
 // 地图（万宝谷两张）在 r704_wbg.js。台词初稿另导出《第九章台词_待润色_1211.md》（之后 Gemini 润色）。配音这一章先不做。
 (function () {
@@ -56,24 +56,25 @@
   ];
   const PILLS = {
     p_huihun_ling: { name: '回魂丹', cat: '丹药', price: 0, xs: 8, use: 'heal', hp: 0, mp: 9999, desc: '回满灵力。行囊里随时可服；战斗中点「道具」，出手的人灵力不到三成时先服这一颗。（不是救命的回魂续命丹）' },
-    p_cuihun: { name: '淬魂丹', cat: '丹药', use: 'exp', price: 0, xs: 30, desc: '淬炼神魂、提升引魂修为的丹药。在行囊里服下，修为大涨一截。' },
+    p_cuihun: { name: '淬魂丹', cat: '丹药', use: 'exp', price: 0, xs: 30, desc: '每颗增加当级修为的15%，塔六首通前限服3颗，受历练上限限制。' },
     p_shengling: { name: '生灵造化丹', cat: '丹药', price: 0, xs: 50, use: 'heal', hp: 99999, mp: 0, desc: '气血回满。行囊里随时可服；战斗中点「道具」，出手的人气血不到三成时先服这一颗。引魂境里再重的伤，一颗便好。' },
   };
-  const PRICE = { w_hanyue: 10, w_tianshuang: 55, w_yanhuo: 55, w_jinglei: 60, a_yunlei_wb: 70, w_zidianqs: 230, a_xuanwu: 400, w_cangqiong: 1000 };
+  const PRICE = { q_yu: 8, w_hanyue: 10, w_tianshuang: 55, w_yanhuo: 55, w_jinglei: 60, a_yunlei_wb: 70, w_zidianqs: 230, a_xuanwu: 400, w_cangqiong: 1000 };
   function regItems() {
     if (typeof ITEM_DB === 'undefined') return;
     for (const [id, name, slot, wx, lv, st, desc] of GEAR) { if (ITEM_DB[id] && !ITEM_DB[id].r705) continue;
       ITEM_DB[id] = Object.assign({ name, slot, price: 0, xs: PRICE[id], sell: 200 + lv * 20, lvReq: lv, wx, r389: 1, r705: 1, _lv10: 1, desc: desc + '（需要 ' + lv + ' 级）' }, st);   // _lv10：这里写的已经是新等级表（一境十级）上的数字，r405 不用再换算
+      if (id==='w_tianshuang') ITEM_DB[id].set389='ningshuang';
       try { if (wx && window.WX5 && WX5.GEAR) WX5.GEAR[id] = wx; } catch (e) {} }
     for (const id in PILLS) if (!ITEM_DB[id]) ITEM_DB[id] = Object.assign({ sell: 0, r705: 1 }, PILLS[id]);
   }
   regItems();
   // 秘传书（林雪、神乐的）在宝库也有：只收 100 悬赏点，不要灵石（和典籍阁二选一）
   const VAULT_BOOKS = () => { try { return Object.keys(ITEM_DB).filter(id => /^bk_(linxue|shenle)_/.test(id) && ITEM_DB[id].cat === '秘传'); } catch (e) { return []; } };
-  const VAULT_IDS = () => ['p_huihun_ling', 'p_cuihun', 'p_shengling', 'w_hanyue', 'w_tianshuang', 'w_yanhuo', 'w_jinglei', 'a_yunlei_wb', 'w_zidianqs', 'a_xuanwu', 'w_cangqiong', ...VAULT_BOOKS()].filter(id => ITEM_DB[id]);
+  const VAULT_IDS = () => ['q_yu', 'p_huihun_ling', 'p_cuihun', 'p_shengling', 'w_hanyue', 'w_tianshuang', 'w_yanhuo', 'w_jinglei', 'a_yunlei_wb', 'w_zidianqs', 'a_xuanwu', 'w_cangqiong', ...VAULT_BOOKS()].filter(id => ITEM_DB[id]);
   // 淬魂丹：行囊里点「使用」→ 涨一截经验
   try { if (typeof useItemOn === 'function') useItemOn = (o => function (id) { if (id !== 'p_cuihun') return o.apply(this, arguments);
-      if (typeof battle !== 'undefined' && battle) { toast('战斗中不能服用', 1400); return; } take('p_cuihun'); const n = Math.round((typeof expNeed === 'function' ? expNeed(S.hero.lv) : 2000) * .6);
+      if (typeof battle !== 'undefined' && battle) { toast('战斗中不能服用', 1400); return; } const n=R854.pill();if(!n)return;take('p_cuihun');
       try { gainExp(n); } catch (e) {} snd('jingle_levelup', .8); toast('淬魂丹化开：修为 +' + n, 2200); })(useItemOn); } catch (e) {}
   // 战斗里点「道具」：出手的人气血不到三成先服生灵造化丹，灵力不到三成先服回魂丹（其余照旧：回春丹 / 大还丹 / 有人倒下时回魂续命丹）
   try { if (typeof useBattleItem === 'function') useBattleItem = (o => async function (P) { const b = battle, h = S.hero;
@@ -100,7 +101,7 @@
   try { if (typeof doHeroAction === 'function') doHeroAction = (o => async function (k) { const b = battle, P = b && b.P;
       const r = await o.apply(this, arguments);
       try { if (k === 'yunlei' && P && P.ally === 'yunting' && F().c9_yunlei && window.GEAR5 && b && battle === b) { const s = GEAR5.SETS.find(x => x.id === 'yunlei'); const t = (b.enemies || []).filter(e => e.alive)[0];
-          if (s && GEAR5.setState('yunting', s).on && t && !b._c9noExtra) { floatText(t.x, t.y - t.h - 50, '雷影', '#d8ccff', 34); const { d, crit } = dmgCalc(P, t, .6, .1); applyDamage(t, d, crit); } } } catch (e) {}
+          if (s && GEAR5.setState('yunting', s).on && t && !b._c9noExtra) { floatText(t.x, t.y - t.h - 50, '雷影', '#d8ccff', 34); R854.thunder(P,t); } } } catch (e) {}
       return r; })(doHeroAction); } catch (e) {}
 
   // ---------------- 地图上的演出：吞噬光流、冰爆、落雷、光柱、裂痕 ----------------
@@ -238,7 +239,7 @@
       '林雪：万宝谷……弟子还从没进去过。',
       '剑尘：从演武广场西边碑台旁的山道上去。谷口有人守着，这块令牌拿去，他们自会放行。']);
     give('k_wbg_token'); await itemGet([{ icon: 'item:k_wbg_token', name: '万宝谷令牌', count: '×1', desc: ITEM_DB.k_wbg_token.desc }]);
-    drop(jc); castIn(); focus(); F().c9 = 2; quest('万宝谷：从演武广场西侧山道去万宝谷'); save();
+    drop(jc); castIn(); focus(); F().c9 = 2; R854.story("merit",1700); quest('万宝谷：从演武广场西侧山道去万宝谷'); save();
     try { R704.ensure('wbg_gate'); } catch (e) {}
   }
   try { const n = (TMAPS.tj_hall.npcs || []).find(n => /叶擎苍/.test(n.name || '')); if (n) n.cond = (o => () => c9() !== 1 && (!o || o()))(n.cond); } catch (e) {}   // 剑尘核账那一场宗主不在殿里
@@ -264,7 +265,7 @@
     await L(['石门前，白袍老者闭目盘坐，周身气息与整座山谷融成一片。',
       '叶孤星：弟子叶孤星，奉剑尘长老之命，前来宝库兑换宝物。']);
     R704.ST.elderAwake = true; await wait(500);
-    await L(['守门长老：你们就是这一次去宗门大比的三个小家伙？',
+    await L(['守门长老：你们就是这一次去宗门大比的十人里，最年轻的三个小家伙？',
       '林雪：是。',
       '守门长老：令牌。',
       '白袍老者接过令牌看了一眼，又递了回来。',
@@ -317,7 +318,7 @@
     await L(['叶擎宇：剩下那三百点，是宗门另给孤星记的。往后想换什么，随时来找我。',
       '叶擎宇：还有——回去见了你父亲，让他有空多来看看我。我在这宝库里，着实有些寂寞。',
       '叶孤星：孤星一定把话带到。']);
-    castIn(); focus(); F().c9 = 4; quest('万宝谷：回青竹小院（叔祖处可随时兑换宝物）'); save();
+    castIn(); focus(); F().c9 = 4; R854.story("vault",2000); quest('万宝谷：回青竹小院（叔祖处可随时兑换宝物）'); save();
     const k = await choose('叔祖：要不要现在就挑一样？', ['看看宝库清单（悬赏点兑换）', '先回去']);
     if (k === 0) await openVault();
   }
@@ -563,7 +564,7 @@
       '叶孤星翻身坐起，盘膝运转九曜剑典。识海之中，三颗星曜静静流转，比白日更亮了几分。']);
     drop(xx); focus(); await fadeOut(700);
     await bigTitle('第九章 · 万宝谷', '完', 2400);
-    F().c9 = 7; quest('第十章 · 青云问茶（后续剧情制作中）'); SET_TOD('');
+    F().c9 = 7; R854.story("c9",3000); quest('第十章 · 青云问茶：回青竹小院见洛尘'); SET_TOD('');
     busy.skip = true; await goMapPx('qingzhu_court', 1088, 700, 'down'); busy.skip = false; await fadeIn(500); save();
   }
 
@@ -687,7 +688,7 @@
     R.unshift([/万宝谷：进石门/, () => ({ map: 'wbg_vault' })]);
     R.unshift([/万宝谷：回青竹小院|第九章 · 万宝谷：回青竹小院/, () => ({ map: 'qingzhu_court' })]);
     R.unshift([/万宝谷：去演武广场/, () => ({ map: 'tj_front' })]);
-    R.unshift([/第十章 · 青云问茶/, () => ({ map: 'qingzhu_court' })]);   // 占位任务：点了领回小院（下一章从这里开）
+    R.unshift([/第十章 · 青云问茶/, () => ({ map: 'qingzhu_court' })]);   // 第十章从小院接续
   } } catch (e) {}
 
   // ---------------- 测试面板：第九章各节点 ----------------

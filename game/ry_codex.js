@@ -7,6 +7,10 @@ window.CODEX_DRAGON_RIG=[{"path":[[190,260],[290,231],[350,295],[380,371],[435,3
   const M = () => metaP || (metaP = fetch('ryx_assets/meta.json').then(r => r.json()).then(m => (meta = m)));
   const page = i => pages[i] || (pages[i] = load('ryx_assets/p' + i + '.webp'));
   const wpage = i => wpages[i] || (wpages[i] = load('ryx_assets/w' + i + '.webp'));
+  window.RYX_RELEASE = () => {
+    pages.length = wpages.length = 0;
+    R846Memory.purge(cut);
+  };
   window.RYX_IMG = async file => {
     await M();
     const m = file.match(/^assets\/v21\/white_(\d+)\.webp$/);
@@ -14,7 +18,7 @@ window.CODEX_DRAGON_RIG=[{"path":[[190,260],[290,231],[350,295],[380,371],[435,3
     const k = meta.files[file]; if (!k) throw new Error('素材缺失：' + file);
     if (cut[k]) return cut[k];
     const [p, x, y, w, h] = meta.atlas[k], im = await page(p);
-    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, x, y, w, h, 0, 0, w, h);
+    const c = R846Memory.region(im, x, y, w, h);
     return (cut[k] = c);
   };
   // 第 i 帧凝光：与原版 drawImage(frame, 0, 0) 同位置
@@ -30,7 +34,22 @@ window.CODEX_DRAGON_RIG=[{"path":[[190,260],[290,231],[350,295],[380,371],[435,3
  if(window.CODEX_LUOCHEN_RIYUE?.status)throw new Error('请在上一招结束后加载 v11');
  const root=new URL('.',location.href),images={dragons:[],rig:[]};
  let loaded=null,session=null,serial=0;
- const RULES=Object.freeze({damageMultiplier:1.8,gaugeDelay:60,healFraction:.15,rageCost:100});
+ function releaseArt(){
+   if(session || !loaded)return;
+   const owner=loaded;
+   owner.then(()=>{
+     if(session || owner!==loaded)return;
+     loaded=null;
+     for(const k in images)delete images[k];
+     images.dragons=[];images.rig=[];
+     GOLD_TEXTURES.clear();
+     eyeDetailLayers=eyeRealmSurface=openingPortraitV21Surface=openingSurfaces=v22EyeTransitionSurfaces=null;
+     RYX_RELEASE();
+     if(window.FXW)delete FXW.st.ry;
+   },()=>{});
+ }
+ R846Memory.onSkillEnd('ry',releaseArt);
+ const RULES=Object.freeze({damageMultiplier:1.8,gaugeDelay:40,healFraction:.12,rageCost:100});
  function emit(name,detail){if(detail&&typeof detail.t==='number')detail={...detail,legacyTime:detail.t,t:typeof detail.actualTime==='number'?detail.actualTime:publicClock(detail.t)+4000};window.dispatchEvent(new CustomEvent('codex-riyue',{detail:{event:name,...detail}}))}
  function loadImage(file){return RYX_IMG(file)}
  function preload(){if(loaded)return loaded;loaded=(async()=>{for(const name of ['sun','moon','eyes','thunder_burst'])images[name]=await loadImage(name==='eyes'?'assets/eyes_backdrop.png':name==='sun'?'assets/sun_v6.png':name==='moon'?'assets/moon_v7.png':'assets/'+name+'.png');for(const name of ['orb','beam'])images[name]=await loadImage('assets/layers/'+name+'.webp');await Promise.all(RIG.map(async(r,k)=>{const layerNames=['body',...r.layers.map(l=>l.name),'fire'];images.rig[k]={};await Promise.all(layerNames.map(async name=>images.rig[k][name]=await loadImage('assets/rig/'+String(k).padStart(2,'0')+'_'+name+'.webp')));images.dragons[k]=true;emit('loading',{loaded:images.dragons.filter(Boolean).length,total:5})}));images.beam=purpleImpact(images.beam);prepareMeshCoverage();await preloadOpening();await preloadCondensation();return images})().catch(e=>{loaded=null;throw e});return loaded}
@@ -252,7 +271,7 @@ function prepareContinuousGeometry(k,t,bs){
 function animateGeometry(layer,k,t,bs){if(k===2||k===3){prepareContinuousGeometry(k,t,bs);return layer.verts;}return rawAnimateGeometry(layer,k,t,bs);}
 function makeGPU(){try{const cv=document.createElement('canvas');cv.width=meshSurface.width;cv.height=meshSurface.height;const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!gl||!gl.createShader)return null;
  const sh=(type,s)=>{const o=gl.createShader(type);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o},p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;attribute vec2 uv;attribute float along;varying vec2 v;varying float uBody;void main(){v=uv;uBody=along;gl_Position=vec4((a.x+96.0)/576.0-1.0,1.0-(a.y+82.0)/352.0,0.,1.);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;varying float uBody;uniform sampler2D tex;uniform float power;uniform float clock;void main(){vec4 c=texture2D(tex,v);float g=smoothstep(uBody,uBody+.18,(clock-7300.)/580.);float alpha=1.-smoothstep(1.-uBody,1.-uBody+.12,(clock-9100.)/580.);vec3 col=c.rgb/max(c.a,.001);float l=pow(max(col.r,max(col.g,col.b)),.72),h=pow(l,3.);vec3 gold=min(vec3(1.),vec3(75.,85.,105.)/255.+vec3(190.,185.,170.)/255.*l);float shine=pow(max(0.,sin(uBody*29.-clock*.007+v.y*3.)),14.)*.32;gold=min(vec3(1.),gold+shine*vec3(.65,.8,1.));float lightAlpha=.28+.24*l;c.rgb=mix(c.rgb,vec3(1.)*c.a*lightAlpha,g);c.a*=mix(1.,lightAlpha,g);gl_FragColor=c*(power*alpha);}'));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('shader link');gl.useProgram(p);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);const locA=gl.getAttribLocation(p,'a'),locUV=gl.getAttribLocation(p,'uv'),power=gl.getUniformLocation(p,'power'),clock=gl.getUniformLocation(p,'clock'),along=gl.getAttribLocation(p,'along'),vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.enableVertexAttribArray(locA);gl.enableVertexAttribArray(locUV);gl.vertexAttribPointer(locA,2,gl.FLOAT,false,20,0);gl.vertexAttribPointer(locUV,2,gl.FLOAT,false,20,8);gl.enableVertexAttribArray(along);gl.vertexAttribPointer(along,1,gl.FLOAT,false,20,16);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);let key=-1,textures=[];
- return {canvas:cv,draw(a,k,t,bs){if(key!==k){for(const tx of textures)gl.deleteTexture(tx);textures=GEOMS[k].map(l=>{const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,a.rig[k][l.name]);return tx});key=k}gl.uniform1f(clock,t);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);GEOMS[k].forEach((l,i)=>{gl.bindTexture(gl.TEXTURE_2D,textures[i]);gl.bufferData(gl.ARRAY_BUFFER,animateGeometry(l,k,t,bs),gl.DYNAMIC_DRAW);const valid=validTriangles(l);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,valid,gl.DYNAMIC_DRAW);gl.uniform1f(power,l.type==='fire'?.86+.14*Math.sin(t*.016)**2:1);gl.drawElements(gl.TRIANGLES,valid.length,gl.UNSIGNED_SHORT,0)})}};
+ return {canvas:cv,draw(a,k,t,bs){if(key!==k){for(const tx of textures)gl.deleteTexture(tx);textures=GEOMS[k].map(l=>{const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,R846Memory.source(a.rig[k][l.name]));return tx});key=k}gl.uniform1f(clock,t);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);GEOMS[k].forEach((l,i)=>{gl.bindTexture(gl.TEXTURE_2D,textures[i]);gl.bufferData(gl.ARRAY_BUFFER,animateGeometry(l,k,t,bs),gl.DYNAMIC_DRAW);const valid=validTriangles(l);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,valid,gl.DYNAMIC_DRAW);gl.uniform1f(power,l.type==='fire'?.86+.14*Math.sin(t*.016)**2:1);gl.drawElements(gl.TRIANGLES,valid.length,gl.UNSIGNED_SHORT,0)})}};
  }catch(e){return null}}
 let GPU=makeGPU();if(GPU)rendererName='WebGL spline skinning';
 function tri2d(c,im,layer,ia,ib,ic){const p=[ia,ib,ic].map(i=>layer.points[i]),q=[ia,ib,ic].map(i=>({x:layer.verts[i*5],y:layer.verts[i*5+1]})),[a,b,e]=p,[A,B,E]=q,den=(b.x-a.x)*(e.y-a.y)-(e.x-a.x)*(b.y-a.y);if(Math.abs(den)<.001)return;const aa=((B.x-A.x)*(e.y-a.y)-(E.x-A.x)*(b.y-a.y))/den,bb=((B.y-A.y)*(e.y-a.y)-(E.y-A.y)*(b.y-a.y))/den,cc=((E.x-A.x)*(b.x-a.x)-(B.x-A.x)*(e.x-a.x))/den,dd=((E.y-A.y)*(b.x-a.x)-(B.y-A.y)*(e.x-a.x))/den,cx=(A.x+B.x+E.x)/3,cy=(A.y+B.y+E.y)/3;
@@ -333,11 +352,11 @@ function goldRainV21(c,t,heroes){if(t<VFXFILM.dissolveStart||t>VFXFILM.healTime+
  function valid(s){return session===s && battle===s.b && s.b.state!=='end' && s.P.alive}
  function groundFor(b){const es=b.enemies.filter(u=>u.alive);const all=es.length?es:b.enemies;const anchor=all.reduce((a,u)=>!a||u.x<a.x?u:a,null);return {x:(anchor?anchor.x:W*.18)*960/W,y:(anchor?anchor.y:H*.78)*540/H}}
  function snapshot(b){return {state:b.state,heroes:b.heroes.map(u=>({name:u.name,hp:u.hp,maxhp:u.maxhp,rage:u.rage,buffs:{...u.buffs},alive:u.alive})),enemies:b.enemies.map(u=>({name:u.name,hp:u.hp,maxhp:u.maxhp,gauge:u.gauge,alive:u.alive}))}}
- function hit(s){if(s.hit||!valid(s))return;s.hit=true;s.ground=groundFor(s.b);const before=snapshot(s.b);for(const t of s.b.enemies.filter(u=>u.alive)){const {d}=dmgCalc(s.P,t,RULES.damageMultiplier,0);applyDamage(t,d,true,{pierce:true});if(t.alive){t.gauge=Math.max(0,(t.gauge||0)-RULES.gaugeDelay);floatText(t.x,t.y-t.h-42,'凝滞','#cdb8ff',30)}}
-  screenFlash('#ffffff',.38);S.shake=27;playSnd('sfx_beam');playSnd('sfx_boom');emit('damage',{id:s.id,t:s.t,before,after:snapshot(s.b)});
+ function hit(s){if(s.hit||!valid(s))return;s.hit=true;s.ground=groundFor(s.b);const before=snapshot(s.b);for(const t of s.b.enemies.filter(u=>u.alive)){const {d}=dmgCalc(s.P,t,RULES.damageMultiplier,0);applyDamage(t,d,true,{pierce:true});if(t.alive){R854.delay(t,RULES.gaugeDelay);floatText(t.x,t.y-t.h-42,'凝滞','#cdb8ff',30)}}
+  screenFlash('#ffffff',.38);S.shake=27;emit('damage',{id:s.id,t:s.t,before,after:snapshot(s.b)});
  }
- function heal(s){if(s.healed||!valid(s))return;s.healed=true;s.hide=false;s.P.pose=null;const before=snapshot(s.b);for(const u of s.b.heroes.filter(u=>u.alive)){healUnit2(u,u.maxhp*RULES.healFraction);if(u.buffs){u.buffs.stun=0;u.buffs.frozen=0;}u.frozenFx=0;}playSnd('sfx_heal');emit('heal',{id:s.id,t:s.t,before,after:snapshot(s.b)})}
- function finish(s,cancelled,reason){if(s.done)return;s.done=true;s.hide=false;s.P.pose=s.poseBefore;if(session===s)session=null;const i=FX.indexOf(s.fx);if(i>=0)FX.splice(i,1);emit(cancelled?'cancel':'complete',{id:s.id,t:s.t,actualTime:s.elapsed,reason,hit:s.hit,healed:s.healed,after:snapshot(s.b)});s.resolve({cancelled,hit:s.hit,healed:s.healed})}
+ function heal(s){if(s.healed||!valid(s))return;s.healed=true;s.hide=false;s.P.pose=null;const before=snapshot(s.b);for(const u of s.b.heroes.filter(u=>u.alive)){healUnit2(u,u.maxhp*RULES.healFraction);if(u.buffs){u.buffs.stun=0;u.buffs.frozen=0;}u.frozenFx=0;}emit('heal',{id:s.id,t:s.t,before,after:snapshot(s.b)})}
+ function finish(s,cancelled,reason){if(s.done)return;s.done=true;s.hide=false;s.P.pose=s.poseBefore;if(session===s)session=null;const i=FX.indexOf(s.fx);if(i>=0)FX.splice(i,1);emit(cancelled?'cancel':'complete',{id:s.id,t:s.t,actualTime:s.elapsed,reason,hit:s.hit,healed:s.healed,after:snapshot(s.b)});s.resolve({cancelled,hit:s.hit,healed:s.healed});releaseArt()}
 // V6: light the actual engine sprites, including private video-atlas frames and rigs.
 // One original draw per unit; capture only its image draws, never HUD/shadow rectangles.
 let enemyLightLayer=null,enemyRimLayer=null;
@@ -973,7 +992,7 @@ const V22_GOLD_SHADER_PATCH={
 };
 
 function perform(P){if(session)return Promise.reject(new Error('日月轮转正在播放'));const b=battle;if(!b||!b.heroes.includes(P)||!P.alive)return Promise.reject(new Error('施法者不在当前战斗中'));
-  return new Promise(resolve=>{const s={id:++serial,b,P,t:0,elapsed:0,hit:false,healed:false,hide:false,done:false,poseBefore:P.pose,resolve,ground:groundFor(b)};session=s;P.pose='ult';floatText(W*.5,H*.15,'日月轮转','#ead6ff',44);emit('start',{id:s.id,before:snapshot(b)});playSnd('sfx_charge');
+  return new Promise(resolve=>{const s={id:++serial,b,P,t:0,elapsed:0,hit:false,healed:false,hide:false,done:false,poseBefore:P.pose,resolve,ground:groundFor(b)};session=s;P.pose='ult';floatText(W*.5,H*.15,'日月轮转','#ead6ff',44);emit('start',{id:s.id,before:snapshot(b)});
    s.fx=addFx({life:FILM_V21.duration/1000,layer:1,update(f){if(!valid(s)){finish(s,true,'battle-ended-or-caster-unavailable');return;}s.elapsed=Math.min(FILM_V21.duration,f.t*1000);s.t=legacyClock(v21ToV11(s.elapsed));const pk=poseAt(visualTime(Math.max(0,s.t-INTRO)));if(pk>=0&&pk!==s.poseKey){s.poseKey=pk;S.shake=Math.max(S.shake||0,7);}s.hide=s.t>=INTRO&&s.t<FILM.partyReturn;if(s.t>=FILM.hitTime)hit(s);if(s.t>=FILM.healTime)heal(s);},draw(){render(s)},onEnd(){finish(s,false)}});
   });
  }
@@ -988,7 +1007,7 @@ function perform(P){if(session)return Promise.reject(new Error('日月轮转正�
   try{await preload();if(battle!==b||b.state==='end'||!P.alive)return false;
    if(b.onEvent&&await b.onEvent('before',b,k)==='cancel'){b.state='menu';b.menu=menu;return false;}
    if(battle!==b||b.state==='end'||!P.alive)return false;
-   P.rage=0;spent=true;result=await perform(P);
+   P.rage=0;spent=true;result = await (window.R763 ? R763.run(b,()=>perform(P)) : perform(P));
    if(battle===b&&b.state!=='end'){if(result.cancelled&&!result.hit&&!result.healed)P.rage=oldRage;P.pose=null;await afterAct();}return result;
   }catch(e){if(battle===b&&b.state!=='end'){if(!spent||!result){P.rage=oldRage;}P.pose=null;b.state='menu';b.menu=menu||{sel:null,sub:null};}emit('error',{message:e.message});toast('日月轮转未播放：'+e.message);return false;}finally{pending=false;}
  };

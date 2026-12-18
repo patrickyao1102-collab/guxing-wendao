@@ -9,6 +9,7 @@
   // R248：每人另有一条站立待机 6 帧（拨算盘、托盘张望、拢袖、别头发……），站着不动时播这条；林府两名家丁也走这一套
   const WI = {}; for (const k of ['keeper', 'tea_yellow', 'tea_green', 'tea_lotus', 'lin_slim', 'lin_stout']) { const im = new Image(); im.onload = () => { im._ok = 1; }; im.src = 'r246/wi_' + k + '.webp'; WI[k] = im; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} }
   const WS = {}; for (const k of ['keeper', 'tea_yellow', 'tea_green', 'tea_lotus', 'lin_slim', 'lin_stout']) { const im = new Image(); im.onload = () => { im._ok = 1; }; im.src = 'r246/ws_' + k + '.webp'; WS[k] = im; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} }
+  if (window.R840Sheets) R840Sheets.tea = WS;
   if (typeof window.NPC_WALK === 'function') { const NW = window.NPC_WALK;
     window.NPC_WALK = function (a, now) {
       try { const n = a.npc, im = n && n.ws && WS[n.ws];

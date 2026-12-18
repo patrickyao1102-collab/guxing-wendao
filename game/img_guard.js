@@ -20,12 +20,27 @@
     hold: () => !!(window.MAP_LOADING && MAP_LOADING()), fails: 0 };
   const ORG = (() => { try { return location.origin + '/'; } catch (e) { return '\u0000'; } })();
   function realSet(im, v) { desc.set.call(im, v); }
+  // R849 取消离场资源时也归还队列并发位，清除尚未开始的重试。
+  const active = new WeakMap(), retry = new WeakMap();
+  G.cancel = im => {
+    clearTimeout(retry.get(im)); retry.delete(im);
+    if (im.__q) {
+      const i = im.__q.indexOf(im);
+      if (i >= 0) im.__q.splice(i, 1);
+      im.__q = null;
+    }
+    const j = G.heavyQ.findIndex(pair => pair[0] === im);
+    if (j >= 0) G.heavyQ.splice(j, 1);
+    const done = active.get(im);
+    if (done) done(true);
+  };
   function track(im, v, tries) {
     G.pending++;
-    const done = ok => { im.removeEventListener('load', onL); im.removeEventListener('error', onE); G.pending--;
-      if (im.__heavy) { im.__heavy = false; G.heavyActive--; } if (im.__low) { im.__low = false; G.lowActive--; } pump(); if (!ok) G.fails++; };
+    const done = ok => { active.delete(im); im.removeEventListener('load', onL); im.removeEventListener('error', onE); G.pending--;
+      if (im.__heavy) { im.__heavy = false; G.heavyActive--; } if (im.__low) { im.__low = false; G.lowActive--; } pump(); if (!ok) { G.fails++; im._r849Failed?.(); } };
     const onL = () => done(true);
-    const onE = () => { if (tries < 5) { done(true); setTimeout(() => { const u = v + (v.includes('?') ? '&' : '?') + 'retry=' + (tries + 1); track(im, v, tries + 1); realSet(im, u); }, 400 * (tries + 1)); } else done(false); };
+    const onE = () => { if (tries < 5) { done(true); retry.set(im, setTimeout(() => { retry.delete(im); const u = v + (v.includes('?') ? '&' : '?') + 'retry=' + (tries + 1); track(im, v, tries + 1); realSet(im, u); }, 400 * (tries + 1))); } else done(false); };
+    active.set(im, done);
     im.addEventListener('load', onL); im.addEventListener('error', onE);
   }
   function start(im, v) { im.__q = null; track(im, v, 0); realSet(im, v); }

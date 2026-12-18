@@ -28,8 +28,8 @@
     if (it.k === 'item') { const c = id => { try { return itemCount(id) || 0; } catch (e) { return 0; } }, n = (S.hero.potions ?? 3) + c('p_big'), hh = c('p_huihun'), down = (b.heroes || []).some(u => !u.alive);
       return { on: n > 0 || (hh > 0 && down), note: '丹药 ×' + (n + hh) }; }
     if (it.k === 'flee') { const ok = fleeOK(b); return { on: ok, note: ok ? '野外可逃' : '此战不可逃' }; }
-    if (it.k === 'skill') return { on: true, note: '灵力 ' + Math.floor(P.mp || 0) };
-    if (it.k === 'def') return { on: true, note: '减伤·回灵' };
+    if (it.k === 'skill') return { on: true, note: P.ally==='luochen'&&window.R762 ? R762.label(P) : '灵力 ' + Math.floor(P.mp || 0) };
+    if (it.k === 'def') return { on: true, note: P.ally==='luochen'?'减伤':'减伤·回灵' };
     return { on: true, note: '' };
   }
   // ---------- 小图标（纯代码画）----------

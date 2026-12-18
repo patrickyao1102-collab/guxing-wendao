@@ -123,7 +123,7 @@
     return o.apply(this, arguments);
   })(useBtn);
   if (typeof useItemOn === 'function') useItemOn = (o => function (id) {
-    if (!isJT(id)) return o.apply(this, arguments);
+    if (!isJT(id)) return o.apply(this, arguments); if(S.hero.lv<11||!itemCount(id))return toast('需达到 11 级且持有秘卷',1800);
     if (typeof battle !== 'undefined' && battle) { toast('战斗中不能参悟', 1400); return; }
     if (!(S.party || []).includes('yunting')) { toast('这是云霆的秘传——等他入队再用', 1800); return; }
     try { closeMenu(); } catch (e) { S.menu = null; world.locked = false; }

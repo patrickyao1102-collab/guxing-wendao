@@ -33,7 +33,7 @@
   const C = {
     WL_RAGE: 100,                                   // 万籁归元：怒气 100
     FX_CD: 3, FX_COST: 30, FX_LV: 17,              // 风弦：指定队友立即行动，冷却 3 回合
-    HH_HP: .30, HH_COST: 40, HH_LV: 20,             // 回魂引：复活带 30% 气血，每场 1 次
+    HH_COST: 40, HH_LV: 20,             // 回魂引：复活带 30% 气血，每场 1 次
     YZ_DR: .15, YZ_N: 3,                            // 音障附带：受到伤害 -15%，3 回合
     TM_N: 3, TM_COST: 36, TM_LV: 22,                // 替命：3 回合
     XH_NOW: .10, XH_HOT: .06, XH_HOT_T: .01, XH_N: 3, XH_CD: 4, XH_COST: 30, XH_LV: 18,   // 雪落回春
@@ -43,7 +43,7 @@
 
   // ---------- 招表（进 SK4 的新招表：学会判断 / 秘传书 / 菜单 / 技能页都认它）----------
   X.shenle[ID.fx] = { name: '风弦', kind: 'aux', tag: '立即行动', cost: C.FX_COST, lv: LVC(C.FX_LV), max: 1, desc: '一弦急音催动一名队友（不能是自己）：他的行动条立刻拉满，下一个就由他出手（冷却三回合）', lore: '神乐把笛音吹得又急又亮，一缕看不见的弦风缠上同伴的脚下，推着他先一步出手——九音录里少有的「催」字诀。' };
-  X.shenle[ID.hh] = { name: '回魂引', kind: 'mi', tag: '复活', cost: C.HH_COST, lv: LVC(C.HH_LV), max: 1, desc: '笛音引魂归位：救起一名倒地队友，恢复 30% 气血（每场战斗限一次）', lore: '九音录的秘传。笛音顺着将散的魂一路寻过去，把人从门槛边上引回来。只能引一次——魂路走多了，吹笛的人自己也要迷在里头。' };
+  X.shenle[ID.hh] = { name: '回魂引', kind: 'mi', tag: '复活', cost: C.HH_COST, lv: LVC(C.HH_LV), max: 1, get desc(){return window.R831?.description('r681hh')||'基础治疗受治疗强度加成'}, lore: '九音录的秘传。笛音顺着将散的魂一路寻过去，把人从门槛边上引回来。只能引一次——魂路走多了，吹笛的人自己也要迷在里头。' };
   X.shenle[ID.tm] = { name: '心弦·替命', kind: 'mi', tag: '替命', cost: C.TM_COST, lv: LVC(C.TM_LV), max: 1, desc: '以心弦系住一名队友的命火：他下一次受到致死伤害时保留 1 点气血（持续到触发或三回合）', lore: '九音录的秘传。神乐把一根心弦系在同伴的命火上，那一下本该断命的伤落下来时，弦先断——人还站着，只剩一口气。弦只有一根，断了就没了。' };
   X.linxue[ID.xh] = { name: '雪落回春', kind: 'mi', tag: '回血', cost: C.XH_COST, lv: LVC(C.XH_LV), desc: '细雪落满全队：立刻回复 10% 气血，之后三回合每回合再回 6%（冷却四回合）', lore: '林雪的秘传。不是冻人的雪，是落在伤口上会化开的雪——雪落下，伤处一点点回暖。她说这一招是从冰心里倒着悟出来的。' };
   { const y = X.shenle.yinzhang; if (y) { y.tag = '护盾+加防'; y.desc = '无数音符结成音律之墙：全队护盾 25% 上限气血两回合，并全队受到伤害 -15% 三回合'; } }
@@ -60,7 +60,7 @@
         const i = out.indexOf('juan2'); out.splice(i < 0 ? out.length : i, 0, ...add.filter(id => ITEM_DB[id] && !out.includes(id))); } catch (e) {} return out; }; }
 
   // ---------- 技能页（星图剑谱）挂节点 ----------
-  const WL_NODE = { id: ID.wl, icon: 'jiuyinhe', short: '万籁归元', ult: true, name: '九音录·万籁归元', cost: '怒气 100', desc: '万籁归于一音：全队气血、灵力立刻回满，解除异常（倒地者不能复活）' };
+  const WL_NODE = { id: ID.wl, icon: 'jiuyinhe', short: '万籁归元', ult: true, name: '九音录·万籁归元', cost: '怒气 100', get desc(){return window.R831?.description('r681wl')||'基础治疗受治疗强度加成'} };
   try { const T = window.SKILL_TREE, col = (w, c) => T[w] && T[w].cols.find(x => x[0] === c);
     const mS = col('shenle', '秘传'), fS = col('shenle', '辅助'), mL = col('linxue', '秘传');
     if (mS && !mS[1].some(n => n.id === ID.wl)) { const i = mS[1].findIndex(n => n.id === 'ult'); mS[1].splice(i + 1, 0, WL_NODE); mS[1].push({ id: ID.tm, icon: 'yinzhang', short: '替命' }, { id: ID.hh, icon: 'qxq', short: '回魂引' }); }
@@ -126,19 +126,19 @@
   // ---------- 出招 ----------
   const clearBad = u => { let n = 0; const bf = u.buffs || {}; for (const k of ['stun', 'frozen', 'burn']) if (bf[k]) { bf[k] = 0; n++; } if (u.frozenFx) { u.frozenFx = 0; n++; } if (u._r666kneel) { u._r666kneel = 0; n++; } return n; };
   A[ID.wl] = async function (P) { P.rage = 0;
-    await FX.wanlai(P, () => { for (const u of heroes()) { const h = u.maxhp - u.hp, m = u.maxmp - u.mp; u.hp = u.maxhp; u.mp = u.maxmp; const c = clearBad(u);
+    await FX.wanlai(P, () => { for (const u of heroes()) { const h = R831.gain(P,u,'r681wl'), m = u.maxmp - u.mp; u.hp += h; u.mp = u.maxmp; const c = clearBad(u);
         ft(u, '+' + Math.round(h), '#7dffa8', 44); ft(u, '气血灵力全满', '#fff4d8', 28, 40); if (c) ft(u, '净化', '#e8fff4', 28, 74); LOG.push(['wl', u.name, Math.round(h), Math.round(m), c]); } }); };
   A[ID.fx] = async function (P) { const b = B(); let u = b && b.__r681ally; if (b) b.__r681ally = null; if (!u || !u.alive || u === P) u = heroes().filter(x => x !== P).sort((a, c) => c.atk - a.atk)[0];
     if (!u) return; P._r681cdFx = C.FX_CD + 1;
     await FX.fengxian(P, u, () => { u.gauge = 999; ft(u, '立即行动', '#bff0ff', 38); LOG.push(['fx', u.name]); }); };
   A[ID.hh] = async function (P) { const b = B(); let u = b && b.__r681ally; if (b) b.__r681ally = null; if (!u || !canRevive(u)) u = downed()[0];
     if (!u) return; if (b) b._r681hh = 1;
-    await FX.huihun(P, u, () => { if (!canRevive(u)) { ft(u, '魂已散', '#ff9a8a', 36); return; } u.alive = true; u.hp = Math.max(1, Math.round(u.maxhp * C.HH_HP)); u.pose = null; u.gauge = 0; u.hurt = 0; if (u.buffs) { u.buffs.stun = 0; u.buffs.frozen = 0; } u.frozenFx = 0;
+    await FX.huihun(P, u, () => { if (!canRevive(u)) { ft(u, '魂已散', '#ff9a8a', 36); return; } u.alive = true; u.hp = Math.max(1, R831.gain(P,u,'r681hh')); u.pose = null; u.gauge = 0; u.hurt = 0; if (u.buffs) { u.buffs.stun = 0; u.buffs.frozen = 0; } u.frozenFx = 0;
       ft(u, '回魂 +' + u.hp, '#e8fff4', 46); LOG.push(['hh', u.name, u.hp]); }); };
   A[ID.tm] = async function (P) { const b = B(); let u = b && b.__r681ally; if (b) b.__r681ally = null; if (!u || !u.alive) u = autoAlly(b);
     if (!u) return; await FX.timing(P, u, () => { u._r681tm = C.TM_N; ft(u, '心弦系命', '#ffe7b0', 38); LOG.push(['tm', u.name]); }); };
   A[ID.xh] = async function (P) { const v = C.XH_HOT + C.XH_HOT_T * (TIER('linxue', ID.xh) - 1); P._r681cd = C.XH_CD + 1;
-    await FX.xuehui(P, () => { for (const u of heroes()) { const h = Math.min(u.maxhp - u.hp, Math.round(u.maxhp * C.XH_NOW)); u.hp += h; u._r681hot = { n: C.XH_N, v }; ft(u, '+' + h, '#7dffa8', 42); ft(u, '回春', '#dff8ff', 28, 40); LOG.push(['xh', u.name, h]); } }); };
+    await FX.xuehui(P, () => { for (const u of heroes()) { const h = R831.amount(P,u,u.maxhp * C.XH_NOW); u.hp += h; u._r681hot = { n: C.XH_N, v }; ft(u, '+' + h, '#7dffa8', 42); ft(u, '回春', '#dff8ff', 28, 40); LOG.push(['xh', u.name, h]); } }); };
   // 音障：原演出 / 护盾不动，放完再加全队「受到伤害 -15%」
   { const o = A.yinzhang; if (o) A.yinzhang = async function (P) { const r = await o.apply(this, arguments); for (const u of heroes()) { (u.bx || (u.bx = {})).r681yz = { v: C.YZ_DR, n: C.YZ_N }; ft(u, '受伤 -' + Math.round(C.YZ_DR * 100) + '%', '#9fd3ff', 30, 70); } LOG.push(['yzdr']); return r; }; }
 
@@ -159,6 +159,7 @@
 
   // 要点选我方的招：cand 候选（min：候选多于几个才弹点选，否则直接用默认）
   const PICK = {
+    distortion: { title: '时空扭曲', hint: '点一名队友展开时空罩', min: 1, cand: () => heroes(), def: () => autoAlly(B()) },
     [ID.tm]: { title: '心弦 · 替命', hint: '点一名队友系上心弦', min: 1, cand: () => heroes(), def: () => autoAlly(B()) },
     [ID.fx]: { title: '风 弦', hint: '点一名队友（不能选神乐自己），让他立即行动', min: 1, cand: P => heroes().filter(u => u !== P), def: (P, c) => c[0] },
     [ID.hh]: { title: '回 魂 引', hint: '点一名倒地的队友，引魂救回', min: 1, cand: () => downed(), def: (P, c) => c[0] },
@@ -177,7 +178,7 @@
 
   // ---------- 秘传菜单：万籁归元紧跟寂灭仙曲；雪落回春冷却 ----------
   if (typeof window.MIZHUAN_LIST === 'function') { const o = window.MIZHUAN_LIST; window.MIZHUAN_LIST = function () { const L = o.apply(this, arguments); try { const b = B(), P = b && b.P; if (!P) return L; const who = P.ally || 'hero';
-      if (who === 'shenle') { const r = Math.floor(P.rage || 0), it = { k: ID.wl, name: '万籁归元', cost: 0, costLabel: '怒气 100', tag: '必杀', desc: '九音录·万籁归元：全队气血、灵力回满，解除异常（倒地者不复活）', disabled: r < C.WL_RAGE, why: '怒气不足（' + r + '/100）' };
+      if (who === 'shenle') { const r = Math.floor(P.rage || 0), it = { k: ID.wl, name: '万籁归元', cost: 0, costLabel: '怒气 100', tag: '必杀', desc: R831.description(ID.wl), disabled: r < C.WL_RAGE, why: '怒气不足（' + r + '/100）' };
         const i = L.findIndex(x => x.k === 'ult'); L.splice(i < 0 ? 0 : i + 1, 0, it); }
       for (const it of L) { if (it.k === ID.xh && P._r681cd > 0) { it.disabled = true; it.why = '冷却中（还剩 ' + P._r681cd + ' 回合）'; it.desc = X.linxue[ID.xh].desc + ' · 冷却中（还剩 ' + P._r681cd + ' 回合）'; } if (it.k === ID.tm) it.tag = '替命';
         if (it.k === ID.hh) { const b2 = B(); if (b2._r681hh) { it.disabled = true; it.why = '本场已用过（每场限一次）'; } else if (!downed().length) { it.disabled = true; it.why = '没有可救的倒地队友'; } } }
@@ -194,7 +195,7 @@
     try { if (b && wasRun && b.state === 'menu' && b.active && b.active.side === 'hero') { const u = b.active;
         if (u._r681cd > 0) u._r681cd--; if (u._r681cdFx > 0) u._r681cdFx--;
         if (u._r681tm > 0) { u._r681tm--; if (!u._r681tm) LOG.push(['tmEnd', u.name]); }
-        const h = u._r681hot; if (h && h.n > 0 && u.alive) { const v = Math.min(u.maxhp - u.hp, Math.round(u.maxhp * h.v)); u.hp += v; h.n--; ft(u, '+' + v, '#7dffa8', 38); ft(u, '回春', '#dff8ff', 26, 36); FX.xuehuiTick(u); LOG.push(['hot', u.name, v, h.n]); if (h.n <= 0) u._r681hot = null; } } } catch (e) { console.warn('R681 tick', e); }
+        const h = u._r681hot; if (h && h.n > 0 && u.alive) { const v = R831.amount('linxue',u,u.maxhp * h.v); u.hp += v; h.n--; ft(u, '+' + v, '#7dffa8', 38); ft(u, '回春', '#dff8ff', 26, 36); FX.xuehuiTick(u); LOG.push(['hot', u.name, v, h.n]); if (h.n <= 0) u._r681hot = null; } } } catch (e) { console.warn('R681 tick', e); }
     return r; })(updateBattle);
   drawBattle = (o => function () { o.apply(this, arguments); const b = B(); if (!b) return; const now = performance.now() / 1000;
     try { const c7 = window.R711 && R711.push(); try { for (const u of allHeroes()) if (u.alive && u._r681tm > 0) FX.timingMark(u, now); } finally { if (c7) R711.pop(); }

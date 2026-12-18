@@ -56,10 +56,10 @@
   tune(); setTimeout(tune, 3000); setTimeout(tune, 10000);
   // 第一次从塔下荒原进一层：先弹敌情
   if (typeof tileSetMap === 'function') tileSetMap = (o => function (name) { const prev = world && world.mapName, r = o.apply(this, arguments);
-    try { tune(); if (/^wyt_f1/.test(name) && prev === 'wyt_base' && !F().r536_f1intel && window.SAY_LATER) { F().r536_f1intel = 1;
+    try { tune(); if (/^wyt_f1/.test(name) && prev === 'wyt_base' && !R855.eligible() && !F().r536_f1intel && window.SAY_LATER) { F().r536_f1intel = 1;
       SAY_LATER(async () => {
-        await showPanel('万妖塔 · 第一层 · 彼岸花海', ['!推荐等级：12 级以上（不够也能进，打不动就回去练）', '本层怪物：花魇、梦傀、血蝶魂、花缚石狻猊（多属木）', '克制：金克木（星痕剑金纹）、火次克木（云霆）', '首领：绛蘅（木），在花海最深处', '这一层能找到：灵草、炼器材料、一两本秘籍、几件装备', '推荐装备：凝丹档（11 级）兵器、衣甲各一件以上，金性兵器最好；回春丹带足']);
-        await say('星旋', '记着：这层的东西全是木性，你那星痕剑换成金纹再走。打不动就退，塔又不会跑。');
+        await R855.intel();
+        await say('星旋', '这儿的花妖多属木。点左上角头像，星痕剑有金纹就选金。打不动就退，塔又不会跑。');
       }); } } catch (e) {}
     return r; })(tileSetMap);
 })();

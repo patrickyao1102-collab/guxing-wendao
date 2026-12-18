@@ -3,6 +3,7 @@
 //      → 竹丛边找到发抖的小仙鹤，喂灵谷安抚 → 它自己飞回灵兽苑 → 回去找饲养员 → 仙鹤认主 → 获得坐骑「九霄仙鹤」。
 // 仙鹤骑乘帧（Codex R106）画好之前，九霄仙鹤先收进行囊「坐骑」页，还不能骑。仙鹤用的是集市灵兽苑里那只会动的仙鹤原画。
 (function () {
+  if (window.GX_RELEASE) return; // R846 关闭认主及对应的寻鹤支线。
   if (typeof TMAPS === 'undefined' || !TMAPS.tj_market || !TMAPS.qingzhu_bamboo || typeof CXB2 === 'undefined') return;
   const F = () => S.flags || (S.flags = {});
   const st = () => F().crane || 0;

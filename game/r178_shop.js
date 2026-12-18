@@ -16,7 +16,8 @@
     return { keeper: 'r178/still_' + d[1] + '.webp', label: d[2], sign };
   };
   // 新丹药图标：按道具名认
-  const PILL = { '回春丹': 'p1', '大还丹': 'p2', '回灵丹': 'p3', '星华丹': 'p4', '月露灵草': 'p5', '玄魂丹': 'p6', '凝元丹': 'p7' };
+  const PILL = { '回春丹': 'p1', '大还丹': 'p2', '回灵丹': 'p3', '星华丹': 'p4', '月露灵草': 'p5', '玄魂丹': 'p6', '凝元丹': 'p7',
+    '回魂续命丹': 'p_huihun', '回魂丹': 'p_huihun_ling', '淬魂丹': 'p_cuihun', '生灵造化丹': 'p_shengling' };
   const PI = {}; for (const n in PILL) PI[n] = load('r178/pill_' + PILL[n] + '.webp');
   const pillOf = id => { try { const it = typeof ITEM_DB !== 'undefined' && ITEM_DB[id]; const im = it && PI[it.name]; return im && im.complete && im.naturalWidth ? im : null; } catch (e) { return null; } };
   window.R178_PILL = pillOf;

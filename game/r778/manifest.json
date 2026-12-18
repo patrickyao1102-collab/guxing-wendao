@@ -1,0 +1,1343 @@
+{
+  "assets": {
+    "frame": {
+      "file": "assets/ui/frame.png",
+      "px": [
+        288,
+        272
+      ],
+      "size": [
+        144,
+        136
+      ],
+      "mode": "nine",
+      "cap": [
+        56,
+        56,
+        56,
+        56
+      ],
+      "capPx": [
+        112,
+        112,
+        112,
+        112
+      ]
+    },
+    "paper_shadow": {
+      "file": "assets/ui/paper_shadow.png",
+      "px": [
+        288,
+        272
+      ],
+      "size": [
+        144,
+        136
+      ],
+      "mode": "nine",
+      "cap": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "capPx": [
+        80,
+        80,
+        80,
+        80
+      ]
+    },
+    "paper_edge": {
+      "file": "assets/ui/paper_edge.png",
+      "px": [
+        288,
+        272
+      ],
+      "size": [
+        144,
+        136
+      ],
+      "mode": "nine",
+      "cap": [
+        64,
+        24,
+        64,
+        24
+      ],
+      "capPx": [
+        128,
+        48,
+        128,
+        48
+      ]
+    },
+    "roll_large_head": {
+      "file": "assets/ui/roll_large_head.png",
+      "px": [
+        336,
+        78
+      ],
+      "size": [
+        168,
+        39
+      ],
+      "mode": "nine",
+      "cap": [
+        41,
+        0,
+        41,
+        0
+      ],
+      "capPx": [
+        82,
+        0,
+        82,
+        0
+      ]
+    },
+    "roll_large_tail": {
+      "file": "assets/ui/roll_large_tail.png",
+      "px": [
+        336,
+        78
+      ],
+      "size": [
+        168,
+        39
+      ],
+      "mode": "nine",
+      "cap": [
+        41,
+        0,
+        41,
+        0
+      ],
+      "capPx": [
+        82,
+        0,
+        82,
+        0
+      ]
+    },
+    "roll_small_head": {
+      "file": "assets/ui/roll_small_head.png",
+      "px": [
+        336,
+        66
+      ],
+      "size": [
+        168,
+        33
+      ],
+      "mode": "nine",
+      "cap": [
+        41,
+        0,
+        41,
+        0
+      ],
+      "capPx": [
+        82,
+        0,
+        82,
+        0
+      ]
+    },
+    "roll_small_tail": {
+      "file": "assets/ui/roll_small_tail.png",
+      "px": [
+        336,
+        66
+      ],
+      "size": [
+        168,
+        33
+      ],
+      "mode": "nine",
+      "cap": [
+        41,
+        0,
+        41,
+        0
+      ],
+      "capPx": [
+        82,
+        0,
+        82,
+        0
+      ]
+    },
+    "action_normal": {
+      "file": "assets/ui/action_normal.png",
+      "px": [
+        582,
+        148
+      ],
+      "size": [
+        291,
+        74
+      ],
+      "mode": "nine",
+      "cap": [
+        54,
+        29,
+        54,
+        29
+      ],
+      "capPx": [
+        108,
+        58,
+        108,
+        58
+      ]
+    },
+    "action_pressed": {
+      "file": "assets/ui/action_pressed.png",
+      "px": [
+        582,
+        148
+      ],
+      "size": [
+        291,
+        74
+      ],
+      "mode": "nine",
+      "cap": [
+        54,
+        29,
+        54,
+        29
+      ],
+      "capPx": [
+        108,
+        58,
+        108,
+        58
+      ]
+    },
+    "action_disabled": {
+      "file": "assets/ui/action_disabled.png",
+      "px": [
+        582,
+        148
+      ],
+      "size": [
+        291,
+        74
+      ],
+      "mode": "nine",
+      "cap": [
+        54,
+        29,
+        54,
+        29
+      ],
+      "capPx": [
+        108,
+        58,
+        108,
+        58
+      ]
+    },
+    "action_hover": {
+      "file": "assets/ui/action_hover.png",
+      "px": [
+        582,
+        148
+      ],
+      "size": [
+        291,
+        74
+      ],
+      "mode": "nine",
+      "cap": [
+        54,
+        29,
+        54,
+        29
+      ],
+      "capPx": [
+        108,
+        58,
+        108,
+        58
+      ]
+    },
+    "keeper_name": {
+      "file": "assets/ui/keeper_name.png",
+      "px": [
+        380,
+        126
+      ],
+      "size": [
+        190,
+        63
+      ],
+      "mode": "nine",
+      "cap": [
+        53,
+        27,
+        53,
+        27
+      ],
+      "capPx": [
+        106,
+        54,
+        106,
+        54
+      ]
+    },
+    "tab_idle": {
+      "file": "assets/ui/tab_idle.png",
+      "px": [
+        252,
+        132
+      ],
+      "size": [
+        126,
+        66
+      ],
+      "mode": "fixed"
+    },
+    "tab_active": {
+      "file": "assets/ui/tab_active.png",
+      "px": [
+        252,
+        132
+      ],
+      "size": [
+        126,
+        66
+      ],
+      "mode": "fixed"
+    },
+    "tab_pressed": {
+      "file": "assets/ui/tab_pressed.png",
+      "px": [
+        252,
+        132
+      ],
+      "size": [
+        126,
+        66
+      ],
+      "mode": "fixed"
+    },
+    "tab_disabled": {
+      "file": "assets/ui/tab_disabled.png",
+      "px": [
+        252,
+        132
+      ],
+      "size": [
+        126,
+        66
+      ],
+      "mode": "fixed"
+    },
+    "tab_hover": {
+      "file": "assets/ui/tab_hover.png",
+      "px": [
+        252,
+        132
+      ],
+      "size": [
+        126,
+        66
+      ],
+      "mode": "fixed"
+    },
+    "slot_normal": {
+      "file": "assets/ui/slot_normal.png",
+      "px": [
+        468,
+        224
+      ],
+      "size": [
+        234,
+        112
+      ],
+      "mode": "fixed"
+    },
+    "slot_selected": {
+      "file": "assets/ui/slot_selected.png",
+      "px": [
+        468,
+        224
+      ],
+      "size": [
+        234,
+        112
+      ],
+      "mode": "fixed"
+    },
+    "slot_disabled": {
+      "file": "assets/ui/slot_disabled.png",
+      "px": [
+        468,
+        224
+      ],
+      "size": [
+        234,
+        112
+      ],
+      "mode": "fixed"
+    },
+    "slot_pressed": {
+      "file": "assets/ui/slot_pressed.png",
+      "px": [
+        468,
+        224
+      ],
+      "size": [
+        234,
+        112
+      ],
+      "mode": "fixed"
+    },
+    "slot_frame": {
+      "file": "assets/ui/slot_frame.png",
+      "px": [
+        200,
+        156
+      ],
+      "size": [
+        100,
+        78
+      ],
+      "mode": "nine",
+      "cap": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "capPx": [
+        40,
+        40,
+        40,
+        40
+      ]
+    },
+    "slot_glow": {
+      "file": "assets/ui/slot_glow.png",
+      "px": [
+        264,
+        216
+      ],
+      "size": [
+        132,
+        108
+      ],
+      "mode": "nine",
+      "cap": [
+        48,
+        30,
+        48,
+        30
+      ],
+      "capPx": [
+        96,
+        60,
+        96,
+        60
+      ]
+    },
+    "minus_normal": {
+      "file": "assets/ui/minus_normal.png",
+      "px": [
+        88,
+        88
+      ],
+      "size": [
+        44,
+        44
+      ],
+      "mode": "fixed"
+    },
+    "minus_pressed": {
+      "file": "assets/ui/minus_pressed.png",
+      "px": [
+        88,
+        88
+      ],
+      "size": [
+        44,
+        44
+      ],
+      "mode": "fixed"
+    },
+    "minus_disabled": {
+      "file": "assets/ui/minus_disabled.png",
+      "px": [
+        88,
+        88
+      ],
+      "size": [
+        44,
+        44
+      ],
+      "mode": "fixed"
+    },
+    "minus_hover": {
+      "file": "assets/ui/minus_hover.png",
+      "px": [
+        88,
+        88
+      ],
+      "size": [
+        44,
+        44
+      ],
+      "mode": "fixed"
+    },
+    "plus_normal": {
+      "file": "assets/ui/plus_normal.png",
+      "px": [
+        88,
+        88
+      ],
+      "size": [
+        44,
+        44
+      ],
+      "mode": "fixed"
+    },
+    "plus_pressed": {
+      "file": "assets/ui/plus_pressed.png",
+      "px": [
+        88,
+        88
+      ],
+      "size": [
+        44,
+        44
+      ],
+      "mode": "fixed"
+    },
+    "plus_disabled": {
+      "file": "assets/ui/plus_disabled.png",
+      "px": [
+        88,
+        88
+      ],
+      "size": [
+        44,
+        44
+      ],
+      "mode": "fixed"
+    },
+    "plus_hover": {
+      "file": "assets/ui/plus_hover.png",
+      "px": [
+        88,
+        88
+      ],
+      "size": [
+        44,
+        44
+      ],
+      "mode": "fixed"
+    },
+    "quantity": {
+      "file": "assets/ui/quantity.png",
+      "px": [
+        288,
+        88
+      ],
+      "size": [
+        144,
+        44
+      ],
+      "mode": "nine",
+      "cap": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "capPx": [
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    "close_normal": {
+      "file": "assets/ui/close_normal.png",
+      "px": [
+        120,
+        120
+      ],
+      "size": [
+        60,
+        60
+      ],
+      "mode": "fixed"
+    },
+    "close_pressed": {
+      "file": "assets/ui/close_pressed.png",
+      "px": [
+        120,
+        120
+      ],
+      "size": [
+        60,
+        60
+      ],
+      "mode": "fixed"
+    },
+    "close_disabled": {
+      "file": "assets/ui/close_disabled.png",
+      "px": [
+        120,
+        120
+      ],
+      "size": [
+        60,
+        60
+      ],
+      "mode": "fixed"
+    },
+    "close_hover": {
+      "file": "assets/ui/close_hover.png",
+      "px": [
+        120,
+        120
+      ],
+      "size": [
+        60,
+        60
+      ],
+      "mode": "fixed"
+    },
+    "track": {
+      "file": "assets/ui/track.png",
+      "px": [
+        40,
+        320
+      ],
+      "size": [
+        20,
+        160
+      ],
+      "mode": "nine",
+      "cap": [
+        0,
+        16,
+        0,
+        16
+      ],
+      "capPx": [
+        0,
+        32,
+        0,
+        32
+      ]
+    },
+    "thumb": {
+      "file": "assets/ui/thumb.png",
+      "px": [
+        44,
+        184
+      ],
+      "size": [
+        22,
+        92
+      ],
+      "mode": "nine",
+      "cap": [
+        0,
+        10,
+        0,
+        10
+      ],
+      "capPx": [
+        0,
+        20,
+        0,
+        20
+      ]
+    },
+    "thumb_jade": {
+      "file": "assets/ui/thumb_jade.png",
+      "px": [
+        44,
+        44
+      ],
+      "size": [
+        22,
+        22
+      ],
+      "mode": "fixed"
+    },
+    "currency": {
+      "file": "assets/ui/currency.png",
+      "px": [
+        60,
+        68
+      ],
+      "size": [
+        30,
+        34
+      ],
+      "mode": "fixed"
+    },
+    "up": {
+      "file": "assets/ui/up.png",
+      "px": [
+        36,
+        36
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mode": "fixed"
+    },
+    "down": {
+      "file": "assets/ui/down.png",
+      "px": [
+        36,
+        36
+      ],
+      "size": [
+        18,
+        18
+      ],
+      "mode": "fixed"
+    },
+    "compare": {
+      "file": "assets/ui/compare.png",
+      "px": [
+        48,
+        28
+      ],
+      "size": [
+        24,
+        14
+      ],
+      "mode": "fixed"
+    },
+    "divider": {
+      "file": "assets/ui/divider.png",
+      "px": [
+        564,
+        28
+      ],
+      "size": [
+        282,
+        14
+      ],
+      "mode": "fixed"
+    },
+    "flourish": {
+      "file": "assets/ui/flourish.png",
+      "px": [
+        816,
+        36
+      ],
+      "size": [
+        408,
+        18
+      ],
+      "mode": "fixed"
+    },
+    "speech_flourish": {
+      "file": "assets/ui/speech_flourish.png",
+      "px": [
+        244,
+        36
+      ],
+      "size": [
+        122,
+        18
+      ],
+      "mode": "fixed"
+    },
+    "dial": {
+      "file": "assets/ui/dial.png",
+      "px": [
+        232,
+        232
+      ],
+      "size": [
+        116,
+        116
+      ],
+      "mode": "fixed"
+    },
+    "seal_blank": {
+      "file": "assets/ui/seal_blank.png",
+      "px": [
+        48,
+        76
+      ],
+      "size": [
+        24,
+        38
+      ],
+      "mode": "fixed"
+    },
+    "armory_tile": {
+      "file": "assets/shops/armory_tile.png",
+      "px": [
+        384,
+        384
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "mode": "repeat"
+    },
+    "armory_emblem": {
+      "file": "assets/shops/armory_emblem.png",
+      "px": [
+        160,
+        160
+      ],
+      "size": [
+        80,
+        80
+      ],
+      "mode": "fixed"
+    },
+    "medicine_tile": {
+      "file": "assets/shops/medicine_tile.png",
+      "px": [
+        384,
+        384
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "mode": "repeat"
+    },
+    "medicine_emblem": {
+      "file": "assets/shops/medicine_emblem.png",
+      "px": [
+        160,
+        160
+      ],
+      "size": [
+        80,
+        80
+      ],
+      "mode": "fixed"
+    },
+    "talismans_tile": {
+      "file": "assets/shops/talismans_tile.png",
+      "px": [
+        384,
+        384
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "mode": "repeat"
+    },
+    "talismans_emblem": {
+      "file": "assets/shops/talismans_emblem.png",
+      "px": [
+        160,
+        160
+      ],
+      "size": [
+        80,
+        80
+      ],
+      "mode": "fixed"
+    },
+    "herbs_tile": {
+      "file": "assets/shops/herbs_tile.png",
+      "px": [
+        384,
+        384
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "mode": "repeat"
+    },
+    "herbs_emblem": {
+      "file": "assets/shops/herbs_emblem.png",
+      "px": [
+        160,
+        160
+      ],
+      "size": [
+        80,
+        80
+      ],
+      "mode": "fixed"
+    },
+    "skills_tile": {
+      "file": "assets/shops/skills_tile.png",
+      "px": [
+        384,
+        384
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "mode": "repeat"
+    },
+    "skills_emblem": {
+      "file": "assets/shops/skills_emblem.png",
+      "px": [
+        160,
+        160
+      ],
+      "size": [
+        80,
+        80
+      ],
+      "mode": "fixed"
+    },
+    "armory_pattern": {
+      "file": "assets/shops/armory_pattern.png",
+      "px": [
+        384,
+        384
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "mode": "repeat"
+    },
+    "medicine_pattern": {
+      "file": "assets/shops/medicine_pattern.png",
+      "px": [
+        384,
+        384
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "mode": "repeat"
+    },
+    "talismans_pattern": {
+      "file": "assets/shops/talismans_pattern.png",
+      "px": [
+        384,
+        384
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "mode": "repeat"
+    },
+    "herbs_pattern": {
+      "file": "assets/shops/herbs_pattern.png",
+      "px": [
+        384,
+        384
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "mode": "repeat"
+    },
+    "skills_pattern": {
+      "file": "assets/shops/skills_pattern.png",
+      "px": [
+        384,
+        384
+      ],
+      "size": [
+        192,
+        192
+      ],
+      "mode": "repeat"
+    },
+    "armory_keeper": {
+      "file": "assets/shops/armory_keeper.png",
+      "px": [
+        1024,
+        1536
+      ],
+      "size": [
+        432,
+        648
+      ],
+      "mode": "fixed"
+    },
+    "medicine_keeper": {
+      "file": "assets/shops/medicine_keeper.png",
+      "px": [
+        1024,
+        1536
+      ],
+      "size": [
+        432,
+        648
+      ],
+      "mode": "fixed"
+    },
+    "talismans_keeper": {
+      "file": "assets/shops/talismans_keeper.png",
+      "px": [
+        1024,
+        1536
+      ],
+      "size": [
+        432,
+        648
+      ],
+      "mode": "fixed"
+    },
+    "herbs_keeper": {
+      "file": "assets/shops/herbs_keeper.png",
+      "px": [
+        1024,
+        1536
+      ],
+      "size": [
+        432,
+        648
+      ],
+      "mode": "fixed"
+    },
+    "skills_keeper": {
+      "file": "assets/shops/skills_keeper.png",
+      "px": [
+        1024,
+        1536
+      ],
+      "size": [
+        432,
+        648
+      ],
+      "mode": "fixed"
+    },
+    "moon": {
+      "file": "assets/scene/moon.png",
+      "px": [
+        1672,
+        941
+      ],
+      "size": [
+        1280,
+        720
+      ],
+      "mode": "fixed"
+    }
+  },
+  "skins": {
+    "armory": {
+      "title": "兵甲坊",
+      "npc": "炼器女修",
+      "color": "#174a42",
+      "paper": "#f6ecd4",
+      "motif": "剑与星芒",
+      "alias": "兵器铺",
+      "keeper": "armory_keeper",
+      "tile": "armory_tile",
+      "emblem": "armory_emblem"
+    },
+    "medicine": {
+      "title": "丹药铺",
+      "npc": "老丹师",
+      "color": "#87431b",
+      "paper": "#fbe4bd",
+      "motif": "丹葫芦与丹珠",
+      "keeper": "medicine_keeper",
+      "tile": "medicine_tile",
+      "emblem": "medicine_emblem"
+    },
+    "talismans": {
+      "title": "符箓铺",
+      "npc": "俏掌柜",
+      "color": "#962e28",
+      "paper": "#f8dfd2",
+      "motif": "符纸与星阵",
+      "alias": "符阵坊",
+      "keeper": "talismans_keeper",
+      "tile": "talismans_tile",
+      "emblem": "talismans_emblem"
+    },
+    "herbs": {
+      "title": "灵草铺",
+      "npc": "采药人",
+      "color": "#456126",
+      "paper": "#e2ebcd",
+      "motif": "三叶与药花",
+      "keeper": "herbs_keeper",
+      "tile": "herbs_tile",
+      "emblem": "herbs_emblem"
+    },
+    "skills": {
+      "title": "技能书铺",
+      "npc": "老修士",
+      "color": "#374977",
+      "paper": "#e2e6f4",
+      "motif": "书卷与流云",
+      "alias": "典籍阁",
+      "keeper": "skills_keeper",
+      "tile": "skills_tile",
+      "emblem": "skills_emblem"
+    }
+  },
+  "layout": {
+    "canvas": [
+      1280,
+      720
+    ],
+    "scene": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "keeper": [
+      -36,
+      72,
+      432,
+      648
+    ],
+    "title": [
+      392,
+      54
+    ],
+    "seal_blank": [
+      580,
+      34,
+      24,
+      38
+    ],
+    "buy": [
+      628,
+      23,
+      126,
+      66
+    ],
+    "sell": [
+      741,
+      23,
+      126,
+      66
+    ],
+    "close": [
+      1201,
+      0,
+      60,
+      60
+    ],
+    "sheets": {
+      "greeting": [
+        28,
+        573,
+        322,
+        103
+      ],
+      "stock": [
+        391,
+        102,
+        470,
+        577
+      ],
+      "details": [
+        901,
+        69,
+        335,
+        610
+      ]
+    },
+    "sheetPadding": 16,
+    "roll_large_head": [
+      [
+        369,
+        88,
+        514,
+        39
+      ],
+      [
+        879,
+        52,
+        379,
+        39
+      ]
+    ],
+    "roll_large_tail": [
+      [
+        369,
+        660,
+        514,
+        39
+      ],
+      [
+        879,
+        657,
+        379,
+        39
+      ]
+    ],
+    "roll_small_head": [
+      5,
+      559,
+      368,
+      33
+    ],
+    "roll_small_tail": [
+      5,
+      661,
+      368,
+      33
+    ],
+    "keeper_name": [
+      94,
+      541,
+      190,
+      63
+    ],
+    "speech_flourish": [
+      128,
+      647,
+      122,
+      18
+    ],
+    "grid": {
+      "firstHit": [
+        410,
+        142,
+        202,
+        80
+      ],
+      "firstImage": [
+        394,
+        126,
+        234,
+        112
+      ],
+      "pitch": [
+        211,
+        90
+      ],
+      "columns": 2,
+      "rows": 5,
+      "icon": [
+        12,
+        7,
+        66,
+        66
+      ],
+      "textOrigin": [
+        95,
+        25
+      ],
+      "gem": [
+        90,
+        46,
+        16,
+        18
+      ],
+      "price": [
+        114,
+        55
+      ]
+    },
+    "track": [
+      828,
+      141,
+      20,
+      443
+    ],
+    "thumb": [
+      827,
+      158,
+      22,
+      132
+    ],
+    "thumb_jade": [
+      827,
+      213,
+      22,
+      22
+    ],
+    "flourish": [
+      419,
+      591,
+      408,
+      18
+    ],
+    "balanceGem": [
+      423,
+      618,
+      30,
+      34
+    ],
+    "dial": [
+      1010.5,
+      88,
+      116,
+      116
+    ],
+    "item": [
+      1014.5,
+      92,
+      108,
+      108
+    ],
+    "divider": [
+      [
+        927.5,
+        353,
+        282,
+        14
+      ],
+      [
+        927.5,
+        477,
+        282,
+        14
+      ]
+    ],
+    "statY": [
+      386,
+      422,
+      458
+    ],
+    "compareX": 1057,
+    "changeX": 1156,
+    "quantity": [
+      1051,
+      496,
+      144,
+      44
+    ],
+    "minus": [
+      1033,
+      496,
+      44,
+      44
+    ],
+    "plus": [
+      1169,
+      496,
+      44,
+      44
+    ],
+    "totalGem": [
+      1122,
+      552,
+      24,
+      28
+    ],
+    "action": [
+      923,
+      588,
+      291,
+      74
+    ]
+  }
+}

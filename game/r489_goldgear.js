@@ -7,7 +7,7 @@
 //     强化过的装备 r407（REFINE_FX）已经画了金纹框、灵光、灵焰，这一圈只是垫在图标边上的一层薄光，不再加火焰星芒，免得太花。
 //   「用现有图标做一身叶孤星的装备，全金装的极品装备，我看一下光效」——测试面板加按钮「叶孤星：一身满配金装」：
 //     兵器、护腕、衣甲、鞋履、饰品五个部位，各挑凝丹档里最好的那件（四字顶尖件，按主属性打分挑；身上 / 行囊里已经有星痕剑这类仙器、而且它更好时就用它），
-//     每件 5 条副属性全摇到上限（详情框挂「最大」）、3 个灵窍镶满（五行灵珠 + 两颗本命同属性五级灵珠）、强化 +5、带灵韵，直接穿到叶孤星身上；
+//     每件 5 条副属性全摇到上限（详情框挂「最大」）、3 个灵窍镶满（五行灵珠 + 两颗本命同属性五级灵珠）、强化 +5，直接穿到叶孤星身上；
 //     原来身上的那几件收回行囊。穿上走原来的增量加法（applyItemStats），副属性那一笔交给 r467 的 heroSync——在装备面板里卸下，属性一点不差地退回。
 // 光怎么画：外框光晕是离屏画好一次（按框的大小、品级记住），每帧只贴图 + 调透明度（呼吸）；流光用锥形渐变描边，转一圈约 9 秒。
 //   画布按逻辑像素 1280×720 缩放（手机 3 倍像素），shadowBlur 不跟着缩放，所以光晕都在离屏按 2 倍画好再贴，手机上大小一样。
@@ -67,7 +67,7 @@
   function ringOver(id, x, y, r, now) { if (gradeOf(id) !== 6 || !(r > 4) || typeof ctx.createConicGradient !== 'function') return; const t = now / 1000, a0 = t / 6 * Math.PI * 2 + phase(x, y), cg = ctx.createConicGradient(a0, x, y);
     cg.addColorStop(0, 'rgba(255,220,110,0)'); cg.addColorStop(.08, 'rgba(255,236,170,.85)'); cg.addColorStop(.16, 'rgba(255,220,110,0)'); cg.addColorStop(1, 'rgba(255,220,110,0)');
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = cg; ctx.lineWidth = Math.max(1.5, r * .09); ctx.beginPath(); ctx.arc(x, y, r * 1.04, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
-  if (typeof itemIcon === 'function') itemIcon = (o => function (id, x, y, r) { let on = false; try { on = typeof id === 'string' && ITEM_DB[id] && ITEM_DB[id].slot && ringOn() && gradeOf(id) === 6; } catch (e) {}
+  if (typeof itemIcon === 'function') itemIcon = (o => function (id, x, y, r) { let on = false; try { on = typeof id === 'string' && ITEM_DB[id] && ITEM_DB[id].slot && !window.R827 && ringOn() && gradeOf(id) === 6; } catch (e) {}
     if (!on) return o.apply(this, arguments); const now = performance.now(); try { ringUnder(id, x, y, r, now); } catch (e) {} const res = o.apply(this, arguments); try { ringOver(id, x, y, r, now); } catch (e) {} return res; })(itemIcon);
 
   // =====================================================================================================
@@ -94,18 +94,21 @@
     h.equip[sl] = id; try { applyItemStats(id, 1); } catch (e) {} }
   function makeSet() { const f = GF(), h = S.hero, CR = window.CRAFT; if (!f || !h || !CR) return [];
     h.gems = h.gems || {}; h.refine = h.refine || {}; h.bag = h.bag || {}; const got = [];
-    // 灵窍（11-29 r491 新规矩）：每件第一窍镶「五行灵珠」，另两窍镶叶孤星本命（跟手里那把剑走）同属性的五级灵珠
+    // 灵窍（11-29 r491 新规矩）：武器第一窍镶「五行灵珠」，另两窍镶叶孤星本命（跟手里那把剑走）同属性的五级灵珠
     const hasWx = !!ITEM_DB.g_wx;
-    for (const sl of SLOTS) { const base = best(sl); if (!base) continue; const lines = linesFor(base, sl), ly = f.LY[sl] && f.LY[sl][0] ? f.LY[sl][0][0] : null; let id;
+    for (const sl of SLOTS) { const base = best(sl); if (!base) continue; const lines = linesFor(base, sl); let id;
       if (f.XIAN && f.XIAN[base]) {   // 仙器只有一件（星痕剑），身上记的东西在 S.hero.gu 里；只有已经有了的才会挑到它
         id = base;
-        const r = f.recOf(id); if (r) { r.s = lines.map(l => l[0] + ':' + l[1]); r.k = 3; r.ly = ly; } }
-      else id = f.newInst(base, lines, 3, ly);
+        const r = f.recOf(id); if (r) { r.s = lines.map(l => l[0] + ':' + l[1]); r.k = 3; } }
+      else id = f.newInst(base, lines, 3);
       CR.setRefine(id, 5);   // 已经穿在身上的（星痕剑）把强化差额补到人身上；行囊里的直接记 +5，穿上时一起加
       wear(id); got.push(id); }
     // 本命 = 叶孤星眼下出手的五行（跟手里那把剑走），兵器穿上以后再看
     let E = 'jin'; try { E = (WX5.heroWx && WX5.heroWx()) || E; } catch (e) {}
-    for (const id of got) h.gems[id] = hasWx ? ['wx', E + '5', E + '5'] : [E + '5', E + '5', E + '5'];   // 'wx' = 五行灵珠（r467 第六节的记法）
+    for (const id of got) {
+      const t = f.presetOrb(E, 5, ITEM_DB[id].slot);
+      h.gems[id] = [hasWx && ITEM_DB[id].slot==='weapon' ? 'wx' : t, t, t];
+    }
     try { f.heroSync(); } catch (e) {}
     h.hp = h.maxhp; h.mp = h.maxmp;
     return got; }

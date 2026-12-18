@@ -17,13 +17,13 @@
     yunting: ['sfx_thunder', 'sfx_sword_ring', 'sfx_charge'],
     linxue: ['sfx_ice', 'sfx_sword_ring', 'sfx_dx_tinkle'],
     shenle: ['sfx_xz_condense', 'sfx_xz_slot', 'sfx_xz_array'],
-    luochen: ['sfx_beam', 'sfx_charge'],
   };
   const NOFILL = new Set(['atk', 'def', 'item', 'huti', 'ningshen', 'juling', 'shuangjia', 'bingdun', 'jifeng', 'boming', 'qianggong']);   // 普攻、辅助招本来就短，不补
   const ps = playSnd;
   const st = { on: false, who: 'hero', k: '', t0: 0, quietUntil: 0, hit: false, n: 0, lastHit: 0, burst: 0 };
   const durOf = n => { try { const b = AUD.buf[n]; return b ? b.duration * 1000 : 900; } catch (e) { return 900; } };
   playSnd = function (n, v, r) {
+    if (window.R763?.quiet() && /^sfx_/.test(n)) return;
     const now = performance.now();
     if (st.on && !/^ui_/.test(n)) st.quietUntil = Math.max(st.quietUntil, now + durOf(n) * .7);
     if (n === 'sfx_hit' && st.on) {
@@ -34,10 +34,10 @@
     return ps.apply(this, arguments);
   };
   // 第一下真正打到（掉血）时：停止补蓄势音，并叠一声挥剑破空
-  if (typeof applyDamage === 'function') applyDamage = (o => function (t) { if (st.on && !st.hit && t && t.side !== 'hero') { st.hit = true; try { ps('sfx_swing', .8); } catch (e) {} } return o.apply(this, arguments); })(applyDamage);
+  if (typeof applyDamage === 'function') applyDamage = (o => function (t) { if (st.on && !window.R763?.quiet() && !st.hit && t && t.side !== 'hero') { st.hit = true; try { ps('sfx_swing', .8); } catch (e) {} } return o.apply(this, arguments); })(applyDamage);
   // 蓄势补音：每 100ms 看一眼
   setInterval(() => {
-    if (!st.on || st.hit || NOFILL.has(st.k)) return;
+    if (!st.on || window.R763?.quiet() || st.hit || NOFILL.has(st.k)) return;
     const now = performance.now(); if (now - st.t0 < 500 || now < st.quietUntil + 250) return;
     if (typeof battle === 'undefined' || !battle) return;
     const th = THEME[st.who] || THEME.hero, n = th[st.n++ % th.length];
@@ -46,6 +46,7 @@
   const once = () => { if (window.__R106_WRAPPED) return; window.__R106_WRAPPED = 1;
     doHeroAction = (orig => async function (k) {
       const b = typeof battle !== 'undefined' && battle, P = b && b.P;
+      if (P?.ally === 'luochen' || window.R785?.audio[k]) return orig.apply(this,arguments);
       Object.assign(st, { on: true, who: P ? (P.ally || 'hero') : 'hero', k, t0: performance.now(), quietUntil: performance.now() + 900, hit: false, n: 0, lastHit: 0, burst: 0 });
       try { return await orig.apply(this, arguments); } finally { st.on = false; }
     })(doHeroAction); };

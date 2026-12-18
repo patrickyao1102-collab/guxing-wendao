@@ -1,0 +1,268 @@
+{
+ "version": 2,
+ "mapId": "qingzhu_room_qinghe",
+ "name": "青禾的房间",
+ "w": 832,
+ "h": 768,
+ "x0": 0,
+ "y0": 0,
+ "ground": "ground.webp",
+ "night": "night.webp",
+ "glow": "glow.webp",
+ "objects": [
+  {
+   "id": "r136r_east_lantern",
+   "uid": "r777_qingzhu_room_qinghe_0",
+   "match": {
+    "uid": null,
+    "id": "r136r_east_lantern",
+    "x": 728,
+    "y": 40,
+    "w": 57,
+    "h": 96
+   },
+   "x": 572,
+   "y": 17,
+   "w": 48,
+   "h": 115,
+   "sy": 143,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    326,
+    286,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "r136r_bed_lantern",
+   "uid": "r777_qingzhu_room_qinghe_1",
+   "match": {
+    "uid": null,
+    "id": "r136r_bed_lantern",
+    "x": 190,
+    "y": 55,
+    "w": 57,
+    "h": 96
+   },
+   "x": 193.5,
+   "y": 17,
+   "w": 45,
+   "h": 131,
+   "sy": 148,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    326,
+    286,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "r136r_wardrobe",
+   "uid": "r777_qingzhu_room_qinghe_2",
+   "match": {
+    "uid": null,
+    "id": "r136r_wardrobe",
+    "x": 648,
+    "y": 91,
+    "w": 150,
+    "h": 220
+   },
+   "x": 659,
+   "y": 96,
+   "w": 145,
+   "h": 215,
+   "sy": 311,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    104,
+    3,
+    145,
+    215
+   ]
+  },
+  {
+   "id": "r136r_curio_cabinet",
+   "uid": "r777_qingzhu_room_qinghe_3",
+   "match": {
+    "uid": null,
+    "id": "r136r_curio_cabinet",
+    "x": 506,
+    "y": 202,
+    "w": 124,
+    "h": 115
+   },
+   "x": 506,
+   "y": 202,
+   "w": 124,
+   "h": 115,
+   "sy": 317,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    255,
+    3,
+    124,
+    115
+   ]
+  },
+  {
+   "id": "r136r_writing_desk",
+   "uid": "r777_qingzhu_room_qinghe_4",
+   "match": {
+    "uid": null,
+    "id": "r136r_writing_desk",
+    "x": 308,
+    "y": 230,
+    "w": 188,
+    "h": 97
+   },
+   "x": 308,
+   "y": 230,
+   "w": 188,
+   "h": 97,
+   "sy": 327,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    385,
+    3,
+    188,
+    97
+   ]
+  },
+  {
+   "id": "r136r_vanity",
+   "uid": "r777_qingzhu_room_qinghe_5",
+   "match": {
+    "uid": null,
+    "id": "r136r_vanity",
+    "x": 641,
+    "y": 333,
+    "w": 160,
+    "h": 156
+   },
+   "x": 641,
+   "y": 333,
+   "w": 160,
+   "h": 156,
+   "sy": 489,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    579,
+    3,
+    160,
+    156
+   ]
+  },
+  {
+   "id": "r136r_bed",
+   "uid": "r777_qingzhu_room_qinghe_6",
+   "match": {
+    "uid": null,
+    "id": "r136r_bed",
+    "x": 48,
+    "y": 177,
+    "w": 190,
+    "h": 360
+   },
+   "x": 48,
+   "y": 177,
+   "w": 190,
+   "h": 360,
+   "sy": 537,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    745,
+    3,
+    190,
+    360
+   ]
+  },
+  {
+   "id": "r136r_tea_table",
+   "uid": "r777_qingzhu_room_qinghe_7",
+   "match": {
+    "uid": null,
+    "id": "r136r_tea_table",
+    "x": 390,
+    "y": 449,
+    "w": 146,
+    "h": 130
+   },
+   "x": 390,
+   "y": 449,
+   "w": 146,
+   "h": 130,
+   "sy": 579,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    941,
+    3,
+    146,
+    130
+   ]
+  },
+  {
+   "id": "r136r_corner_screen",
+   "uid": "r777_qingzhu_room_qinghe_8",
+   "match": {
+    "uid": null,
+    "id": "r136r_corner_screen",
+    "x": 40,
+    "y": 554,
+    "w": 160,
+    "h": 124
+   },
+   "x": 40,
+   "y": 554,
+   "w": 160,
+   "h": 124,
+   "sy": 678,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1093,
+    3,
+    160,
+    124
+   ]
+  },
+  {
+   "id": "r136r_sewing_frame",
+   "uid": "r777_qingzhu_room_qinghe_9",
+   "match": {
+    "uid": null,
+    "id": "r136r_sewing_frame",
+    "x": 494,
+    "y": 296,
+    "w": 126,
+    "h": 138
+   },
+   "x": 510,
+   "y": 325,
+   "w": 115,
+   "h": 128,
+   "sy": 453,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1259,
+    3,
+    115,
+    128
+   ]
+  }
+ ],
+ "remove": [],
+ "fx": [],
+ "notes": "青禾房保留独立窗状态与绣架，灯挂点避开衣柜，核对关窗后日光消退。",
+ "nightBlend": "multiply"
+}

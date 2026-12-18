@@ -58,17 +58,36 @@
   // 每招每帧的开始时刻（秒）：T[i] = 第 i+1 帧开始，T[n] = 放完
   const TT = {}; for (const k in M.fx) { const a = [0]; for (const d of M.fx[k].ticks) a.push(a[a.length - 1] + d / 24); TT[k] = a; }
   let LOADED = false;
-  function loadAll() { try { r564load(); } catch (e) {}
+  let generation = 0;
+  R846Memory.onBattleEnd(() => {
+    generation++; LOADED = false; SRCC.clear(); MASKS.clear();
+    for (const part of [R560,R561]) {
+      R846Memory.purge(part.im); part.started = part.ok = false;
+    }
+    R846Memory.purge(G576.im); R846Memory.purge(BUBIM);
+    for (const table of [IM, P3IM, P9IM, R564.im]) R846Memory.purge(table);
+    R564.started = R564.ok = false; R564.T = R564.B = R613O = null;
+    for (const part of [R614, R615]) {
+      part.stream.length = 0;
+      for (const seq of Object.values(part.seg)) {
+        seq.started = false; seq.im = {fx:[], body:[], front:[]};
+      }
+    }
+    for (const seq of [R557,R559,R572,R573,R575,R577,R580,R610,R613,R616,R617]) {
+      seq.started = false; seq.im = {fx:[], body:[], front:[]};
+    }
+  });
+  function loadAll() {
+    const run = generation;
     if (LOADED) return; LOADED = true;
-    setTimeout(() => { try { const Q = R577.meta ? R577 : R575.meta ? R575 : R572; if (!R564_OFF && Q.meta) { seqLoad(Q); if (Q.gen) genLoad(Q); } else { r557load(); if (window.JHV && JHV.old) { seqLoad(R580); seqLoad(R616); setTimeout(() => { try { if (R617.meta) { seqLoad(R617); seqLoad(R613); } r614load(); } catch (er) {} }, 6000); } } } catch (e) {} }, 3000);   // gx_hzv 老版：R580 + R616 拼接也提前下   // R572 新一转二（12-03）；没有才退回 R557
-    setTimeout(() => { try { if (!R564_OFF) { seqLoad(P3SEQ()); r614load(); } } catch (e) {} }, 9000);   // 新二转三（R610 到了用 R610，否则 R573；老版时不下）
+    r564load();
+    setTimeout(() => { if (run !== generation) return; try { const Q = R577.meta ? R577 : R575.meta ? R575 : R572; if (!R564_OFF && Q.meta) { seqLoad(Q); if (Q.gen) genLoad(Q); } else { r557load(); if (window.JHV && JHV.old) { seqLoad(R580); seqLoad(R616); setTimeout(() => { if (run !== generation) return; try { if (R617.meta) { seqLoad(R617); seqLoad(R613); } r614load(); } catch (er) {} }, 6000); } } } catch (e) {} }, 3000);   // gx_hzv 老版：R580 + R616 拼接也提前下   // R572 新一转二（12-03）；没有才退回 R557
+    // 三阶段转场和吸收特效随 p3load 在二阶段准备。
     for (const f of ['f1', 'f2']) for (const n of POSES[f]) dec(pim(n));
     for (const T of [M.turn, M.diss]) for (const n of TLIMG(T)) dec(pim(n));
-    // 特效一共 240 张整屏图：先下形态一会用的「入梦」，其余等她的本体图到齐了再一招一招接着下（不和开场抢）
+    // 后续各招沿用 ensureFx 在演出前载入，避免整场特效一起解码。
     fxLoad('rumeng');
-    const rest = ['huaren', 'huazang', 'huakai', 'ximeng']; let i = 0;
-    const next = () => { if (i >= rest.length) return; if (!poseReady('f1') || (i && !fxReady(rest[i - 1]))) { setTimeout(next, 400); return; } fxLoad(rest[i++]); setTimeout(next, 300); };
-    setTimeout(next, 600); }
+  }
   async function ensureFx(k, cap = 2.5) { fxLoad(k); await until(() => fxReady(k), cap); }
 
   // 一张图 → R474POSE 要的 { im, fr, sc }：fr = [页, sx, sy, w, h, ox, oy]（ox, oy 是图左上角相对脚点、按图片像素），sc = 图片像素 → 屏幕
@@ -106,7 +125,7 @@
   try { fetch(P3D + 'fx.json' + P3V).then(r => r.json()).then(J => { for (const [k, hit, n] of [['qianren', 6, 23], ['shixin', 12, 22]]) { if (!J[k]) continue;
       M.fx[k] = { name: k, n, ticks: Array(n).fill(1), hit, pose: 4, idle: n - 1, heal: null, cast: [430, 448], charge: [430, 448], party: M.fx.huaren.party, b: J[k].b, f: J[k].f, dir: '../r558/fx/', pad: 2 };
       const a = [0]; for (const d of M.fx[k].ticks) a.push(a[a.length - 1] + d / 24); TT[k] = a; } }).catch(() => {}); } catch (e) {}
-  const p3load = () => { ['idle', 'cast', 'charge', 'idle_loop'].forEach(n => { dec(p9im(n)); dec(p3im(n)); }); try { seqLoad(NWP3() ? P3SEQ() : R559); if (OLDBUD()) { seqLoad(R617); seqLoad(R613); } } catch (e) {} try { r560load(); } catch (e) {} try { r561load(); } catch (e) {} for (const k of ['qianren', 'shixin']) if (M.fx[k]) fxLoad(k); };
+  const p3load = () => { ['idle', 'cast', 'charge', 'idle_loop'].forEach(n => { dec(p9im(n)); dec(p3im(n)); }); try { if (!R564_OFF) r614load(); seqLoad(NWP3() ? P3SEQ() : R559); if (OLDBUD()) { seqLoad(R617); seqLoad(R613); } } catch (e) {} try { r560load(); } catch (e) {} try { r561load(); } catch (e) {} for (const k of ['qianren', 'shixin']) if (M.fx[k]) fxLoad(k); };
 
   // ---------- 她是谁、归不归我 ----------
   const isBoss = u => !!(u && u.side === 'enemy' && u._tw && u._tw.n === 1);
@@ -303,7 +322,7 @@
   const R557 = { meta: null, im: { fx: [], body: [], front: [] }, started: false, K: .612 / .618 };
   try { fetch('r557/meta.json?v=1').then(r => r.json()).then(j => { R557.meta = j; }).catch(() => {}); } catch (e) {}
   function r557load() { const m = R557.meta; if (!m || R557.started) return; R557.started = true;
-    let i = 0; const L = ['fx', 'body', 'front'], next = () => { for (let k = 0; k < 18 && i < m.n * 3; k++, i++) { const l = L[i % 3], f = Math.floor(i / 3); if (!m.rects[l][f]) continue; const im = new Image(); im.decoding = 'async'; im.src = 'r557/' + l + '/' + String(f + 1).padStart(3, '0') + '.webp?v=1'; R557.im[l][f] = im; } if (i < m.n * 3) setTimeout(next, 120); }; next(); }
+    let i = 0; const run = generation, L = ['fx', 'body', 'front'], next = () => { if (run !== generation) return; for (let k = 0; k < 18 && i < m.n * 3; k++, i++) { const l = L[i % 3], f = Math.floor(i / 3); if (!m.rects[l][f]) continue; const im = new Image(); im.decoding = 'async'; im.src = 'r557/' + l + '/' + String(f + 1).padStart(3, '0') + '.webp?v=1'; R557.im[l][f] = im; } if (i < m.n * 3) setTimeout(next, 120); }; next(); }
   const r557ready = () => { const m = R557.meta; if (!m || !R557.started) return false; for (const l of ['fx', 'body', 'front']) for (let f = 0; f < m.n; f++) if (m.rects[l][f] && !ok(R557.im[l][f])) return false; return true; };
   function r557draw(t) { const m = R557.meta, f = Math.max(0, Math.min(m.n - 1, Math.floor(t * m.fps))); ctx.save(); ctx.translate(FOOT[0], FOOT[1]); ctx.scale(R557.K, R557.K); ctx.translate(-FOOT[0], -FOOT[1]);
     for (const l of ['fx', 'body', 'front']) { const r = m.rects[l][f], im = R557.im[l][f]; if (r && ok(im)) ctx.drawImage(im, r[0], r[1], r[2], r[3]); } ctx.restore(); }
@@ -488,7 +507,7 @@
     setTimeout(() => { window.removeEventListener('pointerdown', sk, true); window.removeEventListener('keydown', sk, true); }, (dur + 1) * 1000); }
   const markSeen = Q => { try { localStorage.setItem(Q.skipKey, '1'); } catch (e) {} };
   function seqLoad(Q) { const m = Q.meta; if (!m || Q.started) return; Q.started = true;
-    let i = 0; const L = ['fx', 'body', 'front'], next = () => { for (let k = 0; k < 18 && i < m.n * 3; k++, i++) { const l = L[i % 3], f = Math.floor(i / 3); if (!m.rects[l][f]) continue; const im = new Image(); im.decoding = 'async'; im.src = Q.dir + l + '/' + String(f + 1).padStart(3, '0') + '.webp?v=' + (Q.ver || 1); Q.im[l][f] = im; } if (i < m.n * 3) setTimeout(next, 120); }; next(); }
+    let i = 0; const run = generation, L = ['fx', 'body', 'front'], next = () => { if (run !== generation) return; for (let k = 0; k < 18 && i < m.n * 3; k++, i++) { const l = L[i % 3], f = Math.floor(i / 3); if (!m.rects[l][f]) continue; const im = new Image(); im.decoding = 'async'; im.src = Q.dir + l + '/' + String(f + 1).padStart(3, '0') + '.webp?v=' + (Q.ver || 1); Q.im[l][f] = im; } if (i < m.n * 3) setTimeout(next, 120); }; next(); }
   const seqReady = Q => { const m = Q.meta; if (!m || !Q.started) return false; for (const l of ['fx', 'body', 'front']) for (let f = 0; f < m.n; f++) if (m.rects[l][f] && !ok(Q.im[l][f])) return false; return true; };
   function seqDraw(Q, t) { const m = Q.meta, f = Math.max(0, Math.min(m.n - 1, Math.floor(t * m.fps)));
     const pl = Q.plate && f + 1 >= Q.plate[0] && f + 1 <= Q.plate[1]; if (pl) { const r = m.rects.fx[f], im = Q.im.fx[f]; if (r && ok(im)) ctx.drawImage(im, r[0], r[1], r[2], r[3]); }   // 整屏过场底：不缩
@@ -505,7 +524,7 @@
   const pad4 = i => String(i + 1).padStart(4, '0');
   function r564load() { const m = R564.meta; if (R564_OFF || !m || R564.started) return; R564.started = true; const L = [];
     for (const [k, c] of Object.entries(m.clips)) { if (c.layers) { for (const l of ['fx', 'body', 'front']) c.layers[l].forEach((r, i) => { if (r) L.push(k + '/' + l + '/' + pad4(i)); }); } else c.rects.forEach((r, i) => { if (r) L.push(k + '/' + pad4(i)); }); }
-    let i = 0; const next = () => { for (let n = 0; n < 16 && i < L.length; n++, i++) im64(L[i]); if (i < L.length) setTimeout(next, 90); }; next();
+    let i = 0; const run = generation, next = () => { if (run !== generation) return; for (let n = 0; n < 16 && i < L.length; n++, i++) im64(L[i]); if (i < L.length) setTimeout(next, 90); }; next();
     try { if (m.array) for (const n of ['glow', 'outer', 'middle', 'core']) imA(n); } catch (er) {}
     const t = m.clips.turn, bq = m.clips.bridge;
     R564.T = { dir: '', meta: { n: t.n, fps: 24, rects: t.layers }, im: { fx: t.layers.fx.map((r, i) => r && im64('turn/fx/' + pad4(i))), body: t.layers.body.map((r, i) => r && im64('turn/body/' + pad4(i))), front: t.layers.front.map((r, i) => r && im64('turn/front/' + pad4(i))) }, started: true, K: R564.K };
@@ -713,7 +732,7 @@
   function im6(n, i) { const k = n + '|' + i; let im = R560.im[k]; if (!im) { im = R560.im[k] = new Image(); im.decoding = 'async'; im.src = 'r560/' + q6(n).webp_pattern.replace('%04d', String(i + 1).padStart(4, '0')) + '?v=2'; } return im; }
   function r560load() { const m = R560.meta; if (!m || R560.started) return; R560.started = true; const L = [];
     for (const [k, v] of Object.entries(m.sequences)) for (let i = 0; i < v.frame_count; i++) if (!empty6(v.rects_xywh_px[i])) L.push([k, i]);
-    let j = 0; const next = () => { for (let c = 0; c < 24 && j < L.length; c++, j++) im6(L[j][0], L[j][1]); if (j < L.length) setTimeout(next, 90); }; next(); }
+    let j = 0; const run = generation, next = () => { if (run !== generation) return; for (let c = 0; c < 24 && j < L.length; c++, j++) im6(L[j][0], L[j][1]); if (j < L.length) setTimeout(next, 90); }; next(); }
   function r560ok() { if (R560.ok) return true; const m = R560.meta; if (!m || !R560.started) return false;
     for (const [k, v] of Object.entries(m.sequences)) for (let i = 0; i < v.frame_count; i++) if (!empty6(v.rects_xywh_px[i]) && !ok(im6(k, i))) return false; return (R560.ok = true); }
   function blit6(n, i) { const v = q6(n); if (!v) return; i = Math.max(0, Math.min(v.frame_count - 1, i | 0)); const r = v.rects_xywh_px[i]; if (empty6(r)) return; const im = im6(n, i); if (ok(im)) ctx.drawImage(im, r[0], r[1], r[2], r[3]); }
@@ -801,6 +820,12 @@
     if (u._p3 && !u._p3seq && !u.__p3hold && nowR() - (u._p3t0 || (u._p3t0 = nowR())) < 4) { u.__p3hold = 1; const p3 = u._p3; u._p3 = 0; try { return drawUnit.apply(this, arguments); } finally { u._p3 = p3; u.__p3hold = 0; } }   // 12-05 老版实录：进三阶段那一刻到 R559 开播前有将近一秒先露出三阶段妖树（还带着顶栏）→ 变身放出来之前一律还画二阶段
     if (u.x !== FOOT[0] || u.y !== FOOT[1]) { u.x = FOOT[0]; u.y = FOOT[1]; }   // 按定稿说明的脚点摆（r421 换形态会挪她）
     const now = clkP(), st = state(u), j = HZ(u);
+    if (u._ph2 && !TURN && !u._r849phase) {
+      u._r849phase = true;
+      for (const n of POSES.f1) if (!POSES.f2.includes(n)) {
+        SRCC.delete(n); R846Memory.drop(IM[n]); delete IM[n];
+      }
+    }
     zTick(); if (formOf(u) === 'f2' && !u._p3 && !TURN && !HZ(u).zin) { HZ(u).zin = 1; zTo(ZT, DXT, 1.2); }
     if (TURN && TURN.e === u && TURN.seq && TURN.seq.xin && !u.__xin) { const xk = (nowR() - TURN.t0) / TURN.seq.xin; if (xk < 1) { const T0 = TURN; ctx.save(); ctx.globalAlpha *= 1 - sm(xk); TURN = null; u.__xin = 1; try { drawUnit(u); } catch (e) {} finally { TURN = T0; u.__xin = 0; ctx.restore(); } return; } }   // 过场开头：平时那张淡出（上面 seqTop 里过场那张同时淡入）
     if (TURN && TURN.e === u) { try { if (TURN.seq) { if (!TURN.seq.top) seqDraw(TURN.seq, nowR() - TURN.t0); return; } if (TURN.fb) { r557draw(nowR() - TURN.t0); return; } const tl = tlOf(nowR() - TURN.t0); zAt(turnZ(tl), () => drawTL(M.turn, tl)); } catch (e) {} return; }

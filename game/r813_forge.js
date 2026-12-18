@@ -1,0 +1,378 @@
+// R813 · 剑炉。盘面只保存选择，开炉时重新校验卷轴、材料、位置、库存和灵石。
+(() => {
+  const G=window.GEARFUSE, CR=window.CRAFT, K=window.R394?.K;
+  if (!G || !K || !CR) return;
+  const {D,T,C,BR,KAI,inR}=R386_KIT, u=K.UI, MAT=CR.MAT, WX=WX5.WX, names=['五行','七星','八卦'];
+  const methods=[
+    {n:5,min:3},
+    {n:7,min:5,floor:1,id:'f_qixing813',desc:'斗柄移时，同料亦不同锋。'},
+    {n:8,min:6,floor:4,id:'f_bagua813',desc:'八方运转，阴阳成象，或得专属套装。'}
+  ];
+  const known=i=>i===0 || !!S.flags?.[methods[i]?.id];
+  const scroll=id=>methods.findIndex(m=>m.id && m.id===id);
+  const floorName=i=>'万妖塔第'+'一二三四五六七八九'[methods[i].floor-1]+'层首领';
+  for (const [i,m] of methods.entries()) if (i) {
+    ITEM_DB[m.id]={name:names[i]+'打造法卷轴',book:true,cat:'炼器秘籍',price:0,sell:0,
+      desc:floorName(i)+'掉落。右键或点「使用」学习。'+m.desc};
+  }
+  function award(n) {
+    const m=methods.find(a=>a.floor===n);
+    if (!m || !m.id || !S.flags['tw_clear_'+n] || S.flags[m.id] || itemCount(m.id)) return;
+    addItem(m.id,1);
+    return m.id;
+  }
+  function restore() { for (const m of methods.slice(1)) award(m.floor); }
+  const use=useItemOn,button=useBtn,icon=itemIcon,bookIcon=window.R370_ICON;
+  useBtn=function(L) {
+    const id=S.menu?.sel;
+    if (scroll(id)<1 || !itemCount(id)) return button.apply(this,arguments);
+    return window.R380_BOOK?.on ? {x:959,y:602,w:212,h:57} :
+      {x:L.body.x+L.body.w-170,y:L.body.y+L.body.h-92,w:150,h:56};
+  };
+  useItemOn=function(id) {
+    const i=scroll(id);
+    if (i<1) return use.apply(this,arguments);
+    if (!itemCount(id)) return;
+    if (known(i)) return toast('已学会'+names[i]+'打造法');
+    CR.take(id,1);
+    S.flags[id]=1;
+    if (S.menu) { S.menu.sel=null; S.menu.bagPage=Math.max(0,Math.min(S.menu.bagPage||0,bagPages()-1)); }
+    playSnd('jingle_levelup',.45);
+    toast('已学会「'+names[i]+'打造法」',3200);
+    if(S.toast)Object.assign(S.toast,{inBag:true,t:220});
+  };
+  cv.addEventListener('contextmenu',e=>{
+    if (S.menu?.tab!==2 || u.open || window.GEAR_TIP?.isOpen()) return;
+    const p=toLogical(e), c=bagCells(menuLayout()).find(r=>inR(p,r));
+    if (!c || scroll(c.id)<1) return;
+    e.preventDefault(); e.stopImmediatePropagation(); useItemOn(c.id,'hero');
+  },true);
+  itemIcon=function(id,x,y,r) {
+    const i=scroll(id);
+    if(id==='m_xuantu813')return icon.call(this,'m_shike',x,y,r);
+    if(i<1)return icon.apply(this,arguments);
+    const im=R394.art('book');
+    if(im)ctx.drawImage(im,x-r,y-r,2*r,2*r);
+    else icon.call(this,'juan4',x,y,r);
+    ctx.save();ctx.font='700 '+Math.max(11,Math.round(r*.65))+'px '+KAI();
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    textOutline(i===1?'斗':'卦',x+r*.5,y+r*.48,i===1?'#94dcff':'#ffd27a','#13202c',3);
+    ctx.restore();
+  };
+  if(bookIcon)window.R370_ICON=id=>scroll(id)>0?null:bookIcon(id);
+
+  // R847 · 点位、判料、图示共用同一份五行顺序。
+  const stars=['天枢','天璇','天玑','天权','玉衡','开阳','摇光'];
+  const trigrams=Array.from('乾坤震巽坎离艮兑'),bits=[7,0,1,6,2,5,4,3];
+  const needs=[[],['jin','shui','mu','huo','tu','jin','shui'],['jin','tu','mu','mu','shui','huo','tu','jin']];
+  const hours='卯午酉戌子';
+  function hour(){
+    const h=QZ_SHI()||({dawn:'卯',dusk:'酉',night:'戌'}[TOD()])||S.flags?.clk?.shi;
+    return h&&hours.includes(h)?hours.indexOf(h):1;
+  }
+  const idOf=q=>typeof q==='string'?q:q?.id;
+  const elOf=q=>MAT[idOf(q)]?.wx;
+  const seven=[[-114,-78],[-116,26],[-16,18],[-14,-88],[81,-79],[129,8],[99,109]];
+  const edges7=[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]];
+  const seat=(m,i)=>{
+    if(m===1){
+      const [x,y]=seven[i],a=(hour()-1)*2*Math.PI/5;
+      return [652+x*Math.cos(a)-y*Math.sin(a),352+x*Math.sin(a)+y*Math.cos(a)];
+    }
+    if(m===2){const a=i*Math.PI/4;return [652+152*Math.sin(a),354-149*Math.cos(a)];}
+    const [x,y]=K.slotXY(i);return [652+(x-652)*.94,360+(y-356)*.94];
+  };
+  const at=(m,p)=>Array.from({length:methods[m].n},(_,i)=>i).find(i=>{
+    const [x,y]=seat(m,i); return Math.hypot(x-p.x,y-p.y)<40;
+  });
+  function analyze(slots,opts){
+    const m=opts.method,rule=methods[m],index=opts.part??0;
+    const a={method:m,n:slots.filter(Boolean).length,ok:false,edges:[],ns:0,nk:0};
+    const fail=why=>Object.assign(a,{why});
+    if(![1,2].includes(m)||!known(m))return fail('尚未学会该打造法');
+    if(!Number.isInteger(index)||!R847.slots[index])return fail('请选部位');
+    if(slots.length>rule.n)return fail('阵盘已满');
+    a.edges=m===1?edges7:trigrams.map((_,i)=>[i,(i+1)%8]);
+    const ids=slots.filter(Boolean).map(idOf);
+    if(ids.some(id=>!R847.accepts(id,index)))return fail('请使用所选部位的材料');
+    // R852 · 七星最少 5 份、八卦最少 6 份即可开炉。空位按位置留空，不算相生，也不算阴阳。
+    if(a.n<rule.min)return fail('至少 '+rule.min+' 份材料，还差 '+(rule.min-a.n)+' 份');
+    const EMPTY={c:null,wx:null,g:0,yin:null};
+    const mats=Array.from({length:rule.n},(_,i)=>slots[i]?MAT[idOf(slots[i])]:EMPTY),cl=mats.filter(v=>v.c);
+    const plan=R847.affinity(m,index,m===1?hour():0,mats,needs[m]);
+    const {slot,el,suit,rate,H,gain,fit,phase}=plan;
+    const rare=mats.some(v=>v.g>=3),p2=cl.length?cl.filter(v=>v.g>=2).length/cl.length:0;
+    const cands=R847.pool(slot,el,p2,rare,rate*100/(100-plan.setRate),H,suit.who);
+    const fee=rare?CR.FEE[3]:Math.round((CR.FEE[1]+(CR.FEE[2]-CR.FEE[1])*p2)/10)*10;
+    const pSock=.20+.1*Math.min(1,fit*2)+gain*(m===1?.02+.04*phase:.52);
+    return Object.assign(a,plan,{ok:true,kind:'mix',cands,rare,p2,tier:rare?3:p2>=.5?2:1,
+      fee:fee+(m===1?400:600),pSub:CR.ROLL(H)[2],pSock});
+  }
+  const tab=i=>({x:444+140*i,y:119,w:136,h:40});
+  const opt=i=>({x:895+i*64,y:253,w:60,h:39});
+  const page=i=>({x:1051+i*81,y:143,w:77,h:36});
+  const cycle=i=>({x:900+i*244,y:312,w:64,h:38});
+  const center=(s,y,size=16,color=C.sub,x=652)=>T(s,x,y,size,color,KAI(),600,'center');
+  let hover;
+  cv.addEventListener('pointermove',e=>{if(u.open&&u.tab===0)hover=toLogical(e);});
+  cv.addEventListener('pointerleave',()=>hover=null);
+  function reset(method=0){
+    Object.assign(u,{method,slots:Array(methods[method].n).fill(null),part:0,guide:0,target:null,
+      arm:null,say:'',res:null,mp:0,mf:0,rp:0});
+    hover=null;
+  }
+  const options=()=>({method:u.method,part:u.part});
+  function line(p,q,color,w) {
+    ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();
+  }
+  function circle(x,y,r,color,fill){
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+    if(fill){ctx.fillStyle=fill;ctx.fill();}
+    ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.stroke();
+  }
+  function board(now,a){
+    const m=u.method,hot=hover && at(m,hover);
+    for(let i=0;i<3;i++){
+      const r=tab(i),lock=!known(i);
+      D(i===m?'category_s':'category_n',r.x,r.y,r.w,r.h);
+      center(names[i]+'打造法',r.y+21,17,i===m?C.gold2:lock?C.sub:C.text,r.x+(lock?79:68));
+      if(lock){
+        ctx.save();ctx.strokeStyle=C.sub;ctx.lineWidth=2;ctx.beginPath();ctx.arc(r.x+21,136,5,Math.PI,0);ctx.stroke();
+        ctx.fillStyle=C.sub;ctx.fillRect(r.x+14,136,14,10);ctx.restore();
+      }
+    }
+    ctx.save();
+    if(!m){
+      ctx.translate(652,360);ctx.scale(.94,.94);ctx.translate(-652,-356);K.drawDisc(now,a);ctx.restore();ctx.save();
+      if(hot!=null&&u.slots[hot]){
+        const p=seat(m,hot);
+        for(const j of [(hot+4)%5,(hot+1)%5])if(u.slots[j]){
+          const q=seat(m,j),lerp=t=>p.map((x,i)=>x+(q[i]-x)*t);
+          line(lerp(.21),lerp(.79),'#fff3b780',4);
+        }
+        circle(p[0],p[1],37,C.gold2);
+      }
+    } else if(u.res) {
+      const ar=R394.art('array');
+      if(ar){ctx.globalAlpha=.55;ctx.drawImage(ar,470,180,364,364);ctx.globalAlpha=1;}
+      itemIcon(u.res.id,652,356,69);
+    } else {
+      const g=ctx.createRadialGradient(652,355,10,652,355,200);
+      g.addColorStop(0,'#1d4254');g.addColorStop(1,'#09182344');
+      circle(652,360,191,'#b7945355',g);
+      circle(652,360,185,'#e4cf9640');circle(652,360,112,'#a5d8ea30');
+      for(let i=0;i<64;i++){
+        const t=i*Math.PI/32;
+        const rad=r=>[652+r*Math.sin(t),360+r*Math.cos(t)];
+        line(rad(i%8?181:175),rad(185),'#dfcb8d80',1);
+      }
+      if(m===1)for(let i=0;i<74;i++){
+        const t=i*2.4,r=22+157*((i*67)%79)/79;
+        ctx.fillStyle='rgba(191,221,255,'+(.44+.3*Math.sin(i+now/760))+')';
+        ctx.fillRect(652+r*Math.cos(t),360+r*Math.sin(t),i%4?1:2,2);
+      }
+      for(const [i,j,rel] of a.edges){
+        const color=m===1&&i>=3?C.gold2:'#83bbdd';
+        ctx.shadowBlur=8;ctx.shadowColor=color;
+        line(seat(m,i),seat(m,j),color,i===hot||j===hot?4:2);ctx.shadowBlur=0;
+      }
+      if(m===2){
+        center('阴 阳',336,17,C.sub);
+        center(a.n+' / 8',377,24,C.gold2);
+      }
+      for(let i=0;i<methods[m].n;i++){
+        const [x,y]=seat(m,i),v=u.slots[i],on=u.target===i||hot===i;
+        const color=on?C.gold2:m===1&&i===0?'#f1c582':v?'#99d7c2':'#7193ab';
+        ctx.shadowColor=color;ctx.shadowBlur=on?15:5;
+        circle(x,y,33,color,'#0a1b28');ctx.shadowBlur=0;circle(x,y,29,'#9eb3b94a');
+        if(v){itemIcon(v.id,x,y,23);if(elOf(v))WX5.emblem(elOf(v),x+20,y-20,11,1);}
+        else if(m===1)center('✦',y,21,color,x);
+        else for(let j=0;j<3;j++){
+          const z=y+9-j*9;
+          if(bits[i]&(1<<j))line([x-16,z],[x+16,z],color,4);
+          else for(const s of [-1,1])line([x+s*3,z],[x+s*16,z],color,4);
+        }
+        if(m===2&&v)center(MAT[v.id].yin,y-18,15,tint(MAT[v.id].yin),x-20);
+        ctx.fillStyle='#0b1a24ee';ctx.fillRect(x-37,y+29,74,23);
+        center((m===1?stars:trigrams)[i],y+41,16,color,x);
+      }
+    }
+    ctx.restore();
+    if(m)panel(a);
+  }
+  const tint=q=>q==='阳'?'#ffd481':'#96d8ff';
+  function report(s,y){
+    const st=R847.state(s);
+    center(s.owner+' · '+s.name+'套',y,23,C.gold2,1054);
+    center('集齐 '+st.owned+'/5　·　穿戴 '+st.worn+'/5',y+34,17,C.text,1054);
+    s.fx.forEach(([text],i)=>{
+      const n=R847.levels[i],on=st.worn>=n;
+      T(n+'件',905,y+75+35*i,16,on?C.green:C.gold2,KAI(),700);
+      T(text,950,y+75+35*i,15,on?C.green:C.sub,KAI(),600);
+    });
+  }
+  function panel(a){
+    const m=u.method,star=m===1,x=1054;
+    D('panel_well_9',880,124,348,548);
+    const result=R847.of(u.res?.id);
+    if(result){
+      center('专属套装',177,26,C.gold2,x);
+      for(let i=0;i<5;i++){
+        const left=930+i*62;
+        R847.tile(result,i,left,264,26);
+        if(ITEM_DB[u.res.id].slot===result.parts[i])circle(left,264,36,C.gold2);
+      }
+      center(ITEM_DB[u.res.id].name,333,21,C.text,x);
+      report(result,407);
+      center('点炉中成品查看词条',622,16,C.sub,x);
+      return;
+    }
+    center(star?'北斗七星   ·   '+hours[hour()]+'时':'八卦定象',165,25,C.gold2,x);
+    center(star?'七星流转，斗柄指时':'八方运转，阴阳成象',205,17,C.text,x);
+    center('选择锻造部位',233,15,C.sub,x);
+    R847.titles.forEach((name,i)=>{
+      const r=opt(i),on=u.part===i;
+      D(on?'category_s':'category_n',r.x,r.y,r.w,r.h);
+      center(name,r.y+20,15,on?C.gold2:C.text,r.x+r.w/2);
+    });
+    if(star){
+      for(let i=0;i<7;i++){
+        const y=338+i*35,mat=u.slots[i];
+        T(stars[i],912,y,17,C.gold2,KAI(),600);
+        if(elOf(mat))WX5.emblem(elOf(mat),985,y,13,1);
+        T(mat?ITEM_DB[mat.id].name:'待放入',1021,y,16,mat?C.text:C.dim);
+      }
+      center('至少 5 份可开炉 · 空位不算相生',602,16,C.sub,x);
+      center('开炉另收 400 灵石',635,16,C.gold2,x);
+    }else{
+      K.btn(cycle(0),'上套','n',15);K.btn(cycle(1),'下套','n',15);
+      center('套装图鉴  '+(u.guide+1)+' / 5',332,17,C.gold2,x);
+      const s=R847.sets[u.guide];
+      for(let i=0;i<5;i++)R847.tile(s,i,932+i*61,396,25);
+      report(s,460);
+      center('至少 6 份可开炉 · 另收 600 灵石',637,15,C.sub,x);
+    }
+  }
+  const catalog=()=>Object.keys(MAT).sort((a,b)=>WX5.ORDER.indexOf(MAT[a].wx)-WX5.ORDER.indexOf(MAT[b].wx));
+  function pager(){
+    const ids=catalog(),np=Math.ceil(ids.length/8),x=1054;
+    D('panel_well_9',880,124,348,548);
+    T('材料图鉴',904,161,23,C.gold2,BR(),400);
+    K.btn(page(0),'上页',u.rp?'n':'d',15);K.btn(page(1),'下页',u.rp<np-1?'n':'d',15);
+    ids.slice(u.rp*8,u.rp*8+8).forEach((id,i)=>{
+      const y=216+i*46,q=MAT[id];
+      if(i%2===0){ctx.fillStyle='#b2d7ed0b';ctx.fillRect(899,y-22,310,44);}
+      itemIcon(id,925,y,18);T(ITEM_DB[id].name,957,y,16,C.text);
+      center(q.wx?WX[q.wx].n:'无行',y,15,C.sub,1069);
+      center(q.yin,y,16,tint(q.yin),1102);
+      center(R847.usage(id),y,14,C.text,1140);
+      center('×'+K.have(id),y,15,C.sub,1180);
+    });
+    center('星卦用料分类　·　第 '+(u.rp+1)+' / '+np+' 页',579,15,C.sub,x);
+    center('三料饰鞋 · 四料腕鞋 · 五料兵甲',612,16,C.text,x);
+    center('相生利成器 · 此法不出套装',640,16,C.gold2,x);
+  }
+  function tap(p){
+    const m=u.method;
+    for(let i=0;i<3;i++)if(inR(p,tab(i))){
+      if(!known(i)){
+        u.arm=null;
+        K.speak(K.have(methods[i].id)?'行囊已有卷轴，使用后即可学习。':floorName(i)+'掉落「'+names[i]+'打造法卷轴」');
+      }else if(i!==m)reset(i);
+      K.snd('ui_click');return true;
+    }
+    if(!m){
+      for(let j=0;j<2;j++)if(inR(p,page(j))){
+        u.rp=Math.max(0,Math.min(Math.ceil(catalog().length/8)-1,u.rp+(j?1:-1)));
+        K.snd('ui_click');return true;
+      }
+    }else if(!R847.of(u.res?.id)){
+      for(let i=0;i<R847.slots.length;i++)if(inR(p,opt(i))){
+        if(u.part!==i){
+          // 盘面只引用库存，切换部位时不相容的料自动撤下，不移动其他材料。
+          u.slots=u.slots.map(v=>v&&R847.accepts(idOf(v),i)?v:null);
+          Object.assign(u,{part:i,arm:null,target:null,say:'',mf:0,mp:0,res:null});
+        }
+        K.snd('ui_click');return true;
+      }
+      if(m===2)for(let i=0;i<2;i++)if(inR(p,cycle(i))){
+        u.guide=(u.guide+(i?1:4))%5;K.snd('ui_click');return true;
+      }
+    }
+    const i=at(m,p);
+    if(i===undefined||u.res)return false;
+    if(u.slots[i])u.slots[i]=null;
+    u.target=m?i:null;u.arm=null;u.say='';
+    K.snd('ui_click');return true;
+  }
+  function position(id){
+    if(u.method&&!R847.accepts(id,u.part))return -1;
+    const i=u.target??u.slots.findIndex(q=>!q);
+    if(i<0)K.speak('阵盘已满，点盘中材料取回。');
+    return i;
+  }
+  // 土系原表没有三品料。沿用石蛛壳图标和现有防具材料的词条规则。
+  const earth='m_xuantu813';
+  ITEM_DB[earth]={name:'玄土晶壳',mat:true,wx:'tu',rare:1,price:0,sell:200,desc:'土性三品防具料。回炉土性装备有机会获得。'};
+  MAT[earth]={c:'A',wx:'tu',g:3,sig:'fz'};
+  CR.FIXED[earth]=CR.POOL.armor[3].tu.find(id=>GEAR6.rankOf(id)===0);
+  function salvage(id){
+    const it=ITEM_DB[id],base=GEAR6.baseOf(id),b=ITEM_DB[base];
+    if(!it?.slot || !K.have(id) || !b || G.XIAN[base] || b.heroOnly || GEAR5.setOfItem(base)?.owner ||
+      ['c_lingxi','c_token','w_ningshuang'].includes(base) || b.story852 || S.hero.fg?.[id]?.jp852 || (id.includes('~')&&!S.hero.fg?.[id]))return null;
+    const tier=Math.min(3,G.tierOfId(id)), lv=G.refLv(id),grade=G.gradeOf(id);
+    const el=WX5.GEAR[id]||it.wx||WX5.GEAR[base]||b.wx;
+    const pool=g=>Object.keys(MAT).filter(k=>ITEM_DB[k]&&MAT[k].g===g&&MAT[k].c&&(!el||MAT[k].wx===el));
+    const normal=pool(Math.min(tier,2)),treasure=pool(3);
+    if(!normal.length||!treasure.length)return null;
+    // R852 · 回炉按颜色返料：白 2、绿 3、蓝 4、紫 5、红 6（金同红），每强化两级再加 1 份。
+    //        引魂件每份出珍料的机会 15% + 每档颜色 5%；练气、凝丹件沿用原概率。
+    const color=[0,1,2,3,3,4,4][grade]||0;
+    const amount=[2,3,4,5,5,6,6][grade]+Math.floor(lv/2);
+    return {normal,treasure,el,tier,lv,amount,chance:tier===3?15+5*color:[0,3,8][tier]+grade*4+lv*4};
+  }
+  function melt(id){
+    const a=salvage(id);
+    if(battle||!a)return null;
+    const returned=G.gemsOf(id).filter(Boolean).map(G.tokItem),name=ITEM_DB[id].name;
+    G.eat(id);
+    const count=Math.floor(a.amount+Math.random()),goods={};
+    for(let i=0;i<count;i++){
+      const pool=Math.random()*100<a.chance?a.treasure:a.normal;
+      const item=pool[Math.floor(Math.random()*pool.length)];
+      // 回炉所得为素料，不能走普通掉落的随机附属性钩子。
+      S.hero.bag[item]=(S.hero.bag[item]||0)+1;
+      goods[item]=(goods[item]||0)+1;
+    }
+    return {returned,goods,name};
+  }
+  function sockets(list,x,y,width,h=30) {
+    const gap=5,w=(width-(list.length-1)*gap)/list.length;
+    ctx.save();
+    list.forEach((v,i)=>{
+      const left=x+i*(w+gap);
+      ctx.fillStyle=v?'#234340':'#152938';ctx.fillRect(left,y,w,h);
+      ctx.strokeStyle=v?'#ba9b56':'#577384';ctx.lineWidth=1;ctx.strokeRect(left+.5,y+.5,w-1,h-1);
+      const compact=w<120, r=Math.min(12,h/2-2), pad=v?2*r+6:0;
+      if(v)R815.inlay(v.gid,v.tok,left+r+3,y+h/2,r,compact);
+      const name=v && compact && ITEM_DB[v.gid]?.gem ? v.name.split(/[（·]/)[0].trim() : v?.name;
+      ctx.fillStyle=v?C.gold2:'#bcd3e0';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.font='600 '+(compact?12:14)+'px '+KAI();
+      ctx.fillText(v?name:'可镶嵌',left+(w+pad)/2,y+h/2+1,w-pad-5);
+    });
+    ctx.restore();
+  }
+  const holes=id=>G.gemsOf(id).map(tok=>tok?{tok,gid:G.tokItem(tok),name:ITEM_DB[G.tokItem(tok)]?.name||'宝石'}:null);
+  function reconcile(){
+    u.fu.t0=-1;u.res=null;u.mv=null;u.gsk=null;u.sock=0;
+    if(!K.have(u.gsel)&&!u.gwho)u.gsel=null;
+  }
+  function enter(i){
+    if(u.gsel && !K.have(u.gsel) && !u.gwho)u.gsel=null;
+    if(i!==1 && u.fu)u.fu.t0=-1;
+    if(i!==0)u.res=null;
+    if(i===6){u.meltId=null;u.receipt=null;}
+  }
+  window.R813={award,restore,analyze,needs,hour,board,reset,options,pager,tap,position,methods,
+    sockets,holes,salvage,melt,reconcile,enter,seat};
+})();

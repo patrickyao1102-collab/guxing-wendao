@@ -74,7 +74,8 @@
     nine(ctx, A.equipment_tray, 232, 467, 1009, 236, 71, 47, 71, 47); nine(ctx, A.section_tag, 634, 454, 156, 36, 31, 8, 31, 8); ctx.font = `600 20px ${KAI()}`; ctx.textAlign = 'center'; ctx.fillStyle = '#F1DEB4'; ctx.fillText('随 身', 712, 472);
     const eq = eqOf(mi);
     SLOTS.forEach(([s, n, imp, x, w]) => { const id = eq[s], it = id && ITEM_DB[id]; nine(ctx, A.slot_normal, x, 499, w, 166, 19, 19, 19, 19); const cx = x + w / 2;
-      if (it) { let drawn = false; try { const ic = window.R370_ICON && R370_ICON(id); if (ic) { ctx.drawImage(ic, cx - 54, 509, 108, 108); drawn = true; } else if (window.UI_ICON2 && UI_ICON2.has(id)) { UI_ICON2.draw(id, cx, 563, 108); drawn = true; } } catch (e) {} if (!drawn) { try { itemIcon(id, cx, 563, 44); } catch (e) {} } }
+      if (it?.slot && window.R827) itemIcon(id, cx, 563, 47);
+      else if (it) { let drawn = false; try { const ic = window.R370_ICON && R370_ICON(id); if (ic) { ctx.drawImage(ic, cx - 54, 509, 108, 108); drawn = true; } else if (window.UI_ICON2 && UI_ICON2.has(id)) { UI_ICON2.draw(id, cx, 563, 108); drawn = true; } } catch (e) {} if (!drawn) { try { itemIcon(id, cx, 563, 44); } catch (e) {} } }
       else { ctx.globalAlpha = .9; ctx.drawImage(A[imp], cx - 79, 505, 158, 116); ctx.globalAlpha = 1; }
       nine(ctx, A.item_name_tag, x + 12, 623, w - 25, 37, 18, 10, 18, 10); ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = `600 17px ${KAI()}`; ctx.fillStyle = '#EAC894'; ctx.fillText(n, x + 26, 642);
       if (it) { const st = typeof statText === 'function' ? String(statText(it)).split(/[　 ，,]/)[0] : ''; ctx.font = `500 17px ${KAI()}`; ctx.fillStyle = '#EDE0C8'; ctx.save(); ctx.font = `400 14px ${KAI()}`; const sw = st ? ctx.measureText(st).width + 10 : 0; ctx.restore(); let nm = it.name; const maxW = w - 25 - 62 - sw; while (nm.length > 2 && ctx.measureText(nm).width > maxW) nm = nm.slice(0, -1); ctx.fillText(nm, x + 72, 642);
@@ -94,7 +95,7 @@
   const UBR = { x: 959, y: 602, w: 212, h: 57 };
   if (typeof useBtn === 'function') useBtn = (o => function (L) { const r = o.apply(this, arguments); return r && on() && S.menu && S.menu.tab === 2 ? UBR : r; })(useBtn);
   if (typeof drawBag === 'function') drawBag = (o => function () { if (on() && window.R201_IN) return; return o.apply(this, arguments); })(drawBag);
-  function icon(id, cx, cy, size) { try { const ic = window.R370_ICON && R370_ICON(id); if (ic) { ctx.drawImage(ic, cx - size / 2, cy - size / 2, size, size); return; } if (window.UI_ICON2 && UI_ICON2.has(id)) { UI_ICON2.draw(id, cx, cy, size); return; } } catch (e) {} try { itemIcon(id, cx, cy, size * .42); } catch (e) {} }
+  function icon(id, cx, cy, size) { if (ITEM_DB[id]?.slot && window.R827) return itemIcon(id, cx, cy, size * .44); try { const ic = window.R370_ICON && R370_ICON(id); if (ic) { ctx.drawImage(ic, cx - size / 2, cy - size / 2, size, size); return; } if (window.UI_ICON2 && UI_ICON2.has(id)) { UI_ICON2.draw(id, cx, cy, size); return; } } catch (e) {} try { itemIcon(id, cx, cy, size * .42); } catch (e) {} }
   function fit(t, maxW) { let s = t; while (s.length > 2 && ctx.measureText(s).width > maxW) s = s.slice(0, -1); return s === t ? t : s.slice(0, -1) + '…'; }
   function wrap(t, maxW) { const ls = []; let ln = ''; for (const ch of String(t || '')) { if (ch === '\n') { ls.push(ln); ln = ''; continue; } if (ctx.measureText(ln + ch).width > maxW && ln) { ls.push(ln); ln = ch; } else ln += ch; } if (ln) ls.push(ln); return ls; }
   const healable = it => it && it.use === 'heal';
@@ -124,6 +125,7 @@
     const id = m.sel, it = id && itemCount(id) > 0 ? ITEM_DB[id] : null, CX = 1063, X0 = 899;
     if (!it) { ctx.globalAlpha = .5; ctx.drawImage(A.imprint_pendant, CX - 79, 250, 158, 116); ctx.globalAlpha = 1; ctx.font = `600 19px ${KAI()}`; ctx.textAlign = 'center'; ctx.fillStyle = '#6B5338'; ctx.fillText('点左边的物件，看看它是什么', CX, 400); ctx.font = `500 16px ${KAI()}`; ctx.fillStyle = '#8A7355'; ctx.fillText('丹药可以直接给队里的人服用', CX, 430); ctx.restore(); return; }
     ctx.fillStyle = 'rgba(70,50,30,.13)'; ctx.beginPath(); ctx.ellipse(CX, 247, 62, 8, 0, 0, 7); ctx.fill(); icon(id, CX, 188, 118);
+    window.R827?.detail(id, 867, 107, 393, 573);
     const heal = healable(it); let ub = null; try { ub = useBtn(L); } catch (e) {}
     ctx.textAlign = 'center'; ctx.font = `700 34px ${BR()}`; ctx.fillStyle = '#30241C'; ctx.fillText(fit(it.name, 320), CX, 281);
     ctx.font = `600 17px ${KAI()}`; ctx.fillStyle = '#7A5A32'; ctx.fillText((it.cat || (/剧情物品/.test(it.desc || '') ? '要紧物件' : ub && !heal && !it.slot ? '可用之物' : CATN[bagCatOf(id)]) || '物件') + '　·　持有 ' + itemCount(id), CX, 312);
@@ -151,7 +153,7 @@
 
   // ---------- 接进行囊 ----------
   const INK = /^#3e2d18$/i, GOLDC = /^#9a671f$/i, BLUEC = /^#315e90$/i;
-  drawMenu = (o => function () {
+  drawMenu = (o => function () { if (window.R833) return o.apply(this, arguments);
     try { stash(); if (R373_SKIN.on) { load(); if (ready() && !built && R201_BAG.ready() && IM.bg_full && IM.bg_full.getContext) build(); } } catch (e) { console.warn('R380 build', e); }
     // 玄青那套右上角的小签原来写「换白玉」，可下一套其实是线装册——照实写
     if (!R373_SKIN.on && S.menu && window.BDK && BDK.on) { const f0 = ctx.fillText; ctx.fillText = function (t) { if (t === '换白玉') arguments[0] = '换线装册'; return f0.apply(this, arguments); }; try { return o.apply(this, arguments); } finally { ctx.fillText = f0; } }

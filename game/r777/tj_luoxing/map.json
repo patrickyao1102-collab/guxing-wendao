@@ -1,0 +1,253 @@
+{
+ "version": 2,
+ "mapId": "tj_luoxing",
+ "name": "落星坡",
+ "w": 1894,
+ "h": 1421,
+ "x0": 0,
+ "y0": 0,
+ "ground": "ground.webp",
+ "night": "shade22.webp",
+ "glow": "light22.webp",
+ "objects": [
+  {
+   "id": "rock",
+   "uid": "r777_tj_luoxing_0",
+   "match": null,
+   "x": 212,
+   "y": 438,
+   "w": 122,
+   "h": 107,
+   "sy": 544,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    3,
+    3,
+    122,
+    107
+   ]
+  },
+  {
+   "id": "rock",
+   "uid": "r777_tj_luoxing_2",
+   "match": null,
+   "x": 1137,
+   "y": 344,
+   "w": 106,
+   "h": 93,
+   "sy": 436,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    250,
+    3,
+    106,
+    93
+   ]
+  },
+  {
+   "id": "rock",
+   "uid": "r777_tj_luoxing_3",
+   "match": null,
+   "x": 1557,
+   "y": 374,
+   "w": 126,
+   "h": 111,
+   "sy": 484,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    362,
+    3,
+    126,
+    111
+   ]
+  },
+  {
+   "id": "arch",
+   "uid": "r793_arch",
+   "match": null,
+   "x": 228,
+   "y": 10,
+   "w": 440,
+   "h": 304,
+   "sy": 315,
+   "flat": false,
+   "src": [
+    "r793.webp",
+    0,
+    0,
+    440,
+    304
+   ]
+  },
+  {
+   "id": "westLamp",
+   "uid": "r793_westLamp",
+   "match": {
+    "uid": "r392_24",
+    "id": "r392_occ",
+    "x": 309.3,
+    "y": 313,
+    "w": 55,
+    "h": 115
+   },
+   "x": 305,
+   "y": 308,
+   "w": 60,
+   "h": 124,
+   "sy": 428,
+   "flat": false,
+   "src": [
+    "r793.webp",
+    446,
+    0,
+    60,
+    124
+   ]
+  },
+  {
+   "id": "eastLamp",
+   "uid": "r793_eastLamp",
+   "match": {
+    "uid": "r392_21",
+    "id": "r392_occ",
+    "x": 541.7,
+    "y": 292.3,
+    "w": 55,
+    "h": 115
+   },
+   "x": 538,
+   "y": 288,
+   "w": 60,
+   "h": 124,
+   "sy": 408,
+   "flat": false,
+   "src": [
+    "r793.webp",
+    510,
+    0,
+    60,
+    124
+   ]
+  },
+  {
+   "id": "portal",
+   "uid": "r793_portal",
+   "match": null,
+   "x": 360,
+   "y": 363,
+   "w": 192,
+   "h": 92,
+   "sy": 0,
+   "flat": true,
+   "src": [
+    "r793.webp",
+    444,
+    132,
+    192,
+    92
+   ]
+  },
+  {
+   "id": "path",
+   "uid": "r793_path",
+   "match": null,
+   "x": 394,
+   "y": 533,
+   "w": 438,
+   "h": 173,
+   "sy": 0,
+   "flat": true,
+   "src": [
+    "r793.webp",
+    26,
+    304,
+    438,
+    173
+   ]
+  }
+ ],
+ "remove": [
+  {
+   "id": "r392_occ",
+   "uid": "r392_10",
+   "x": 418.1,
+   "y": 270.8,
+   "w": 24,
+   "h": 53
+  }
+ ],
+ "fx": [
+  {
+   "type": "loop",
+   "file": "fx0.webp",
+   "x": 210,
+   "y": 884,
+   "w": 287,
+   "h": 112,
+   "fw": 144,
+   "fh": 56,
+   "cols": 8,
+   "n": 128,
+   "fps": 32,
+   "plane": "ground",
+   "blend": "screen",
+   "phase": 0
+  },
+  {
+   "type": "loop",
+   "file": "fx1.webp",
+   "x": 162,
+   "y": 784,
+   "w": 159,
+   "h": 142,
+   "fw": 132,
+   "fh": 118,
+   "cols": 11,
+   "n": 128,
+   "fps": 32,
+   "plane": "ground",
+   "blend": "screen",
+   "phase": 0
+  },
+  {
+   "type": "loop",
+   "file": "fx2.webp",
+   "x": 134,
+   "y": 984,
+   "w": 171,
+   "h": 182,
+   "fw": 118,
+   "fh": 126,
+   "cols": 12,
+   "n": 128,
+   "fps": 32,
+   "plane": "ground",
+   "blend": "screen",
+   "phase": 0
+  }
+ ],
+ "notes": "复核三箱、星屑、休息点、头目和回程。南崖瀑与潭分层。仙衣仍在后山。 夜景使用 groundNight 保留原星空，昼景替为远山。保留休息点、陨星核和晶尘。 R793 原台面平接石径，双灯之间回剑坪。",
+ "groundNight": "groundNight.webp",
+ "originalNight": true,
+ "nightBlend": "multiply",
+ "moves": [
+  {
+   "match": {
+    "id": "r392_occ",
+    "uid": "r392_5",
+    "x": 429.9,
+    "y": 289.3,
+    "w": 70,
+    "h": 29
+   },
+   "x": 429.9,
+   "y": 289.3,
+   "w": 136,
+   "h": 29,
+   "sy": 318.2
+  }
+ ]
+}

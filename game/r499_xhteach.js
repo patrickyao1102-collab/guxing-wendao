@@ -1,7 +1,7 @@
 // ================= R499 · 星痕剑「完美武器」教学（只进测试版）=================
 // 作者 11-29 07:01～07:03 定的，11-29 又改：一层绛蘅镇住以后，回云海后庭淬剑潭边找铸剑师（r394 原来那位，身边就是剑炉；头上亮蓝色「!」），
 //   点他先走这段教学（教完恢复他原来的「开炉 / 告辞」；r502 起万妖塔改从演武广场守剑长老那里进，铸剑师这里不再有「进万妖塔」）。台词整段在第四节 L 表里，交代前因后果。
-//   1. 先打造：铸剑师给一炉的料，玩家自己在「打造」页开炉。头一回打造结果固定成中等（紫装、中档词条），之后照常随机（flags.r499_cfix）。
+//   1. 先打造：铸剑师给一炉的料，玩家自己在「打造」页开炉。头一回打造结果固定成中等（中档词条），之后照常随机（flags.r499_cfix）。
 //   2. 再合成：铸剑师给三把普通的剑（游戏里现成的兵器，青锋剑 / 寒铁剑 / 精钢剑这类，用 newInst 带 3～5 条副属性、1～2 孔）+ 两枚溯洄玉，主装备是星痕剑。
 //      玩家自己看着合，不多讲；头一回合完那句「若是不合心意，用溯洄玉撤回重来便是」用 r467 原有的那句（flags.r498_utip），这里不另说。
 //   3. 结果按脚本走：头一回三属二孔 → 撤回 → 第二回四属二孔 → 第三回五属三孔、词条全满（满 = 这一档 VAL2 的「极品」那一格）。
@@ -21,7 +21,7 @@
   const WHO = '铸剑师';                                 // 谁来教（台词里的名字、剑炉里说话的人）
   const MAP = 'qingzhu_upper_pavilion';                // 在哪儿教：云海后庭淬剑潭边。人就是 r394 那位铸剑师（npc.forge），身边就是剑炉，不另加人
   const STAND = [-200, 700];                            // 测试按钮把人送到哪儿：铸剑师（r394 NPC_AT = -200,548）正前方（r502：塔里出来不再落这儿，回演武广场悬剑台前）
-  const READY = () => !!F().tw_clear_1;                 // 什么时候开始：一层首领绛蘅镇住（r421 tw_clear_1）以后，点他先走教学
+  const READY = () => false;                 // 什么时候开始：一层首领绛蘅镇住（r421 tw_clear_1）以后，点他先走教学
   const SWORD = 'w_xinghen';                            // 主装备：叶孤星的星痕剑（下品；中品 w_xinghen2 以后再说）
   const OLD_PEI = 'w_r499_pei';                         // 第一版的「星痕剑胚」（已删，老存档换成普通的剑）
   const GIVE = [['w_qingfeng', 4, 1], ['w_hantie', 3, 2], ['w_jinggang', 5, 1]];   // 给的三把：[原型, 几条副属性, 几孔]；原型没有就换下一样普通兵器
@@ -31,9 +31,10 @@
   const UNDO_N = 2;
 
   const F = () => (S.flags = S.flags || {}), H = () => S.hero;
-  const ST = () => (F().r499 = F().r499 || { st: 0 });  // st：0 没开始 / 1 打造那一步 / 2 合成那一步 / 3 教完了；fn 合了几回；full 合满了
+  const ST = () => {const q=F().r499 ||= {st:0}; if(q.st===1||q.st===2)q.st=3;return q;};  // st：0 没开始 / 1 打造那一步 / 2 合成那一步 / 3 教完了；fn 合了几回；full 合满了
   const bound = id => !!id && F().r499_bound === id;
-  const locked = id => !!id && (bound(id) || (ST().full && ST().sword === id));   // 合满那一刻起就算锁住（镶珠、认主在剑炉关了以后）
+  // R843 旧教学的认主只保留剧情记录，不再锁合成、剥离、轮回和镶嵌。
+  const locked = id => !!id && !WX5.isXH(id) && (bound(id) || (ST().full && ST().sword === id));
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const lines = async L => { for (const [w, t] of L) await say(w, t); };
   const teachLeft = () => (ST().given || []).filter(id => ((H() && H().bag) || {})[id] > 0).length;   // 给的那几把还剩几把在行囊里
@@ -51,7 +52,7 @@
   setInterval(() => { try { const h = H(); if (!h || !h.fg) return; for (const id of Object.keys(h.fg)) { const e = h.fg[id]; if (!e || e.b !== OLD_PEI) continue; e.b = ITEM_DB.w_qingfeng ? 'w_qingfeng' : 'w_hantie'; try { CR.reg(id, true); } catch (er) {} } } catch (e) {} }, 1500);
 
   // ---------- 一、头一回打造：结果固定成中等 ----------
-  //   打造页（r467 tapSynth）开炉调的是 CRAFT.craft：在外面包一层，教学那一步、头一回，把出来的东西改成三属二窍（或两属三窍）的紫装、数值落在中段、不出极品
+  //   打造页（r467 tapSynth）开炉调的是 CRAFT.craft：在外面包一层，教学那一步、头一回，把出来的东西改成三属二窍（或两属三窍）、数值落在中段、不出极品
   const craft0 = CR.craft;
   CR.craft = function (slots) { const r = craft0.apply(this, arguments);
     try { const st = ST(); if (r && !r.err && st.st === 1 && !F().r499_cfix && ITEM_DB[r.id] && ITEM_DB[r.id].slot) { F().r499_cfix = 1; st.forged = 2;   /* 2 = 刚出炉：打造页那句话换成铸剑师的，换完记 1 */
@@ -82,7 +83,7 @@
     const left = sc.s.slice(), lost = ms.filter(l => { const i = left.findIndex(x => key(x) === key(l)); if (i < 0) return true; left.splice(i, 1); return false; });
     const old = ms.slice(), gained = sc.s.filter(x => { const i = old.findIndex(l => key(l) === key(x)); if (i < 0) return true; old.splice(i, 1); return false; });
     if (step === 3) { st.full = 1; st.sword = o.id; }
-    st.last = step; return { fail: false, s: sc.s, k: sc.k, ly: b.ly || null, lost, gained, lostK: Math.max(0, (b.k || 0) - sc.k), newLy: false }; };
+    st.last = step; return { fail: false, s: sc.s, k: sc.k, lost, gained, lostK: Math.max(0, (b.k || 0) - sc.k) }; };
 
   // ---------- 三、认主以后的几处拦截 ----------
   const TIP_GIVE = '星痕剑仅叶孤星可佩戴。';
@@ -92,7 +93,7 @@
   // 卖：几处卖东西都只列 sell > 0 的（r402 另外还挡专属）。认主以后卖价读成 0
   // 说明：后面多一句「仅叶孤星可佩戴」
   function wrapSword() { const it = ITEM_DB[SWORD]; if (!it || it._r499) return; it._r499 = 1;
-    let sv = it.sell; Object.defineProperty(it, 'sell', { configurable: true, enumerable: true, get: () => locked(SWORD) ? 0 : sv, set(v) { sv = v; } });
+    let sv = it.sell; Object.defineProperty(it, 'sell', { configurable: true, enumerable: true, get: () => bound(SWORD) ? 0 : sv, set(v) { sv = v; } });
     const BT = () => locked(SWORD) ? '　仅叶孤星可佩戴。' : '';
     for (const p of ['desc', 'lore467']) { const d = Object.getOwnPropertyDescriptor(it, p); if (!d) continue;
       Object.defineProperty(it, p, { configurable: true, enumerable: d.enumerable, get: () => String((d.get ? d.get.call(it) : d.value) || '') + BT(), set(v) { if (d.set) d.set.call(it, v); } }); } }
@@ -143,7 +144,7 @@
     forgeAgain: [[ME, '前辈，方才那一炉晚辈还没开。'], [WHO, '材料都在你手上，炉火也没凉，随时都能开炉。']],
     forgeRefill: [[WHO, '材料不够用了？料筐里还有余下的，自己拿去便是。']],
     fuseIntro: [
-      [WHO, '我看看。……成色尚可，是件紫装。'],
+      [WHO, '我看看。……成色尚可。记着，空孔要镶上宝石，才会提升品级。'],
       [ME, '忙活了半天，竟只是寻常成色？'],
       [WHO, '不好不坏，单靠炉火直接打出来的，多半就是这个样子。真正的利器不是一炉打出来的，是一层一层拿灵纹「合」出来的。'],
       ['', '（他从剑架底下抽出三把剑，往叶孤星手边一放。剑身都旧了，有一把刃口还缺了一块。）'],
@@ -190,7 +191,7 @@
     const items2 = []; const U = GF.FUSE.UNDO; addItem(U, UNDO_N); items2.push(itm(U, UNDO_N));
     const tier = Math.max(1, (window.GEAR6 && GEAR6.tierOf(SWORD)) || 1); topGold(GF.FUSE.FEE[Math.min(2, tier)] * 4, items2);
     delete F().r498_utip;   // 头一回合完让 r467 那句「若是不合心意，用溯洄玉撤回重来便是」说出来（只说这一句，这里不另讲）
-    { const r = GF.recOf(SWORD); st.orig = r ? { s: (r.s || []).slice(), k: r.k || 0, ly: r.ly || null } : null; }
+    { const r = GF.recOf(SWORD); st.orig = r ? { s: (r.s || []).slice(), k: r.k || 0 } : null; }
     st.st = 2; await ig(items.concat(items2), WHO + ' · 炉边的剑'); await lines(L.fuseIntroAfter); }
   async function fuseStage(again) { const st = ST();
     if (!hasSword()) { await lines(L.noSword); return false; }
@@ -233,7 +234,7 @@
   // ---------- 测试面板 ----------
   function reset() { const h = H(), st = ST(), f = F();
     if (st.gems || f.r499_bound) { const G = (h.gems = h.gems || {}); delete G[f.r499_bound || SWORD]; }
-    if (st.orig) { const r = GF.recOf(SWORD); if (r) { r.s = st.orig.s.slice(); r.k = st.orig.k; r.ly = st.orig.ly; } }
+    if (st.orig) { const r = GF.recOf(SWORD); if (r) { r.s = st.orig.s.slice(); r.k = st.orig.k; } }
     for (const id of st.given || []) if ((h.bag || {})[id] > 0) { delete h.bag[id]; if (h.fg) delete h.fg[id]; if (h.gems) delete h.gems[id]; }   // 只收回教学给的、还没用掉的那几把
     delete f.r499; delete f.r499_bound; delete f.r499_cfix; try { GF.heroSync(); } catch (e) {} }
   function ensureSword() { const h = H(); if (hasSword()) { if (h.equip.weapon !== SWORD && h.bag[SWORD] > 0) { const o0 = h.equip.weapon; if (o0 && ITEM_DB[o0]) { try { applyItemStats(o0, -1); } catch (e) {} h.bag[o0] = (h.bag[o0] || 0) + 1; } h.bag[SWORD]--; if (h.bag[SWORD] <= 0) delete h.bag[SWORD]; h.equip.weapon = SWORD; try { applyItemStats(SWORD, 1); } catch (e) {} } return; }   // 不走 equipItem（它会响一声）

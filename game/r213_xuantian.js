@@ -58,10 +58,10 @@
         [ELDER, '此后再没回来。宗门的名册上，他这一栏写的是「失踪」。老夫一直以为……他是嫌修行苦，跑了。'], [YE, '他没跑。七年前黑风寨下山抢粮，他一个人一把剑，挡在了青阳镇的镇口。'], ['', '长老久久没有说话。'],
         [ELDER, '（提笔，在名册上划掉了两个字，重新写了一行）「内门弟子沈舟，殁于青阳，护一镇之粮。」'], [ELDER, '这枚剑穗你留着。他是为护人而死的，剑穗跟着一个还在护人的弟子，比锁在名册柜里强。'],
         [ELDER, '青阳镇那位等他的姑娘……宗门每年会有一份抚恤送过去。不是赏，是天剑宗欠她的十年。'], [XX, '（……这老头，总算说了句人话。）']]);
-      f.xg_tassel = 1; await gain('据点记功 · 剑穗归宗', [], 0, 300, 60); return true; }
+      f.xg_tassel = 1; await gain('据点记功 · 剑穗归宗', [], 0, 75, 60); return true; }
     await L([[YE, '信上写着：「凝丹修士三十，月底前送抵苍月城北」。'], [ELDER, '（脸色沉了下来）……苍月城。上个月，那边的据点刚报过：城外接连有散修失踪，一共二十七人，全是凝丹境。'], [ELDER, '二十七，加上黑风寨没送成的这一批——正好三十。有人在凑数。'],
       [XX, '（凑三十个凝丹修士……小子，这不是抓人，这是在备料。）'], [ELDER, '此事老夫即刻飞剑传书宗门。你们若往东去，务必绕开苍月城北；若是绕不开——（顿了顿）记住，先保命。'], [YE, '弟子记下了。']]);
-    f.xg_letter = 1; await gain('据点记功 · 密信', [['p_big', 2]], 0, 260, 40); return true;
+    f.xg_letter = 1; await gain('据点记功 · 密信', [['p_big', 2]], 0, 65, 40); return true;
   });
 
   // =====================================================================================
@@ -150,7 +150,7 @@
     if (who !== '挑夫') { await L([[who, who === '卖花姑娘' ? '我？公子说笑了，我天一黑就收摊回家，我娘能作证的！' : '哎哟客官，我这糖画摊子天黑就收，夜里熬糖稀还来不及呢！'], [XX, '（伙计说的是谁？挑着空担子、子时出门的那个。）']]); return true; }
     await L([[YE, '每天子时，空担子，一包蚀灵粉。从南城门一路撒到云来客栈——三盏灯，一盏不落。'], ['挑夫', '……（慢慢放下了扁担）'], ['挑夫', '天剑宗的狗鼻子，倒是灵。可惜你们知道得太晚了——十盏灯，我已经试完了七盏。'], [XX, '（小心！这人身上的灵压不对，凝丹二重往上！）']]);
     const lv = lvUp();
-    await fadeOut(220); const pr = startBattle({ title: '蚀灵暗桩', bg: (typeof IMG !== 'undefined' && IMG.bg_xuantian) ? 'bg_xuantian' : 'bg_night', enemies: [Object.assign({ name: '挑夫（炼魂谷暗桩）', key: (typeof IMG !== 'undefined' && IMG.e_xiexiu) ? 'e_xiexiu' : 'e_grunt', hp: 2100 + lv * 110, maxhp: 2100 + lv * 110, atk: 54 + lv * 3, def: 14, spd: 14, h: 255, color: '#655', boss: true, xie: true })], exp: 340, gold: 260, boss: true, normalBgm: true });
+    await fadeOut(220); const pr = startBattle({ title: '蚀灵暗桩', bg: (typeof IMG !== 'undefined' && IMG.bg_xuantian) ? 'bg_xuantian' : 'bg_night', enemies: [Object.assign({ name: '挑夫（炼魂谷暗桩）', key: (typeof IMG !== 'undefined' && IMG.e_xiexiu) ? 'e_xiexiu' : 'e_grunt', hp: 2100 + lv * 110, maxhp: 2100 + lv * 110, atk: 54 + lv * 3, def: 14, spd: 14, h: 255, color: '#655', boss: true, xie: true })], exp: 85, gold: 260, boss: true, normalBgm: true });
     await fadeIn(220); const win = await pr; S.scene = drawMap; await fadeIn(200);
     if (!win || win === 'flee') { try { partyRevive(.4); } catch (e) {} await say(XX, '（硬茬子。缓口气再来，他跑不出城。）'); return true; }
     F().xi_caught = 1; s.n = 5;

@@ -49,7 +49,7 @@
       await sleep(500);
       if (win) { try { await deathOut(b); } catch (e) { console.warn('R640 deathOut', e); } }
       try { S.hero.hp = Math.max(1, b.P.hp); S.hero.mp = b.P.mp; } catch (e) {}
-      battle = null; try { b.res(win ? 'r640' : false); } catch (e) {}
+      battle = null; R846Memory.finish(); try { b.res(win ? 'r640' : false); } catch (e) {}
       try { toast(win ? '首领测试结束（测试战斗不发奖励、不记进度）' : '首领测试结束', 2200); } catch (e) {} };
     endBattle.__r640 = 1; }
   async function goFloor(k) {

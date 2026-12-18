@@ -16,6 +16,10 @@
     r718_passage: '刘府 · 内廊', r718_master: '刘府 · 员外卧房', r718_heng: '刘府 · 刘恒房', r718_rear: '刘府 · 后院', r718_secret: '刘府 · 密室' };
   // 宝箱占位奖励（Codex 定的「解毒散」「伏牛石坠」游戏里还没有，先用回春丹 / 大还丹顶着；正式物品出来后改这里）
   const CHEST_ITEMS = [[['gold', 300], ['p_small', 3]], [['p_big', 1]]];
+  const spotName = p => ({
+    '米缸 · 案后可得账角':'米缸', '床下暗格 · 开／关':'床下暗格', '酒桌 · 带人／无人':'酒桌',
+    '开关木柜 · 查半片虎蛟鳞':'木柜', '兽火怪一':'一团兽火', '兽火怪二':'一团兽火'
+  })[p.label] || p.label;
   const hooks = {};   // 剧情接手：R718.hooks.spot = async (地图, 点) => true 表示处理过；R718.hooks.enter = (地图) => {}
   const rleDec = b => { let s = '', ch = b.first; for (const n of b.runs) { s += ch.repeat(n); ch = ch === '1' ? '0' : '1'; } return s; };
 
@@ -44,7 +48,7 @@
   // ---------- 地面切块 ----------
   const tKey = (id, t) => 'r718t_' + id + '|' + t[0];
   const tileImg = (id, t) => loadImg(tKey(id, t), DIR + 'g/' + t[0] + '.webp');
-  const KEEP_PAD = 700;   // 屏幕外这么远以内的块留着，再远就丢（手机内存）
+  const KEEP_PAD = 384;   // 屏幕外这么远以内的块留着，再远就丢（手机内存）
   drawGroundVis = (o => function (g, cam) {
     if (!g || !g.__r718) return o.apply(this, arguments);
     const id = g.__r718, m = D.maps[id]; if (!m) return o.apply(this, arguments);
@@ -71,7 +75,7 @@
     const B = m.baked;
     const objs = B.objs.map(o => Object.assign({}, o, { r718: 1 }));
     const chests = m.chests.map((c, i) => ({ c: c.c, r: c.r, items: CHEST_ITEMS[i] || [['p_small', 1]], r718Label: c.label }));
-    const spots = m.spots.map(p => ({ key: 'none', c: p.c, r: p.r, name: p.label, hidden: true, noLabel: true, h: 90, wander: false, talk: () => spotTalk(id, p) }));
+    const spots = m.spots.map(p => ({ key: 'none', c: p.c, r: p.r, name: spotName(p), hidden: true, noLabel: true, h: 90, wander: false, talk: () => spotTalk(id, p) }));
     TMAPS[id] = {
       title: TITLE[id] || m.title, indoor: m.indoor, start: m.start, chests, npcs: spots, petals: !m.indoor && id !== 'r718_forest', leaves: id === 'r718_forest',
       baked: { ground: pvKey(id), w: B.w, h: B.h, cs: B.cs, cols: B.cols, rows: B.rows, blocked: rleDec(B.blocked), objs },
@@ -112,10 +116,10 @@
     if (hooks.spot) { try { if (await hooks.spot(id, p)) return true; } catch (e) { console.warn('R718 spot', e); } }
     const set = (k, v) => { F()['r718_' + k] = v; };
     if (p.state === 'drawer') { set('drawer', 1 - st('drawer')); toast(st('drawer') ? '床下暗格拉开了' : '暗格推了回去', 1400); }
-    else if (p.state === 'drinking') { set('drinking', (st('drinking', 1) + 1) % 3); toast('酒桌（状态 ' + (st('drinking', 1) + 1) + ' / 3，试看用）', 1400); }
-    else if (p.state === 'cupboard') { if (!st('cupboard')) set('cupboard', 1); else if (!st('halfScale')) set('halfScale', 1); else { set('cupboard', 0); set('halfScale', 0); } toast(!st('cupboard') ? '木柜关上了' : st('halfScale') ? '半片虎蛟鳞被取走（试看用）' : '木柜打开了', 1400); }
-    else if (/天鹏/.test(p.label)) { set('rocHidden', 1 - st('rocHidden')); const T = world.map && world.map.T; if (T) { const B = TMAPS[id].baked, cs = T.cs; for (let y = 0; y < T.rows; y++) for (let x = 0; x < T.cols; x++) T.block[y][x] = B.blocked.charCodeAt(y * T.cols + x) === 49 ? 1 : 0; patchBlock(TMAPS[id], T); } toast(st('rocHidden') ? '银翼天鹏飞走了（试看用）' : '银翼天鹏落回来了', 1400); }
-    else toast(p.label + '（调查点 · 剧情待接）', 1600);
+    else if (p.state === 'drinking') { set('drinking', (st('drinking', 1) + 1) % 3); toast('桌上酒香未散。', 1400); }
+    else if (p.state === 'cupboard') { if (!st('cupboard')) set('cupboard', 1); else if (!st('halfScale')) set('halfScale', 1); else { set('cupboard', 0); set('halfScale', 0); } toast(!st('cupboard') ? '木柜关上了' : st('halfScale') ? '柜里留着半片鳞印。' : '木柜打开了', 1400); }
+    else if (/天鹏/.test(p.label)) { set('rocHidden', 1 - st('rocHidden')); const T = world.map && world.map.T; if (T) { const B = TMAPS[id].baked, cs = T.cs; for (let y = 0; y < T.rows; y++) for (let x = 0; x < T.cols; x++) T.block[y][x] = B.blocked.charCodeAt(y * T.cols + x) === 49 ? 1 : 0; patchBlock(TMAPS[id], T); } toast(st('rocHidden') ? '银翼天鹏飞走了' : '银翼天鹏落回来了', 1400); }
+    else toast(spotName(p), 1600);
     return true;
   }
 

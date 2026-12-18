@@ -13,7 +13,7 @@
   const FR = {};
   for (const o of D.objs) { const id = 'r325_' + o.f;
     if (o.n === 1) { load(id, 'r325/' + o.f + '.webp'); continue; }
-    load(id, 'r325/' + o.f + '.webp', im => { const fw = im.width / o.n, a = []; for (let i = 0; i < o.n; i++) { const c = document.createElement('canvas'); c.width = fw; c.height = im.height; c.getContext('2d').drawImage(im, i * fw, 0, fw, im.height, 0, 0, fw, im.height); a.push(c); } FR[o.f] = a; });
+    load(id, 'r325/' + o.f + '.webp', im => { const fw = im.width / o.n, a = []; for (let i = 0; i < o.n; i++) { const c = R846Memory.region(im, i * fw, 0, fw, im.height); a.push(c); } FR[o.f] = a; });
     const ph = (parseInt(o.f.slice(2, 4), 10) || 0) % 4;   // 每桌错开一点节拍；同一桌的两件同拍（手杯层和身体对得上）
     try { Object.defineProperty(IMG, id, { configurable: true, enumerable: true, set: () => {}, get: () => { const a = FR[o.f]; return a ? a[(Math.floor(performance.now() / 240) + ph) % o.n] : undefined; } }); } catch (e) {} }
   const keep = (B.objs || []).filter(o => !/^r293/.test(o.uid || ''));

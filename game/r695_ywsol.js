@@ -55,6 +55,12 @@
 
   // ---------- 预载 ----------
   const PRE = {};
+  R846Memory.onBattleEnd(() => {
+    HST = null; LQ.length = 0; DEF.length = 0;
+    R846Memory.drop(FB); FB = null;
+    R846Memory.purge(IM);
+    for (const k in PRE) delete PRE[k];
+  });
   // ================= R729 鬼兵六类（Codex R729 定稿_鬼兵 两包，作者 12-12 认可；只进测试版）=================
   // 素材 r695/g/<兵种>/（tools/r729g_convert.py 生成）：本体 b_<动作>/NNN.webp（按 alpha 裁框，meta 记每帧裁框）+ 光层（黑底加色，整张）；meta.json 把两包的播放表统一成：
   //   C[动作] = { n: 含余光的总帧数, ev: 结算帧, bs: 本体起始帧, body: { d, n, anc: 画布锚点（= 地面投影）, box: 每帧裁框, tr: 每帧挂点（tip 兵器尖 / ch 胸 / cr 旗面龙纹 / hf 前蹄，相对锚点、未缩放）, static, rise: 升起根运动 },
@@ -253,8 +259,14 @@
     if (s1 > s0 + 2) { ctx.globalAlpha = Math.min(1, a * .9 * Math.sin(Math.PI * Math.min(1, ph * 1.15))); ctx.drawImage(FB, s0, 0, s1 - s0, BM.h, (s0 - A0) * kx, -BM.anchor[1] * ky * 1.3, (s1 - s0) * kx, BM.h * ky * 1.3); }
     ctx.restore(); }
   let HST = null;   // 当前要画的阵（r689 每帧交）
-  const hex = { make: hexNew, pre: hPreAll, preAll: () => { if (!hPreAll()) return false; hPre('C'); hPre('B'); return true; }, ready: () => { if (!hPreAll()) return false; for (const p in IM) if (/^h\//.test(p) && !(IM[p].complete && IM[p].naturalWidth)) { IMG_GUARD && IMG_GUARD.bump && IMG_GUARD.bump(IM[p]); return false; } return true; },
-    set: st => { HST = st; }, light: (st, i) => { st.tgt[i] = 1; st.tr[i] = nowS(); hPre('E' + (i + 1)); }, unlight: (st, i) => { st.tgt[i] = 0; st.tr[i] = null; },
+  // 首次召兵前只会点亮前两角，首次点灯就预备后续角位。
+  function hStart() {
+    if (!MH) return false;
+    for (const n of ['L0','D1','D2','E1','E2','H']) hPre(n);
+    return true;
+  }
+  const hex = { make: hexNew, pre: hStart, preAll: () => { if (!hPreAll()) return false; hPre('C'); hPre('B'); return true; }, ready: () => { if (!hPreAll()) return false; for (const p in IM) if (/^h\//.test(p) && !(IM[p].complete && IM[p].naturalWidth)) { IMG_GUARD && IMG_GUARD.bump && IMG_GUARD.bump(IM[p]); return false; } return true; },
+    set: st => { HST = st; }, light: (st, i) => { hPreAll(); st.tgt[i] = 1; st.tr[i] = nowS(); hPre('E' + (i + 1)); }, unlight: (st, i) => { st.tgt[i] = 0; st.tr[i] = null; },
     charge: st => { hPre('C'); st.ch = nowS(); st.hold = false; }, burst: st => { hPre('B'); st.bu = nowS(); st.ch = null; st.hold = false; }, calm: st => { st.hold = false; st.ch = null; },
     pos: i => { const v = MH && MH.pos.vertices[i]; return v ? TX(v.screenFoot[0], v.screenFoot[1]) : null; }, hit: () => (MH ? MH.hit : 60), seal: () => MH && TX(MH.seal[0], MH.seal[1]), meta: () => MH,
     bossFoot: () => (MH ? LAY.foot.slice() : null), lay: LAY };

@@ -30,6 +30,11 @@
   const MASK = (() => { const c = document.createElement('canvas'); c.width = FW; c.height = FH; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, FH);
     gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.22, 'rgba(0,0,0,1)'); gr.addColorStop(.8, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, FW, FH); return c; })();
   const FY0 = .10, FY1 = .86;   // 取原图 10%~86% 高度这段做流光（顶端淡出、底部光脚不动）
+  R846Memory.onLeave(name => {
+    if (name === ID) return;
+    if (glow) glow.forEach(R846Memory.drop);
+    glow = null; FLOW.forEach(R846Memory.drop); FLOW.length = 0;
+  });
   function flowTex(i) {
     if (FLOW[i]) return FLOW[i]; const im = img['p' + i]; if (!im) return null;
     const sy = im.height * FY0, sh = im.height * (FY1 - FY0), mk = () => { const c = document.createElement('canvas'); c.width = FW; c.height = FH; return c; };

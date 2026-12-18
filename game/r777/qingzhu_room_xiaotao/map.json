@@ -1,0 +1,293 @@
+{
+ "version": 2,
+ "mapId": "qingzhu_room_xiaotao",
+ "name": "小桃的房间",
+ "w": 832,
+ "h": 768,
+ "x0": 0,
+ "y0": 0,
+ "ground": "ground.webp",
+ "night": "night.webp",
+ "glow": "glow.webp",
+ "objects": [
+  {
+   "id": "r136r_east_lantern",
+   "uid": "r777_qingzhu_room_xiaotao_0",
+   "match": {
+    "uid": null,
+    "id": "r136r_east_lantern",
+    "x": 728,
+    "y": 40,
+    "w": 57,
+    "h": 96
+   },
+   "x": 608,
+   "y": 17,
+   "w": 48,
+   "h": 117,
+   "sy": 147,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    2,
+    286,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "r136r_bed_lantern",
+   "uid": "r777_qingzhu_room_xiaotao_1",
+   "match": {
+    "uid": null,
+    "id": "r136r_bed_lantern",
+    "x": 190,
+    "y": 55,
+    "w": 57,
+    "h": 96
+   },
+   "x": 193.5,
+   "y": 17,
+   "w": 45,
+   "h": 131,
+   "sy": 148,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    2,
+    286,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "r136r_wardrobe",
+   "uid": "r777_qingzhu_room_xiaotao_2",
+   "match": {
+    "uid": null,
+    "id": "r136r_wardrobe",
+    "x": 648,
+    "y": 91,
+    "w": 150,
+    "h": 220
+   },
+   "x": 659,
+   "y": 96,
+   "w": 145,
+   "h": 215,
+   "sy": 311,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    104,
+    3,
+    145,
+    215
+   ]
+  },
+  {
+   "id": "r136r_curio_cabinet",
+   "uid": "r777_qingzhu_room_xiaotao_3",
+   "match": {
+    "uid": null,
+    "id": "r136r_curio_cabinet",
+    "x": 330,
+    "y": 223,
+    "w": 140,
+    "h": 130
+   },
+   "x": 330,
+   "y": 223,
+   "w": 140,
+   "h": 130,
+   "sy": 353,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    255,
+    3,
+    140,
+    130
+   ]
+  },
+  {
+   "id": "r136r_vanity",
+   "uid": "r777_qingzhu_room_xiaotao_4",
+   "match": {
+    "uid": null,
+    "id": "r136r_vanity",
+    "x": 641,
+    "y": 333,
+    "w": 160,
+    "h": 156
+   },
+   "x": 641,
+   "y": 333,
+   "w": 160,
+   "h": 156,
+   "sy": 489,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    401,
+    3,
+    160,
+    156
+   ]
+  },
+  {
+   "id": "r136r_bed",
+   "uid": "r777_qingzhu_room_xiaotao_5",
+   "match": {
+    "uid": null,
+    "id": "r136r_bed",
+    "x": 48,
+    "y": 177,
+    "w": 190,
+    "h": 360
+   },
+   "x": 48,
+   "y": 177,
+   "w": 190,
+   "h": 360,
+   "sy": 537,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    567,
+    3,
+    190,
+    360
+   ]
+  },
+  {
+   "id": "r136r_tea_table",
+   "uid": "r777_qingzhu_room_xiaotao_6",
+   "match": {
+    "uid": null,
+    "id": "r136r_tea_table",
+    "x": 390,
+    "y": 449,
+    "w": 146,
+    "h": 130
+   },
+   "x": 390,
+   "y": 449,
+   "w": 146,
+   "h": 130,
+   "sy": 579,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    763,
+    3,
+    146,
+    130
+   ]
+  },
+  {
+   "id": "r136r_corner_screen",
+   "uid": "r777_qingzhu_room_xiaotao_7",
+   "match": {
+    "uid": null,
+    "id": "r136r_corner_screen",
+    "x": 40,
+    "y": 554,
+    "w": 160,
+    "h": 124
+   },
+   "x": 40,
+   "y": 554,
+   "w": 160,
+   "h": 124,
+   "sy": 678,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    915,
+    3,
+    160,
+    124
+   ]
+  },
+  {
+   "id": "r136r_south_curio_cabinet",
+   "uid": "r777_qingzhu_room_xiaotao_8",
+   "match": {
+    "uid": null,
+    "id": "r136r_south_curio_cabinet",
+    "x": 650,
+    "y": 578,
+    "w": 140,
+    "h": 130
+   },
+   "x": 650,
+   "y": 578,
+   "w": 140,
+   "h": 130,
+   "sy": 708,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1081,
+    3,
+    140,
+    130
+   ]
+  },
+  {
+   "id": "r136r_wall_dried_bouquet",
+   "uid": "r777_qingzhu_room_xiaotao_9",
+   "match": {
+    "uid": null,
+    "id": "r136r_wall_dried_bouquet",
+    "x": 589,
+    "y": 74,
+    "w": 48,
+    "h": 83
+   },
+   "x": 254,
+   "y": 86,
+   "w": 32,
+   "h": 79,
+   "sy": 25,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1227,
+    3,
+    32,
+    79
+   ]
+  },
+  {
+   "id": "r136r_windowsill_vase",
+   "uid": "r777_qingzhu_room_xiaotao_10",
+   "match": {
+    "uid": null,
+    "id": "r136r_windowsill_vase",
+    "x": 389,
+    "y": 140,
+    "w": 50,
+    "h": 69
+   },
+   "x": 347,
+   "y": 140,
+   "w": 50,
+   "h": 69,
+   "sy": 19,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1265,
+    3,
+    50,
+    69
+   ]
+  }
+ ],
+ "remove": [],
+ "fx": [],
+ "notes": "小桃房独立配置，风铃、干花、衣柜和灯分层。与青禾共享地板源时不要跨房全局替换。",
+ "nightBlend": "multiply"
+}

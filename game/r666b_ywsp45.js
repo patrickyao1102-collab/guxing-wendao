@@ -27,13 +27,12 @@
     SOUL_HEAL: .0075, SOUL_HEAL_AH: .2,   // 魂首每颗回首领最大血 0.75%（12-10 实测后减半，原 1.5%）；挂减疗 ×0.2
     ANTIHEAL_TURNS: 3,
     KNEEL_SPD: .5,          // P5 跪伏：行动条增长速度 ×0.5（作者 12-10 追加；起身即恢复；不禁仙术）
-    MOON_MAX: 6, DRAIN: .1, DRAIN_GAIN: 1.5,   // R739b：3 → 1.5（P5 首领出手变多后蓝涨太快，血月几乎都是 100% 档）
-      // 我方每被吸 10% 蓝 → 首领 +3%
+    MOON_MAX: 6, DRAIN: .1, DRAIN_GAIN: 3,   // 我方每被吸 10% 蓝 → 首领 +3%
     MOON_TIERS: [[30, .2], [50, .45], [70, .75], [101, 1]],   // 首领蓝 ≤30% → 每人最大血 20%；≤50% → 45%；≤70% → 75%；>70% → 100%
     MOON_RESET_MP: 40, P5_MP0: 40,
     TUNSHI_DRAIN: 4, DEATH_MP: 15,
     MP_SINGLE: 3, MP_AOE: 6, MP_BIG: 10, BIG: new Set(['bow', 'night']),   // 首领出招耗蓝（血月坠落不耗）
-    SUMMON_EVERY: 3, XIAOWEI_EVERY: 6, COURT_MAX: 5,   /* R739b：2/4 → 3/6（P5 多了双卫，御前兵来得太快会直接早朝） */ BIND_EVERY: 4, MAO_EVERY: 3,   // 每出手 2 次召 1 个卒 / 骑；每出手 4 次另召 1 个校尉；殿上 5 个早朝（绑印的也算）
+    SUMMON_EVERY: 2, XIAOWEI_EVERY: 4, COURT_MAX: 5, BIND_EVERY: 4, MAO_EVERY: 3,   // 每出手 2 次召 1 个卒 / 骑；每出手 4 次另召 1 个校尉；殿上 5 个早朝（绑印的也算）
     XIAOWEI_DEF: .2, KILL_MP: 5,   // 每个活着的校尉给首领 +20% 防；杀一个阴兵首领 -5% 蓝
     // 作者 12-10 追加：P5 普攻「阴兵出阵」改群攻，三人都挨打。每人 = 原单体普攻（倍率 1.0）的 58%：
     //   三人合计约 1.74 倍于原单体普攻——全队压力明显上去，但单人被连点的爆发比原来低四成多，不会因为普攻多了就突然秒人；
@@ -63,7 +62,7 @@
     const p = sub == null ? p0 : { x: p0.x + (sub ? 16 : -16), y: p0.y + (sub ? 10 : -10) };   // 再生的两颗小头沿用原槽位
     const u = addUnit(b, { name: KIND[kind].n, key: '__r666head', hp, maxhp: hp, atk: 1, def: e.def, x: p.x, y: p.y + 30, h: 60, _wx: KIND[kind].wx, _r666h: { kind, slot, sub, t: 0, ah: 0 } });
     P4.heads.push(u); burst(p.x, p.y, [KIND[kind].c, '#fff'], 24); return u; }
-  function initP4(b, M) { const e = M.e; clearP3(b, M); M.p4 = { heads: [], sel: null, sv: {}, sealed: {} };
+  function initP4(b, M) { const e = M.e; M.p4 = { heads: [], sel: null, sv: {}, sealed: {} };
     if (R693on()) { e.atk = Math.round(e.atk * C.P4_ATK); R693.init3.forEach((k, i) => addHead(b, M, k, i)); LOG.push(['p4init', 'r693']); return; }   // R693 三头冥龙：开局三首（焰 / 魂 / 霜 = 槽 0 / 1 / 2），幼首槽 3 / 4 / 5 if (HD && HD.parts) { img4('p4/base.webp'); for (let i = 1; i <= 9; i++) img4('p4/H' + i + '.webp'), img4('p4/sel_H' + i + '.webp'); } e.atk = Math.round(e.atk * C.P4_ATK);
     const kinds = HD ? HD.heads.slice(0, 9).map(h => HTYPE[h.type] || 'yan') : ['yan', 'shuang', 'hun', 'yan', 'shuang', 'hun', 'yan', 'shuang', 'hun']; kinds.forEach((k, i) => addHead(b, M, k, i)); LOG.push(['p4init']); }
   function clearP4(b, M) { if (!M.p4) return; for (const h of M.p4.heads.slice()) delUnit(b, h); M.p4.heads.length = 0; }
@@ -92,22 +91,20 @@
   //   召兵池扩到六类：每出手 2 次召 1 个（卒 / 骑 / 冥判 / 巫祝 / 锁魂使），每出手 4 次另召 1 个校尉（照旧加首领防）。
   const CT = { 卒: 'zu', 骑: 'qi', 校尉: 'xiaowei', 冥判: 'mingpan', 巫祝: 'wuzhu', 锁魂使: 'suohun' };
   const EK = { zu: ['阴枪突刺', '破阵连刺', 1], qi: ['冥骑冲阵', '踏阵', 1.1], xiaowei: ['斩旗刀', '军旗号令', .9], mingpan: ['判笔点魂', '朱笔判罪', .7, '生死簿·勾名'], wuzhu: ['铃杖', '冥灯护体', .6, '招魂铃'], suohun: ['钩链', '双链缚', .7, '锁魂'] };
-  Object.assign(C, { SOL_SPD: 14, SOL_ATK3: .2, SOL_ATK5: .38, SOL_HP3: .012, SOL_HP5: .05, P3_START: 1, P3_MAX: 2, P3_EVERY: 20,   // R739：P3 开场召 1 个、场上最多 2 个；主轨每 3 次出手召 1 个，另外不足 2 个时每 20 秒（战斗进行中）补召 1 个
-    E_BUFF: 1.5, E_BUFF_N: 2, E_MARK: 1.25, E_SHIELD: .04, E_HEAL: .02, E_SOLHEAL: .15, E_LOCK: -45 });
+  Object.assign(C, { E_BUFF: 1.5, E_BUFF_N: 2, E_MARK: 1.25, E_SHIELD: .04, E_HEAL: .02, E_SOLHEAL: .15, E_LOCK: -45 });
   const R6 = () => (window.R695 && R695.meta()) ? window.R695 : null;
   function hurt5(u, H, mult) { if (!H || !H.alive) return; if (u._r695buff > 0) mult *= C.E_BUFF; let { d, crit } = dmgCalc(u, H, mult, .05);
     if (H._r695mark > 0) { d = Math.round(d * C.E_MARK); H._r695mark--; } if (H.buffs && H.buffs.def) { d = Math.round(d * .4); delete H.buffs.def; } applyDamage(H, d, crit); }
   const lockH = H => { const imm = H.bx && H.bx.ctrlImm && H.bx.ctrlImm.n > 0; if (imm) { ft(H, '免', '#dff8ff', 34); return false; } H.gauge = Math.min(H.gauge || 0, C.E_LOCK); ft(H, '锁魂', '#c9a6ff', 36); return true; };
-  async function eliteAct(u, b) { const M = b && b._r666, G = M && grp(M); if (!G || !u.alive || !u._r695) return; const S = u._r666s, ct = S.ct, K = EK[ct], hs = alive(b), e = M.e; if (!hs.length) return;
-    // R739（12-13 作者：「鬼兵技能完全看不到」——原来第 1 手普攻、第 2 手才放专属招，兵常常第 2 手前就被打死）：第 1 手就放专属招，之后 普攻 / 技能 轮流（三职：专属招、技能交替）
-    S.n = (S.n || 0) + 1; const act = S.n % 2 === 0 ? 'attack' : (K[3] && S.n % 4 === 3 ? 'skill' : 'extra');
+  async function eliteAct(u, b) { const M = b && b._r666; if (!M || !M.p5 || !u.alive || !u._r695) return; const S = u._r666s, ct = S.ct, K = EK[ct], hs = alive(b), e = M.e; if (!hs.length) return;
+    S.n = (S.n || 0) + 1; const act = S.n % 3 === 2 ? 'extra' : (K[3] && S.n % 3 === 0 ? 'skill' : 'attack');
     let tl = [], tl2 = [], tgt = null; const sols = solAlive(M).filter(x => x !== u), byX = hs.slice().sort((a, c) => a.x - c.x);
     if (act === 'attack') { tgt = ct === 'qi' ? byX[byX.length - 1] : R(hs); tl = [tgt]; }
     else if (act === 'extra') { if (ct === 'qi') { tl = byX; tgt = byX[byX.length - 1]; } else if (ct === 'xiaowei') tl = sols; else if (ct === 'wuzhu') tl = [e]; else if (ct === 'suohun') { tl = hs.slice().sort(() => Math.random() - .5).slice(0, 2); tgt = tl[0]; } else { tgt = R(hs); tl = [tgt]; } }
     else { if (ct === 'mingpan') tl = hs; else if (ct === 'wuzhu') { tl = [e]; tl2 = sols; } else { tgt = R(hs); tl = [tgt]; } }
     const A = R695.play(u, act, { tl, tl2, dir: tgt || tl[0] }), name = act === 'attack' ? K[0] : act === 'extra' ? K[1] : K[3]; if (!A) return;
     ft(u, name, act === 'extra' ? '#ffd88a' : '#e6c8ff', act === 'attack' ? 30 : 38); const t0 = performance.now(); u.pose = 'r695';
-    const at = f => wait(Math.max(0, (f - 1) / 24 * 1000 - (performance.now() - t0))); const ok = () => B() === b && u.alive && grp(M) === G;
+    const at = f => wait(Math.max(0, (f - 1) / 24 * 1000 - (performance.now() - t0))); const ok = () => B() === b && u.alive && M.p5;
     if (act === 'attack') { await at(A.ev[0]); if (ok()) hurt5(u, tgt, K[2]); }
     else if (act === 'extra') {
       if (ct === 'zu') for (const f of A.ev) { await at(f); if (!ok()) break; hurt5(u, tgt, .5); }
@@ -124,15 +121,12 @@
     if (act !== 'extra' || ct !== 'xiaowei') { if (u._r695buff > 0) u._r695buff--; }
     LOG.push(['elite', ct, act]); await wait(Math.max(0, A.sec * 1000 - (performance.now() - t0))); u.pose = null; }
   function initP5(b, M) { const e = M.e; clearP4(b, M); M.p4 = null;
-    try { const A = R651.r663().AU; if (P5J && A && A.p5 && A.p5.back && A.p5.back.n) { M.p5back = A.p5.back; A.p5.back = { n: 1, crop: [0, 0, 0, 0] };   /* 换成空层（同一张已有的第 1 帧、零尺寸），r651 照常预载不报错 */ const bb = b; const iv = setInterval(() => { if (B() !== bb) { clearInterval(iv); A.p5.back = M.p5back; } }, 500); } } catch (er) {} e.maxmp = 100; e.mp = C.P5_MP0; M.p5 = { a: 0, moon: 0, night: false, bind: null, sol: [], alive: new Map() }; for (const u of heroes(b)) M.p5.alive.set(u, u.alive); clearP3(b, M); LOG.push(['p5init']); try { spawnGuards(b, M); } catch (er) { console.warn('R739 guards', er); } }   // R739b：一进 P5 双卫护驾（原 R739 先站一个御前阴兵）
-  const grp = M => M.p5 || M.p3 || null;   // R739：P3 也召兵（组 = M.p3）
-  const solAlive = M => { const G = grp(M); return G ? G.sol.filter(u => u.alive) : []; };
-  function spawnSoldier(b, M, nm0, v) { v = v || 'e'; const used = new Set(solAlive(M).map(u => u._r666s.slot)); const slot = SSLOT.findIndex((_, i) => !used.has(i)); if (slot < 0) return null; let m; try { m = makeEnemy('tw_bingjia', 6); } catch (er) { return null; }
-    const nm = nm0 || (R6() ? R(['卒', '骑', '冥判', '巫祝', '锁魂使']) : R(['卒', '骑'])), u = addUnit(b, Object.assign({}, m, { name: (R6() && v === 'e' ? '御前' : '阴兵·') + nm, key: 'r666_' + ART[nm], x: SSLOT[slot][0], y: SSLOT[slot][1], gauge: 92 + Math.random() * 8, spd: Math.max(m.spd || 9, C.SOL_SPD),   /* R739：升起后很快出第一手（原 0–30）、速度不低于 SOL_SPD */ h: nm === '校尉' ? 300 : 240, _r666s: { slot, nm, art: ART[nm], ct: CT[nm], t0: nowS(), clip: nm === '校尉' ? 'skill' : 'idle' } })); u.hp = u.maxhp = Math.round(u.maxhp * 1.2);
-    try { u.atk = Math.max(u.atk || 0, Math.round(M.e.atk * (v === 'e' ? C.SOL_ATK5 : C.SOL_ATK3))); } catch (er) {}
-    try { const hp = Math.round(M.e.maxhp * (v === 'e' ? C.SOL_HP5 : C.SOL_HP3)); if (hp > u.maxhp) u.hp = u.maxhp = hp; } catch (er) {}   // R739：一刀就死、技能还没放出来 → 血按首领最大血的一截   // R739：原来借的是 6 级冰甲残兵的攻击，打我方只有个位数 → 按首领攻击的一截算，兵的招才有分量
-    if (R6()) { R695.attach(u, v, CT[nm]); R695.pre(v, CT[nm]); u.ai = async (en, bb) => { try { await eliteAct(en, bb || B()); } catch (er) { console.warn('R666b elite', er); } return true; }; }
-    grp(M).sol.push(u); if (!u._r695) burst(u.x, u.y - 120, ['#9a7acc', '#fff'], 30); return u; }
+    try { const A = R651.r663().AU; if (P5J && A && A.p5 && A.p5.back && A.p5.back.n) { M.p5back = A.p5.back; A.p5.back = { n: 1, crop: [0, 0, 0, 0] };   /* 换成空层（同一张已有的第 1 帧、零尺寸），r651 照常预载不报错 */ const bb = b; const iv = setInterval(() => { if (B() !== bb) { clearInterval(iv); A.p5.back = M.p5back; } }, 500); } } catch (er) {} e.maxmp = 100; e.mp = C.P5_MP0; M.p5 = { a: 0, moon: 0, night: false, bind: null, sol: [], alive: new Map() }; for (const u of heroes(b)) M.p5.alive.set(u, u.alive); LOG.push(['p5init']); }
+  const solAlive = M => M.p5.sol.filter(u => u.alive);
+  function spawnSoldier(b, M, nm0) { const used = new Set(solAlive(M).map(u => u._r666s.slot)); const slot = SSLOT.findIndex((_, i) => !used.has(i)); if (slot < 0) return null; let m; try { m = makeEnemy('tw_bingjia', 6); } catch (er) { return null; }
+    const nm = nm0 || (R6() ? R(['卒', '骑', '冥判', '巫祝', '锁魂使']) : R(['卒', '骑'])), u = addUnit(b, Object.assign({}, m, { name: (R6() ? '御前' : '阴兵·') + nm, key: 'r666_' + ART[nm], x: SSLOT[slot][0], y: SSLOT[slot][1], gauge: Math.random() * 30, spd: m.spd || 9, h: nm === '校尉' ? 300 : 240, _r666s: { slot, nm, art: ART[nm], ct: CT[nm], t0: nowS(), clip: nm === '校尉' ? 'skill' : 'idle' } })); u.hp = u.maxhp = Math.round(u.maxhp * 1.2);
+    if (R6()) { R695.attach(u, 'e', CT[nm]); R695.pre('e', CT[nm]); u.ai = async (en, bb) => { try { await eliteAct(en, bb || B()); } catch (er) { console.warn('R666b elite', er); } return true; }; }
+    M.p5.sol.push(u); if (!u._r695) burst(u.x, u.y - 120, ['#9a7acc', '#fff'], 30); return u; }
   const mpAdd = (M, v) => { const e = M.e; e.mp = Math.max(0, Math.min(e.maxmp, (e.mp || 0) + v)); };
   async function court(b, M) { line('ywsm_p5_court', 3);
     if (P5J) { for (const k of ['court_boss', 'court_sol', 'court_light']) preC(k); for (let i = 0; i < 40 && !img4('p5/court_boss/001.webp'); i++) await wait(50); M.p5.court = nowS() + .05; for (const x of solAlive(M)) if (x._r695) x._r695.hide = 1; await wait(34 / 24 * 1000); }
@@ -150,8 +144,7 @@
     P5.moon++; let got = 0; for (const P of alive(b)) { if (!P.maxmp || !P.mp) continue; const d = Math.min(P.mp, P.maxmp * C.DRAIN); P.mp -= d; got += d / (P.maxmp * C.DRAIN); ft(P, '灵力 -' + Math.round(d), '#9fb0ff', 28); }
     mpAdd(M, got * C.DRAIN_GAIN); if (P5.moon === C.MOON_MAX - 1) line('ywsm_p5_moonwarn');
     if (P5J && P5.moon <= 5) { P5.mfx = { k: 'moon_up' + (P5.moon - 1), t0: nowS() }; preC(P5.mfx.k); if (got > 0) { P5.drain = nowS(); preC('moon_drain'); } }
-    const willMoon = P5.moon >= C.MOON_MAX, night = P5.night; if (willMoon) R651.force.unshift('moon'); else if (night && (P5.sinceBow || 0) >= alive(b).length) R651.force.unshift('night');   // R739b（R745）：跪下后先给全队一轮（每个活着的人各出手一次）去扶人，永夜才落
-    else if (P5.a % 4 === 2 && !R651.force.includes('bow')) R651.force.unshift('bow');   // R739b（R745 ★01）：百官叩首固定在第 2、6、10… 次主轨出手（副轨不再抽到它），跪伏 → 下一手冥朝永夜完整走一遍
+    const willMoon = P5.moon >= C.MOON_MAX, night = P5.night; if (willMoon) R651.force.unshift('moon'); else if (night) R651.force.unshift('night');
     const ca = p5AtkClip(e), tg0 = ca ? ca.target : null; if (ca) ca.target = '全队';   // 普攻改群攻：r651 按 target 含「全」走全队分支（只在这一次出手里改，出完还原）
     P5ATK = { e, b, t0: -1, q: [] };
     const seen = new Set(), iv = setInterval(() => { try { const s = R651.st(e); seen.add(s.clip); if (s.clip === 'attack' && P5ATK && P5ATK.t0 !== s.t0) { P5ATK.t0 = s.t0; atkFx(b, s.t0); } } catch (er) {} }, 30); let r;
@@ -163,7 +156,7 @@
     if (night && seen.has('night')) { P5.night = false; line('ywsm_p5_night'); await wait(300); for (const P of alive(b)) if (P._r666kneel) { P._r666kneel = 0; const res = hitHero(P, P.hp + P.maxhp, { hm: true }); LOG.push(['nightKill', P.name, res]); } }
     for (const P of heroes(b)) if (!P.alive) P._r666kneel = 0;
     if (seen.has('bow')) { let n = 0; for (const P of alive(b)) { if (P.ally === 'luochen') continue; const imm = P.bx && P.bx.ctrlImm && P.bx.ctrlImm.n > 0; if (imm) { ft(P, '不跪', '#dff8ff', 34); continue; } P._r666kneel = 1; n++; ft(P, '跪伏', '#ff9a8a', 40); }
-      if (n) { P5.night = true; P5.sinceBow = 0; line('ywsm_p5_bow'); } LOG.push(['bow', n]); }
+      if (n) { P5.night = true; line('ywsm_p5_bow'); } LOG.push(['bow', n]); }
     // 满朝文武
     { let k = 0; if (P5.a % C.SUMMON_EVERY === 0 && spawnSoldier(b, M)) k++; if (P5.a % C.XIAOWEI_EVERY === 0 && spawnSoldier(b, M, '校尉')) k++;
       if (k) { line('ywsm_p5_summon'); LOG.push(['summon', solAlive(M).length]); } if (P5J && solAlive(M).length >= C.COURT_MAX - 1) for (const kk of ['court_boss', 'court_sol', 'court_light']) preC(kk); if (solAlive(M).length >= C.COURT_MAX) { await court(b, M); return r; } }
@@ -171,7 +164,6 @@
     if (!P5.bind && P5.a % C.BIND_EVERY === 3 && solAlive(M).length) bindOn(b, M, R(alive(b)), R(solAlive(M)));
     // 点卯
     if (P5.a % C.MAO_EVERY === 1) maoOn(b, M, R(alive(b).filter(P => !P._r666mao)));
-    P5.bowNext = P5.a % 4 === 1;   // R739b：下一手主轨是百官叩首（台词暗示；测试 AI 预放冰心）
     return r; }
   // ---------- P5 普攻群攻（作者 12-10 追加）----------
   // 特效暂用现有「阴兵出阵」：r651 自己放的那条飞向叶孤星站位；云霆 / 林雪 用 R663 已有的 attack_yt / attack_lx 两条同时起播；其余人（洛尘等）命中帧补一团紫爆。之后换 Codex 新特效。
@@ -193,65 +185,18 @@
   function maoOn(b, M, h) { if (!h) return; h._r666mao = 1; h._r666maoFx = null; preC('mao_idle'); preC('mao_ans'); ft(h, '卯', '#ffd86a', 50); line('ywsm_p5_mao'); LOG.push(['mao', h.name]); }
   const sigOf = u => Object.keys(u.bx || {}).filter(x => u.bx[x].n > 0).sort().join(',') + '|' + (u._r666hm || 0) + '|' + (u.shield || 0);
 
-  // ================= P5 双卫「玄冥无常 / 素魄无常」（仿黑白无常；名字只在 GUARD[].n 一处）（R739b，12-13 作者：P5 叶孤星两刀就秒了首领，太简单）=================
-  //   一进 P5 首领喊「来人——护驾」，左右升起两名最强阴兵（仿黑白无常，名字暂定，改名只改 GUARD 里的 n）：
-  //   玄冥无常（黑，借锁魂使御前图 + 光层）：「玄冥锁魂」锁我方二人（行动条压回 + 伤害）/「勾魂索」重击一人并判罪（再挨 2 下 +25%）；
-  //   素魄无常（白，借校尉御前图 + 军旗光层）：「素魄招魂幡」首领回 3% 血 + 场上阴兵攻 ×1.5 / 「斩魄刀」普攻。
-  //   任一卫在场：首领受伤 −GUARD_DR（70%），头上挂「护驾 −70%」小牌；两卫都死才解除。卫不算「满朝文武」人数、不绑君臣印。
-  const GUARD = [{ id: 'xuanjia', n: '玄冥无常', ct: 'suohun', pos: [520, 655], sk: ['勾魂索', '玄冥锁魂'] }, { id: 'sufan', n: '素魄无常', ct: 'xiaowei', pos: [500, 452], sk: ['斩魄刀', '素魄招魂幡'] }];
-  Object.assign(C, { GUARD_BROKEN: 1.8, P3_TAKEN: 1.6, GUARD_DR: .7, GUARD_HP: .035, GUARD_ATK: .35, GUARD_HEAL: .03 });
-  const guardsAlive = M => (M && M.p5 && M.p5.guard ? M.p5.guard.filter(u => u.alive) : []);
-  function spawnGuards(b, M) { const e = M.e; M.p5.guard = []; let m; try { m = makeEnemy('tw_bingjia', 6); } catch (er) { return; }
-    for (const G of GUARD) { const u = addUnit(b, Object.assign({}, m, { name: G.n, key: 'r739_' + G.id, x: G.pos[0], y: G.pos[1], gauge: 70 + Math.random() * 20, spd: Math.max(m.spd || 9, C.SOL_SPD), h: 300,
-        _r666s: { slot: -1, nm: G.n, art: 'zu', ct: G.ct, t0: nowS(), clip: 'idle', guard: G } }));
-      u.hp = u.maxhp = Math.round(e.maxhp * C.GUARD_HP); u.atk = Math.round(e.atk * C.GUARD_ATK); u.def = Math.round((u.def || 0) * 1.2);
-      if (R6()) { R695.attach(u, 'e', G.ct); R695.pre('e', G.ct); } u.ai = async (en, bb) => { try { await guardAct(en, bb || B()); } catch (er) { console.warn('R739 guard', er); } return true; };
-      M.p5.guard.push(u); }
-    try { const A = window.R657; if (A && A.D && A.D.vo && A.D.vo.yws_p1n_zhao_1 && A.vo) A.vo('yws_p1n_zhao_1'); else line('ywsm_p5_summon'); } catch (er) {}
-    try { floatText(W / 2, 200, GUARD.map(g => g.n).join(' · ') + ' 护驾', '#ffe08a', 58, 1.6, typeof BRUSH !== 'undefined' ? BRUSH : undefined); } catch (er) {} LOG.push(['guards']); }
-  async function guardAct(u, b) { const M = b && b._r666; if (!M || !M.p5 || !u.alive || !u._r695) return; const S = u._r666s, G = S.guard, hs = alive(b), e = M.e; if (!hs.length) return;
-    S.n = (S.n || 0) + 1; const sk = S.n % 2 === 1, act = sk ? 'extra' : 'attack'; let tl = [], tl2 = [], tgt = null;
-    if (G.id === 'xuanjia') { if (sk && S.n % 4 === 1) { tl = hs.slice().sort(() => Math.random() - .5).slice(0, 2); tgt = tl[0]; } else { tgt = hs.slice().sort((a, c) => a.hp / a.maxhp - c.hp / c.maxhp)[0]; tl = [tgt]; } }
-    else { if (sk) { tl = solAlive(M).concat(guardsAlive(M).filter(x => x !== u)).slice(0, 2); if (!tl.length) tl = [e]; } else { tgt = R(hs); tl = [tgt]; } }
-    const kind = G.id === 'xuanjia' ? (sk ? (S.n % 4 === 1 ? 'lock' : 'hook') : 'atk') : (sk ? 'banner' : 'atk');
-    const A = R695.play(u, act, { tl, tl2, dir: tgt || tl[0] }), name = kind === 'lock' ? G.sk[1] : kind === 'hook' ? G.sk[0] : kind === 'banner' ? G.sk[1] : G.id === 'xuanjia' ? '钩链' : G.sk[0]; if (!A) return;
-    ft(u, name, sk ? '#ffd88a' : '#e6c8ff', sk ? 42 : 32); const t0 = performance.now(); u.pose = 'r695';
-    const at = f => wait(Math.max(0, (f - 1) / 24 * 1000 - (performance.now() - t0))); const ok = () => B() === b && u.alive && M.p5;
-    await at(A.ev[0]); if (ok()) {
-      if (kind === 'atk') hurt5(u, tgt, 1);
-      else if (kind === 'hook') { hurt5(u, tgt, 1.6); if (tgt.alive) { tgt._r695mark = 2; ft(tgt, '判罪', '#ff9ab0', 38); } }
-      else if (kind === 'lock') for (const H of tl) { hurt5(u, H, .5); if (H.alive) lockH(H); }
-      else if (kind === 'banner') { const v = Math.round(e.maxhp * C.GUARD_HEAL); if (e.alive) { e.hp = Math.min(e.maxhp, e.hp + v); try { floatText(e.x, e.y - 300, '+' + v, '#9dffb0', 40); } catch (er) {} }
-        for (const x of solAlive(M).concat(guardsAlive(M))) { x._r695buff = C.E_BUFF_N; ft(x, '攻×1.5', '#ffd86a', 28); } } }
-    if (kind !== 'banner' && u._r695buff > 0) u._r695buff--;
-    LOG.push(['guard', G.id, kind]); await wait(Math.max(0, A.sec * 1000 - (performance.now() - t0))); u.pose = null; }
-
-  if (typeof drawBattle === 'function') drawBattle = (o => function () { const r0 = o.apply(this, arguments); const c7 = window.R711 && R711.push && R711.push();
-    try { const b = B(), M = b && b._r666, e = M && M.e; const n = guardsAlive(M).length; if (n && e && e.alive && b.state !== 'end') { const txt = '护驾 -' + Math.round(C.GUARD_DR * 100) + '%', x = e.x + 20, y = Math.max(140, e.y - (e.h || 380) - 18);
-        ctx.save(); ctx.font = `24px ${typeof BRUSH !== 'undefined' ? BRUSH : 'serif'}`; const w = ctx.measureText(txt).width + 26; ctx.fillStyle = 'rgba(28,12,30,.82)'; ctx.fillRect(x - w / 2, y - 17, w, 34); ctx.strokeStyle = '#c9a35a'; ctx.lineWidth = 2; ctx.strokeRect(x - w / 2, y - 17, w, 34);
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (typeof textOutline === 'function') textOutline(txt, x, y + 1, '#ffb08a', '#1a0800', 4); else { ctx.fillStyle = '#ffb08a'; ctx.fillText(txt, x, y + 1); } ctx.restore(); } } catch (er) {} finally { if (c7) R711.pop(); }
-    return r0; })(drawBattle);   // 「护驾」小牌：同 P1 r689 的样式
-
-  // ================= P3 召兵（R739，12-13 作者：P3 召兵太慢）=================
-  //   冥蛇唤阴兵：进 P3 先升起 P3_START 个普通鬼兵（R729 新六类，n 版），首领主轨每出手一次补 1 个，场上不足 P3_MAX 时每 P3_EVERY 秒也补 1 个；
-  //   兵和 P5 御前兵同一套出手（第 1 手专属招）。P3 没有早朝团灭；进 P4 时退场。
-  function p3Spawn(b, M, why) { if (!M.p3 || solAlive(M).length >= C.P3_MAX) return null; const u = spawnSoldier(b, M, null, 'n'); if (u) { M.p3.last = nowS(); M.p3.n++; LOG.push(['p3summon', why, solAlive(M).length]); if (M.p3.n === 1) try { floatText(M.e.x + 40, M.e.y - 345, '冥蛇唤兵', '#d9b8ff', 54, 1.3); } catch (er) {} } return u; }
-  function initP3(b, M) { M.p3 = { sol: [], a: 0, n: 0, last: nowS(), run: 0 }; for (let i = 0; i < C.P3_START; i++) p3Spawn(b, M, 'init'); LOG.push(['p3init']); }
-  function clearP3(b, M) { if (!M.p3) return; for (const u of M.p3.sol.slice()) delUnit(b, u); M.p3 = null; }
-
   // ================= 包装 =================
   enemyAct = (orig => async function (e) { const b = B(), M = b && b._r666; if (!M || M.e !== e || M.lock || M.enraged || !e.alive) return orig.apply(this, arguments);
     const f = formOf(e);
     if (f === 3 && M.p4) { await p4Before(b, M); const seen = new Set(), iv = setInterval(() => { try { seen.add(R651.st(e).clip); } catch (er) {} }, 30); let r;
       try { r = await orig.apply(this, arguments); } finally { clearInterval(iv); } if (B() === b && e.alive) await p4After(b, M, e, seen); return r; }
     if (f === 4 && M.p5) return p5Act(b, M, e, orig, this, arguments);
-    if (f === 2 && M.p3) { M.p3.a++; if (M.p3.a % 3 === 1) p3Spawn(b, M, 'act'); }
     return orig.apply(this, arguments); })(enemyAct);
 
   let CUR5 = null;
   doHeroAction = (orig => async function (k) { const b = B(), M = b && b._r666, P = b && b.P;
     if (!M || !M.p5 || !P || b.state === 'pick') return orig.apply(this, arguments);
-    const mao = P._r666mao, bind = M.p5.bind, rec = { k, hitBoss: false }; CUR5 = rec; let r; M.p5.sinceBow = (M.p5.sinceBow || 0) + 1;
+    const mao = P._r666mao, bind = M.p5.bind, rec = { k, hitBoss: false }; CUR5 = rec; let r;
     try { r = await orig.apply(this, arguments); } finally { CUR5 = null; }
     try { if (B() !== b || b.state === 'pick') return r;
       if (k === 'tunshi' && rec.hitBoss) { mpAdd(M, -C.TUNSHI_DRAIN); ft(M.e, '灵力 -' + C.TUNSHI_DRAIN + '%', '#9fb0ff', 34); LOG.push(['tunshi']); }
@@ -262,19 +207,16 @@
     return r; })(doHeroAction);
 
   applyDamage = (orig => function (t, d) { const b = B(), M = b && b._r666;
-    try { if (M && M.p5 && t === M.e && typeof d === 'number' && d > 0) { if (guardsAlive(M).length) arguments[1] = d = Math.max(1, Math.round(d * (1 - C.GUARD_DR))); else if (M.p5.gfree) arguments[1] = d = Math.round(d * C.GUARD_BROKEN); } } catch (er) {}   // 护驾在：−70%；双卫都倒：帝君失衡，受伤 ×GUARD_BROKEN
-    try { if (M && M.p3 && t === M.e && typeof d === 'number' && d > 0 && formOf(t) === 2) arguments[1] = d = Math.round(d * C.P3_TAKEN); } catch (er) {}   // R739b：P3 首领出手变多、我方出手被阴兵分走 → 冥蛇受伤 ×P3_TAKEN，把 P3 时长拉回约 1.5 分钟
-    try { if (M && grp(M) && t === M.e && t._r695sh > 0 && typeof d === 'number' && d > 0) { const a = Math.min(t._r695sh, d); t._r695sh -= a; arguments[1] = d - a; try { floatText(t.x + 40, t.y - 260, '护体 -' + Math.round(a), '#c9ffb0', 30); } catch (er) {} if (arguments[1] <= 0) { LOG.push(['shield', a]); return; } } } catch (er) {}
+    try { if (M && M.p5 && t === M.e && t._r695sh > 0 && typeof d === 'number' && d > 0) { const a = Math.min(t._r695sh, d); t._r695sh -= a; arguments[1] = d - a; try { floatText(t.x + 40, t.y - 260, '护体 -' + Math.round(a), '#c9ffb0', 30); } catch (er) {} if (arguments[1] <= 0) { LOG.push(['shield', a]); return; } } } catch (er) {}
     let pre = null; try { if (M && t && t._r666h && t.alive && M.p4) { const att = b.active && b.active.side === 'hero' ? b.active : null, H = t._r666h;
         const ah = att && att.ally === 'yunting' && b.curSk && b.curSk !== 'atk';   // 占位：云霆的技能 = 减疗
         if (ah) { H.ah = C.ANTIHEAL_TURNS; ft(t, '减疗', '#d8ccff', 30); }
         if (H.kind === 'neck') { const w = att && window.WX5 ? WX5.unitWx(att) : null; if (w === 'huo' || w === 'shui' || ah) { sealNeck(b, M, t, ah ? 'ah' : w); return; } } }
       if (CUR5 && M && t === M.e) CUR5.hitBoss = true;
-      if (M && M.p5 && t && t._r666s && t._r666s.guard) { const gu = t; setTimeout(() => { try { if (!gu.alive && M.p5) { delUnit(b, gu); if (!guardsAlive(M).length && !M.p5.gfree) { M.p5.gfree = 1; ft(M.e, '护驾已破 · 帝君失衡', '#ffb08a', 46); mpAdd(M, -2 * C.KILL_MP); LOG.push(['guardsDown']); } } } catch (er) {} }, 1700); }
-      else if (M && M.p5 && t && t._r666s) pre = t; else if (M && M.p3 && t && t._r666s) { const p3u = t; setTimeout(() => { try { if (!p3u.alive && M.p3) { const i = M.p3.sol.indexOf(p3u); if (i >= 0) M.p3.sol.splice(i, 1); delUnit(b, p3u); } } catch (er) {} }, 1700); } } catch (er) {}
+      if (M && M.p5 && t && t._r666s) pre = t; } catch (er) {}
     const r = orig.apply(this, arguments);
     try { if (M && t && t._r666h && !t.alive && M.p4 && M.p4.heads.includes(t)) { if (t._r666h.kind === 'neck') { t.alive = true; t.hp = t.maxhp; } else toNeck(b, M, t); }
-      if (M && t === M.e && !t.alive) { clearP4(b, M); clearP3(b, M); if (M.p5 && M.p5.guard) for (const u of M.p5.guard.slice()) delUnit(b, u); if (M.p5) for (const u of M.p5.sol.slice()) delUnit(b, u); }
+      if (M && t === M.e && !t.alive) { clearP4(b, M); if (M.p5) for (const u of M.p5.sol.slice()) delUnit(b, u); }
       if (pre && !pre.alive && M.p5) { mpAdd(M, -C.KILL_MP); ft(M.e, '灵力 -' + C.KILL_MP + '%', '#9fb0ff', 30); LOG.push(['solKill', pre._r666s.nm]); const bd = M.p5.bind; if (bd && bd.m === pre) { M.p5.bind = null; if (P5J) { M.p5.bfx = { k: 'bind_death', t0: nowS(), A: chest(pre), Bp: chest(bd.h) }; preC('bind_death'); } line('ywsm_p5_bindkill'); if (bd.h.alive) { bd.h._r666hm = 0; bd.h.hp = 0; bd.h.alive = false; burst(bd.h.x, bd.h.y - bd.h.h * .5, ['#ffd86a', '#fff'], 40); } LOG.push(['bindKill', bd.h.name]); }
         setTimeout(() => { try { if (!pre.alive) delUnit(b, pre); const i = M.p5.sol.indexOf(pre); if (i >= 0) M.p5.sol.splice(i, 1); } catch (er) {} }, pre._r695 ? 1600 : 900); }
     } catch (er) { console.warn('R666b dmg', er); }
@@ -290,8 +232,7 @@
     const r = orig.apply(this, arguments);
     try { if (kg && kg.length && battle === b && b.state === 'run') for (const [u, g0] of kg) if (u._r666kneel && u.alive && u.gauge > g0) u.gauge = g0 + (u.gauge - g0) * C.KNEEL_SPD; } catch (er) {}
     try { if (!M || battle !== b || !M.e) return r; const e = M.e, f = formOf(e), s = window.R651 && R651.st(e);
-      if (!M.lock && e.alive && s && !s.trans) { if (f === 2 && !M.p3 && !M.p3done && !M.p4 && !M.p5 && R6()) { M.p3done = 1; initP3(b, M); } if (f === 3 && !M.p4 && !M.p5) initP4(b, M); if (f === 4 && !M.p5) initP5(b, M); }
-      if (M.p3 && f === 2 && e.alive && b.state === 'run') { M.p3.run += Math.min(.1, dt || .016); if (M.p3.run >= C.P3_EVERY) { M.p3.run = 0; p3Spawn(b, M, 'time'); } }
+      if (!M.lock && e.alive && s && !s.trans) { if (f === 3 && !M.p4 && !M.p5) initP4(b, M); if (f === 4 && !M.p5) initP5(b, M); }
       if (M.p4 && M.p4.sel && !M.p4.sel.alive) M.p4.sel = null;
       if (M.p5) { if (e._def0 == null) e._def0 = e.def; e.def = Math.round(e._def0 * (1 + C.XIAOWEI_DEF * solAlive(M).filter(u => u._r666s.nm === '校尉').length));
         for (const u of heroes(b)) { const was = M.p5.alive.get(u); if (was && !u.alive) { mpAdd(M, C.DEATH_MP); LOG.push(['deathMp', u.name]); } M.p5.alive.set(u, u.alive);
@@ -317,6 +258,9 @@
       const im = img4('p4/' + ck + '/' + p3(f + 1) + '.webp') || (sv.lim && sv.lk === ck ? sv.lim : null); if (im) { sv.lim = im; sv.lk = ck; put(im, [c.x, c.y, c.w, c.h]); } }
     ctx.restore();
     const sel = (b && b.pickSel && b.pickSel._r666h) ? b.pickSel : M.p4.sel; if (sel && sel.alive && sel._r666h.sub == null && sel._r666h.kind !== 'neck') { const n = 'H' + (sel._r666h.slot + 1); if (HD.sel[n]) { ctx.save(); ctx.globalAlpha = .75 + .25 * Math.sin(nowS() * 6); put(img4('p4/sel_' + n + '.webp'), HD.sel[n]); ctx.restore(); } } }
+  R846Memory.onBattleEnd(() => {
+    for (const table of [IM6, AIM4, EIM]) R846Memory.purge(table);
+  });
   const EIM = {}, eimg = p => { let im = EIM[p]; if (!im) { im = EIM[p] = new Image(); im.src = 'r666/e/' + p + '.webp?v=1'; } return im.complete && im.naturalWidth ? im : null; };
   drawUnit = (orig => function (u) { const b0 = B(), M0 = b0 && b0._r666;
     if (M0 && M0.p5 && M0.p5.court && P5J) { const f = (nowS() - M0.p5.court) * 24; if (u === M0.e || u._r666s) { const a = ctx.globalAlpha; ctx.globalAlpha = 0; try { return orig.apply(this, arguments); } finally { ctx.globalAlpha = a; } }

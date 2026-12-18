@@ -24,8 +24,11 @@
 
   // ---------- ③ 陈伯：「两位少侠 / 二位」→「几位少侠 / 几位」（队里常是三个人；主会话 12-04 定）----------
   //   陈伯的话被 r496 / r526 / r534 好几层换过，摆姿势（r525 CUE）也认原句——所以不在 say 时改，只在对话框画字之前改显示的字。
+  // R780 两人同行时沿用原句和录音。其他队伍保留 R599 称谓，画字与配音用同一个判断。
+  window.R599ChenText = text => typeof partyList === 'function' && partyList().length === 2
+    ? text : text.replace(/两位少侠/g, '几位少侠').replace(/二位/g, '几位');
   if (typeof drawDialog === 'function') drawDialog = (orig => function () {
-    try { const d = dialog; if (d && d.who === '陈伯' && /两位|二位/.test(d.text)) d.text = d.text.replace(/两位少侠/g, '几位少侠').replace(/二位/g, '几位'); } catch (e) {}
+    try { const d = dialog; if (d && d.who === '陈伯' && /两位|二位/.test(d.text)) d.text = window.R599ChenText(d.text); } catch (e) {}
     return orig.apply(this, arguments); })(drawDialog);
 
   // ---------- ⑤ 「第 N 层 · 已镇：回塔下荒原 / 留在这层再看看」只在第 N 层里问 ----------

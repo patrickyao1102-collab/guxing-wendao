@@ -17,7 +17,7 @@
     sk.desc = '仙音逐枚凝成巨音爆散，攻击全体并镇魂'; }
 
   const NOTE = .3, PILLAR = .9;   // 每枚仙音对每个敌人 30%，七重光柱再 90%（一重 30%、四重 120%、七重 300%）
-  const stunP = (n, u) => n >= 7 ? (u.boss ? .5 : 1) : .15 + .05 * n;
+  const stunP = (n, u) => [0,.15,.18,.21,.24,.27,.30,.40][n];
   const S2 = (k, v) => { try { playSnd(k, v); } catch (e) {} };
   // 即梦 SeedAudio 专属音效（lib_xz00–07，bgm_music.js 里映射）；还没载好时退回通用库
   const snd = (k, alt, v) => S2(typeof AUD !== 'undefined' && AUD.real && AUD.real[k] ? k : alt, v);
@@ -89,7 +89,7 @@
       if (T.ending) { cues.push([T.ending.sevenToneReunion[0] + .05, () => snd('sfx_xz_reunion', 'sfx_star', .8)]); cues.push([T.ending.coreCompression[0], () => snd('sfx_xz_core', 'sfx_charge', .7)]); }
       cues.push([T.soul.out[0], () => snd('sfx_xz_soul', 'sfx_dp_soul', .9)]);
       cues.push([T.soul.snapBack[0], () => { snd('sfx_xz_condense', 'sfx_dp_return', .5);
-        for (const u of ts) if (u.alive && Math.random() < stunP(N, u)) { (u.buffs || (u.buffs = {})).stun = Math.max(1, u.buffs.stun || 0); try { floatText(u.x, u.y - u.h - 50, '镇魂', '#e8f4ff', 36); } catch (e) {} } }]);
+        for (const u of ts) if (u.alive && Math.random() < stunP(N, u) && SK4.stun(u)) { try { floatText(u.x, u.y - u.h - 50, '镇魂', '#e8f4ff', 36); } catch (e) {} } }]);
       cues.sort((a, c) => a[0] - c[0]); let ci = 0;
       function cue(t) { while (ci < cues.length && t >= cues[ci][0]) { try { cues[ci][1](); } catch (e) {} ci++; } }
     });
@@ -98,13 +98,14 @@
   const old = ALLY2_ACT.shenle.qingxin;
   ALLY2_ACT.shenle.qingxin = async function (P) {
     const ts = aliveEnemies().slice(0, 5); if (!ts.length) return;
+    if (battle && window.FXW?.prepare) { const b = battle; await FXW.prepare('xz'); if (battle !== b) return; }
     const R = RT(), N = LV();
     if (!R || !R.ready) {   // 运行时没载好：退回旧的音波，但按群体打
       for (const t of ts) { await old.call(this, P, t); if (!aliveEnemies().length) break; } return; }
     P.pose = 'cast'; try { await portraitPop(P); } catch (e) {}
     try { skillBanner('九音录 · 仙音镇魂', '#e8f4ff', N >= 7 ? '七音齐鸣 · 七彩镇魂' : '仙音' + '一二三四五六'[N - 1] + '响 · 镇魂'); } catch (e) {}
     P.pose = 'cast';
-    await play(P, ts, N);
+    try { await play(P, ts, N); } finally { R846Memory.finishSkill('xz'); }
     P.pose = null;
   };
   // 木人桩（测试面板）：一到七重都列出来，可以挨个试（作者 11-02）

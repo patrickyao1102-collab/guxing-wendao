@@ -114,7 +114,7 @@
     await banner(P, '聚 灵', '九曜星光 · 洒落全队', '#ffe8a8'); snd('sfx_star', .7); dim(.45, 200);
     const fx = play('juling', P), v = Math.round(30 * K(TIER('hero', 'juling')));
     await fx.until(1.0); snd('sfx_heal', .6);
-    for (const u of heroes()) { u.mp = Math.min(u.maxmp, u.mp + v); tag(u, '灵力 +' + v, '#9fd0ff'); }
+    for (const u of heroes()) { if (window.R762?.isDivine(u)) continue; u.mp = Math.min(u.maxmp, u.mp + v); tag(u, '灵力 +' + v, '#9fd0ff'); }
     await fx.until(1.85); dim(0, 250); P.pose = null;
   };
   A.duopo = async function (P, t) { if (!t) return;
@@ -178,7 +178,7 @@
     await banner(P, '霜 甲', '薄冰为铠 · 护住全队', '#cff4ff'); dim(.4, 200); snd('sfx_ice', .7);
     const fx = play('shuangjia', P), T = TIER('linxue', 'shuangjia'), k1 = K(T), v = Math.min(.5, .25 * k1), n = T >= 3 ? 3 : 2, hp = .15 * k1;
     await fx.until(.9); snd('sfx_heal', .6);
-    for (const u of heroes()) { (u.bx || (u.bx = {})).dr = { v: Math.max(v, bxv(u, 'dr')), n, src: 'shuangjia' }; const h = Math.min(u.maxhp - u.hp, Math.round(u.maxhp * hp)); u.hp += h; floatText(u.x + 30, u.y - u.h * .7, '+' + h, '#7dffa8', 38); tag(u, '减伤 ' + Math.round(v * 100) + '%', '#cff4ff'); }
+    for (const u of heroes()) { (u.bx || (u.bx = {})).dr = { v: Math.max(v, bxv(u, 'dr')), n, src: 'shuangjia' }; const h = R831.amount(P,u,u.maxhp * hp); u.hp += h; floatText(u.x + 30, u.y - u.h * .7, '+' + h, '#7dffa8', 38); tag(u, '减伤 ' + Math.round(v * 100) + '%', '#cff4ff'); }
     await fx.until(1.85); dim(0, 250); P.pose = null;
   };
   A.bingxin = async function (P) {
@@ -239,9 +239,9 @@
   };
   A.jiuyinhe = async function (P) {
     await bigIntro(P, '九 音 灵 河', '一河流过 · 伤复意涨', '#c8ffd8', .5); snd('sfx_heal', .8);
-    const fx = play('jiuyinlinghe', P), hs = heroes(), T = TIER('shenle', 'jiuyinhe'), r = .35 * K(T);
+    const fx = play('jiuyinlinghe', P), hs = heroes();
     for (let i = 0; i < hs.length; i++) { await fx.until(.9 + i * .4); const u = hs[i];
-      const h = Math.min(u.maxhp - u.hp, Math.round(u.maxhp * r)); u.hp += h; u.rage = Math.min(100, (u.rage || 0) + 20); floatText(u.x, u.y - u.h - 30, '+' + h, '#7dffa8', 42); tag(u, '怒气 +20', '#ffd36a'); }
+      const h = R831.gain(P,u,'jiuyinhe'); u.hp += h; u.rage = Math.min(100, (u.rage || 0) + 20); floatText(u.x, u.y - u.h - 30, '+' + h, '#7dffa8', 42); tag(u, '怒气 +20', '#ffd36a'); }
     await fx.until(2.75); dim(0, 250); P.pose = null;
   };
 

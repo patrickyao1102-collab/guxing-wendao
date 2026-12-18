@@ -17,6 +17,7 @@
 
   // ---------------- 支线寻路目标 ----------------
   function sideGoal(id) {
+    if (id === 'xh843' && window.XH843?.pending()) return { side: true, map: XH843.map, pick: '铸剑师' };
     const q = SQ.find(x => x.id === id), s = q && stOf()[id], here = world.mapName;
     if (!q || !s || s.s === 3) return { side: true, msg: '这条支线已经完成了' };
     if (s.s === 0) return { side: true, map: q.giver[0], pick: q.giver[1] };
@@ -63,7 +64,7 @@
     ctx.font = `18px ${BRUSH}`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff2d6'; ctx.fillText(k, x + 14, y + 15); ctx.textAlign = 'left'; }
   function draw() {
     R.head = R.main = R.near = null; R.side = [];
-    if (window.R165Q && R165Q.ready()) return;   // 作者 11-08：换成 R165 玄金剑令任务栏
+    if (window.QT287 || (window.R165Q && R165Q.ready())) return;   // 作者 11-08：换成 R165 玄金剑令任务栏
     if (S.hud === false || S.menu || !world.map || S.scene !== drawMap) return;
     const D = rows(), fold = !!F().qt_fold, hasMain = !!S.quest;
     if (!hasMain && !D.side.length && !D.near) return;
@@ -106,7 +107,7 @@
   updateMap = (o => function (dt) {
     if (NAV && !NAV.on && window.QNAV_GOAL) { window.QNAV_GOAL = null; navId = null; }
     const t = input.tapped;
-    if (t && !t.key && !(window.R165Q && R165Q.ready()) && S.hud !== false && world.map && !S.menu && !dialog && !choice && !world.locked) {
+    if (t && !t.key && !window.QT287 && !(window.R165Q && R165Q.ready()) && S.hud !== false && world.map && !S.menu && !dialog && !choice && !world.locked) {
       let done = true;
       if (hit(t, R.head)) { F().qt_fold = !F().qt_fold; try { playSnd('ui_click'); } catch (e) {} }
       else if (hit(t, R.main)) goMain();

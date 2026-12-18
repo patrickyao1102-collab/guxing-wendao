@@ -20,7 +20,6 @@
     const sb = window.skillBanner, ci = window.castIntro, dc = window.dmgCalc;
     window.skillBanner = function (n, ...r) { return sb.call(this, RN(n), ...r); };
     if (ci) window.castIntro = function (P2, n, ...r) { return ci.call(this, P2, RN(n), ...r); };
-    if (dc) window.dmgCalc = function (a, t, m, ...r) { return dc.call(this, a, t, (m || 1) * 1.2, ...r); };   // 天枢一击 1.25 倍 → 星罗 1.5 倍
     try { await skTianshu(P, typeof pickTarget === 'function' ? pickTarget() : null); }
     finally { window.skillBanner = sb; if (ci) window.castIntro = ci; if (dc) window.dmgCalc = dc; }
     P.pose = null; await afterAct();

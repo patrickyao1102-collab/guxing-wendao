@@ -31,7 +31,7 @@
   const recipes = () => { const RS = window.R139_RECIPES, W = window.R139_WHERE; if (!RS || !W) return;
     for (let i = RS.length - 1; i >= 0; i--) if ((RS[i].ing || []).some(n => W(n))) RS.splice(i, 1); };
   // ⑤ 小提示
-  const tips = () => { const G = window.GX_TIPS; if (!G) return; const bad = s => (REL ? /钓|菜园|种地|园簿|锦鲤|浮漂|咬钩|烤鱼/ : /钓|锦鲤|浮漂|咬钩|烤鱼/).test(Array.isArray(s) ? s[0] : s);
+  const tips = () => { const G = window.GX_TIPS; if (!G) return; const bad = s => (REL ? /钓|菜园|种地|园簿|锦鲤|浮漂|咬钩|烤鱼|收线时|脱钩|饲养员丢了只小仙鹤/ : /钓|锦鲤|浮漂|咬钩|烤鱼|收线时|脱钩/).test(Array.isArray(s) ? s[0] : s);
     for (const k of ['gameplay', 'story', 'story_hook']) if (Array.isArray(G[k])) G[k] = G[k].filter(s => !bad(s)); };
   const all = () => { for (const f of REL ? [dock, pond, quest, recipes, tips] : [dock, pond, quest, tips]) try { f(); } catch (e) { console.warn('R330', e); } };
   all(); setTimeout(all, 0); setTimeout(all, 1500);

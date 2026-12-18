@@ -14,6 +14,7 @@
   try { Object.defineProperty(IMG, '__r627m_none', { get() { return undefined; }, configurable: true }); } catch (e) {}
   // 招式特效：怪出手时在我方队伍中间播一段（黑底加色）
   const FXQ = [];
+  R846Memory.onBattleEnd(() => { FXQ.length = 0; R846Memory.purge(IMR); });
   function fxFor(n, k) { try { const L = M[n] && M[n]._fx && M[n]._fx[k]; if (!L || !L.length || typeof battle === 'undefined' || !battle) return; const e = L[Math.floor(Math.random() * L.length)], hs = battle.heroes.filter(u => u.alive);
     if (!hs.length) return; FXQ.push({ e, src: DIRS[n] + 'fx/' + e.f + '.jpg', cx: hs.reduce((a, u) => a + u.x, 0) / hs.length, cy: hs.reduce((a, u) => a + u.y, 0) / hs.length - 110, t0: performance.now() / 1000 + .15 }); img(DIRS[n] + 'fx/' + e.f + '.jpg'); } catch (er) {} }
   if (typeof drawBattle === 'function') drawBattle = (orig => function () { const r = orig.apply(this, arguments); if (!FXQ.length) return r; const now = performance.now() / 1000; const c7 = window.R711 && R711.push();

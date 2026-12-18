@@ -28,15 +28,20 @@ function begin(o){
 function preload(){
  if(loaded)return Promise.resolve();if(pending)return pending;
  let epoch=generation;pending=Promise.all(M.atlases.map(a=>new Promise((resolve,reject)=>{let im=new Image();let url;try{url=resolver(a.file);}catch(e){reject(e);return;}if(/^https?:/i.test(url))im.crossOrigin='anonymous';im.onload=()=>{if(im.decode)im.decode().then(()=>resolve(im),()=>resolve(im));else resolve(im)};/* Claude 接入：大图 decode() 在内存紧时偶发 EncodingError，图已载好，忽略即可 */im.onerror=()=>reject(new Error('XYZH_RT atlas failed: '+a.file));im.src=url;}))).then(async images=>{
-  if(epoch!==generation)throw new Error('XYZH_RT: asset resolver changed while loading');atlas=typeof createImageBitmap==='function'?await Promise.all(images.map(im=>createImageBitmap(im))):images;
-  // Decode and slice each painted cell once; avoid resampling a 4096px atlas for every tiny mote.
-  const rows=Object.entries(M.frames);let next=0;
-  await Promise.all(Array.from({length:8},async()=>{while(next<rows.length){const [id,r]=rows[next++];const [pg,x,y,w,h]=r;if(typeof createImageBitmap==='function')sprites[id]=await createImageBitmap(atlas[pg],x,y,w,h,{premultiplyAlpha:'premultiply'});else{const b=canvas(w,h);b.x.drawImage(atlas[pg],x,y,w,h,0,0,w,h);sprites[id]=b.c;}}}));
-  for(const im of atlas)if(im.close)im.close();atlas=[];
+  if(epoch!==generation)throw new Error('XYZH_RT: asset resolver changed while loading');
+  for(const [id,r] of Object.entries(M.frames)){
+    const [pg,x,y,w,h]=r;
+    sprites[id]=R846Memory.region(images[pg],x,y,w,h);
+  }
   // All scratch surfaces allocated once. No frame-time ImageData readback or canvas allocation.
   buffers={full:canvas(1280,720),half:canvas(640,360),small:canvas(320,180),smallBlur:canvas(320,180),large:canvas(160,90),largeBlur:canvas(160,90),unit:canvas(256,256),mask:canvas(256,256),soul:canvas(256,256)};loaded=true;
  }).catch(e=>{pending=null;loaded=false;throw e;});return pending;
 }
+R846Memory.onSkillEnd('xz',()=>{
+ if(loaded){
+   for(const b of Object.values(buffers))R846Memory.drop(b.c);
+   R846Memory.purge(sprites); setUrl(resolver);buffers=null;if(window.FXW)delete FXW.st.xz;}
+});
 function setUrl(fn){if(typeof fn!=='function')throw new TypeError('XYZH_RT.setUrl expects a function');if(pending&&!loaded)throw new Error('XYZH_RT: do not change URLs during preload');resolver=fn;generation++;loaded=false;pending=null;atlas=[];for(const im of Object.values(sprites))if(im.close)im.close();sprites={};state=null;}
 function image(c,id,x,y,w,h=w,a=1,angle=0,px=.5,py=.5,crop=1){
  if(a<=.001||w<=.01||h<=.01||crop<=0)return;let r=M.frames[id];if(!r)return;

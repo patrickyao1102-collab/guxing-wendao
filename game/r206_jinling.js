@@ -36,12 +36,7 @@
 // 现在定成云霆攻击 × 385%（四段合计），说明里直接写百分比。
 (function () {
   if (typeof dmgCalc !== 'function') return;
-  dmgCalc = (orig => function (att, def, mult = 1, critRate) {
-    try { const b = typeof battle !== 'undefined' && battle;
-      if (b && b.curSk === 'ult' && att && att.ally === 'yunting' && def && def.side === 'enemy') {
-        mult *= 3.85 / 2.7; /* 作者 11-11：定成云霆攻击 × 385%（四段合计，每个敌人）——实测约等于同级叶孤星绝影的三分之二 */ } } catch (e) {}
-    return orig.call(this, att, def, mult, critRate);
-  })(dmgCalc);
+  // R854 统一按命中段读倍率。
 })();
 
 // ================= 作者 11-11：云霆入队就会「强攻」（辅助第一招，原来要到 12 级才领悟）；九天神雷说明改成实际威力 =================
@@ -52,7 +47,7 @@
   setInterval(() => { try { if (S.party && S.party.includes('yunting') && !(S.sk4 && S.sk4['yunting.qianggong'])) give(); } catch (e) {} }, 2000);
   const D = '引九天雷霆劈落全体：四段雷击，威力合计 385%（每个敌人），40% 麻痹';
   try { if (window.SKT && SKT.nodeOf) { const n = SKT.nodeOf('yunting', 'ult'); if (n) n.desc = D; } } catch (e) {}
-  try { if (ITEM_DB.bk_yt_jiutian) ITEM_DB.bk_yt_jiutian.desc = '云霆的秘传。' + D.replace('引', '引') + '。买下后在行囊里点「使用」，云霆即可领悟'; } catch (e) {}
+  try { if (ITEM_DB.bk_yt_jiutian) ITEM_DB.bk_yt_jiutian.desc = '云霆的秘传。' + D.replace('引', '引') + '。在行囊里点「使用」即可领悟，送别时也会自动学会'; } catch (e) {}
 })();
 
 // ================= 作者 11-11：林溪（Codex R205 重画）对话立绘：默认 / 笑 / 惊 / 羞 / 偷看。旧图集 chars1 里的林逸三格不再用 =================

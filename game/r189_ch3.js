@@ -78,7 +78,7 @@
 
   // ---------- 2) 林尽闻声：魔虎 → 奔逃 → 裂隙 ----------
   const tigerDue = () => { const f = F(); return !!(f.qingxiao && f.ch3_report && !f.ch3_tiger && !f.ch3_forest_done); };
-  const riftDue = () => { const f = F(); return !!(f.ch3_tiger && f.ch3_mj === 1 && !f.ch3_in); };   // 打完虎还没进秘境（读档回来也能进）
+  const riftDue = () => { const f = F(); return !!(f.ch3_tiger && f.ch3_mj === 1 && !f.ch3_in && !(f.r779_end && TRIAL())); };   // 打完虎还没进秘境（读档回来也能进）
   function vergeTick() {
     if (!here('m_yy_verge')) return; installVerge();
     st.tigerHere = tigerDue() && !st.chase;
@@ -139,13 +139,14 @@
     if (st.gate == null) st.gate = 2;
     await say('云霆·惊', '空间裂缝？！');
     await say('星旋', '月界的气息……这道裂缝通着一处秘境！');
-    await say('叶孤星', '追！');
+    if(!TRIAL())await say('叶孤星', '追！');
     await enterRift();
   }
   // 作者 11-12：纯净试玩版 / 安卓包到女娲秘境之前为止（打包时写入 GX_TRIAL；测试版没有这个标记，照常进秘境）。本地加 ?trial=1 可以试。
-  const TRIAL = () => !!window.GX_TRIAL || /[?&]trial=1/.test(location.search);
+  const TRIAL = () => window.R779Limit();
   async function trialEnd() {
     world.locked = true; world.path = null; if (world.player) world.player.moving = false;
+    F().r779_end=1; S.quest=F().tw_clear_1?'':'演武广场 · 找守剑长老挑战万妖塔一层';
     await narrate('裂隙深处月华流转，隐约传来溪水与编钟之声——那是一处尘封万年的秘境。');
     try { window.saveGame && window.saveGame(); } catch (e) {}
     await fadeOut(600); const prev = S.scene;
@@ -159,8 +160,9 @@
     await new Promise(res => { const h = () => { window.removeEventListener('pointerdown', h, true); window.removeEventListener('keydown', h, true); res(); }; window.addEventListener('pointerdown', h, true); window.addEventListener('keydown', h, true); });
     try { consumeTap(); } catch (e) {}
     await fadeOut(400); S.scene = prev || drawMap; S.hud = hud0; await fadeIn(400); try { consumeTap(); } catch (e) {}
-    const c = await choose('试玩内容已全部体验完', ['留在幽影林继续游历', '返回主界面']);
-    if (c === 1) { try { await fadeOut(400); } catch (e) {} window.GX_GOING_HOME = true; S.started = false; try { sessionStorage.removeItem('gx_alive'); sessionStorage.setItem('gx_home', '1'); } catch (e) {} location.href = location.pathname; return; }
+    const c = await choose('秘境前 · 本周主线暂告一段落', ['回演武广场 · 守剑长老', '留在幽影林继续游历', '返回主界面']);
+    if(c===0){world.locked=false;await R502.goHome();return;}
+    if (c === 2) { try { await fadeOut(400); } catch (e) {} window.GX_GOING_HOME = true; S.started = false; try { sessionStorage.removeItem('gx_alive'); sessionStorage.setItem('gx_home', '1'); } catch (e) {} location.href = location.pathname; return; }
     if (world.player) { world.player.y += 150; world.player.face = 'down'; }   /* 退开一点，免得站在裂隙触发点上反复弹 */
     world.locked = false;
   }
@@ -186,7 +188,7 @@
     await narrate('眼前是一片从未见过的天地：溪水泛着银光，半透明的灵植漂浮在空中，伸手去碰，手指却直接穿了过去。');
     await say('云霆', '这些灵植……碰不到？');
     await say('星旋', '（……这里的气息。不对，我好像在哪里……）');
-    await say('叶孤星', '星旋？');
+    await say('叶孤星', '（星旋？）');
     await say('星旋', '没、没事！顺着溪往里走，看看这是什么地方。');
     S.quest = Q.creek;
   }
@@ -208,7 +210,7 @@
       await say('星旋', '（……）'); S.quest = Q.stones; } },
     stones: { at: [930, 720], r: 190, flag: 'ch3_v2', async run() {
       await narrate('山径旁那块人首蛇身的青石浮雕，双眼忽然亮了。两旁的五色石一块接一块跟着亮起来，光连成一片，像月光铺在白玉上——');
-      await vision(['月下，白玉高台。女神为三名弟子讲道。', ['女神', '夜儿修神月，心要静；若儿修幻月，莫失本心。还有你——冥儿。'], '那个斜躺着、嘴里叼着草的少年懒懒地睁开眼。', ['女神', '你修纳月大道。吞天地之万法……为师最担心的，就是你。'], ['冥儿', '师尊放心，弟子……只吞该吞的。']]);
+      await vision(['月下，白玉高台。女神为三名弟子讲道。', ['女神', '夜儿修神月，心要静；若儿修幻月，莫失本心。还有你——冥儿。'], '那个斜躺着、嘴里叼着草的青年懒懒地睁开眼。', ['女神', '你修纳月大道。吞天地之万法……为师最担心的，就是你。'], ['冥儿', '师尊放心，弟子……只吞该吞的。']]);
       await say('云霆·惊', '他……刚才是不是往我们这边看了一眼？'); S.quest = Q.falls; } },
     falls: { at: [700, 640], r: 150, flag: 'ch3_v3', async run() {
       await narrate('灵瀑的水雾里浮出九道人影，一道一道，颜色各不相同。');
@@ -216,7 +218,7 @@
       await say('星旋', '（九个人……九道光……）'); S.quest = Q.passage; } },
     temple: { at: [1120, 1180], r: 220, flag: 'ch3_v4', async run() {
       await narrate('殿前的千丝忽然无风自动，一缕缕光丝织成了一幅画——');
-      await vision(['天裂再一次张开。', '这一次，女神没有再托起神石。她的身体化作了万千光点，一片一片，融进了那道裂缝里。', '裂缝合上的那一刻，她回过头，笑了一下。', '地上，那个叼草的少年跪在地上，伸出手，什么也没有抓住。', ['???', '……你们是谁？']]);
+      await vision(['天裂再一次张开。', '这一次，女神没有再托起神石。她的身体化作了万千光点，一片一片，融进了那道裂缝里。', '裂缝合上的那一刻，她回过头，笑了一下。', '地上，那个叼草的青年跪在地上，伸出手，什么也没有抓住。', ['???', '……你们是谁？']]);
       await narrate('那个声音像是隔着千万年传来。叶孤星和云霆浑身一震——再回过神时，刚才看到的一切，竟像退潮一样从脑海里飞快地褪去。');
       await say('云霆·惊', '我们……刚才看到了什么？');
       await say('叶孤星', '……想不起来了。只记得，很难过。');
@@ -261,7 +263,7 @@
     await say('白衣男子·神威', '纳月之力。吞天地之万法……');
     ymv(6);
     await say('白衣男子·冷视', '用的时候，别吞错了东西。');
-    if (!S.hero.skills.includes('tunshi')) S.hero.skills.push('tunshi'); F().yt_tunshi = 1;
+    R854.grant('tunshi'); F().yt_tunshi = 1;
     try { playSnd('sfx_sword_ring'); } catch (e) {} await showPanel('领悟 · 纳月之力', ['!纳月 · 吞噬', SKILL_DB.tunshi.desc, '灵力消耗 24']);
     await showPanel('云霆 · 领悟纳月之力', ['!纳月 · 吞噬（秘传）', '云霆也得了这缕银光：吞噬敌人灵力，伤害的一半化为自身气血', '灵力消耗 24']);
     ymv(7);
@@ -270,7 +272,7 @@
     await say('白衣男子·哈欠', '去吧，我要睡了。');
     if (YM) { const v = YM.vanish(); await narrate('话音刚落，白衣男子的身影一点一点散成了光点，飘回了五色石里。'); await v; }
     else await narrate('话音刚落，白衣男子的身影就像雾一样淡了下去，连那张草席也不见了。');
-    await say('叶孤星', '星旋，那人什么修为？');
+    await say('叶孤星', '（星旋，那人什么修为？）');
     await say('星旋', '……我不知道。');
     await say('星旋', '即便是在仙界，我也没见过如此恐怖的存在。');
     F().ch3_bai = 1; S.quest = Q.spring;

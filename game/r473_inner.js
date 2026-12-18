@@ -207,9 +207,10 @@
   function syncObj() { try { const o = world.map.T.objs.find(q => q.r443 && q.r443.o && q.r443.o.id === 'x_elite'); if (o) { o.x = ELITE.x - 130; o.y = ELITE.y - 300; o.w = 260; o.h = 320; o.sy = ELITE.y; } } catch (e) {} }
   async function eliteFight() { if (ELITE.busy) return; ELITE.busy = true; const p = world.player; world.locked = true; world.path = null; world.walkTarget = null; if (p) p.moving = false;
     try { try { playSnd('sfx_claw', .6); } catch (e) {} S.flash = .35; S.flashColor = '#ff3a4a'; await sleep(160); await fadeOut(200);
-      const lead = makeEnemy('tw_mengkui', 4); lead.hp = lead.maxhp = Math.round(lead.maxhp * 2.4); lead.atk = Math.round(lead.atk * 1.2); lead.name = '精英·梦傀首 Lv13';   // 战斗帧 Codex 还在画，先用现有梦傀
-      const ens = [lead, makeEnemy('tw_mengkui', 4), makeEnemy('tw_mengkui', 4)]; ens.slice(1).forEach(e => { e.name += ' Lv12'; });
-      const pr = startBattle({ title: '万妖塔 · 第一层 · 梦傀首', bg: 'bg_tw1', enemies: ens, exp: Math.round(ens.reduce((s2, e) => s2 + e.maxhp, 0) * .3), gold: 220, tower: 1 });
+      const ens = R855.group('c', ['tw_mengkui','tw_mengkui','tw_mengkui']);
+      const lead = R855.tune('c', ens[0], 'tw_mengkui', 18, 'purple');
+      lead.name = '精英·梦傀首 Lv18';
+      const pr = startBattle({ title: '万妖塔 · 第一层 · 梦傀首', bg: 'bg_tw1', enemies: ens, exp: 1212, gold: 220, tower: 1 });
       await fadeIn(260); const win = (await pr) === true; S.scene = drawMap; world.locked = true;
       if (win) { ST1().elite = 1; ELITE.st = 'gone'; const items = []; for (const [id, c] of [['h_huanhun', 1], ['h_mengtan', 2]]) if (ITEM_DB[id]) { addItem(id, c); items.push({ icon: 'item:' + id, name: ITEM_DB[id].name, count: '×' + c, desc: ITEM_DB[id].desc || '' }); }
         await fadeIn(240); if (items.length && window.itemGet) await itemGet(items, '梦傀首 · 散');

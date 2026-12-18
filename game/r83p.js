@@ -16,10 +16,25 @@
     const F = D.codeFx; F.spriteHighlightPulses.push({ element: '21_眉心贪狼魔纹', time: 3.76, duration: 0.26, strength: 0.9, color: [255, 120, 140] });
     F.unitLightPulses.push({ entity: 'ally0', time: 3.8, duration: 0.2, strength: 0.18, color: [255, 90, 110] });
     D.clips.sort((a, b) => (a.z || 0) - (b.z || 0)); })();
-  const IMC = {};
-  function img(def, name) { const key = def.dir + name; if (IMC[key] !== undefined) return IMC[key] || null; IMC[key] = false; const im = new Image(); im.onload = () => { const ok = () => { IMC[key] = im; }; if (im.decode) im.decode().then(ok, ok); else ok(); }; im.src = LOC ? def.dir + name + '.webp' : '/_blob/' + def.el[name].b; return null; }
-  function preload(def) { for (const n in def.el) img(def, n); }
-  for (const k in DEFS) setTimeout(() => preload(DEFS[k]), 3000);
+  const IMC = {}, pending = {};
+  function img(def, name) {
+    const key = def.dir + name;
+    if (!pending[key]) {
+      const im = new Image();
+      const task = pending[key] = new Promise(resolve => {
+        im.onload = () => { if (pending[key] === task) IMC[key] = im; resolve(); };
+        im.onerror = () => resolve();
+        im.src = LOC ? def.dir + name + '.webp' : '/_blob/' + def.el[name].b;
+      });
+    }
+    return IMC[key] || null;
+  }
+  function preload(def) {
+    return Promise.all(Object.keys(def.el).map(n => { img(def,n); return pending[def.dir+n]; }));
+  }
+  R846Memory.onBattleEnd(() => {
+    for (const k of Object.keys(pending)) { delete IMC[k]; delete pending[k]; }
+  });
   const pos = u => ({ x: u.x + (u.ox || 0), y: u.y + (u.oy || 0), h: u.h });
   function anchorPt(ctxU, a) { const [who, part] = a.split('.'); if (who === 'field') return [640 + ((ctxU.__fs && ctxU.__fs[0]) || 0), 360 + ((ctxU.__fs && ctxU.__fs[1]) || 0)]; if (who === 'enemyField') { const es = ctxU.enemies || []; if (!es.length) return [640, 360]; const ps = es.map(pos); return [ps.reduce((a, p) => a + p.x, 0) / ps.length, ps.reduce((a, p) => a + p.y, 0) / ps.length]; } const u = ctxU[who]; if (!u) return [640, 360]; const p = pos(u);
     if (part === 'brow') { // 眉心：按叶孤星白袍正蓝三姿势原图实测（1792×1536，脚底 (896,1496)，可见高约 1430）
@@ -110,10 +125,11 @@
     try { playSnd('sfx_dp_bed', .55); playSnd('sfx_dp_array', 1); } catch (e) {}
     const soulKind = HUMAN_RE.test(t.name || '') ? 'human' : 'beast';
     const foes = () => battle.enemies.filter(e => e.alive);
+    await preload(DEFS.duopo15);
     const fx = play('duopo15', { caster: P, target: t, soulKind, enemies: foes() });
     await fx.until(.85); try { playSnd('sfx_dp_pierce', 1); } catch (e) {}
     await fx.until(1.2); P.pose = 'atk'; try { playSnd('sfx_crit'); } catch (e) {}
-    const r1 = dmgCalc(P, t, 3.4, .3); applyDamage(t, r1.d, true, { pierce: true }); await hitStop(67);
+    const r1 = dmgCalc(P, t, 3.4, .3); applyDamage(t, r1.d, r1.crit, { pierce: true }); await hitStop(67);
     await fx.until(1.3); S.shake = 15; try { playSnd('sfx_boom', .8); } catch (e) {}
     await fx.until(1.35); P.pose = 'cast'; t._nx0 = t.ox || 0; nudge(t, 13, .9); try { playSnd('sfx_dp_soul', 1); } catch (e) {}
     await fx.until(2.62); try { playSnd('sfx_dp_eye', .9); } catch (e) {}
@@ -123,8 +139,8 @@
     await fx.until(4.5); try { playSnd('sfx_wolf_howl', 1); playSnd('sfx_boom', .7); } catch (e) {} await hitStop(67);
     const list = foes(); await fx.until(4.6); S.shake = 21;
     for (let i = 0; i < list.length; i++) { const e = list[i]; if (!e.alive) continue; await fx.until(4.72 + i * .05);
-      e._nx0 = e.ox || 0; nudge(e, -22, .5); const r = dmgCalc(P, e, .6, .2); applyDamage(e, r.d, false, { pierce: true });
-      if (e.alive && SK4.stun(e, 1) !== false) { e._r76stun = 1; hold('duopo2', '06_摄魂印', { target: e }, () => e.alive && e.buffs && e.buffs.stun > 0); } }
+      e._nx0 = e.ox || 0; nudge(e, -22, .5); const r = dmgCalc(P, e, .6, .2); applyDamage(e, r.d, r.crit, { pierce: true });
+      if (e===t && e.alive && SK4.stun(e, 1) !== false) { e._r76stun = 1; hold('duopo2', '06_摄魂印', { target: e }, () => e.alive && e.buffs && e.buffs.stun > 0); } }
     await fx.until(4.91); S.shake = 10;
     await fx.until(5.0); try { playSnd('sfx_dp_return', 1); } catch (e) {}
     await fx.until(5.96); P.pose = null; await fx.until(6.0);
@@ -134,12 +150,13 @@
     P.pose = 'cast'; try { await portraitPop(P); } catch (e) {} try { skillBanner('贪狼剑意 · 夺魄', '#c8a8ff', '魔眼摄魂 · 贪狼噬魄'); } catch (e) {}
     try { playSnd('sfx_charge', .85); } catch (e) {}
     const soulKind = HUMAN_RE.test(t.name || '') ? 'human' : 'beast';
+    await preload(DEFS.duopo14);
     const fx = play('duopo14', { caster: P, target: t, soulKind });
     await fx.until(.55); try { playSnd('sfx_wind', .55); } catch (e) {}
     await fx.until(1.02); try { playSnd('sfx_sword_ring', .85); } catch (e) {}
     await fx.until(1.14); try { playSnd('sfx_beam', .95); } catch (e) {}
     await fx.until(1.2); P.pose = 'atk'; try { playSnd('sfx_crit'); } catch (e) {}
-    const r1 = dmgCalc(P, t, 4.0, .3); applyDamage(t, r1.d, true, { pierce: true }); await hitStop(70);
+    const r1 = dmgCalc(P, t, 4.0, .3); applyDamage(t, r1.d, r1.crit, { pierce: true }); await hitStop(70);
     await fx.until(1.3); S.shake = 15; try { playSnd('sfx_boom', .8); } catch (e) {}
     await fx.until(1.45); P.pose = 'cast'; try { playSnd('sfx_star', .6); } catch (e) {}
     await fx.until(1.5); try { playSnd('sfx_vine', .75); } catch (e) {}
@@ -158,13 +175,14 @@
     P.pose = 'cast'; try { await portraitPop(P); } catch (e) {} try { skillBanner('贪狼剑意 · 夺魄', '#c8a8ff', '魂阵凝剑 · 贪狼噬魂'); } catch (e) {}
     try { playSnd('sfx_charge', .85); } catch (e) {}
     const soulKind = HUMAN_RE.test(t.name || '') ? 'human' : 'beast';
+    await preload(DEFS.duopo13);
     const fx = play('duopo13', { caster: P, target: t, soulKind });
     await fx.until(.4); try { playSnd('sfx_star', .6); } catch (e) {}
     await fx.until(.6); try { playSnd('sfx_wind', .55); } catch (e) {}
     await fx.until(1.02); try { playSnd('sfx_sword_ring', .85); } catch (e) {}
     await fx.until(1.14); try { playSnd('sfx_beam', .95); } catch (e) {}
     await fx.until(1.2); P.pose = 'atk'; try { playSnd('sfx_crit'); } catch (e) {}
-    const r1 = dmgCalc(P, t, 2.8, .3); applyDamage(t, r1.d, true, { pierce: true }); S.shake = 10; await hitStop(110);
+    const r1 = dmgCalc(P, t, 2.8, .3); applyDamage(t, r1.d, r1.crit, { pierce: true }); S.shake = 10; await hitStop(110);
     await fx.until(1.3); S.shake = 20; try { playSnd('sfx_boom', .85); } catch (e) {}
     await fx.until(1.4); P.pose = 'cast'; try { playSnd('sfx_vine', .7); } catch (e) {}
     await fx.until(1.75); try { playSnd('sfx_wind', .6); } catch (e) {}
@@ -179,6 +197,7 @@
   A.duopo10 = async function (P, t) { if (!t) return;
     P.pose = 'cast'; try { await portraitPop(P); } catch (e) {} try { skillBanner('贪狼剑意 · 夺魄', '#c8a8ff', '魂阵凝剑 · 一刺夺魄'); } catch (e) {}
     try { playSnd('sfx_charge', .8); } catch (e) {}
+    await preload(DEFS.duopo10);
     const fx = play('duopo10', { caster: P, target: t });
     await fx.until(.55); try { playSnd('sfx_wind', .55); } catch (e) {}
     await fx.until(1.02); try { playSnd('sfx_sword_ring', .8); } catch (e) {}
@@ -197,6 +216,7 @@
     const ts = aliveEnemies(); if (!ts.length) return;
     P.pose = 'cast'; try { await portraitPop(P); } catch (e) {} try { skillBanner('大雪纷飞', '#d4f6ff', '漫天风雪，冰封万物'); } catch (e) {}
     try { playSnd('sfx_wind', .8); } catch (e) {}
+    await preload(DEFS.daxue2);
     const fx = play('daxue2', { caster: P, enemies: ts });
     await fx.until(.9); try { playSnd('sfx_ice', .5); } catch (e) {}
     await fx.until(2.0); P.pose = 'atk'; S.shake = 16; try { playSnd('sfx_ice', 1); playSnd('sfx_boom', .5); } catch (e) {}
@@ -212,6 +232,7 @@
     const ts = aliveEnemies(); if (!ts.length) return;
     P.pose = 'cast'; try { await portraitPop(P); } catch (e) {} try { skillBanner('九天神雷', '#d8ccff', '引九天雷霆，荡尽妖邪'); } catch (e) {} battle.quietCrit = true;
     try { playSnd('sfx_charge', .8); } catch (e) {}
+    await preload(DEFS.jt6);
     const fx = play('jt6', { caster: P, enemies: ts });
     // 逐敌命中：第 i 个敌人在每波里晚 (i%3)*0.15 秒挨劈
     const EV = []; ts.forEach((u, i) => { EV.push([.84 + (i % 3) * .15, u, .6, .55, 7, 40], [1.92 + (i % 3) * .15, u, .7, .75, 10, 50]); });

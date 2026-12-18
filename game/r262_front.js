@@ -14,7 +14,7 @@
   ];
   const hit = (s, n) => s.match ? s.match(n) : n.name === s.name;
   const FR = {}, BLANK = document.createElement('canvas'); BLANK.width = BLANK.height = 1;   // 图还没到：先什么都不画（不要出占位小人）
-  for (const s of SET) { const im = new Image(); im.onload = () => { const a = []; for (let i = 0; i < 6; i++) { const c = document.createElement('canvas'); c.width = 256; c.height = 488; c.getContext('2d').drawImage(im, i * 256, 0, 256, 488, 0, 0, 256, 488); a.push(c); } FR[s.k] = a; }; im.src = 'r262/' + s.k + '_idle6.webp'; }
+  for (const s of SET) { const im = new Image(); im.onload = () => { const a = []; for (let i = 0; i < 6; i++) { const c = R846Memory.region(im, i * 256, 0, 256, 488); a.push(c); } FR[s.k] = a; }; im.src = 'r262/' + s.k + '_idle6.webp'; }
   // 每个人一把钥匙（相位不同）；图没到之前还画原来的样子
   const keyOf = (s, i) => 'r262_' + s.k + '_' + i;
   const def = (s, i, fallback) => { const key = keyOf(s, i); if (Object.getOwnPropertyDescriptor(IMG, key)) return key;

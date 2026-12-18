@@ -96,6 +96,7 @@
       ctx.font = Math.round((big ? 30 : 20) * z) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff1c8'; ctx.fillText('☝', x, y + 1);
       if (big) { const txt = label || '点一下 · 翻找'; ctx.font = `700 16px ${typeof FONT !== 'undefined' ? FONT : 'sans-serif'}`; const w = ctx.measureText(txt).width + 20; ctx.fillStyle = 'rgba(20,12,4,.88)'; ctx.strokeStyle = 'rgba(232,196,120,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y + r + 7, w, 26, 13) : ctx.rect(x - w / 2, y + r + 7, w, 26); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffe3a0'; ctx.fillText(txt, x, y + r + 20.5); }
       ctx.restore(); } catch (e) {} }
+  window.SEARCH_HAND.draw = drawHand;  // 供无地图 HUD 的书房独白复用。
   if (typeof drawMapHud === 'function') drawMapHud = (o => function () { try { for (const h of HQ) drawHand(...h); } catch (e) {} HQ.length = 0; return o.apply(this, arguments); })(drawMapHud);
   window.SEARCH_HAND_USED = () => { try { const f = (S.flags = S.flags || {}); f.r536_hn = (f.r536_hn || 0) + 1; } catch (e) {} };
   let reveal = 0;

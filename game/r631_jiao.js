@@ -25,6 +25,17 @@
   }
   drawUnit = (orig => function (u) {
     const id = M && idOf(u); if (!id || !M.e[id]) return orig.apply(this, arguments);
+    if (BIG[id] && u.hp <= u.maxhp * .75 && !u._r846Half) { u._r846Half = true; prepare(id,true); }
+    if (BIG[id] && u.alive && M.e[id].half_idle) {
+      const half = u.hp < u.maxhp * .5;
+      if (half && !u._r849half && img('e/' + id + '/half_idle.webp')) {
+        u._r849half = true;
+        for (const key in M.e[id]) if (key !== 'idle' && key !== 'death' && M.e[id]['half_' + key]) {
+          const path = 'e/' + id + '/' + key + '.webp';
+          R846Memory.drop(IMR[path]); delete IMR[path];
+        }
+      } else if (!half && u._r849half) { u._r849half = false; prepare(id,false); }
+    }
     if (BIG[id]) u._r377 = 'ice';
     if (BIG[id] && typeof battle !== 'undefined' && battle && !battle._r631lay) {   // 首领居中靠后，小怪在前两侧完整露出（作者 12-09：别让蛟身盖住小怪）
       battle._r631lay = 1; u.x = W * .27; u.y = H * .66;
@@ -54,5 +65,24 @@
     if (t === 2) { R631.play(en, 'fc'); R631.fxAt(p + 'fc', cx, cy, W * .75, 950); return enemyAoE(en, '翻池', 'fx3_burst_violet', sealed ? .95 : 1.4, '#9fe6ff'); }
     if (t === 3) { R631.play(en, 'attack'); return false; }
     R631.play(en, 'nl'); R631.fxAt(p + 'nl', cx, cy, W * .6, 950); return enemyAoE(en, '逆鳞泉', 'fx3_burst_violet', sealed ? .55 : .75, '#9fe6ff'); };
-  setTimeout(() => { if (!M) return; for (const id in M.e) for (const c in M.e[id]) if (c[0] !== '_') img('e/' + id + '/' + c + '.webp'); for (const k in M.fx) img('fx/' + k + '.jpg'); }, 5000);
+  // R846 只准备本场敌人。半血动作在血量接近阈值时再启动。
+  function prepare(id, half) {
+    for (const c in M.e[id]) if (c[0] !== '_' && c.startsWith('half_') === half) img('e/' + id + '/' + c + '.webp');
+  }
+  const start = startBattle;
+  startBattle = function () {
+    const result = start.apply(this, arguments);
+    if (M && battle) for (const u of battle.enemies) {
+      const id = idOf(u);
+      if (!id || !M.e[id]) continue;
+      prepare(id,false);
+      const prefix = {jiao:'j_', jiaos:'s_', qian:'q_', yan:'y_'}[id];
+      for (const k in M.fx) if (k.startsWith(prefix)) img('fx/' + k + '.jpg');
+    }
+    return result;
+  };
+  R846Memory.onBattleEnd(() => {
+    FX.length = 0;
+    R846Memory.purge(IMR);
+  });
 })();

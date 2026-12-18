@@ -24,11 +24,13 @@
   const IM = {}; let nOk = 0, started = false;
   // 底图：作者 11-12「人家有背景图的呀…放叶孤星抬头望星空那张，和它一个色调，淡入进去」→ 作者指定载入插画 NA77（墨青水面上的背影）
   let BG = null;
+  // 此皮肤未绘制的装饰不参与预载，避免单个闲置图片缺失让整套无法切换。
+  const needed=N.filter(k=>!['divider_v_3', 'set_dot_dim'].includes(k));
   function load() { if (started) return; started = true; { const im = new Image(); im.onload = () => { BG = im; }; im.src = 'r157/sel/NA77.webp'; }
-    try { const f = new FontFace('R209DG', 'url(fonts/r201_wenkai.woff)', { unicodeRange: 'U+0020-007E' }); f.load().then(x => document.fonts.add(x)).catch(() => {}); } catch (e) {} for (const k of N) { const im = new Image(); im.onload = () => { IM[k] = im; nOk++; }; im.src = 'r209/' + k + '.webp'; } }
+    try { const f = new FontFace('R209DG', 'url(fonts/r201_wenkai.woff)', { unicodeRange: 'U+0020-007E' }); f.load().then(x => document.fonts.add(x)).catch(() => {}); } catch (e) {} for (const k of needed) { const im = new Image(); im.onload = () => { IM[k] = im; nOk++; }; im.src = 'r209/' + k + '.webp'; } }
   let pick = 'dark'; try { pick = localStorage.getItem('bag_skin') || 'dark'; } catch (e) {}
   const want = () => pick === 'dark';
-  const ready = () => nOk >= N.length;
+  const ready = () => nOk >= needed.length;
   setTimeout(() => { if (want()) load(); }, 6500);
   const X = () => ctx;
   function D(k, x, y, w, h) { const im = IM[k]; if (!im) return false; if (w == null) { w = im.width / 2; h = im.height / 2; } X().drawImage(im, x, y, w, h); return true; }

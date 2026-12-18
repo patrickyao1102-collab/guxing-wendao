@@ -113,11 +113,11 @@
     M.npcs.push({ key: 'none', cx: p.cx, c, r, name: p.name, h: 116, wander: false, random: p.talk.length > 1, talk: p.talk, dir: p.dir || 1, face: 'down', _r504s: 1, _r504w: p.pts ? { pts: p.pts } : null, cond: () => cur === true && !nightNow() }); }
   function stepPeople(dt) {
     if (!cur || world.mapName !== 'xt_city' || !world.actors) return; dt = Math.min(dt || 0, .1);
-    for (const a of world.actors) { const n = a.npc; if (!n || !n._r504w) continue; const pts = n._r504w.pts; if (!pts || pts.length < 2) continue;
+    for (const a of world.actors) { const n = a.npc; if (!n || !n._r504w || n._walkin) continue; const pts = n._r504w.pts; if (!pts || pts.length < 2) continue;
       let st = a._r504w;
       if (!st) { const k = Math.floor(Math.random() * pts.length); st = a._r504w = { i: k === pts.length - 1 ? k - 1 : k + 1, dir: k === pts.length - 1 ? -1 : 1, wait: Math.random() * 2 }; a.x = pts[k][0]; a.y = pts[k][1]; }
       const busy = a.talking || (typeof dialog !== 'undefined' && dialog && dialog.who === n.name);
-      if (busy) { a.moving = false; continue; }
+      if (busy || (window.R840Walk && !R840Walk.ready(a))) { a.moving = false; continue; }
       if (st.wait > 0) { st.wait -= dt; a.moving = false; continue; }
       const t = pts[st.i], dx = t[0] - a.x, dy = t[1] - a.y, l = Math.hypot(dx, dy);
       if (l < 1.5) { a.x = t[0]; a.y = t[1]; a.moving = false;

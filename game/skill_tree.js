@@ -39,7 +39,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
     xingluo: dmg('群体', '多段：命中次数 +1', '多段：命中次数 +2'),
     xingluo2: dmg('群体', '附星缚：目标速度 −10%，持续 1 回合'),
     dianxing: ['单体攻击 · 威力 100%', '单体攻击 · 威力 115%', '双目标攻击 · 威力 130%（主目标全额，副目标 70%）', '双目标攻击 · 威力 145%', '三目标攻击 · 威力 160%'],
-    shaxing: dmg('单体', '附重创：目标防御 −20%，持续 2 回合', '必定暴击'),
+    shaxing: dmg('单体', '仅本击部分忽防', '本击忽防30%'),
     qunxing: dmg('群体', '附星缚：目标速度 −20%，持续 2 回合'),
     // 仙音镇魂是神乐的成长技（作者 11-02）：七重，每一重阵盘多亮一枚仙音；第七重七音重聚成七彩光柱
     qingxin: ['群体 · 1 枚仙音爆散 · 20% 定身', '群体 · 2 枚仙音连爆 · 25% 定身', '群体 · 3 枚仙音连爆 · 30% 定身', '群体 · 4 枚仙音连爆 · 35% 定身',
@@ -51,7 +51,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
   const aux = (a, b2) => [a, a.replace(/(\d+)%/, (m, v) => Math.round(v * 1.15) + '%'), a.replace(/(\d+)%/, (m, v) => Math.round(v * 1.3) + '%') + (b2 ? '，' + b2 : ''), a.replace(/(\d+)%/, (m, v) => Math.round(v * 1.45) + '%') + (b2 ? '，' + b2 : ''), a.replace(/(\d+)%/, (m, v) => Math.round(v * 1.6) + '%') + (b2 ? '，' + b2 : '')];
   Object.assign(TIERS, {
     tanlang: dmg('单体 · 必中', '附破甲：目标防御 −25%，持续 2 回合', '破甲 3 回合'),
-    duopo: dmg('单体 · 无视防御，命中眩晕 1 回合', '眩晕后目标防御 −30%', '眩晕 2 回合'),
+    duopo: dmg('单体 · 首段部分忽防，主目标眩晕 1 回合', '仅首段忽防', '眩晕 2 回合'),
     xingyun: dmg('群体 · 剑阵护队 3 回合', '剑阵减伤 +10%', '剑阵 4 回合'),
     yunlei: dmg('单体 · 先手，气条回半', '气条回七成', '命中附麻痹 30%'),
     bingfeng: dmg('单体 · 冻结 1 回合', '冻结目标受伤再 +20%', '冻结 2 回合（首领仍 1 回合）'),
@@ -60,9 +60,11 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
     ningshen: aux('自身下一招 +50%'), juling: aux('全队回复 30 灵力'),
     qianggong: aux('全队攻击 +20%，持续 2 回合', '持续 3 回合'), jifeng: aux('全队速度 +30%，持续 2 回合', '持续 3 回合'), boming: aux('自身攻击 +50% 三回合，受伤 +25%'),
     bingxin: aux('全队解控，免疫 1 回合'), bingdun: aux('护盾 30% 上限气血，持续 2 回合', '持续 3 回合'),
-    qxq: aux('单体回复 35% 气血并解异常'), yinzhang: aux('全队护盾 25% 上限气血，持续 2 回合', '持续 3 回合'), jiuyinhe: aux('全队回复 35% 气血，怒气 +20'),
+    qxq: [], yinzhang: aux('全队护盾 25% 上限气血，持续 2 回合', '持续 3 回合'), jiuyinhe: [],
   });
-  const tiersOf = id => TIERS[id] || (TIERS[id] = dmg(TGT[id] || '单体'));   // R189：缓存下来，好让数值层改写成实际威力
+  const tiersOf = (id,who) => window.R854?.tiers?.(who,id) || legacyTiers(id);
+  const legacyTiers = id => window.R831 && (id==='qxq'||id==='jiuyinhe')
+    ? [1,2,3,4,5].map(t=>'基础治疗 '+R831.preview(id,t)+'，受治疗强度加成') : TIERS[id] || (TIERS[id] = dmg(TGT[id] || '单体'));   // R189：缓存下来，好让数值层改写成实际威力
   // ---------- 各人的剑谱 ----------
   const N = (id, icon, short, o) => Object.assign({ id, icon, short }, o || {});
   const TREE = {
@@ -71,8 +73,8 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
         ['破军', [N('pojun', 'tianxuan', '天璇'), N('xingluo', 'xingluo', '星罗'), N('xingyun', 'xingyun', '星陨')]],
         ['贪狼', [N('tanlang', 'zhuihun', '追魂'), N('jueying', 'jueying', '绝影'), N('duopo', 'duopo', '夺魄')]],
         ['辅助', [N('huti', 'huti', '护体'), N('ningshen', 'ningshen', '凝神'), N('juling', 'juling', '聚灵')]],
-        ['秘传', [N('tunshi', 'tunshi', '纳月'), N('sun', 'sun', '太阳')]]] },
-    yunting: { title: '天剑诀', gongfa: 'tianjian', ult: N('ult', 'jiutian', '九天神雷', { name: '九天神雷', cost: '怒气 100', desc: '引九天雷霆劈落，攻击全体并可能麻痹', lock: () => !(S.flags && S.flags.yt_jiutian), why: '天剑集市典籍阁购《九天神雷》后领悟' }),
+        ['秘传', [N('doubleStar','tianxuan','双星照'), N('tunshi', 'tunshi', '纳月'), N('sun', 'sun', '太阳')]]] },
+    yunting: { title: '天剑诀', gongfa: 'tianjian', ult: N('ult', 'jiutian', '九天神雷', { name: '九天神雷', cost: '怒气 100', desc: '引九天雷霆劈落，攻击全体并可能麻痹', lock: () => !(S.flags && S.flags.yt_jiutian), why: '天剑集市典籍阁领卷参悟，或出发时领悟' }),
       cols: [['剑式', [N('dianxing', 'dianxing', '点星'), N('qunxing', 'qunxing', '群星'), N('shaxing', 'shaxing', '杀星')]],
         ['辅助', [N('qianggong', 'qianggong', '强攻'), N('jifeng', 'jifeng', '疾风'), N('boming', 'boming', '搏命')]],
         ['秘传', [N('yunlei', 'yunlei', '云雷踏影')]]] },
@@ -80,12 +82,12 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
       cols: [['剑式', [N('dianxing', 'dianxing', '点星'), N('qunxing', 'qunxing', '群星'), N('shaxing', 'shaxing', '杀星')]],
         ['辅助', [N('shuangjia', 'shuangjia', '霜甲'), N('bingxin', 'bingxin', '冰心'), N('bingdun', 'bingdun', '冰盾')]],
         ['秘传', [N('bingfeng', 'bingfeng', '冰封')]]] },
-    shenle: { title: '九音录', gongfa: 'jiuyin', ult: N('ult', 'tianlai', '寂灭仙曲', { name: '九音录·寂灭仙曲', cost: '怒气 100', desc: '一曲寂灭，音杀全场' }),
+    shenle: { title: '九音录', gongfa: 'jiuyin', ult: N('ult', 'tianlai', '寂灭仙曲', { name: '九音录·寂灭仙曲', cost: '怒气 100', get desc(){return window.R831?.description('ult')||'基础治疗受治疗强度加成'} }),
       cols: [['音律', [N('qingxin', 'qingxin', '镇魂'), N('qxq', 'qxq', '清心曲')]],
         ['辅助', [N('yinzhang', 'yinzhang', '音障')]],
         ['秘传', [N('shenfa', 'shenfa', '神罚仙音'), N('jiuyinhe', 'jiuyinhe', '九音灵河')]]] },
     luochen: { title: '血脉本源', gongfa: 'xuemai', ult: null, solo: true,
-      cols: [['光明', [N('guangming', 'guangming', '光明本源', { d: '左眸光明神力降下神罚：圣光天罚轰击全体敌人，我方全员气血回满并解除控制' })]], ['黑暗', [N('heian', 'heian', '黑暗本源', { d: '右眸黑暗神力降下神罚：血色暗光贯穿单体，无视防御，威压镇住其余敌人' })]], ['日月', [N('riyue', 'riyue', '日月轮转', { d: '烛龙天赋：本体化龙，昼夜轮转，紫雷龙息轰击全体，日出光雨回复全队' })]], ['时空', [N('shikong', 'shikong', '时空错乱', { d: '两大原初神之力：光阴倒流、万物失序，重创全体并将其行动条打回原点' })]]] },
+      cols: [['光明', [N('guangming', 'guangming', '光明本源', { d: '左眸光明神力降下神罚：圣光天罚轰击全体敌人，我方全员气血回满并解除控制' })]], ['黑暗', [N('heian', 'heian', '黑暗本源', { d: '右眸黑暗神力降下神罚：血色暗光贯穿单体，重击忽防35%，威压镇住其余敌人' })]], ['日月', [N('riyue', 'riyue', '日月轮转', { d: '烛龙天赋：本体化龙，昼夜轮转，紫雷龙息轰击全体，日出光雨回复全队' })]], ['时空', [N('shikong', 'shikong', '时空错乱', { d: '两大原初神之力：光阴倒流、万物失序，重创全体并将其行动条打回原点' })]]] },
   };
   // 作者 11-01：叶孤星的功法分开——开局只有天剑诀（点星、自创的星落 + 辅助）；九曜剑典要等星旋用玉佩把残本修复成完本之后才出现（破军 / 贪狼 / 秘传）
   window.JIUYAO_OWNED = () => { const f = S.flags || {}; if (f.jiuyao_full) return true; const h = S.hero || {}, sk = h.skills || [];
@@ -98,11 +100,20 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
   // ---------- 数据 ----------
   const LV = () => (S.skillLv = S.skillLv || {});
   const key = (who, id) => who + '.' + id;
-  function info(who, n) {
+  const info=(w,n)=>window.R854?.info?R854.info(w,n.id,legacyInfo(w,n)):legacyInfo(w,n);
+  function legacyInfo(who, n) {
     let src = null, learned = true, why = '';
     if (n.id === 'ult' || n.ult) { learned = !(n.lock && n.lock()); why = n.why || ''; let book = null;   // 11-11：九天神雷买了书以后在技能页自己参悟（不再买下就自动学会）
       if (!learned && who === 'yunting' && n.name === '九天神雷') { const has = itemCount('bk_yt_jiutian') > 0; book = { item: 'bk_yt_jiutian', has, lvok: true, lv: 1 }; if (has) why = '已持有《九天神雷》秘传，点下面「参悟」即可领悟'; }
       return Object.assign({ name: n.name, cost: n.cost, desc: n.desc, learned, why, ult: true, max: 1, tier: 1, book }, {}); }
+    if (who==='hero' && n.id==='doubleStar') {
+      const f=S.flags||{}, skills=S.hero.skills||[], learned=!!f.r779_double;
+      const why=!(f.jiuyao_full || skills.includes('pojun') && skills.includes('tanlang'))?'先修复九曜剑典':
+        !skills.includes('pojun')||!skills.includes('tanlang')?'先掌握天璇和追魂':
+        !SK4.learned('hero','ningshen')?'先领悟凝神':
+        !(f.tw_clear_1 || f.ch2_done && skills.includes('xingluo'))?'完成黑风寨回府结算，或通关万妖塔一层':'';
+      return {name:'九曜·双星照',desc:'天璇命中后，孤星下次行动用追魂攻击同一敌人，伤害提高 12%。',cost:'被动 · 仅叶孤星',learned,why:why||'条件已齐，免费参悟',ready:!why,max:1,tier:1};
+    }
     if (n.future) return { name: n.name, cost: n.cost, desc: n.desc, learned: false, why: '下次更新开放', max: 5, tier: 1 };
     const K4 = window.SK4, xd = K4 && K4.X[who] && K4.X[who][n.id];
     if (xd) { const ok = K4.learned(who, n.id), lvok = S.hero.lv >= xd.lv, bid = K4.bookId(who, n.id), bk = xd.kind === 'mi';   // 辅助第一重不需要书
@@ -120,15 +131,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
   const realmCap = who => { const l = S.hero.lv; return l < GXLV(10) ? 2 : l < GXLV(19) ? 3 : l < GXLV(28) ? 4 : 5; };   // 练气二重、凝丹三重、引魂四重、归元五重
   const CAPTXT = { 2: '练气期最多修至二重，凝丹后可继续', 3: '凝丹期最多修至三重，引魂后可继续', 4: '引魂期最多修至四重，归元后可继续' };
   const bookId = id => 'jp_' + id;
-  function need(who, n, I) {
-    const t = I.tier + 1; if (I.max <= 1 || t > I.max) return null;
-    if (I.max === 7) {   // 七重成长技：每境界多两重，六、七重用卷五 ×2 / ×3
-      const c = realmCap(who), cap = c <= 2 ? 3 : c === 3 ? 4 : c === 4 ? 5 : 7, v = Math.min(5, t), n = t <= 5 ? 1 : t - 4;
-      const capTxt = { 3: '练气期最多修至三重，凝丹后可继续', 4: '凝丹期最多修至四重，引魂后可继续', 5: '引魂期最多修至五重，归元后可继续' }[cap];
-      return { item: 'juan' + v, n, label: '《剑诀·卷' + CN[v] + '》', cap, t, capTxt };
-    }
-    return { item: 'juan' + t, n: 1, label: '《剑诀·卷' + CN[t] + '》', cap: realmCap(who), t };
-  }
+  const need=(who,n,I)=>R854.skillNeed(who,n.id,I);
   // 剑谱 / 玉简 进物品表
   for (const id of ['dianxing', 'xingluo2', 'pojun', 'tanlang', 'tianshu', 'qunxing', 'shaxing', 'tunshi', 'xingluo', 'jueying', 'xingyun', 'qingxin', 'liehun']) if (!ITEM_DB[bookId(id)])
     ITEM_DB[bookId(id)] = { name: '《' + ((SKILL_DB[id] || ALLY_SKILLS[id] || (typeof ALLY2_SKILLS !== 'undefined' && ALLY2_SKILLS.shenle && ALLY2_SKILLS.shenle[id]) || {}).name || id).replace(/.*·/, '').trim() + '》' + (/^(qingxin|liehun)$/.test(id) ? '乐谱' : '剑谱'), price: 400, book: true, skill: id, desc: '旧版剑谱（已改为通用卷册），可折算：在「技能」页参悟时等同一本《剑诀·卷二》。' };
@@ -249,7 +252,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
     ctx.restore();
   }
   function curSel(G) { let s = G.nodes.find(o => key(G.who, o.n.id) === selKey); if (!s) { s = G.nodes.find(o => o.col >= 0 && info(G.who, o.n).learned) || G.nodes[0]; selKey = key(G.who, s.n.id); } return s; }
-  function canUp(G, o) { const I = info(G.who, o.n); if (!I.learned && I.book) return { learn: I.book, I, ok: I.book.has && I.book.lvok }; if (!I.learned || I.max <= 1) return null; const q = need(G.who, o.n, I); if (!q) return { done: true, I }; const have = itemCount(q.item) + (q.t === 2 ? itemCount(bookId(o.n.id)) : 0); return { q, I, ok: q.t <= q.cap && have >= q.n }; }
+  function canUp(G, o) { const I = info(G.who, o.n); if(o.n.id==='doubleStar')return I.learned?null:{learn:{self:true},I,ok:I.ready}; if (!I.learned && I.book) return { learn: I.book, I, ok: I.book.has && I.book.lvok }; if (!I.learned || I.max <= 1) return null; const q = need(G.who, o.n, I); if (!q) return { done: true, I }; const have = itemCount(q.item) + (q.t === 2 ? itemCount(bookId(o.n.id)) : 0); return { q, I, ok: q.t <= q.cap && have >= q.n }; }
 
   // ---------- 画 ----------
   drawSkills = function (B) {
@@ -342,17 +345,18 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
     if (I.lore && !PHONE) { ctx.font = `13px ${FONT}`; ctx.fillStyle = J('#a8957a'); for (const l of wrap(I.lore, DP.w - 40).slice(0, 4)) { ctx.fillText(l, x, y); y += 19 * LF; } }
     y += 6; if (R2.on()) R2.D('divider_diamond', x - 2, y - 9, DP.w - 36, 18); else { ctx.strokeStyle = J('rgba(232,194,122,.3)'); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(DP.x + DP.w - 20, y); ctx.stroke(); } y += 22 * LF;
     const row = (lab, txt, col, labCol) => { if (S.menu && S.menu.who !== 'hero') txt = String(txt || '').replace('（叶孤星施展打八折）', '');   /* 11-11：云霆的点星不该写叶孤星打折 */ ctx.font = `600 14px ${FONT}`; ctx.fillStyle = labCol || J('#c9b48c'); ctx.fillText(lab, x, y); y += 22 * LF; ctx.font = `600 16px ${FONT}`; ctx.fillStyle = col; for (const l of wrap(txt, DP.w - 40)) { ctx.fillText(l, x, y); y += 22 * LF; } y += 8 * LF; };
-    if (!I.learned && I.ult) { row('尚未领悟 · 领悟条件', I.why || '', J('#ff9a7a')); row('领悟后', '怒气满 100 时在「秘传」中施展，不需修炼重数。', J('#f5ead2')); }
-    else if (!I.learned) { row('尚未领悟 · 领悟条件', I.why || '', J('#ff9a7a')); const T0 = tiersOf(o.n.id); row('领悟后 · 第一重', T0[0], J('#f5ead2'));
+    if (o.n.id==='doubleStar') row(I.learned?'已参悟 · 一重':'自行参悟',I.learned?'天璇命中后留星记，换招或战斗结束即消散。':I.why,J('#9fe28a'));
+    else if (!I.learned && I.ult) { row('尚未领悟 · 领悟条件', I.why || '', J('#ff9a7a')); row('领悟后', '怒气满 100 时在「秘传」中施展，不需修炼重数。', J('#f5ead2')); }
+    else if (!I.learned) { row('尚未领悟 · 领悟条件', I.why || '', J('#ff9a7a')); const T0 = tiersOf(o.n.id,G.who); row('领悟后 · 第一重', T0[0], J('#f5ead2'));
       if (I.book) { ctx.font = `600 15px ${FONT}`; ctx.fillStyle = I.book.has ? J('#e9dcc0') : J('#ff8a7a'); ctx.fillText((I.book.has ? '已持有' : '尚无') + ITEM_DB[I.book.item].name, x, y); y += 24 * LF; ctx.fillStyle = I.book.lvok ? J('#e9dcc0') : J('#ff8a7a'); ctx.fillText(window.GX_LV10 ? '需 ' + I.book.lv + ' 级（现 ' + S.hero.lv + ' 级）' : '需' + realmOf(I.book.lv) + '（现' + realmOf(S.hero.lv) + '）', x, y); y += 24 * LF; } }
     else if (I.ult || I.solo) { row(I.ult ? '秘传' : '本源绝技', I.ult ? '怒气满 100 时可施展，不需修炼重数。' : '随时可放，不需修炼重数。', J('#e9dcc0')); }
     else {
-      const T = tiersOf(o.n.id); row('当前 · 第' + CN[I.tier] + '重', T[I.tier - 1], J('#f5ead2'));
+      const T = tiersOf(o.n.id,who); row('当前 · 第' + CN[I.tier] + '重', T[I.tier - 1], J('#f5ead2'));
       if (cu && cu.q) { row('下一重 · 第' + CN[cu.q.t] + '重', T[cu.q.t - 1], J('#9fe28a'), J('#9fe28a'));
         const have = itemCount(cu.q.item); ctx.font = `600 15px ${FONT}`; ctx.fillStyle = have >= cu.q.n ? J('#e9dcc0') : J('#ff8a7a'); ctx.fillText('需要 ' + cu.q.label + ' ×' + cu.q.n + '（现有 ' + have + '）', x, y); y += 24 * LF;
         if (cu.q.t > cu.q.cap) { ctx.fillStyle = J('#ff8a7a'); ctx.fillText(cu.q.capTxt || CAPTXT[cu.q.cap] || '境界不足', x, y); y += 24 * LF; }
         else if (cu.q.t <= 3) { ctx.fillStyle = J('#a8957a'); ctx.font = `14px ${FONT}`; ctx.fillText('卷册可在天剑宗集市·典籍阁购得', x, y); y += 22 * LF; }
-        else { ctx.fillStyle = J('#a8957a'); ctx.font = `14px ${FONT}`; ctx.fillText('卷四、卷五：引魂境后典籍阁上架，首领也掉', x, y); y += 22 * LF; } }
+        else { ctx.fillStyle = J('#a8957a'); ctx.font = `14px ${FONT}`; ctx.fillText('卷四引魂境上架，卷五由首领等途径获得', x, y); y += 22 * LF; } }
       else row('已臻化境', '此招已修至第五重。', J('#ffd76a'), J('#ffd76a'));
     }
     // 参悟按钮
@@ -367,10 +371,10 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
 
   function doUp(G, o, cu) {
       if (!cu.ok) { playSnd('ui_click'); toast(cu.q.t > cu.q.cap ? (cu.q.capTxt || CAPTXT[cu.q.cap] || '境界不足') : '没有' + cu.q.label + '（典籍阁有售）'); return false; }
-      const h = S.hero; { const legacy = cu.q.t === 2 && !itemCount(cu.q.item) ? bookId(o.n.id) : cu.q.item; h.bag[legacy] -= cu.q.n; if (h.bag[legacy] <= 0) delete h.bag[legacy]; }
-      LV()[key(G.who, o.n.id)] = cu.q.t; anim = { k: key(G.who, o.n.id), t0: performance.now() / 1000 };
+      const h = S.hero; if(cu.q.n){ const legacy = cu.q.t === 2 && !itemCount(cu.q.item) ? bookId(o.n.id) : cu.q.item; h.bag[legacy] -= cu.q.n; if (h.bag[legacy] <= 0) delete h.bag[legacy]; }
+      LV()[key(G.who, o.n.id)] = cu.q.t; R854.sync(); anim = { k: key(G.who, o.n.id), t0: performance.now() / 1000 };
       let p = null;
-      if (window.SKWIN) { const T = tiersOf(o.n.id), a = T[cu.q.t - 2] || '', c = T[cu.q.t - 1] || '', pa = (a.match(/\d+%/g) || []), pc = (c.match(/\d+%/g) || []), rows = [];
+      if (window.SKWIN) { const T = tiersOf(o.n.id,G.who), a = T[cu.q.t - 2] || '', c = T[cu.q.t - 1] || '', pa = (a.match(/\d+%/g) || []), pc = (c.match(/\d+%/g) || []), rows = [];
         pc.forEach((v, i) => { if (pa[i] && pa[i] !== v && rows.length < 2) rows.push([rows.length ? '附加' : '威力', pa[i], v]); });
         const extra = c.split('，').slice(1).find(x => !a.includes(x)); if (extra && rows.length < 3) rows.push(['新增', '—', extra.length > 8 ? extra.slice(0, 8) + '…' : extra]);
         p = SKWIN.upgrade({ k: o.n.id, name: cu.I.name || o.n.short, t0: cu.q.t - 1, t1: cu.q.t, rows, desc: rows.length ? '' : c }); }
@@ -390,8 +394,17 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
     const m = S.menu; if (!m || MTABS[m.tab] !== '技能' || !input.tapped) return orig();
     const tp = input.tapped, L = menuLayout(), G = geo(L.body);
     for (const R of G.roots) if (Math.hypot(tp.x - R.x, tp.y - R.y) < R.r + 14 || (Math.abs(tp.x - R.x) < 60 && tp.y > R.y + R.r && tp.y < R.y + R.r + 32)) { input.tapped = null; ACTIVE[G.who] = R.gongfa; selKey = 'root:' + G.who + ':' + R.gongfa; playSnd('ui_click'); return; }
-    for (const o of G.nodes) if (Math.hypot(tp.x - o.x, tp.y - o.y) < o.r + 12) { input.tapped = null; const again = selKey === key(G.who, o.n.id); selKey = key(G.who, o.n.id); playSnd('ui_click'); if (again && window.R154 && info(G.who, o.n).learned) R154.open(G.who, o.n.id); return; }
+    for (const o of G.nodes) if (Math.hypot(tp.x - o.x, tp.y - o.y) < o.r + 12) { input.tapped = null; const again = selKey === key(G.who, o.n.id); selKey = key(G.who, o.n.id); playSnd('ui_click'); if (again && o.n.id!=='doubleStar' && window.R154 && info(G.who, o.n).learned) R154.open(G.who, o.n.id); return; }
     if (inR(tp, G.btn) && !rootSel(G)) { const o = curSel(G), cu = canUp(G, o);
+      if (o.n.id==='doubleStar') {
+        input.tapped=null;
+        if (cu?.ok && G.who==='hero' && !S.flags.r779_double) {
+          S.flags.r779_double=1;playSnd('jingle_levelup');toast('领悟九曜秘传 · 双星照',2200);
+          anim={k:key('hero','doubleStar'),t0:performance.now()/1000};
+          if (typeof saveGame==='function') saveGame();
+        } else if(cu) toast(cu.I.why,2000);
+        return;
+      }
       if (cu && cu.learn && o.n.id === 'ult') { input.tapped = null; if (!cu.ok) { playSnd('ui_click'); toast('没有《九天神雷》秘传（天剑集市 · 典籍阁有售）'); return; } anim = { k: key(G.who, o.n.id), t0: performance.now() / 1000 }; if (window.R134_YT_LEARN) R134_YT_LEARN(); return; }
       if (cu && cu.learn) { input.tapped = null; if (!cu.ok) { playSnd('ui_click'); toast(!cu.learn.has ? '没有' + ITEM_DB[cu.learn.item].name + '（典籍阁有售）' : window.GX_LV10 ? '等级不足：需 ' + cu.learn.lv + ' 级' : '境界不足：需' + realmOf(cu.learn.lv)); return; }
         const h = S.hero; h.bag[cu.learn.item]--; if (h.bag[cu.learn.item] <= 0) delete h.bag[cu.learn.item]; SK4.learn(G.who, o.n.id); anim = { k: key(G.who, o.n.id), t0: performance.now() / 1000 };
@@ -410,7 +423,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
     ctx.restore(); })(itemIcon);
 
   // 对外接口：战斗里查重数
-  window.SKILL_TIER = (who, id) => Math.max(1, LV()[key(who, id)] || 1);
+  window.SKILL_TIER = (who, id) => Math.max(1, LV()[key(id==="tunshi"?"hero":who, id)] || 1);
   window.SKILL_TREE = TREE;
 })();
 // 测试面板：一键送剑谱 / 玉简，方便试参悟
@@ -423,5 +436,5 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
   const put = () => { if (!pan.contains(row)) pan.append(h, row); }; put(); new MutationObserver(put).observe(pan, { childList: true }); // 面板打开会整块重画，冲掉了就补回
 })();
 
-// 作者：凝丹一重（10 级）领悟破军剑阵·星罗——已过 10 级的存档补发
-setInterval(() => { try { const h = S.hero; if (h && h.lv >= GXLV(10) && h.skills && h.skills.includes('pojun') && !h.skills.includes('xingluo')) { h.skills.push('xingluo'); toast('领悟 · 破军剑阵·星罗', 2200); } } catch (e) {} }, 2000);
+
+

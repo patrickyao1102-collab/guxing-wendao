@@ -1,22 +1,32 @@
 // ================= 装备强化 + 更多宝箱（总策划）=================
 // 刷怪 → 掉狼牙 / 兽皮 → 找铁匠强化 → 变强，补上「打怪有收获」的循环。
-//  · 每件装备可强化到 +5，每级让这件装备的全部属性 +15%（至少 +1）
+//  · 每件装备可强化到 +5，每级按底数再加 6%、8%、13%、14%、15%（单项每级至少 +1）
 //  · 材料：武器用狼牙，护甲用兽皮，饰品用狼牙或兽皮都行；外加灵石
 //  · +1 ~ +3 必成，+4 七成，+5 五成；失败只损失材料和灵石，不掉级
 //  · 强化的地方：天剑宗演武广场的「铸剑师」、青阳镇「王铁匠」，以及以后各城的铁匠
 //  · 装备名字会带上 +N（背包、装备页、商店、获得提示都一样）
 (function () {
   if (typeof ITEM_DB === 'undefined' || typeof S === 'undefined') return;
-  const MAXLV = 5, STEP = .15, RATE = [1, 1, 1, .7, .5];
+  const MAXLV = 5, RATE = [1, 1, 1, .7, .5];
   const R = () => (S.hero.refine = S.hero.refine || {});
   const lvOf = id => (R()[id] || 0);
-  const KEYS = ['atk', 'def', 'maxhp', 'maxmp', 'spd'];
+  const KEYS = ['atk', 'def', 'maxhp', 'maxmp', 'spd', 'baseHeal'];
   // 把装备的名字和属性改成「随强化等级变化」的读取器：所有显示和计算自动跟着变
   const BASE = {};
+  // R841 每级独立取整，预览、穿戴和降级都从同一个底数重算。
+  const steps = Object.freeze([6, 8, 13, 14, 15]);
+  function refineBonus(v, lv) {
+    let total = 0;
+    for (let i = 1; i <= Math.min(MAXLV, lv); i++) total += Math.max(1, Math.round(v * steps[i - 1] / 100));
+    return total;
+  }
+  // 进阶加在底数上，按当前存档读取。旧珠余韵仍在强化之后计算。
+  const baseAttack = id => window.R844 && WX5.isXH(id) ? R844.stats(R844.stage(false),false).atk : BASE[id]?.atk || 0;
   const wrapKey = (id, it, b, k) => Object.defineProperty(it, k, { configurable: true, enumerable: true,
-    get() { const l = lvOf(id); if (!l) return b[k]; const v = b[k]; if (v <= 0) return v; return v + Math.max(l, Math.round(v * STEP * l)); }, set(v) { b[k] = v; } });
+    get() { const v = k === 'atk' ? baseAttack(id) : b[k];
+      const l = lvOf(id); if (!l || v <= 0) return v; return v + refineBonus(v, l); }, set(v) { b[k] = v; } });
   function wrap(id) {
-    const it = ITEM_DB[id]; if (!it || !it.slot) return;
+    const it = ITEM_DB[id]; if (!it || !it.slot || it.bound818) return;
     if (BASE[id]) {   // 已经套过读数的：测试版里（r406 打开 GX_WRAP_LATE）后来才添上的那一项也补套；正式版没有这个开关，照旧不动
       if (window.GX_WRAP_LATE) { const b = BASE[id]; for (const k of KEYS) if (!(k in b)) { const d = Object.getOwnPropertyDescriptor(it, k); if (d && !d.get && !d.set && typeof d.value === 'number') { b[k] = d.value; wrapKey(id, it, b, k); } } }
       return; }
@@ -58,13 +68,32 @@
         const slot = ITEM_DB[id].slot, on = h.equip && h.equip[slot] === id;
         const before = {}; for (const kk of KEYS) before[kk] = ITEM_DB[id][kk] || 0;
         R()[id] = l + 1;
-        const lines = ['!' + ITEM_DB[id].name]; for (const kk of KEYS) { const d = (ITEM_DB[id][kk] || 0) - before[kk]; if (d) { lines.push(STAT_CN[kk] + ' ' + before[kk] + ' → ' + ITEM_DB[id][kk]); if (on) h[kk] += d; } }
+        const lines = ['!' + ITEM_DB[id].name]; for (const kk of KEYS) { const d = (ITEM_DB[id][kk] || 0) - before[kk]; if (d) { lines.push((kk==='baseHeal'?'基础治疗':STAT_CN[kk]) + ' ' + before[kk] + ' → ' + ITEM_DB[id][kk]); if (on && kk !== 'baseHeal') h[kk] += d; } }
         h.hp = Math.min(h.hp, h.maxhp); h.mp = Math.min(h.mp, h.maxmp);
         playSnd('jingle_levelup'); await showPanel('强化成功', lines);
       } else { playSnd('sfx_hurt'); await showPanel('强化失败', ['火候差了一点……', '材料和灵石没了，装备没有损坏，还是 +' + l]); }
     }
   }
   window.REFINE_UI = refineUI;
+  // R400 已登记实例之后再补旧档的穿戴差额。只看读数器内部底数，不放大旧珠余韵或夜铸加成。
+  wrapAll.migrate841 = function (h) {
+    if (!h?.equip || h.refined841) return;
+    for (const id of Object.values(h.equip)) {
+      const lv = h.refine?.[id], b = BASE[id];
+      if (!b || !lv || lv > MAXLV || id === 'a_liuyun') continue;
+      for (const k of KEYS) if (k !== 'baseHeal' && b[k] > 0) {
+        const old = Math.max(lv, Math.round(b[k] * .15 * lv));
+        h[k] = (h[k] || 0) + refineBonus(b[k], lv) - old;
+      }
+    }
+    h.refined841 = 1;
+    if (h.hp > h.maxhp) h.hp = h.maxhp;
+    if (h.mp > h.maxmp) h.mp = h.maxmp;
+  };
+  wrapAll.raw844 = id => Object.assign({},BASE[id]);
+  wrapAll.steps = steps;
+  wrapAll.bonus844 = refineBonus;
+  wrapAll.baseAttack = baseAttack;
   window.REFINE_WRAP = wrapAll;   // 给别的强化界面用：后加进来的装备（载入慢时会晚于上面那三秒）也补套上读数
 
   // ---------- 铁匠 / 铸剑师：先问要买东西还是强化 ----------

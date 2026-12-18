@@ -1,0 +1,144 @@
+{
+ "version": 2,
+ "mapId": "qingzhu_steward_room",
+ "name": "小院管事房",
+ "w": 832,
+ "h": 768,
+ "x0": 0,
+ "y0": 0,
+ "ground": "ground.webp",
+ "night": "night.webp",
+ "glow": "glow.webp",
+ "objects": [
+  {
+   "id": "r646_qingzhu_steward_room_15",
+   "uid": "r777_qingzhu_steward_room_0",
+   "match": {
+    "uid": "r646_qingzhu_steward_room_15",
+    "id": "r646_qingzhu_steward_room_15",
+    "x": 763,
+    "y": 241,
+    "w": 62,
+    "h": 179
+   },
+   "x": 596,
+   "y": 299,
+   "w": 23,
+   "h": 60,
+   "sy": 478,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    218,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "r646_qingzhu_steward_room_9",
+   "uid": "r777_qingzhu_steward_room_1",
+   "match": {
+    "uid": "r646_qingzhu_steward_room_9",
+    "id": "r646_qingzhu_steward_room_9",
+    "x": 661,
+    "y": 22,
+    "w": 157,
+    "h": 223
+   },
+   "x": 666,
+   "y": 36,
+   "w": 149,
+   "h": 205,
+   "sy": 240,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    67,
+    3,
+    149,
+    205
+   ]
+  },
+  {
+   "id": "r646_qingzhu_steward_room_2",
+   "uid": "r777_qingzhu_steward_room_2",
+   "match": {
+    "uid": "r646_qingzhu_steward_room_2",
+    "id": "r646_qingzhu_steward_room_2",
+    "x": 520,
+    "y": 34,
+    "w": 150,
+    "h": 211
+   },
+   "x": 520,
+   "y": 34,
+   "w": 150,
+   "h": 211,
+   "sy": 232,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    222,
+    3,
+    150,
+    211
+   ]
+  },
+  {
+   "id": "r646_qingzhu_steward_room_14",
+   "uid": "r777_qingzhu_steward_room_3",
+   "match": {
+    "uid": "r646_qingzhu_steward_room_14",
+    "id": "r646_qingzhu_steward_room_14",
+    "x": 22,
+    "y": 107,
+    "w": 180,
+    "h": 228
+   },
+   "x": 22,
+   "y": 107,
+   "w": 180,
+   "h": 228,
+   "sy": 322,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    378,
+    3,
+    180,
+    228
+   ]
+  },
+  {
+   "id": "r646_qingzhu_steward_room_16",
+   "uid": "r777_qingzhu_steward_room_4",
+   "match": {
+    "uid": "r646_qingzhu_steward_room_16",
+    "id": "r646_qingzhu_steward_room_16",
+    "x": 579,
+    "y": 322,
+    "w": 216,
+    "h": 160
+   },
+   "x": 579,
+   "y": 322,
+   "w": 216,
+   "h": 160,
+   "sy": 469,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    564,
+    3,
+    216,
+    160
+   ]
+  }
+ ],
+ "remove": [],
+ "fx": [],
+ "notes": "独立昼夜地板与光层，进出管事房时确认灯、案、柜顺序和出口。",
+ "groundNight": "groundNight.webp",
+ "nightBlend": "multiply"
+}

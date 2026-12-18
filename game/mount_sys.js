@@ -28,7 +28,7 @@
       if (x1 > x0) { const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0); return CROP[m.id] = o; } } catch (e) {}
     return CROP[m.id] = c; }
   function img(m) { if (m.ride) { const r = rideFrame(m); if (r) return r; } if (IM[m.f] !== undefined) return IM[m.f] || null; IM[m.f] = false; const im = new Image(); im.onload = () => { IM[m.f] = im; }; im.src = (!LOC && BLOB[m.f]) ? '/_blob/' + BLOB[m.f] : 'mount/' + m.f + '.webp'; return null; }
-  setTimeout(() => MOUNTS.forEach(img), 2500);
+  if (!window.MOUNT_OFF) setTimeout(() => MOUNTS.forEach(img), 2500);
 
   // ---------- 接现有坐骑系统（mount.js：御风白虎 / 星海灵鲲，八向扇翅帧、飞行、起落）----------
   // 有骑乘动作帧的：ride 字段对应 mount.js 的 id；其余只有定稿立绘，先进图鉴式收藏，动作帧画好再开放骑乘

@@ -30,6 +30,10 @@
 
   // ---- 当前这一帧的纯色剪影（序列帧妖兽）----
   const SIL = document.createElement('canvas'), sg = SIL.getContext('2d'), SIM = {};
+  R846Memory.onBattleEnd(() => {
+    for (const k in STC) { R846Memory.drop(STC[k].cv); delete STC[k]; }
+    R846Memory.purge(SIM); R846Memory.purge(TINT); SIL.width = SIL.height = 0;
+  });
   function vsFrame(u, now) { const V = window.VSPRITES && VSPRITES[(u && u._vk) || (u && u.key)]; if (!V) return null; let im = SIM[V.id];
     if (!im) { im = SIM[V.id] = new Image(); im.src = 'rig/' + V.id + '.webp' + (window.RIG_VER && RIG_VER[V.id] ? '?v=' + RIG_VER[V.id] : ''); } if (!im.complete || !im.naturalWidth) return null;
     const m = V.meta; let f = -1; if (u._va != null) { f = m.idleEnd + 1 + Math.floor((now - u._va) * (m.afps || 20)); if (f >= m.n) f = -1; }

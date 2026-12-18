@@ -1,0 +1,225 @@
+{
+ "version": 2,
+ "mapId": "qingzhu_kitchen",
+ "name": "厨房",
+ "w": 832,
+ "h": 768,
+ "x0": 0,
+ "y0": 0,
+ "ground": "ground.webp",
+ "night": "night.webp",
+ "glow": "glow.webp",
+ "objects": [
+  {
+   "id": "r136r_kitchen_cupboard",
+   "uid": "r777_qingzhu_kitchen_0",
+   "match": {
+    "uid": null,
+    "id": "r136r_kitchen_cupboard",
+    "x": 162,
+    "y": 196,
+    "w": 180,
+    "h": 216
+   },
+   "x": 162,
+   "y": 196,
+   "w": 180,
+   "h": 216,
+   "sy": 411,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    3,
+    3,
+    180,
+    216
+   ]
+  },
+  {
+   "id": "r136r_c_wall_lamp",
+   "uid": "r777_qingzhu_kitchen_1",
+   "match": {
+    "uid": null,
+    "id": "r136r_c_wall_lamp",
+    "x": 37,
+    "y": 54,
+    "w": 55,
+    "h": 69
+   },
+   "x": 40.5,
+   "y": 17,
+   "w": 41,
+   "h": 120,
+   "sy": 137,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    542,
+    286,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "r136r_k_dish_rack",
+   "uid": "r777_qingzhu_kitchen_2",
+   "match": {
+    "uid": null,
+    "id": "r136r_k_dish_rack",
+    "x": 442,
+    "y": 67,
+    "w": 156,
+    "h": 136
+   },
+   "x": 442,
+   "y": 67,
+   "w": 156,
+   "h": 136,
+   "sy": 18,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    234,
+    3,
+    156,
+    136
+   ]
+  },
+  {
+   "id": "r136r_k_spice_shelf",
+   "uid": "r777_qingzhu_kitchen_3",
+   "match": {
+    "uid": null,
+    "id": "r136r_k_spice_shelf",
+    "x": 485,
+    "y": 220,
+    "w": 176,
+    "h": 63
+   },
+   "x": 485,
+   "y": 220,
+   "w": 176,
+   "h": 63,
+   "sy": 19,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    396,
+    3,
+    176,
+    63
+   ]
+  },
+  {
+   "id": "r136r_kitchen_double_stove",
+   "uid": "r777_qingzhu_kitchen_4",
+   "match": {
+    "uid": null,
+    "id": "r136r_kitchen_double_stove",
+    "x": 510,
+    "y": 291,
+    "w": 250,
+    "h": 173
+   },
+   "x": 510,
+   "y": 291,
+   "w": 250,
+   "h": 173,
+   "sy": 464,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    578,
+    3,
+    250,
+    173
+   ]
+  },
+  {
+   "id": "r136r_k_sideboard",
+   "uid": "r777_qingzhu_kitchen_5",
+   "match": {
+    "uid": null,
+    "id": "r136r_k_sideboard",
+    "x": 56,
+    "y": 475,
+    "w": 210,
+    "h": 121
+   },
+   "x": 56,
+   "y": 475,
+   "w": 210,
+   "h": 121,
+   "sy": 596,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    834,
+    3,
+    210,
+    121
+   ]
+  },
+  {
+   "id": "r136r_kitchen_stool",
+   "uid": "r777_qingzhu_kitchen_6",
+   "match": {
+    "uid": null,
+    "id": "r136r_kitchen_stool",
+    "x": 739,
+    "y": 486,
+    "w": 62,
+    "h": 57
+   },
+   "x": 749,
+   "y": 548,
+   "w": 51,
+   "h": 47,
+   "sy": 595,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1050,
+    3,
+    51,
+    47
+   ]
+  }
+ ],
+ "remove": [],
+ "fx": [],
+ "notes": "蒸笼热气和锅汽分别绑定，灶火与炉架拆分。夜里窗纸与火光不重复叠亮。 moves 条目移动原动态蒸气并缩小，不可静态烘入。保留双灶火和两层锅汽。",
+ "moves": [
+  {
+   "match": {
+    "uid": null,
+    "id": "r136r_bamboo_steamer_steam",
+    "x": 50,
+    "y": 247,
+    "w": 128,
+    "h": 160
+   },
+   "x": 86,
+   "y": 320,
+   "w": 76,
+   "h": 84,
+   "sy": 601
+  },
+  {
+   "match": {
+    "id": "r136r_k_utensil_rail",
+    "uid": null,
+    "x": 622,
+    "y": 204,
+    "w": 176,
+    "h": 70
+   },
+   "x": 659,
+   "y": 204,
+   "w": 137,
+   "h": 56,
+   "sy": 260
+  }
+ ],
+ "nightBlend": "multiply"
+}

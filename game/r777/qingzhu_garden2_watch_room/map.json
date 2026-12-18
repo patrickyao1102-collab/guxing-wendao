@@ -1,0 +1,119 @@
+{
+ "version": 2,
+ "mapId": "qingzhu_garden2_watch_room",
+ "name": "值夜屋",
+ "w": 832,
+ "h": 768,
+ "x0": 0,
+ "y0": 0,
+ "ground": "ground.webp",
+ "night": "night.webp",
+ "glow": "glow.webp",
+ "objects": [
+  {
+   "id": "r646_qingzhu_garden2_watch_room_27",
+   "uid": "r777_qingzhu_garden2_watch_room_0",
+   "match": {
+    "uid": "r646_qingzhu_garden2_watch_room_27",
+    "id": "r646_qingzhu_garden2_watch_room_27",
+    "x": 287,
+    "y": 667,
+    "w": 52,
+    "h": 82
+   },
+   "x": 150.5,
+   "y": 640,
+   "w": 41,
+   "h": 107,
+   "sy": 746,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    218,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "r646_qingzhu_garden2_watch_room_5",
+   "uid": "r777_qingzhu_garden2_watch_room_1",
+   "match": {
+    "uid": "r646_qingzhu_garden2_watch_room_5",
+    "id": "r646_qingzhu_garden2_watch_room_5",
+    "x": 654,
+    "y": 4,
+    "w": 167,
+    "h": 238
+   },
+   "x": 654,
+   "y": 4,
+   "w": 167,
+   "h": 238,
+   "sy": 230,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    54,
+    3,
+    167,
+    238
+   ]
+  },
+  {
+   "id": "r646_qingzhu_garden2_watch_room_16",
+   "uid": "r777_qingzhu_garden2_watch_room_2",
+   "match": {
+    "uid": "r646_qingzhu_garden2_watch_room_16",
+    "id": "r646_qingzhu_garden2_watch_room_16",
+    "x": 259,
+    "y": 135,
+    "w": 220,
+    "h": 130
+   },
+   "x": 259,
+   "y": 135,
+   "w": 220,
+   "h": 130,
+   "sy": 252,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    227,
+    3,
+    220,
+    130
+   ]
+  },
+  {
+   "id": "r646_qingzhu_garden2_watch_room_25",
+   "uid": "r777_qingzhu_garden2_watch_room_3",
+   "match": {
+    "uid": "r646_qingzhu_garden2_watch_room_25",
+    "id": "r646_qingzhu_garden2_watch_room_25",
+    "x": 36,
+    "y": 76,
+    "w": 124,
+    "h": 299
+   },
+   "x": 36,
+   "y": 76,
+   "w": 124,
+   "h": 299,
+   "sy": 363,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    453,
+    3,
+    124,
+    299
+   ]
+  }
+ ],
+ "remove": [],
+ "fx": [],
+ "notes": "保留值夜屋门、南槛、窗光、书案及菜园回程。日夜灯和室内原光层只保留一套。",
+ "groundNight": "groundNight.webp",
+ "nightBlend": "multiply"
+}

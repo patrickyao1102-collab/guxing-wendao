@@ -9,15 +9,34 @@
   const DIRS = ['right', 'downright', 'down', 'downleft', 'left', 'upleft', 'up', 'upright'];
   const IM = {}, SC = {};
   const top = (im, sx, sy, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, sx, sy, w, h, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 60) return y; return 0; };
-  for (const k of KEYS) { const im = new Image(); im.onload = () => { if (im.width < 2016 || im.height < 1200) return;
+  const pending = {};
+  function request(k) {
+    if (!KEYS.includes(k) || pending[k] || IM[k]) return;
+    const im = pending[k] = new Image();
+    im.onload = () => {
+      if (pending[k] !== im) return;
+      delete pending[k]; if (im.width < 2016 || im.height < 1200) return;
       // 新图站立帧的人有多高 → 缩到和旧图画出来一样高（旧图：160×240 的格子按 0.5 画，脚底 232）
       let want = 103; try { const old = R66_NPC.img('visitor_' + k); if (old && old.width) want = (232 - top(old, 0, 0, 160, 240)) * .5; } catch (e) {}
       // 作者 11-17 21:52「人物明显比 NPC 矮很多」：叶孤星画出来约 99 高，路人照着他定身高（男 ≈ 他，女、老人略矮）
       const CAP = { xiaohe: 90, zhaopopo: 90, daniu: 101, afu: 93, laoqiaofu: 96, laozhou: 99, xuyan: 99, liuniang: 93, suling: 93, ashi: 93, qingfeng: 87, qinxiaowan: 93, man: 99, woman: 93 };
       if (CAP[k]) want = Math.min(want, CAP[k]);
       const h = 232 - top(im, 0, 0, 224, 240); SC[k] = h > 40 ? want / h : .46; IM[k] = im; (window.R256_H = window.R256_H || {})[k] = [want, h]; };
-    im.onerror = () => {}; im.src = 'r253w/' + k + '.webp'; }
-  const keyOf = t => { const k = String(t || '').replace(/^visitor_/, ''); return IM[k] ? k : null; };
+    im.src = 'r253w/' + k + '.webp';
+    window.IMG_GUARD?.bump?.(im);
+  }
+  const enter = tileSetMap;
+  tileSetMap = function (name) {
+    const result = enter.apply(this, arguments);
+    if (name === 'tj_market') KEYS.forEach(request);
+    for (const a of world.actors || []) if (a.npc?.r66) request(a.npc.r66.replace(/^visitor_/, ''));
+    return result;
+  };
+  R846Memory.onLeave(name => {
+    if (name === 'tj_market' || name === 'xt_city' || name === 'qy_town') return;
+    R846Memory.purge(pending); R846Memory.purge(IM);
+  });
+  const keyOf = t => { const k = String(t || '').replace(/^visitor_/, ''); request(k); return IM[k] ? k : null; };
   // st：这个人自己的步态状态；(x,y) 脚底；moving：这一帧是不是在走；face：停下时朝哪
   function draw8(k, st, x, y, moving, alpha) {
     const ms = performance.now(), dx = x - (st.px ?? x), dy = y - (st.py ?? y); st.px = x; st.py = y;
@@ -50,5 +69,5 @@
     const mv = p.action === 'walk' || Math.hypot(ax - (st.px ?? ax), ay - (st.py ?? ay)) > .05;
     scaled(ax, ay, world.mapName === 'tj_market' ? MK() * AZK() : 1, () => draw8(k, st, ax, ay, mv, 1));
   })(drawBaked);
-  window.R256 = { IM, SC };
+  window.R256 = { IM, SC, request };
 })();

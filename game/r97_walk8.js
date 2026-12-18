@@ -11,9 +11,72 @@
   const PICS = {};
   const pic = k => { if (!PICS[k]) { const m = new Image(); m.ok = false; m.onload = () => { m.ok = true; }; m.src = LOC ? 'walk8/' + SHEETS[k][0] + '.webp' : '/_blob/' + SHEETS[k][1]; PICS[k] = m; } return PICS[k]; };
   const im0 = pic('orig'); let ok = false; im0.addEventListener('load', () => { ok = true; });
-  const curIm = () => { const id = window.YEGX_OUTFIT ? YEGX_OUTFIT.get() : 'orig'; const m = SHEETS[id] ? pic(id) : im0; return m.ok ? m : im0; };
+  // R771 本机试走。仅替换白袍的八向贴图，保留原八向和更早的 WalkLab 开关。
+  const localMap = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || location.protocol === 'file:';
+  const white = () => !window.YEGX_OUTFIT || ['orig', 'baipao'].includes(YEGX_OUTFIT.get());
+  let useSongfeng = false, songfeng = null;
+  const curIm = () => {
+    if (white()) return useSongfeng && songfeng && songfeng.ok ? songfeng : im0;
+    const id = YEGX_OUTFIT.get(), m = SHEETS[id] && pic(id);
+    return m && m.ok ? m : im0;
+  };
   window.WALK5 = { sheets: SHEETS, pic };
   let on = true, hits = 0; try { on = localStorage.getItem('walk8') !== '0'; } catch (e) {}
+  if (localMap) {
+    const pref = 'r771.songfeng03';
+    try { const saved = localStorage.getItem(pref); if (saved !== null) useSongfeng = saved === '1'; } catch (_) {}
+    songfeng = new Image();
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.id = 'r771-walk';
+    toggle.title = '白袍正蓝 · 按 V 或点击切换松风 03 和旧版八向';
+    const update = () => {
+      const state = !white() ? '请换白袍正蓝' : !on ? '八向已关' : !useSongfeng ? '旧版八向' :
+        songfeng.ok ? '松风 03' : songfeng.complete ? '加载失败 · 旧版' : '加载中';
+      const label = 'V　' + state;
+      if (toggle.textContent !== label) toggle.textContent = label;
+    };
+    songfeng.onload = () => { songfeng.ok = songfeng.naturalWidth === 2016 && songfeng.naturalHeight === 1200; update(); };
+    songfeng.onerror = update;
+    songfeng.src = 'walk8/yegx_songfeng03.webp';
+    const change = () => {
+      if (!white()) { if (typeof toast === 'function') toast('请先在换装中选择白袍正蓝', 1800); return; }
+      if (on) useSongfeng = !useSongfeng;
+      else { setOn(true); useSongfeng = true; }
+      try { localStorage.setItem(pref, useSongfeng ? '1' : '0'); } catch (_) {}
+      update();
+      if (typeof toast === 'function') toast('叶孤星行走 · ' + toggle.textContent.slice(2), 1300);
+    };
+    window.addEventListener('keydown', e => {
+      if (e.code !== 'KeyV' || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+          e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      change();
+    });
+    if (new URLSearchParams(location.search).get('part') === 'r771') {
+      // 本机试走单独使用一次性场景，不读档、不设 S.started，不触发第二章剧情。
+      on = true;
+      setTimeout(() => {
+        // 试走页的配乐按测试版等待上限处理。
+        window.LOAD_MUSIC_WAIT = 4000;
+        S.flags.ch2_town = 1;
+        S.hud = true;
+        tileSetMap('qy_town', 22.8, 15.4, 'up');
+        S.scene = drawMap;
+        world.locked = false;
+        S.fade = 0;
+      }, 100);
+      toggle.style.cssText = 'position:fixed;z-index:9999;bottom:9px;left:84px;font:500 14px system-ui;color:#ffe7b6;background:#172933eb;border:1px solid #b29a71;border-radius:8px;padding:7px 15px;cursor:pointer';
+      toggle.addEventListener('pointerdown', e => e.stopPropagation());
+      toggle.onclick = () => { change(); toggle.blur(); };
+      toggle.hidden = true;
+      document.body.appendChild(toggle);
+      update();
+      setInterval(() => {
+        toggle.hidden = !world.map || (typeof MAP_LOADING === 'function' && MAP_LOADING());
+        update();
+      }, 800);
+    }
+  }
   const ROW = { down: [0, 0], down_left: [1, 0], left: [2, 0], up_left: [3, 0], up: [4, 0], right: [2, 1], down_right: [1, 1], up_right: [3, 1] };
   const FRAME_MS = 160;
   let t0 = 0, wasMoving = false, lastCall = 0, wasMv = false; const D = { acc: 0, x: null, y: null };

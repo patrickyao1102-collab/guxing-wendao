@@ -25,15 +25,34 @@
   function on(u) { if (!MJ || window.R690_OFF) return false; const M = M6(); if (!M || M.e !== u || !u.alive || !M.lock || !(M.mode === 'tide' || M.mode === 'tide_r687')) return false;
     try { const s = R651.st(u); return s.form === 0 && !s.trans; } catch (e) { return false; } }
   const ST = u => u._r690 || (u._r690 = { k: 'idle', t0: nowS(), fu: null, last: null, hitLock: 0 });
-  let pre = false;
-  function preload() { if (pre || !MJ) return; pre = true; for (const k in MJ.clips) for (let f = 0; f < MJ.clips[k].n; f++) img(bodyP(k, f));
-    for (let t = 0; t < 3; t++) for (let f = 0; f < 48; f++) img('g/l' + t + '/' + pad(f + 1) + '.webp'); }
-  const preT = {}; function preTier(t) { if (preT[t] || !MJ) return; preT[t] = 1; for (const k in MJ.clips) for (let f = 0; f < MJ.clips[k].n; f++) img('g/r' + t + '/' + k + '/' + pad(f + 1) + '.webp'); }
+  let pre = false, actions = false;
+  const needed = k => actions || k === 'idle' || k === 'hit' || k === 'edict' || k === 'summon';
+  function prepareActions() {
+    if (!MJ || actions) return;
+    actions = true; pre = false;
+    for (const k in preT) delete preT[k];
+    preload(); preTier(tier());
+  }
+  function preload() { if (pre || !MJ) return; pre = true; for (const k in MJ.clips) if (needed(k)) for (let f = 0; f < MJ.clips[k].n; f++) img(bodyP(k, f));
+    preLight(0); }
+  const lights = new Set();
+  function preLight(t) {
+    if (lights.has(t)) return;
+    lights.add(t);
+    for (let f = 0; f < 48; f++) img('g/l' + t + '/' + pad(f + 1) + '.webp');
+  }
+  const preT = {}; function preTier(t) { if (preT[t] || !MJ) return; preT[t] = 1; for (const k in MJ.clips) if (needed(k)) for (let f = 0; f < MJ.clips[k].n; f++) img('g/r' + t + '/' + k + '/' + pad(f + 1) + '.webp'); }
   const preL = {}; function preLay(d) { if (preL[d] || !MJ || !MJ[d]) return; preL[d] = 1; for (let f = 0; f < MJ[d].n; f++) img(d + '/' + pad(f + 1) + '.webp'); }
+  function releaseBody() {
+    pre = actions = false; lights.clear(); R846Memory.purge(IM);
+    for (const k in preT) delete preT[k];
+    for (const k in preL) delete preL[k];
+  }
+  R846Memory.onBattleEnd(releaseBody);
   function ready() { if (!MJ) return false; for (const p in IM) if (!(IM[p].complete && IM[p].naturalWidth)) return false; return pre; }
 
   // 起播：从这一刻算，下一次画就是第 1 帧、之后每 1/24 秒一帧（不重复首帧）。返回 { n, ev } 给 r689 算命中 / 收手时机
-  function play(u, k) { if (!MJ || !MJ.clips[k]) return null; const s = ST(u); s.k = k; s.t0 = nowS(); if (k === 'tally') { img('fu_beam.webp'); s.fu = s.t0; } if (k === 'tide') { preLay('tide'); s.td = s.t0; } if (k !== 'hit') s.hitLock = 1;
+  function play(u, k) { if (!MJ || !MJ.clips[k]) return null; if (!needed(k)) prepareActions(); const s = ST(u); s.k = k; s.t0 = nowS(); if (k === 'tally') { img('fu_beam.webp'); s.fu = s.t0; } if (k === 'tide') { preLay('tide'); s.td = s.t0; } if (k !== 'hit') s.hitLock = 1;
     const c = MJ.clips[k]; return { n: c.n, ev: (c.ev && c.ev[0]) || Math.round(c.n * .6), sec: c.n / FPS }; }
   function cur(u) { const s = ST(u), c = MJ.clips[s.k]; let f = Math.max(0, Math.floor((nowS() - s.t0) * FPS + 1e-6));
     if (s.k !== 'idle' && f >= c.n) { s.t0 += c.n / FPS; s.k = 'idle'; f = Math.max(0, Math.floor((nowS() - s.t0) * FPS + 1e-6)); }   // 动作末帧 = 待机 001 的前一姿：从动作结束那一刻起接待机第 1 帧
@@ -47,7 +66,11 @@
     if (!L) return false;
     di.call(ctx, L.im, L.x, L.y, L.im.naturalWidth, L.im.naturalHeight);
     // 玉玺光
-    const t = tier(); preTier(t); const sd = MJ.clips[L.k].seal[L.f]; if (sd) { const ph = ((Math.floor(nowS() * FPS) % 48) + 48) % 48, size = S0 * sd[2] * 800,
+    const t = tier(); preLight(t); preTier(t);
+    const tide = M6()?.tide || 0;
+    if (tide > .25) preLight(1);
+    if (tide > .60) preLight(2);
+    const sd = MJ.clips[L.k].seal[L.f]; if (sd) { const ph = ((Math.floor(nowS() * FPS) % 48) + 48) % 48, size = S0 * sd[2] * 800,
         x = fx + (sd[0] - A[0]) * S0 - size / 2, y = fy + (sd[1] - A[1]) * S0 - size / 2, _ = (s.sx = x + size / 2, s.sy = y + size / 2), lp = img('g/l' + t + '/' + pad(ph + 1) + '.webp'), rf = img('g/r' + t + '/' + L.k + '/' + pad(L.f + 1) + '.webp');
       const f0 = ctx.filter; ctx.save(); ctx.filter = 'none'; ctx.globalCompositeOperation = 'lighter';
       if (lp) di.call(ctx, lp, x, y, size, size);
@@ -70,6 +93,7 @@
       di.call(ctx, im, 0, 0, sw, BM.h, -A0 * kx, -BM.anchor[1] * ky, sw * kx, BM.h * ky); ctx.restore(); }
     ctx.restore(); }
   drawUnit = (orig => function (u) {
+    if (pre && isYws(u) && R651.st(u).form > 0 && !R651.st(u).trans) releaseBody();
     if (!isYws(u) || !on(u)) return orig.apply(this, arguments);
     preload(); const s = ST(u), rs = R651.st(u);
     if (u.hurt > .6 && s.k === 'idle' && !s.hitLock) play(u, 'hit'); if (u.hurt < .2 && s.k === 'idle') s.hitLock = 0;   // 受击：待机中挨打才播（出招中不打断）
@@ -80,5 +104,5 @@
     if (done) try { drawBeams(u, di); drawLay(u, di, 'tide', 'td'); } catch (e) {}
     return r; })(drawUnit);
 
-  window.R690 = { on: u => isYws(u) && on(u), play, ready, st: u => ST(u), get meta() { return MJ; } };
+  window.R690 = { prepareActions, on: u => isYws(u) && on(u), play, ready, st: u => ST(u), get meta() { return MJ; } };
 })();

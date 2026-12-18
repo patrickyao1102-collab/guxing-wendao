@@ -49,7 +49,15 @@
     const Q = R(); if (!Q) return { doing: [], avail: [], done: [] };
     const st = Q.stOf(), here = REG(world.mapName), out = { doing: [], avail: [], done: [] };
     const m = mainItem(); if (m) out.doing.push(m);
-    for (const q of Q.SQ) { const s = st[q.id]; const it = sideItem(q, s);
+    if (F().xhQuest843 && window.XH843) {
+      const map = XH843.map, status = XH843.pending() ? 'doing' : 'done', where = mapTitle(map);
+      out[status].push({ id: 'xh843', kind: 'side', name: '星痕剑进阶', status, map, where,
+        step: status === 'doing' ? '带星辰砂去剑炉找铸剑师，为星痕剑进阶' : '星痕剑已进阶',
+        desc: '星辰砂可在玉佩的星辰宝库凝丹层兑换。', region: REG(map), reward: '', notes: [], giverWhere: where });
+    }
+    for (const q of Q.SQ) { const s = st[q.id];
+      if (q.id === 'ml_case' && s && s.s === 1 && window.ML_ACTIVE && !ML_ACTIVE()) continue;
+      const it = sideItem(q, s);
       if (it.status === 'avail') { if (Q.avail(q)) out.avail.push(it); }
       else if (it.status === 'done') out.done.push(it); else out.doing.push(it); }
     const near = it => (it.region === here ? 0 : 1);
@@ -63,6 +71,8 @@
     let pick = T.map(id => sides.find(x => x.id === id)).filter(Boolean);
     if (!pick.length) { const nav = R() && R().navId && R().navId(); const here = REG(world.mapName);
       pick = sides.slice().sort((a, b) => (b.id === nav) - (a.id === nav) || (b.status === 'ready') - (a.status === 'ready') || (b.region === here) - (a.region === here)); }
+    const sword = sides.find(it => it.id === 'xh843');
+    if (sword) pick = [sword].concat(pick.filter(it => it !== sword));
     return pick.slice(0, 2);
   }
   function go(it) { try { if (it.id === '__main') R().goMain(); else R().goSide(it.id); } catch (e) {} }
@@ -109,7 +119,8 @@
       HUD.rect = [x - 4, y - 4, s + 8, s + 8]; HUD.hits.push({ a: 'max', r: HUD.rect }); return; }
     // 作者 11-15 23:29：「全部」不是开新界面——就在这个任务栏里原地展开，所有任务都列出来，长了按住往下拉；再点收回
     const ALL = !!F().qt_all; if (ALL) rows = A.doing.concat(A.avail);
-    ctx.font = fnt(14.5); const EXT = rows.map(it => { if (HUD.full !== cardKey(it)) return null; const a = lines(it.step, 240, 8); ctx.font = fnt(12.5); const R3 = rw(it), lw = 142 + (R3.xs > 0 ? 0 : 82) + (R3.books[0] ? 0 : 28), b = it.where ? lines(it.where, lw, 3) : []; ctx.font = fnt(14.5); return { a, b, h: 84 + (a.length - 1) * 20 + (b.length > 1 ? (b.length - 1) * 17 : 0) + 6 }; });
+    ctx.font = fnt(14.5); const EXT = rows.map(it => { if (it.id === 'xh843') return { a: [it.step.slice(0, 12), it.step.slice(12)], b: [it.where], h: 106 };
+      if (HUD.full !== cardKey(it)) return null; const a = lines(it.step, 240, 8); ctx.font = fnt(12.5); const R3 = rw(it), lw = 142 + (R3.xs > 0 ? 0 : 82) + (R3.books[0] ? 0 : 28), b = it.where ? lines(it.where, lw, 3) : []; ctx.font = fnt(14.5); return { a, b, h: 84 + (a.length - 1) * 20 + (b.length > 1 ? (b.length - 1) * 17 : 0) + 6 }; });
     const HH = EXT.map(e => e ? e.h : 84), YY = []; { let y = 0; for (const h of HH) { YY.push(y); y += h + 8; } }
     const N = rows.length, C = HH.reduce((a, b) => a + b, 0) + 8 * (N - 1), maxH = Math.max(176, (H - 12 - 118) / k), H0 = Math.min(92 + C, ALL ? maxH : 1e9), x0 = W - 12 - 340 * k, y0 = 12;
     HUD.maxS = Math.max(0, 92 + C - H0); HUD.scroll = ALL ? Math.max(0, Math.min(HUD.maxS, HUD.scroll || 0)) : 0;
@@ -127,7 +138,7 @@
       img('strip_' + sealK(it), 12, cy + 10, 3, ch - 20); seal(it, 18, cy + 8, 24);
       txt(ell(it.name, 272 - (on ? 52 : 0)), 50, cy + 18, 17, '#ffe3a3', 700); if (on) txt('带路中', 322, cy + 18, 12.5, '#ffd36a', 700, 'right');
       const bk0 = R2.books[0], locW0 = 142 + (R2.xs > 0 ? 0 : 82) + (bk0 ? 0 : 28); ctx.font = fnt(14.5); const cutA = ctx.measureText(String(it.step || '')).width > 272; ctx.font = fnt(12.5); const cutB = !!it.where && ctx.measureText(String(it.where)).width > locW0;
-      const EXB = !!X || cutA || cutB, SW = EXB ? 240 : 272;   // 写不全才有小箭头；有箭头时这一行让出右边
+      const EXB = it.id !== 'xh843' && (!!X || cutA || cutB), SW = EXB ? 240 : 272;   // 写不全才有小箭头；有箭头时这一行让出右边
       ctx.font = fnt(14.5); if (X) X.a.forEach((l, j) => txt(l, 50, cy + 43 + j * 20, 14.5, '#f2ead8')); else txt(ell(it.step, SW), 50, cy + 43, 14.5, '#f2ead8');
       if (EXB) { const bx = 310, by = cy + 40, pr = press.k === 'full' && performance.now() - press.t < 160; ctx.save(); ctx.fillStyle = pr ? 'rgba(90,70,36,.95)' : 'rgba(20,22,28,.85)'; ctx.beginPath(); ctx.arc(bx, by, 12, 0, 7); ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(232,201,138,.9)'; ctx.stroke();
         ctx.strokeStyle = '#ffe3a3'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); const d = X ? -1 : 1; ctx.moveTo(bx - 5, by - 2.5 * d); ctx.lineTo(bx, by + 2.5 * d); ctx.lineTo(bx + 5, by - 2.5 * d); ctx.stroke(); ctx.restore();

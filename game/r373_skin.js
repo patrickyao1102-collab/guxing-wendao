@@ -17,8 +17,10 @@
     bar_track_9: [10, 6, 10, 6], bar_hp_9: [10, 6, 10, 6], bar_mp_9: [10, 6, 10, 6], bar_exp_9: [10, 6, 10, 6], column_label_n: [13, 9, 13, 9], column_label_s: [13, 9, 13, 9], manual_label_n: [15, 9, 15, 9], manual_label_s: [15, 9, 15, 9],
     learn_button_n: [24, 14, 24, 14], learn_button_p: [24, 14, 24, 14], learn_button_d: [24, 14, 24, 14] };
   const W_IM = {}; let nOk = 0, started = false;
-  function load() { if (started) return; started = true; for (const k of N) { const im = new Image(); im.onload = () => { W_IM[k] = im; nOk++; }; im.src = 'r373/' + k + '.webp?v=1'; } }
-  const ready = () => nOk >= N.length && R201_BAG.ready();
+  // 此皮肤未绘制的装饰不参与预载，避免单个闲置图片缺失让整套无法切换。
+  const needed=N.filter(k=>!['divider_v_3', 'rank_dim', 'rank_lit'].includes(k));
+  function load() { if (started) return; started = true; for (const k of needed) { const im = new Image(); im.onload = () => { W_IM[k] = im; nOk++; }; im.src = 'r373/' + k + '.webp?v=1'; } }
+  const ready = () => nOk >= needed.length && R201_BAG.ready();
   let wood = false; try { wood = localStorage.getItem('bag_skin3') === 'wood'; } catch (e) {}
   if (wood) setTimeout(load, 7000);
   const INK = '#3A2412', GOLD = '#835414', SUB = '#634B39', DIM = '#8a7a62', RED = '#8A1F12';
@@ -97,7 +99,7 @@
     else set0(true); };                                                                      // 白玉 → 玄青
   B.set = function (v) { if (wood) { wood = false; save(); sync(); } return set0(v); };
   window.R373_SKIN = { get on() { return wood; }, set(v) { wood = !!v; save(); sync(); }, ready, sync };
-  if (typeof drawMenu === 'function') drawMenu = (o => function () { try { sync(); } catch (e) {}
+  if (typeof drawMenu === 'function') drawMenu = (o => function () { if (window.R833) return o.apply(this, arguments); try { sync(); } catch (e) {}
     // 白玉版有几处写死的白纸渐隐（立绘底部），乌木开着时换成绢纸色
     let patched = false; if (wood && applied) { try { const CG = CanvasRenderingContext2D.prototype.createLinearGradient; ctx.createLinearGradient = function () { const gr = CG.apply(this, arguments), add = gr.addColorStop.bind(gr); gr.addColorStop = (of, c) => add(of, typeof c === 'string' ? c.replace('240,239,236', PAPER) : c); return gr; }; patched = true; } catch (e) {} }
     let r; try { r = o.apply(this, arguments); } finally { if (patched) { try { delete ctx.createLinearGradient; } catch (e) {} } }

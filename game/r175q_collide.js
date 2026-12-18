@@ -10,9 +10,7 @@
   const HOUSE = /house|cottage|kitchen|hall|room|pavilion_main/i;
   const FOOT = .52;   // 房子从脚底往上挡这么高（屋身 + 台基），再往上是屋顶
   const BAND = id => /gate|arch|torii|paifang/i.test(id) ? .3 : /pine|cherry|tree|willow|bamboo|peach|plum|maple/i.test(id) ? .14 : /rail|fence|balustrade/i.test(id) ? .85 : /rock|stone|flower|bench|trough|perch|lantern|well|stall|cart|crate|barrel|pot|statue|garden|laundry/i.test(id) ? .7 : /wall/i.test(id) ? .95 : .5;
-  const alpha = im => { if (im._q175a) return im._q175a; const w = im.width || im.naturalWidth, h = im.height || im.naturalHeight; if (!w || !h) return null;
-    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
-    try { return (im._q175a = { w, h, d: g.getImageData(0, 0, w, h).data }); } catch (e) { return null; } };
+  const alpha = R846Memory.alpha;
   // 地面颜色：草绿才算「本来能走」
   const walkableGround = (r, g, b) => {
     return g > r + 8 && g > b + 12 && g > 70; };   // 只认草地——灰色的石板和崖石分不开，石板路上的阻挡只在屋顶那一截放开
@@ -32,7 +30,7 @@
       const c0 = Math.max(0, Math.floor((o.x - x0) / cs)), c1 = Math.min(C - 1, Math.floor((o.x + o.w - x0) / cs)), r0 = Math.max(0, Math.floor(o.y / cs)), r1 = Math.min(R - 1, Math.floor((o.y + o.h) / cs));
       for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { const i = r * C + c, wx = (c + .5) * cs + x0, wy = (r + .5) * cs;
         let u = (wx - o.x) / o.w; if (o.flip) u = 1 - u; const ax = Math.floor(u * A.w), ay = Math.floor((wy - o.y) / o.h * A.h);
-        if (ax < 0 || ay < 0 || ax >= A.w || ay >= A.h) continue; const op = A.d[(ay * A.w + ax) * 4 + 3] > 60;
+        if (ax < 0 || ay < 0 || ax >= A.w || ay >= A.h) continue; const op = A.d[ay * A.w + ax] > 60;
         if (op) cover[i] = 1;
         if (wy >= y0 - cs * .5 && wy <= o.sy + cs) { if (op || rail) keep[i] = 1; }   // 栏杆整段挡住，栏杆缝里不能钻过去
         else if (house) roof[i] = 1; } }

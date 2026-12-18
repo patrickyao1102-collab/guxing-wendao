@@ -1,0 +1,354 @@
+{
+ "version": 2,
+ "mapId": "tj_forbidden",
+ "name": "藏经阁二层",
+ "w": 1728,
+ "h": 1296,
+ "x0": 0,
+ "y0": 0,
+ "ground": "ground.webp",
+ "night": "night.webp",
+ "glow": "glow.webp",
+ "objects": [
+  {
+   "id": "o_r135_star_arch",
+   "uid": "r777_tj_forbidden_0",
+   "match": {
+    "uid": "forbidden_jade",
+    "id": "o_r135_star_arch",
+    "x": 177,
+    "y": 203,
+    "w": 246,
+    "h": 280
+   },
+   "x": 177,
+   "y": 203,
+   "w": 246,
+   "h": 280,
+   "sy": 476,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    3,
+    3,
+    246,
+    280
+   ]
+  },
+  {
+   "id": "o_r135_moon_shelf",
+   "uid": "r777_tj_forbidden_1",
+   "match": {
+    "uid": "forbidden_nw",
+    "id": "o_r135_moon_shelf",
+    "x": 1306,
+    "y": 214,
+    "w": 244,
+    "h": 269
+   },
+   "x": 1306,
+   "y": 214,
+   "w": 244,
+   "h": 269,
+   "sy": 476,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    255,
+    3,
+    244,
+    269
+   ]
+  },
+  {
+   "id": "o_r135_scroll_cabinet",
+   "uid": "r777_tj_forbidden_2",
+   "match": {
+    "uid": "forbidden_scroll_outer",
+    "id": "o_r135_scroll_cabinet",
+    "x": 82,
+    "y": 495,
+    "w": 136,
+    "h": 283
+   },
+   "x": 82,
+   "y": 495,
+   "w": 136,
+   "h": 283,
+   "sy": 770,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    505,
+    3,
+    136,
+    283
+   ]
+  },
+  {
+   "id": "o_r135b_bronze_sutra_cabinet",
+   "uid": "r777_tj_forbidden_3",
+   "match": {
+    "uid": "forbidden_bronze",
+    "id": "o_r135b_bronze_sutra_cabinet",
+    "x": 64,
+    "y": 798,
+    "w": 225,
+    "h": 270
+   },
+   "x": 64,
+   "y": 798,
+   "w": 225,
+   "h": 270,
+   "sy": 1060,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    647,
+    3,
+    225,
+    270
+   ]
+  },
+  {
+   "id": "o_r135b_bamboo_scroll_rack",
+   "uid": "r777_tj_forbidden_4",
+   "match": {
+    "uid": "forbidden_bamboo",
+    "id": "o_r135b_bamboo_scroll_rack",
+    "x": 1514,
+    "y": 502,
+    "w": 129,
+    "h": 276
+   },
+   "x": 1514,
+   "y": 502,
+   "w": 129,
+   "h": 276,
+   "sy": 770,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    878,
+    3,
+    129,
+    276
+   ]
+  },
+  {
+   "id": "o_r135b_cloud_curio_shelf",
+   "uid": "r777_tj_forbidden_5",
+   "match": {
+    "uid": "forbidden_curio",
+    "id": "o_r135b_cloud_curio_shelf",
+    "x": 1435,
+    "y": 807,
+    "w": 234,
+    "h": 261
+   },
+   "x": 1435,
+   "y": 807,
+   "w": 234,
+   "h": 261,
+   "sy": 1060,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1013,
+    3,
+    234,
+    261
+   ]
+  },
+  {
+   "id": "o_r135_pedestal",
+   "uid": "r777_tj_forbidden_6",
+   "match": {
+    "uid": "forbidden_nine_star",
+    "id": "o_r135_pedestal",
+    "x": 692,
+    "y": 490,
+    "w": 343,
+    "h": 212
+   },
+   "x": 692,
+   "y": 490,
+   "w": 343,
+   "h": 212,
+   "sy": 690,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1253,
+    3,
+    343,
+    212
+   ]
+  },
+  {
+   "id": "o_r135_screen",
+   "uid": "r777_tj_forbidden_7",
+   "match": {
+    "uid": "forbidden_screen_east",
+    "id": "o_r135_screen",
+    "x": 1075,
+    "y": 679,
+    "w": 211,
+    "h": 312
+   },
+   "x": 1075,
+   "y": 679,
+   "w": 211,
+   "h": 312,
+   "sy": 980,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1602,
+    3,
+    211,
+    312
+   ]
+  },
+  {
+   "id": "o_r135_desk",
+   "uid": "r777_tj_forbidden_8",
+   "match": {
+    "uid": "forbidden_star_desk",
+    "id": "o_r135_desk",
+    "x": 450,
+    "y": 1067,
+    "w": 258,
+    "h": 96
+   },
+   "x": 450,
+   "y": 1067,
+   "w": 258,
+   "h": 96,
+   "sy": 1156,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    3,
+    321,
+    258,
+    96
+   ]
+  },
+  {
+   "id": "o_r135_glass_case",
+   "uid": "r777_tj_forbidden_9",
+   "match": {
+    "uid": "forbidden_case",
+    "id": "o_r135_glass_case",
+    "x": 187,
+    "y": 1096,
+    "w": 262,
+    "h": 138
+   },
+   "x": 187,
+   "y": 1096,
+   "w": 262,
+   "h": 138,
+   "sy": 1226,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    267,
+    321,
+    262,
+    138
+   ]
+  },
+  {
+   "id": "o_r135_bonsai",
+   "uid": "r777_tj_forbidden_10",
+   "match": {
+    "uid": "forbidden_pine_sw",
+    "id": "o_r135_bonsai",
+    "x": 52,
+    "y": 1062,
+    "w": 104,
+    "h": 189
+   },
+   "x": 40,
+   "y": 1091,
+   "w": 128,
+   "h": 158,
+   "sy": 1248,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    535,
+    321,
+    128,
+    158
+   ]
+  },
+  {
+   "id": "o_r135_bonsai",
+   "uid": "r777_tj_forbidden_11",
+   "match": {
+    "uid": "forbidden_pine_se",
+    "id": "o_r135_bonsai",
+    "x": 1566,
+    "y": 1058,
+    "w": 104,
+    "h": 189
+   },
+   "x": 1554,
+   "y": 1091,
+   "w": 128,
+   "h": 158,
+   "sy": 1248,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    669,
+    321,
+    128,
+    158
+   ]
+  },
+  {
+   "id": "pend",
+   "uid": "r777_tj_forbidden_12",
+   "match": null,
+   "x": 392,
+   "y": 104,
+   "w": 60,
+   "h": 132,
+   "sy": 243,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    110,
+    286,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "pend",
+   "uid": "r777_tj_forbidden_13",
+   "match": null,
+   "x": 1283,
+   "y": 104,
+   "w": 60,
+   "h": 132,
+   "sy": 243,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    110,
+    286,
+    104,
+    280
+   ]
+  }
+ ],
+ "remove": [],
+ "fx": [],
+ "notes": "保留火折子、逐盏点灯、取书、九星投影、转轮与南门回程。灯若移动须复核任务指向。 六盏剧情灯保留原亮灭状态和火焰挂点，灯光由任务控制。",
+ "nightBlend": "multiply"
+}

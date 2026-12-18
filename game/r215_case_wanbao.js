@@ -223,7 +223,7 @@
     const lv = Math.max(0, GXLVO(S.hero.lv || 11) - 11);
     const mk = (name, key, hp, atk, def, extra) => Object.assign({ name, key: (typeof IMG !== 'undefined' && IMG[key]) ? key : 'e_grunt', hp, maxhp: hp, atk, def, spd: 13, h: 250, color: '#665' }, extra || {});
     let win = true;
-    try { await fadeOut(220); const pr = startBattle({ bg: 'bg_night', normalBgm: true, title: '万宝楼 · 鉴宝雅间', boss: true, exp: 260, gold: 200,
+    try { await fadeOut(220); const pr = startBattle({ bg: 'bg_night', normalBgm: true, title: '万宝楼 · 鉴宝雅间', boss: true, exp: 65, gold: 200,
       enemies: [mk('炼魂谷执事（凝丹二重）', 'e_xiexiu', 1500 + lv * 110, 46 + lv * 3, 13, { boss: true }), mk('炼魂谷随从', 'e_grunt', 560 + lv * 40, 34 + lv * 2, 8), mk('炼魂谷随从', 'e_grunt', 560 + lv * 40, 34 + lv * 2, 8)] });
       await fadeIn(220); const r = await pr; S.scene = drawMap; await fadeIn(200); win = !!r && r !== 'flee'; } catch (e) { console.warn('R215 fight', e); }
     if (!win) { try { partyRevive(.4); } catch (e) {} await say(XX, '（这执事有两下子。缓口气，回头再找掌柜把人叫齐。）'); return; }

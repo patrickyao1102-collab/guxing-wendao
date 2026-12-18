@@ -63,7 +63,7 @@
         if (ok) { C.i++; C.tapAt = 0; try { playSnd('ui_click'); } catch (e) {} if (C.i >= C.steps.length) return end('done'); }
       }, 100); }); } };
 
-  // ---------- 九天神雷：买下秘卷 → 行囊 → 技能 → 云霆 → 九天神雷 → 参悟（跳过＝直接学会）----------
+  // ---------- 九天神雷：买下秘卷 → 问道录 → 技能 → 云霆 → 九天神雷 → 参悟（跳过＝直接学会）----------
   const F = () => (S.flags = S.flags || {});
   const tabIx = n => MTABS.indexOf(n);
   const tabR = n => { try { const L = menuLayout(), b = L.tabs[tabIx(n)]; return b ? [b.x, b.y, b.w, b.h] : null; } catch (e) { return null; } };
@@ -83,7 +83,7 @@
     const isN = o => o.n && o.n.id === id;
     const upR = () => { try { const h = window.R154 && R154.hit; const u = h && h.upgrade; return u ? u.rect : null; } catch (e) { return null; } };
     const r = await SPOT.run([
-      { title: '打开行囊', text: '点右下角的「行囊」。', rect: () => S.menu ? null : BAG, done: () => !!S.menu },
+      { title: '打开问道录', text: '点右下角的「问道录」。', rect: () => S.menu ? null : BAG, done: () => !!S.menu },
       { title: '技能页', text: '点左边的「技能」。', rect: () => tabR('技能'), done: () => isTab('技能') },
       { title: '看叶孤星', text: '上面选叶孤星自己的头像。', rect: () => memR('hero'), done: () => isTab('技能') && S.menu.who === 'hero' },
       { title: '找到' + nm, text: '点一下「' + nm + '」。', rect: () => nodeR('hero', isN), done: () => window.SKT_SEL && SKT_SEL() === 'hero.' + id },
@@ -92,36 +92,38 @@
     ]);
     if (r === 'skip' && tier() < 2) { try { if (window.SKT && SKT.upgrade) SKT.upgrade('hero', id); } catch (e) {} }
   };
-  // 凝元丹：行囊 → 背包 → 选中凝元丹 → 使用（跳过＝直接服下）
+  // 凝元丹：问道录 → 乾坤袋 → 选中凝元丹 → 使用（跳过＝直接服下）
   const cellR = id => { try { const L = menuLayout(), c = bagCells(L).find(c => c.id === id); return c ? [c.x, c.y, c.w, c.h] : null; } catch (e) { return null; } };
   const useR = () => { try { const b = useBtn(menuLayout()); return b ? [b.x, b.y, b.w, b.h] : null; } catch (e) { return null; } };
   let pillBusy = false;
   window.R207_PILL_TUT = async function () {
     if (pillBusy || F().ch2_pill || !itemCount('n_ningyuan')) return; pillBusy = true; F().tut_pill = 1;
     try {
-      await say('星旋', '睡前先把凝元丹服了。丹药都在行囊里——我教你怎么用：');
+      const direct=await choose('凝元丹 · 突破凝丹境',['现在服下','教我从问道录使用']);
+      if(direct===0){await CH2_EAT_PILL();return;}
       const r = await SPOT.run([
-        { title: '打开行囊', text: '点右下角的「行囊」。', rect: () => S.menu ? null : BAG, done: () => !!S.menu },
-        { title: '背包', text: '点左边的「背包」。', rect: () => tabR('背包'), done: () => isTab('背包') },
-        { title: '找到凝元丹', text: () => cellR('n_ningyuan') ? '点一下凝元丹。' : '上面换到「全部」，找到凝元丹点一下。', rect: () => cellR('n_ningyuan') || (bagTabs(menuLayout()).map(b => [b.x, b.y, b.w, b.h])[0] || null), done: () => isTab('背包') && S.menu.sel === 'n_ningyuan' },
+        { title: '打开问道录', text: '点右下角的「问道录」。', rect: () => S.menu ? null : BAG, done: () => !!S.menu },
+        { title: '乾坤袋', text: '点左边的「乾坤袋」。', rect: () => tabR('乾坤袋'), done: () => isTab('乾坤袋') },
+        { title: '找到凝元丹', text: () => cellR('n_ningyuan') ? '点一下凝元丹。' : '选择「丹药」，再点凝元丹。', rect: () => cellR('n_ningyuan') || R833.locate('n_ningyuan'), done: () => isTab('乾坤袋') && S.menu.sel === 'n_ningyuan' },
         { title: '服下', text: '点「使用」，服下凝元丹。', rect: () => useR(), done: () => !!F().ch2_pill },
       ]);
       if (r === 'skip' && !F().ch2_pill) { try { if (S.menu) closeMenu(); } catch (e) {} if (window.CH2_EAT_PILL) await CH2_EAT_PILL(); }
     } finally { pillBusy = false; }
   };
-  // 流云仙衣：行囊 → 换装 → 穿上流云仙衣 → 换回弟子服 → 再穿回（跳过＝直接整套穿上）
-  const cardR = id => { try { if (!(window.R135G_OPEN && R135G_OPEN())) return null; return id === 'baipao' ? [852, 154, 374, 187] : [852, 364, 374, 187]; } catch (e) { return null; } };
+  // 流云仙衣只试穿一次，可跳过。
+  const cardR = id => { try { if(window.R833) return R833.outfitRect(id); if (!(window.R135G_OPEN && R135G_OPEN())) return null; return id === 'baipao' ? [852, 154, 374, 187] : [852, 364, 374, 187]; } catch (e) { return null; } };
   const wearing = () => { try { return window.YEGX_OUTFIT ? YEGX_OUTFIT.get() : ''; } catch (e) { return ''; } };
   window.R207_OUTFIT_TUT = async function () {
     if (F().tut_outfit) return; F().tut_outfit = 1;
-    await say('星旋', '仙衣能幻化成任何模样。穿什么样子你自己挑——我教你在哪儿换：');
+    const dress=await choose('仙衣已装备 · 外观可在问道录切换',['换上白衣','保留当前外观','教我换装']);
+    if(dress!==2){
+      if(dress===0&&window.YEGX_OUTFIT)YEGX_OUTFIT.set('guxing');return;
+    }
     const wardOrTab = () => (window.R135G_OPEN && R135G_OPEN()) ? null : tabR('换装');
     const r = await SPOT.run([
-      { title: '打开行囊', text: '点右下角的「行囊」。', rect: () => S.menu ? null : BAG, done: () => !!S.menu },
+      { title: '打开问道录', text: '点右下角的「问道录」。', rect: () => S.menu ? null : BAG, done: () => !!S.menu },
       { title: '换装', text: '点左边的「换装」。', rect: () => wardOrTab(), done: () => !!(window.R135G_OPEN && R135G_OPEN()) || isTab('换装') },
-      { title: '穿上流云仙衣', text: '点「流云仙衣」那张卡，整套换上。', rect: () => cardR('guxing'), done: () => wearing() === 'guxing' },
-      { title: '换回来试试', text: '再点「天剑弟子服」——随时都能换回来。', rect: () => cardR('baipao'), done: () => wearing() === 'baipao' },
-      { title: '想穿哪套就穿哪套', text: '最后再点「流云仙衣」穿回白衣。', rect: () => cardR('guxing'), done: () => wearing() === 'guxing' },
+      { title: '穿上流云仙衣', text: '点「孤星白衣」，换上流云仙衣的外观。', rect: () => cardR('guxing'), done: () => wearing() === 'guxing' },
     ]);
     if (r === 'skip' || wearing() !== 'guxing') { try { if (window.YEGX_OUTFIT) YEGX_OUTFIT.set('guxing'); } catch (e) {} }
     try { const C = window.R135G_CUR && R135G_CUR(); if (C && C.close) { C.close(); C.res && C.res(); } } catch (e) {}
@@ -132,13 +134,13 @@
     if (F().yt_jiutian || jtBusy) return; jtBusy = true; try {
     for (let i = 0; i < 600 && ((window.R169_SHOP && R169_SHOP.open) || dialog || sysPanel || choice || world.locked); i++) await sleep(200);   // 等商店关了、剧情空闲再教
     if (F().yt_jiutian) return;
-    // 作者 11-12：不许自动学会——在行囊（背包）里选中《九天神雷》点「使用」，云霆才领悟；跳过教学也不替玩家学
-    await say('星旋', '秘卷到手了——别光揣着。打开行囊，选中它点「使用」，云霆才能领悟。我教你一遍：');
+    // 作者 11-12：不许自动学会——在问道录（乾坤袋）里选中《九天神雷》点「使用」，云霆才领悟；跳过教学也不替玩家学
+    await say('星旋', '秘卷到手了——别光揣着。打开问道录，选中它点「使用」，云霆才能领悟。我教你一遍：');
     const JT = 'bk_yt_jiutian';
     await SPOT.run([
-      { title: '打开行囊', text: '点右下角的「行囊」。', rect: () => S.menu ? null : BAG, done: () => !!S.menu },
-      { title: '背包', text: '点左边的「背包」。', rect: () => tabR('背包'), done: () => isTab('背包') },
-      { title: '找到《九天神雷》', text: () => cellR(JT) ? '点一下《九天神雷》秘传。' : '上面换到「全部」，找到《九天神雷》点一下。', rect: () => cellR(JT) || (bagTabs(menuLayout()).map(b => [b.x, b.y, b.w, b.h])[0] || null), done: () => isTab('背包') && S.menu.sel === JT },
+      { title: '打开问道录', text: '点右下角的「问道录」。', rect: () => S.menu ? null : BAG, done: () => !!S.menu },
+      { title: '乾坤袋', text: '点左边的「乾坤袋」。', rect: () => tabR('乾坤袋'), done: () => isTab('乾坤袋') },
+      { title: '找到《九天神雷》', text: () => cellR(JT) ? '点一下《九天神雷》秘传。' : '选择「秘籍」，再点《九天神雷》。', rect: () => cellR(JT) || R833.locate(JT), done: () => isTab('乾坤袋') && S.menu.sel === JT },
       { title: '使用', text: '点「使用」——云霆就会参悟这卷秘传。', rect: () => useR(), done: () => !!F().yt_jiutian },
     ]);
     } finally { jtBusy = false; }

@@ -20,7 +20,7 @@
     tj_fish: [15], tj_copy: [15], kite: [15], horn: [20], hide: [20],
     tj_book: [30], tj_beast: [30], fang: [30], qy_wine: [35], qy_tassel: [35], qy_dice: [35], xt_story: [35], spider: [40], yy_ghost: [40],
     bandit: [40], gold: [40], qy_ledger: [40], elite: [50], xt_lamps: [40, [['juan3', 1]]], xt_room3: [40, [['juan3', 1]]],
-    xt_fake: [50, [['juan4', 1]]], xt_thirty: [50, [['bk_yunting_yunlei', 1]]], xt_lamp: [50, [['juan4', 1]]], ml_case: [60, [['juan5', 1]]],
+    xt_fake: [50, [['juan4', 1]]], xt_thirty: [50, [['juan3', 1]]], xt_lamp: [50, [['juan4', 1]]], ml_case: [60, [['juan5', 1]]],
   };
   const DIFF = id => { const v = T[id]; if (!v) return ''; return v[1] || ['bandit', 'gold', 'qy_ledger', 'elite'].includes(id) ? '困难' : v[0] >= 30 ? '中等' : '简单'; };
   for (const q of SQ_DEFS) { const v = T[q.id]; if (!v) continue; q.reward = q.reward || {}; q.reward.xs = v[0]; q.reward.bonus = v[1] || []; q.diff = DIFF(q.id); }
@@ -59,7 +59,7 @@
   wrapShop(); setTimeout(wrapShop, 0); setTimeout(wrapShop, 3000);
 
   // ---------------- 3) 招式前置 ----------------
-  const REQ = { xingluo: ['pojun', 3, '天璇'], xingyun: ['xingluo', 4, '星罗'], jueying: ['tanlang', 4, '追魂'], duopo: ['jueying', 4, '绝影'] };
+  const REQ = { xingluo: ['pojun', 2, '天璇'], xingyun: ['xingluo', 3, '星罗'], jueying: ['tanlang', 3, '追魂'], duopo: ['jueying', 4, '绝影'] };
   const CN = ['', '一', '二', '三', '四', '五'];
   const tier = id => Math.max(1, ((S.skillLv || {})['hero.' + id]) || 1);
   window.SK_REQ = k => { const r = REQ[k]; if (!r) return true; const h = S.hero; return !!(h && h.skills && h.skills.includes(r[0]) && tier(r[0]) >= r[1]); };
@@ -71,20 +71,14 @@
 
   // ---------------- 4) 首领战掉书、宝箱里加书 ----------------
   if (typeof endBattle === 'function') { const eb = endBattle;
-    endBattle = async function (win) { try { const b = battle; if (win && b && b.cfg && b.cfg.boss && !b.cfg.cannotLose) { const key = String(b.cfg.title || (b.enemies && b.enemies[0] && b.enemies[0].name) || 'boss'), got = F().xs_boss || (F().xs_boss = {});
+    endBattle = async function (win) { try { const b = battle; if (win && b && b.cfg && !b.cfg.trial && b.cfg.boss && !b.cfg.cannotLose) { const key = String(b.cfg.title || (b.enemies && b.enemies[0] && b.enemies[0].name) || 'boss'), got = F().xs_boss || (F().xs_boss = {});
         if (!got[key]) { got[key] = 1; const id = lvNow() >= GXLV(19) && Object.keys(got).length % 3 === 0 ? 'juan5' : lvNow() >= GXLV(10) ? 'juan4' : 'juan3'; if (ITEM_DB[id]) { addItem(id, 1); b.cfg.loot = (b.cfg.loot ? b.cfg.loot + '、' : '') + nm(id); } } } } catch (e) {}
       return eb.apply(this, arguments); }; }
   const hash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
   for (const m of Object.keys(TMAPS)) for (const ch of TMAPS[m].chests || []) { if (!ch || !Array.isArray(ch.items) || ch._r298) continue; ch._r298 = 1; const h = hash(m + ':' + ch.c + ':' + ch.r);
     if (/^(xt_|m_yy|m_nw|yy_)/.test(m) && h % 5 === 0) ch.items.push(['juan4', 1]); else if (h % 4 === 0) ch.items.push(['juan3', 1]); }
 
-  // ---------------- 5) 云霆「强攻」：松风林道树下谈心 ----------------
-  try { const d = SK4.X.yunting.qianggong; d.lv = 999; d.why = '松风林道树下和叶孤星谈心时领悟'; } catch (e) {}
-  setInterval(async () => { const f = F(); if (!f.sf_pine || f.yt_qianggong || !calm()) return; f.yt_qianggong = 1;
-    const L = S.sk4 || (S.sk4 = {}); L['yunting.qianggong'] = 1;
-    if (lvNow() >= 12) return;   // 旧存档早就会了，不再弹
-    try { playSnd('sfx_sword_ring'); } catch (e) {}
-    try { await showPanel('云霆 · 领悟', ['!辅助 · 强攻', '雷纹落在全队武器上：全队攻击 +20%，两回合', '（树下那番话之后，云霆握剑的手稳了许多）']); } catch (e) {} }, 1200);
-
+  // 强攻由 R206 入队授予。松风谈心不再重复授予。
+  SK4.X.yunting.qianggong.why = '云霆加入队伍时领悟';
   window.R298 = { T, REQ, DIFF };
 })();

@@ -1,0 +1,436 @@
+{
+ "version": 2,
+ "mapId": "tj_library",
+ "name": "藏经阁一层",
+ "w": 1536,
+ "h": 1280,
+ "x0": 0,
+ "y0": 0,
+ "ground": "ground.webp",
+ "night": "night.webp",
+ "glow": "glow.webp",
+ "objects": [
+  {
+   "id": "r646_tj_library_34",
+   "uid": "r777_tj_library_0",
+   "match": {
+    "uid": "r646_tj_library_34",
+    "id": "r646_tj_library_34",
+    "x": 35,
+    "y": 413,
+    "w": 604,
+    "h": 173
+   },
+   "x": 35,
+   "y": 413,
+   "w": 604,
+   "h": 173,
+   "sy": 558,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    3,
+    3,
+    604,
+    173
+   ]
+  },
+  {
+   "id": "r646_tj_library_49",
+   "uid": "r777_tj_library_1",
+   "match": {
+    "uid": "r646_tj_library_49",
+    "id": "r646_tj_library_49",
+    "x": 897,
+    "y": 413,
+    "w": 604,
+    "h": 173
+   },
+   "x": 897,
+   "y": 413,
+   "w": 604,
+   "h": 173,
+   "sy": 558,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    613,
+    3,
+    604,
+    173
+   ]
+  },
+  {
+   "id": "r646_tj_library_63",
+   "uid": "r777_tj_library_2",
+   "match": {
+    "uid": "r646_tj_library_63",
+    "id": "r646_tj_library_63",
+    "x": 35,
+    "y": 614,
+    "w": 604,
+    "h": 173
+   },
+   "x": 35,
+   "y": 614,
+   "w": 604,
+   "h": 173,
+   "sy": 758,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1223,
+    3,
+    604,
+    173
+   ]
+  },
+  {
+   "id": "r646_tj_library_78",
+   "uid": "r777_tj_library_3",
+   "match": {
+    "uid": "r646_tj_library_78",
+    "id": "r646_tj_library_78",
+    "x": 897,
+    "y": 614,
+    "w": 604,
+    "h": 173
+   },
+   "x": 897,
+   "y": 614,
+   "w": 604,
+   "h": 173,
+   "sy": 758,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    3,
+    182,
+    604,
+    173
+   ]
+  },
+  {
+   "id": "r646_tj_library_92",
+   "uid": "r777_tj_library_4",
+   "match": {
+    "uid": "r646_tj_library_92",
+    "id": "r646_tj_library_92",
+    "x": 35,
+    "y": 814,
+    "w": 604,
+    "h": 173
+   },
+   "x": 35,
+   "y": 814,
+   "w": 604,
+   "h": 173,
+   "sy": 959,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    613,
+    182,
+    604,
+    173
+   ]
+  },
+  {
+   "id": "r646_tj_library_107",
+   "uid": "r777_tj_library_5",
+   "match": {
+    "uid": "r646_tj_library_107",
+    "id": "r646_tj_library_107",
+    "x": 897,
+    "y": 814,
+    "w": 604,
+    "h": 173
+   },
+   "x": 897,
+   "y": 814,
+   "w": 604,
+   "h": 173,
+   "sy": 959,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1223,
+    182,
+    604,
+    173
+   ]
+  },
+  {
+   "id": "r646_tj_library_121",
+   "uid": "r777_tj_library_6",
+   "match": {
+    "uid": "r646_tj_library_121",
+    "id": "r646_tj_library_121",
+    "x": 35,
+    "y": 1015,
+    "w": 604,
+    "h": 173
+   },
+   "x": 35,
+   "y": 1015,
+   "w": 604,
+   "h": 173,
+   "sy": 1160,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    3,
+    361,
+    604,
+    173
+   ]
+  },
+  {
+   "id": "r646_tj_library_136",
+   "uid": "r777_tj_library_7",
+   "match": {
+    "uid": "r646_tj_library_136",
+    "id": "r646_tj_library_136",
+    "x": 897,
+    "y": 1015,
+    "w": 604,
+    "h": 173
+   },
+   "x": 897,
+   "y": 1015,
+   "w": 604,
+   "h": 173,
+   "sy": 1160,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    613,
+    361,
+    604,
+    173
+   ]
+  },
+  {
+   "id": "r646_tj_library_47",
+   "uid": "r777_tj_library_8",
+   "match": {
+    "uid": "r646_tj_library_47",
+    "id": "r646_tj_library_47",
+    "x": 334,
+    "y": 391,
+    "w": 55,
+    "h": 43
+   },
+   "x": 339,
+   "y": 380,
+   "w": 46,
+   "h": 54,
+   "sy": 559,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1223,
+    361,
+    46,
+    54
+   ]
+  },
+  {
+   "id": "r646_tj_library_61",
+   "uid": "r777_tj_library_9",
+   "match": {
+    "uid": "r646_tj_library_61",
+    "id": "r646_tj_library_61",
+    "x": 1132,
+    "y": 345,
+    "w": 44,
+    "h": 89
+   },
+   "x": 1118,
+   "y": 353,
+   "w": 72,
+   "h": 81,
+   "sy": 559,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1275,
+    361,
+    72,
+    81
+   ]
+  },
+  {
+   "id": "r646_tj_library_90",
+   "uid": "r777_tj_library_10",
+   "match": {
+    "uid": "r646_tj_library_90",
+    "id": "r646_tj_library_90",
+    "x": 1132,
+    "y": 546,
+    "w": 44,
+    "h": 88
+   },
+   "x": 1118,
+   "y": 553,
+   "w": 72,
+   "h": 81,
+   "sy": 759,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1275,
+    361,
+    72,
+    81
+   ]
+  },
+  {
+   "id": "r646_tj_library_105",
+   "uid": "r777_tj_library_11",
+   "match": {
+    "uid": "r646_tj_library_105",
+    "id": "r646_tj_library_105",
+    "x": 334,
+    "y": 792,
+    "w": 55,
+    "h": 43
+   },
+   "x": 339,
+   "y": 781,
+   "w": 46,
+   "h": 54,
+   "sy": 960,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1223,
+    361,
+    46,
+    54
+   ]
+  },
+  {
+   "id": "r646_tj_library_134",
+   "uid": "r777_tj_library_12",
+   "match": {
+    "uid": "r646_tj_library_134",
+    "id": "r646_tj_library_134",
+    "x": 334,
+    "y": 993,
+    "w": 55,
+    "h": 42
+   },
+   "x": 339,
+   "y": 981,
+   "w": 46,
+   "h": 54,
+   "sy": 1161,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1223,
+    361,
+    46,
+    54
+   ]
+  },
+  {
+   "id": "r646_tj_library_148",
+   "uid": "r777_tj_library_13",
+   "match": {
+    "uid": "r646_tj_library_148",
+    "id": "r646_tj_library_148",
+    "x": 1132,
+    "y": 947,
+    "w": 44,
+    "h": 88
+   },
+   "x": 1118,
+   "y": 954,
+   "w": 72,
+   "h": 81,
+   "sy": 1161,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1275,
+    361,
+    72,
+    81
+   ]
+  },
+  {
+   "id": "r646_tj_library_19",
+   "uid": "r777_tj_library_14",
+   "match": {
+    "uid": "r646_tj_library_19",
+    "id": "r646_tj_library_19",
+    "x": 549,
+    "y": 68,
+    "w": 88,
+    "h": 253
+   },
+   "x": 547.5,
+   "y": 79,
+   "w": 67,
+   "h": 204,
+   "sy": 282,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    218,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "r646_tj_library_20",
+   "uid": "r777_tj_library_15",
+   "match": {
+    "uid": "r646_tj_library_20",
+    "id": "r646_tj_library_20",
+    "x": 899,
+    "y": 68,
+    "w": 88,
+    "h": 253
+   },
+   "x": 923.5,
+   "y": 79,
+   "w": 67,
+   "h": 204,
+   "sy": 282,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    218,
+    2,
+    104,
+    280
+   ]
+  }
+ ],
+ "remove": [
+  {
+   "uid": "r646_tj_library_76",
+   "id": "r646_tj_library_76",
+   "x": 334,
+   "y": 592,
+   "w": 55,
+   "h": 42
+  },
+  {
+   "uid": "r646_tj_library_119",
+   "id": "r646_tj_library_119",
+   "x": 1132,
+   "y": 746,
+   "w": 44,
+   "h": 89
+  }
+ ],
+ "fx": [],
+ "notes": "检查地面、物件、日夜光层和遮罩成套切换，避免旧窗光重复。楼梯和书架交互照旧。",
+ "groundNight": "groundNight.webp",
+ "nightBlend": "multiply"
+}

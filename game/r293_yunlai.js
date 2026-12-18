@@ -25,7 +25,7 @@
   load('r293g', 'r293/ground.webp');
   for (const o of D.objs) load('r293_' + o.f, 'r293/' + o.f + '.webp');
   const FR = {};
-  for (const t of D.tables) { const im = new Image(); im.onload = () => { const fw = im.width / 6, a = []; for (let i = 0; i < 6; i++) { const c = document.createElement('canvas'); c.width = fw; c.height = im.height; c.getContext('2d').drawImage(im, i * fw, 0, fw, im.height, 0, 0, fw, im.height); a.push(c); } FR[t.f] = a; }; im.src = 'r293/' + t.f + '.webp';
+  for (const t of D.tables) { const im = new Image(); im.onload = () => { const fw = im.width / 6, a = []; for (let i = 0; i < 6; i++) { const c = R846Memory.region(im, i * fw, 0, fw, im.height); a.push(c); } FR[t.f] = a; }; im.src = 'r293/' + t.f + '.webp';
     const id = 'r293_' + t.f, ph = parseInt(t.f.slice(1), 10);
     try { Object.defineProperty(IMG, id, { configurable: true, enumerable: true, set: () => {}, get: () => { const a = FR[t.f]; return a ? a[(Math.floor(performance.now() / 240) + ph) % 6] : undefined; } }); } catch (e) {} }
   const objs = D.objs.map((o, i) => ({ id: o.f, uid: 'r293o' + i, img: 'r293_' + o.f, x: o.x, y: o.y, w: o.w, h: o.h, sy: o.sy, flip: false, noBlock: true, noPre: true }))

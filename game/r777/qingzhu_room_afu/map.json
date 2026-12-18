@@ -1,0 +1,283 @@
+{
+ "version": 2,
+ "mapId": "qingzhu_room_afu",
+ "name": "阿福的房间",
+ "w": 832,
+ "h": 768,
+ "x0": 0,
+ "y0": 0,
+ "ground": "ground.webp",
+ "night": "night.webp",
+ "glow": "glow.webp",
+ "objects": [
+  {
+   "id": "r136r_a_bed_canopy",
+   "uid": "r777_qingzhu_room_afu_0",
+   "match": {
+    "uid": null,
+    "id": "r136r_a_bed_canopy",
+    "x": 37,
+    "y": 190,
+    "w": 286,
+    "h": 172
+   },
+   "x": 37,
+   "y": 190,
+   "w": 286,
+   "h": 172,
+   "sy": 401,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    3,
+    3,
+    286,
+    172
+   ]
+  },
+  {
+   "id": "r136r_a_desk",
+   "uid": "r777_qingzhu_room_afu_1",
+   "match": {
+    "uid": null,
+    "id": "r136r_a_desk",
+    "x": 424,
+    "y": 284,
+    "w": 188,
+    "h": 97
+   },
+   "x": 424,
+   "y": 284,
+   "w": 188,
+   "h": 97,
+   "sy": 381,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    295,
+    3,
+    188,
+    97
+   ]
+  },
+  {
+   "id": "r136r_a_wardrobe",
+   "uid": "r777_qingzhu_room_afu_2",
+   "match": {
+    "uid": null,
+    "id": "r136r_a_wardrobe",
+    "x": 664,
+    "y": 91,
+    "w": 150,
+    "h": 220
+   },
+   "x": 664,
+   "y": 91,
+   "w": 150,
+   "h": 220,
+   "sy": 311,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    489,
+    3,
+    150,
+    220
+   ]
+  },
+  {
+   "id": "r136r_a_tea_table",
+   "uid": "r777_qingzhu_room_afu_3",
+   "match": {
+    "uid": null,
+    "id": "r136r_a_tea_table",
+    "x": 520,
+    "y": 470,
+    "w": 146,
+    "h": 130
+   },
+   "x": 520,
+   "y": 470,
+   "w": 146,
+   "h": 130,
+   "sy": 600,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    645,
+    3,
+    146,
+    130
+   ]
+  },
+  {
+   "id": "r136r_c_screen",
+   "uid": "r777_qingzhu_room_afu_4",
+   "match": {
+    "uid": null,
+    "id": "r136r_c_screen",
+    "x": 140,
+    "y": 600,
+    "w": 140,
+    "h": 124
+   },
+   "x": 140,
+   "y": 600,
+   "w": 140,
+   "h": 124,
+   "sy": 724,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    797,
+    3,
+    140,
+    124
+   ]
+  },
+  {
+   "id": "r136r_a_shelf",
+   "uid": "r777_qingzhu_room_afu_5",
+   "match": {
+    "uid": null,
+    "id": "r136r_a_shelf",
+    "x": 690,
+    "y": 588,
+    "w": 115,
+    "h": 136
+   },
+   "x": 690,
+   "y": 588,
+   "w": 115,
+   "h": 136,
+   "sy": 724,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    943,
+    3,
+    115,
+    136
+   ]
+  },
+  {
+   "id": "r136r_a_navy_rug",
+   "uid": "r777_qingzhu_room_afu_6",
+   "match": {
+    "uid": null,
+    "id": "r136r_a_navy_rug",
+    "x": 52,
+    "y": 386,
+    "w": 330,
+    "h": 193
+   },
+   "x": 52,
+   "y": 416,
+   "w": 330,
+   "h": 171,
+   "sy": 5,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1064,
+    3,
+    330,
+    171
+   ]
+  },
+  {
+   "id": "r136r_a_pine",
+   "uid": "r777_qingzhu_room_afu_7",
+   "match": {
+    "uid": null,
+    "id": "r136r_a_pine",
+    "x": 44,
+    "y": 506,
+    "w": 70,
+    "h": 95
+   },
+   "x": 30,
+   "y": 517,
+   "w": 96,
+   "h": 93,
+   "sy": 721,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1400,
+    3,
+    96,
+    93
+   ]
+  },
+  {
+   "id": "pend",
+   "uid": "r777_cel_qingzhu_room_afu_365",
+   "match": null,
+   "x": 343,
+   "y": 17,
+   "w": 44,
+   "h": 126,
+   "sy": 148,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    326,
+    286,
+    104,
+    280
+   ]
+  }
+ ],
+ "remove": [],
+ "fx": [],
+ "notes": "阿福房保留蓝毯、挂轴和低灯，核对窗户及门口通行。",
+ "moves": [
+  {
+   "match": {
+    "id": "r136r_a_abacus",
+    "uid": null,
+    "x": 440,
+    "y": 270,
+    "w": 48,
+    "h": 31
+   },
+   "x": 435,
+   "y": 269,
+   "w": 40,
+   "h": 26,
+   "sy": 383
+  },
+  {
+   "match": {
+    "id": "r136r_a_ledger",
+    "uid": null,
+    "x": 494,
+    "y": 268,
+    "w": 48,
+    "h": 32
+   },
+   "x": 480,
+   "y": 268,
+   "w": 42,
+   "h": 28,
+   "sy": 383
+  },
+  {
+   "match": {
+    "id": "r136r_a_writing",
+    "uid": null,
+    "x": 534,
+    "y": 262,
+    "w": 100,
+    "h": 48
+   },
+   "x": 520,
+   "y": 270,
+   "w": 59,
+   "h": 29,
+   "sy": 383
+  }
+ ],
+ "nightBlend": "multiply"
+}

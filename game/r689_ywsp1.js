@@ -100,7 +100,7 @@
     if (slot == null) return null;   // R695：六芒星按 Codex 召兵次序 1→5 占角（旧版：校尉先站前排）
     let m; try { m = makeEnemy('tw_bingjia', 6); } catch (e) { return null; }
     const T = TYPES[t], hp = Math.round(m.maxhp * T.hp), spd = m.spd || 9;
-    const xy = slotXY(slot), u = unit(Object.assign({}, m, { side: 'enemy', name: T.n, key: 'r689_' + t, x: xy[0], y: xy[1], hp, maxhp: hp, h: T.h, gauge: 45 + Math.random() * 30,   /* R739：升起后很快先放一招技能（原 0–30） */ spd,
+    const xy = slotXY(slot), u = unit(Object.assign({}, m, { side: 'enemy', name: T.n, key: 'r689_' + t, x: xy[0], y: xy[1], hp, maxhp: hp, h: T.h, gauge: Math.random() * 30, spd,
       def: t === 'xw' ? Math.round((m.def || 0) * 1.6) : m.def, _r689: { t, slot, art: T.art, spd0: spd, clip: t === 'xw' ? 'skill' : 'idle', t0: nowS() } }));
     u.ai = async (en, bb) => { try { await solAct(en, bb); } catch (er) { console.warn('R689 sol', er); } return true; };
     if (P.fu) applyFu(u, true);
@@ -120,23 +120,15 @@
     if (H.buffs && H.buffs.def) { d = Math.round(d * .4); delete H.buffs.def; ft(H.x, H.y - H.h - 10, '格挡', '#9fd3ff', 34); } else if (H.buffs && H.buffs.shield) d = Math.round(d * .5);
     applyDamage(H, d, crit); }
   const CASTER = new Set(['pan', 'wu', 'suo']);
-  const SK2 = { zu: '破阵连刺', qi: '踏阵冲锋', xw: '军旗号令' };
   async function solAct(u, b) { const P = b._r689; if (!P || !p1(b) || !u.alive) return; const S5 = u._r689, t = S5.t, T = TYPES[t], hs = aliveH(b); if (!hs.length) return;
-    const k = (P.fu ? CFG.FU_ATK : 1) * (u._r739buff > 0 ? 1.5 : 1), e = P.e, M = M6(b), hasSk = CASTER.has(t) || !!(u._r695 && u._r695.g), sk = hasSk && ((S5.n = (S5.n || 0) + 1) % 2 === 1);   // 三职：技能 / 普攻轮流（先放技能）
-    // R739（12-13 作者：「鬼兵技能完全看不到」）：阴卒 / 阴骑 / 校尉原来只会普攻——R729 鬼兵新素材三类都有技能动作 + 光层（连刺 / 冲阵 / 军旗号令），现在六类都「先放技能、再和普攻轮流」
-    if (u._r739buff > 0) u._r739buff--;
+    const k = P.fu ? CFG.FU_ATK : 1, e = P.e, M = M6(b), sk = CASTER.has(t) && ((S5.n = (S5.n || 0) + 1) % 2 === 1);   // 三职：技能 / 普攻轮流（先放技能）
     let tl = [], tl2 = [], tgt = null;
-    if (sk) { if (t === 'pan') tl = hs; else if (t === 'wu') { tl = [e]; tl2 = solAlive(P).filter(x => x !== u); } else if (t === 'xw') { tl = solAlive(P).filter(x => x !== u).slice(0, 2); if (!tl.length) tl = [u]; } else if (t === 'qi') { tgt = hs.slice().sort((a, c) => c.x - a.x)[0]; tl = [tgt]; } else { tgt = R(hs); tl = [tgt]; } }
+    if (sk) { if (t === 'pan') tl = hs; else if (t === 'wu') { tl = [e]; tl2 = solAlive(P).filter(x => x !== u); } else { tgt = R(hs); tl = [tgt]; } }
     else { tgt = t === 'qi' ? hs.slice().sort((a, c) => c.x - a.x)[0] : R(hs); tl = [tgt]; }
-    const A = window.R695 && u._r695 ? R695.play(u, sk ? 'skill' : 'attack', { tl, tl2, dir: tgt || tl[0] }) : null, name = sk && !CASTER.has(t) ? SK2[t] : T.sk[sk ? 1 : 0];
+    const A = window.R695 && u._r695 ? R695.play(u, sk ? 'skill' : 'attack', { tl, tl2, dir: tgt || tl[0] }) : null, name = T.sk[sk ? 1 : 0];
     ft(u.x, u.y - (u.h || 240) - 46, name, sk ? '#f0d8ff' : '#d9b8ff', sk ? 36 : 30, 1.2);
     if (!A) { S5.clip = 'attack'; S5.t0 = nowS(); } u.pose = 'atk'; const t0 = performance.now(); await wait(((A ? A.ev[0] : 14) - 1) / 24 * 1000); if (B() !== b || !u.alive) { u.pose = null; return; }
-    if (sk && !CASTER.has(t)) {   // R739：阴卒「破阵连刺」三刺 / 阴骑「踏阵冲锋」打后排 / 校尉「军旗号令」友军攻 ×1.5（各自下 2 次出手）——按技能动作事件帧结算
-      const ev = A ? A.ev : [14]; if (t === 'zu') { for (let i = 0; i < ev.length; i++) { if (i) await wait(Math.max(0, (ev[i] - 1) / 24 * 1000 - (performance.now() - t0))); if (B() !== b || !u.alive) break; hurt(u, tgt, .5 * T.m * k); } }
-      else if (t === 'qi') { hurt(u, tgt, 1.5 * T.m * k); S.shake = 8; ft(tgt.x, tgt.y - tgt.h - 40, '后排', '#d9b8ff', 30); }
-      else if (t === 'xw') for (const x of tl) if (x !== u && x.alive) { x._r739buff = 2; ft(x.x, x.y - (x.h || 240) - 20, '攻×1.5', '#ffd86a', 28); }
-      log('sol', { t, k, act: name, sk: 1 }); }
-    else if (!sk) { const H = tgt; if (H && H.alive) { if (!A) pfx(t === 'xw' ? 'fx3_slash_gold' : t === 'qi' ? 'fx3_slash_violet' : 'fx3_claw_red', { x: H.x, y: H.y - H.h * .5, scale: .6, rot: -.25 });
+    if (!sk) { const H = tgt; if (H && H.alive) { if (!A) pfx(t === 'xw' ? 'fx3_slash_gold' : t === 'qi' ? 'fx3_slash_violet' : 'fx3_claw_red', { x: H.x, y: H.y - H.h * .5, scale: .6, rot: -.25 });
         if (t === 'qi') ft(H.x, H.y - H.h - 40, '后排', '#d9b8ff', 30); hurt(u, H, T.m * k); } log('sol', { t, k, act: name, tgt: H && H.name }); }
     else if (t === 'pan') { for (const H of hs) { if (!A) pfx('fx3_burst_violet', { x: H.x, y: H.y - H.h * .5, scale: .7, alpha: 1.1 }); hurt(u, H, .35 * k); if (H.alive) { H._r695mark = CFG.MARK; ft(H.x, H.y - H.h - 70, '勾名', '#e6b8ff', 34); } } S.shake = 6; log('sol', { t, k, act: name, n: hs.length }); }
     else if (t === 'wu') { const sols = solAlive(P).filter(x => x !== u); let hv = 0;
@@ -172,6 +164,7 @@
   // 首领「圣旨谕令」本体动作 + 旧版 r651/fx/p1_skill 整屏特效（48 帧，滤色叠加，按三人站位平移，同 r651 画法）；降旨事件帧起播特效，特效命中帧（31）落封印。
   const BIGFX = { n: 48, hit: 31, url: f => 'r651/fx/p1_skill/' + String(f + 1).padStart(3, '0') + '.jpg?v=12', FEET: [[975, 615], [1115, 490], [1180, 640]] };   // 与 r651 同一网址（共用缓存）
   let BIGQ = null;
+  R846Memory.onBattleEnd(() => { BIGQ = null; R846Memory.purge(IM); });
   function preBig() { for (let f = 0; f < BIGFX.n; f++) img(BIGFX.url(f)); }
   const ctrlImm = H => !!(H && ((H.bx && H.bx.ctrlImm && H.bx.ctrlImm.n > 0) || H.ctrlImm > 0));
   function startBig(b) { const hs = aliveH(b); let dx = 0, dy = 0;
@@ -223,6 +216,12 @@
   function pickAct(b, P, list) { const L = list.filter(a => (CFG.W[a] || 0) > 0 && legal(b, P, a)); if (!L.length) return null; const tot = L.reduce((s, a) => s + CFG.W[a], 0); let r = Math.random() * tot; for (const a of L) { r -= CFG.W[a]; if (r <= 0) return a; } return L[L.length - 1]; }
   const RUN = { zhao: doZhao, zhi: doZhi, fu: doFu, dzhi: doDzhi };
   async function bossAct(e, b) { const P = st(b); if (!P) return null; P.acts++;
+    // 第一招有独立动作。台词开始时预取后续兵种，避免与登场和大圣旨同时解码。
+    if (R6() && !P._soldiersLoaded) {
+      P._soldiersLoaded = true;
+      for (const k in TYPES) R695.pre('n', TYPES[k].ct, ['rise', 'idle']);
+    }
+    window.R690?.prepareActions?.();
     await vIdle(8000); if (B() !== b) return null;   // 上一句（r666 灵潮 / 打断 / 开场台词等，开场可能连着两句）念完再出招喊话
     // 兵符 / 巫祝护持：按首领出手计
     if (P.fu && --P.fu.n <= 0) { P.fu = null; for (const u of P.sol) applyFu(u, false); log('fuEnd'); }
@@ -304,7 +303,7 @@
       glide(b, P);
       if (!p1(b)) { if (P.sol.some(u => u.alive)) dismiss(b, P, 'leaveP1'); if (P.hex) { P.hex.on = false; if (P.hex.a < .01 && P.hex.bu == null && window.R695) R695.hex.set(null); } return r; }
       wrapAi(M.e); if (!P._pre) { P._pre = 1; preBig(); }
-      if (P.hex && R6()) { P.hex.on = true; R695.hex.set(P.hex); if (!P._pre6) { P._pre6 = 1; R695.hex.pre(); for (const k in TYPES) R695.pre('n', TYPES[k].ct, ['rise', 'idle']); } if (!P.warned && P.hex.hold) R695.hex.calm(P.hex); }
+      if (P.hex && R6()) { P.hex.on = true; R695.hex.set(P.hex); if (!P._pre6) { P._pre6 = 1; R695.hex.pre(); } if (!P.warned && P.hex.hold) R695.hex.calm(P.hex); }
       if (b.state === 'menu' && b.active && b.active !== act0 && b.active.side === 'hero') { const u = b.active; if (u._r689seal > 0) { u._r689cur = true; u._r689seal--; log('sealTurn', { hero: u.name, left: u._r689seal }); } else u._r689cur = false; }
       for (const u of P.sol) if (!u.alive && !u._r689.gone) { u._r689.gone = 1; removeLater(b, P, u, 1600); if (P.hex && window.R695) R695.hex.unlight(P.hex, u._r689.slot); log('solDie', { t: u._r689.t, n: solAlive(P).length, slot: u._r689.slot }); }
     } catch (er) { console.warn('R689 tick', er); }

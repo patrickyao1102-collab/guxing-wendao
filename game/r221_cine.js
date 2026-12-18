@@ -73,5 +73,5 @@
     try { for (const [re, fn, w] of CUES) if (re.test(String(text || '')) && (!w || w === who)) { try { await fn(); } catch (e) { console.warn('R221 cue', e); } break; } } catch (e) {}
     return orig.apply(this, arguments);
   })(say);
-  window.R221 = { fx, once, rm, live, M };
+  window.R221 = { fx, once, rm, live, M, WALK, IMGS };
 })();

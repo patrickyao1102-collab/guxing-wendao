@@ -213,32 +213,6 @@
   }
   window.R135G_FORGE_UI = forgeUI;
 
-  // 第 17 条：星辰商店 → 炼器。商店那段原样；炼器的二选一 + 代码光圈 + 成功面板换成炼器界面。
-  // 扣星辰砂、攻击 +8、xh_grade、改剑名：跟 r134_fix.js 一模一样，只是放到「炼制成功」那一刻执行。
-  if (window.R134_FORGE) window.R134_FORGE = (orig => async function () {
-    if (!(await need(K_FORGE))) return orig.apply(this, arguments);
-    const h = S.hero, COST = 350;
-    await say('星旋', '不错啊小子！对了——到了凝丹境，玉佩里的「星辰商店」开张了。星痕剑要升阶，得先换一份星辰砂。');
-    let bought = false;
-    while (!bought) {
-      const c = await choose('星辰商店　（星辰点 ' + (h.points || 0) + '）', ['星辰砂 · ' + COST + ' 星辰点（星痕剑升阶材料）', '先看看别的（暂不兑换）']);
-      if (c === 0) {
-        if ((h.points || 0) < COST) { await say('星旋', '差一点？……算了算了，这次本神仙先给你垫上，记账！'); h.points = COST; }
-        h.points -= COST; addItem('m_xcsha', 1); playSnd('ui_confirm'); bought = true;
-        if (window.itemGet) await itemGet([{ icon: 'item:m_xcsha', name: '星辰砂', count: '×1', desc: ITEM_DB.m_xcsha.desc }], '星辰商店');
-      } else await say('星旋', '别的？等你修为再高些，宝库里还有好东西。今天先把剑升了——兑换星辰砂吧。');
-    }
-    await say('星旋', '好，打开「炼器」——把星痕剑和星辰砂放进去，灵力引火，剩下的交给剑自己。');
-    let applied = false;
-    const apply = () => { if (applied) return; applied = true;
-      if (h.bag && h.bag.m_xcsha) { h.bag.m_xcsha--; if (!h.bag.m_xcsha) delete h.bag.m_xcsha; }
-      h.atk += 8; F().xh_grade = 1; if (ITEM_DB.w_xinghen) ITEM_DB.w_xinghen.name = '星痕剑·下品玄器'; };
-    await forgeUI(apply);
-    apply();   // 万一界面中途出错被关掉，也保证升阶生效
-    try { const a0 = (ITEM_DB.w_xinghen || {}).atk || 0; if (window.itemGet) await itemGet([{ icon: 'item:w_xinghen', name: '星痕剑 · 下品玄器', count: '×1', desc: '极品灵器 → 下品玄器　攻击 ' + a0 + ' → ' + (a0 + 8) }], '炼器成功'); } catch (e) {}   // 作者 11-11：升阶后用白色获得物品框展示新旧属性
-    await say('星旋', '以后别的装备也能炼——宗门铸剑师、各城铁匠都会精炼，材料打妖兽掉的就行。');
-  })(window.R134_FORGE);
-
   // ======================= 4：换装（wardrobe_frame）=======================
   // 左：叶孤星战斗待机（复用 R88 的 b_yegx_baipao / b_yegx_guxing，不另放一份）；右：天剑弟子服 / 流云仙衣（孤星白衣）两张卡，点一下就换上。
   // 孤星白衣在取得流云仙衣前（R134_OUTFIT_OK 为假）显示锁定。行囊里点「换装」页签打开这里；右上「更多造型」进原来 R88 的六套网格（另外几套和行走切换都还在那）。

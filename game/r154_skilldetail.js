@@ -32,7 +32,7 @@
   function build(who, id) {
     const K = window.SKT; if (!K) return null; const n = K.nodeOf(who, id); if (!n) return null;
     const I = K.info(who, n); if (!I || !I.learned) return null;
-    const T = K.tiersOf(id), lab = K.colOf(who, id);
+    const T = K.tiersOf(id,who), lab = K.colOf(who, id);
     const type = /秘/.test(lab) || I.ult ? '秘传' : /辅/.test(lab) ? '辅助' : '主动';
     const tgt = K.TGT[id] || ((String(T[0]).match(/^(单体|群体|全体|己方全体|己方单体|自身)/) || [])[1]) || '单体';
     const d = { who, id, icon: n.icon, name: I.name || n.short, desc: I.desc || '', I, T, meta: [['类型', type], ['目标', tgt], ['消耗', I.cost || '—']] };
@@ -49,7 +49,7 @@
     d.rows.push(['附加', ea || '无', ec || (ea || '无'), false]);
     d.t = q.t;
     const have = itemCount(q.item) + (q.t === 2 ? itemCount(K.bookId(id)) : 0);
-    const bookOk = have >= q.n, rl = reqLv(I, q.t), realmOk = q.t <= q.cap;
+    const bookOk = have >= q.n, rl = q.lv, realmOk = q.t <= q.cap;
     d.req = [['卷册', q.label.replace(/[《》]/g, '') + ' ×' + q.n, bookOk ? '持有 ' + have + ' 本' : have ? '仅有 ' + have + ' 本' : '尚无此卷', bookOk],
              window.GX_LV10 ? ['等级', rl <= 1 ? '不限' : rl + ' 级（' + realmOf(rl) + '）', realmOk ? '已达成' : '现在 ' + S.hero.lv + ' 级', realmOk] : ['境界', rl <= 1 ? '不限' : realmOf(rl), realmOk ? '已达成' : '尚在' + realmStage(S.hero.lv), realmOk]];
     d.why = !bookOk ? '没有' + q.label + '（天剑集市·典籍阁有售）' : !realmOk ? (q.capTxt || K.CAPTXT[q.cap] || '境界不足') : '';

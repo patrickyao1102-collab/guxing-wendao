@@ -470,5 +470,22 @@ function render(z){update(z);c=main;main.globalAlpha=1;main.globalCompositeOpera
 function fixture(s){state=s;s.started=true;s.overlay.length=0;s.fade=s.flash=s.shake=0;dialog=choice=sysPanel=null;FX.length=0;startBattle({title:'破军剑阵·太阳',bg:'bg_mountain',party:['yunting','linxue'],enemies:layout.enemies.map(e=>({name:e.name,key:e.key,h:layout.BASE_H*H*e.ratio,hp:900000,maxhp:900000}))});
  battle.heroes.forEach((u,i)=>{let d=layout.heroes[i];u.x=HERO_SLOTS[3][i][0];u.y=HERO_SLOTS[3][i][1];u.h=[240,247,223][i];u.gauge=[76,48,28][i];});QE().forEach((u,i)=>{let d=layout.enemies[i];u.x=[560,540,370][i];u.y=[640,480,570][i];u.h=BATTLE_SIZE[u.key];u.maxhp=u.hp=900000;u.gauge=[10,30,56][i];});battle.P=battle.heroes[0];battle.active=battle.P;battle.state='act';units.clear();tintCache.clear();for(let u of battle.units)units.set(u,cacheUnit(u));heroParts=makeHeroParts(IMG.b_yegx_cast);layoutAudit=battle.units.map(u=>({name:u.name,side:u.side,x:u.x,y:u.y,visibleHeight:units.get(u).visibleHeight,ratioToScreen:units.get(u).visibleHeight/H,sourceBounds:units.get(u).bounds}));
  if(!hud){hud=mk(W,H);c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);drawBattleHud();hud.getContext('2d').drawImage(c.canvas,0,0,W,H,0,0,W,H);c.clearRect(0,0,c.canvas.width,c.canvas.height);c.restore();}hitIndex=0;events.length=0;wall=raw=t=0;FX.length=0;s.scene=()=>render(wall);}
+// R846 战后释放本场生成的贴图，下次出招前可重新准备。
+window.R846Memory?.onSkillEnd('qx',()=>{
+  const rt=window.QX_RT;
+  if(!assetsReady || !rt?._ready)return;
+  for(const key in A){
+    const v=A[key];
+    if(v instanceof HTMLCanvasElement)R846Memory.drop(v);
+    delete A[key];
+  }
+  for(const c of [fx,solid,small4,blur4,small8,blur8]){
+    const w=c.width;c.width=0;c.width=w;
+  }
+  units.clear();
+  tintCache.clear(); assetsReady=false;
+  rt._ready=rt._loading=0;
+  if(window.FXW)delete FXW.st['qx'];
+});
 window.QX_RT={rtBack,rtFront,reset(){qxRainItems.cache=null;},preload,inspectQunxing,setCaster,preload,fixture,render,renderSunLoop,setDirection(key){solarDirection=key;sunPixels=sunSets[key];sunTextureKey=null;},auditRecall,setArrayReview(mode,hideHud=false){arrayMaterial=mode;closeup=hideHud;},setDebugMode(v){debugMode=v;},getLightLayer(){return fx;},renderArrayDetail,renderSunDetail,duration,events,layoutAudit:()=>layoutAudit,auditMotion(){let maxStartPositionError=0,maxStartAngleError=0,maxGrowthPositionError=0;for(const p of rainItems()){const a=frozenSword(p),v=recallPose(p,6.6);maxStartPositionError=Math.max(maxStartPositionError,Math.hypot(v.x-a.x,v.y-a.y));maxStartAngleError=Math.max(maxStartAngleError,Math.abs(v.angle-a.angle));const g=rainPose(p,p.birth+p.grow-1e-8),f=rainPose(p,p.birth+p.grow+1e-8);maxGrowthPositionError=Math.max(maxGrowthPositionError,Math.hypot(g.x-f.x,g.y-f.y));}return{maxStartPositionError,maxStartAngleError,maxGrowthPositionError,rainObjectCount:rainItems().length,riverGroups:0,recallTimes:[6.6,7,8.4,8.8],births:rainItems().map(p=>p.birth)};},inspect(){const items=rainItems();return{raw:wall,legacyRaw:raw,time:t,camera:camera(),phase:phaseName(),nightOpacity:night(),sceneBaseBrightness:1-night(),array:{...SUN_ARRAY_V8.inspect(t),sky,ground},heroArmAngle:armAngle(),requiredVfxImages:Object.keys(A).length,rain:{start:3.2,end:6.6,total:items.length,rate:t<3.2||t>=6.6?0:20+100*(t-3.2)/3.4,active:items.filter(p=>t>=p.birth&&t<6.6).length,airborne:items.filter(p=>t>=p.birth&&t<p.hit).length,planted:items.filter(p=>t>=p.hit&&t<6.6).length},recall:{active:wall>=6.6&&wall<8.8,groups:0,pause:[6.6,7],rivers:[7,8.4],insert:[8.4,8.8],sun:imperialState()},impact:{rayCount:224,seconds:9.4,extendComplete:10.0,fadeEnd:11.0},damageEvents:hitIndex,whiteFlash:raw>=8-1e-7&&raw<8+2/30-1e-7,hitstop:raw>=8+2/30-1e-7&&raw<8.2-1e-7,darkHold:raw>=7.4-1e-7&&raw<7.7-1e-7,reactions:QE().map(u=>({name:u.name,...reaction(u)})),layout:layoutAudit};}};
 })();

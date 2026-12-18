@@ -36,15 +36,15 @@
   async function reveal() { busy = true; world.locked = true;
     try { ST.mode = 'appear'; ST.t0 = now(); try { playSnd('sfx_star', .7); } catch (e) {}
       await sleep(SEG.appear.n / SEG.appear.fps * 1000 + 500); F().r555_seen = 1;
-      await say('星旋', '御台下的法阵亮了——阵心那点寒光，是从第二层透过来的。踩上去，就能上去。'); }
+      await say('星旋', window.R779Limit()?'御台下的法阵亮了。踏上去，就能回演武广场。':'御台下的法阵亮了——阵心那点寒光，是从第二层透过来的。踩上去，就能上去。'); }
     finally { world.locked = false; busy = false; } }
   async function enter() { busy = true; world.locked = true;
-    try { const i = await choose('彼岸花海 · 通关法阵', ['进第二层 · 北关雪城', '再等等']);
+    try { const i = await choose('彼岸花海 · 通关法阵', [window.R779Limit()?'回演武广场':'进第二层 · 北关雪城', '再等等']);
       if (i !== 0) { armed = false; return; }
       const p = world.player; p.x = C[0]; p.y = C[1] + 4; p.dir = 'up';
       ST.mode = 'go'; ST.t0 = now(); try { playSnd('sfx_beam', .8); } catch (e) {}
       await sleep(SEG.go.n / SEG.go.fps * 1000 + 250); S.flash = .6; S.flashColor = '#dff2ff';
-      if (window.R472 && R472.enterFloor) await R472.enterFloor(2); else if (TOWER.enter) await TOWER.enter(); }
+      if(window.R779Limit())await R502.goHome(); else if (window.R472 && R472.enterFloor) await R472.enterFloor(2); else if (TOWER.enter) await TOWER.enter(); }
     catch (e) { console.warn('R555', e); }
     finally { world.locked = false; busy = false; if (ST.mode === 'go') { ST.mode = 'loop'; ST.t0 = now(); } } }
   updateMap = (orig => function (dt) { const r = orig.apply(this, arguments);

@@ -375,7 +375,11 @@
     d.npcs.push({ key: 'none', name: WHO[k] + '（睡着了）', c, r, h: 90, hidden: true, wander: false, q162bed: k, cond: () => asleep(k), talk: () => bedTalk(k) }); }
   async function bedTalk(k) {
     if (k === 'servant' && !seen(9)) return EV[9]();
-    if (k === 'servant' && !F().qz_dream) { F().qz_dream = 1; const b = dream(pick(DREAMS)); try { await new Promise(r => setTimeout(r, 2200)); } finally { b(); }
+    if (k === 'servant' && !F().qz_dream) { F().qz_dream = 1; const text = pick(DREAMS), b = dream(text);
+      try {
+        if (window.R780VO?.bubble) await R780VO.bubble(WHO[k], text, 2200);
+        else await new Promise(r => setTimeout(r, 2200));
+      } finally { b(); }
       await narrate('阿福咂了咂嘴，翻了个身，又打起了呼噜。'); const f = F(); f.qz_hid = f.qz_hid || {}; const first = !f.qz_hid['servant:dream']; f.qz_hid['servant:dream'] = 1; bond('servant', 1, !first); return; }
     await narrate(pick(SLEEP[k]));
     if (k === 'maid2') { const i = await choose('', ['替她把被子盖好', '轻轻退出去']); if (i === 0) { BEDK.maid2 = -99; await narrate('叶孤星把被子拉上来，掖了掖被角。小桃咂了咂嘴，翻身接着睡。'); } }
@@ -618,6 +622,7 @@
     im.src = src; } return o.c; };
   const LSH = { qingzhu_court_night: [0, 0, 1152, 896], qingzhu_court_dawn: [1154, 0, 1152, 896] };
   function extTint(T) {
+    if(window.R779Maps?.get())return;
     if (!(T.x0 < 0) || !/^qingzhu_(court|upper_pavilion)$/.test(world.mapName || '')) return;
     const m = world.mapName; let t = window.TOD ? TOD() : (F().res_tod || ''); const dusk = t === 'dusk'; if (dusk) t = 'dawn'; if (t !== 'night' && t !== 'dawn') return;
     if (m !== COURT && window.R175H_EXT) { ctx.save(); let done = false; try { done = R175H_EXT(T, t, dusk); } catch (e) {} ctx.restore(); if (done) return; }   // R175：云海后庭用 Codex 自己的四时辰光层

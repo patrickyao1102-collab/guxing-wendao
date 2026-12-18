@@ -10,8 +10,8 @@
     w_yunlei: { name: '云雷剑', slot: 'weapon', atk: 16, desc: '城主府宝库的下品玄器，剑意霸道' },
     a_ziyun: { name: '紫云天罗甲', slot: 'armor', def: 12, maxhp: 120, desc: '城主府宝库的下品玄器，紫云织就' },
   });
-  // 作者 11-10：本游戏所有装备都是通用的，谁都能穿；只是有些特殊装备穿在对应角色身上会多出专属效果（星痕剑之于叶孤星，云雷剑之于云霆……）
-  const HERO_ONLY = id => !!(ITEM_DB[id] && ITEM_DB[id].heroOnly === true && false);
+  // R843 两个剧情品阶都归叶孤星，其他旧装备沿用原来的通用规则。
+  const HERO_ONLY = id => id === 'w_xinghen' || id === 'w_xinghen2';
   const OK = id => { const it = ITEM_DB[id]; return !!(it && it.slot) && !HERO_ONLY(id); };
   window.ALLY_EQ_OK = OK;
   const SLOTS = ['weapon', 'wrist', 'armor', 'shoe', 'acc'];   // 11-27：加护腕一格（正式版里没有护腕这种东西，这一格永远是空的）

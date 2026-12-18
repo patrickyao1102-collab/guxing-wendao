@@ -8,6 +8,7 @@
   if (typeof TMAPS === 'undefined' || typeof walkFinalDraw !== 'function') return;
   const WHO = { '百草轩掌柜': 'ache', '丹霞堂掌柜': 'ayan' };
   const SH = {};
+  if (window.R840Sheets) R840Sheets.brothers = SH;
   const load = (k, src) => { const im = new Image(); im.onload = () => { SH[k] = im; }; im.src = src; };
   load('ache', 'r336/ache_walk.webp?v=1'); load('ayan', 'r336/ayan_walk.webp?v=1'); load('ache_idle', 'r336/ache_idle.webp?v=1');
   const ROW = { down: 0, up: 1, left: 2, right: 3 };

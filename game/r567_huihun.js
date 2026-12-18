@@ -8,10 +8,8 @@
   if (typeof ITEM_DB === 'undefined') return;
   const NEW = {
     p_huihun: { name: '回魂续命丹', use: 'revive', cat: '丹药', price: 0, sell: 80, desc: '还魂草作君、彼岸花蕊作臣炼成的救命丹。战斗中有同伴倒下时点「道具」，先把人救回来（恢复三成气血）。' },
-    f_huihun: { name: '丹方·回魂续命丹', cat: '丹方', price: 0, sell: 0, desc: '丹霞堂掌柜阿焰压箱底的方子：还魂草、彼岸花蕊、梦昙露同炉，文火七日。救命的丹，比什么都金贵。丹方是长久的，炼丹炉开了以后照方就能炼。' } };
+    f_huihun: { name: '丹方·回魂续命丹', cat: '丹方', price: 0, sell: 0, desc: '丹霞堂掌柜阿焰压箱底的方子：还魂草、彼岸花蕊、梦昙露同炉，文火七日。救命的丹，比什么都金贵。炼丹炉将在丹霞堂开放。' } };
   for (const [k, v] of Object.entries(NEW)) if (!ITEM_DB[k]) ITEM_DB[k] = v;
-  // 图标：Codex 出正式图之前借星华丹的
-  try { const g = window.R370_ICON; if (typeof g === 'function') window.R370_ICON = id => g(id === 'p_huihun' ? 'p_revive' : id === 'f_huihun' ? 'f_dinghun' : id); } catch (e) {}
   // ② 一层两处：外苑右上角那箱（72.6,5.4）、中苑左下角那箱（5.1,42.9）
   const put = (mid, c, r) => { try { const ch = (TMAPS[mid].chests || []).find(x => Math.abs(x.c - c) < 1 && Math.abs(x.r - r) < 1); if (ch && !ch.items.some(i => i[0] === 'p_huihun')) ch.items.push(['p_huihun', 1]); } catch (e) {} };
   put('wyt_f1a', 72.625, 5.40625); put('wyt_f1b', 5.125, 42.90625);

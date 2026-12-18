@@ -3,6 +3,10 @@
 (function () {
   const V = '?v=2', C = 8; let IDX = null; const MAP = {}, IMR = {}, ST = {};
   fetch('r632/index.json' + V).then(r => r.json()).then(j => { IDX = j; for (const s in j) for (const [n, k, id] of j[s].at) MAP[n + k + '_' + id] = s; }).catch(() => {});
+  R846Memory.onLeave(() => {
+    R846Memory.purge(IMR);
+    for (const k in ST) delete ST[k];
+  });
   const img = p => { let im = IMR[p]; if (im && im.complete && !im.naturalWidth && performance.now() - im._t > 2000 && (im._n || 0) < 6) { IMR['_n' + p] = (im._n || 0) + 1; im = null; }
     if (!im) { im = IMR[p] = new Image(); im._t = performance.now(); im._n = IMR['_n' + p] || 0; im.src = 'r632/' + p + V + (im._n ? '&r=' + im._n : ''); } return im.complete && im.naturalWidth ? im : null; };
   const cell = (im, s, f, x, y, w, h) => { const D = IDX[s]; ctx.drawImage(im, (f % C) * D.w, Math.floor(f / C) * D.h, D.w, D.h, x, y, w, h); };

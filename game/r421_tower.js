@@ -35,7 +35,7 @@
 
   // ---------- 首领 ----------
   const BOSS = {
-    1: { n: 1, id: 'tw_bianhua', ep: '彼岸', name: '绛蘅', title: '彼岸花精', wx: 'mu', lv: 14, spd: 13, hpK: 1.05, atkK: .9, f1: 'bianhua_f1', f2: 'bianhua_f2', f2name: '花冢', bg: 'bg_tw1', pos: [300, 628], pos2: [300, 640],
+    1: { n: 1, id: 'tw_bianhua', ep: '彼岸', name: '绛蘅', title: '彼岸花精', wx: 'mu', lv: 19, spd: 20, hp: 8800, atk: 420, def: 28, f1: 'bianhua_f1', f2: 'bianhua_f2', f2name: '花冢', bg: 'bg_tw1', pos: [300, 628], pos2: [300, 640],
       cry: '嘘——轻点声。两个一起留下来睡吧。', turn: ['……竟还不肯睡？', '也罢，既然不愿做梦，', '那便化作花肥，留在这儿吧。'], adds: ['tw_huayan'] },
     2: { n: 2, id: 'tw_baihu', ep: '白虎', name: '玄锋', title: '白虎之魂', wx: 'jin', lv: 17, spd: 14, hpK: 1.6, atkK: 1.05, f1: 'baihu_f1', f2: 'baihu_f2', f2name: '白虎真身', bg: 'bg_tw2', pos: [290, 630], pos2: [300, 640],
       cry: '关外的东西，一个也不许进来。', turn: ['……北关，不破。'], adds: [] } };
@@ -90,17 +90,23 @@
   // ---------- 开打 ----------
   function makeBoss(n) { const B = BOSS[n], f1 = FORM[B.f1]; if (!f1) return null;
     const y = { id: B.id, ep: B.ep, name: B.name, type: 'wolf', lv: B.lv, spd: B.spd, bg: B.bg, vkey: f1.key, vh: f1.vh, scale: 1 };
-    const e = R370_MAKE(y); e.hp = e.maxhp = Math.round(e.maxhp * B.hpK); e.atk = e._atk0 = Math.round(e.atk * B.atkK); e._tw = B; e._wx = B.wx; e.lv = B.lv; e.name = B.ep + ' · ' + B.name + ' Lv' + B.lv; e._famed = 1; return e; }
+    const e = R370_MAKE(y); e.hp = e.maxhp = B.hp ?? (n===4?19000:Math.round(e.maxhp * B.hpK));
+    e.atk = e._atk0 = B.atk ?? Math.round(e.atk * B.atkK);
+    if (B.def != null) e.def = B.def;
+    e._tw = B; e._wx = B.wx; e.lv = B.lv; e.name = B.ep + ' · ' + B.name + ' Lv' + B.lv; e._famed = 1; return e; }
   async function fightBoss(n) { const B = BOSS[n]; const boss = makeBoss(n); if (!boss) { toast('首领还没到'); return false; }
     preload([B.f1, B.f2]); const ens = [boss];
-    const pr = startBattle({ title: '万妖塔 · 第' + '一二三四五六七八九'[n - 1] + '层 · ' + B.title, bg: B.bg, enemies: ens, exp: Math.round(expNeed(B.lv) * .9), gold: 400 + n * 200, boss: true, flee: false, tower: n });
+    const pr = startBattle({ title: '万妖塔 · 第' + '一二三四五六七八九'[n - 1] + '层 · ' + B.title, bg: B.bg, enemies: ens, ...R854.tower(n), gold: 400 + n * 200, boss: true, flee: false, tower: n });
     try { if (battle) for (const u of battle.enemies) if (u._tw) { u._scale = 1; battle._yw = u; u.x = B.pos[0]; u.y = B.pos[1]; } } catch (e) {}
     const win = await pr; S.scene = drawMap;
-    if (win === true) { const first = !F()['tw_clear_' + n]; F()['tw_clear_' + n] = 1; try { if (window.TOWER_STORY) await TOWER_STORY.play(n, first); } catch (e) { console.warn('R421 story', e); } }
+    if (win === true) { const first = !F()['tw_clear_' + n]; R854.clear(n);
+      const scroll=window.R813?.award(n);
+      if(scroll) await showPanel('万妖塔 · 首领掉落',['!获得「'+ITEM_DB[scroll].name+'」','在行囊中右键卷轴，或选中后点「使用」学习。']);
+      try { if (window.TOWER_STORY) await TOWER_STORY.play(n, first); } catch (e) { console.warn('R421 story', e); } }
     return win === true; }
   async function fightMobs(n, types) { const lvB = n === 1 ? 4 : 6.5;
     const ens = types.map(t => { const m = makeEnemy(t, lvB); m._wx = MOBS[t] && MOBS[t].wx; m.name += ' Lv' + (BOSS[n].lv - 2); return m; });
-    const exp = Math.round(ens.reduce((s, e) => s + e.maxhp, 0) * .18 * 1.5);
+    const exp = n===2?1183:Math.round(ens.reduce((s, e) => s + e.maxhp, 0) * .18 * 1.5);
     const win = await startBattle({ title: '万妖塔 · 第' + '一二三四五六七八九'[n - 1] + '层', bg: BOSS[n].bg, enemies: ens, exp, gold: 40 * ens.length, tower: n });
     return win === true; }
   window.TOWER = { BOSS, MOBS, FORM, fightBoss, fightMobs, makeBoss };

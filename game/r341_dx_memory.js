@@ -7,6 +7,7 @@
 (function () {
   if (typeof walkFinalDraw !== 'function' || typeof tileDraw !== 'function') return;
   const SH = {};
+  if (window.R840Sheets) R840Sheets.memory = SH;
   const load = (k, s) => { const im = new Image(); im.onload = () => { SH[k] = im; }; im.src = s; };
   for (const k of ['yan', 'che', 'shifu']) { load(k + '_walk', 'r341/' + k + '_walk.webp?v=1'); load(k + '_idle', 'r341/' + k + '_idle.webp?v=1'); }
   const HT = { yan: 84, che: 78, shifu: 112 }, ROW = { down: 0, up: 1, left: 2, right: 3 };

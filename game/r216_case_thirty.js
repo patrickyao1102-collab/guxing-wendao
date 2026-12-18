@@ -138,7 +138,7 @@
     const lv = Math.max(0, GXLVO(S.hero.lv || 11) - 11);
     const mk = (name, key, hp, atk, def, extra) => Object.assign({ name, key: (typeof IMG !== 'undefined' && IMG[key]) ? key : 'e_grunt', hp, maxhp: hp, atk, def, spd: 13, h: 250, color: '#665' }, extra || {});
     let win = true;
-    try { await fadeOut(220); const pr = startBattle({ bg: (typeof IMG !== 'undefined' && IMG.bg_r219_dye) ? 'bg_r219_dye' : 'bg_night', normalBgm: true, title: '旧染坊 · 月晦之前', boss: true, exp: 320, gold: 240,
+    try { await fadeOut(220); const pr = startBattle({ bg: (typeof IMG !== 'undefined' && IMG.bg_r219_dye) ? 'bg_r219_dye' : 'bg_night', normalBgm: true, title: '旧染坊 · 月晦之前', boss: true, exp: 80, gold: 240,
       enemies: [mk('炼魂谷接引使（凝丹三重）', 'e_xiexiu', 1900 + lv * 130, 50 + lv * 3, 14, { boss: true }), mk('炼魂谷执事', 'e_xiexiu', 900 + lv * 60, 40 + lv * 2, 10), mk('炼魂谷随从', 'e_grunt', 600 + lv * 40, 36 + lv * 2, 8)] });
       await fadeIn(220); const r = await pr; S.scene = drawMap; await fadeIn(200); win = !!r && r !== 'flee'; } catch (e) { console.warn('R216 fight', e); }
     if (!win) { try { partyRevive(.4); } catch (e) {} await L([[NV, '（挡在前面）退后调息。门口我守着，他们出不来。'], [XX, '（那丫头替你拖着。喘口气，再上。）']]); return; }

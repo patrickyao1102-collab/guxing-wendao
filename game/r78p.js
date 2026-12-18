@@ -69,7 +69,7 @@
   wrap('jifeng', P => { at(300, () => hs().forEach((u, i) => { foot(34, u, 1.0, i * .14, { life: 1.0, layer: 0 }); hint(69, u, .35 + i * .14); })); });
   wrap('boming', P => { at(250, () => { P78(35, { x: P.x, y: P.y - P.h * 1.15, size: 380, life: 1.3, alpha: k => fade(k) }); foot(27, P, 2.0, .2); foot(37, P, 1.3, .3, { layer: 0 }); hint(67, P, .6); }); });
   // 林雪
-  wrap('shuangjia', P => { at(250, () => hs().forEach((u, i) => { foot(44, u, 1.35, i * .12, { layer: 0 }); hint(68, u, .6 + i * .12); })); });
+  wrap('shuangjia', P => { at(250, () => hs().forEach((u, i) => { foot(44, u, 1.35, i * .12, { layer: 0 }); })); });
   wrap('bingxin', P => { at(300, () => { const h = hs(), cx = h.reduce((s, u) => s + u.x, 0) / h.length, cy = h.reduce((s, u) => s + u.y, 0) / h.length; P78(44, { x: cx, y: cy + 14, size: 520, life: 1.0, layer: 0 }); h.forEach((u, i) => mid(48, u, 1.5, .45 + i * .09)); }); });
   wrap('bingdun', P => { at(350, () => { const u = hs().sort((a, c) => a.hp / a.maxhp - c.hp / c.maxhp)[0]; dome(70, u); mid(46, u, .9, .3); }); });
   // 神乐

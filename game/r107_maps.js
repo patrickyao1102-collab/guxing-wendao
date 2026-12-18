@@ -134,10 +134,21 @@
         const [c, g] = fmCv(F, 'w' + i, w0.width, w0.height), p = .5 + .5 * Math.sin(t * 2.2 - i * 1.1);
         g.drawImage(w0, 0, 0); g.globalAlpha = .35 + .65 * p; g.drawImage(w1, 0, 0); g.globalAlpha = 1; IMG[F.wk[i]] = c; }); } }, 50);
   // ---- 物件图集：用到时才载，载完切成单张 ----
-  let atlasLoading = false;
-  const loadAtlas = () => { if (atlasLoading) return; atlasLoading = true;
-    for (let p = 0; p < PAGES; p++) { const im = new Image(); im.onload = () => { for (const [k, e] of Object.entries(ATLAS)) if (e[0] === p) { const c = document.createElement('canvas'); c.width = e[3]; c.height = e[4]; c.getContext('2d').drawImage(im, e[1], e[2], e[3], e[4], 0, 0, e[3], e[4]); IMG['r107_' + k] = c; } }; im.src = SRC('atlas_' + p); } };
-  const loadGround = id => { const k = 'r107g_' + id; if (IMG[k] || loadGround[k]) return; loadGround[k] = 1; const im = new Image(); im.onload = () => { IMG[k] = im; }; im.src = SRC('g_' + id); };
+  let atlasLoading = false, atlasRun = 0;
+  const loadAtlas = () => { if (atlasLoading) return; atlasLoading = true; const run = ++atlasRun;
+    for (let p = 0; p < PAGES; p++) { const im = new Image(); im.onload = () => { if (run !== atlasRun) return; for (const [k, e] of Object.entries(ATLAS)) if (e[0] === p) { const c = R846Memory.region(im, e[1], e[2], e[3], e[4]); IMG['r107_' + k] = c; } }; im.src = SRC('atlas_' + p); } };
+  const loadGround = id => { const k = 'r107g_' + id; if (IMG[k] || loadGround[k]) return; const im = loadGround[k] = new Image(); im.onload = () => { if (loadGround[k] === im) IMG[k] = im; }; im.src = SRC('g_' + id); };
+  R846Memory.onLeave(name => {
+    for (const cache of [LKS, ASH, PSH]) for (const key in cache) delete cache[key];
+    if (atlasLoading && !TMAPS[name]?.r107) {
+      atlasLoading = false; atlasRun++;
+      for (const k in ATLAS) delete IMG['r107_' + k];
+    }
+    for (const key of Object.keys(loadGround)) if (key !== 'r107g_' + TMAPS[name]?.r107) {
+      if (IMG[key] === loadGround[key]) delete IMG[key];
+      R846Memory.drop(loadGround[key]); delete loadGround[key];
+    }
+  });
   // ---- R117：地下一层的守卫弟子、小怪（Codex 画的战斗立绘 + 地图站姿 / 4 帧原地循环）和私牢救人 ----
   const M117 = {"xguard1": {"name": "持刀看守", "battle": [455, 640], "stand": [105, 230]}, "xguard2": {"name": "持幡符修", "battle": [419, 640], "stand": [91, 230]}, "xguard3": {"name": "巡夜弟子", "battle": [522, 640], "stand": [93, 230]}, "xbat": {"name": "血纹蝙蝠", "battle": [1002, 560], "fw": 146, "fh": 96}, "xwraith": {"name": "锁链怨灵", "battle": [815, 560], "fw": 151, "fh": 108}, "xspider": {"name": "洞穴石蛛", "battle": [1110, 560], "fw": 148, "fh": 90}};
   for (const k of [/* e_x* 战斗图已换 R175（r175_mobs.js 载），旧图不再载 */ 'n_xguard1', 'n_xguard2', 'n_xguard3', 'bg_cellar_b1', 'bg_cellar_b2']) { const im = new Image(); im.onload = () => { IMG[k] = im; }; im.src = SRC(k); }
@@ -148,7 +159,7 @@
   for (const k of ['xbat', 'xwraith', 'xspider']) { const im = new Image(); im.src = SRC('mm_' + k); MM[k] = { im, cv: [] }; }
   setInterval(() => { const t = performance.now() / 1000;
     for (const k in MM) { const { im, cv } = MM[k], A = M117[k]; if (!im.complete || !im.naturalWidth) continue; const f = Math.floor(t * (k === 'xwraith' ? 5 : 8)) % 4;
-      if (!cv[f]) { const c = document.createElement('canvas'); c.width = A.fw; c.height = A.fh; c.getContext('2d').drawImage(im, f * A.fw, 0, A.fw, A.fh, 0, 0, A.fw, A.fh); cv[f] = c; } IMG['mm_' + k] = cv[f]; } }, 60);
+      if (!cv[f]) { const c = R846Memory.region(im, f * A.fw, 0, A.fw, A.fh); cv[f] = c; } IMG['mm_' + k] = cv[f]; } }, 60);
   if (typeof MOB_DB === 'object') Object.assign(MOB_DB, {
     xbat: { key: 'e_xbat', mkey: 'mm_xbat', name: '血纹蝙蝠', hp: 420, atk: 44, def: 8, spd: 16, h: 255, mh: 62, xie: true },
     xwraith: { key: 'e_xwraith', mkey: 'mm_xwraith', name: '锁链怨灵', hp: 560, atk: 50, def: 10, spd: 11, h: 255, mh: 96, xie: true },
@@ -176,7 +187,7 @@
     const lvb = 3 + Math.max(0, S.hero.lv - 10) * .3;
     const ens = p.guards.map((g, j) => makeEnemy('xguard' + ((i + j) % 3 + 1), lvb)); ens.push(makeEnemy(['xbat', 'xwraith', 'xspider'][i % 3], lvb));
     S.flash = .5; S.flashColor = '#fff'; await sleep(120); await fadeOut(180);
-    const pr = startBattle({ title: '地下一层 · 私牢', bg: 'bg_cellar_b1', enemies: ens, flee: false }); await fadeIn(220); const win = await pr;
+    const pr = startBattle({ title: '地下一层 · 私牢', exp:Math.round(ens.reduce((s,e)=>s+Math.round(e.maxhp/6),0)/4), bg: 'bg_cellar_b1', enemies: ens, flee: false }); await fadeIn(220); const win = await pr;
     S.scene = drawMap;
     if (win && win !== 'flee') { S.flags = S.flags || {}; S.flags[gk] = 1;
       world.actors = world.actors.filter(a => !(a.npc && p.guards.some(g => Math.abs(a.x - g[0]) < 3 && Math.abs(a.y - g[1]) < 3)));
@@ -250,11 +261,11 @@
     if (d.fm) { const F = d.fm, st = () => (S.flags && S.flags[F.flag]) || 0, put = v => { S.flags = S.flags || {}; S.flags[F.flag] = v; S.flash = .45; S.flashColor = '#ff5a48'; };
       const at = (x, y) => [x / 64 - .5, y / 64 - .8], [c1, r1] = at(...F.trig), [c2, r2] = at(...F.eye);
       const done = () => say('', '巨石已从中裂开，石阶一路往地下去。');
-      def.npcs.push({ key: 'none', c: c1, r: r1, name: '', hidden: true, h: 150, talk: async () => {
+      def.npcs.push({ key: 'none', c: c1, r: r1, name: '巨石残纹', hidden: true, mark: () => st() === 0, h: 100, talk: async () => {
         const v = st(); if (v === 0) { await say('', '巨石上刻着一道残旧的纹路，像字又不像字。'); await say('', '指尖刚触到石面，残纹里忽然渗出血光——一道封印在巨石上显了形。'); put(1); }
         else if (v === 1) await say('', '血印在石上一明一暗。阵眼……似乎偏在巨石左侧。'); else await done(); } });
-      def.npcs.push({ key: 'none', c: c2, r: r2, name: '', hidden: true, h: 150, talk: async () => {
-        const v = st(); if (v === 0) await say('', '一块灰白的岩石，石脚生着青苔。');
+      def.npcs.push({ key: 'none', c: c2, r: r2, name: '巨石阵眼', hidden: true, mark: () => st() === 1, h: 100, talk: async () => {
+        const v = st(); if (v === 0) { await say('', '一块灰白的岩石，石脚生着青苔。'); toast('先调查右侧的巨石残纹', 2600); }
         else if (v === 1) { if (window.R197CH4 && !(await R197CH4.eye())) return; await say('', '找准阵眼，一击而下——血印寸寸崩散，巨石从中裂开，露出往下的石阶。'); put(2); } else await done(); } });
       for (const e of def.exits) if (e.to === PFX + F.exit) { const c0 = e.cond; e.cond = () => st() >= 2 && c0(); delete e.msg; } }
     for (const [x, y, lines] of d.nt || []) def.npcs.push({ key: 'none', c: x / 64 - .5, r: y / 64 - .8, name: '', hidden: true, h: 150, talk: async () => { for (const l of lines) await say('', l); } });   // 可调查的地方（只有旁白）
@@ -287,7 +298,7 @@
       if (typeof ITEM_DB === 'object' && !ITEM_DB.c_foxtail) ITEM_DB.c_foxtail = { name: '雪狐尾坠', slot: 'acc', spd: 2, def: 3, maxmp: 30, desc: '胡娘子拈下一缕狐尾毛编成的坠子，带着淡淡的桂花香' };
       try { const im = new Image(); im.onload = () => { if (window.R66_NPC) R66_NPC.IM.visitor_woman = im; }; im.src = SRC('v_woman'); } catch (e) {}   // 她走路用集市那套藕紫长裙的访客行走图
       // R119：胡娘子对话立绘（戒备 / 哀 / 笑 / 现形 四格一张）、三尾白狐战斗模型、白狐幼崽原地小动画
-      { const im = new Image(); im.onload = () => { for (let i = 0; i < 4; i++) { const c = document.createElement('canvas'); c.width = 512; c.height = 768; c.getContext('2d').drawImage(im, i * 512, 0, 512, 768, 0, 0, 512, 768); IMG['p_hn_' + i] = c; } }; im.src = SRC('p_huniang');
+      { const im = new Image(); im.onload = () => { for (let i = 0; i < 4; i++) { const c = R846Memory.region(im, i * 512, 0, 512, 768); IMG['p_hn_' + i] = c; } }; im.src = SRC('p_huniang');
         if (typeof SPEAKERS === 'object') { SPEAKERS['胡娘子'] = { p: 'p_hn_0', color: '#e4c8ff' }; [['哀', 1], ['笑', 2], ['现形', 3]].forEach(([n, i]) => { SPEAKERS['胡娘子·' + n] = { p: 'p_hn_' + i, name: '胡娘子', color: '#e4c8ff' }; }); }
         // R125 定稿：悬空三尾三姿态（08 常态逆焰探爪 / 03 施法三焰镇阵 / 07 受击现形莲火摄心）一张三格，同一地面锚点，受击和起手时整张换姿态
         const fx = new Image(); fx.onload = () => { const cw = fx.width / 3, ch = fx.height; ['e_fox3', 'e_fox3_cast', 'e_fox3_hurt'].forEach((k, i) => { const c = document.createElement('canvas'); c.width = cw; c.height = ch; c.getContext('2d').drawImage(fx, i * cw, 0, cw, ch, 0, 0, cw, ch); IMG[k] = c; }); }; fx.src = SRC('e_fox3');
@@ -487,7 +498,7 @@
       p_fth: ['方天恒', '#e9d3a3', ['', '喜', '忧'], F3], p_fhr: ['方浩然', '#d6e6ee', ['', '笑', '惊'], F3], p_fys: ['飞云宗少爷', '#a9cbff', ['', '惊', '伤'], F3], p_auc: ['女拍卖师', '#f2bfdc', ['', '惊', '正'], F3],
       p_jzl: ['结账老者', '#e2d8c2', ['', '惊', '揖'], F3], p_lcg: ['林沧', '#c3e2d2', ['', '正', '惊'], F3], p_hpl: ['黑袍老者', '#c9a6ff', ['', '笑', '怒'], F3], p_qgr: ['小乞丐', '#f0e2c4', ['', '哭', '笑'], F3] };
     for (const k in P3) { const [nm, col, ex, fc] = P3[k], im = new Image();
-      im.onload = () => { for (let i = 0; i < 3; i++) { const c = document.createElement('canvas'); c.width = 512; c.height = 768; c.getContext('2d').drawImage(im, i * 512, 0, 512, 768, 0, 0, 512, 768); IMG[k + '_' + i] = c; } };
+      im.onload = () => { for (let i = 0; i < 3; i++) { const c = R846Memory.region(im, i * 512, 0, 512, 768); IMG[k + '_' + i] = c; } };
       im.src = SRC(k);
       if (typeof SPEAKERS === 'object') ex.forEach((n, i) => { const id = nm + (n ? '·' + n : ''); SPEAKERS[id] = Object.assign({}, SPEAKERS[nm] || {}, { p: k + '_' + i, color: (SPEAKERS[nm] && SPEAKERS[nm].color) || col }, n ? { name: nm } : {}); });
       if (typeof MEDAL_FACE === 'object') fc.forEach(([fx, fy], i) => { MEDAL_FACE[k + '_' + i] = { fx, fy, span: .4 }; }); }
@@ -566,7 +577,7 @@
         for (const l of f.pre || []) await say('', l);
         const lvb = 2 + Math.max(0, S.hero.lv - 8) * .3, ens = f.enemies.map((k, i) => k === 'ghost' && typeof ghostUnit === 'function' ? ghostUnit(i) : makeEnemy(k, lvb));
         S.flash = .45; S.flashColor = '#cfe6ff'; await sleep(120); await fadeOut(200);
-        const pr = startBattle({ title: f.title, bg: (D.mobs && D.mobs.bg) || 'bg_youying', enemies: ens, exp: 120, gold: 90 }); await fadeIn(220); const win = await pr;
+        const pr = startBattle({ title: f.title, bg: (D.mobs && D.mobs.bg) || 'bg_youying', enemies: ens, exp: 30, gold: 90 }); await fadeIn(220); const win = await pr;
         S.scene = drawMap; if (win && win !== 'flee') { S.flags = S.flags || {}; S.flags[f.flag] = 1; await say('', '魂影散了。树枝上只剩一截空荡荡的衣袖。'); } else partyRevive(.3);
         world.locked = false; }, true, false); }
     return r; })(tileSetMap);

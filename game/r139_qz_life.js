@@ -947,8 +947,7 @@
   try { for (const ch in PWHO) for (const n of PWHO[ch]) for (const e in PEX) { const k = n + '·' + PEX[e]; if (PIDX[ch + '_' + e] != null && !SPEAKERS[k]) SPEAKERS[k] = { name: n === '管家' ? '松伯' : n, color: PCOL[ch] }; } } catch (e) {}
   const PI = new Image();
   PI.onload = () => { try {
-    for (const k in PIDX) { const i = PIDX[k], c = document.createElement('canvas'); c.width = PW; c.height = PH;
-      c.getContext('2d').drawImage(PI, (i % 8) * PW, Math.floor(i / 8) * PH, PW, PH, 0, 0, PW, PH); IMG['p_r142_' + k] = c;
+    for (const k in PIDX) { const i = PIDX[k], c = R846Memory.region(PI, (i % 8) * PW, Math.floor(i / 8) * PH, PW, PH); IMG['p_r142_' + k] = c;
       if (typeof MEDAL_FACE === 'object') MEDAL_FACE['p_r142_' + k] = { fx: .5, fy: k.startsWith('servant') ? .15 : k.startsWith('steward') ? .17 : .16, span: k.startsWith('steward') ? .26 : .24 }; }
     for (const ch in PWHO) for (const n of PWHO[ch]) {
       // 基础名字固定用新立绘（R135 的旧立绘晚载好也不会再把它换回去）

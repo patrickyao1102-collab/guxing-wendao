@@ -44,12 +44,7 @@
   // 按招（battle.curSk）乘：各招的演出代码里写死的系数不用一处处改
   const HERO_MUL = { tanlang: 1.5, jueying: 6.0 / 4.6, duopo: 1.75 };
   const ALLY_MUL = { qunxing: 0.50 / 0.42 };
-  dmgCalc = (orig => function (att, def, mult = 1, critRate) {
-    try { const b = typeof battle !== 'undefined' && battle, k = b && b.curSk;
-      if (k && att && att.side === 'hero' && def && def.side === 'enemy') { const M = att.ally ? ALLY_MUL : HERO_MUL; if (M[k]) mult *= M[k]; } } catch (e) {}
-    return orig.call(this, att, def, mult, critRate);
-  })(dmgCalc);
-
+  // R854 按角色和段数取最终倍率。
   // ---------- 5) 描述：写实际威力 ----------
   // 第一重的威力（每个敌人吃到的，多段招合起来算）；第 N 重 × (1 + 0 / .15 / .30 / .45 / .60)
   const POW = { dianxing: 175, xingluo2: 150, pojun: 90, xingluo: 150, xingyun: 150, tanlang: 450, jueying: 600, duopo: 700, qunxing: 150, shaxing: 270, tunshi: 185 };

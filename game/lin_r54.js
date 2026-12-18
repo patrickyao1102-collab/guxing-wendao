@@ -7,7 +7,7 @@
   // ---- 图片 ----
   const ld = (k, src) => { const im = new Image(); im.onload = () => { IMG[k] = im; }; im.src = src; };
   for (const id of IDS) { ld('cx2g_' + id, 'cx2/g_' + id + '.webp'); for (const o of CXB2[id].objs) o.img = 'cx2_' + o.img_id; }
-  { const im = new Image(); im.onload = () => { for (const [k, e] of Object.entries(D.atlas.map)) { const c = document.createElement('canvas'); c.width = e[3]; c.height = e[4]; c.getContext('2d').drawImage(im, e[1], e[2], e[3], e[4], 0, 0, e[3], e[4]); IMG['cx2_' + k] = c; } }; im.src = 'cx2/r54_atlas_0.webp'; }
+  { const im = new Image(); im.onload = () => { for (const [k, e] of Object.entries(D.atlas.map)) { const c = R846Memory.region(im, e[1], e[2], e[3], e[4]); IMG['cx2_' + k] = c; } }; im.src = 'cx2/r54_atlas_0.webp'; }
   // ---- 青阳镇：林府正厅 → 仪门（碰撞同步）----
   const Q = CXB2.qingyang;
   if (Q) { const i = Q.objs.findIndex(o => o.uid === 'lin_main_hall_39'); if (i >= 0) Q.objs[i] = Object.assign({}, D.gate, { img: 'cx2_' + D.gate.img_id }); if (D.qyBlocked && D.qyBlocked.length === Q.blocked.length) { const TB = TMAPS.qy_town && TMAPS.qy_town.baked; if (TB && TB !== Q && TB.blocked && TB.blocked.length === Q.blocked.length) { const a = TB.blocked.split(''); for (let i = 0; i < a.length; i++) if (D.qyBlocked[i] !== Q.blocked[i]) a[i] = D.qyBlocked[i]; TB.blocked = a.join(''); } Q.blocked = D.qyBlocked; } }

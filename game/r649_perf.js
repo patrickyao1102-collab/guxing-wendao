@@ -60,7 +60,8 @@
         const s = String(v);
         if (!/^(data:|blob:)/.test(s)) { const f = ownerOf(); if (early) R.own[f] = (R.own[f] || 0) + 1;
           if (STAT) { const im = this; im.addEventListener('load', () => { R.px[f] = (R.px[f] || 0) + im.naturalWidth * im.naturalHeight; }, { once: true }); }
-          if (OWN[f] && (early || ANYTIME(f)) && !match(f, curMap())) {
+          // 大亭冷读时铸剑师已在画面内，只放行他本次请求的那张贴图。
+          if (s!=='r156/spirit_swordsmith.webp' && OWN[f] && (early || ANYTIME(f)) && !match(f, curMap())) {
             if (this.__q) { const i = this.__q.indexOf(this); if (i >= 0) this.__q.splice(i, 1); }
             this.__r649 = f; this.__q = HOLD; this.__qv = s; HOLD.push(this); (BY[f] = BY[f] || []).push(this); R.held++; return; } }
       }
@@ -85,7 +86,12 @@
     // 每次都扫一遍：后来才暂缓的（比如在别的图上又预载了一批）进这张图时也要放行
     let n = 0; for (const f in BY) if (match(f, m)) for (const im of BY[f]) if (im.__q === HOLD) { release(im); w.list.push(im); n++; }
     if (n && performance.now() - w.t0 > 20000) w.t0 = performance.now();   // 隔了一阵又放行了新的：重新给 20 秒
-    R.maps[m] = w.list.length; return w; }
+    if (n) {
+      for (const f in BY) if (match(f,m)) BY[f] = BY[f].filter(im => im.__q === HOLD);
+      R.maps[m] = (R.maps[m] || 0) + n;
+    }
+    if (w.list.length) w.list = w.list.filter(im => !im.complete || im.__q);
+    return w; }
   const fracOf = m => { const w = openMap(m); if (!w || !w.list.length) return 1; if (performance.now() - w.t0 > 20000) return 1;
     let ok = 0; for (const im of w.list) if (im.complete && !im.__q) ok++; return ok / w.list.length; };
   const hook = () => { const o = window.MAP_EXTRA_READY; if (o && o.__r649) return;

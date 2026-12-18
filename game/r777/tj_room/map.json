@@ -1,0 +1,293 @@
+{
+ "version": 2,
+ "mapId": "tj_room",
+ "name": "叶孤星居室",
+ "w": 1088,
+ "h": 816,
+ "x0": 0,
+ "y0": 0,
+ "ground": "ground.webp",
+ "night": "night.webp",
+ "glow": "glow.webp",
+ "objects": [
+  {
+   "id": "canopy_bed",
+   "uid": "r777_tj_room_0",
+   "match": {
+    "uid": "room-r6-heir_bed-1",
+    "id": "canopy_bed",
+    "x": 55.2,
+    "y": 125,
+    "w": 289,
+    "h": 238.8
+   },
+   "x": 57,
+   "y": 161,
+   "w": 278,
+   "h": 203,
+   "sy": 361.2,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    3,
+    3,
+    278,
+    203
+   ]
+  },
+  {
+   "id": "bedroom_jade_rug_r6",
+   "uid": "r777_tj_room_1",
+   "match": {
+    "uid": "room-r6-jade_rug-0",
+    "id": "bedroom_jade_rug_r6",
+    "x": 34,
+    "y": 621.3,
+    "w": 374,
+    "h": 109.6
+   },
+   "x": 34,
+   "y": 621,
+   "w": 374,
+   "h": 110,
+   "sy": 2.842170943040401e-14,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    287,
+    3,
+    374,
+    110
+   ]
+  },
+  {
+   "id": "bookshelf_tall_a",
+   "uid": "r777_tj_room_2",
+   "match": {
+    "uid": "room-r6-bookcase-3",
+    "id": "bookshelf_tall_a",
+    "x": 646,
+    "y": 90.1,
+    "w": 161.5,
+    "h": 237.2
+   },
+   "x": 646,
+   "y": 90,
+   "w": 162,
+   "h": 237,
+   "sy": 324.7,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    667,
+    3,
+    162,
+    237
+   ]
+  },
+  {
+   "id": "bedroom_silk_screen_r6",
+   "uid": "r777_tj_room_3",
+   "match": {
+    "uid": "room-r6-silk_screen-4",
+    "id": "bedroom_silk_screen_r6",
+    "x": 340,
+    "y": 339.1,
+    "w": 187,
+    "h": 183.6
+   },
+   "x": 340,
+   "y": 339,
+   "w": 187,
+   "h": 184,
+   "sy": 520.2,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    835,
+    3,
+    187,
+    184
+   ]
+  },
+  {
+   "id": "tea_sect_jade_r54",
+   "uid": "r777_tj_room_4",
+   "match": {
+    "uid": "room-r6-tea_set-8",
+    "id": "tea_sect_jade_r54",
+    "x": 63.8,
+    "y": 592.6,
+    "w": 314.5,
+    "h": 118
+   },
+   "x": 64,
+   "y": 593,
+   "w": 315,
+   "h": 118,
+   "sy": 707.9999999999999,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1028,
+    3,
+    315,
+    118
+   ]
+  },
+  {
+   "id": "plain_cabinet",
+   "uid": "r777_tj_room_5",
+   "match": {
+    "uid": "room-r6-wardrobe-2",
+    "id": "plain_cabinet",
+    "x": 864.9,
+    "y": 146.2,
+    "w": 165.8,
+    "h": 181
+   },
+   "x": 895,
+   "y": 135,
+   "w": 145,
+   "h": 195,
+   "sy": 329,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1349,
+    3,
+    145,
+    195
+   ]
+  },
+  {
+   "id": "bedroom_potted_bamboo_r6",
+   "uid": "r777_tj_room_6",
+   "match": {
+    "uid": "room-r6-potted_bamboo-7",
+    "id": "bedroom_potted_bamboo_r6",
+    "x": 503.2,
+    "y": 266.1,
+    "w": 98.6,
+    "h": 148.8
+   },
+   "x": 535,
+   "y": 243,
+   "w": 99,
+   "h": 149,
+   "sy": 389.3,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    1500,
+    3,
+    99,
+    149
+   ]
+  },
+  {
+   "id": "bedroom_standing_lamp_r6",
+   "uid": "r777_tj_room_7",
+   "match": {
+    "uid": "room-r6-standing_lamp-11",
+    "id": "bedroom_standing_lamp_r6",
+    "x": 816.9,
+    "y": 176.8,
+    "w": 40.8,
+    "h": 182.8
+   },
+   "x": 856,
+   "y": 193,
+   "w": 50,
+   "h": 130,
+   "sy": 322,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    218,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "bedroom_standing_lamp_r6",
+   "uid": "r777_tj_room_8",
+   "match": {
+    "uid": "room-r6-standing_lamp-10",
+    "id": "bedroom_standing_lamp_r6",
+    "x": 9.4,
+    "y": 210.8,
+    "w": 40.8,
+    "h": 182.8
+   },
+   "x": 7.5,
+   "y": 280,
+   "w": 47,
+   "h": 123,
+   "sy": 401,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    326,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "bedroom_standing_lamp_r6",
+   "uid": "r777_tj_room_9",
+   "match": {
+    "uid": "room-r6-standing_lamp-12",
+    "id": "bedroom_standing_lamp_r6",
+    "x": 1003.9,
+    "y": 389.3,
+    "w": 40.8,
+    "h": 182.8
+   },
+   "x": 1002,
+   "y": 432,
+   "w": 50,
+   "h": 131,
+   "sy": 562,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    218,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "bedroom_standing_lamp_r6",
+   "uid": "r777_tj_room_10",
+   "match": {
+    "uid": "room-r6-standing_lamp-13",
+    "id": "bedroom_standing_lamp_r6",
+    "x": 428.4,
+    "y": 555.9,
+    "w": 40.8,
+    "h": 182.8
+   },
+   "x": 419,
+   "y": 578,
+   "w": 58,
+   "h": 152,
+   "sy": 729,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    326,
+    2,
+    104,
+    280
+   ]
+  }
+ ],
+ "remove": [],
+ "fx": [],
+ "notes": "保留床、窗、书桌、服丹、夜铸与剧情走位。屏风按脚线遮挡。 案上油灯和窗户仍由原事件绘制，保留开闭状态。",
+ "nightBlend": "multiply"
+}

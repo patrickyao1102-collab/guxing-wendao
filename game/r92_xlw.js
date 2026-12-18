@@ -112,7 +112,7 @@
     await play(Pc, ts, (e, u) => {
       if (!u || !u.alive || !dmgHit(e)) return;
       const now = performance.now(); if (e.fin ? now - lastBoom > 120 : now - lastHit > 90) { if (e.fin) lastBoom = now; else lastHit = now; playSnd(e.fin ? 'sfx_boom' : 'sfx_hit', e.fin ? .8 : .4); }
-      const share = mult / (cnt.get(e.slot) || 1), r = dmgCalc(Pc, u, share, .1); let d = r.d;
+      const share = mult / (cnt.get(e.slot) || 1), r = R854.star(Pc,u,cnt.get(e.slot)||1,mult); let d = r.d;
       // 借力那一战（sunKill）：齐落之前别把敌人打死，留到最后七颗一起收
       if (!e.fin && battle.cfg && battle.cfg.sunKill) d = Math.min(d, Math.max(0, Math.ceil(u.hp) - 1));
       if (d > 0) applyDamage(u, d, e.fin ? r.crit : false);

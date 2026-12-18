@@ -1,0 +1,462 @@
+{
+ "version": 2,
+ "mapId": "qingzhu_garden2",
+ "name": "青竹菜园",
+ "w": 2368,
+ "h": 2496,
+ "x0": 0,
+ "y0": 0,
+ "ground": "ground.webp",
+ "night": "shade22.webp",
+ "glow": "light22.webp",
+ "objects": [
+  {
+   "id": "r175g2_e_house",
+   "uid": "r777_qingzhu_garden2_0",
+   "match": {
+    "uid": null,
+    "id": "r175g2_e_house",
+    "x": 1829,
+    "y": 1379,
+    "w": 430,
+    "h": 264
+   },
+   "x": 1829,
+   "y": 1379,
+   "w": 430,
+   "h": 264,
+   "sy": 1638.0037000000002,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    3,
+    3,
+    430,
+    264
+   ]
+  },
+  {
+   "id": "lamp",
+   "uid": "r777_qingzhu_garden2_1",
+   "match": null,
+   "x": 990.5,
+   "y": 890,
+   "w": 37,
+   "h": 97,
+   "sy": 986,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    434,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "lamp",
+   "uid": "r777_qingzhu_garden2_2",
+   "match": null,
+   "x": 1312,
+   "y": 899,
+   "w": 32,
+   "h": 86,
+   "sy": 984,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    434,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "lamp",
+   "uid": "r777_qingzhu_garden2_3",
+   "match": null,
+   "x": 2046.5,
+   "y": 1128,
+   "w": 31,
+   "h": 85,
+   "sy": 1265,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    326,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "pend",
+   "uid": "r777_qingzhu_garden2_4",
+   "match": null,
+   "x": 1846,
+   "y": 1498,
+   "w": 46,
+   "h": 90,
+   "sy": 1659,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    542,
+    286,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "rim22_溪石",
+   "uid": "r22_rim_0",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3842,
+    282,
+    80,
+    40
+   ],
+   "flat": true,
+   "x": 967,
+   "y": 956,
+   "w": 82,
+   "h": 41,
+   "sy": 999,
+   "flip": false
+  },
+  {
+   "id": "rim22_溪鸢尾",
+   "uid": "r22_rim_1",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3924,
+    282,
+    32,
+    37
+   ],
+   "flat": true,
+   "x": 948,
+   "y": 930,
+   "w": 44,
+   "h": 51,
+   "sy": 983,
+   "flip": false
+  },
+  {
+   "id": "rim22_溪石",
+   "uid": "r22_rim_2",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3842,
+    282,
+    80,
+    40
+   ],
+   "flat": true,
+   "x": 1286,
+   "y": 950,
+   "w": 84,
+   "h": 42,
+   "sy": 994,
+   "flip": false
+  },
+  {
+   "id": "rim22_玉露草",
+   "uid": "r22_rim_3",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3803,
+    282,
+    37,
+    42
+   ],
+   "flat": true,
+   "x": 1196,
+   "y": 1087,
+   "w": 36,
+   "h": 41,
+   "sy": 1130,
+   "flip": false
+  },
+  {
+   "id": "rim22_蝶汀鸢尾",
+   "uid": "r22_rim_4",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    2580,
+    282,
+    183,
+    79
+   ],
+   "flat": true,
+   "x": 1338,
+   "y": 955,
+   "w": 84,
+   "h": 36,
+   "sy": 993,
+   "flip": false
+  },
+  {
+   "id": "rim22_山蕨",
+   "uid": "r22_rim_5",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3169,
+    282,
+    82,
+    61
+   ],
+   "flat": true,
+   "x": 1331,
+   "y": 941,
+   "w": 48,
+   "h": 36,
+   "sy": 979,
+   "flip": false
+  },
+  {
+   "id": "rim22_溪石",
+   "uid": "r22_rim_6",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3842,
+    282,
+    80,
+    40
+   ],
+   "flat": true,
+   "x": 2152,
+   "y": 262,
+   "w": 80,
+   "h": 40,
+   "sy": 304,
+   "flip": false
+  },
+  {
+   "id": "rim22_溪鸢尾",
+   "uid": "r22_rim_7",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3924,
+    282,
+    32,
+    37
+   ],
+   "flat": true,
+   "x": 2154,
+   "y": 274,
+   "w": 36,
+   "h": 42,
+   "sy": 318,
+   "flip": false
+  },
+  {
+   "id": "rim22_银芒草",
+   "uid": "r22_rim_8",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3253,
+    282,
+    78,
+    58
+   ],
+   "flat": true,
+   "x": 2208.5,
+   "y": 267,
+   "w": 61,
+   "h": 45,
+   "sy": 314,
+   "flip": false
+  },
+  {
+   "id": "rim22_岩间白花",
+   "uid": "r22_rim_9",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    1836,
+    282,
+    184,
+    93
+   ],
+   "flat": true,
+   "x": 2144.5,
+   "y": 643,
+   "w": 113,
+   "h": 57,
+   "sy": 702,
+   "flip": false
+  },
+  {
+   "id": "rim22_溪鸢尾",
+   "uid": "r22_rim_10",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3924,
+    282,
+    32,
+    37
+   ],
+   "flat": true,
+   "x": 2129.5,
+   "y": 657,
+   "w": 35,
+   "h": 40,
+   "sy": 699,
+   "flip": false
+  },
+  {
+   "id": "rim22_山径野花",
+   "uid": "r22_rim_11",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    1626,
+    282,
+    208,
+    105
+   ],
+   "flat": true,
+   "x": 830,
+   "y": 1012,
+   "w": 76,
+   "h": 38,
+   "sy": 1052,
+   "flip": false
+  },
+  {
+   "id": "rim22_山蕨",
+   "uid": "r22_rim_12",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3169,
+    282,
+    82,
+    61
+   ],
+   "flat": true,
+   "x": 1839.5,
+   "y": 1630,
+   "w": 47,
+   "h": 35,
+   "sy": 1667,
+   "flip": false
+  },
+  {
+   "id": "rim22_白野花",
+   "uid": "r22_rim_13",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3333,
+    282,
+    79,
+    55
+   ],
+   "flat": true,
+   "x": 2209.5,
+   "y": 1635,
+   "w": 65,
+   "h": 45,
+   "sy": 1682,
+   "flip": false
+  }
+ ],
+ "remove": [],
+ "fx": [
+  {
+   "type": "loop",
+   "file": "fx0.webp",
+   "x": 1094,
+   "y": 0,
+   "w": 151,
+   "h": 482,
+   "fw": 65,
+   "fh": 207,
+   "cols": 21,
+   "n": 128,
+   "fps": 32,
+   "plane": "ground",
+   "blend": "screen",
+   "phase": 0
+  },
+  {
+   "type": "loop",
+   "file": "fx1.webp",
+   "x": 1094,
+   "y": 478,
+   "w": 151,
+   "h": 488,
+   "fw": 65,
+   "fh": 210,
+   "cols": 21,
+   "n": 128,
+   "fps": 32,
+   "plane": "ground",
+   "blend": "screen",
+   "phase": 0
+  },
+  {
+   "type": "loop",
+   "file": "fx2.webp",
+   "x": 1094,
+   "y": 1139,
+   "w": 151,
+   "h": 431,
+   "fw": 65,
+   "fh": 185,
+   "cols": 20,
+   "n": 128,
+   "fps": 32,
+   "plane": "ground",
+   "blend": "screen",
+   "phase": 0
+  },
+  {
+   "type": "loop",
+   "file": "fx3.webp",
+   "x": 1094,
+   "y": 1565,
+   "w": 151,
+   "h": 432,
+   "fw": 65,
+   "fh": 186,
+   "cols": 20,
+   "n": 128,
+   "fps": 32,
+   "plane": "ground",
+   "blend": "screen",
+   "phase": 0
+  },
+  {
+   "type": "loop",
+   "file": "fx4.webp",
+   "x": 1094,
+   "y": 1989,
+   "w": 151,
+   "h": 506,
+   "fw": 65,
+   "fh": 218,
+   "cols": 21,
+   "n": 128,
+   "fps": 32,
+   "plane": "ground",
+   "blend": "screen",
+   "phase": 0
+  }
+ ],
+ "notes": "现行菜园。保留开荒、摆放、作物、四闸、水车和禽院。测试未建设与已有布置的旧档。 保留 r175g2 的原水车、槽水、渠道、闸门和玩家田块。新增细流只覆盖常流水面，不得把原静态桥面和动态水一起替掉。",
+ "nightBlend": "multiply"
+}

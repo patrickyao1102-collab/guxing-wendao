@@ -65,7 +65,7 @@
         for (const l of T.pre) await say('', l);
         S.flash = .45; S.flashColor = '#cfe6ff'; await sleep(120); await fadeOut(200);
         const ens = [ghostBoss(T), typeof ghostUnit === 'function' ? ghostUnit(0) : makeEnemy('ghost', 2)];
-        const pr = startBattle({ title: T.title, bg: 'bg_youying', enemies: ens, exp: 160, gold: 120, boss: true }); await fadeIn(220); const win = await pr;
+        const pr = startBattle({ title: T.title, bg: 'bg_youying', enemies: ens, exp: 40, gold: 120, boss: true }); await fadeIn(220); const win = await pr;
         S.scene = drawMap;
         if (win && win !== 'flee') { F()[T.flag] = 1; st().n = Math.min(2, st().n + 1); for (const [w, t] of T.after) await say(w, t);
           toast('支线 · ' + Q.name + '　' + st().n + ' / 2' + (st().n >= 2 ? '（完成，回南口找守林老人）' : ''), 2800); }

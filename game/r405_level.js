@@ -47,7 +47,7 @@
   // 妖王、头目
   try { const YW = window.R370_YW; if (YW && !done.has(YW)) { done.add(YW); for (const y of YW) conv(y, 'lv'); } } catch (e) {}
   // 各图的妖物等级
-  const fixMaps = () => { try { for (const k of Object.keys(TMAPS)) { const m = TMAPS[k] && TMAPS[k].mobs, r = m && m.lvR; if (r && !done.has(r)) { done.add(r); for (let i = 0; i < r.length; i++) if (r[i] > 10) r[i] = C(r[i]); } } } catch (e) {} };   // 上限正好是 10 的（后山 8～10）不动：那是「比练气九重高一级」，新表上 10 级正是练气圆满
+  const fixMaps = () => { try { for (const k of Object.keys(TMAPS)) { const m = TMAPS[k] && TMAPS[k].mobs, r = m && m.lvR; if (r && !m.r855Zone && !done.has(r)) { done.add(r); for (let i = 0; i < r.length; i++) if (r[i] > 10) r[i] = C(r[i]); } } } catch (e) {} };   // 上限正好是 10 的（后山 8～10）不动：那是「比练气九重高一级」，新表上 10 级正是练气圆满
   fixMaps(); setTimeout(fixMaps, 3500);
   // 过图提示里讲等级的那两句
   try { const g = window.GX_TIPS && GX_TIPS.gameplay; if (g) { const rep = { '技能的领悟门槛按修为算：练气九重往上，便是凝丹一重': '一境十级：练气一重到九重是 1 到 9 级，10 级是练气圆满，11 级起是凝丹', '卷册在天剑集市 · 典籍阁有售；境界越高，阁里上新的书越多': '卷册在天剑集市 · 典籍阁有售；等级越高，阁里上新的书越多' };

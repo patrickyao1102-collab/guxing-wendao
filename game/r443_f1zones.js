@@ -18,11 +18,11 @@
     c: [[19, 1, [['bk_hero_huti', 1], ['h_mengtan', 2]]], [17, 13, [['f_dinghun', 1], ['h_huanhun', 1]]], [13, 5, [['m_thorn', 3], ['m_yanjing', 1], ['h_huanhun', 1]]], [3, 7, [['m_wx_jin', 2], ['m_wx_huo', 2], ['m_tooth', 2]]]] };
   // 药材（炼丹用，炼丹炉开了以后才用得上）和丹方
   try { const NEW = {
-      h_bahua: { name: '彼岸花蕊', cat: '药材', price: 0, sell: 40, desc: '彼岸花心里一缕金丝，捻碎了有一股冷香，能安神定魄。万妖塔一层才有。【炼丹的药材】' },
-      h_wangyou: { name: '忘忧草', cat: '药材', price: 0, sell: 30, desc: '长在花圃阴处的细叶草，揉一揉，心里的事就淡了几分。【炼丹的药材】' },
-      h_mengtan: { name: '梦昙露', cat: '药材', price: 0, sell: 60, desc: '梦昙一夜只开一回，花谢时留下一滴露，清冷透亮。【炼丹的药材】' },
-      h_huanhun: { name: '还魂草', cat: '药材', price: 0, sell: 120, desc: '叶背泛着淡淡的银光，传说能把将散的魂拉回来。珍稀。【炼丹的药材】' },
-      f_dinghun: { name: '丹方·定魂安魄丹', cat: '丹方', price: 0, sell: 0, desc: '一页墨迹发红的丹方：彼岸花蕊、还魂草同炉，炼成的丹能解入梦、定心神。丹方是长久的，炼丹炉开了以后照方就能炼。' } };
+      h_bahua: { name: '彼岸花蕊', cat: '药材', price: 0, sell: 40, desc: '彼岸花心里一缕金丝，捻碎了有一股冷香，能安神定魄。万妖塔一层才有。【炼丹的药材】炼丹炉将在丹霞堂开放。' },
+      h_wangyou: { name: '忘忧草', cat: '药材', price: 0, sell: 30, desc: '长在花圃阴处的细叶草，揉一揉，心里的事就淡了几分。【炼丹的药材】炼丹炉将在丹霞堂开放。' },
+      h_mengtan: { name: '梦昙露', cat: '药材', price: 0, sell: 60, desc: '梦昙一夜只开一回，花谢时留下一滴露，清冷透亮。【炼丹的药材】炼丹炉将在丹霞堂开放。' },
+      h_huanhun: { name: '还魂草', cat: '药材', price: 0, sell: 120, desc: '叶背泛着淡淡的银光，传说能把将散的魂拉回来。珍稀。【炼丹的药材】炼丹炉将在丹霞堂开放。' },
+      f_dinghun: { name: '丹方·定魂安魄丹', cat: '丹方', price: 0, sell: 0, desc: '一页墨迹发红的丹方：彼岸花蕊、还魂草同炉，炼成的丹能解入梦、定心神。炼丹炉将在丹霞堂开放。' } };
     for (const [k, v] of Object.entries(NEW)) if (!ITEM_DB[k]) ITEM_DB[k] = v; } catch (e) {}
   const CS = 40, TSZ = 240, ZS = ['a', 'b', 'c'], ZNAME = { a: '外苑', b: '中苑', c: '内苑' }, MAPN = z => 'wyt_f1' + z;
   const zoneOf = m => { const mm = /^wyt_f1([abc])$/.exec(m || ''); return mm ? mm[1] : null; };
@@ -88,7 +88,7 @@
     TMAPS[MAPN(z)] = { title: '彼岸花海 · ' + ZNAME[z] /* 作者 11-29 04:55：地图名叫「彼岸花海外苑 / 中苑 / 内苑」 */, name: MAPN(z), indoor: false, leaves: false, chests: CHEST[z].map(([cc, rr, items]) => ({ c: (cc + .5) * TSZ / 64 - .5, r: ((rr + .5) * TSZ + 50) / 64 - 1, items }))   /* 宝箱按 64 像素一格记 */, npcs, start: P(S0[0], S0[1]),
       baked: { ground: K(z, 'base'), w: M.w, h: M.h, cs: CS, cols, rows, blocked: bl.join(''), objs },
       // 明雷（作者 11-28 12:58：「不要暗雷，做明雷」）：地图上飘鬼火，碰到才开打。起点、首领台、传送阵附近不刷
-      mobs: { n: MOBN[z], get types() { return TXT.mobs.flat().filter((t, i, A) => A.indexOf(t) === i && typeof MOB_DB !== 'undefined' && MOB_DB[t]); }, bg: 'bg_tw1', lv: 4, lvR: [12, 13], tower: 1,
+      mobs: { n: MOBN[z], r855Zone:z, types:Object.keys(R855.zones[z].foes), bg: 'bg_tw1', lv: 4, lvR:R855.zones[z].lvR, tower: 1,
         zone: (c, r) => { const x = (c + .5) * CS, y = (r + .5) * CS, s0 = ctr(...START[z]); if (Math.hypot(x - s0[0], y - s0[1]) < 520) return false; if (z === 'c' && Math.hypot(x - BOSS_AT[0], y - BOSS_AT[1]) < 640) return false; for (const pd of PADS[z]) { const q = ctr(...pd.c); if (Math.hypot(x - q[0], y - q[1]) < 200) return false; } return true; } },
       exits: z === 'a' ? [{ x: Math.floor((10 * TSZ) / CS), y: rows - 1, w: Math.ceil(TSZ / CS), h: 1, to: BACK[0], at: [BACK[1], BACK[2]], face: 'down', label: '出塔' }] : [] };
     if (typeof MAP_ZOOM === 'object') MAP_ZOOM[MAPN(z)] = MAP_ZOOM.qingzhu_upper_pavilion || 1; }
@@ -159,6 +159,7 @@
       // 作者 11-29 04:18：「插画没看见，内苑外苑都没有」——换苑原来直接换图、不走载入画面；现在换到别的苑走 goMap，载入画面带这一苑的插画和来历
       if (tz !== z) { if (typeof goMap === 'function') await goMap(MAPN(tz), ...P(tx, ty), 'down'); else tileSetMap(MAPN(tz), ...P(tx, ty), 'down'); } else { pl.x = tx; pl.y = ty; world.cam = null; }
       const p2 = world.player; p2.x = tx; p2.y = ty; p2.hidden = false; MUST.on = true; MUST.x = tx; MUST.y = ty;
+      window.R779Tower?.sync(true);
       FX.arrive = { z: tz, x: tx, y: ty, t0: performance.now() + 150 }; await fadeIn(260);
       const T7 = ST(); T7.tpTold = T7.tpTold || {};
       if (p.decoy) { try { playSnd('sfx_claw', .5); } catch (e) {} S.flash = .35; S.flashColor = '#ff3a4a';
@@ -183,8 +184,8 @@
   spawnTileMob = (orig => function (T, def) { const n = world.mobs ? world.mobs.length : 0; const r = orig.apply(this, arguments);
     try { const a = world.mobs[world.mobs.length - 1]; if (def && def.mobs && def.mobs.tower && world.mobs.length > n && a && a.fire && a.fire.tier === 'red') { const [lo, hi] = def.mobs.lvR; a.fire.tier = 'blue'; a.fire.lv = lo + Math.floor(Math.random() * (hi - lo + 1)); } } catch (e) {} return r; })(spawnTileMob);
   async function encounter(z) { BUSY = true; world.locked = true; world.path = null; if (world.player) world.player.moving = false;
-    try { const set = TXT.mobs[Math.floor(Math.random() * TXT.mobs.length)]; S.flash = .5; S.flashColor = '#ff3a4a'; try { playSnd('sfx_claw', .6); } catch (e) {} await sleep(150); await fadeOut(200);
-      const pr = TOWER.fightMobs(1, set); await fadeIn(260); const win = await pr; S.scene = drawMap;
+    try { const pool = Object.keys(R855.zones[z].foes), set = [pool[0], pool[pool.length-1]]; S.flash = .5; S.flashColor = '#ff3a4a'; try { playSnd('sfx_claw', .6); } catch (e) {} await sleep(150); await fadeOut(200);
+      const pr = startBattle({title:TXT.title, bg:'bg_tw1', enemies:R855.group(z,set), tower:1, exp:100, gold:80}); await fadeIn(260); const win = await pr; S.scene = drawMap;
       if (!win) { partyRevive(.3); const p = world.player, [x, y] = ctr(...START[z]); p.x = x; p.y = y; MUST.on = true; MUST.x = x; MUST.y = y; toast('败下阵来……回到' + ZNAME[z] + '起点', 2600); }
       await fadeIn(240); } catch (e) { console.warn('R443 enc', e); } finally { BUSY = false; world.locked = false; } }
   // ---------- 照魂灯、花墙、遗物、首领 ----------

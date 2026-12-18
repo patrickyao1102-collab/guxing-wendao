@@ -50,11 +50,15 @@
   const trL = () => { const L = []; for (let f = 0; f < TR.n; f++) L.push(trP(f)); return L; };
   // 先庙祝全套，再转阶段和山神全套
   let okA = [false, false], okT = false;
-  function preload(fi) { if (!okA[0]) { if (!readyList(want(0, 'idle'))) return fi === 1 ? (okA[1] = readyForm(1)) : false; okA[0] = readyForm(0); }
-    if (okA[0]) { okT = okT || readyList(trL()); if (okT && !okA[1]) okA[1] = readyForm(1); }
-    return fi === 0 ? readyList(want(0, 'idle')) : okA[1] || readyList(want(1, 'idle')); }
-  // 进五层就先拉帧，进战不用等
-  setInterval(() => { try { if (!(okA[0] && okA[1] && okT) && window.world && /^wyt5_/.test(world.mapName || '')) preload(0); } catch (e) {} }, 1500);
+  function preload(fi) {
+    if (!okA[fi]) okA[fi] = readyForm(fi);
+    return okA[fi] || readyList(want(fi, 'idle'));
+  }
+  R846Memory.onBattleEnd(() => {
+    R846Memory.purge(IMR);
+    FXQ.length = 0; okA.fill(false); okT = false;
+  });
+
 
   const ST = u => u._r654s || (u._r654s = { form: 0, clip: 'idle', t0: now() - Math.random() * 2, last: null, pend: 0, trans: null });
   function play(u, k) { const s = ST(u), c = FM[s.form].clips[k]; if (!c) return 0; s.clip = k; s.t0 = now() + .5 / FPS; return c.n; }
@@ -110,7 +114,7 @@
   async function runTrans(u) { const s = ST(u), b = battle, st0 = b.state; b.state = 'r654'; FXQ.length = 0;
     s.trans = { t0: now(), lim: null };
     const ov = { draw: () => drawTrans(s) }; if (S.overlay) S.overlay.push(ov);   // 走 S.overlay：画在整个战场和战斗界面（含后面模块加的血条）之上
-    for (let i = 0; i < 160 && !(readyList(trL()) && readyList(want(1, 'idle'))); i++) await sleep(50);
+    for (let i = 0; i < 160 && !((okT = readyList(trL())) && readyList(want(1, 'idle'))); i++) await sleep(50);
     if (typeof playSnd === 'function') playSnd('sfx_ult', .7);
     s.trans.t0 = now(); while (now() - s.trans.t0 < TR.n / FPS) await nextFrame();
     s.form = 1; s.clip = 'idle'; s.t0 = now() - .5 / FPS; s.last = null; s.pend = 0; s.hitLock = 1;   // 播完从山神待机第 1 帧开始
@@ -163,5 +167,5 @@
     if (typeof playSnd === 'function') playSnd('sfx_boom', .6);
     await waitFrame(e, k, c.n); e.pose = null; await sleep(120); return true;
   }
-  window.R654 = { force: [], FM, play, st: u => ST(u), ready: () => okA[0] && okA[1] && okT, preload };
+  window.R654 = { force: [], FM, play, st: u => ST(u), ready: () => okA.some(Boolean), preload };
 })();

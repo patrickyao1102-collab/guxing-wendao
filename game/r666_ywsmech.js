@@ -167,6 +167,7 @@
 
   // ---------- Codex R665 正式素材（r666/：七剑分层 sw/、护命 hm/、灵潮条 / 状态图标 / 最后 60 秒暗角 ui/、九首坐标 heads.json；帧按 0.5 存，画回原尺寸）----------
   const AV = '?v=3', AIM = {}, pad3 = n => String(n).padStart(3, '0');
+  R846Memory.onBattleEnd(() => R846Memory.purge(AIM));
   const aimg = p => { let im = AIM[p]; if (!im) { im = AIM[p] = new Image(); im.decoding = 'async'; im.src = 'r666/' + p + AV; } return im.complete && im.naturalWidth ? im : null; };
   let SWJ = null, HMJ = null, BJ = null;
   fetch('r666/b.json' + AV).then(r => r.json()).then(j => { BJ = j; }).catch(() => {});
@@ -200,6 +201,7 @@
   //   o.def：防御格挡（block = 整剑挡掉；否则 ×0.4）；o.shield：护盾 / 金铃罩整剑挡掉；o.hm：护命可保 1 血；
   function hitHero(P, d, o = {}) { if (!P || !P.alive) return 'none'; d = Math.round(d);
     if (o.def && P.buffs && P.buffs.def) { delete P.buffs.def; ft(P, '格挡', '#9fd3ff', 40); if (o.block) { burst(P.x, P.y - P.h * .6, ['#9fd3ff', '#fff'], 30); return 'blocked'; } d = Math.round(d * .4); }
+    if (o.shield && window.R762 && d > 0) { d = R762.block(P, d); if (!d) return 'blocked'; }
     if (o.shield) { const hs = P.bx && P.bx.hs && P.bx.hs.n > 0; if (P.shield > 0 || hs) { P.shield = 0; if (hs) delete P.bx.hs; ft(P, '护盾挡剑', '#bff0ff', 40); burst(P.x, P.y - P.h * .6, ['#bff0ff', '#fff'], 30); return 'blocked'; } }
     P.hurt = 1;
     if (d >= P.hp) { if (o.hm && P._r666hm > 0) { P._r666hm = 0; P.hp = 1; P._r666hmFx = { k: 'trigger', t0: nowS() }; ft(P, '护命', '#ffd86a', 50); burst(P.x, P.y - P.h * .5, ['#ffd86a', '#fff7c0'], 50); return 'saved'; }

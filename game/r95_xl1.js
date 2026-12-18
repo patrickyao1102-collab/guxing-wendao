@@ -86,7 +86,7 @@
     const mult = window.XL_MULT || 2.0, ev = plan(ts.length), cnt = new Map();
     for (const e of ev) cnt.set(e.slot, (cnt.get(e.slot) || 0) + 1);
     // 伤害仍按游戏原来的倍率，每个目标挨几颗星就平分几份
-    await play(Pc, ts, (e, u) => { if (!u || !u.alive) return; const r = dmgCalc(Pc, u, mult / (cnt.get(e.slot) || 1), .1); applyDamage(u, r.d, r.crit); });
+    await play(Pc, ts, (e, u) => { if (!u || !u.alive) return; const r = R854.star(Pc,u,cnt.get(e.slot)||1,mult); applyDamage(u, r.d, r.crit); });
   };
   window.R95_XL1 = { play, plan, ready: () => ready, get posing() { return !!pose; } };
 })();

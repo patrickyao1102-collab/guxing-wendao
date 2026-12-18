@@ -1,0 +1,815 @@
+{
+ "version": 2,
+ "mapId": "qingzhu_upper_pavilion",
+ "name": "云海大亭与观星台",
+ "w": 3584,
+ "h": 1536,
+ "x0": -1536,
+ "y0": 0,
+ "ground": "ground.webp",
+ "night": "night.webp",
+ "glow": "glow.webp",
+ "objects": [
+  {
+   "id": "r137_pav_post_1",
+   "uid": "r777_qingzhu_upper_pavilion_0",
+   "match": {
+    "uid": "r137pav_pavilion_post_1",
+    "id": "r137_pav_post_1",
+    "x": 832,
+    "y": 459,
+    "w": 37,
+    "h": 257
+   },
+   "x": 832,
+   "y": 459,
+   "w": 37,
+   "h": 257,
+   "sy": 716,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    3,
+    3,
+    37,
+    257
+   ]
+  },
+  {
+   "id": "r137_pav_post_2",
+   "uid": "r777_qingzhu_upper_pavilion_1",
+   "match": {
+    "uid": "r137pav_pavilion_post_2",
+    "id": "r137_pav_post_2",
+    "x": 919,
+    "y": 471,
+    "w": 44,
+    "h": 295
+   },
+   "x": 919,
+   "y": 471,
+   "w": 44,
+   "h": 295,
+   "sy": 766,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    46,
+    3,
+    44,
+    295
+   ]
+  },
+  {
+   "id": "r137_pav_post_3",
+   "uid": "r777_qingzhu_upper_pavilion_2",
+   "match": {
+    "uid": "r137pav_pavilion_post_3",
+    "id": "r137_pav_post_3",
+    "x": 954,
+    "y": 459,
+    "w": 29,
+    "h": 201
+   },
+   "x": 954,
+   "y": 459,
+   "w": 29,
+   "h": 201,
+   "sy": 660,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    96,
+    3,
+    29,
+    201
+   ]
+  },
+  {
+   "id": "r137_pav_post_4",
+   "uid": "r777_qingzhu_upper_pavilion_3",
+   "match": {
+    "uid": "r137pav_pavilion_post_4",
+    "id": "r137_pav_post_4",
+    "x": 1129,
+    "y": 459,
+    "w": 29,
+    "h": 201
+   },
+   "x": 1129,
+   "y": 459,
+   "w": 29,
+   "h": 201,
+   "sy": 660,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    131,
+    3,
+    29,
+    201
+   ]
+  },
+  {
+   "id": "r137_pav_post_5",
+   "uid": "r777_qingzhu_upper_pavilion_4",
+   "match": {
+    "uid": "r137pav_pavilion_post_5",
+    "id": "r137_pav_post_5",
+    "x": 1149,
+    "y": 471,
+    "w": 44,
+    "h": 295
+   },
+   "x": 1149,
+   "y": 471,
+   "w": 44,
+   "h": 295,
+   "sy": 766,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    166,
+    3,
+    44,
+    295
+   ]
+  },
+  {
+   "id": "r137_pav_post_6",
+   "uid": "r777_qingzhu_upper_pavilion_5",
+   "match": {
+    "uid": "r137pav_pavilion_post_6",
+    "id": "r137_pav_post_6",
+    "x": 1243,
+    "y": 459,
+    "w": 38,
+    "h": 257
+   },
+   "x": 1243,
+   "y": 459,
+   "w": 38,
+   "h": 257,
+   "sy": 716,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    216,
+    3,
+    38,
+    257
+   ]
+  },
+  {
+   "id": "r137_bench_l",
+   "uid": "r777_qingzhu_upper_pavilion_6",
+   "match": {
+    "uid": "r137pav_tea_bench_L",
+    "id": "r137_bench_l",
+    "x": 831,
+    "y": 615,
+    "w": 112,
+    "h": 113
+   },
+   "x": 867,
+   "y": 647,
+   "w": 55,
+   "h": 77,
+   "sy": 723,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    260,
+    3,
+    112,
+    113
+   ]
+  },
+  {
+   "id": "r137_bench_r",
+   "uid": "r777_qingzhu_upper_pavilion_7",
+   "match": {
+    "uid": "r137pav_tea_bench_R",
+    "id": "r137_bench_r",
+    "x": 1169,
+    "y": 615,
+    "w": 112,
+    "h": 113
+   },
+   "x": 1191,
+   "y": 647,
+   "w": 55,
+   "h": 77,
+   "sy": 723,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    378,
+    3,
+    112,
+    113
+   ]
+  },
+  {
+   "id": "r137_tea_table",
+   "uid": "r777_qingzhu_upper_pavilion_8",
+   "match": {
+    "uid": "r137pav_tea_table",
+    "id": "r137_tea_table",
+    "x": 996,
+    "y": 655,
+    "w": 120,
+    "h": 114
+   },
+   "x": 996,
+   "y": 655,
+   "w": 120,
+   "h": 114,
+   "sy": 745,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    496,
+    3,
+    120,
+    114
+   ]
+  },
+  {
+   "id": "r137_pav_roof",
+   "uid": "r777_qingzhu_upper_pavilion_9",
+   "match": {
+    "uid": "r137pav_pavilion_roof",
+    "id": "r137_pav_roof",
+    "x": 736,
+    "y": 250,
+    "w": 640,
+    "h": 640
+   },
+   "x": 736,
+   "y": 250,
+   "w": 640,
+   "h": 640,
+   "sy": 1000000000,
+   "flat": false,
+   "src": [
+    "obj0.webp",
+    622,
+    3,
+    640,
+    640
+   ]
+  },
+  {
+   "id": "wild_stone_lantern_r3",
+   "uid": "r777_qingzhu_upper_pavilion_11",
+   "match": {
+    "uid": "r24-16",
+    "id": "wild_stone_lantern_r3",
+    "x": 394.6623848093118,
+    "y": 487.9908888054497,
+    "w": 70.40776699029126,
+    "h": 148
+   },
+   "x": 403,
+   "y": 499,
+   "w": 52,
+   "h": 137,
+   "sy": 635,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    542,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "wild_stone_lantern_r3",
+   "uid": "r777_qingzhu_upper_pavilion_12",
+   "match": {
+    "uid": "r24-19",
+    "id": "wild_stone_lantern_r3",
+    "x": 1581.314318510969,
+    "y": 743.9908888054497,
+    "w": 70.40776699029126,
+    "h": 148
+   },
+   "x": 1591,
+   "y": 755,
+   "w": 52,
+   "h": 137,
+   "sy": 891,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    542,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "wild_stone_lantern_r3",
+   "uid": "r777_qingzhu_upper_pavilion_13",
+   "match": {
+    "uid": "r24-17",
+    "id": "wild_stone_lantern_r3",
+    "x": 589.8447052513006,
+    "y": 913.7146457115269,
+    "w": 70.40776699029126,
+    "h": 148
+   },
+   "x": 600,
+   "y": 925,
+   "w": 52,
+   "h": 137,
+   "sy": 1061,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    542,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "wild_stone_lantern_r3",
+   "uid": "r777_qingzhu_upper_pavilion_14",
+   "match": {
+    "uid": "r24-18",
+    "id": "wild_stone_lantern_r3",
+    "x": 1172.5629372954995,
+    "y": 913.7146457115269,
+    "w": 70.40776699029126,
+    "h": 148
+   },
+   "x": 1182,
+   "y": 925,
+   "w": 52,
+   "h": 137,
+   "sy": 1061,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    542,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "wild_stone_lantern_r3",
+   "uid": "r777_qingzhu_upper_pavilion_15",
+   "match": {
+    "uid": "r24-20",
+    "id": "wild_stone_lantern_r3",
+    "x": 1045.2701196159414,
+    "y": 1190.9301153247868,
+    "w": 70.40776699029126,
+    "h": 148
+   },
+   "x": 1055,
+   "y": 1202,
+   "w": 52,
+   "h": 137,
+   "sy": 1338,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    542,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "pend",
+   "uid": "r777_qingzhu_upper_pavilion_16",
+   "match": null,
+   "x": 847,
+   "y": 479,
+   "w": 46,
+   "h": 103,
+   "sy": 755,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    434,
+    286,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "pend",
+   "uid": "r777_qingzhu_upper_pavilion_17",
+   "match": null,
+   "x": 1219,
+   "y": 479,
+   "w": 46,
+   "h": 103,
+   "sy": 755,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    434,
+    286,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "r175h_lamp",
+   "uid": "r777_qingzhu_upper_pavilion_18",
+   "match": {
+    "uid": "r175h_lamp_0",
+    "id": "r175h_lamp",
+    "x": -1229,
+    "y": 496,
+    "w": 74,
+    "h": 155
+   },
+   "x": -1173.5,
+   "y": 557,
+   "w": 45,
+   "h": 114,
+   "sy": 670,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    434,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "r175h_lamp",
+   "uid": "r777_qingzhu_upper_pavilion_19",
+   "match": {
+    "uid": "r175h_lamp_1",
+    "id": "r175h_lamp",
+    "x": -366,
+    "y": 516,
+    "w": 74,
+    "h": 155
+   },
+   "x": -351,
+   "y": 553,
+   "w": 44,
+   "h": 114,
+   "sy": 666,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    434,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "r175h_lamp",
+   "uid": "r777_qingzhu_upper_pavilion_20",
+   "match": {
+    "uid": "r175h_lamp_2",
+    "id": "r175h_lamp",
+    "x": -994,
+    "y": 1062,
+    "w": 74,
+    "h": 155
+   },
+   "x": -982,
+   "y": 1144,
+   "w": 50,
+   "h": 131,
+   "sy": 1274,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    434,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "r175h_lamp",
+   "uid": "r777_qingzhu_upper_pavilion_21",
+   "match": {
+    "uid": "r175h_lamp_3",
+    "id": "r175h_lamp",
+    "x": -612,
+    "y": 1050,
+    "w": 74,
+    "h": 155
+   },
+   "x": -598,
+   "y": 1089,
+   "w": 44,
+   "h": 114,
+   "sy": 1202,
+   "flat": false,
+   "src": [
+    "lantern22.png",
+    434,
+    2,
+    104,
+    280
+   ]
+  },
+  {
+   "id": "rim22_溪石",
+   "uid": "r22_rim_0",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3842,
+    282,
+    80,
+    40
+   ],
+   "flat": true,
+   "x": -1185.5,
+   "y": 644,
+   "w": 69,
+   "h": 35,
+   "sy": 681,
+   "flip": false
+  },
+  {
+   "id": "rim22_溪鸢尾",
+   "uid": "r22_rim_1",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3924,
+    282,
+    32,
+    37
+   ],
+   "flat": true,
+   "x": -1213,
+   "y": 633,
+   "w": 42,
+   "h": 49,
+   "sy": 684,
+   "flip": false
+  },
+  {
+   "id": "rim22_蝶汀鸢尾",
+   "uid": "r22_rim_2",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    2580,
+    282,
+    183,
+    79
+   ],
+   "flat": true,
+   "x": -1376.5,
+   "y": 769,
+   "w": 113,
+   "h": 49,
+   "sy": 820,
+   "flip": false
+  },
+  {
+   "id": "rim22_溪石",
+   "uid": "r22_rim_3",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3842,
+    282,
+    80,
+    40
+   ],
+   "flat": true,
+   "x": -1081.5,
+   "y": 757,
+   "w": 83,
+   "h": 42,
+   "sy": 801,
+   "flip": false
+  },
+  {
+   "id": "rim22_玉露草",
+   "uid": "r22_rim_4",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3803,
+    282,
+    37,
+    42
+   ],
+   "flat": true,
+   "x": -1027,
+   "y": 754,
+   "w": 34,
+   "h": 39,
+   "sy": 795,
+   "flip": false
+  },
+  {
+   "id": "rim22_溪鸢尾",
+   "uid": "r22_rim_5",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3924,
+    282,
+    32,
+    37
+   ],
+   "flat": true,
+   "x": -978,
+   "y": 921,
+   "w": 40,
+   "h": 46,
+   "sy": 969,
+   "flip": false
+  },
+  {
+   "id": "rim22_岩间白花",
+   "uid": "r22_rim_6",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    1836,
+    282,
+    184,
+    93
+   ],
+   "flat": true,
+   "x": -1368.5,
+   "y": 906,
+   "w": 125,
+   "h": 63,
+   "sy": 971,
+   "flip": false
+  },
+  {
+   "id": "rim22_银芒草",
+   "uid": "r22_rim_7",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3253,
+    282,
+    78,
+    58
+   ],
+   "flat": true,
+   "x": -1265,
+   "y": 957,
+   "w": 44,
+   "h": 33,
+   "sy": 992,
+   "flip": false
+  },
+  {
+   "id": "rim22_山径野花",
+   "uid": "r22_rim_8",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    1626,
+    282,
+    208,
+    105
+   ],
+   "flat": true,
+   "x": -217.5,
+   "y": 790,
+   "w": 91,
+   "h": 46,
+   "sy": 838,
+   "flip": false
+  },
+  {
+   "id": "rim22_山蕨",
+   "uid": "r22_rim_9",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3169,
+    282,
+    82,
+    61
+   ],
+   "flat": true,
+   "x": -238,
+   "y": 911,
+   "w": 66,
+   "h": 49,
+   "sy": 962,
+   "flip": false
+  },
+  {
+   "id": "rim22_溪石",
+   "uid": "r22_rim_10",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3842,
+    282,
+    80,
+    40
+   ],
+   "flat": true,
+   "x": -1012,
+   "y": 1236,
+   "w": 68,
+   "h": 34,
+   "sy": 1272,
+   "flip": false
+  },
+  {
+   "id": "rim22_溪鸢尾",
+   "uid": "r22_rim_11",
+   "match": null,
+   "src": [
+    "trim22.webp",
+    3924,
+    282,
+    32,
+    37
+   ],
+   "flat": true,
+   "x": -1032,
+   "y": 1213,
+   "w": 36,
+   "h": 42,
+   "sy": 1257,
+   "flip": false
+  }
+ ],
+ "remove": [
+  {
+   "uid": "r24-15",
+   "id": "wild_stone_lantern_r3",
+   "x": 394.6623848093118,
+   "y": 89.140060076168,
+   "w": 70.40776699029126,
+   "h": 148
+  }
+ ],
+ "fx": [
+  {
+   "type": "loop",
+   "file": "fx0.webp",
+   "x": -935,
+   "y": 397,
+   "w": 360,
+   "h": 158,
+   "fw": 180,
+   "fh": 79,
+   "cols": 8,
+   "n": 128,
+   "fps": 32,
+   "plane": "ground",
+   "blend": "screen",
+   "phase": 0
+  },
+  {
+   "type": "loop",
+   "file": "fx1.webp",
+   "x": -899,
+   "y": 67,
+   "w": 245,
+   "h": 283,
+   "fw": 154,
+   "fh": 178,
+   "cols": 13,
+   "n": 128,
+   "fps": 32,
+   "plane": "ground",
+   "blend": "screen",
+   "phase": 0
+  },
+  {
+   "type": "loop",
+   "file": "fx2.webp",
+   "x": -1215,
+   "y": 1262,
+   "w": 164,
+   "h": 218,
+   "fw": 98,
+   "fh": 131,
+   "cols": 14,
+   "n": 128,
+   "fps": 32,
+   "plane": "ground",
+   "blend": "screen",
+   "phase": 0
+  }
+ ],
+ "notes": "西扩宽 1536，观星点与钓台固定。桥面不入水流层。大亭台基、柱、椅、檐需按人物前后排序。 保留 r175h 原活动水体、桥、钓台与鱼层，新增循环作为水面细光。",
+ "nightBlend": "multiply"
+}

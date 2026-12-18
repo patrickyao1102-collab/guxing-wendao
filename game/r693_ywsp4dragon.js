@@ -37,8 +37,11 @@
   const isYws = u => u && u.side === 'enemy' && (u._yws || (u._mkP && /^yinwushe_f/.test(u._mkP[0] || '')));
   const formOf = e => { try { return R651.st(e).form; } catch (er) { return -1; } };
   const IM = {};
+  R846Memory.onBattleEnd(() => {
+    if (!window.R693_KEEP) R846Memory.purge(IM);
+  });
   const img = (p, mk = true) => { let im = IM[p]; if (!im && mk) { im = IM[p] = new Image(); im.decoding = 'async'; im.src = 'r693/' + p + V; } return im && im.complete && im.naturalWidth ? im : null; };
-  const drop = pre => { for (const p in IM) if (p.startsWith(pre)) { IM[p].src = ''; delete IM[p]; } };
+  const drop = pre => { for (const p in IM) if (p.startsWith(pre)) { R846Memory.drop(IM[p]); delete IM[p]; } };
   const ready = L => { let ok = true; for (const p of L) if (!img(p)) ok = false; return ok; };
   const ACT = k => J && J.acts[k];
   function wantAct(k, cut) { const A = ACT(k); if (!A) return []; const L = []; for (let f = 0; f < A.n; f++) { L.push('v9/N/' + k + '/' + p3(f) + '.webp'); if (cut) L.push('v9/C/' + k + '/' + p3(f) + '.webp'); } return L; }

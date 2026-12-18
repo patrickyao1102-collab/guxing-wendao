@@ -51,7 +51,7 @@
   const install = () => { if (window.__VOICE29_WRAPPED) return; window.__VOICE29_WRAPPED = 1; doHeroAction = (orig => async function (k) {
     const b = battle, P = b && b.P;
     try {
-      if (P && !(SINGLE.has(k) && !b.__picked && aliveEnemies().length > 1)) {   // 还在点选目标时不喊
+      if (P && !window.R785?.audio[k]?.voice && P.ally !== 'luochen' && !(SINGLE.has(k) && !b.__picked && aliveEnemies().length > 1)) {   // 还在点选目标时不喊
         const who = P.ally || 'hero';
         if (!(who === 'yunting' && k === 'ult')) {   // 云霆大招由下面 playVoice 的替换来播（跟动画对拍）
           if (k === 'atk' && Math.random() < .5) { /* 普攻一半概率不喊 */ } else if (play(who + ':' + k)) { const id = lastId; window.VOICE29_LAST = { slot: who + ':' + k, id, t: performance.now() }; vEnd = performance.now() + ((lib[id] && lib[id].dur) || 1.8) * 1000; }

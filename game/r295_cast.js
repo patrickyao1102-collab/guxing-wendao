@@ -87,5 +87,5 @@
     (CITY.npcs = CITY.npcs || []).push({ key: 'none', cx: 'villager_m', w9: k, c, r, name, h: 116, wander: false, face: 'down',
       talk: async () => { await say(name, pick(lines())); } });
   }
-  window.R295 = { IM, PASS };
+  window.R295 = { IM, PASS, walk: k => ld('w_', k) };
 })();

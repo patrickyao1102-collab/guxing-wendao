@@ -31,5 +31,11 @@
     ctx.translate(a.x, a.y); if (r[1]) ctx.scale(-1, 1); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(IM[id], f * 224, r[0] * 240, 224, 240, -112 * sc, -232 * sc, 224 * sc, 240 * sc); ctx.restore();
   })(drawActorT);
-  setTimeout(() => ['yeqingcang', 'zhangzhanglao', 'linzhenshan', 'cangyuechengzhu', 'mengmianren', 'mengmianren2', 'mengmianren3', 'cangyuefubing', 'cangyueshinv'].forEach(load), 8000);
+  const enter = tileSetMap;
+  tileSetMap = function () {
+    const result = enter.apply(this, arguments);
+    for (const a of world.actors || []) { const id = idOf(a); if (id) load(id); }
+    return result;
+  };
+  R846Memory.onLeave(() => { R846Memory.purge(IM); for (const id in OK) delete OK[id]; });
 })();

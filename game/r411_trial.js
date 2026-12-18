@@ -25,7 +25,7 @@
     tu: { yw: 'boar', waves: [['grunt', 'grunt', 'boar'], ['xspider', 'corpse', 'grunt']], g1: 'corpse' },
   };
   const LAYER = {
-    1: { rec: 8, tier: 1, boost: 0, star: 6, gold: 300, gem: .3, gear: .2, rw: { 0: 55, 1: 35, 3: 10 }, mats: [3, 4], rare: 0, q: 'q_sha', qn: [2, 3] },
+    1: { rec: 8, tier: 1, boost: 0, star: 6, gold: 300, gem: .3, gear: .2, rw: { 0: 40, 1: 35, 2: 15, 3: 10 }, mats: [3, 4], rare: 0, q: 'q_sha', qn: [2, 3] },
     2: { rec: 14, tier: 2, boost: 2.5, star: 8, gold: 800, gem: .4, gear: .25, rw: { 0: 45, 1: 30, 2: 18, 3: 7 }, mats: [3, 4], rare: 1, q: 'q_jing', qn: [2, 3], ywLv: 15, hpK: 1.15, atkK: 1.1, defAdd: 8 },   // 11-27 夜里自动打过：15 级三人一身常见的凝丹档（带克它的火行）只拿普通攻击，第十手险胜——再硬一成半，要靠好装备或者会放招
     3: { rec: 18, tier: 2, boost: 5, star: 8, gold: 1200, gem: .5, gear: .3, rw: { 0: 25, 1: 30, 2: 30, 3: 15 }, mats: [4, 4], rare: 2, q: 'q_jing', qn: [3, 3], ywLv: 19, hpK: 1.15, atkK: 1.3, defAdd: 30, rage: 9 },   // 自动打过：18 级一身常见的只拿普通攻击，第十五手团灭、它还剩六成血；一身最好的（克它 + 名器）第十手打倒
   };
@@ -56,8 +56,8 @@
       if (att && att.side === 'hero' && def && def.side === 'enemy' && isGuard(def) && famedOf(att, 'weapon')) m *= 1.3;
       else if (def && def.side === 'hero' && att && att.side === 'enemy' && isGuard(att) && famedOf(def, 'armor')) m *= .8;
       if (m !== (mult === undefined ? 1 : mult)) return orig.call(this, att, def, m, critRate); } catch (e) {} return orig.apply(this, arguments); })(dmgCalc);
-  const FAMED_LINE = { weapon: '【名器 · 斩妖】打头目、妖王、试炼守关的，伤害多三成。', armor: '【名器 · 镇邪】头目、妖王、试炼守关的打你，少掉两成。' };
-  try { for (const slot of ['armor']) for (const t of [1, 2]) for (const el of ORDER) { const ids = ((G6.GRID[slot] || {})[t] || {})[el] || []; for (const id of ids) { const it = ITEM_DB[id]; if (it && it.rk === 3 && !G6.NO_FORGE[id] && !/名器/.test(it.desc || '')) it.desc = (it.desc || '') + FAMED_LINE[slot]; } } } catch (e) { console.warn('R411 famed', e); }
+  const FAMED_LINE = { weapon: '打头目、妖王、试炼守关的，伤害多三成。', armor: '头目、妖王、试炼守关的打你，少掉两成。' };
+  try { for (const slot of ['armor']) for (const t of [1, 2]) for (const el of ORDER) { const ids = ((G6.GRID[slot] || {})[t] || {})[el] || []; for (const id of ids) { const it = ITEM_DB[id]; if (it && it.rk === 3 && !G6.NO_FORGE[id] && !(it.desc||'').includes(FAMED_LINE[slot])) it.desc = (it.desc || '') + FAMED_LINE[slot]; } } } catch (e) { console.warn('R411 famed', e); }
 
   // ---------- 四、手数和发狂 ----------
   if (typeof enemyAct === 'function') enemyAct = (orig => async function (e) {
@@ -94,7 +94,9 @@
   const matsOf = (el, g) => Object.keys(CR.MAT).filter(id => { const m = CR.MAT[id]; return m.wx === el && m.g === g && m.c && ITEM_DB[id]; });
   function rollGear(el, tier, rw) { const slot = pick(['weapon', 'wrist', 'armor', 'shoe', 'acc']), ids = (((G6.GRID[slot] || {})[tier] || {})[el] || []).filter(id => ITEM_DB[id] && !G6.NO_FORGE[id]); if (!ids.length) return null;
     const w = ids.map(id => rw[G6.rankOf(id)] || 0), tot = w.reduce((a, c) => a + c, 0); if (!tot) return pick(ids); let r = Math.random() * tot; for (let i = 0; i < ids.length; i++) { r -= w[i]; if (r <= 0) return ids[i]; } return ids[ids.length - 1]; }
-  function famedRoll(el) { const slot = pick(['weapon', 'armor']), ids = ((G6.GRID[slot] || {})[2] || {})[el] || []; return ids.find(id => ITEM_DB[id] && ITEM_DB[id].rk === 3 && !G6.NO_FORGE[id]) || null; }
+  // R852 · 成语装备只走打造 / 合成：原「难得」一格改出同格稀有件。
+  function famedRoll(el) { const slot = pick(['weapon', 'armor']), ids = ((G6.GRID[slot] || {})[2] || {})[el] || []; return ids.find(id => ITEM_DB[id] && ITEM_DB[id].rk === 2 && !G6.NO_FORGE[id]) || null; }
+  const noTop = rw => { const o = Object.assign({}, rw); o[2] = (o[2] || 0) + (o[3] || 0); delete o[3]; return o; };
   function loot(el, L, stars, first, part) { const Lx = LAYER[L], got = {}, add = (id, n = 1) => { if (id && ITEM_DB[id]) got[id] = (got[id] || 0) + n; };
     const g = Lx.tier, ms = matsOf(el, g), nm = ri(Lx.mats[0], Lx.mats[1]);
     if (part) { for (let i = 0; i < part; i++) add(pick(ms)); add(Lx.q, 1); return got; }   // 半路输了：打过几场给几件料
@@ -102,9 +104,13 @@
     add(Lx.q, ri(Lx.qn[0], Lx.qn[1]));
     try { const FU = window.GEARFUSE && GEARFUSE.FUSE; if (FU && L >= 2) { add(FU.DP, 1); if (L === 3 || Math.random() < .3) add(FU.UNDO, 1); } } catch (e) {}   // r498：合成辅助道具（定魄香、溯洄玉）
     if (Math.random() < Lx.gem) add(L === 3 && Math.random() < .3 ? CR.gemId(el, 2) : CR.gemId(el, 1));
-    if (Math.random() < Lx.gear) add(rollGear(el, Lx.tier, Lx.rw));
-    if (stars >= 3) { if (Math.random() < .5) add(rollGear(el, Lx.tier, Lx.rw)); add(Lx.q, 2); if (L === 3 && Math.random() < .08) add(famedRoll(el)); }
-    if (first) { const setIds = ['weapon', 'wrist', 'armor', 'shoe'].map(s => (((G6.GRID[s] || {})[Lx.tier] || {})[el] || []).find(id => ITEM_DB[id] && ITEM_DB[id].rk === 1)).filter(Boolean); add(pick(setIds)); add(CR.gemId(el, 1)); }
+    // 沿用原有的装备掉落次数。R852：第三重达到引魂等级后一定掉引魂装备；成语那一格并给稀有件。
+    const piece=()=>L===3 && S.hero.lv>=G6.LV[3]
+      ? rollGear(el,3,{0:60,2:27.5}) : rollGear(el,Lx.tier,noTop(Lx.rw));
+    if (Math.random() < Lx.gear) add(piece());
+    if (stars >= 3) { if (Math.random() < .5) add(piece()); add(Lx.q, 2); if (L === 3 && Math.random() < .08) add(famedRoll(el)); }
+    // R852 · 套装只走七星 / 八卦：首通原给的套装件改为一件本阶蓝件（三条属性一孔）。
+    if (first) { const x = window.R852Gear && R852Gear.make(L === 3 && S.hero.lv >= G6.LV[3] ? 3 : Lx.tier, pick(['weapon', 'wrist', 'armor', 'shoe']), el, 'blue'); if (x) got[x] = 1; add(CR.gemId(el, 1)); }
     return got; }
 
   // ---------- 七、一趟 ----------
@@ -122,7 +128,16 @@
       const Lx = LAYER[L], fast = Lx.rage ? r.hands < Lx.rage : r.hands <= Lx.star, stars = fast ? 3 : !r.down ? 2 : 1, key = el + L, old = rec()[key], first = !old;
       if (!old || stars > old.star || (stars === old.star && r.hands < old.hands)) rec()[key] = { star: Math.max(stars, old ? old.star : 0), hands: old ? Math.min(old.hands, r.hands) : r.hands };
       await sleep(300); if (typeof banner === 'function') banner(name(el, L) + ' · 打通'); try { playSnd('jingle_win', .6); } catch (e) {} await sleep(1500);
-      const got = loot(el, L, stars, first); for (const [id, n] of Object.entries(got)) addItem(id, n); if (first) S.hero.points = (S.hero.points || 0) + 20;
+      const got = loot(el, L, stars, first);
+      for (const [id, n] of Object.entries(got)) {
+        if(String(id).includes('~')){S.hero.bag[id]=(S.hero.bag[id]||0)+n;continue;}   // R852 首通蓝件已是独立件
+        if(!R831Gear.find(id,el)){addItem(id,n);continue;}
+        delete got[id];
+        for(let i=0;i<n;i++){
+          const item=GEARFUSE.rollLoot(id,'drop',el);
+          addItem(item,1);got[item]=1;
+        }
+      } if (first) S.hero.points = (S.hero.points || 0) + 20;
       const list = Object.entries(got).map(([id, n]) => ({ icon: 'item:' + id, name: ITEM_DB[id].name, count: '×' + n, desc: ITEM_DB[id].desc }));
       if (first && ITEM_DB.x_xingchen) list.push({ icon: 'item:x_xingchen', name: '星辰点', count: '+20', desc: '玉佩宝库里换东西用' });
       if (window.itemGet) await itemGet(list, name(el, L) + ' · ' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + ' · 守关' + r.hands + '手');
@@ -147,7 +162,7 @@
     [1, 2, 3].forEach(l => { const r = layR(B, l - 1), ok = open(el, l); K.D(l === L ? 'category_s' : 'category_n', r.x, r.y, r.w, r.h); T(NUMCN[l] + '重', r.x + r.w / 2, r.y + r.h / 2 + 1, 17, l === L ? C.gold2 : ok ? C.text : C.dim, KAI(), 600, 'center'); });
     T('星力 ' + sp() + ' / ' + SPMAX, B.x + B.w - 20, B.y + 256, 18, sp() ? C.gold2 : C.red, KAI(), 600, 'right');
     const x0 = B.x + 18, x1 = B.x + 420; let yy = B.y + 300; const ln = (s, col, sz) => { ctx.font = `500 ${sz || 15}px ${KAI()}`; T(fit(s, 380), x0, yy, sz || 15, col || C.text); yy += 26; };
-    ln(name(el, L) + ' · 推荐 ' + Lx.rec + ' 级 · 掉' + (Lx.tier === 1 ? '练气' : '凝丹') + '档', C.gold2, 17);
+    ln(name(el, L) + ' · 推荐 ' + Lx.rec + ' 级 · 掉' + (Lx.tier === 1 ? '练气' : L===3 && S.hero.lv>=G6.LV[3] ? '引魂' : '凝丹') + '档', C.gold2, 17);
     ln('里头全是' + CN[el] + '行的妖物，怕' + CN[BEAT(el)] + '。', C.text);
     if (L === 1) ln('守关的：' + (MOB_DB[TR[el].g1] || {}).name + '（大个头，没有花招）', C.sub); else { ln('守关的：星影 · ' + y0.name, C.sub); ctx.font = `500 14px ${KAI()}`; ctx.fillStyle = C.sub; wrap(y0.tip || '', x0, yy, 384, 22, 2); yy += 46; }
     if (Lx.rage) ln('拖到第 ' + Lx.rage + ' 手它会发狂，越拖越狠。', C.red);

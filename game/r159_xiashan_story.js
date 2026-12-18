@@ -19,9 +19,10 @@
   let seq = 0; const pick = name => { const L = BY[name]; if (L) return L[(seq++) % L.length]; return POOL[(seq++ * 7 + (name || '').length) % POOL.length]; };
   const on = () => !!F().ch2_jm && ROAD.test(world.mapName || '');
   // ---------- 祝贺：说话 ----------
+  const greets = n => !n.r502 && (Object.hasOwn(BY, n.name) || /弟子|师弟|师妹|师兄|师姐/.test(n.name));
   function patchTalk() {
     for (const a of world.actors || []) { const n = a.npc; if (!n || n.hidden || !n.name || a === world.player || a.follower != null) continue;
-      if (on()) { if (!('_cheer0' in n)) n._cheer0 = n.talk; const nm = n.name; n.talk = async () => { await say(nm, pick(nm)); }; }
+      if (on() && greets(n)) { if (!('_cheer0' in n)) n._cheer0 = n.talk; const nm = n.name; n.talk = async () => { await say(nm, pick(nm)); }; }
       else if ('_cheer0' in n) { n.talk = n._cheer0; delete n._cheer0; } }
   }
   // ---------- 祝贺：走近冒气泡 ----------
@@ -34,7 +35,7 @@
     if (world.locked || dialog || choice) return;
     const p = world.player, now = performance.now(), busy = bubs.filter(b => now - b.t0 < 2600).length;
     const cand = [];
-    for (const a of world.actors || []) { const n = a.npc; if (!n || n.hidden || !n.name || a.hidden || a === world.player || a.follower != null) continue; cand.push({ k: 'a' + (n.name + a.home), x: a.x, y: a.y, h: (a.h || 113), name: n.name }); }
+    for (const a of world.actors || []) { const n = a.npc; if (!n || n.hidden || !n.name || a.hidden || a === world.player || a.follower != null) continue; if (!greets(n)) continue; cand.push({ k: 'a' + (n.name + a.home), x: a.x, y: a.y, h: (a.h || 113), name: n.name }); }
     if (world.mapName === 'tj_shanmen') GUARD.forEach(([x, y], i) => cand.push({ k: 'g' + i, x, y, h: 136, name: '守山弟子' }));
     for (const c of cand) { if (busy >= 2) break; if (said.has(c.k)) continue; if (Math.hypot(c.x - p.x, c.y - p.y) > 230) continue;
       said.add(c.k); bubs.push({ x: c.x, y: c.y, h: c.h, t: pick(c.name), t0: now + Math.random() * 300 }); }

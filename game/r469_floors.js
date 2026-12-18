@@ -65,7 +65,7 @@
   const CHEST = {
     2: { a: [[16, 6, [['m_jiapian', 3], ['m_wx_jin', 2], ['h_wangyou', 2]]], [2, 6, [['m_duanren', 3], ['q_jing', 2]]], [8, 10, [['moon_dew', 2], ['p_big', 1], ['m_tielin', 2]]]],
       b: [[16, 12, [['m_wx_shui', 2], ['m_yingya', 2], ['h_wangyou', 2]]], [2, 4, [['bk_hero_ningshen', 1], ['moon_dew', 1]]], [7, 9, [['m_tiejia', 2], ['q_jing', 1], ['p_mp', 2]]]],
-      c: [[16, 10, [['r_liuguang', 1], ['m_jiapian', 2]]], [5, 5, [['h_huanhun', 1], ['m_wx_jin', 2], ['q_sha', 3]]], [14, 2, [['juan3', 1], ['moon_dew', 2], ['g_jin2', 1]]]] },
+      c: [[16, 10, [['r_wengang', 1], ['m_jiapian', 2]]], [5, 5, [['h_huanhun', 1], ['m_wx_jin', 2], ['q_sha', 3]]], [14, 2, [['juan3', 1], ['moon_dew', 2], ['g_jin2', 1]]]] },
     3: { a: [[12, 2, [['m_yugu', 3], ['m_wx_shui', 2], ['h_wangyou', 2]]], [14, 14, [['m_shetui', 3], ['q_jing', 2]]], [2, 7, [['moon_dew', 2], ['p_mp', 2], ['m_yingya', 2]]]],
       b: [[20, 10, [['h_mengtan', 2], ['m_yugu', 2], ['g_shui', 1]]], [2, 2, [['bk_linxue_bingxin', 1], ['h_wangyou', 2]]], [15, 2, [['m_wx_shui', 3], ['q_jing', 2], ['p_big', 1]]]],
       c: [[10, 10, [['s_bingwen', 1], ['m_shetui', 2]]], [2, 14, [['h_huanhun', 1], ['h_mengtan', 2], ['q_yu', 1]]], [19, 8, [['m_silk', 3], ['m_wx_shui', 2], ['moon_dew', 2]]]] },
@@ -74,10 +74,10 @@
       c: [[16, 14, [['r_yantie', 1], ['m_xingjing', 2]]], [6, 5, [['h_huanhun', 1], ['m_yanjing', 2], ['q_yu', 1]]], [14, 3, [['m_wx_huo', 3], ['h_wangyou', 3]]], [17, 8, [['juan4', 1], ['q_jing', 2]]]] },
     5: { a: [[10, 6, [['m_shougu', 3], ['m_wx_tu', 2], ['h_wangyou', 2]]], [19, 14, [['m_zhuao', 3], ['q_jing', 2]]], [2, 2, [['moon_dew', 2], ['p_big', 1], ['m_shike', 2]]]],
       b: [[18, 8, [['m_songxin', 2], ['m_wx_tu', 2], ['h_huanhun', 1]]], [2, 2, [['bk_hero_juling', 1], ['moon_dew', 2]]], [7, 14, [['g_tu', 1], ['m_zhuao', 2], ['p_mp', 2]]]],
-      c: [[16, 14, [['a_yanwen', 1], ['m_shougu', 2]]], [4, 2, [['h_huanhun', 1], ['m_songxin', 2], ['q_yu', 1]]], [20, 2, [['m_wx_tu', 3], ['h_wangyou', 3]]], [20, 10, [['c_huangyu', 1], ['q_jing', 2]]]] },
+      c: [[16, 14, [['a_yanwen', 1], ['m_shougu', 2]]], [4, 2, [['h_huanhun', 1], ['m_songxin', 2], ['q_yu', 1]]], [20, 2, [['m_wx_tu', 3], ['h_wangyou', 3]]], [20, 10, [['c_wutu', 1], ['q_jing', 2]]]] },
     6: { a: [[18, 6, [['m_yingpi', 2], ['m_wx_shui', 2], ['h_wangyou', 2]]], [7, 12, [['m_gupian', 2], ['q_jing', 2]]], [13, 10, [['moon_dew', 2], ['p_big', 2]]], [20, 10, [['m_yingya', 3], ['m_wx_jin', 2]]]],
       b: [[10, 8, [['h_huanhun', 1], ['m_yingpi', 2], ['p_mp', 2]]], [19, 14, [['bk_linxue_bingdun', 1], ['moon_dew', 2]]], [14, 2, [['m_gupian', 2], ['q_yu', 1]]], [20, 6, [['g_shui2', 1], ['h_wangyou', 3]]]],
-      c: [[2, 8, [['w_hanguang', 1], ['m_yingya', 2]]], [20, 14, [['h_huanhun', 2], ['q_sui', 1]]], [16, 2, [['m_neidan', 1], ['m_wx_jin', 2], ['moon_dew', 2]]], [6, 3, [['juan5', 1], ['p_revive', 1]]]] } };
+      c: [[2, 8, [['m_yuntie', 1], ['m_yingya', 2]]], [20, 14, [['h_huanhun', 2], ['q_sui', 1]]], [16, 2, [['m_neidan', 1], ['m_wx_jin', 2], ['moon_dew', 2]]], [6, 3, [['juan5', 1], ['p_revive', 1]]]] } };
   const MOBN = { a: 5, b: 5, c: 4 };
   // R712（12-11 审计第一档）：R621 新迷宫图换上以后没有 chestCells 这张表了（原来取不到就当空表 → 二层前三段一个箱子都没有）。
   //   新图的格子图里每段标了 3 个 R 格，Codex 在这 3 格上各画了一件小物件（卷轴 / 封蜡信函 / 小木箱，单独一张物件图）——就用它们当箱子：
@@ -90,8 +90,16 @@
   const flagsOf = n => { const a = ST(n).act; return { court_1_activated: !!a.a, court_2_activated: !!a.b, court_3_activated: !!a.c }; };
   // ---------- 图 ----------
   const want = {}, got = {};
+  R846Memory.onLeave(name => {
+    const q = parse(name);
+    for (const key in want) {
+      if (q && (key.startsWith('r469_' + q[0] + q[1] + '_') ||
+          key.startsWith('r469_' + q[0] + 'o_') || key.startsWith('r469_' + q[0] + 't_'))) continue;
+      R846Memory.drop(want[key]); delete want[key]; delete got[key]; delete IMG[key];
+    }
+  });
   const K = (n, z, name) => 'r469_' + n + z + '_' + name, KO = (n, name) => 'r469_' + n + 'o_' + name, KT = (n, name) => 'r469_' + n + 't_' + name;
-  function ldk(k, src) { if (k in want) return; want[k] = 1; const im = new Image(); im.onload = () => { IMG[k] = im; got[k] = 1; }; im.onerror = () => { got[k] = 1; }; im.src = src; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} }
+  function ldk(k, src) { if (k in want) return; const im = want[k] = new Image(); im.onload = () => { if (want[k] === im) { IMG[k] = im; got[k] = 1; } }; im.onerror = () => { if (want[k] === im) got[k] = 1; }; im.src = src; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} }
   const V = '?v=2';
   const DIR = n => META[n].dir || ('r469/f' + n + '/');   // R619 新二层的图在 r619m/（法阵动画 tp/ 还用旧的）
   const ld = (n, z, name) => ldk(K(n, z, name), META[n].dir ? DIR(n) + z + '/' + name + '.webp' + V : (n === 2 && name === 'base' && window.R599_F2BASE && R599_F2BASE()) ? 'r599/f2/' + z + '/base.webp?v=2' : 'r469/f' + n + '/' + z + '/' + name + '.webp' + V);   // r599b（12-04）：二层底图换 Codex R602 新画（测试面板可切回）

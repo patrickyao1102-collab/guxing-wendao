@@ -3,6 +3,7 @@
 // 流程：钓具匣选竿 / 线 / 饵 → 按住蓄力抛竿 → 等（征兆）→ 看漂 → 往上一划提竿 → 搏鱼（按住收、松手放、往鱼反方向拖）→ 出水。
 // 美术是 Codex R193F（r193_art.js 画）；图没读好时先画占位。
 (function () {
+  if (window.GX_RELEASE) { window.R193_ON = 0; return; }
   if (typeof S === 'undefined' || typeof ctx === 'undefined' || !window.R193) return;
   if (window.R193_ON === undefined) window.R193_ON = 0;   // 作者 11-11 认可方案；11-28「那个潭咱就不钓鱼了」——垂钓整个停了，进后庭也不再载钓鱼的画
   const SX = (k, v) => { try { return window.R193_SFX ? R193_SFX.play(k, v) : null; } catch (e) { return null; } }, SL = (k, v) => { try { return window.R193_SFX ? R193_SFX.loop(k, v) : null; } catch (e) { return null; } };

@@ -56,7 +56,8 @@
     const lock0 = world.locked; world.locked = true; await fadeOut(400); V.on = true; V.cur = null; V.prev = null; if (!S.overlay.includes(overlay)) S.overlay.push(overlay); await fadeIn(500);
     try { for (const [k, who, text] of L) { if (k != null) { show(n, k); await sleep(450); } await say(who, text); }
       await sleep(300); await fadeOut(600); } finally { V.on = false; const i = S.overlay.indexOf(overlay); if (i >= 0) S.overlay.splice(i, 1); await fadeIn(400); world.locked = lock0; }
-    if (after) for (const [who, text] of (AFTER[n] || [])) await say(who, text); }
+    // 试玩一层由法阵提示回宗。旧版收尾配音会指向未开放的二层。
+    if (after && !(n === 1 && window.R779Limit?.())) for (const [who, text] of (AFTER[n] || [])) await say(who, text); }
   // ---------- 镇妖图卷（玉佩第三页） ----------
   const cleared = n => !!F()['tw_clear_' + n];
   const cardR = (B, i) => { const row = i < 5 ? 0 : 1, col = row ? i - 5 : i, cw = 128, ch = 192, gap = 26, n = row ? 4 : 5, x0 = B.x + (B.w - (n * cw + (n - 1) * gap)) / 2; return { x: x0 + col * (cw + gap), y: B.y + 58 + row * (ch + 52), w: cw, h: ch }; };

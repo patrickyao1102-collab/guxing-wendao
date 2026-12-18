@@ -10,7 +10,9 @@
   const F = () => (S.flags = S.flags || {});
   const ID = 'ml_case';
   const st = () => ((F().sq = F().sq || {})[ID] = F().sq[ID] || { s: 0, n: 0 });
-  const N = () => st().n, on = k => st().s === 1 && (k == null || st().n === k);
+  // R839 旧档可能已经越过幽影林。保留原案卷，不在后续章节补演或发奖。
+  const past = () => !!(F().ch3_forest || F().ch3_forest_done || F().ch4 || F().auc || F().ly);
+  const N = () => st().n, on = k => st().s === 1 && !past() && (k == null || st().n === k);
   const L = async arr => { for (const [w, t] of arr) await say(w, t); };
   const P = (x, y) => [x / 64 - .5, y / 64 - .8];
   const YE = '叶孤星', XX = '星旋', YT = '云霆', SU = '苏绫', GU = '顾长庚', WEN = '温既白', FENG = '老冯', LIU6 = '小六', HUA = '花婆', DU = '刘独眼', SZ = '司正', BK = '捕快', TEA = '听雨楼掌柜';
@@ -64,7 +66,7 @@
   Object.defineProperty(Q, 'goal', { enumerable: true, get() { return GOALS[Math.min(GOALS.length - 1, N())]; } });
   Object.defineProperty(Q, 'desc', { enumerable: true, get() { return '巡城司捕头陆砚半夜死在云来客栈天字二号房的浴室里。被当成凶手押出来的散修苏绫，是你在黑风寨亲手放出来的人。巡城司推官顾长庚限明日午时前拿出东西，否则按苏绫结案。'; } });
   SQ_DEFS.push(Q);
-  window.ML_ACTIVE = () => st().s === 1;
+  window.ML_ACTIVE = () => on();
   const next = (n, msg) => { st().n = n; snd('ui_confirm'); toast('主线 · 名录　有新进展', 2200); };   /* 下一步写在右上任务栏（长提示会变成星旋说话，这里不用） */
 
   // ---------------- 地图（先借现成的图）----------------
@@ -161,6 +163,8 @@
   // ================= 上 · 玄天城 =================
   // 一、清晨的云来
   const scene1 = () => lock(async () => {
+    if (window.QUEST_NAV) QUEST_NAV.stop();
+    world.path = world.walkTarget = null;
     await fadeOut(400); try { await caption('清晨 · 云来客栈门口', 1800); } catch (e) {} await fadeIn(400);
     await L([['', '客栈门口围了一圈人。两个捕快推着一个女子出来，她双手反绑，一身素青布衣，发髻上只插着一根木簪。'],
       ['', '人群里有人在嚷：「就是她！半夜在楼上转悠，陆捕头就死了！」'],
@@ -452,11 +456,11 @@
   // 入夜：查到黑市这两步，玄天城压成夜里（人身边一圈亮，街上暗），第一次出门有一行字
   const nightOn = () => !battle && world.map && world.map.tile && world.mapName === 'xt_city' && st().s === 1 && (N() === 8 || N() === 9);
   // 用游戏自己的昼夜（Codex 的夜景灯光层）：这两步时把时辰拨到夜里，办完拨回来
-  updateMap = (o => function (dt) { const r = o.apply(this, arguments); try { const f = F(), want = st().s === 1 && (N() === 8 || N() === 9) && /^(xt_city|ml_cellar)$/.test(world.mapName || '');
+  updateMap = (o => function (dt) { const r = o.apply(this, arguments); try { const f = F(), want = on() && (N() === 8 || N() === 9) && /^(xt_city|ml_cellar)$/.test(world.mapName || '');
     if (want && f.res_tod !== 'night') { f.ml_tod = 1; f.res_tod = 'night'; } else if (!want && f.ml_tod) { f.ml_tod = 0; f.res_tod = ''; } } catch (e) {} return r; })(updateMap);
   const nightCap = () => lock(async () => { F().ml_nightcap = 1; await fadeOut(400); try { await caption('入夜 · 玄天城东南 · 黑市', 2000); } catch (e) {} await fadeIn(400); toast('花婆家在城东南城墙边', 2200); });
   // ---------------- 什么时候开始；没结案不出南城门 ----------------
-  const eligible = () => { const f = F(); return S.started && f.ch3_report && f.qingxiao && !f.ch3_forest && !f.ch3_forest_done && st().s === 0; };
+  const eligible = () => { const f = F(); return S.started && f.ch3_report && f.qingxiao && !past() && st().s === 0; };
   const DOOR_YL = window.R292_DOOR_YL = [1120, 2160];   // R504 新布局把云来客栈挪了，进城时就地改这两个数
   updateMap = (o => function (dt) { const r = o.apply(this, arguments);
     try { if (world.mapName === 'xt_city' && ready()) {
@@ -464,9 +468,20 @@
       if (on(8) && !F().ml_nightcap && !busy.v) nightCap();
       if (on(0) && !busy.v && Math.hypot(world.player.x - DOOR_YL[0], world.player.y - DOOR_YL[1]) < 340) scene1(); } } catch (e) {}
     return r; })(updateMap);
-  { const ex = (CITY.exits || []).find(e => e.to === 'yy_forest'); if (ex) { const oc = ex.cond, om = ex.msg;
-    ex.cond = () => (oc ? oc() : true) && st().s !== 1;
-    Object.defineProperty(ex, 'msg', { configurable: true, get() { return st().s === 1 ? '苏绫的案子还没了结。先把这件事办了，再出城。' : om; }, set(v) {} }); } }
+  // 南门按章节动态切换目的地，cond/msg 原本是 getter，直接赋值无效。
+  const blocked = () => eligible() || on();
+  const gateMsg = '苏绫的案子还没了结。先把这件事办了，再出城。';
+  for (const ex of CITY.exits || []) {
+    const forest = () => ex.to === 'yy_forest' || ex.to === 'm_yy_tiger';
+    if (!forest()) continue;
+    const cond = Object.getOwnPropertyDescriptor(ex, 'cond'), msg = Object.getOwnPropertyDescriptor(ex, 'msg');
+    const allowed = () => {
+      const check = cond && (cond.get ? cond.get.call(ex) : cond.value);
+      return !(forest() && blocked()) && (!check || check());
+    };
+    Object.defineProperty(ex, 'cond', { configurable: true, get: () => allowed });
+    Object.defineProperty(ex, 'msg', { configurable: true, get: () => forest() && blocked() ? gateMsg : msg && (msg.get ? msg.get.call(ex) : msg.value) });
+  }
 
   // ---------------- 带路（R284 那套）----------------
   const left = (seen, names) => Object.keys(names).filter(k => !(seen || {})[k]).map(k => names[k]);
@@ -478,7 +493,11 @@
     return { to: [[GU, '据点长老', GU, null, FENG, SU, LIU6, TEA, '花婆家', '晃动的人影', '林府管事', '客栈掌柜', null, DU, GU, '卷宗架', SZ, WEN, SZ][n]].filter(Boolean), map: { 11: 'qy_inn' }[n] };
   };
   const install = () => { if (!window.R284S || !window.R140Q || !R140Q.GO) return false; R284S.T[ID] = NAV;
-    if (!Object.getOwnPropertyDescriptor(R140Q.GO, ID)) Object.defineProperty(R140Q.GO, ID, { configurable: true, enumerable: true, get() { return R284S.goal(ID) || undefined; } }); return true; };
+    if (!Object.getOwnPropertyDescriptor(R140Q.GO, ID)) Object.defineProperty(R140Q.GO, ID, { configurable: true, enumerable: true, get() {
+      // area 只画圈。开场直接带到随玄天城布局更新的客栈门口，靠近后原剧情接管。
+      if (on(0)) return { side: false, map: 'xt_city', pt: DOOR_YL };
+      return R284S.goal(ID) || undefined;
+    } }); return true; };
   applyHooks(); if (!install()) setTimeout(install, 0); setTimeout(applyHooks, 0); setTimeout(applyHooks, 3000);
-  window.R292 = { st, next, GOALS, scene1,  maps: ['ml_yamen', 'ml_morgue', 'ml_jail', 'ml_archive', 'ml_secret', 'ml_cellar'] };
+  window.R292 = { st, next, GOALS, scene1, blocked, gateMsg,  maps: ['ml_yamen', 'ml_morgue', 'ml_jail', 'ml_archive', 'ml_secret', 'ml_cellar'] };
 })();

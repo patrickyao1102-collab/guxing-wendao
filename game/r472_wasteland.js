@@ -25,7 +25,7 @@
   const litReal = () => { let k = 0; while (k < 9 && cleared(k + 1)) k++; return k; };
   let PREVIEW = null; const lit = () => PREVIEW == null ? litReal() : PREVIEW;   // 测试面板可以只看效果
   const exists = n => n === 1 || !!(window.R469_META && R469_META[n]) || (n === 2 && !!(TOWER.MAZE && TOWER.MAZE.META && TOWER.MAZE.META.f2));
-  const open = n => exists(n) && (n === 1 || cleared(n - 1));
+  const open = n => (!window.R779Limit()||n===1) && exists(n) && (n === 1 || cleared(n - 1));
   const here = () => !!(world && world.mapName === ID);
   const isFloor = m => /^wyt_f\d|^wyt\d_/.test(m || '');   // R712（12-11）：新图叫 wytN_段（二层后两段 / 蛟窟 / 三～六层），原来只认 wyt_fN → 新图里打完首领不问「回塔下荒原」
   const BACK = ['qingzhu_upper_pavilion', -200 / 64 - .5, 640 / 64 - .8];   // 塔里各层出口原来通的地方（铸剑师身边）——下面 goMap 认它，改送回荒原法坛（r502：法坛自己回演武广场，见 pad()）
@@ -288,9 +288,9 @@
     ['星旋', '九层，每一层镇着一头大妖。小子，看见塔身上那一圈圈血符没有？那是封印。哪一层的大妖被镇服了，那一层就会亮起来。'],
     ['叶孤星', '现在……九层全是暗的。'],
     ['星旋', '天剑宗的弟子一代代进去，多半走到第三层就回头了，能活着走到第六层的，没几个。小子，腿软的话，现在回头还来得及。'],   // r502：原来「走出来的一个没有」，跟守剑长老、镇锁碑说的「弟子以闯塔为试炼」对不上
-    ['云霆', '……怎么进去。'],
-    ['星旋', '塔门前那块镇妖碑。手按上去，碑会把你送进你能去的那一层。镇住一层，碑上才肯再放你往上一层，急不得。'],
-    ['星旋', '打不过就退回荒原，塔里的东西出不了塔——丢人总比丢命强。累了、伤了，站回南边这座法坛，它送你们回演武广场。'],
+    ['叶孤星', '（星旋，入口在哪儿？）'],
+    ['星旋', window.R779Limit()?'往北，推开塔门就能进第一层。旁边的镇妖碑上能看封印。':'塔门前那块镇妖碑。手按上去，碑会把你送进你能去的那一层。镇住一层，碑上才肯再放你往上一层，急不得。'],
+    ['星旋', '想回演武广场，就走回南边这座法坛。'],
     ['叶孤星', '知道了。'],
     ['', '（云霆没再说话，提剑先一步朝石阶走去。）']];
   async function arrive() {
@@ -298,15 +298,15 @@
       if (!F().tw_wl_seen) { F().tw_wl_seen = 1; F().tw_wl_lit = litReal(); world.locked = true;
         HUD.hide(); CM.start();                                                   // 05「锁链将断」淡入
         await narrate(INTRO[0][1]);                                               // 镜头停在塔顶天阵
-        CM.sync(); await look(TX, floorY(3), .5, 3400); await lines(INTRO.slice(1, 7));     // 慢慢摇下来，塔身、锁链、血光柱都在画面里
-        STELE_GLOW.on = 1; await look(STELE[0], STELE[1] - 150, .62, 1500); await lines(INTRO.slice(7, 8)); STELE_GLOW.on = 0;   // 说到碑，镜头落到碑上
-        await look(PAD[0], PAD[1] - 80, .66, 1400); await lines(INTRO.slice(8, 9));                                            // 说到法坛
+        CM.sync(); await look(TX, floorY(3), .5, 2000); await lines([INTRO[1], INTRO[3], INTRO[6]]);     // 慢慢摇下来，塔身、锁链、血光柱都在画面里
+        STELE_GLOW.on = 1; await look(STELE[0], STELE[1] - 150, .62, 900); await lines(INTRO.slice(7, 8)); STELE_GLOW.on = 0;   // 说到碑，镜头落到碑上
+        await look(PAD[0], PAD[1] - 80, .66, 800); await lines(INTRO.slice(8, 9));                                            // 说到法坛
         await lookBack(700); HUD.show(); await lines(INTRO.slice(9)); CM.end(); }   // 演出完：3 秒交叉淡化回 06
       const L = litReal(), S0 = seenLit();
       if (L > S0 && TW.st === 2 && PREVIEW == null) { world.locked = true; HUD.hide();   // 刚镇住一层：镜头抬上去，看那一层亮起来
         await look(TX, floorY(L), .5, 1600); await sleep(250); TOWER3D.setLit(L); await sleep(1400);
         await narrate('（塔身第' + CN[L - 1] + '层的血符一圈圈褪去，化成' + COLOR[L - 1] + '色的琉璃光，缓缓转了起来。）');
-        await say('星旋', L >= 9 ? '九层都亮了……小子，这座塔，镇住了。' : L === 1 ? '亮了一层。往上的封印松动了，碑上能选第二层了。' : '又亮了一层。还剩' + CN[9 - L - 1] + '层。');
+        await say('星旋', L >= 9 ? '九层都亮了……小子，这座塔，镇住了。' : L === 1 ? (window.R779Limit()?'第一层亮了。回演武广场找守剑长老领赏吧。':'亮了一层。往上的封印松动了，碑上能选第二层了。') : '又亮了一层。还剩' + CN[9 - L - 1] + '层。');
         F().tw_wl_lit = L; await lookBack(1200); HUD.show(); }
       else { F().tw_wl_lit = L; if (TW.st === 2) TOWER3D.setLit(lit(), true); }
     } catch (e) { console.warn('R472 arrive', e); }
@@ -417,9 +417,17 @@
   tileSetMap = (orig => function (m) { if (m === ID) { PADG.armed = false; } return orig.apply(this, arguments); })(tileSetMap);
   // 进第 n 层（入口跟 r469 选层一样：一层 → 外苑；二到六层 → 各层外苑；旧二层单张迷宫照旧）
   async function enterFloor(n) {
+    if(window.R779Limit()&&n!==1){toast('本周开放万妖塔第一层',1800);return;}
     const MZ = TOWER.MAZE, R = window.R469; setZoom(Z0);
     if (n === 1 || (n === 2 && (!R || R.OLD2 || !(window.R469_META && R469_META[2])))) { const Mo = MZ.META['f' + n], E = Mo.entrance.center; await goMap('wyt_f' + n, ...MZ.P(E[0], E[1] - 70), 'up');
-      if (!MZ.ST(n).seen) { MZ.ST(n).seen = 1; world.locked = true; try { await MZ.lines(MZ.TXT[n].intro); } finally { world.locked = false; } } return; }
+      if (!MZ.ST(n).seen) {
+        const first = n === 1 && R855.eligible();
+        MZ.ST(n).seen = 1; world.locked = true;
+        try {
+          await MZ.lines(MZ.TXT[n].intro);
+          if (first) await R855.trial();
+        } finally { world.locked = false; }
+      } return; }
     const [x, y] = R.ctr(...R.land(n, R.M(n, 'a').entry)); await goMap(R.MAPN(n, 'a'), ...MZ.P(x, y - 20), 'up');
     const st = R.ST(n); if (!st.seen) { st.seen = 1; world.locked = true; try { await MZ.lines(n === 2 ? MZ.TXT[2].intro : R.CFG[n].intro); } finally { world.locked = false; } }
   }

@@ -80,7 +80,7 @@
       en.hp = en.maxhp = Math.round(en.maxhp * E.hpK); en.atk = en._atk0 = Math.round(en.atk * E.atkK); en.lv = E.lv; en.name = E.name + ' Lv' + E.lv; en._wx = E.wx; en._famed = 1; }
     else { en = makeEnemy(E.stand, n === 1 ? 6 : 9); en.name = E.name + ' Lv' + E.lv; en._wx = E.wx; en.hp = en.maxhp = Math.round(en.maxhp * 2.4); en.atk = Math.round(en.atk * 1.15); }
     const bg = IMG[E.bg] ? E.bg : (n === 1 ? 'bg_tw1' : 'bg_tw2');
-    const win = await startBattle({ title: '万妖塔 · 第' + '一二'[n - 1] + '层 · ' + E.name, bg, enemies: [en], exp: Math.round(expNeed(E.lv) * .35), gold: 200 + n * 100, boss: !!E.vkey, flee: false, tower: n });
+    const win = await startBattle({ title: '万妖塔 · 第' + '一二'[n - 1] + '层 · ' + E.name, bg, enemies: [en], exp: n===1?656:896, gold: 200 + n * 100, boss: !!E.vkey, flee: false, tower: n });
     S.scene = drawMap; return win === true; }
   // ---------- 入梦时整屏换成梦里的雪山门 ----------
   async function inDream(fn) { const o = { t: 0, a: 0 }; o.draw = () => { const bg = IMG.bg_r427_dream; ctx.save(); ctx.globalAlpha = o.a; if (bg) ctx.drawImage(bg, 0, 0, W, H); else { ctx.fillStyle = '#dfe6ee'; ctx.fillRect(0, 0, W, H); }

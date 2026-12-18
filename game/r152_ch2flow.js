@@ -27,7 +27,7 @@
     world.locked = true;
     try {
       await say('星旋', '仙衣到手！回小院歇着吧，明早就要下山了。');
-      if (!F().ch2_pill) await say('星旋', '对了——凝元丹还没吃呢。在行囊里，选中点「使用」。');
+      if (!F().ch2_pill) await say('星旋', '回屋记得服下凝元丹。想现在服，也可以从行囊里用。');
       S.quest = nightQuest();
     } finally { world.locked = false; }
     toast('从南边白玉石阶下山，回青竹小院', 2400);

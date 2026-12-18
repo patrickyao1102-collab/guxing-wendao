@@ -11,7 +11,18 @@
     "keeper_alchemist_aura": "0b75e16adfe225e550021c5d6efb1056", "keeper_storyteller_aura": "1a1af1266c6930d015f37dfe2c1f6cc7", "keeper_artificer_aura": "1a5d1e6de4557899e161a2890982f3eb", "keeper_peddler_aura": "d21692c219f20ba8d4484f3a4b6f5f4f", "keeper_beast_keeper_aura": "2c1cb79568f7d0f034d456aa1eb0b6b9", "keeper_board_keeper_aura": "39524171927ba9de9fc55941cc5079c8"};
   const local = (window.FORCE_LOCAL || /^(localhost|127\.0\.0\.1|appassets\.local)$|\.github\.io$/.test(location.hostname) || location.protocol === 'file:');
   const src = n => (!local && BLOB[n]) ? '/_blob/' + BLOB[n] : (/_aura$/.test(n) ? 'ui3/r66/' + n + '.webp' : 'cx2/r60_life_' + n + '.webp');
-  const IM = {}; function img(n) { if (IM[n] !== undefined) return IM[n] || null; IM[n] = null; const im = new Image(); im.onload = () => { IM[n] = im; }; im.src = src(n); return null; }
+  const IM = {};
+  let guestReady;
+  const frontReady = new Promise(resolve => { guestReady = resolve; });
+  function img(n) {
+    if (IM[n] !== undefined) return IM[n] || null;
+    IM[n] = null;
+    const im = new Image();
+    im.onload = () => { IM[n] = im; if (n === 'guest_aheng') guestReady(); };
+    if (n === 'guest_aheng') im.onerror = () => guestReady();
+    im.src = src(n);
+    return null;
+  }
   for (const n of Object.keys(BLOB)) img(n);
   const MINE = new Set(Object.keys(BLOB).filter(n => !/_aura$/.test(n)));
   // 店主站到店前正中（原来是从左端走到右端），不再走动
@@ -35,9 +46,16 @@
   function draw(o) {
     const [ax, ay] = o.anchor; let tex = o.texture, col = 0, row = 0, flip = !!o.flip;
     const keeper = KEYS.includes(o.kind) && o.uid === 'npc_' + o.kind;
-    if (keeper) { aura(o.kind, ax, ay); tex = 'keeper_' + o.kind; col = Math.floor((performance.now() / 1000 + PH[o.kind]) * 6) % 8; row = 0; flip = false; }
+    if (keeper) { tex = 'keeper_' + o.kind; col = Math.floor((performance.now() / 1000 + PH[o.kind]) * 6) % 8; row = 0; flip = false; }
     else if (/^visitor_/.test(tex)) { col = o.frame; row = o.row; }
-    const im = img(tex); if (!im) return;
+    let im = img(tex);
+    // 灵兽苑呼吸图未就绪时，先提交同一掌柜的首帧。R782 继续按原脚点换成 H6。
+    if (!im && keeper && o.kind === 'beast_keeper' && window.R779Maps?.get()?.market) {
+      im = window.R60_MARKET?.beastKeeperFrame;
+      col = 0;
+    }
+    if (!im) return;
+    if (keeper) aura(o.kind, ax, ay);
     ctx.save(); ctx.translate(ax, ay);
     if (o.shadow !== false) { ctx.fillStyle = 'rgba(36,53,45,.15)'; ctx.beginPath(); ctx.ellipse(0, -2, 16, 5, 0, 0, Math.PI * 2); ctx.fill(); }
     if (flip) ctx.scale(-1, 1);
@@ -51,7 +69,7 @@
     if (p && (MINE.has(p.texture) || (KEYS.includes(p.kind) && p.uid === 'npc_' + p.kind))) { draw(p); return; }
     return orig.apply(this, arguments);
   })(drawBaked);
-  window.R66_NPC = { IM, img };
+  window.R66_NPC = { IM, img, frontReady };
 })();
 // ================= R66 · 续：玄天城 / 青阳镇 街上也走着各式各样的人 =================
 // 集市那 12 套访客行走图（赵婆婆、挑夫大牛、绣娘阿芙、老樵夫、卖花姑娘小荷、散修老周……）在大城里也用上：
@@ -123,15 +141,18 @@
   if (typeof CXB2 === 'undefined' || typeof tileSetMap !== 'function' || typeof IMG === 'undefined') return;
   const BAND = id => /gate|arch|torii|paifang/i.test(id) ? .3 : /pine|cherry|tree|willow|bamboo|peach|plum|maple/i.test(id) ? .14 : /rail|fence|balustrade/i.test(id) ? .85 : /rock|stone|flower|bench|trough|perch|lantern|well|stall|cart|crate|barrel|pot|statue/i.test(id) ? .7 : /wall/i.test(id) ? .95 : .5;
   const done = {}, cache = {};
-  function alphaOf(im) { if (im._ad) return im._ad; const w = im.width || im.naturalWidth, h = im.height || im.naturalHeight; if (!w || !h) return null; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); try { im._ad = { d: g.getImageData(0, 0, w, h).data, w, h }; } catch (e) { im._ad = null; } return im._ad; }
+  const alphaOf = R846Memory.alpha;
+  // 新版坊市由 R779Maps 提供独立路网，旧图异步加载完成后也不能回写。
+  const separateMarket = id => id === 'tj_market' && !!window.R779Maps?.get(id)?.market;
   function refine(id) {
-    const B = CXB2[id]; if (!B || done[id]) return false;
+    if (separateMarket(id)) { PEND.delete(id); return false; }
+    const B = CXB2[id]; if (!B || done[id] != null) return false;
     const cs = B.cs, cols = B.cols, rows = B.rows, b = B.blocked.split(''); let changed = 0, missing = 0;
     for (const o of B.objs || []) {
       if (o.flat || !o.img || o.noBlock) continue; const im = IMG[o.img]; if (!im) { missing++; continue; }
       const A = alphaOf(im); if (!A) continue;
       // 排序脚点改到贴图真正的底边（Codex 的贴图底下常留几十像素透明边，脚点偏低会让站在台子前面的人被画到台子后面去）
-      if (!o._sb) { let bot = -1; for (let y = A.h - 1; y >= 0 && bot < 0; y--) { let n = 0; for (let x = 0; x < A.w; x += 2) if (A.d[(y * A.w + x) * 4 + 3] > 40) n++; if (n >= 3) bot = y; }
+      if (!o._sb) { let bot = -1; for (let y = A.h - 1; y >= 0 && bot < 0; y--) { let n = 0; for (let x = 0; x < A.w; x += 2) if (A.d[y * A.w + x] > 40) n++; if (n >= 3) bot = y; }
         if (bot >= 0) { const base = o.y + o.h * (bot + 1) / A.h; if (base < o.sy - 3) { o._sb = o.sy; o.sy = base; if (world.mapName === id && world.map && world.map.T) { const t = world.map.T.objs.find(q => q.uid === o.uid && !q.r60); if (t) t.sy = base; } } else o._sb = o.sy; } }
       const F = BAND(o.id || o.img_id || ''), y0 = o.sy - o.h * F, y1 = o.sy + 2;
       const c0 = Math.max(0, Math.floor(o.x / cs)), c1 = Math.min(cols - 1, Math.floor((o.x + o.w) / cs)), r0 = Math.max(0, Math.floor(y0 / cs)), r1 = Math.min(rows - 1, Math.floor(y1 / cs));
@@ -139,7 +160,7 @@
         const i = r * cols + c; if (b[i] === '1') continue; let hit = 0;
         for (const [fx, fy] of [[.25, .25], [.75, .25], [.25, .75], [.75, .75]]) { const x = (c + fx) * cs, y = (r + fy) * cs; if (y < y0 || y > y1) continue;
           let u = (x - o.x) / o.w; if (o.flip) u = 1 - u; const px = Math.floor(u * A.w), py = Math.floor((y - o.y) / o.h * A.h);
-          if (px < 0 || py < 0 || px >= A.w || py >= A.h) continue; if (A.d[(py * A.w + px) * 4 + 3] > 110) hit++; }
+          if (px < 0 || py < 0 || px >= A.w || py >= A.h) continue; if (A.d[py * A.w + px] > 110) hit++; }
         if (hit >= 3) { b[i] = '1'; changed++; }
       }
     }
@@ -176,9 +197,9 @@
     return fixed;
   }
   const PEND = new Set(); let rerouted = false;
-  function tryAll() { for (const id of [...PEND]) { if (refine(id)) { PEND.delete(id); if (id === 'tj_market' && !rerouted) { rerouted = true; try { reroute(); if (world.mapName === id) tileSetMap(id, world.player.x / TS - .5, world.player.y / TS - .8, world.player.face); } catch (e) { console.warn('reroute', e); } } } } }
+  function tryAll() { for (const id of [...PEND]) { if (done[id] != null || refine(id)) { PEND.delete(id); if (id === 'tj_market' && !rerouted) { rerouted = true; try { reroute(); if (world.mapName === id) tileSetMap(id, world.player.x / TS - .5, world.player.y / TS - .8, world.player.face); } catch (e) { console.warn('reroute', e); } } } } }
   tileSetMap = (orig => function (name) {
-    if (CXB2[name] && !done[name]) { PEND.add(name); try { refine(name); if (name === 'tj_market' && done[name] != null && !rerouted) { rerouted = true; reroute(); } } catch (e) { console.warn('refine', e); } }
+    if (!separateMarket(name) && CXB2[name] && done[name] == null) { PEND.add(name); try { refine(name); if (name === 'tj_market' && done[name] != null && !rerouted) { rerouted = true; reroute(); } } catch (e) { console.warn('refine', e); } }
     const r = orig.apply(this, arguments);
     return r;
   })(tileSetMap);

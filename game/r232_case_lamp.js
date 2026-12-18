@@ -281,7 +281,7 @@
       [LEI, '（脸上的笑一点一点没了）……他要两百两。说不给，就把这页纸送到镇远镖局总镖头的桌上。'], [LEI, '老子洗手三年了！三年没碰过一趟黑货！凭什么——'], ['', '他猛地掀翻了桌子，左手已经按在了刀柄上。'], [XX, '（来了。小子，当心他的左手刀！）']]);
     const lv = GXLVO(S.hero.lv || 10), mk = (name, key, hp, atk, def, extra) => Object.assign({ name, key: (typeof IMG !== 'undefined' && IMG[key]) ? key : 'e_grunt', hp, maxhp: hp, atk, def, spd: 14, h: 250, color: '#665' }, extra || {});
     let win = true;
-    try { await fadeOut(220); const pr = startBattle({ bg: 'bg_night', normalBgm: true, title: '云来客栈 · 大堂', boss: true, exp: 300, gold: 240, enemies: [mk('雷大勇（原黑风寨 · 雷老七）', 'e_bandit', 1700 + lv * 120, 48 + lv * 3, 14, { boss: true })] });
+    try { await fadeOut(220); const pr = startBattle({ bg: 'bg_night', normalBgm: true, title: '云来客栈 · 大堂', boss: true, exp: 75, gold: 240, enemies: [mk('雷大勇（原黑风寨 · 雷老七）', 'e_bandit', 1700 + lv * 120, 48 + lv * 3, 14, { boss: true })] });
       await fadeIn(220); const r = await pr; S.scene = drawMap; await fadeIn(200); win = !!r && r !== 'flee'; } catch (e) { console.warn('R232 fight', e); }
     if (!win) { try { partyRevive(.4); } catch (e) {} await say(XX, '（这人的左手刀又快又刁。缓口气，回头再找掌柜把人叫齐。）'); return; }
     mood('case_jiexiao');

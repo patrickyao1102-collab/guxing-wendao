@@ -26,7 +26,6 @@
     A.jiuyinhe = async function (P) {
       const k = layoutOf(P); if (!k) return old.apply(this, arguments);
       await load(k); if (!READY[k]) return old.apply(this, arguments);
-      const T = window.SKILL_TIER ? SKILL_TIER('shenle', 'jiuyinhe') : 1, r = .35 * (1 + [0, 0, .15, .3, .45, .6][T] || 1);
       P.pose = 'cast'; try { await portraitPop(P); } catch (e) {} try { skillBanner('九 音 灵 河', '#c8ffd8', '一河流过 · 伤复意涨'); } catch (e) {}
       const b = battle; try { dimTo(.42, 400); } catch (e) {}
       let healed = false;
@@ -38,7 +37,7 @@
         addFx({ life: DUR, layer: 0, update(f) { while (SFX.length && f.t >= SFX[0][0]) { const [, n, v] = SFX.shift(); try { playSnd(n, v); } catch (e) {} } }, draw(f) { draw(k, 'b', f.t); } });
         addFx({ life: DUR, layer: 1, update(f) {
             if (!healed && f.t >= HEAL_AT) { healed = true;
-              (b.heroes || []).filter(u => u.alive).forEach((u, i) => setTimeout(() => { const h = Math.min(u.maxhp - u.hp, Math.round(u.maxhp * r)); u.hp += h; u.rage = Math.min(100, (u.rage || 0) + 20);
+              (b.heroes || []).filter(u => u.alive).forEach((u, i) => setTimeout(() => { const h = R831.gain(P,u,'jiuyinhe'); u.hp += h; u.rage = Math.min(100, (u.rage || 0) + 20);
                 try { floatText(u.x, u.y - u.h - 30, '+' + h, '#7dffa8', 42); floatText(u.x, u.y - u.h - 70, '怒气 +20', '#ffd36a', 26); } catch (e) {} }, i * 60)); }
             if (f.t >= 6.8 && P.pose) P.pose = null;
             if (f.t >= DUR - .05) fin(); },

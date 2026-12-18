@@ -4,7 +4,7 @@
 //          「P 一 P 二还得加技能，最后一个 P 三阶段百分之十的血的时候，吸血要大幅度增加……攻击要更加绚丽残忍……P 三有个残忍形态」
 //
 // ① 控制抗性（冰封、眩晕都走 SK4 的 immune，index.html 里留了 CTRL_RESIST 挂点）：首领一律免疫；精英 75% 抵抗。
-// ② 绛蘅更耐打：血 ×1.5，速度 +2。
+// ② R855 绛蘅的开战属性统一见 r421_tower。
 // ③ 新招：
 //    形态一（花中人）加「花缚」——花根从地下缠住一人：伤害 0.8，被缚的人下一轮动不了。四手一轮：花刃 / 花缚 / 花刃 / 入梦蓄力→入梦。
 //    形态二（花冢）加「血根汲」——血根扎进全队，按打出伤害的一半回血。五手一轮：刀瓣 / 血根汲 / 刀瓣 / 花葬蓄力→花葬（花开照旧穿插）。
@@ -16,7 +16,7 @@
   const AI = window.R370_AI, H = window.R370_H; if (!AI || !H || !AI.tw_bianhua) return;
   const isBoss = u => !!(u && (u.boss || u._tw));
   const isElite = u => !!(u && !isBoss(u) && (u.elite || u._ny === 'meng_kui_shou' || u._ny === 'meng_pu_shou' || u.tier === 'purple' || /^精英/.test(u.name || '')));
-  window.CTRL_RESIST = u => { try { if (!u || u.side === 'hero') return false; if (isBoss(u)) return true; if (isElite(u)) return Math.random() < .75; } catch (e) {} return false; };
+  window.CTRL_RESIST = u => { try { if (!u || u.side === 'hero') return false; if (isBoss(u)) return true; if (isElite(u)) return Math.random() < .75; if (u.r855Resist) return Math.random() < u.r855Resist; } catch (e) {} return false; };
 
   const JH = u => u && u._tw && u._tw.n === 1;
   // 第三阶段配音（小云雀 Seed Audio 1.5，挂绛蘅原配音当参考音，同一个声音、更阴冷凶厉）：文件 r473/vo/<键>.mp3
@@ -29,9 +29,7 @@
   const VO = k => { try { VOB = Math.max(VOB, performance.now() + (VOD[k] || 0) * 1000); window.R473 && R473.vo && R473.vo(k); } catch (e) {} };
   // 两招音效（小云雀 Seed Audio 1.0 出的，r481/sfx/jh_p3_qianren / jh_p3_shixin）：交给 R474SND 播（静音、关音效时它自己不放）
   const SFX = k => { try { const S5 = window.R474SND; if (!S5) return; S5.map[k] = S5.map[k] || 'r481/sfx/' + k + '.mp3'; S5.play(k); } catch (e) {} };
-  // ② 开打时：血 ×1.5、速度 +2
-  startBattle = (o => function (cfg) { try { for (const u of (cfg && cfg.enemies) || []) if (JH(u) && !u._r556) { u._r556 = 1; u.maxhp = Math.round(u.maxhp * 2.2); u.hp = u.maxhp;   /* 作者 12-03 03:25：三个阶段都太快 */ u.spd = (u.spd || 10) + 2; u.atk = Math.round(u.atk * 1.5); /* 作者 12-03：有来有回——她一下要打掉一人约两成血 */ setTimeout(() => { try { window.R486HZ && R486HZ.p3load && R486HZ.p3load(); } catch (er) {} }, 8000); } } catch (e) {} return o.apply(this, arguments); })(startBattle);
-
+  // R855 · 本体统一由 R421.makeBoss 建立，避免重复放大或换形时读回旧攻击。
   const alive = b => b.heroes.filter(u => u.alive);
   // R712（12-11 审计第 22 条，作者 12-03 傍晚定的三条，原来都没改）：进三阶段的血线 15%；两人队不放迷惑；每放一道噬心，她自己掉当前气血的三成
   const P3LINE = .15, DUO = b => ((b && b.heroes) || []).length <= 2;
@@ -118,8 +116,8 @@
       e._charge = '噬心'; e.pose = null; e._va = null; SFX('jh_lock'); try { e._lockOff && e._lockOff(); e._lockOff = window.R486HZ && R486HZ.lock61 ? R486HZ.lock61(P) : null; } catch (er) {} try { playSnd('sfx_charge'); } catch (er) {} VO('jiangheng_charge_shixin'); H.big('噬心 · 锁定', '#ff2a3a', 56); floatText(P.x, P.y - P.h - 40, '被盯上了', '#ff4a5a', 40); S.flash = .25; S.flashColor = '#5a0010';
       floatText(e.x + 60, e.y - e.h * .9, '把你的心……给我。', '#ff8a9a', 30); await sleep(1700);
       try { await narr('她盯上了' + (P.name || '一人') + '——下一手就是噬心：攒好的大招现在放，或者用撼山、缚打断她。'); } catch (er) {} };
-  // 秒杀伤害：目标气血上限 ×1.4，防御 30 以上按 50/(50+1.5×超出) 递减（防御 60 约剩 0.74 倍，扛得住；防御 100 约 0.45 倍）；正常打出来更高就按正常
-  function lethal(e, P) { const r = 1.4 * 50 / (50 + Math.max(0, (P.def || 0) - 30) * 1.5); let d = Math.round(Math.max(P.maxhp * r, dmgCalc(e, P, 2.2, 0).d));
+  // 噬心伤害：目标气血上限 ×1.05，防御 30 以上按 50/(50+1.5×超出) 递减（防御 60 约剩 0.74 倍，扛得住；防御 100 约 0.45 倍）；正常打出来更高就按正常
+  function lethal(e, P) { const r = 1.05 * 50 / (50 + Math.max(0, (P.def || 0) - 30) * 1.5); let d = Math.round(Math.max(P.maxhp * r, dmgCalc(e, P, 1.65, 0).d));
     const g = H.guard(P); if (g < 1) d = Math.round(d * .8); return d; }
   const SHIXIN = async (e, b) => { await voIdle(); let P = e._mark; e._mark = null;
       if (!e._charge) { try { e._lockOff && e._lockOff(); } catch (er) {} e._lockOff = null; floatText(e.x, e.y - e.h * .9, '噬心被打断', '#ffe27a', 44); VO('jh_p3_cut'); try { await narr('蓄力被打断——这一手噬心落空了。'); } catch (er) {} return; }   // 撼山 / 缚 能把蓄力打断（r370 的 _charge）
@@ -215,7 +213,9 @@
   /* 作者 12-03 06:11 改：一只倒下后，另一只要在三回合（我方九次出手）之内也打死；没做到 → 倒下那只满血复活、她回一成血、她立刻出手一次、再召两只（梦傀 + 梦仆） */
   async function twinCheck() { const b = battle; if (!b) return; const T = twins(b); const dead = T.filter(u => !u.alive), live = T.filter(u => u.alive);
     if (!dead.length) { b._twN = null; return; } if (!live.length) { for (const u of dead) u._gone = 1; b._twN = null; const u = dead[0]; floatText(u.x, u.y - u.h - 30, '双首俱灭', '#ffe08a', 48); return; }
-    const src = live[0]; if (b._twN == null) { b._twN = 0; floatText(src.x, src.y - src.h - 40, '共生 · 九手之内', '#ff9ab0', 40); return; }
+    const src = live[0]; if (b._twN == null) { b._twN = 0; floatText(src.x, src.y - src.h - 40, '共生 · 我方九手之内', '#ff9ab0', 40); return; }
+    // afterAct 也在敌方行动后调用。九手只数我方出手，双首是否都倒下仍逐次判断。
+    if (b.active?.side !== 'hero') return;
     b._twN++; if (b._twN < 9) { floatText(src.x, src.y - src.h - 40, '共生 · 余 ' + (9 - b._twN) + ' 手', '#ff9ab0', 36); return; }
     b._twN = null; const e = (b.enemies || []).find(x => x._id === src._add);
     for (const u of dead) { H.big('共生 · 回魂', '#ff4a6a', 60); SFX('jh_xuegenji'); await sleep(500);
@@ -232,7 +232,14 @@
   async function waveP2(e, b, kinds, name, vo, solo, quiet, slots) { if (name) H.big(name, '#ff4a5a', 64); if (vo) VO(vo); try { playSnd('sfx_ult', .6); } catch (er) {} await sleep(quiet ? 150 : 600);
     const used = b.enemies.filter(x => x.alive).map(x => [x.x, x.y]);
     for (const [ki, k] of kinds.entries()) { if (H.addsAlive(b, e).length >= 4 && !/shou/.test(k)) break; let sl = slots && slots[ki] ? slots[ki] : JSLOT.find(q => used.every(u => Math.hypot(u[0] - q[0], u[1] - q[1]) > 100)); if (!sl) sl = JSLOT.find(q => used.every(u => Math.hypot(u[0] - q[0], u[1] - q[1]) > 40)) || JSLOT[kinds.indexOf(k) % JSLOT.length];   /* 作者 06:38：两只首领一定要同时出来——位置挤了也照样放 */ used.push(sl);
-      try { R474NY.load(k); } catch (er) {} const m = R474NY.make(k); m._add = e._id; if (solo) { m._solo = 1; m.name = m.name.replace('首领', '精英'); } const u = unit(Object.assign({ side: 'enemy' }, m)); u.x = sl[0]; u.y = sl[1]; u.gauge = 20;
+      try { R474NY.load(k); } catch (er) {} const m = R474NY.make(k);
+      // 仅绛蘅召唤的双首和梦仆，避免套用内苑明雷的攻血。
+      const chief = /shou/.test(k);
+      m.hp = m.maxhp = chief ? 1100 : 620;
+      m.atk = chief ? 145 : 112;
+      m.lv = chief ? 18 : 17;
+      m.name = m.name.replace(/Lv\d+$/, 'Lv' + m.lv);
+      m._add = e._id; if (solo) { m._solo = 1; m.name = m.name.replace('首领', '精英'); } const u = unit(Object.assign({ side: 'enemy' }, m)); u.x = sl[0]; u.y = sl[1]; u.gauge = 20;
       b.enemies.push(u); b.units.push(u); try { particleBurst(u.x, u.y - u.h / 2, 36, ['#ff4a5a', '#fff'], 320, .9, 7); } catch (er) {} if (k === 'meng_pu_shou' && !quiet) try { R474NY.mvo('mps_start'); } catch (er) {} if (k === 'meng_kui_shou' && !quiet) setTimeout(() => { try { R474NY.mvo('mks_start'); } catch (er) {} }, 2600); if (/shou/.test(k) && !solo && FXR('r565')) R566.play('r565', 'gongsheng/mark', { mode: 'at', u, dy: -(u.h || 300) - 20, loop: 1, stop: () => u._gone || !battle }); await sleep(350); }
     await sleep(400); }
   // 作者 12-04 17:00：一转二变完身、花冢一成形，起手就召梦仆首领 + 梦傀首领，两只一出场先各放一次全体大招（千丝坠 / 万丝牵魂）

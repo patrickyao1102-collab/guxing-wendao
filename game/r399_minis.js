@@ -5,7 +5,7 @@
 //   · 山外树林「碎岩 · 铁鳞穿山甲」金 · 十一级：救下林溪之后，北边空地的草甸上多了一团铁疙瘩。云霆的雷火克金。
 // 本体是 Codex R399 画的（每只十四帧：平时 / 蓄力 / 出手 / 力竭），打法走妖王那一套，各带一个看得懂的小花样：
 //   · 老松魈：每回把根扎进土里（蓄力）会回一口血 → 别拖，趁它根松了猛打。
-//   · 穿山甲：平时一身铁鳞（防御高），滚完翻了肚皮（力竭）防御归零 → 那两手是下重手的时候。
+//   · 穿山甲：平时一身铁鳞（防御高），滚完翻了肚皮（力竭）露出破绽 → 那两手是下重手的时候。
 // 都不上讨伐榜；打倒了各记一桩玉佩事迹，掉本行的五行之精（够去剑炉开一炉）。
 (function () {
   const META = window.R399_META;
@@ -64,15 +64,15 @@
       return H.charge(e, '它把根扎进了土里——这一抽要防御！'); }
     if (t === 0 && e._charge) return H.aoe(e, b, '盘根横扫', 'fx3_burst_green', 1.45, '#8fe07a');
     return false; };
-  // 穿山甲：平时铁鳞硬；三手一蜷，蜷完滚向血最多的那个（旁边的人被碎石带到），滚完翻肚皮——力竭这两手防御归零
+  // 穿山甲：平时铁鳞硬；三手一蜷，蜷完滚向血最多的那个（旁边的人被碎石带到），滚完翻肚皮——力竭这两手露出破绽
   AI.chuanshanjia = async (e, b) => { const t = e.turn % 4;
-    if (e._soft) { e._soft = 0; e.def = e._def0; floatText(e.x, e.y - e.h - 40, '铁鳞合拢', '#d6dee8', 34); await sleep(350); }
+    if (e._soft) { e._soft = 0; floatText(e.x, e.y - e.h - 40, '铁鳞合拢', '#d6dee8', 34); await sleep(350); }
     if (t === 3) return H.charge(e, '它蜷成了一个铁球——这一滚要防御！');
     if (t === 0 && e._charge) { e._charge = null; const hs = H.heroes(b), P = hs.slice().sort((a, c) => c.hp - a.hp)[0]; if (!P) return false;
       await H.strike(e, b, P, '碎岩滚', 2.3, 'fx3_burst_earth');
       for (const Q of H.heroes(b)) if (Q !== P) { const { d } = dmgCalc(e, Q, .6, 0); applyDamage(Q, Math.round(d * H.guard(Q)), false); }
-      S.shake = 20; e._break = 2; e._pojiT = performance.now() / 1000; e._soft = 1; e.def = 0;   // 力竭：和妖王那套一样（两手之内受伤多五成），外加铁鳞张开、防御归零；提示只出一行，不和「力竭 · 破绽」叠在一起
-      floatText(e.x, e.y - e.h - 70, '肚皮朝天 · 防御归零！', '#ffe27a', 42, 1.6, BRUSH); try { playSnd('sfx_boom', .5); } catch (e2) {} await sleep(500); return true; }
+      S.shake = 20; e._break = 2; e._pojiT = performance.now() / 1000; e._soft = 1;   // 力竭：和妖王那套一样（两手之内受伤多五成），外加铁鳞张开、露出破绽；提示只出一行，不和「力竭 · 破绽」叠在一起
+      floatText(e.x, e.y - e.h - 70, '肚皮朝天 · 露出破绽！', '#ffe27a', 42, 1.6, BRUSH); try { playSnd('sfx_boom', .5); } catch (e2) {} await sleep(500); return true; }
     return false; };
 
   // ---------- 穿山甲：救下林溪之后才出来，而且要在玩家看不见的时候出来（不在剧情画面里凭空冒一只）----------

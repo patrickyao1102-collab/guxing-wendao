@@ -34,7 +34,8 @@
   menuLayout = (orig => function () { const L = orig(); if (!READY()) return L;
     L.close = { x: 1148, y: 28, w: 118, h: 46 };
     L.tabs = MTABS.map((t, i) => ({ x: 30 + (i % 2) * 82, y: 124 + Math.floor(i / 2) * 108, w: 76, h: 104 }));
-    L.members = partyList().slice(0, 4).map((k, i) => ({ k, x: 250 + i * 112, y: 4, w: 86, h: 104 }));
+    const team818 = partyList().slice(0, 5);
+    L.members = team818.map((k, i) => ({ k, x: 250 + i * (team818.length === 5 ? 106 : 112), y: 4, w: 86, h: 104 }));
     L.body = Object.assign({}, BODY); L.skin = { x: -999, y: -999, w: 0, h: 0 }; return L; })(menuLayout);
 
   // ---------------- 外框 ----------------
@@ -45,7 +46,7 @@
     D('title_xingnang', 14, 6, 204, 100);
     L.tabs.forEach((r, i) => { const t = MTABS[i], on = m.savePage ? t === '存档' : i === m.tab, k = 'tab_' + t + '_' + (on ? 's' : 'n'); if (IM[k]) D(k, r.x, r.y, 76, 116); else { ctx.save(); txt(t, r.x + 38, r.y + 58, 22, C.ink, 'center'); ctx.restore(); } });
     // 队伍头像：先画圆形裁切的人像，再叠头像框
-    for (let i = 0; i < 4; i++) { const x = 250 + i * 112, y = 4, r = L.members[i];
+    for (let i = 0; i < Math.max(4,L.members.length); i++) { const r = L.members[i], x = r?.x ?? 250 + i * 112, y = 4;
       if (!r) { D('avatar_empty', x, y, 86, 86); continue; }
       const info = memberInfo(r.k), sel = r.k === m.who;
       if (typeof medallion === 'function') { ctx.save(); medallion(info.p, x + 43, y + 43, 34, { sel: false, name: info.name, color: info.color, bg: '#e9e4da' }); ctx.restore(); }
@@ -187,8 +188,11 @@
   function fontOn() { try { Object.defineProperty(ctx, 'font', { configurable: true, get() { return FD.get.call(this); }, set(v) { FD.set.call(this, mapFont(v)); } }); } catch (e) {} }
   function fontOff() { try { delete ctx.font; } catch (e) {} }
   // ---------------- 主画 ----------------
+  const home = m => (async () => { const c = await choose('返回主界面？还没存档的进度会丢失', ['返回主界面', '先存档', '取消']); if (c === 0) { try { await fadeOut(400); } catch (e) {} window.GX_GOING_HOME = true; S.started = false; try { sessionStorage.removeItem('gx_alive'); sessionStorage.setItem('gx_home', '1'); } catch (e) {} location.href = location.pathname; }   /* 11-12：先清掉「正在玩」标记，不然被当成意外重载又自动接档 */ else if (c === 1) { m.savePage = true; m.saveSel = null; m.eqInfo = null; } })();
+  Object.assign(R201_BAG,{home,saveTap,sread,TH});
   const prevDraw = drawMenu;
   drawMenu = function () {
+    if (S.menu && window.R833) return R833.draw();
     if (!READY() || !S.menu) { load(); return prevDraw.apply(this, arguments); }
     const m = S.menu, L = menuLayout(), mi = memberInfo(m.who), now = performance.now() / 1000;
     const keep = {}; for (const k in UI) keep[k] = UI[k];
@@ -223,7 +227,7 @@
     closeDown = !!(input.down && inR(input, L.close));
     { const t = input.tapped; if (t && !t.key && window.BDK && !window.GX_TRIAL && inR(t, SKIN_R)) { consumeTap(); BDK.toggle(); playSnd('ui_click'); return; } }
     { const t = input.tapped; if (t && !t.key && inR(t, HOME_R) && !(typeof choice !== 'undefined' && choice)) { consumeTap(); homeDown = true; setTimeout(() => { homeDown = false; }, 160); playSnd('ui_click');
-      (async () => { const c = await choose('返回主界面？还没存档的进度会丢失', ['返回主界面', '先存档', '取消']); if (c === 0) { try { await fadeOut(400); } catch (e) {} window.GX_GOING_HOME = true; S.started = false; try { sessionStorage.removeItem('gx_alive'); sessionStorage.setItem('gx_home', '1'); } catch (e) {} location.href = location.pathname; }   /* 11-12：先清掉「正在玩」标记，不然被当成意外重载又自动接档 */ else if (c === 1) { m.savePage = true; m.saveSel = null; m.eqInfo = null; } })(); return; } }
+      home(m); return; } }
     // 「存档」页签：就在行囊里画存档页（不再跳出去）
     { const t = input.tapped, si = MTABS.indexOf('存档');
       if (t && !t.key && si >= 0 && L.tabs[si] && inR(t, L.tabs[si])) { consumeTap(); m.savePage = true; m.saveSel = null; m.eqInfo = null; playSnd('ui_click'); return; }

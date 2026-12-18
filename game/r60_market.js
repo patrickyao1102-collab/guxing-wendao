@@ -13,7 +13,18 @@
   ld('cx2g_' + ID, 'g_' + ID);
   for (const o of B.objs) o.img = 'cx2_' + o.img_id;
   for (let p = 0; p < D.atlas.pages; p++) { const im = new Image(); im.onload = () => { for (const [k, e] of Object.entries(D.atlas.map)) { if (e[0] !== p) continue; const c = document.createElement('canvas'); c.width = e[3]; c.height = e[4]; c.getContext('2d').drawImage(im, e[1], e[2], e[3], e[4], 0, 0, e[3], e[4]); IMG['cx2_' + k] = c; } }; im.src = src('r60_atlas_' + p); }
-  const LIFE = {}; for (const k of Object.keys(L.textures)) { const im = new Image(); im.onload = () => { LIFE[k] = im; }; im.src = src('r60_life_' + k); }
+  const LIFE = {}, frontLoads = [];
+  for (const k of Object.keys(L.textures)) {
+    const im = new Image();
+    im.onload = () => { LIFE[k] = im; };
+    if (['beast_keeper', 'crane', 'deer'].includes(k)) {
+      frontLoads.push(new Promise(resolve => {
+        im.addEventListener('load', resolve, { once:true });
+        im.addEventListener('error', resolve, { once:true });
+      }));
+    }
+    im.src = src('r60_life_' + k);
+  }
 
   // ---- 坐标工具 ----
   const P = (x, y) => [x / 64 - .5, y / 64 - .8];
@@ -30,8 +41,17 @@
   ITEM_DB.yunxingshi = Object.assign(ITEM_DB.yunxingshi || { name: '破阵灵晶' }, { price: ITEM_DB.yunxingshi && ITEM_DB.yunxingshi.price || 300 });
   const books = ['dianxing', 'xingluo2', 'pojun', 'tanlang', 'tianshu', 'qunxing', 'shaxing'].map(k => 'jp_' + k);
   const has = id => !!ITEM_DB[id];
+  // 只在天剑集市使用，避免其他城镇被门派白名单覆盖。
+  window.R779Books = () => {
+    const ids=['juan2'], h=S.hero, f=S.flags||{}, p=S.party||[];
+    if (p.includes('yunting') && !f.yt_jiutian && !itemCount('bk_yt_jiutian')) ids.unshift('bk_yt_jiutian');
+    if (h.lv>=11) ids.push('juan3');
+    if (h.lv>=21) ids.push('juan4');
+    if (p.includes('linxue') && h.lv>=17 && !SK4.learned('linxue','bingfeng') && !itemCount('bk_linxue_bingfeng')) ids.push('bk_linxue_bingfeng');
+    return ids.filter(has);
+  };
   const SHOP = {
-    skills: { who: '老修士', items: () => (window.SK4_SHOP ? SK4_SHOP() : books.filter(has)), hi: ['先看修行路数，再选与你契合的法诀。', '剑谱参悟到二重、三重，招式才见真章。'] },
+    skills: { who: '老修士', items: () => window.R779Books(), hi: ['先看修行路数，再选与你契合的法诀。', '剑谱参悟到二重、三重，招式才见真章。'] },
     armory: { who: '炼器女修', items: () => ['w_qingfeng', 'w_hantie', 'a_cloth', 'a_leather', 'a_iron'].filter(has), hi: ['剑要趁手，护具也须合身。', '刚出炉的几件，你挑挑看。'] },
     medicine: { who: '老丹师', items: () => ['p_small', 'p_big', 'p_mp', 'p_revive'].filter(has), hi: ['回气血、复灵力、解毒疗伤，药品都在这儿了。', '出门历练，丹药别省着买。'] },
     talismans: { who: '俏掌柜', items: () => ['c_jade', 'p_mp', 'p_revive'].filter(has), hi: ['符箓救急，阵旗护营，出门历练可别只带一把剑。'] },
@@ -43,7 +63,7 @@
     const sh = SHOP[t.shop], nm = NAME[t.shop] || t.name;
     npcs.push({ key: 'none', c, r, name: nm, hidden: true, h: 130, mapLabel: NAME[t.shop] ? 'shop' : true, talk: async () => {
       if (sh) { await say(sh.who, sh.hi[Math.floor(Math.random() * sh.hi.length)]); await openShop(sh.items(), nm); }
-      else if (t.shop === 'beasts') { await say('灵兽苑饲养员', '这些灵兽都通人性，要等你修为再高些，才认你做主人。'); await narrate(window.R80 && R80.r93 ? '仙鹤在池边梳理羽毛，灵鹿低头啃着灵草，九尾灵狐和玉兔在草地上追来追去。' : '仙鹤在苑里踱步，灵鹿低头啃着灵草，笼里的雀儿叽叽喳喳。'); }
+      else if (t.shop === 'beasts') { if (!window.GX_RELEASE) await say('灵兽苑饲养员', '这些灵兽都通人性，要等你修为再高些，才认你做主人。'); await narrate(window.R80 && R80.r93 ? '仙鹤在池边梳理羽毛，灵鹿低头啃着灵草，九尾灵狐和玉兔在草地上追来追去。' : '仙鹤在苑里踱步，灵鹿低头啃着灵草，笼里的雀儿叽叽喳喳。'); }
       else if (t.text) await narrate(t.text);
     } });
   }
@@ -126,5 +146,7 @@
   })(typeof tileAmbientLow === 'function' ? tileAmbientLow : null);
   drawBaked = (orig => function (o, now) { if (o.r60) return drawActor(o.pose); return orig.apply(this, arguments); })(drawBaked);
   window.R60_MARKET = { M, actors, L, atIn, ID,
+    frontReady: Promise.all(frontLoads).then(() => true),
+    get beastKeeperFrame() { return LIFE.beast_keeper; },
     shop: async id => { const sh = SHOP[id], nm = NAME[id]; if (sh) { window.__r336ShopOk = 1; try { await openShop(sh.items(), nm); } finally { window.__r336ShopOk = 0; } } } };
 })();

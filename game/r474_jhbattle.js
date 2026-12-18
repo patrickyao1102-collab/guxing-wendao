@@ -70,10 +70,13 @@
   const ok = im => im && im.complete && im.naturalWidth;
   function pim(name) { let im = IM[name]; if (!im) { im = IM[name] = new Image(); im.src = DIR + name + VER; } return im; }
   const pages = () => { const a = []; for (const f of ['f1', 'f2']) for (const p of M.forms[f].pages) a.push(p[0]); for (const k in M.fx) for (const p of M.fx[k].pages) a.push(p[0]); return a; };
-  function loadAll() { for (const n of pages()) { const im = pim(n); try { if (im.decode) im.decode().catch(() => {}); } catch (e) {} } }
+  function loadAll() { for (const n of pages()) {
+    if (window.R486HZ?.on() && M.forms.f2.pages.some(p => p[0] === n)) continue;
+    const im = pim(n); try { if (im.decode) im.decode().catch(() => {}); } catch (e) {} } }
   const ready = f => M.forms[f].pages.every(p => ok(pim(p[0])));
   const fxReady = k => M.fx[k] && M.fx[k].pages.every(p => ok(pim(p[0])));
   const SRC = new Map();
+  R846Memory.onBattleEnd(() => { SRC.clear(); R846Memory.purge(IM); });
   function src(key) { let o = SRC.get(key); if (o === undefined) { const [f, a, i] = key.split('|'), F = M.forms[f], A = F && F.acts[a], fr = A && A.fr[+i]; o = fr ? { im: pim(F.pages[fr[0]][0]), fr, sc: CS(f) } : null; SRC.set(key, o); } return o; }
 
   const isJH = u => !!(ON && u && u.side === 'enemy' && u._tw && u._tw.n === 1);
@@ -113,7 +116,7 @@
   // ---------- 接进引擎的 drawUnit：影子、血条、名字、R377 的光轮照旧，本体换成定稿图 / 动作图 ----------
   const JKEY = 'jh474_body'; let CUR = null;
   drawUnit = (orig => function (u) {
-    if (!isJH(u) || !ready(formOf(u)) || body486(u)) return orig.apply(this, arguments);
+    if (!isJH(u) || body486(u) || !ready(formOf(u))) return orig.apply(this, arguments);
     const now = clk(), j = J(u), st = state(u);
     if (st === 'defeat') {   // 死：定稿图停住，再从脚往头化成花瓣飘散；散完连影子都不画
       if (j.gone) return; const D = u._ps && u._ps.diss;
@@ -213,7 +216,7 @@
   const HIT = (form, act) => { const A = M.forms[form].acts[act]; return A ? ((A.hit || A.n) - 1) / A.fps : 1; };
   const busyUntil = e => Math.max(PO.busyTill(e), e._jWait || 0);
   async function settle(e, cap = 2.2) { const w = Math.min(cap, busyUntil(e) - clk() - .2); if (w > 0) await sleep(w * 1000); }
-  const can = e => isJH(e) && ready(formOf(e)) && !ext486(e);
+  const can = e => isJH(e) && !ext486(e) && ready(formOf(e));
 
   if (H.charge) H.charge = (o => async function (e) { if (!can(e)) return o.apply(this, arguments); return muted(() => o.apply(this, arguments)); })(H.charge);
 

@@ -79,7 +79,7 @@
       if (G) {
         const F = S.flags || {}, seen = F.seen_maps || {}, m = world.mapName;
         const lcOk = x => !/洛尘/.test(x) || metOk('luochen');   // 提到洛尘的，先认识他才出现
-        const nv = ((G.novel || {})[m] || []).map(x => '【原著】' + x).concat(((G.hook || {})[m] || []).filter(lcOk).map(x => '【伏笔】' + x));
+        const nv = (typeof battle !== 'undefined' && battle) ? [] : ((G.novel || {})[m] || []).map(x => '【原著】' + x).concat(((G.hook || {})[m] || []).filter(lcOk).map(x => '【伏笔】' + x));
         const nvOk = nv.filter(x => !recent.includes(x));
         if (nvOk.length && Math.random() < .35) t = nvOk[Math.floor(Math.random() * nvOk.length)];
         else {
@@ -156,7 +156,10 @@
     //   不再把整张载入插画重新盖上来（会盖住正在玩的画面、看着像跳了图又空着）；记下来是哪一项掉的，换图 / LOADING_KICK 照旧会盖。
     if (r >= 1) readyAt = mapAt;
     else if (readyAt === mapAt && force == null && S.scene === drawMap) { try { window.__LOAD_DROP = { map: mapAt, r, img: imgReady(), extra: extraReady(), pend, t: performance.now() }; } catch (e) {} r = 1; }
-    if (r >= 1) { shown = Math.max(0, shown - .08); if (!shown) return; } else shown = 1;
+    // R850 修补：战斗里（开战等战场素材、首次出大招等特效）借用这张载入画面时，不写底层地图的题名 / 来历 / 原著摘句（地图还是开战前那张，比如演武广场、青竹小院，和这场仗无关）；
+    //   素材好了立刻撤掉，不在战斗画面上留一层慢慢淡出的半透明载入图。
+    const inB = typeof battle !== 'undefined' && !!battle;
+    if (r >= 1) { shown = inB && force == null ? 0 : Math.max(0, shown - .08); if (!shown) return; } else shown = 1;
     if (shown > .5 && S.started && S.flags && S.flags.first_art_try && !S.flags.first_art && performance.now() - t0 > 2000) S.flags.first_art = 1;   // 第一次载入画面真露脸 2 秒才算用完
     prog += (r - prog) * .15; if (r < 1) prog = Math.min(prog, .97);
     const a = shown;
@@ -171,10 +174,10 @@
       ctx.drawImage(B, 0, 0, W, H);
       const gb = ctx.createLinearGradient(0, H - 150, 0, H); gb.addColorStop(0, 'rgba(4,6,10,0)'); gb.addColorStop(1, 'rgba(4,6,10,.72)'); ctx.fillStyle = gb; ctx.fillRect(0, H - 150, W, 150);
       const four = false, col = QA ? (QA.col || '#FFF2D5') : LCOL[i], dark = col !== '#FFF2D5';
-      const TI = TITLE_IM(world.mapName, dark ? 'dark' : 'light');
+      const TI = inB ? null : TITLE_IM(world.mapName, dark ? 'dark' : 'light');
       // R478：题名画在哪儿（TR = 题名图实际画出来的框）交给 LOADING_TITLE_DONE，测试版在题名下面接着排「地图来历」；
       //       这张图没有书法题名（两版都 404）时，先问 LOADING_TITLE_MISSING 要不要自己补一个题名（它画了就返回框，不画返回 null，照旧走 8 秒电脑字）
-      const tm0 = TIM[world.mapName], miss = !!tm0 && tm0.light === null && tm0.dark === null; let TR = null;
+      const tm0 = TIM[world.mapName], miss = !inB && !!tm0 && tm0.light === null && tm0.dark === null; let TR = null;
       let PL = null; if (TI && window.LOADING_TITLE_PLACE) { try { PL = LOADING_TITLE_PLACE(TI, world.mapName, now); } catch (e) { PL = null; } }
       if (TI && PL) {   // R479：新题字（Codex R477 A 行草 / B 宋刻，自带分区小字）自己定位置大小，刚下好时淡入
         ctx.save(); ctx.globalAlpha = a * (PL.a == null ? 1 : PL.a); ctx.drawImage(TI, PL.x, PL.y, PL.w, PL.h); ctx.restore(); TR = { x: PL.x, y: PL.y, w: PL.w, h: PL.h, im: TI };
@@ -182,12 +185,12 @@
         const sc = Math.min(1.3, (four ? 185 : 520) / TI.width), dw = TI.width * sc, dh = TI.height * sc;
         ctx.drawImage(TI, four ? 30 : 44, four ? 26 : 44, dw, dh); TR = { x: four ? 30 : 44, y: four ? 26 : 44, w: dw, h: dh, im: TI };
       } else if (miss && window.LOADING_TITLE_MISSING && (TR = (() => { try { return LOADING_TITLE_MISSING(title0, dark, col, a); } catch (e) { return null; } })())) {
-      } else if (performance.now() - (TIT[world.mapName] || 0) > 8000) {   // 作者 11-09：书法题名没到之前不先露电脑字，8 秒还没有才用电脑字
+      } else if (!inB && performance.now() - (TIT[world.mapName] || 0) > 8000) {   // 作者 11-09：书法题名没到之前不先露电脑字，8 秒还没有才用电脑字
       ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = `${four ? 42 : 50}px ${typeof BRUSH !== 'undefined' ? BRUSH : 'serif'}`;
       ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = dark ? 'rgba(255,248,232,.55)' : 'rgba(10,8,6,.6)'; ctx.strokeText(title, four ? 42 : 72, four ? 43 : 70); ctx.fillStyle = col; ctx.fillText(title, four ? 42 : 72, four ? 43 : 70);
       TR = { x: four ? 42 : 72, y: four ? 43 : 70, w: ctx.measureText(title).width, h: four ? 46 : 56 };
       }
-      if (window.LOADING_TITLE_DONE) { ctx.save(); try { LOADING_TITLE_DONE(TR, { map: world.mapName, dark, a, now }); } catch (e) {} ctx.restore(); }
+      if (!inB && window.LOADING_TITLE_DONE) { ctx.save(); try { LOADING_TITLE_DONE(TR, { map: world.mapName, dark, a, now }); } catch (e) {} ctx.restore(); }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `600 22px ${typeof FONT !== 'undefined' ? FONT : 'sans-serif'}`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.7)'; if (now - tipT > 7000) nextTip(); ctx.strokeText(LB.tip, 640, 618); ctx.fillStyle = '#f3e4c2'; ctx.fillText(LB.tip, 640, 618); ctx.font = `14px ${typeof FONT !== 'undefined' ? FONT : 'sans-serif'}`; ctx.fillStyle = 'rgba(243,228,194,.55)'; ctx.textAlign = 'left'; ctx.fillText('点击屏幕换图换提示', 166, 700); ctx.textAlign = 'center';
       if (!lbBar(prog, now)) { ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(198, 661, 884, 8); ctx.fillStyle = '#e8c27a'; ctx.fillRect(198, 661, 884 * prog, 8); }
       ctx.textAlign = 'right'; ctx.font = `600 16px ${typeof FONT !== 'undefined' ? FONT : 'sans-serif'}`; ctx.fillStyle = 'rgba(243,228,194,.85)'; ctx.fillText(Math.round(prog * 100) + '%', 1114, 700);
@@ -233,6 +236,7 @@
   updateMap = (orig => function (dt) { if (loadingNow()) { if (world.player) world.player.moving = false; return; } return orig(dt); })(updateMap);   /* 11-10 跑 bug：原来只看 readiness()，同一次进图准备好过、中途懒加载掉回 < 1 时载入画面不盖了，人却被定住（自动寻路走到一半停住、点地不动），改成和点击拦截同一个判断 */
   // 预载相邻地图（出口 / 门通向的图），下一次换图就不用等
   function preloadNear(name) {
+    if (R846Memory.mobile || name !== world.mapName) return;
     const d = TMAPS[name]; if (!d) return;
     for (const e of (d.exits || []).concat(d.doors || [])) { const to = e && e.to; if (!to || !TMAPS[to]) continue; const B = TMAPS[to].baked; if (B && /^cx2g_/.test(B.ground || '') && !IMG[B.ground] && window.CX2_LAZY_LD) CX2_LAZY_LD(B.ground.slice(5)); }   // 按地面图的 id 预载（原来传的是地图名，玄天城南门外那张会去要一张不存在的 g_yy_forest）
   }

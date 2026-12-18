@@ -38,7 +38,9 @@
   window.R386_KIT = { KIT, D, T, C, BR, KAI, NUM, fit, wrap, kitLoad, kitReady, inR };   // 今天别的面板（装备、剑炉）也用这一套件
   // Codex R383 的图标（到了就用）
   const ART = {}; function art(n) { let a = ART[n]; if (!a) { a = ART[n] = { im: new Image(), ok: false }; a.im.onload = () => { a.ok = true; }; a.im.src = 'r383/' + n + '.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(a.im); } catch (e) {} } return a.ok ? a.im : null; }
-  function icon(it, cx, cy, size) { if (it.wx) { const d = KIT.item_disc_n; if (d) ctx.drawImage(d, cx - size / 2, cy - size / 2, size, size); const r = size * .2; [['mu', -1, -1], ['shui', 1, -1], ['huo', -1, 1], ['tu', 1, 1]].forEach(([el, dx, dy]) => WX5.emblem(el, cx + dx * r * .98, cy + dy * r * .98, r * .9, WX5.XH().own[el] ? 1 : .38)); return; }
+  function icon(it, cx, cy, size) {
+    if (it.id === 'm_xcsha') { itemIcon(it.id, cx, cy, size * .45); return; }
+    if (it.wx) { const d = KIT.item_disc_n; if (d) ctx.drawImage(d, cx - size / 2, cy - size / 2, size, size); const r = size * .2; [['mu', -1, -1], ['shui', 1, -1], ['huo', -1, 1], ['tu', 1, 1]].forEach(([el, dx, dy]) => WX5.emblem(el, cx + dx * r * .98, cy + dy * r * .98, r * .9, WX5.XH().own[el] ? 1 : .38)); return; }
     const im = it.art && art(it.art); if (im) { ctx.drawImage(im, cx - size / 2, cy - size / 2, size, size); return; }
     try { const ic = it.item && window.R370_ICON && R370_ICON(it.item); if (ic) { ctx.drawImage(ic, cx - size / 2, cy - size / 2, size, size); return; } } catch (e) {}
     const d = KIT.item_disc_n; if (d) ctx.drawImage(d, cx - size / 2, cy - size / 2, size, size); T(it.ch || it.name[0], cx, cy + 2, size * .42, C.gold2, BR(), 400, 'center'); }
@@ -88,7 +90,7 @@
   const tClaimable = t => !J().claimed[t.id] && tShown(t) && tDone(t);
 
   // ---------- 星辰宝库 ----------
-  const TIERS = [{ k: 1, name: '练气层', open: () => true, why: '' }, { k: 2, name: '凝丹层', open: () => lv() >= GXLV(10), why: '踏入凝丹境后开放' }, { k: 3, name: '引魂层', open: () => false, why: '修为还差得远——星旋说，到时候自然给你看' }];
+  const TIERS = [{ k: 1, name: '练气层', open: () => true, why: '' }, { k: 2, name: '凝丹层', open: () => lv() >= GXLV(10) || !!window.XH843?.unlocked(), why: '踏入凝丹境后开放' }, { k: 3, name: '引魂层', open: () => false, why: '修为还差得远——星旋说，到时候自然给你看' }];
   const bought = id => J().bought[id] || 0;
   const XW = [['mu', '木纹 · 克土'], ['shui', '水纹 · 克火'], ['huo', '火纹 · 克金'], ['tu', '土纹 · 克水']];
   const SHOP = [
@@ -98,6 +100,9 @@
     { id: 'jl', tier: 1, name: '聚灵丹', art: 'x_juling', ch: '丹', price: 25, max: 3, tag: '丹药', desc: '叶孤星的灵力上限永久 +12。宝库里一共三颗，吃完就没了。', buy() { const h = S.hero; h.maxmp += 12; h.mp = Math.min(h.maxmp, h.mp + 12); } },
     { id: 'jq', tier: 1, name: '剑气开路', art: 'x_jianqi', ch: '剑', price: 50, tag: '赶路', desc: '比你低三级以上的兽火，撞上直接一剑斩散，不必进战斗——修为和灵石照拿一半。回老地方找箱子时省事。', buy() {} },
     { id: 'yx', tier: 1, name: '引星符', art: 'x_jiefa', ch: '符', price: 80, tag: '星坠', desc: '战斗里每打出一次相克，符里攒一格星辉。攒满四格，它自己引下一道星光，砸向全体敌人。', buy() {} },
+    { id: 'm_xcsha', tier: 2, name: '星辰砂', ch: '砂', price: 350, tag: '炼器',
+      desc: '用于剑炉「进阶」。星痕剑首次进阶需要一份。', left: () => itemCount('m_xcsha') ? 0 : 1,
+      buy() { addItem('m_xcsha', 1); } },
     { id: 'ny', tier: 2, name: '纳月诀', art: 'x_nayue', ch: '月', price: 150, tag: '续战', desc: '每次打出相克，出手的人回 6% 气血和 8 点灵力。赶路打怪几乎不用再嗑药。', buy() {} },
     { id: 'zp', tier: 2, name: '回锋阵盘', art: 'x_zhenpan', ch: '阵', price: 180, tag: '反击', desc: '我方挨打时，阵盘自动回敬一剑（挨打那人攻击的一半）。把挨打变成还手。', buy() {} },
     { id: 'qk', tier: 2, name: '乾坤囊', art: 'x_qiankun', ch: '囊', price: 200, tag: '法宝', desc: '带着它，法宝一场战斗能祭两回。（法宝要先去玄天城的讨伐榜上挣。）', buy() {} },

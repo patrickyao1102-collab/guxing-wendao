@@ -18,7 +18,10 @@
     const V = { xiaohe: ['卖花姑娘·小荷', '卖花姑娘·小莲', '卖花姑娘'], zhaopopo: ['赵婆婆'], daniu: ['挑夫·大牛'], afu: ['绣娘·阿芙'], laoqiaofu: ['老樵夫'], laozhou: ['散修·老周'], xuyan: ['青年·许言'], liuniang: ['柳娘'], suling: ['女弟子·苏铃'], ashi: ['外门弟子·阿石'], qingfeng: ['小师弟·清风'], qinxiaowan: ['秦小婉'] };
     for (const [k, names] of Object.entries(V)) for (const nm of names) if (!IDX.has(nm)) IDX.set(nm, { key: 'n_villager', r66: 'visitor_' + k, name: nm, h: 118 });
     return IDX; };
-  const visible = b => (world.actors || []).some(a => !a.hidden && a !== world.player && ((a.npc && (a.npc.name === b || base(a.npc.name) === b)) || a.label === b));
+  // 坊市人物由 R60 单独绘制，隐藏的是跟随人物的交互点。核对实际在场的 UID，避免再从门口走入一个同名人物。
+  const marketPresent = a => world.mapName === 'tj_market' && a.npc?.r60 &&
+    window.R60_MARKET?.actors?.().some(person => person.uid === a.npc.r60);
+  const visible = b => (world.actors || []).some(a => (!a.hidden || marketPresent(a)) && a !== world.player && ((a.npc && (a.npc.name === b || base(a.npc.name) === b)) || a.label === b));
   const busy = () => { try { return (window.R326_BUSY && R326_BUSY()) || (window.R322_BUSY && R322_BUSY()); } catch (e) { return false; } };
   const onMap = () => { try { return world && world.map && world.map.tile && S.scene === drawMap && !battle; } catch (e) { return false; } };
   const px = cr => [(cr[0] + .5) * TS, (cr[1] + .8) * TS];

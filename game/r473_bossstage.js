@@ -140,7 +140,13 @@
     if (wardUp() && lit() < NLAMP()) { await say('星旋', '门上罩着禁制，硬闯不得。把内苑那三盏照魂灯都点亮，它自己就散了。'); toast('照魂灯 ' + lit() + ' / ' + NLAMP(), 1600); return; }
     if (wardUp()) return wardBreak();   // 老存档：灯早点满了但禁制还在
     if (BUSY) return; BUSY = true; lockAll();
-    try { DOOR.t0 = performance.now() / 1000; try { playSnd('ui_open', .8); } catch (e) {} await sleep(1750);
+    try {
+      const mp=S.hero.mp;
+      if(window.R779Limit() && !ST1().jhSeen && mp<30){
+        const take=await choose('绛蘅在门后 · 灵力 '+mp+'，追魂需 30',['先整备','推门迎战']);
+        if(take!==1){toast('开行囊用回灵丹，再点花墙迎战',2400);return;}
+      }
+      DOOR.t0 = performance.now() / 1000; try { playSnd('ui_open', .8); } catch (e) {} await sleep(1750);
       ST1().gate = 1; DOOR.t0 = null; try { if (window.R443 && R443.applyGate) R443.applyGate(); } catch (e) {}
     } finally { DOOR.t0 = null; world.locked = false; BUSY = false; ARM = true; }
     // 新画内苑：门一开，镜头直接越过门楼看向花树——她在树洞里现身（作者：「打开之后，花妖的出场动画、特效帧出现」）
@@ -351,7 +357,13 @@
       const win = await TOWER.fightBoss(1); world.locked = true; S.hud = hud0 === false ? true : hud0;
       if (win) { const items = []; if (!F().tw_prize_1) { F().tw_prize_1 = 1; for (const [id, c] of MZ.TXT[1].prize || []) if (ITEM_DB[id]) { addItem(id, c); items.push({ icon: 'item:' + id, name: ITEM_DB[id].name, count: '×' + c, desc: ITEM_DB[id].desc || '' }); } }
         if (items.length && window.itemGet) await itemGet(items, '万妖塔 · 第一层'); }
-      else { partyRevive(.3); const g = GATE(), p = world.player; p.x = g.bx; p.y = g.by + (NEWI() ? 260 : 170); /* 新画：退远一点，门前那只梦傀首别被吵醒 */ p.face = 'up'; world.cam = null; await fadeIn(260); toast('败下阵来……养好伤、备足丹药再来', 3000); }
+      else { partyRevive(.3);
+        // 撤回门外时，解除进门前留下的追击；不改击杀记录和精英战力。
+        if(NEWI()&&!ST1().elite){
+          const e=R473I.ELITE;
+          if(e&&!e.busy){e.st='sleep';e.x=null;e.y=null;}
+        }
+        const g = GATE(), p = world.player; p.x = g.bx; p.y = g.by + (NEWI() ? 260 : 170); /* 新画：退远一点，门前那只梦傀首别被吵醒 */ p.face = 'up'; world.cam = null; await fadeIn(260); toast('败下阵来……养好伤、备足丹药再来', 3000); }
     } catch (e) { console.warn('R473 boss', e); }
     finally { if (UNWALK) UNWALK(); if (close) close(); APPEAR.on = false; { const i = S.overlay.indexOf(apLayer); if (i >= 0) S.overlay.splice(i, 1); } CAM.sp = 1; camStop(); S.hud = hud0 === false ? true : hud0; world.locked = false; BUSY = false; } }
   // 现身演出时点屏幕：加快（不硬切）；右下角一行小字提示

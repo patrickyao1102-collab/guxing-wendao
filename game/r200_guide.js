@@ -83,14 +83,13 @@
 
   // ---------- ③ 星影木人试剑：该放哪招 ----------
   const isSpar = b => b && b.cfg && (b.cfg.title === '青竹小院 · 试剑' || b.cfg.title === '小院 · 练剑');
-  // tanlangFails 开场是 1（剧情安排第一次必失控），失控一次后变 0
+  // 小院试剑的追魂初次即可成功。
   function skName(b, k, def) { b._g200n = b._g200n || {}; if (!b._g200n[k]) { try { const L = (b.menu && b.menu.sub) || heroSkills(); const s = L.find(x => x.k === k); if (s) b._g200n[k] = s.name; } catch (e) {} } return b._g200n[k] || def; }
   function sparTarget(b) {
     if (!b._tlTaught) return { k: 'pojun', tip: '第一步：点「仙术」，选中「' + skName(b, 'pojun', '破军剑意') + '」，再点「施展」' };
     if (b.tanlangUsed > 0) return null;
     const n = skName(b, 'tanlang', '贪狼剑意');
-    if (b.tanlangFails > 0) return { k: 'tanlang', tip: '第二步：点「仙术」，放「' + n + '」（第一次会失控，正常）' };
-    return { k: 'tanlang', tip: '失控很正常！再点「仙术」放一次「' + n + '」，这次就成' };
+    return { k:'tanlang',tip:'第二步：点「仙术」，用「'+n+'」击中一个木人' };
   }
   // R86 技能列表整体缩 0.8 画（点击坐标反算），圈框要换回画面坐标
   const scr = R => { const Z = window.R86_SCALE; if (!Z || !(window.R86_READY && R86_READY()) || R.x < -1000) return R; return { x: Z.AX + (R.x - Z.AX) * Z.K, y: Z.AY + (R.y - Z.AY) * Z.K, w: R.w * Z.K, h: R.h * Z.K }; };

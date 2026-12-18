@@ -48,9 +48,9 @@
 
   // ---------- ① 铺子的货 ----------
   const STOCK = window.R370_STOCK = {
-    xuanbing: ['w_liuguang', 'w_xuanshuang', 'w_zidian', 'a_xuanlin', 'w_hantie', 'a_iron'],
-    chengyi: ['a_yunjin', 'a_tiancan', 'a_xiaguang', 's_buyun', 's_zhuifeng', 's_taxue'],
-    yanzhi: ['c_ningshen', 'c_baihua', 'x_xingshen', 'x_anxi'],
+    xuanbing: ['a_xuanlin', 'w_hantie', 'a_iron'],
+    chengyi: ['a_yunjin', 'a_tiancan', 's_buyun', 's_zhuifeng'],
+    yanzhi: ['x_xingshen', 'x_anxi'],
   };
   // 裁缝铺定做：材料 + 工钱
   const CRAFT = window.R370_CRAFT = [
@@ -199,7 +199,7 @@
   async function fight(y) {
     const boss = makeYW(y), ens = [boss];
     for (const [i, t] of (y.adds || []).entries()) { const m = makeEnemy(t, Math.max(0, OL(y.lv) - 8) * .5); if (y.addName) { m.name = y.addName; m.hp = m.maxhp = Math.round(m.maxhp * 1.3); m._flower = 1; } m.name += ' Lv' + (y.lv - 2); m.lv = y.lv - 2; m._add = y.id; m._type = t; m.slot = [[560, 690], [540, 440]][i]; ens.push(m); }
-    const exp = y.exp || Math.round(expNeed(y.lv) * .55), gold = y.gold != null ? y.gold : 300 + (OL(y.lv) - 10) * 120;
+    const exp = y.exp || ({boar:201,wolf:258,leopard:320,spider:386,treant:456,rhino:568}[y.id] ?? Math.round(expNeed(y.lv) * .55)), gold = y.gold != null ? y.gold : 300 + (OL(y.lv) - 10) * 120;
     FIGHT = { y, boss };
     world.locked = true; world.path = null; if (world.player) world.player.moving = false;
     try { playSnd('sfx_claw', .7); } catch (e) {} S.flash = .6; S.flashColor = '#ff3a1a'; await sleep(150); await fadeOut(220);
@@ -297,7 +297,7 @@
     } catch (e) {} return r; })(tileMobs);
   window.R370_HERE = hereYW; window.R370_HERE_ALL = hereAll;
   // 野外多几只宝箱（仙剑的老规矩：岔路走到头总有点东西）——放在各图离入口远的角落，里面是新装备和材料
-  try { const P2 = (x, y) => [x / 64 - .5, y / 64 - .8]; const BOX = { xt_road: [[1728, 1536, [['c_ningshen', 1], ['gold', 150]]]], lin_forest: [[2496, 704, [['s_buyun', 1], ['m_hide', 2]]]], hf_valley: [[1728, 1536, [['m_yanjing', 2], ['x_anxi', 2]]]],
+  try { const P2 = (x, y) => [x / 64 - .5, y / 64 - .8]; const BOX = { xt_road: [[1728, 1536, [['c_yimu', 1], ['gold', 150]]]], lin_forest: [[2496, 704, [['s_buyun', 1], ['m_hide', 2]]]], hf_valley: [[1728, 1536, [['m_yanjing', 2], ['x_anxi', 2]]]],
       m_yy_tiger: [[256, 1600, [['s_zhuifeng', 1], ['m_silk', 2]]]], m_yy_verge: [[2336, 1152, [['a_tiancan', 1], ['gold', 300]]]] };
     for (const m in BOX) { const M = TMAPS[m]; if (!M) continue; M.chests = M.chests || []; for (const [x, y, items] of BOX[m]) { const [c, r] = P2(x, y); if (!M.chests.some(q => q._r370 && q.c === c && q.r === r)) M.chests.push({ c, r, items, _r370: 1 }); } } } catch (e) {}
   // 图鉴：每种妖兽的介绍后面写上会掉什么

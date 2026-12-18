@@ -10,8 +10,9 @@
   const CITY = TMAPS.xt_city, P = (x, y) => [x / 64 - .5, y / 64 - .8];
   const gate = (CITY.exits || []).find(e => e.to === 'yy_forest' || e.to === 'm_yy_tiger');
   if (!gate) return;
-  const yyCond = gate.cond, yyMsg = gate.msg || '先去天剑宗据点禀报魔族的事，再出城。';
-  gate.cond = () => true; gate.msg = ''; gate.label = '南城门 · 落云岭 / 幽影林'; gate._r338 = 1;
+  const yyCond = gate.cond;
+  // 保留寻路图上的通行条件；下面 fixT 只放开脚下共用的分岔菜单。
+  gate.label = '南城门 · 落云岭 / 幽影林'; gate._r338 = 1;
   const LY_AT = P(1272, 1890);   // 松溪外岭最南边、往玄天城那个口子往里一点
   let stepping = false, busy = false;
   if (typeof tileUpdate === 'function') tileUpdate = (o => function () { stepping = true; try { return o.apply(this, arguments); } finally { stepping = false; } })(tileUpdate);
@@ -19,11 +20,19 @@
     try { return fn(); } finally { q.on = prev; if (!had) { try { delete window.QUEST_NAV; } catch (e) {} } } };   // 下一层（R134）就不会再问一遍「是否进入」
   const back = () => { const p = world.player; if (!p) return; p.moving = false; world.path = null; world.walkTarget = null; p.y -= 48; p.face = 'up'; };
   goMap = (orig => async function (name, c, r, face) {
+    // 自动寻路、城墙小道和直接跳图都可能绕开选路菜单。
+    const forest = name === 'yy_forest' || name === 'm_yy_tiger';
+    const blocked = forest && world.mapName === 'xt_city' && window.R292 && R292.blocked();
+    if (blocked && (!stepping || name !== gate.to || window.QUEST_NAV?.on)) {
+      if (window.QUEST_NAV) QUEST_NAV.stop();
+      back(); toast(R292.gateMsg, 2600); return;
+    }
     if (!(name === gate.to && world.mapName === 'xt_city' && stepping) || busy) return orig.apply(this, arguments);
     if (window.QUEST_NAV && QUEST_NAV.on) return orig.apply(this, arguments);
     busy = true; world.locked = true; world.path = null; world.walkTarget = null; if (world.player) world.player.moving = false;
     let k = 2;
     try {
+      const yyMsg = gate.msg || '先去天剑宗据点禀报魔族的事，再出城。';
       const yyOk = (() => { try { return !yyCond || !!yyCond(); } catch (e) { return true; } })();
       k = await choose('出南城门，往哪边走？', ['落云岭 · 松溪外岭（翻过去就是青阳镇外）', '幽影林 · 追虎迷径' + (yyOk ? '' : '（还不能去）'), '先不出城']);
       if (k === 1 && !yyOk) { world.locked = false; await say('', yyMsg); back(); return; }

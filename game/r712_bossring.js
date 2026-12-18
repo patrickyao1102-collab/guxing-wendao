@@ -35,8 +35,14 @@
   const img = p => { let im = IM[p]; if (!im) { im = IM[p] = new Image(); im.decoding = 'async'; im.src = DIR + p + V; } return im.complete && im.naturalWidth ? im : null; };
   const pad = i => String(i).padStart(3, '0');
   const LOADED = {};
+  let generation = 0;
+  R846Memory.onBattleEnd(() => {
+    generation++; R846Memory.purge(IM);
+    for (const k in LAST) delete LAST[k];
+    for (const k in LOADED) delete LOADED[k];
+  });
   function preload(k) { if (LOADED[k]) return; LOADED[k] = 1; const ls = ['halo', 'back', 'seal', 'front']; if (k === 'miaozhu') ls.push(SHANSHEN.dir);
-    let i = 1; const step = () => { for (let j = 0; j < 24 && i <= N; j++, i++) for (const l of ls) img(k + '/' + l + '/' + pad(i) + '.webp'); if (i <= N) setTimeout(step, 120); }; step(); }
+    const run = generation; let i = 1; const step = () => { if (run !== generation) return; for (let j = 0; j < 24 && i <= N; j++, i++) for (const l of ls) img(k + '/' + l + '/' + pad(i) + '.webp'); if (i <= N) setTimeout(step, 120); }; step(); }
   // 当前帧没解码好就用这一层上一张画过的，一张都没有时交回 r377 画老的
   function frame(k, l, f) { const im = img(k + '/' + l + '/' + pad(f + 1) + '.webp'); if (im) { LAST[k + l] = im; return im; } return LAST[k + l] || null; }
   const on = () => window.R712_RING !== false;

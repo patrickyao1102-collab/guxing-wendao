@@ -13,9 +13,9 @@
   if (typeof ALLY2_ACT === 'undefined' || !ALLY2_ACT.luochen || typeof ALLY2_SKILLS === 'undefined') return;
   const BASE = 'lc_cine/';
   const CINE = {
-    guangming: { video: null, voice: BASE + 'voice/gm_01.mp3', title: '光明本源' },
-    heian: { video: null, voice: BASE + 'voice/ha_14.mp3', title: '黑暗本源' },
-    riyue: { video: null, voice: BASE + 'voice/ry_12.mp3', title: '日月轮转' },
+    guangming: { video: null, voice: null, title: '光明本源' },
+    heian: { video: null, voice: null, title: '黑暗本源' },
+    riyue: { video: null, voice: null, title: '日月轮转' },
     pojun: { video: null, voice: null, title: '破军剑阵·太阳' },
     shikong: { video: null, voice: null, title: '时空错乱' },
   };
@@ -25,12 +25,13 @@
   const oldShikong = ALLY2_SKILLS.luochen && ALLY2_SKILLS.luochen.shikong;
   ALLY2_SKILLS.luochen = {
     riyue: { name: '绝技·日月轮转', cost: 0, rage: 100, desc: '烛龙天赋：昼夜轮转，紫雷龙息轰击全体并压回行动条，日出光雨回复全队并解除控制（需怒气满）', lv: 0 },
-    shikong: Object.assign({}, oldShikong || { name: '绝技·时空错乱', desc: '光阴倒流、万物失序' }, { cost: 50 }),
+    shikong: Object.assign({}, oldShikong || { name: '绝技·时空错乱', desc: '光阴倒流、万物失序' }, { cost: 0 }),
   };
 
   // ---------- 全屏过场 ----------
   let layer = null, vid = null, skipBtn = null;
   const audioBuf = {};
+  R846Memory.onBattleEnd(() => { for (const url in audioBuf) delete audioBuf[url]; });
   function ensureLayer() {
     if (layer) return;
     layer = document.createElement('div');
@@ -79,14 +80,14 @@
       const muted = typeof AUD !== 'undefined' && AUD.muted;
       try { if (typeof stopBgm === 'function') stopBgm(.3); } catch (e) {}
       const A = ac(); if (A && A.state === 'suspended') { try { await withTimeout(A.resume(), 800); } catch (e) {} }
-      const [url, buf] = await Promise.all([withTimeout(loadVideo(kind), 9000, c.video), muted ? null : withTimeout(loadVoice(c.voice), 4000, null)]);
+      const [url, buf] = await Promise.all([withTimeout(loadVideo(kind), 9000, c.video), (muted || !c.voice) ? null : withTimeout(loadVoice(c.voice), 4000, null)]);
       if (done) return;
       vid.onended = finish; vid.onerror = finish;
       vid.src = url; vid.muted = true;                             // 画面一律静音播放（手机允许），声音走 WebAudio
       const startVoice = () => {
         if (done || muted) return;
         if (buf) { try { src = A.createBufferSource(); src.buffer = buf; src.connect(A.destination); src.start(); } catch (e) {} }
-        else { try { vid.muted = false; } catch (e) {} }
+        else if (c.voice) { try { vid.muted = false; } catch (e) {} }
       };
       const ok = await withTimeout(vid.play().then(() => true, () => false), 4000, false);
       if (!ok) { finish(); return; }
@@ -204,37 +205,39 @@
   function hitAll(P, mult, opts) { for (const e of aliveEnemies()) { const { d, crit } = dmgCalc(P, e, mult, .1); applyDamage(e, d, crit, opts || {}); } }
   function banner(t, col) { try { floatText(W / 2, H * .22, t, col || '#ffe9a8', 72, 1.4, typeof BRUSH !== 'undefined' ? BRUSH : undefined); } catch (e) {} }
 
-  async function castGuangming(P) {
-    const hit = () => hitAll(P, 1.5);
-    const heal = () => { for (const u of heroesOf(battle)) { if (!u.alive) revive(u, .5); else { const h0 = u.hp; u.hp = Math.max(u.hp, Math.round(u.maxhp * .5)); clearCtl(u); if (u.hp > h0) floatText(u.x, u.y - u.h - 40, '+' + (u.hp - h0), '#7dffa8', 40); } } };
+  function castGuangming(P) { return window.R763 ? R763.run(battle,()=>performGuangming(P)) : performGuangming(P); }
+  async function performGuangming(P) {
+    const hit = () => hitAll(P, 1.35);   // R854 补：光明本源 135%，复起与保底 40%
+    const heal = () => { for (const u of heroesOf(battle)) { if (!u.alive) revive(u, .4); else { const h0 = u.hp; u.hp = Math.max(u.hp, Math.round(u.maxhp * .4)); clearCtl(u); if (u.hp > h0) floatText(u.x, u.y - u.h - 40, '+' + (u.hp - h0), '#7dffa8', 40); } } };
     // Codex 原代码实时运行（gm_codex.js）：画面与 Codex 交付的一模一样，只把位置对上真实的洛尘 / 敌人 / 队友
     if (window.GM_CODEX) { try { await withTimeout(GM_CODEX.preload(), 15000, null); } catch (e) { console.error('gm codex', e); } }
     if (window.GM_CODEX && GM_CODEX.ready) {
       const knock = () => { for (const e of aliveEnemies()) { const o0 = e.ox || 0; let k = 0; const step = () => { k += 1 / 30; e.ox = o0 - 52 * (k < .12 ? k / .12 : Math.max(0, 1 - (k - .12) / .9)); if (k < 1.05) requestAnimationFrame(step); else e.ox = o0; }; step(); } };
       GM_CODEX.setup(P, heroesOf(battle).filter(u => u !== P), aliveEnemies());
-      await playCode(GM_CODEX, 'guangming', P, [[9.4, () => { hit(); knock(); try { playSnd('sfx_boom'); } catch (e) {} }], [11.95, heal]], 0);
+      await playCode(GM_CODEX, 'guangming', P, [[9.4, () => { hit(); knock();  }], [11.95, heal]], 0);
       await sleep(400); return;
     }
     if (window.GM_RT) { try { await withTimeout(GM_RT.preload(), 8000, null); } catch (e) {} }
     if (window.GM_RT && GM_RT.ready) {
       const knock = () => { for (const e of aliveEnemies()) { const o0 = e.ox || 0; let k = 0; const step = () => { k += 1 / 30; e.ox = o0 - 52 * (k < .12 ? k / .12 : Math.max(0, 1 - (k - .12) / .9)); if (k < 1.05) requestAnimationFrame(step); else e.ox = o0; }; step(); } };
       GM_RT.setup(P, heroesOf(battle).filter(u => u !== P), aliveEnemies());
-      await playCode(GM_RT, 'guangming', P, [[9.4, () => { hit(); knock(); S.shake = 18; try { screenFlash('#fff6e6', .55); playSnd('sfx_boom'); } catch (e) {} }], [11.95, heal], [12.6, () => { try { dimTo(0, 1200); } catch (e) {} }]], .72);
+      await playCode(GM_RT, 'guangming', P, [[9.4, () => { hit(); knock(); S.shake = 18; try { screenFlash('#fff6e6', .55);  } catch (e) {} }], [11.95, heal], [12.6, () => { try { dimTo(0, 1200); } catch (e) {} }]], .72);
     } else { hit(); heal(); }
     await sleep(400);
   }
-  async function castHeian(P) {
+  function castHeian(P) { return window.R763 ? R763.run(battle,()=>performHeian(P)) : performHeian(P); }
+  async function performHeian(P) {
     // 总策划：黑日砸下 13.8 秒——血最多的敌人 ×3.6 无视防御，其余 ×0.8；16.4 秒紫黑余焰灼烧全体 ×0.25；17.6 秒洛尘以 50% 复活
     const slam = () => { const es = aliveEnemies().sort((a, c) => c.hp - a.hp); es.forEach((e, i) => { const { d, crit } = dmgCalc(P, e, i ? .8 : 3.6, .1); applyDamage(e, d, crit, i ? {} : { pierce: true }); }); };
     const burn = () => { for (const e of aliveEnemies()) { const { d } = dmgCalc(P, e, .25, 0); applyDamage(e, d, false, {}); floatText(e.x, e.y - e.h - 30, '灼烧', '#d9a8ff', 34); } };
-    const back = () => { if (!P.alive) revive(P, .5); };
+    const back = () => { if (!P.alive) revive(P, .4); };   // R854 补：黑暗本源自复 40%
     // Codex 原代码实时运行（ha_codex.js），位置对上真实战场；「最后那一下」叠加我们自己的地火爆发（ha_rt.js finale）
     if (window.HA_CODEX && !window.HA_OLD) { try { await Promise.all([withTimeout(HA_CODEX.preload(), 15000, null), window.HA_RT ? withTimeout(HA_RT.preload(), 8000, null) : null]); } catch (e) { console.error('ha codex', e); } }
     if (window.HA_CODEX && !window.HA_OLD && HA_CODEX.ready && aliveEnemies().length) {
       const es = aliveEnemies();
       HA_CODEX.setup(P, es, heroesOf(battle).filter(u => u !== P));
       if (window.HA_RT && HA_RT.ready) HA_RT.setup(P, es);
-      try { await playCode(HA_CODEX, 'heian', P, [[13.8, () => { slam(); S.shake = 26; try { screenFlash('#c79bff', .5); playSnd('sfx_boom'); } catch (e) {} }], [16.4, () => { burn(); S.shake = 8; }], [17.6, back]], 0); }
+      try { await playCode(HA_CODEX, 'heian', P, [[13.8, () => { slam(); S.shake = 26; try { screenFlash('#c79bff', .5);  } catch (e) {} }], [16.4, () => { burn(); S.shake = 8; }], [17.6, back]], 0); }
       finally { HA_CODEX.done(); }
       await sleep(400); return;
     }
@@ -242,7 +245,7 @@
     if (window.HA_RT && HA_RT.ready && aliveEnemies().length) {
       const knock = big => { for (const e of aliveEnemies()) { const o0 = e.ox || 0, amp = e === big ? 64 : 36; let k = 0; const step = () => { k += 1 / 30; e.ox = o0 - amp * (k < .1 ? k / .1 : Math.max(0, 1 - (k - .1) / .9)); if (k < 1.0) requestAnimationFrame(step); else e.ox = o0; }; step(); } };
       HA_RT.setup(P, aliveEnemies());
-      await playCode(HA_RT, 'heian', P, [[13.8, () => { const big = aliveEnemies().sort((a, c) => c.hp - a.hp)[0]; slam(); knock(big); S.shake = 26; try { screenFlash('#c79bff', .5); playSnd('sfx_boom'); } catch (e) {} }], [16.4, () => { burn(); S.shake = 8; }], [17.6, back]], .78);
+      await playCode(HA_RT, 'heian', P, [[13.8, () => { const big = aliveEnemies().sort((a, c) => c.hp - a.hp)[0]; slam(); knock(big); S.shake = 26; try { screenFlash('#c79bff', .5);  } catch (e) {} }], [16.4, () => { burn(); S.shake = 8; }], [17.6, back]], .78);
     } else { slam(); burn(); back(); }
     await sleep(400);
   }
@@ -257,7 +260,8 @@
     P.pose = pose0;
     if (!ok) { await play('riyue'); hit(); heal(); }
   }
-  async function castYuzhou(P) {
+  function castYuzhou(P) { return window.R763 ? R763.run(battle,()=>performYuzhou(P)) : performYuzhou(P); }
+  async function performYuzhou(P) {
     S.flash = 1; S.flashColor = '#ffffff'; S.shake = 18;
     banner('宇宙伊始', '#ffffff');
     await sleep(900);
@@ -272,13 +276,13 @@
 
 
   // ---------- 洛尘 · 时空错乱（Codex v13 → 离线特效层叠在真实战场上） ----------
-  // 总策划：50 灵力；6.6 秒时间冻结（敌方行动条 −40）；9.5 秒巨爪拍地全体 ×1.4 无视防御；13.2 秒光雨我方回复 10%；13.4 秒我方行动条 +40。
+  // 总策划：50 灵力；6.6 秒时间冻结（敌方行动条 −40）；9.5 秒巨爪拍地全体 ×1.5，忽防 30%（满夜同向 50%，R854）；13.2 秒光雨我方回复 8%；13.4 秒我方行动条 +25。
   async function castShikong(P) {
     if (window.CODEX_SHIKONG_PERFORM) { await window.CODEX_SHIKONG_PERFORM(P); return; }   // Codex 原代码实时版（sk_codex.js）
-    const freeze = () => { for (const e of aliveEnemies()) e.gauge = Math.max(0, (e.gauge || 0) - 40); };
-    const hit = () => { for (const e of aliveEnemies()) { const { d, crit } = dmgCalc(P, Object.assign({}, e, { def: 0 }), 1.4, .2); applyDamage(e, d, crit, { pierce: true }); } };
-    const heal = () => { for (const u of heroesOf(battle)) if (u.alive && typeof healUnit2 === 'function') healUnit2(u, u.maxhp * .10); };
-    const boost = () => { for (const u of heroesOf(battle)) if (u.alive && u !== P) u.gauge = Math.min(99, (u.gauge || 0) + 40); };
+    const freeze = () => { for (const e of aliveEnemies()) R854.delay(e, 30); };
+    const hit = () => { for (const e of aliveEnemies()) { const { d, crit } = R854.hit(P, e, 'shikong', 1.5, .2); applyDamage(e, d, crit, { pierce: true }); } };
+    const heal = () => { for (const u of heroesOf(battle)) if (u.alive && typeof healUnit2 === 'function') healUnit2(u, u.maxhp * .08); };
+    const boost = () => { for (const u of heroesOf(battle)) if (u.alive && u !== P) u.gauge = Math.min(99, (u.gauge || 0) + 25); };
     const ok = await playLive('shikong', [{ at: 6.6, fn: freeze }, { at: 9.5, fn: hit }, { at: 13.2, fn: heal }, { at: 13.4, fn: boost }], (u, t) => u === P && t >= 1.2);
     if (!ok) { freeze(); hit(); heal(); boost(); }
     await sleep(300);
@@ -314,6 +318,7 @@
     const F0 = addFx({ life, layer: 1, draw(f) { try { layers.front && layers.front(Math.min(life - .02, f.t)); } catch (e) { console.error('RT', e); f.t = f.life; } fire(false); }, onEnd() { fire(true); res(); } });
     if (layers.back) addFx({ life, layer: 0, draw(f) { try { layers.back(Math.min(life - .02, F0.t)); } catch (e) {} } }); });
   if (typeof skDianxing === 'function') skDianxing = (orig => async function (P, t) {
+    if (battle && window.FXW?.prepare) { const b = battle; await FXW.prepare('dx'); if (b !== battle) return; }
     if (t && battle && rtReady('dx')) {
       window.DX_P = P; window.DX_T = t; P.pose = 'cast'; if (battle) battle._cineHide = true;
       try { dimTo(.48, 300); } catch (e) {}
@@ -321,18 +326,19 @@
       // 作者 11-08：叶孤星喊「天剑一式，点——星！」时，六芒星在指尖多转一会儿（H 秒），刺出命中正好落在「星」字上；特效本身不再整段延后
       const H = window.DX_VOICE_HOLD ? DX_VOICE_HOLD(P) : 0;
       await rtRun(2.2 + H, { front: z => DX_RT.rtDraw(z, H) }, [[.1, () => { try { playSnd('sfx_charge', .45); } catch (e) {} }], [.84 + H, () => { try { playSnd('sfx_beam', .7); } catch (e) {} }], [1.06 + H, hit], [1.75 + H, () => { try { dimTo(0, 600); } catch (e) {} }]]);
-      P.pose = null; if (battle) battle._cineHide = false; window.DX_P = window.DX_T = null; return;
+      P.pose = null; if (battle) battle._cineHide = false; window.DX_P = window.DX_T = null; R846Memory.finishSkill('dx'); return;
     }
     return orig.apply(this, arguments);
   })(skDianxing);
   if (typeof skQunxing === 'function') skQunxing = (orig => async function (P) {
+    if (battle && window.FXW?.prepare) { const b = battle; await FXW.prepare('qx'); if (b !== battle) return; }
     const es = aliveEnemies();
     if (es.length && battle && rtReady('qx')) {
       window.QX_P = P; window.QX_EN = [0, 1, 2].map(i => es[i % es.length]); QX_RT.reset(); P.pose = 'cast'; if (battle) battle._cineHide = true;
       try { dimTo(.7, 350); } catch (e) {}
       const wave = () => { for (const e of aliveEnemies()) { const { d, crit } = dmgCalc(P, e, .42, .1); applyDamage(e, d, crit, {}); } S.shake = 8; try { playSnd('sfx_hit', .8); } catch (e) {} };
       await rtRun(4, { back: z => QX_RT.rtBack(z), front: z => QX_RT.rtFront(z) }, [[.1, () => { try { playSnd('sfx_charge', .5); } catch (e) {} }], [1.38, wave], [1.96, wave], [2.54, wave], [3.1, () => { try { dimTo(0, 800); } catch (e) {} }]]);
-      P.pose = null; if (battle) battle._cineHide = false; window.QX_P = window.QX_EN = null; return;
+      P.pose = null; if (battle) battle._cineHide = false; window.QX_P = window.QX_EN = null; R846Memory.finishSkill('qx'); return;
     }
     return orig.apply(this, arguments);
   })(skQunxing);
@@ -341,6 +347,7 @@
   // 特效层渲染时命中点在 (290,433)，实战按目标胸口平移。
   CINE.sx = { video: null, voice: null };
   if (typeof skShaxing === 'function') skShaxing = (orig => async function (P, t) {
+    if (battle && window.FXW?.prepare) { const b = battle; await FXW.prepare('sx'); if (b !== battle) return; }
     if (!t || !battle) return orig.apply(this, arguments);
     const c = typeof chest === 'function' ? chest(t) : { x: t.x, y: t.y - t.h * .5 };
     const knock = () => { const o0 = t.ox || 0; let k = 0; const step = () => { k += 1 / 30; const q = k < .25 ? (k / .25) : Math.max(0, 1 - (k - .25) / .5); t.ox = o0 - 46 * (k < .25 ? 1 - (1 - q) * (1 - q) : q); if (k < .75) requestAnimationFrame(step); else t.ox = o0; }; step(); };
@@ -353,7 +360,7 @@
       try { dimTo(.62, 380); } catch (e) {}
       P.pose = 'cast'; if (battle) battle._cineHide = true;
       await new Promise(res => { let fired = 0; addFx({ life: 6, layer: 1, draw(f) { try { SX_RT.rtDraw(Math.min(5.98, f.t)); } catch (e) { console.error('SX_RT', e); f.t = f.life; } while (fired < cues.length && f.t >= cues[fired][0]) { try { cues[fired][1](); } catch (e) {} fired++; } }, onEnd() { while (fired < cues.length) { try { cues[fired][1](); } catch (e) {} fired++; } res(); } }); });
-      if (battle) battle._cineHide = false; P.pose = null; try { dimTo(0, 300); } catch (e) {} window.SX_P = window.SX_T = null;
+      if (battle) battle._cineHide = false; P.pose = null; try { dimTo(0, 300); } catch (e) {} window.SX_P = window.SX_T = null; R846Memory.finishSkill('sx');
       return;
     }
     try { skillBanner('天剑三式 · 杀星', '#ffe3c8', '引灵成阵，一剑破空'); } catch (e) {}
@@ -374,6 +381,7 @@
     return r;
   })(skillSun);
   if (typeof skillSun === 'function') skillSun = (orig => async function (P) {
+    if (battle && window.FXW?.prepare) { const b = battle; await FXW.prepare('sun'); if (b !== battle) return; }
     // 实时代码版：Codex v16 源码在真实战场上逐帧绘制（法阵、剑雨、落日都按当前敌人位置算）
     if (battle && rtReady('sun') && aliveEnemies().length) {
       const es = aliveEnemies(); window.SUN_P = P; window.SUN_EN = [0, 1, 2].map(i => es[i % es.length]);
@@ -383,7 +391,7 @@
       cues.push([11.4, () => { try { dimTo(0, 900); } catch (e) {} }]);
       P.pose = 'cast'; battle._cineHide = true; try { dimTo(.62, 500); } catch (e) {}
       await rtRun(SUN_RT.duration || 12.4, { back: z => SUN_RT.rtBack(z), front: z => SUN_RT.rtFront(z) }, cues);
-      P.pose = null; if (battle) battle._cineHide = false; window.SUN_P = window.SUN_EN = null; await sleep(300); return;
+      P.pose = null; if (battle) battle._cineHide = false; window.SUN_P = window.SUN_EN = null; R846Memory.finishSkill('sun'); await sleep(300); return;
     }
     if (!LIVE.pojun) return orig.apply(this, arguments);
     P.rage = 0; let k = 0;
@@ -418,9 +426,9 @@
       for (let guard = 0; guard < 3; guard++) {
         if (!aliveEnemies().length) break;
         const mates = heroesOf(b).filter(u => u !== L);
-        if (!L.alive && !f.heian) { f.heian = 1; await talk('heian', b, L); await castHeian(L); continue; }
+        if (!L.alive && !f.heian) { f.heian = 1; await talk('heian', b, L); await (window.R762 ? R762.cast(L,-1,()=>castHeian(L)) : castHeian(L)); continue; }
         if (!L.alive && f.heian && f.guangming && !f.yuzhou) { f.yuzhou = 1; await talk('yuzhou', b, L); await castYuzhou(L); break; }
-        if (L.alive && !f.guangming && mates.length && mates.every(u => !u.alive)) { f.guangming = 1; await talk('guangming', b, L); await castGuangming(L); continue; }
+        if (L.alive && !f.guangming && mates.length && mates.every(u => !u.alive)) { f.guangming = 1; await talk('guangming', b, L); await (window.R762 ? R762.cast(L,1,()=>castGuangming(L)) : castGuangming(L)); continue; }
         break;
       }
     } finally { busy = false; }
@@ -429,11 +437,11 @@
   startBattle = (orig => function (cfg) { const pr = orig(cfg); try { if (battle && lcOf(battle)) preload(); } catch (e) {} return pr; })(startBattle);
 
   // ---------- 声音测试：所有配音版本 ----------
-  const VOICES = { gm_00: '光明本源 · 层层加重A', gm_01: '光明本源 · 收尾A（游戏内）', gm_02: '光明本源 · 收尾B', gm_03: '光明本源 · 收尾C',
-    ha_14: '黑暗本源 · 存在的意义A（游戏内）', ha_15: '黑暗本源 · 存在的意义B', ha_16: '黑暗本源 · 存在的权利A', ha_17: '黑暗本源 · 存在的权利B',
+  const VOICES = { gm_00: '光明本源 · 层层加重A', gm_01: '光明本源 · 收尾A（旧版试听）', gm_02: '光明本源 · 收尾B', gm_03: '光明本源 · 收尾C',
+    ha_14: '黑暗本源 · 存在的意义A（旧版试听）', ha_15: '黑暗本源 · 存在的意义B', ha_16: '黑暗本源 · 存在的权利A', ha_17: '黑暗本源 · 存在的权利B',
     ry_04: '日月轮转 · 即为天道A', ry_05: '日月轮转 · 即为天道B', ry_06: '日月轮转 · 皆为天道A', ry_07: '日月轮转 · 皆为天道B',
     ry_08: '日月轮转 · 即为天道 女声1', ry_09: '日月轮转 · 即为天道 女声2', ry_10: '日月轮转 · 皆为天道 女声1', ry_11: '日月轮转 · 皆为天道 女声2',
-    ry_12: '日月轮转 · 压迫配乐A（游戏内）', ry_13: '日月轮转 · 压迫配乐B' };
+    ry_12: '日月轮转 · 压迫配乐A（旧版试听）', ry_13: '日月轮转 · 压迫配乐B' };
   window.VOICE_LAB = window.VOICE_LAB || [];
   for (const k in VOICES) window.VOICE_LAB.push({ group: '洛尘绝技配音', name: VOICES[k], src: BASE + 'voice/' + k + '.mp3' });
 

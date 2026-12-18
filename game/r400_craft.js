@@ -91,7 +91,7 @@
   //         料比这一档好（珍稀料放得多），稀有和难得的机会跟着涨；拿低档料垫着赌高一档，稀有和难得的机会打折。涨出来、折下去的份量都算在常见那件头上。
   //   · 五个一模一样的料：只出这一格常见的那件，成色整十成（作者：「五件同样物品打造出来的装备属性最稳定」）。五枚同一行的精炼成一颗灵珠。
   const POOL = {}; for (const sl of GEAR5.SLOTS) { POOL[sl] = { 1: {}, 2: {} }; for (const t of [1, 2]) for (const el of ORDER) POOL[sl][t][el] = ((G6.GRID[sl] || {})[t] || {})[el] ? G6.GRID[sl][t][el].filter(id => ITEM_DB[id]) : []; }
-  const RANK_W = { 1: { 0: 50, 1: 35, 3: 15 }, 2: { 0: 40, 1: 30, 2: 20, 3: 10 } };
+  const RANK_W = { 1: { 0: 35, 1: 35, 2: 15, 3: 15 }, 2: { 0: 40, 1: 30, 2: 20, 3: 10 } };
   const FEE = { 1: 120, 2: 400, gem: 60 };   // 开炉的炭火钱（同档的东西店里卖四五百 / 一千上下）；两档混着放，按出凝丹档的机会在两个价钱之间折
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   // 一格里几件各占多少份（加起来一百）。H：火候（相生处数 − 相克处数）；q：料的成色比这一档高多少（1 = 正好）
@@ -119,7 +119,7 @@
     xj: ['先机', '先机', '%'], tx: ['调息', '调息', '%'], jc: ['聚财', '聚财', '%'], wu: ['悟性', '悟性', '%'],
     // 11-27 夜里添的七种（设计稿第三节，作者 18:02 点头）：暴伤＝暴击那一下再多打几成；破甲＝无视对方几成防御；某系抗性＝挨那一行的打少掉几成；
     //   反震＝挨打时把几成伤害震回去；定心＝有几成机会挣脱冰封、眩晕、缚丝；寻宝＝这一场掉东西的机会多几成；怒意＝开战时怒气先有一截（后两样饰品独有）
-    cd: ['暴伤', '暴伤', '%'], pj: ['破甲', '破甲', '%'], fz: ['反震', '反震', '%'], dx: ['定心', '定心', '%'],
+    cd: ['暴伤', '暴伤', '%'], pj: ['破防', '破防', '%'], penFlat: ['穿透','穿透','点'], fz: ['反震', '反震', '%'], dx: ['定心', '定心', '%'],
     res_jin: ['金系抗性', '金抗', '%'], res_mu: ['木系抗性', '木抗', '%'], res_shui: ['水系抗性', '水抗', '%'], res_huo: ['火系抗性', '火抗', '%'], res_tu: ['土系抗性', '土抗', '%'],
     xb: ['寻宝', '寻宝', '%'], ny: ['怒意', '怒意', ''],
     hk: ['调和', '调和', '%'] };   // 作者 12-01：衣甲、鞋上的「调和」（原叫化克，作者改名）——被克制我方的妖打时，多挨的那一截少掉几成   // 后四样是饰品独有的（作者 11-27 16:39）：先机＝开战时行动条先走几成，调息＝打完一场回几成气血灵力，聚财 / 悟性＝这一场的灵石 / 修为多几成
@@ -200,7 +200,7 @@
   // ---------- 八、打出来的每一件都是独一份 ----------
   // 成色和副属性跟着这一件走，所以合成出来的装备各有各的名字牌：原型名 + ~ + 流水号（比如 w_baihong~7），存在 S.hero.fg 里；
   // 读档、开新档时照着 S.hero.fg 把它们重新登记进物品表。强化、镶嵌本来就是按「这一种」记的，换成这样正好一件一记。
-  const KEYS = ['atk', 'def', 'maxhp', 'maxmp', 'spd'];
+  const KEYS = ['atk', 'def', 'maxhp', 'maxmp', 'spd', 'baseHeal'];
   const FG = () => (S.hero.fg = S.hero.fg || {});
   function rawOf(base) { const h = S.hero, R = (h.refine = h.refine || {}), G = (h.gems = h.gems || {}), r0 = R[base], g0 = G[base]; delete R[base]; delete G[base];
     const B = ITEM_DB[base], o = { name: B.name, desc: B.desc }; for (const k of KEYS) o[k] = B[k] || 0; if (r0) R[base] = r0; if (g0) G[base] = g0; return o; }
@@ -228,7 +228,7 @@
 
   // 强化等级是按「这一种装备」记的（equip_plus 的老规矩）；身上正穿着这件时把差额补到人身上
   function setRefine(id, lv) { try { if (window.REFINE_WRAP) REFINE_WRAP(); } catch (e) {} const h = S.hero; h.refine = h.refine || {}; const it = ITEM_DB[id]; if (!it) return; const before = {}; for (const k of KEYS) before[k] = it[k] || 0;
-    h.refine[id] = lv; const on = h.equip && h.equip[it.slot] === id, d = {}; for (const k of KEYS) { d[k] = (it[k] || 0) - before[k]; if (on && d[k]) h[k] += d[k]; }
+    h.refine[id] = lv; const on = h.equip && h.equip[it.slot] === id, d = {}; for (const k of KEYS) { d[k] = (it[k] || 0) - before[k]; if (on && k!=='baseHeal' && d[k]) h[k] += d[k]; }
     if (on) { h.hp = Math.min(h.hp, h.maxhp); h.mp = Math.min(h.mp, h.maxmp); } return d; }
   const refineOf = id => ((S.hero.refine || {})[id] || 0);
 

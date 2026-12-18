@@ -36,8 +36,8 @@
     const id = f.newInst(base, lines, 1, null); try { window.CRAFT && CRAFT.setRefine(id, 2); } catch (e) {} return id; }
   function gear() { const h = S.hero; h.bag = h.bag || {}; h.equip = h.equip || {}; h.gems = h.gems || {}; const used = new Set();
     for (const sl of SLOTS) { const id = purple(sl, used); if (!id) continue; const old = h.equip[sl]; if (old && ITEM_DB[old]) { try { applyItemStats(old, -1); } catch (e) {} }
-      h.equip[sl] = id; try { applyItemStats(id, 1); } catch (e) {} h.gems[id] = ['jin3']; }
-    for (const k of ['yunting', 'linxue']) { const e = window.allyEqOf ? allyEqOf(k) : null; if (!e) continue; for (const sl of SLOTS) { const id = purple(sl, used); if (id) { e[sl] = id; h.gems[id] = ['jin3']; } } }
+      h.equip[sl] = id; try { applyItemStats(id, 1); } catch (e) {} h.gems[id] = [GEARFUSE.presetOrb('jin', 3, sl)]; }
+    for (const k of ['yunting', 'linxue']) { const e = window.allyEqOf ? allyEqOf(k) : null; if (!e) continue; for (const sl of SLOTS) { const id = purple(sl, used); if (id) { e[sl] = id; h.gems[id] = [GEARFUSE.presetOrb('jin', 3, sl)]; } } }
     try { const f = window.GEARFUSE; f && f.heroSync && f.heroSync(); } catch (e) {}
     h.hp = h.maxhp; h.mp = h.maxmp; }
   // ---- 「初入仙途」直接到演武广场 ----

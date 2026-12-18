@@ -52,6 +52,12 @@
   const IMR = {}; const lazy = (key, src) => { try { if (Object.getOwnPropertyDescriptor(IMG, key)) return; Object.defineProperty(IMG, key, { configurable: true, get() { let im = IMR[key];
     if (im && im.complete && !im.naturalWidth && performance.now() - im._t > 2000 && (im._n || 0) < 6) { const n = (im._n || 0) + 1; im = null; IMR['_n' + key] = n; }
     if (!im) { im = IMR[key] = new Image(); im._t = performance.now(); im._n = IMR['_n' + key] || 0; im.src = src + V + (im._n ? '&r=' + im._n : ''); } return im.complete && im.naturalWidth ? im : undefined; } }); } catch (e) {} };
+  R846Memory.onLeave(name => {
+    const keep = 'r627_' + name.replace(/^wyt(\d)_/, '$1') + '_';
+    for (const key in IMR) if ((key.startsWith('r627_') && !key.startsWith(keep)) || (key.startsWith('r627npc_') && !name.startsWith('wyt'))) {
+      R846Memory.drop(IMR[key]); delete IMR[key]; delete IMR['_n' + key];
+    }
+  });
   const SDLG = {};
   // ---------- 宝箱里的东西：老三苑图（r469_floors.js 的 CHEST）配好的那批，按「苑 + 第几只」点名分到新图 ----------
   // 三层 9 只 → 新图 5 只；四层 10 只、五层 10 只 → 各 6 只新加的（每个迷宫段两只，深处那只给得好）；六层 12 只里挑 6 只的东西放进现有的两只（余下的等六层前三段有箱子位再分）。
@@ -121,7 +127,7 @@
   async function line(n, id) { const d = (DLG[n] || {})[id] || (SDLG[n] || {})[id]; if (!d) return; const r = (d.role || '')[0], who = d.speaker || ({ 叶: '叶孤星', 陆: '陆不归', 云: '云霆', 林: '林雪' }[r]) || (d.role || '').split('，')[0] || ''; await say(who === '系统' ? '' : who, d.text); }
   // ---------- 首领：见面对白、通关奖励（照老三苑图 r469 的）、入档 ----------
   const meetOf = n => { try { return n === 2 ? TOWER.MAZE.TXT[2].meet : R469.CFG[n].meet; } catch (e) { return null; } };
-  const prizeOf = n => { try { return n === 2 ? TOWER.MAZE.TXT[2].prize : R469.CFG[n].prize; } catch (e) { return null; } };
+  const prizeOf = n => { if (n===5 || n===6) return [['q_sui',1]]; try { return n === 2 ? TOWER.MAZE.TXT[2].prize : R469.CFG[n].prize; } catch (e) { return null; } };
   async function bossMeet(s) { const M = meetOf(s.n); if (!M || !M.length) return; const F = FS(s.ns), who = ((window.TOWER && TOWER.BOSS[s.n]) || {}).name;
     if (!F._bossMet) { F._bossMet = true; for (const [w, t] of M) await say(w, t); return; }
     const L = M.slice().reverse().find(x => x[0] === who) || M[M.length - 1]; await say(L[0], L[1]); }   // 打输再来：只放首领最后那一句
@@ -143,12 +149,13 @@
       world.locked = false; return; }
     if (boss && !(TOWER.BOSS && TOWER.BOSS[s.n])) {   // 五、六层旧塔里没有首领：用 Codex 新模型现做（五层负城庙祝、六层殷无赦三形态）
       const six = s.n === 6, b = makeEnemy('tw_bingjia', 6 + s.n * 2); Object.assign(b, { name: six ? '幽冥帝君 · 殷无赦' : '负城庙祝', boss: true, hp: b.hp * (six ? 9 : 6), maxhp: b.maxhp * (six ? 9 : 6), atk: Math.round(b.atk * (six ? 1.6 : 1.35)), h: (b.h || 260) * (six ? 1.9 : 1.5) });
+      if (!six) b.hp=b.maxhp=21000;
       if (six) b._mkP = ['yinwushe_f1', 'yinwushe_f2', 'yinwushe_f3']; else b._mk = 'tw_miaozhu';
       if (six) await say('殷无赦', '跪下。'); await fadeOut(240);
       try { window.R511 && R511.noteTry && R511.noteTry(s.n); } catch (er) {}
-      const pr = startBattle({ title: s.g.name, bg: 'bg_tw' + s.n, enemies: [b], exp: 900 * s.n, gold: 600 * s.n }); await fadeIn(240); const win = await pr; S.scene = drawMap;
+      const pr = startBattle({ title: s.g.name, bg: 'bg_tw' + s.n, enemies: [b], ...R854.tower(s.n), gold: 600 * s.n }); await fadeIn(240); const win = await pr; S.scene = drawMap;
       if (win !== false) { setF(e.set, ns);
-        if (win === true) { F0()['tw_clear_' + s.n] = 1; try { window.R511 && R511.noteWin && R511.noteWin(s.n); } catch (er) {} } }   // 五、六层入档：塔亮一层、镇妖碑能选下一层、守剑长老发赏、闯塔录、镇妖图卷；「回塔下荒原」由 r472 接着问
+        if (win === true) { R854.clear(s.n); await bossPrize(s.n); try { window.R511 && R511.noteWin && R511.noteWin(s.n); } catch (er) {} } }   // 五、六层入档：塔亮一层、镇妖碑能选下一层、守剑长老发赏、闯塔录、镇妖图卷；「回塔下荒原」由 r472 接着问
       else { partyRevive(.3); backOff(s); toast(LOST, 3000); }
       world.locked = false; return; }
     if (boss) { const st = window.R720 ? await R720.pre(name, s, e) : false; if (st === 'skip') { world.locked = false; return; } if (!st) await bossMeet(s);   // R720：有地图演出的层由它接管见面（看过演出 / 打输再来只放最后一句）
@@ -156,10 +163,10 @@
       if (win) { setF(e.set, ns); await fadeIn(240); await bossPrize(s.n); } else { partyRevive(.3); backOff(s); await fadeIn(240); toast(LOST, 3000); }
       world.locked = false; return; }
     const byName = nm => { if (typeof MOB_DB === 'undefined') return null; for (const k in MOB_DB) if (MOB_DB[k].name === nm) return k; return null; };
-    if (e.members && e.members.length) { const ks = e.members.map(m => byName(m) || ((R469.CFG[s.n] || {}).mobs || ['tw_bingjia'])[0]), lv = (s.n - 2) * 3 + 2; await fadeOut(200); const pr = startBattle({ title: '万妖塔 · ' + s.g.name, bg: 'bg_tw' + s.n, enemies: ks.map(k => { const u = makeEnemy(k, lv); u._mk = k; const nm = window.R627M && R627M.name(k); if (nm) u.name = nm; return u; }), exp: 60 * s.n, gold: 40 * s.n }); await fadeIn(200); const win = await pr; S.scene = drawMap; if (win !== false) setF(e.set, ns); world.locked = false; return; }
+    if (e.members && e.members.length) { const ks = e.members.map(m => byName(m) || ((R469.CFG[s.n] || {}).mobs || ['tw_bingjia'])[0]), lv = (s.n - 2) * 3 + 2; await fadeOut(200); const pr = startBattle({ title: '万妖塔 · ' + s.g.name, bg: 'bg_tw' + s.n, enemies: ks.map(k => { const u = makeEnemy(k, lv); u._mk = k; const nm = window.R627M && R627M.name(k); if (nm) u.name = nm; return u; }), exp: [0,60,120,165,225,290,345][s.n], gold: 40 * s.n }); await fadeIn(200); const win = await pr; S.scene = drawMap; if (win !== false) setF(e.set, ns); world.locked = false; return; }
     if (s.n === 2 && +s.g.k >= 6 && window.R631) { const lv = 7, mk = nm => { const u = makeEnemy('tw_jiaowei', lv); u.name = nm; return u; }; await fadeOut(200); const pr = startBattle({ title: s.g.name, bg: 'bg_tw2', enemies: [mk('霜钳'), mk('引灯魇')], exp: 160, gold: 90 }); await fadeIn(200); const win = await pr; S.scene = drawMap; if (win !== false) setF(e.set, ns); world.locked = false; return; }   // 蛟窟明雷：霜钳 + 引灯魇（R631 模型）
     const t = typeof MOB_DB !== 'undefined' && MOB_DB[e.enemy] ? e.enemy : ((window.R469 && R469.CFG[s.n] && R469.CFG[s.n].mobs.find(k => MOB_DB[k])) || 'tw_bingjia'), mk = () => { const u = makeEnemy(t, lv); u._mk = e.enemy || t; const nm = window.R627M && R627M.name(u._mk); if (nm) u.name = nm; return u; }, lv = (s.n - 2) * 3 + 2;
-    await fadeOut(200); const pr = startBattle({ title: '万妖塔 · ' + s.g.name, bg: 'bg_tw' + s.n, enemies: [mk(), mk()], exp: 60 * s.n, gold: 40 * s.n }); await fadeIn(200);
+    await fadeOut(200); const pr = startBattle({ title: '万妖塔 · ' + s.g.name, bg: 'bg_tw' + s.n, enemies: [mk(), mk()], exp: [0,60,120,165,225,290,345][s.n], gold: 40 * s.n }); await fadeIn(200);
     const win = await pr; S.scene = drawMap; if (win !== false) { setF(e.set, ns); if (e.wintext) await N(e.wintext); } else if (s.g.sub) { partyRevive(.3); const p = world.player; p.x = s.g.rs[0]; p.y = s.g.rs[1]; } world.locked = false; }
   function near(name, a) { const s = SEG[name]; let best = null, bd = 1e9; for (const e of s.g.ev) if (e.k === 'story' && when(e.when, s.ns)) { const d = Math.hypot(e.x - a.x, e.y - a.y); if (d < bd && d < 260) { bd = d; best = e; } } if (best) return fire(name, best); }
   async function fire(name, e) {

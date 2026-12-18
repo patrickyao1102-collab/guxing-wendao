@@ -11,6 +11,7 @@
     f_star: { name: '星斑锦鲤', sell: 120, desc: '只在夜里咬钩的锦鲤，鳞上有细碎星斑。星旋看见它两眼放光' },
     f_sword: { name: '小木剑', sell: 0, desc: '刻着歪歪扭扭的「孤星」二字。小时候练剑时脱手飞进池里的那把' },
   });
+  if (window.GX_RELEASE) return; // 仅保留旧档物品定义。
   const F = () => (S.flags = S.flags || {});
   const CASTS = 5;
   const left = () => CASTS - (F().fish_used || 0);

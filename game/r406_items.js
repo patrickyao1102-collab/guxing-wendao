@@ -296,7 +296,7 @@
   const MATS = [
     ['m_duanren', '断刃', 'jin', 30, 10, '半截断掉的铁剑刃，断口参差，刃面生了锈。山贼身上常别着这样的破烂，回炉还能用。'],
     ['m_yaomu', '妖木枝', 'mu', 30, 10, '一截扭曲的黑褐树枝，断口还渗着一点青绿的汁。从树妖身上折下来的，离了本体也不肯干。'],
-    ['m_yugu', '银鱼骨', 'shui', 30, 10, '一副细长的银白鱼脊骨，带着几根肋刺，硬得能划开皮甲。潭里钓鱼时偶尔缠在线上。'],
+    ['m_yugu', '银鱼骨', 'shui', 30, 10, '一副细长的银白鱼脊骨，带着几根肋刺，硬得能划开皮甲。青阳镇的杂货铺有售。'],
     ['m_shougu', '兽骨', 'tu', 30, 10, '一根粗大的兽腿骨，土黄发旧，一头有裂。野猪、山魈这类力气大的妖兽身上才有这么粗的。'],
     ['m_jiapian', '铁甲片', 'jin', 30, 10, '两三片叠在一起的旧铁甲片，带着铆孔和锈迹。从山贼的破甲上拆下来的。'],
     ['m_tengpi', '老藤皮', 'mu', 30, 10, '一卷剥下来的老藤皮，褐绿色，纤维粗得像麻绳。树妖身上缠的就是这个。'],
@@ -346,7 +346,21 @@
 
   // ---------- 四、图标 ----------
   // 新装备、新料用 Codex 的图；圈的颜色看第几等。图还没载到的那一小会儿，先画一个带字的圆顶着。
-  const IM = {}, get = id => { let o = IM[id]; if (!o) { o = IM[id] = { ok: false, im: new Image() }; o.im.onload = () => { o.ok = true; }; o.im.src = 'r406i/' + id + '.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(o.im); } catch (e) {} } return o.ok ? o.im : null; };
+  // R809 同名图优先，未交的部位先借现有装备图。实例和货签共用原型图。
+  const provisional = {
+    jian:['w_baihong','w_songwen'], di:['c_mingdi'], quan:['r_hantie'],
+    wrist:['r_liuguang','r_bingwen','r_qingteng'], armor:['a_yanwen','a_liuguang','a_liuguang','a_qingteng'],
+    shoe:['s_baihong','s_qingteng'], acc:['c_gengjin','c_chenlu']
+  };
+  const IM = {}, get = id => {
+    const raw=baseOf(id), b=ITEM_DB[raw]?.icon831||raw, it=ITEM_DB[b];
+    if(b!==raw)id=b;
+    if (it && (String(b).startsWith('g7_') || b==='c_lingxi' || b==='w_ningshuang')) {
+      const choices=provisional[it.wtype || it.slot];
+      id=window.R490?.ids.has(b) ? b : b==='c_lingxi' ? 'c_jade' : b==='w_ningshuang' ? 'w_xuanshuang'
+        : b==='g7_zhaohun' ? 'c_jingniao' : choices[(parseInt(b.split('_').pop(),10)-1)%choices.length] || choices[0];
+    }
+    let o = IM[id]; if (!o) { o = IM[id] = { ok: false, im: new Image() }; o.im.onload = () => { o.ok = true; }; o.im.src = 'r406i/' + id + '.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(o.im); } catch (e) {} } return o.ok ? o.im : null; };
   const RING = { jin: '#d8dde4', mu: '#6fc98a', shui: '#6fb6ee', huo: '#f08a4a', tu: '#d0a860' }, CH = { weapon: '剑', wrist: '腕', armor: '衣', shoe: '靴', acc: '佩' };
   if (typeof itemIcon === 'function') itemIcon = (orig => function (id, x, y, r) { const it = ITEM_DB[id]; if (!it || !it.r406) return orig.apply(this, arguments);
     // 11-28 晚：测试版有了颜色品级（r467 的框），装备图标里这一圈不再按「常见 / 少见 / 稀有 / 难得」上色（两套颜色叠着玩家分不清），一律素铜色

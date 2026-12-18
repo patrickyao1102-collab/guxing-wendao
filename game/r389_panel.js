@@ -24,7 +24,7 @@
   const info = () => { try { return memberInfo(UI.who); } catch (e) { return memberInfo('hero'); } };
   const eq = () => G.eqOf(UI.who);
   const statText = (id, who) => { const it = ITEM_DB[id]; if (!it) return ''; const f = G.fit(who, id), out = []; for (const k of ['atk', 'def', 'maxhp', 'maxmp', 'spd']) if (it[k]) { const v = it[k] > 0 ? Math.round(it[k] * f) : it[k]; out.push(STAT_NAME[k] + (v > 0 ? ' +' : ' ') + v); } return out.join('　'); };
-  const cands = () => { const h = S.hero, cur = eq()[UI.slot]; const own = Object.keys(h.bag || {}).filter(id => ITEM_DB[id] && ITEM_DB[id].slot === UI.slot && (h.bag[id] || 0) > 0); const lst = (cur ? [cur] : []).concat(own.filter(id => id !== cur));
+  const cands = () => { const h = S.hero, cur = eq()[UI.slot]; const own = Object.keys(h.bag || {}).filter(id => ITEM_DB[id] && ITEM_DB[id].slot === UI.slot && (UI.who === 'hero' || !WX5.isXH(id)) && (h.bag[id] || 0) > 0); const lst = (cur ? [cur] : []).concat(own.filter(id => id !== cur));
     const rank = id => id === cur ? -9 : -(G.fit(UI.who, id) * 100) - (ITEM_DB[id].atk || 0) - (ITEM_DB[id].def || 0); return lst.sort((a, b) => rank(a) - rank(b)); };
   const rootLine = who => { if (who === 'hero') { const e = WX5.heroWx(); return [e, '灵根 · 无' + (e ? '　　眼下出手：' + WX[e].n : ''), '出手的五行跟着手里的剑走；穿什么都是十成']; }
     const r = WX5.ROOT[who], r2 = WX5.ROOT2[who]; return [r, '本命灵根 · ' + (r ? WX[r].n : '无') + (who === 'yunting' ? '（雷）' : ''), r2 ? '也能激发' + WX[r2].n + '（九成）；别的五行八折' : '合灵根的装备十成，不合的八折']; };
@@ -131,11 +131,11 @@
     D('panel_main_9', P.x, P.y, P.w, P.h); drawLeft(now); drawRight(now); ctx.restore(); }
   try { S.overlay.push({ draw() { try { draw(); } catch (e) { console.warn('R389 panel', e); try { ctx.restore(); } catch (e2) {} } } }); } catch (e) {}
 
-  async function open(who) { if (UI.open || (typeof battle !== 'undefined' && battle)) return; kitLoad(); const lock0 = world.locked, hud0 = S.hud; S.hud = false; world.locked = true; world.path = null; if (world.player) world.player.moving = false;
+  async function open(who) { if(window.R833) return R833.open(who); if (UI.open || (typeof battle !== 'undefined' && battle)) return; if(who==='luochen'&&partyList().includes(who)&&window.R818)return R818.showBook(); kitLoad(); const lock0 = world.locked, hud0 = S.hud; S.hud = false; world.locked = true; world.path = null; if (world.player) world.player.moving = false;
     UI.open = true; UI.t0 = performance.now(); UI.taps.length = 0; UI.who = partyList().includes(who) ? who : 'hero'; UI.slot = 'weapon'; UI.sel = null; UI.page = 0; UI.msg = ''; snd('ui_open');
     try { for (;;) { await nextFrame(); const tp = UI.taps.shift(); if (!tp) continue; if (!kitReady()) continue;
         if (inR(tp, CLOSE)) break;
-        const pl = partyList(); let hit = false; for (let i = 0; i < pl.length; i++) if (inR(tp, whoR(i))) { hit = true; if (UI.who !== pl[i]) { UI.who = pl[i]; UI.sel = null; UI.page = 0; UI.msg = ''; snd('ui_click'); } } if (hit) continue;
+        const pl = partyList(); let hit = false; for (let i = 0; i < pl.length; i++) if (inR(tp, whoR(i))) { hit = true; if (pl[i]==='luochen'&&window.R818) { queueMicrotask(R818.showBook); return; } if (UI.who !== pl[i]) { UI.who = pl[i]; UI.sel = null; UI.page = 0; UI.msg = ''; snd('ui_click'); } } if (hit) continue;
         for (const s of G.SLOTS) if (inR(tp, slotR(s))) { hit = true; const again = UI.slot === s; if (UI.slot !== s) { UI.slot = s; UI.page = 0; snd('ui_click'); } UI.sel = eq()[s] || null; UI.msg = ''; if (again && UI.sel) tip(UI.sel, slotR(s)); } if (hit) continue;   // 已经选着的那个部位再点一下：弹详情框
         const list = cands(), np = Math.max(1, Math.ceil(list.length / PER));
         if (np > 1) { if (inR(tp, PG.prev) && UI.page > 0) { UI.page--; snd('ui_click'); continue; } if (inR(tp, PG.next) && UI.page < np - 1) { UI.page++; snd('ui_click'); continue; } }

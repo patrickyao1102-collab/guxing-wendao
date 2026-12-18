@@ -1,0 +1,313 @@
+// R847 · 五行盘只产散件。套装身份跟随独立实例，原型、货架和旧剧情装备保持原样。
+(()=>{
+'use strict';
+const G=GEARFUSE, CR=CRAFT, mat=CR.MAT, parts=['weapon','wrist','armor','shoe','acc'];
+// 高阶炉的部位用途独立于五行炉的兵防分类。
+// R860 · 取消洛尘冠饰栏。昼夜轮占洛尘兵器位，对蚀日及任何套装都按兵器计一件。
+const slots=parts,titles=['兵器','护腕','衣甲','鞋履','饰品'];
+const uses={
+  weapon:'fang tooth horn duanren yuntie qnhantie yaomu',
+  wrist:'thorn tielin zhuao gupian',
+  armor:'tiejia hide shike xuantu813',
+  shoe:'wing yingpi shetui silk',
+  acc:'xingjing songxin yanjing jinsi yingya',
+  common:'wx_jin wx_mu wx_shui wx_huo wx_tu neidan xcsha jiapian tengpi yugu langpi shougu'
+};
+for(const [kind,names] of Object.entries(uses))for(const name of names.split(' ')){
+  const m=mat['m_'+name];
+  if(m)m.part847=kind;
+}
+function accepts(id,index){
+  const type=mat[id]?.part847;
+  return !!slots[index]&&!!type&&(type==='common'||type===slots[index]);
+}
+function usage(id){
+  const type=mat[id].part847;
+  return type==='common'?'通用':titles[slots.indexOf(type)];
+}
+const yang=new Set(('fang tooth horn thorn yanjing yuntie xingjing songxin shike tiejia xcsha duanren yaomu yugu shougu yingya zhuao wx_jin wx_mu wx_huo qnhantie').split(' '));
+for(const [id,m] of Object.entries(mat)){
+  m.yin=yang.has(id.slice(2))?'阳':'阴';
+  const it=ITEM_DB[id];
+  it.yin=m.yin;
+  it.desc='【'+(m.wx?WX5.WX[m.wx].n:'无行')+' · '+m.yin+' · 星卦'+usage(id)+'料】'+
+    it.desc.replace(/【(兵器|衣甲|百搭)[^】]*】/,'');
+}
+const sets=[
+  ['hero','叶孤星','星河','阳阴阳阴阴阳阳阴','jin','星河剑 星河腕 星河衣 星河靴 星河佩',
+    [['暴击 +4%',{crit:.04}],['暴伤 +12%',{cd:.12}],['移星 · 换纹当招伤害 +30%',{rune:.30}]]],
+  ['yunting','云霆','云雷','阳阴阳阳阴阳阴阳','huo','云雷剑 云雷腕 云雷甲 云雷靴 云雷佩',
+    [['暴击 +4%',{crit:.04}],['破防 +10%',{pj:.10}],['惊雷 · 雷系技能追加一道落雷',{thunder847:1}]]],
+  ['linxue','林雪','霜华','阴阳阴阴阳阴阳阴','shui','霜华剑 霜华腕 霜华衣 霜华履 霜华佩',
+    [['减伤 4%',{guard:.04}],['出手回灵 10 点',{mpRegen:10}],['冰镜 · 反震所受伤害的 22%',{fz:.22}]]],
+  ['shenle','神乐','竹韵','阴阳阳阴阳阴阴阳','mu','竹韵笛 竹韵腕 竹韵衣 竹韵履 竹韵坠',
+    [['出手回灵 5 点',{mpRegen:5}],['治疗强度 +12%',{heal:.12}],['回春 · 出手后回复自身 8% 气血',{regen:.08}]]],
+  ['luochen','洛尘','蚀日','阳阳阴阴阴阴阳阳','tu','昼夜轮 蚀日腕 蚀日甲 蚀日靴 蚀日坠',
+    [['减伤 4%',{guard:.04}],['暴伤 +12%',{cd:.12}],['轮转 · 昼夜换面首招倍率由 1.35 升至 1.5',{eclipse847:1}]]]
+].map(([who,owner,name,pattern,el,names,fx],row)=>({
+  who,owner,name,pattern,el,row,names:names.split(' '),fx,
+  parts,wheel:who==='luochen'
+}));
+// 洛尘兵器位锁定为本命昼夜轮，穿着即算一件。
+const wheelOn=(s,eq)=>!!s.wheel&&!!eq&&!!window.R818&&eq.weapon===R818.ID;
+const byWho=new Map(sets.map(s=>[s.who,s]));
+const of=id=>id&&byWho.get(S.hero?.fg?.[id]?.set847);
+function state(s){
+  const eq=s.who==='hero'?S.hero.equip:S.allyEq?.[s.who];
+  const slotOf=id=>S.hero.fg?.[id]?.part847;
+  const worn=s.parts.filter(sl=>sl==='weapon'&&wheelOn(s,eq)||of(eq?.[sl])===s&&slotOf(eq[sl])===sl);
+  const owned=new Set(worn);
+  for(const id in S.hero.bag)if(S.hero.bag[id]>0&&of(id)===s&&s.parts.includes(slotOf(id)))owned.add(slotOf(id));
+  return {worn:worn.length,owned:owned.size};
+}
+const levels=[2,3,5];
+function effects(who,fx){
+  const s=byWho.get(who);
+  if(!s)return;
+  const eq=GEAR5.eqOf(who);
+  const n=s.parts.filter(sl=>sl==='weapon'&&wheelOn(s,eq)||of(eq[sl])===s&&ITEM_DB[eq[sl]]?.slot===sl).length;
+  s.fx.forEach((entry,i)=>{
+    if(n>=levels[i])for(const [k,v] of Object.entries(entry[1]))fx[k]=(fx[k]||0)+v;
+  });
+}
+// 各套借同境界、同部位的普通丙款作词条底板，独立判类。
+function family(s,part,tier){
+  const slot=part;
+  const type=tier===3&&slot==='weapon'&&s.who==='shenle'?'di':slot;
+  return R831Gear.rows.find(r=>r.tier===tier&&r.type===type&&r.el===s.el);
+}
+function suffix(s){return '（'+s.name+'·套装 '+state(s).owned+'/5）';}
+const namesBefore=new WeakMap();
+function stamp(it,e,xid){
+  // 不同存档可能重复使用同一实例序号。清除上次登记的专属限定。
+  if(it.r847){
+    delete it.r847;delete it.set847;delete it.wtypeWho;delete it.wtype;
+    if(namesBefore.has(it)){
+      Object.defineProperty(it,'name',namesBefore.get(it));
+      namesBefore.delete(it);
+    }
+    const raw=ITEM_DB[e.b];
+    if(raw.wtype){it.wtype=raw.wtype;it.wtypeWho=raw.wtypeWho}
+    if(!raw.baseHeal&&it.baseHeal)it.baseHeal=0;
+  }
+  const s=byWho.get(e.set847);
+  // R860 · 旧存档冠饰原以佩饰为底板。套装冠改登记为同套饰品，散件冠改为普通饰品。
+  // 实例号、强化、孔位、宝石和词条原样保留，只改部位。
+  if(e.part847==='crown'){
+    e.crown860=1;
+    if(e.set847)e.part847='acc';else delete e.part847;
+    if(it.slot==='crown')it.slot='acc';
+    if(it.wtypeWho&&it.wtypeWho.length===1&&it.wtypeWho[0]==='luochen'&&!ITEM_DB[e.b]?.wtypeWho)delete it.wtypeWho;
+  }
+  if(!s)return;
+  const i=s.parts.indexOf(e.part847);
+  if(i<0)return;
+  const tier=GEAR6.tierOf(e.b),row=family(s,e.part847,tier);
+  // 旧版套装保留实例号、强化、孔位和词条。主角已穿戴的旧件只校正一次。
+  if(e.b!==row.ids[2]&&!S.hero.gear851)R844.oldSetBase.set(e,e.b);
+  e.b=it.base=row.ids[2];
+  // 凝丹及以前竹韵笛借剑的词条底板，攻击与治疗仍按笛阶计算。
+  const type=!i&&s.who==='shenle'?'di':e.part847;
+  const main=R844.main(tier,type);
+  for(const key of ['atk','def','maxhp','maxmp','spd','baseHeal']){
+    if(main[key]||it[key])it[key]=main[key]||0;
+  }
+  it.r847=true;it.set847=s.who;it.slot=e.part847;it.name=s.names[i];it.wtypeWho=[s.who];
+  if(!i&&s.who==='shenle'){
+    it.wtype='di';
+    REFINE_WRAP();
+  }
+  // 在强化读数上加动态后缀。切换存档时仍保留原来的 setter。
+  const desc=Object.getOwnPropertyDescriptor(it,'name');
+  namesBefore.set(it,desc);
+  Object.defineProperty(it,'name',{configurable:true,enumerable:true,set:desc.set,
+    get(){const n=desc.get.call(it);return n.replace(/( \+\d+)?$/,end=>suffix(s)+end);}});
+
+}
+const icon=itemIcon,atlas=new Image();
+atlas.src='r847/sets.webp?v=1';
+const xs=[0,265,481,778,1003,1254],ys=[0,249,499,746,991,1254];
+function tile(s,i,x,y,r){
+  if(s.wheel&&!i&&window.R818){
+    const im=R818.images.icon;
+    ctx.save();ctx.beginPath();ctx.roundRect(x-r,y-r,2*r,2*r,.27*r);ctx.fillStyle='#120c14';ctx.fill();
+    if(im.naturalWidth)ctx.drawImage(im,x-r,y-r,2*r,2*r);
+    ctx.restore();
+    return;
+  }
+  if(!atlas.naturalWidth)return;
+  const j=s.row;
+  ctx.save();ctx.beginPath();ctx.roundRect(x-r,y-r,2*r,2*r,.27*r);ctx.clip();
+  ctx.drawImage(atlas,xs[i],ys[j],xs[i+1]-xs[i],ys[j+1]-ys[j],x-r,y-r,2*r,2*r);ctx.restore();
+}
+// 引魂档另有四件固定五行的剧情专物，也用 rk=3。只认各部位的四字款和灵犀一点。
+const idioms=new Set(R831Gear.rows.map(row=>row.ids[3]));
+idioms.add('c_lingxi');
+function isIdiom(id){
+  return !!ITEM_DB[id]?.slot&&!of(id)&&idioms.has(GEAR6.baseOf(id));
+}
+// 两张 ImageGen 原画各 4×4 格。只裁取当前帧，光尾、亮斑、明暗全在图内。
+function sheet(src){
+  const image=new Image();
+  image.src='r847/'+src+'.webp?v=1';
+  window.IMG_GUARD?.bump(image);
+  return image;
+}
+const orbit=sheet('orbit'),glint=sheet('glint');
+// 第二格逆行，剪掉以保持顺时针。手绘帧的定位差在取图时校正。
+const order=[0,2,3,4,5,6,7,8,9,10,11,12,13,14,15];
+const ox=[-1,-1,0,1,0,0,3,2,2,0,-2,-2,-2,-2,-2,-2];
+const oy=[-1,-2,-3,-2,-4,-4,-3,-2,-1,0,-1,-1,-2,-4,-3,-3];
+function cel(im,n,cx,cy,size){
+  if(!im.complete||!im.naturalWidth)return;
+  const x=n%4*128,y=(n>>2)*128;
+  const dx=im===orbit?ox[n]:0,dy=im===orbit?oy[n]:0;
+  ctx.drawImage(im,x+4+dx,y+4+dy,120,120,cx-size/2,cy-size/2,size,size);
+}
+// x 是图标左缘。返回给装备名预留的宽度，资源首次解码时保持排版。
+function prefix(id,x,y,size){
+  if(!isIdiom(id))return 0;
+  const frame=order[Math.floor(performance.now()/75)%order.length];
+  cel(orbit,frame,x+size/2,y,size);
+  return size+Math.max(2,Math.round(size*.11));
+}
+function centerPrefix(id,cx,y,size,textWidth){
+  const left=cx-textWidth/2;
+  if(!isIdiom(id))return left;
+  const half=(size+Math.max(2,Math.round(size*.11)))/2;
+  prefix(id,left-half,y,size);
+  return left+half;
+}
+function mark(x,y,r){
+  const n=Math.min(15,Math.floor(performance.now()%1840/70));
+  cel(glint,n,x+r*.74,y-r*.71,Math.min(36,r*.94));
+}
+itemIcon=function(id,x,y,r){
+  const s=of(id);
+  if(!s||!atlas.naturalWidth){
+    const result=icon.apply(this,arguments);
+    if(r>=11&&isIdiom(id))mark(x,y,r);
+    return result;
+  }
+  if(r>=11)R827.slot(id,x,y,2.24*r);
+  tile(s,s.parts.indexOf(ITEM_DB[id].slot),x,y,r);
+};
+const equip=equipItem,ally=equipAlly;
+equipItem=function(id){
+  if(of(id)&&of(id).who!=='hero')return false;
+  return equip.apply(this,arguments);
+};
+window.equipAlly=function(who,id){
+  if(of(id)&&of(id).who!==who)return false;
+  return ally.apply(this,arguments);
+};
+// 每个材料档单独分配成语份额。剔除原版套装件，避免件数改变权重。
+function pool(slot,el,p2,rare,rate,heat,owner){
+  const out=[],key=slot;
+  for(const [tier,p] of rare?[[3,1]]:[[1,1-p2],[2,p2]]){
+    if(!p)continue;
+    const candidates=tier===3?R831Gear.soul(key,el):CR.POOL[key][tier][el];
+    const cell=candidates.filter(id=>!GEAR5.setOfItem(id)&&!GEAR6.NO_FORGE[id]&&
+      (tier!==3||key!=='weapon'||!owner||(ITEM_DB[id].wtype==='di')===(owner==='shenle')));
+    const top=cell.filter(id=>GEAR6.rankOf(id)===3),other=cell.filter(id=>GEAR6.rankOf(id)!==3);
+    const weights=other.map(id=>[54-heat*2,21,25+heat*2][GEAR6.rankOf(id)]);
+    const sum=weights.reduce((v,n)=>v+n,0);
+    other.forEach((id,i)=>out.push([id,p*(100-rate)*weights[i]/sum]));
+    top.forEach(id=>out.push([id,p*rate/top.length]));
+  }
+  return out;
+}
+// 合法部位始终有成品。只在内部计算契合度，不把对错信息传到盘面。
+function affinity(method,index,hour,mats,needs){
+  const seven=method===1,part=slots[index],eligible=sets.filter(s=>s.parts.includes(part)&&!(s.wheel&&part==='weapon'));
+  const count=mats.filter((m,i)=>m.wx===needs[i]).length;
+  let suit,phase=0,fit=count/mats.length;
+  if(seven){
+    const seed=mats.reduce((n,m)=>n+m.g+(m.c==='W'?1:0),index)%5;
+    phase=(hour+5-seed)%5;
+    suit=eligible[(hour+index)%eligible.length];
+  }else{
+    let best=-1;
+    for(const s of eligible){
+      const n=mats.filter((m,i)=>m.yin===s.pattern[i]).length;
+      if(n>best){suit=s;best=n;}
+    }
+    fit*=best/8;
+  }
+  // 低契合区间只到五行水平。超过一半后逐步恢复高级词条与套装机会。
+  const gain=Math.max(0,fit*2-1);
+  const rate=fit<=.5?2+fit*2:3+gain*(seven?3+phase:3);
+  const setRate=gain*gain*(seven?.6+.2*phase:3);
+  const H=fit<=.5?Math.round(fit*4)-2:Math.round(gain*(seven?phase:3));
+  return {suit,phase,fit,gain,H,rate,setRate,part,slot:part,el:suit.el};
+}
+// 套装先按每炉绝对概率抽取。余下炉次的成语权重已按剩余份额归一化。
+function draw(a){
+  if(a.setRate>0&&Math.random()*100<a.setRate){
+    const tier=a.rare?3:Math.random()<a.p2?2:1;
+    return {base:family(a.suit,a.part,tier).ids[2],suit:{set847:a.suit.who,part847:a.part}};
+  }
+  return {base:CR.roll(a),suit:null};
+}
+function lines(base,a,n,pref,t){
+  const seven=a.method===1,h=Math.max(0,a.H||0),phase=a.phase||0;
+  const route=G.routeOf(base,a.el),special=route.keys.filter(k=>G.FORGE_ONLY.includes(k));
+  const keys=route.keys.filter(k=>!special.includes(k));
+  const priority=pref.filter(k=>keys.includes(k));
+  let chance=.06+.01*h,vr=[.04*h,.68+.05*h],top=.21+.025*h;
+  if(a.method){
+    const gain=a.gain,low=Math.min(1,a.fit*2);
+    const mix=(base,peak)=>base+(peak-base)*gain;
+    chance=mix(.04+.02*low,seven?.46+.08*phase:.46);
+    vr=[gain*(seven?.52+.08*phase:.5),mix(.58+.1*low,1)];
+    top=mix(.14+.07*low,seven?1.5+.25*phase:1.3);
+    if(gain>0&&Math.random()<gain)n=Math.max(n,Math.random()<.45?2:1);
+  }
+  if(n&&special.length&&Math.random()<chance){
+    const key=special[Math.floor(Math.random()*special.length)];
+    priority.unshift(key);keys.push(key);
+  }
+  return G.rollLines(base,Math.min(3,n),priority,t,top,vr,{keys,sig:route.sig,top:route.top});
+}
+// 每次施法只记一次追加命中。封脉本身无伤害，在真正执行技能时触发。
+function strike(p,t){
+  if(!t?.alive||!battle||battle.state==='end')return;
+  const f=feet(t);
+  if(hasEl('hbolt'))el('hbolt',{x:f.x,y:f.y+8,h:f.y+20,fps:24,layer:1,alpha:1.6});
+  playSnd('sfx_thunder',.5);
+  floatText(t.x,t.y-t.h-28,'云雷 · 惊雷','#e6cbff',28);
+  R854.thunder(p,t);
+}
+const act=doHeroAction,hit=applyDamage,seal=SK4.ACT.fengmai797;
+let cast=null;
+doHeroAction=async function(k){
+  const b=battle,p=b?.active||b?.P;
+  if(p?.ally!=='yunting'||!['ult','yunlei','jiutian'].includes(k)||!GEAR5.activeFx('yunting').thunder847)
+    return act.apply(this,arguments);
+  const token=cast={p,b};
+  try{return await act.apply(this,arguments)}finally{if(cast===token)cast=null}
+};
+applyDamage=function(t,d){
+  const c=cast,fire=c&&c.b===battle&&t?.side==='enemy'&&t.alive&&d>0&&battle.active===c.p;
+  if(fire)cast=null;
+  const r=hit.apply(this,arguments);
+  if(fire&&battle===c.b)strike(c.p,t.alive?t:aliveEnemies()[0]);
+  return r;
+};
+SK4.ACT.fengmai797=async function(p){
+  const b=battle,r=await seal.apply(this,arguments);
+  if(b&&b===battle&&p?.ally==='yunting'&&GEAR5.activeFx('yunting').thunder847)strike(p,aliveEnemies()[0]);
+  return r;
+};
+// R860 · 旧存档里洛尘身上的冠饰卸回乾坤袋，物品不丢。
+function uncrown(){
+  const e=S.allyEq?.luochen,h=S.hero;
+  if(!e||!h?.bag||!Object.prototype.hasOwnProperty.call(e,'crown'))return;
+  const id=e.crown;
+  delete e.crown;
+  if(id)h.bag[id]=(h.bag[id]||0)+1;
+}
+try{uncrown()}catch(er){}
+setInterval(()=>{try{uncrown()}catch(er){}},1000);
+window.R847={sets,byWho,parts,slots,titles,accepts,usage,affinity,levels,of,state,effects,stamp,tile,pool,draw,lines,suffix,isIdiom,prefix,centerPrefix,wheelOn,uncrown};
+})();
