@@ -144,6 +144,7 @@
         const x = 748 + i * 112, y = 507;
         D.raw(IM.slot, ...D.ctr(x, y, 77, 66));
         if (it.id && typeof itemIcon === 'function') { ctx.save(); try { itemIcon(it.id, x, y, 22); } catch (er) {} ctx.restore(); }
+        else D.call(String(it.name).replace(/[（(].*$/, '').slice(0, 1), x, y + 1, 30, snow, 60);   // 剧情战送的东西在物品表里查不到 → 格子里写名字头一个字，不留空格子
         D.t(it.name + ' ×' + it.n, x, 552, 17, ink, fontF(), 104);
       });
       if (pages > 1) {

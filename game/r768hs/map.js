@@ -24,7 +24,7 @@ function unpack(ab){
 }
 async function waterInit(){
  try{
-  const file=await fetch(art+'flow.gz')
+  const file=await fetch(art+'flow.bin')
   if(!file.ok)throw Error('flow')
   let buf=await file.arrayBuffer()
   if(new Uint8Array(buf)[0]===31)buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()

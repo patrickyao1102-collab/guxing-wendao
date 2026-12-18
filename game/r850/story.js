@@ -28,6 +28,14 @@
   const people = {苏芸:0,郎中:1,许云:2,刘员外:3,小男孩:4,刘恒:8,家丁阿四:7,山中老者:1};
   // R864：胖、瘦药修各用各的图（原先共用邪修 e_xiexiu）。
   const yaoxiu = {胖药修:'assets3/e_xiexiu_fat.webp',瘦药修:'assets3/e_xiexiu_thin.webp'};
+  // R865：山中老者 A、刘员外 B 用专属四向行走图（R857，7 列 × 3 行，单格 160×240，脚点 232）和对话立绘。
+  // 行走图和立绘常驻，不随场景释放；立绘没载好前不出占位剪影。
+  const walks = {山中老者:['r850/elder_walk.webp','r850/p_elder.webp'],刘员外:['r850/liu_walk.webp','r850/p_liu.webp']};
+  const keep = (k,u) => IMG[k] ? Promise.resolve() : new Promise(resolve => { const im=new Image(); im.onload=()=>{IMG[k]=im;resolve();}; im.onerror=()=>resolve(); im.src=u; });
+  for (const n in walks) {
+    WALK4['r850_'+n] = 'r850w_'+n;
+    SPEAKERS[n] = Object.assign({}, SPEAKERS[n], {get p(){ return IMG['r850p_'+n] ? 'r850p_'+n : ''; }});
+  }
   const cache = new Map();
   function load(k,url='r850/'+k+'.webp') {
     if (cache.has(k)) return cache.get(k);
@@ -43,13 +51,18 @@
   function release() {
     for (const k of cache.keys()) delete IMG['r850_'+k];
     cache.clear();
+    window.R865S?.release();
     art=null;
   }
   const pic=k=>IMG['r850_'+k];
+  // R865：原整张画死的九个剧情场景改为拼接法（r850/scene.js），读不到时退回原整图。
+  const scene=async k=>(window.R865S&&await R865S.load(k))||load(k);
   seven.forEach((n,i)=>{ SPEAKERS[n]={p:'r850_p'+i,color:'#ffe6a8'}; SPEAKERS[n+'·B']={p:'r850_p'+i+'b',name:n,color:'#ffe6a8'}; });
   async function castAssets(names) {
+    for (const n in walks) keep('r850p_'+n, walks[n][1]);
     await Promise.all(names.map(n=>{
       const i=seven.indexOf(n);
+      if (n in walks) return keep('r850w_'+n, walks[n][0]);
       if (i>=0) return Promise.all([load('p'+i),load('p'+i+'b'),load('n'+i)]);
       if (n in people) return load(n,'r718_funiu/s/r718_town_person'+people[n]+'.webp');
       if (n in yaoxiu) return load(n,yaoxiu[n]);
@@ -117,19 +130,25 @@
       cast=[...row(guests,670,257,126,'down'),...row(members,677,400,108,'up')];
       if(qin)cast.push(actor('秦朗',390,329,'right'));
     }
+    if(art?.r865)for(const e of art.extras)if(!cast.some(a=>a.name===e.n))cast.push(actor(e.n,e.x,e.y,e.face));
   }
   function paint() {
+    const now=performance.now()/1000;
+    const flyer=()=>{
+      if(!roc || !pic('roc'))return;
+      const w=(cast.length?315:395)*roc;
+      ctx.drawImage(pic('roc'),647-w/2,(cast.length?250:414)-w*.75+5*Math.sin(now*3),w,w*.75);
+    };
+    if(art?.r865)return R865S.paint(art,cast,{tint,under:flyer,actor:a=>one(a,now)});
     if(art){
       ctx.fillStyle='#8fc0d9';ctx.fillRect(0,0,W,H);ctx.drawImage(art,0,0,W,H);
     }else drawMap();
     if(tint){ctx.fillStyle=tint;ctx.fillRect(0,0,W,H);}
-    const now=performance.now()/1000;
-    if(roc && pic('roc')){
-      const w=(cast.length?315:395)*roc;
-      ctx.drawImage(pic('roc'),647-w/2,(cast.length?250:414)-w*.75+5*Math.sin(now*3),w,w*.75);
-    }
-    for (const a of cast) {
-      if(a.hidden)continue;
+    flyer();
+    for (const a of cast) if(!a.hidden)one(a,now);
+  }
+  function one(a,now) {
+    {
       const active=dialog?.who===a.name;
       if(active){
         ctx.save();ctx.fillStyle='rgba(255,223,135,.34)';ctx.beginPath();ctx.ellipse(a.x,a.y,36,10,0,0,Math.PI*2);ctx.fill();ctx.restore();
@@ -156,7 +175,7 @@
       world.cam={x:axis(x,vw,T.mw),y:axis(y,vh,T.mh)};
       world.camFocus=[x,y];
     } else {
-      art=await load(map);
+      art=await scene(map);
     }
     compose(group);
     await castAssets(cast.map(a=>a.name));
@@ -345,7 +364,7 @@
         await combat('king');F().r850_kingSlain='luochen';return r(16);
       case 14:
         if(!art)await stage('cave',0,0,{});await r(0,6);F().r850_coreFor='秦朗';await r(6,8);
-        await stage('bloom',0,0,{});await r(8,17);art=await load('picked');await r(17,19);
+        await stage('bloom',0,0,{});await r(8,17);art=await scene('picked');await r(17,19);
         await grant('r850_flower',[[7,1]],'获得物品');return;
       case 15:
         SET_TOD('');F().r850_coreGiven=F().r850_coreFor==='秦朗';F().r850_qinTown=0;
