@@ -13,6 +13,8 @@
   if (window.F875) return;
   const Q = (/[?&]f875off(?:=([^&#]*))?/.exec(location.search) || null);
   const OFFALL = !!Q && !Q[1], OFF = new Set(Q && Q[1] ? decodeURIComponent(Q[1]).split(',') : []);
+  // 作者 12-19 09:28：对话框接回老版本（老版好看）。要看 F 对话框加 ?f875dlg
+  if (!/[?&]f875dlg/.test(location.search)) OFF.add('dlg');
   const on = k => !OFFALL && !OFF.has(k);
   const NAMES = ['dlg_dialog', 'dlg_name', 'dlg_ff', 'dlg_ff_down', 'dlg_ff_mark', 'dlg_next_1', 'dlg_next_2', 'dlg_next_3', 'dlg_next_4',
     'lv_panel', 'lv_title', 'lv_ok', 'lv_ok_down', 'lv_line', 'lv_divider', 'lv_swords', 'lv_arrow',
