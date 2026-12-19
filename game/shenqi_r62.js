@@ -91,13 +91,18 @@
       const locked = !own[i], col = COLORS[i];
       // 封印锁：底下一圈本色灵光呼吸（Claude）
       if (locked && !PURE) { const p = .5 + .5 * Math.sin(t * 2.2 + i * .9); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 40, x, y, 112); g.addColorStop(0, hexA(col, .55 * (.55 + .45 * p))); g.addColorStop(.6, hexA(col, .18 * (.5 + .5 * p))); g.addColorStop(1, hexA(col, 0)); ctx.fillStyle = g; ctx.fillRect(x - 115, y - 115, 230, 230); ctx.restore(); }
-      if (im) { ctx.drawImage(im, x - 95, y - 95, 190, 190);
+      // R917 仙器谱（作者 12-20）：未现世的星位——原槽位图去色压暗，正中盖 Codex 原画「封」字牌；不再呼吸发光
+      const DIM = !!(opts.dimSealed && locked);
+      if (DIM && im) { ctx.save(); const F = 'filter' in ctx; if (F) ctx.filter = 'grayscale(1) brightness(.42)'; ctx.drawImage(im, x - 95, y - 95, 190, 190); ctx.restore();
+        if (!F) { ctx.save(); ctx.globalAlpha = .6; ctx.fillStyle = '#0b0704'; ctx.beginPath(); ctx.arc(x, y, 82, 0, 7); ctx.fill(); ctx.restore(); }
+        if (opts.feng) ctx.drawImage(opts.feng, x - 46, y - 46, 92, 92); }
+      else if (im) { ctx.drawImage(im, x - 95, y - 95, 190, 190);
         const ph = t / (8 / 3) + i * .11, b = .5 - .5 * Math.cos(Math.PI * 2 * ph), [l, h] = st === 'unlockable' ? [.02, .15] : st === 'collected' ? [.015, .10] : [0, 0];
         if (h) { ctx.globalAlpha = l + (h - l) * b; ctx.globalCompositeOperation = 'screen'; ctx.drawImage(im, x - 95, y - 95, 190, 190); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } }
       const gim = st === 'sealed' && IM['glow_t0' + (i + 1)];
       if (gim) { const p = .5 + .5 * Math.sin(t * 2.6 + i * 1.3); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .18 + .42 * p; ctx.drawImage(gim, x - 95, y - 95, 190, 190); ctx.restore(); }
       // R85 九色锁链发光（Codex fx 层，screen 呼吸：2 秒一呼吸，相邻星差 0.11 圈）
-      const g85 = PURE && locked && IM['glow_t0' + (i + 1) + '_' + st];
+      const g85 = PURE && locked && !opts.dimSealed && IM['glow_t0' + (i + 1) + '_' + st];
       if (g85) { const b2 = .5 - .5 * Math.cos(Math.PI * 2 * (t / 2 + i * .11)), [gl, gh] = st === 'unlockable' ? [.55, 1] : [.3, .8]; ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = gl + (gh - gl) * b2; ctx.drawImage(g85, x - 95, y - 95, 190, 190); ctx.globalAlpha = (gl + (gh - gl) * b2) * .6; ctx.drawImage(g85, x - 95, y - 95, 190, 190); ctx.restore(); }
       if (locked && im && !PURE) { // 锁面流光 + 锁链上的星点闪烁
         ctx.save(); ctx.beginPath(); ctx.arc(x, y, 64, 0, 7); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
