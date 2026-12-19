@@ -10,11 +10,15 @@
 (() => {
   'use strict';
   if (window.GX_RELEASE) return;
-  const KEY = 'walk_xingyun', SRC = 'r1224walk/xingyun_walk.webp?v=1';
-  let on = false; try { on = localStorage.getItem(KEY) === '1'; } catch (e) {}   // 作者 12-20 06:31：默认还是原版行走，行云只在测试面板手动打开
+  // 12-20 07:30 作者：09 青岚袖、10 回澜袖也接进测试版对比 → 测试面板按钮依次切换 原版 / 06 行云 / 09 青岚袖 / 10 回澜袖（默认原版）
+  const KEY = 'walk_xy_var', VARS = [['', '原版'], ['06', '06 行云', 'r1224walk/xingyun_walk.webp?v=1'], ['09', '09 青岚袖', 'r1224walk/qinglan09_walk.webp?v=1'], ['10', '10 回澜袖', 'r1224walk/huilan10_walk.webp?v=1']];
+  let vk = ''; try { vk = localStorage.getItem(KEY) || (localStorage.getItem('walk_xingyun') === '1' ? '06' : ''); } catch (e) {}
+  if (!VARS.some(v => v[0] === vk)) vk = '';
+  let on = !!vk;
   const im = new Image(); im.ok = false;
   im.onload = () => { im.ok = im.naturalWidth === 2016 && im.naturalHeight === 1200; };
-  im.src = SRC;
+  const load = () => { const v = VARS.find(v => v[0] === vk); im.ok = false; if (v && v[2]) im.src = v[2]; };
+  load();
   const white = () => !window.YEGX_OUTFIT || ['orig', 'baipao'].includes(YEGX_OUTFIT.get());
   const ROW = { down: [0, 0], down_left: [1, 0], left: [2, 0], up_left: [3, 0], up: [4, 0], right: [2, 1], down_right: [1, 1], up_right: [3, 1] };
   // Codex 试走页的方向序（上=0 顺时针）与各向先迈哪只脚
@@ -61,16 +65,18 @@
   };
   setTimeout(wrap, 0);
   let tries = 0; const keep = setInterval(() => { tries++; try { if (typeof WalkLab !== 'undefined' && WalkLab.draw && !WalkLab.draw.__xy && window.WALK8) wrap(); } catch (e) {} if (tries > 90) clearInterval(keep); }, 1000);
-  const set = v => { on = !!v; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} };
+  const setVar = k => { vk = k; on = !!vk; try { localStorage.setItem(KEY, vk); } catch (e) {} load(); };
+  const set = v => setVar(v ? (vk || '10') : '');
   window.XINGYUN_WALK = { get on() { return on; }, get ready() { return im.ok; }, get hits() { return hits; }, get active() { return use('guxing'); }, set, img: im };
   (function addBtn(n) {
     const pan = document.getElementById('dbgPanel'); if (!pan) { if ((n || 0) < 40) setTimeout(() => addBtn((n || 0) + 1), 500); return; }
-    const h = document.createElement('h4'); h.textContent = '叶孤星 · 行云行走（测试）';
+    const h = document.createElement('h4'); h.textContent = '叶孤星 · 新造型行走（测试）';
     const row = document.createElement('div'); row.className = 'row';
     const b = document.createElement('button');
-    const lab = () => { b.textContent = on ? '行云行走：开 · 点一下换回原版' : '行云行走：关（原版）· 点一下开'; };
-    b.onclick = () => { set(!on); lab(); pan.hidden = true;
-      try { toast(on ? (white() ? '叶孤星行走 · 行云' : '已开行云 · 换成白袍正蓝才生效') : '叶孤星行走 · 原版', 2000); } catch (e) {} };
+    const nm = () => (VARS.find(v => v[0] === vk) || VARS[0])[1];
+    const lab = () => { b.textContent = '行走：' + nm() + ' · 点一下换下一版'; };
+    b.onclick = () => { const i = VARS.findIndex(v => v[0] === vk); setVar(VARS[(i + 1) % VARS.length][0]); lab(); pan.hidden = true;
+      try { toast(on ? (white() ? '叶孤星行走 · ' + nm() : nm() + ' · 换成白袍正蓝才生效') : '叶孤星行走 · 原版', 2000); } catch (e) {} };
     lab(); row.appendChild(b);
     const put = () => { if (!pan.contains(row)) { lab(); pan.prepend(h, row); } };
     put(); new MutationObserver(put).observe(pan, { childList: true });
