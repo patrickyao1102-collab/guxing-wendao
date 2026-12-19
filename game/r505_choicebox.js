@@ -8,7 +8,8 @@
   const IM = {}, RAW = {}; const KEYS = ['choice_title', 'choice_btn', 'choice_btn_on'];
   // R914（作者 12-20 选 B「执剑问心」）：主问题框换成 Codex R914 B 的九切底框（左侧立剑，1280×416 两倍图，显示高 208）。只换主问题框，选项条照旧 R505 乌木描金。
   //   切线 X 208 / 1144、Y 184 / 276（源图像素）；文字左留 114、右留 62，中心右偏 26，单行东方大楷 46–50、双行 42 行高 54；字距框顶 96。没载到 / 上方放不下时退回原来的标题牌。
-  const QB = new Image(); let QBok = false; QB.onload = () => { QBok = true; }; QB.src = 'r914/qbox_b.webp?v=1';
+  const QB = new Image(); let QBok = false; QB.onload = () => { QBok = true; };   // 作者 12-20 07:34：选项上面的大问题框放大了看着头晕 → 改回老版标题牌，R914 B 不再加载
+  // QB.src = 'r914/qbox_b.webp?v=1';
   const QH = 208, QX0 = 208, QX1 = 1144, QY0 = 184, QY1 = 276;
   function qnine(x, y, w, h) { const sw = QB.width, sh = QB.height, L = QX0 / 2, R = (sw - QX1) / 2, T = QY0 / 2, B = (sh - QY1) / 2, xs = [0, QX0, QX1, sw], ys = [0, QY0, QY1, sh], dx = [x, x + L, x + w - R, x + w], dy = [y, y + T, y + h - B, y + h];
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const ww = dx[c + 1] - dx[c], hh = dy[r + 1] - dy[r]; if (ww > 0 && hh > 0) ctx.drawImage(QB, xs[c], ys[r], xs[c + 1] - xs[c], ys[r + 1] - ys[r], dx[c], dy[r], ww, hh); } }
