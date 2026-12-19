@@ -348,7 +348,7 @@
   // 给一件装备套上读数：fx5（战斗用）、subs（几处界面列副属性用）、desc（说明里写清副属性、灵窍）
   function decorate(id, loreFn) { const it = ITEM_DB[id]; if (!it || it._gf467) return; it._gf467 = 1;
     const d0 = Object.getOwnPropertyDescriptor(it, 'desc'); let lore = d0 ? (d0.get ? d0.get.call(it) : d0.value) : '';
-    Object.defineProperty(it, 'desc', { configurable: true, enumerable: true, get: () => descOf(id, loreFn ? loreFn() : lore), set(v) { if (!loreFn) lore = v; } });
+    Object.defineProperty(it, 'desc', { configurable: true, enumerable: true, get: () => descOf(id, loreFn ? loreFn() : lore), set(v) { if (loreFn) return; v = String(v == null ? '' : v); try { const pre = descOf(id, ''); if (pre && v.startsWith(pre)) v = v.slice(pre.length); } catch (e) {} lore = v; } });   // R1219ADV：别处 desc += … 会把读数整段写回来历里（仙衣说明重复「没有副属性。镶嵌孔位…」），写回时先剥掉读数那一截
     Object.defineProperty(it, 'fx5', { configurable: true, enumerable: true, get: () => fxCalc(id), set() {} });
     Object.defineProperty(it, 'subs', { configurable: true, enumerable: true, get: () => subsLong(id), set() {} });
     Object.defineProperty(it, 'lore467', { configurable: true, enumerable: false, get: () => String(loreFn ? loreFn() : lore || '') }); }   // 只有物品描述那一句（r477 详情框「说明」区用）
@@ -1085,7 +1085,7 @@
     ctx.font = `400 28px ${BR()}`; const pad=R847.prefix(id,tx,GD.y+40,30), nm = fitW(it.name, mw - 90-pad); T(nm, tx+pad, GD.y + 40, 28, window.GEAR_COL(id) || C.gold2, BR(), 400); const nw = pad+ctx.measureText(nm).width;
     const gw = R847.isIdiom(id)?'':gradeWord(id) + (XIAN[id] && !art('xianqi') ? ' · 仙器' : ''); T(gw, tx + nw + 12, GD.y + 42, 16, window.GEAR_COL(id) || C.sub, KAI(), 700);
     if (XIAN[id] && art('xianqi')) { ctx.font = `700 16px ${KAI()}`; ctx.drawImage(art('xianqi'), tx + nw + 20 + ctx.measureText(gw).width, GD.y + 30, 62, 26); }   // 仙器徽记
-    ctx.font = `500 16px ${KAI()}`; T(fitW((g ? WX[g].n + '性 · ' : '') + (SLOT_CN[it.slot] || '') + (G6.tierOf(id) ? ' · ' + G6.TIER_CN[G6.tierOf(id)] : '') + '　' + statText(id), mw), tx, GD.y + 72, 16, C.text);
+    ctx.font = `500 16px ${KAI()}`; const adv1219 = window.GEAR_TIP && GEAR_TIP.advOf ? GEAR_TIP.advOf(id) : null; T(fitW((g ? WX[g].n + '性 · ' : '') + (SLOT_CN[it.slot] || '') + (adv1219 ? ' · ' + GEAR_TIP.advText(adv1219) : G6.tierOf(id) ? ' · ' + G6.TIER_CN[G6.tierOf(id)] : '') + '　' + statText(id), mw), tx, GD.y + 72, 16, C.text);   // R1219ADV：进阶类仙器写当前阶
     const sub = subsFit(id, mw, 15); T(sub || '没有副属性', tx, GD.y + 98, 15, sub ? C.green : C.sub, KAI(), 600);
     const k = socksOf(id);
     if(k) {

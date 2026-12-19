@@ -51,7 +51,7 @@
   const sheet=new Image();
   let ready=false;
   sheet.onload=()=>{ ready=sheet.naturalWidth===3072 && sheet.naturalHeight===4096; };
-  sheet.src='r782/stand.webp?v=e81a6f0ebbf7';
+  sheet.src='r782/stand.webp?v=dsxD1219';
   // 仅在旧渲染器画人物的这一次调用内替换身体。保留原脚点、缩放、镜像、阴影、光环、标记及帧时钟。
   function render(fn,self,args,key) {
     const box=boxes[key];

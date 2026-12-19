@@ -11,9 +11,14 @@
   'use strict';
   if (typeof choose !== 'function' || typeof drawChoice !== 'function' || typeof choiceRects !== 'function') return;
   const IMGS = {}, RAWS = []; let ok = 0;
+  // 12-19 10:20 作者：「选项框全部换成之前那个乌木黑金的，这个白色的太丑了」→ F 流云垂珠选项牌、F 标题牌、F 象牙确认框默认全部关掉，退回 R505 乌木描金。
+  //   代码留着：网址加 ?fconfirm 重新打开 F 选项牌 + 确认框（?portalF 仍可看 F 确认框）。
+  const FON = /[?&]fconfirm/.test(location.search), FCONF_ON = FON || /[?&]portalF/.test(location.search);
+  if (!FON && window.F_CHOICE_OFF === undefined) window.F_CHOICE_OFF = true;
+  { const im = new Image(); im.onload = () => { IMGS.f_title = im; }; im.src = 'r1219ui/f875/lv_title.webp?v=1'; }
   for (const k of ['f_confirm_panel', 'f_btn_teal', 'f_btn_ivory', 'f_choice_plate']) { const im = new Image(); im.onload = () => { IMGS[k] = im; ok++; }; im.src = 'r1219ui/' + k + '.webp?v=2';   /* 12-19：确认框、两枚按钮换成 Codex R875 17_确认弹窗 透明原件（等比缩到 1×，旧版在 _backup_F接入1219/r1219ui/） */ RAWS.push(im); }
   const bumpAll = () => { if (window.IMG_GUARD && IMG_GUARD.bump) for (const im of RAWS.concat([ICONS])) if (!im.complete || !im.naturalWidth) try { IMG_GUARD.bump(im); } catch (e) {} };
-  setTimeout(bumpAll, 0); setTimeout(bumpAll, 1500);   // 素材小（共约 370KB），开局排队里直接插队，免得第一次弹框时还是旧框
+  if (FCONF_ON) { setTimeout(bumpAll, 0); setTimeout(bumpAll, 1500); }   // F 关着时不再插队下载   // 素材小（共约 370KB），开局排队里直接插队，免得第一次弹框时还是旧框
   const ICONS = new Image(); ICONS.src = 'r135c/mapicons.webp';
   const MK = ['temple', 'mountain', 'bamboo', 'market', 'town', 'forest', 'cave', 'realm', 'waterside', 'estate', 'inn', 'library'];
   const ready = () => { const r = !!(IMGS.f_confirm_panel && IMGS.f_btn_teal && IMGS.f_btn_ivory); if (!r) bumpAll(); return r; };
@@ -25,7 +30,7 @@
   // 布局（1280×720 画布，素材 1:1 不缩放）
   const PW = 692, PH = 373, PX = Math.round(W / 2 - 344), PY = 196;
   const BY = PY + 287, BW = 250, BH = 92, BX = [W / 2 - 138, W / 2 + 138];
-  const isF = () => choice && choice._f && ready();
+  const isF = () => FCONF_ON && choice && choice._f && ready();
   const auto = () => {   // 原有 choose('是否进入「××」？') 自动套用
     if (!choice || choice._f !== undefined) return;
     choice._f = null;
@@ -40,7 +45,7 @@
   const PL = 181, PR = 174, PSL = 363, PSR = 772, PH2 = 97, PGAP = 4;   // 选项牌三段切：左右云头固定（显示像素），中段拉伸
   const isSave = o => /^(自动存档|存档 \d)/.test(String(o));
   const BODYF = () => '"GuxingWKB",' + FONT;
-  const plateOK = () => !window.F_CHOICE_OFF && (IMGS.f_choice_plate || (bumpAll(), false)) && choice && !choice._f && choice.options && choice.options.length >= 1 && choice.options.length <= 6 && !choice.options.some(isSave) && !(window.R505 && !R505.ready());
+  const plateOK = () => FON && !window.F_CHOICE_OFF && (IMGS.f_choice_plate || (bumpAll(), false)) && choice && !choice._f && choice.options && choice.options.length >= 1 && choice.options.length <= 6 && !choice.options.some(isSave) && !(window.R505 && !R505.ready());
   // 12-19 作者：两端垂珠 / 云头会压到字（如「请教悬剑的事」的「悬」）。字只许写在象牙底的安全区里：
   //   原图象牙底左起约 88、右止约 120（显示像素，右下还有一朵云伸进来），珠子在两端 45 / 50 处。安全边距统一取 SAFE=205（离珠子 >150、离云头 >80），
   //   牌子按字宽加宽（最宽 W-40），还放不下才缩字号（最小 16），保证任何字不被装饰遮挡。
@@ -59,7 +64,10 @@
       ctx.globalAlpha = k; const ty = rs[0].y - 50, HEAD = '"GuxingDF",' + BRUSH;
       let px = 29; ctx.font = px + 'px ' + HEAD; while (px > 20 && ctx.measureText(choice.title).width > 820) { px--; ctx.font = px + 'px ' + HEAD; }
       const tw = Math.min(W - 100, Math.max(300, ctx.measureText(choice.title).width + 2 * 72 + 16)), T = window.R505 && R505.IM && R505.IM.choice_title;
-      if (T) { const L = 65; ctx.drawImage(T, 0, 0, L * 2, T.height, W / 2 - tw / 2, ty - 28, L, 56); ctx.drawImage(T, L * 2, 0, T.width - L * 4, T.height, W / 2 - tw / 2 + L, ty - 28, tw - L * 2, 56); ctx.drawImage(T, T.width - L * 2, 0, L * 2, T.height, W / 2 + tw / 2 - L, ty - 28, L, 56); }
+      const FT = IMGS.f_title;   // 作者 12-19：标题牌要和 F 流云垂珠选项牌配套 → 用 F 标题牌（三段切）
+      if (FT) { const sw = FT.width, sh = FT.height, SL = Math.round(sw * .3), dh = 78, dl = Math.round(SL * dh / sh), w2 = Math.max(Math.round(sw * dh / sh), tw + 60);
+        ctx.drawImage(FT, 0, 0, SL, sh, W / 2 - w2 / 2, ty - dh / 2 - 2, dl, dh); ctx.drawImage(FT, SL, 0, sw - SL * 2, sh, W / 2 - w2 / 2 + dl, ty - dh / 2 - 2, w2 - dl * 2, dh); ctx.drawImage(FT, sw - SL, 0, SL, sh, W / 2 + w2 / 2 - dl, ty - dh / 2 - 2, dl, dh); }
+      else if (T) { const L = 65; ctx.drawImage(T, 0, 0, L * 2, T.height, W / 2 - tw / 2, ty - 28, L, 56); ctx.drawImage(T, L * 2, 0, T.width - L * 4, T.height, W / 2 - tw / 2 + L, ty - 28, tw - L * 2, 56); ctx.drawImage(T, T.width - L * 2, 0, L * 2, T.height, W / 2 + tw / 2 - L, ty - 28, L, 56); }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; textOutline(choice.title, W / 2, ty + 1, '#F9E8C8', 'rgba(0,0,0,.55)', 3);
     }
     const hx = input.x, hy = input.y;

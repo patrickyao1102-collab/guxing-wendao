@@ -9,7 +9,9 @@ const cv=(w,h,mode)=>{let v=document.createElement('canvas');v.width=w;v.height=
 const gates=[
  {x:114.4,y:1053,r:79,title:'下山·藏经阁外院',hue:'#ff971e',lit:'#ffe583',edge:'#fffad3',ink:'#491a20',jewel:'#bf5a18',n:8},
  {x:1271.4,y:1731.6,r:81,title:'云海大亭',hue:'#429dff',lit:'#86edff',edge:'#e9fcff',ink:'#081743',jewel:'#126aca',n:6},
- {x:2041,y:1280.5,r:92,title:'后山云径',hue:'#0ee7af',lit:'#95ffbf',edge:'#f2ffdc',ink:'#032c35',jewel:'#12816a',n:9}
+ {x:2041,y:1280.5,r:92,title:'后山云径',hue:'#0ee7af',lit:'#95ffbf',edge:'#f2ffdc',ink:'#032c35',jewel:'#12816a',n:9,
+  // R1219 云径法阵贴合：法阵外圈(本地半径83)对齐底图金边圆台内的青石椭圆（中心与横竖半轴，地图坐标，实测拟合）
+  fit:[2024.5,1284.5,120.9,50.7]}
 ]
 const gold='#ffe7a2',pearl='#fffce5',swatches=new Map()
 function spr(col){
@@ -151,7 +153,8 @@ function star(x,y,s,a,color){
 }
 function rings(p,id,t){
  const {hue:B,lit:L,edge:E,n}=p,dir=id===1?-1:1,v=.87+.11*cos(t*2+id),spin=dir*t/n
- g.save();g.scale(p.r/82,p.r/82*.475)
+ const f=p.fit
+ g.save();f?g.scale(f[2]/83,f[3]/83):g.scale(p.r/82,p.r/82*.475)
  glow(0,1,142,139,p.ink,.82,'multiply')
  glow(0,1,111,101,p.ink,.74,'multiply')
  glow(0,1,131,123,B,.55)
@@ -273,11 +276,12 @@ return (target,cam,ms,open,labels)=>{
  g=target
  for(let [i,p] of gates.entries()){
    if(!open(i)||p.x<cam.x-155||p.y<cam.y-70||p.x>cam.x+W/VZ()+155||p.y>cam.y+H/VZ()+205)continue
+   const cx=p.fit?p.fit[0]:p.x,cy=p.fit?p.fit[1]:p.y
    if(labels){
-     g.drawImage(p.tag,Math.max(0,p.x-117),p.y-(i===1?250:176),234,52.875)
+     g.drawImage(p.tag,Math.max(0,cx-117),cy-(i===1?250:176),234,52.875)
      continue
    }
-   p.cx=p.x;p.cy=p.y;gate(p,i,tau*ms/10000)
+   p.cx=cx;p.cy=cy;gate(p,i,tau*ms/10000)
  }
 }
 }

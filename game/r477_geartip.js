@@ -48,9 +48,25 @@
   // =====================================================================================================
   // 一、读一件装备：拆成六个区要的东西
   // =====================================================================================================
+  // R1219ADV（作者 12-19「这种进阶类仙器，要表明当前品阶是什么的」）：能在剑炉逐境进阶的三件（星痕剑、昼夜轮、流云仙衣）
+  //   读出当前阶：阶名 = 剑炉进阶用的境界名（练气…无上，共九阶），颜色按品质色从白到金逐阶升；第九阶写「已满阶」。
+  // 作者 12-19 15:13 纠正：阶名就是境界，对应穿戴等级段（练气 1–10、凝丹 11–20、引魂 21–30……每境 10 级），和品质颜色无关——统一用暗金色，写等级段。
+  const ADV_COL = '#c8b37c';
+  function advOf(id) { try { const it = ITEM_DB[id]; if (!it || !window.R844) return null; const b = it.base || id; let st = 0;
+      if (b === 'a_liuyun') { if (!window.R858 || !R858.stage) return null; st = R858.stage(); }
+      else if (window.R818 && b === R818.ID) st = R844.stage(true);
+      else if (window.WX5 && WX5.isXH && WX5.isXH(b)) st = R844.stage(false);
+      else return null;
+      st = Math.max(1, Math.min(9, st | 0)); return { st, max: 9, name: R844.realm(st) + '境', col: ADV_COL, lv: ((st - 1) * 10 + 1) + '–' + (st * 10) + ' 级', req: (st - 1) * 10 + 1, full: st >= 9 }; } catch (e) { return null; } }
+  const advText = A => A ? A.name + '（' + A.lv + '）· 需要 ' + A.req + ' 级' : '';   // 进阶等级（12-19）：写明穿戴等级 = 当前境界起始级
+  // R1219ADV：「说明」区只留这件装备的来历。r467 的 desc 会把「没有副属性。镶嵌孔位…」这类读数拼进去（老的拼接还被写回过一次，会重复），
+  //   上面几个区已经分开列了，这里一律删掉；仙衣那句「防御随修为成长，无需强化」也与现在能进阶、能强化不符，一并去掉。描述原文不动。
+  const loreClean = s => String(s || '').replace(/【[^】]*装(?: · 仙器)?】/g, '').replace(/没有副属性。/g, '').replace(/副属性：[^。]*。/g, '')
+    .replace(/镶嵌孔位[　 ][^。]*。/g, '').replace(/强化 \+5：[^。]*。/g, '').replace(/强化特殊属性：[^。]*。/g, '').replace(/旧珠余韵：[^。]*。/g, '')
+    .replace(/防御随修为成长，无需强化。|防御可在剑炉逐境进阶，也能强化。/g, '').trim();
   function autoCmp(id) { const it = ITEM_DB[id]; if (!it || !it.slot) return null; const w = (hero().equip || {})[it.slot]; return w && w !== id && ITEM_DB[w] ? w : null; }
   function model(id, o) {
-    const it = ITEM_DB[id]; if (!it || !it.slot) return null; o = o || {};
+    const it = ITEM_DB[id]; if (!it || !it.slot) return o && o.item && window.GEAR_TIP_ITEM ? GEAR_TIP_ITEM(id, o) : null; o = o || {};   // 12-19：o.item 时非装备（丹药 / 秘籍 / 材料 / 灵石 / 修为）也用这个弹层，内容由 r1219qrew/rewtip.js 给
     const f = GF(), cr = CR(), g6 = G6(), lv = refLv(id);
     const cmp = o.cmp === undefined || o.cmp === 'auto' ? autoCmp(id) : (o.cmp && o.cmp !== id && ITEM_DB[o.cmp] ? o.cmp : null), ci = cmp ? ITEM_DB[cmp] : null;
     const M = { id, it, lv, cmp, cmpName: ci ? ci.name : '', cmpWho: o.who || '' };
@@ -98,6 +114,7 @@
     let lore = ''; try { lore = it.lore467 !== undefined ? it.lore467 : it.desc; } catch (e) {}
     lore = String(lore || '').replace(/（需要[^）]*）/g, '').replace(/^【[^】]*】/, '').replace(/^买到手随机[^。]*。/, '').trim();
     { const L2 = window.EQUIP_LORE && EQUIP_LORE[it.base || ((hero().fg || {})[id] || {}).b || id]; if (L2 && lore.length < 24) lore = L2; }   // 原来的一句太短：换成行囊原来写的来历
+    lore = loreClean(lore); M.adv = advOf(id);   // R1219ADV
     M.lore = own847?'':lore; M.req = it.lvReq || 0; M.reqOk = (hero().lv || 1) >= M.req;
     return M; }
 
@@ -157,11 +174,13 @@
     // 套装
     if (M.set) { sec(); R.push({ h: 26, draw(x, y) { txt(M.set.n, x, y + 12, F(16, 700), COL.set); } });
       for (const l of wrapLines(M.set.t, w, F(16, 500))) R.push({ h: 23, draw(x, y) { txt(l, x, y + 11, F(16, 500), COL.set); } }); }
+    // 12-19：非装备物品的「用途 / 学会什么」几行（r1219qrew/rewtip.js 给 M.extra）
+    if (M.extra && M.extra.length) { sec(); for (const e of M.extra) { const fz = e.big ? 19 : 17; for (const l of wrapLines(e.t, w, F(fz, 600))) R.push({ h: fz + 8, draw(x, y) { txt(l, x, y + 12, F(fz, 600), e.col || COL.main); } }); } }
     // 6 说明
     if (M.lore || M.leg || M.req) { sec();
       for (const l of wrapLines(M.lore, w, F(17, 500, 1))) R.push({ h: 24, draw(x, y) { txt(l, x, y + 12, F(17, 500, 1), COL.lore); } });
       if (M.leg) for (const l of wrapLines(M.leg, w, F(14, 500))) R.push({ h: 20, draw(x, y) { txt(l, x, y + 10, F(14, 500), COL.dim); } });
-      if (M.req) R.push({ h: 24, draw(x, y) { txt('需要 ' + M.req + ' 级', x, y + 13, F(15, 600), M.reqOk ? '#8d969a' : COL.down); } }); }
+      if (M.req) R.push({ h: 24, draw(x, y) { txt(M.adv ? advText(M.adv) : '需要 ' + M.req + ' 级', x, y + 13, F(15, 600), M.reqOk ? '#8d969a' : COL.down); } }); }   // 进阶等级（12-19）：进阶装备写「归元境（31–40 级）· 需要 31 级」
     if (R.length && R[0].sep) R.shift();   // 抬头底下已经有一条线了
     return R; }
 
@@ -169,30 +188,35 @@
   const HEAD_H = 86;
   const WXC = { jin: '#f2cf4a', mu: '#6fd36a', shui: '#58a8ff', huo: '#ff5b45', tu: '#b98a55' }, WXN = { jin: '金', mu: '木', shui: '水', huo: '火', tu: '土' };   // R737：五行标签颜色（同灵窍小圆点那一套）
   function drawHead(M, x, y, w) {
-    try { itemIcon(M.id, x + 34, y + 42, 31); } catch (e) {}
+    try { if (M.iconFn) M.iconFn(x + 34, y + 42, 31); else itemIcon(M.id, x + 34, y + 42, 31); } catch (e) {}
     const offset=R847.prefix(M.id,x+80,y+27,32);
     const h=M.head, font=F(M.set847?23:30,400,0,BR());ctx.font=font;let nm=h.name; const lim = w - 84 - offset - (M.lv ? 46 : 0); while (nm.length > 2 && ctx.measureText(nm).width > lim) nm = nm.slice(0, -1); if (nm !== h.name) nm = nm.slice(0, -1) + '…';
     const nw = txt(nm, x + 80 + offset, y + 27, font, h.col); if (M.lv) txt('+' + M.lv, x + 88 + offset + nw, y + 28, F(24, 700, 0, NUM()), COL.star);
     let sx = x + 81; const s1 = [h.slot, h.tier].filter(Boolean).join(' · '); sx += txt(s1, sx, y + 63, F(17, 500), COL.head2);
+    // R1219ADV：抬头第二行补当前境界「· 归元境（31–40 级）」，暗金色；放不下时去掉空格
+    if (M.adv) { const A = M.adv, fa = F(17, 700), fs = F(15, 500); ctx.font = F(17, 500); const wDot = ctx.measureText(' · ').width; ctx.font = fa; const wN = ctx.measureText(A.name).width;
+      const tail0 = '（' + A.lv + '）', tail1 = '（' + A.lv.replace(' ', '') + '）'; ctx.font = fs;
+      const rest = (h.el && WXC[h.el] ? 64 : 0) + (h.only ? 10 + ctx.measureText('· 叶孤星专属').width : 0), tail = sx + wDot + wN + ctx.measureText(tail0).width + rest <= x + w ? tail0 : tail1;
+      sx += txt(' · ', sx, y + 63, F(17, 500), COL.head2); sx += txt(A.name, sx, y + 63, fa, A.col); sx += txt(tail, sx, y + 64, fs, COL.head2); }
     // R737（作者 12-13）：五行不再写死在装备上（剑炉随机），名字前缀之外，抬头第二行再单独标一个带颜色的五行字（金金色、木绿、水蓝、火红、土黄褐）
     if (h.el && WXC[h.el]) { sx += 12; const c = y + 57, r = 11; ctx.save(); ctx.fillStyle = WXC[h.el]; ctx.globalAlpha = .22; ctx.beginPath(); ctx.arc(sx + r, c, r, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = WXC[h.el]; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
       txt(WXN[h.el], sx + r, y + 63, F(16, 700), WXC[h.el], 'center'); sx += 2 * r + 4; txt('性', sx, y + 63, F(15, 500), WXC[h.el]); sx += 18; }
     // 作者 11-29 05:05：「把『金装』两个字去掉……金、紫、蓝体现在装备名字的颜色上面」→ 品级不再写字，只看名字的颜色
-    if (h.only) { sx += 10; txt('· 叶孤星专属', sx, y + 63, F(15, 500), COL.head2); } }
+    if (h.only) { sx += M.adv ? 4 : 10; txt('· 叶孤星专属', sx, y + 63, F(15, 500), COL.head2); } }
 
   // =====================================================================================================
   // 三、弹出的详情框
   // =====================================================================================================
   const BOX_W = 500, PAD = 26, BTN_H = 48, TOP = 14;
   let TIP = null;   // { id, o, sc, drag }
-  function open(id, o) { if (!ITEM_DB[id] || !ITEM_DB[id].slot) return false; TIP = { id, o: o || {}, sc: 0, t0: performance.now() }; if (TIP.o.peek) return true;   // 11-29：按住 / 悬停看一眼（peek）不出声、不吃掉别的点按
+  function open(id, o) { if (!(o && o.item ? model(id, o) : ITEM_DB[id] && ITEM_DB[id].slot)) return false; TIP = { id, o: o || {}, sc: 0, t0: performance.now() }; if (TIP.o.peek) return true;   // 11-29：按住 / 悬停看一眼（peek）不出声、不吃掉别的点按
     try { playSnd('ui_click'); } catch (e) {} try { input.tapped = null; } catch (e) {} return true; }
   function close() { const t = TIP; TIP = null; if (t && t.o.onClose) try { t.o.onClose(); } catch (e) {} }
   function layout() { const M = model(TIP.id, TIP.o); if (!M) return null; const cw = BOX_W - PAD * 2, R = rows(M, cw), ch = R.reduce((a, r) => a + r.h, 0);
     const btn = TIP.o.btns && TIP.o.btns.length ? BTN_H + 22 : 16, maxH = H - 16, h = Math.min(maxH, TOP + HEAD_H + 6 + ch + 8 + btn);
     let x = (W - BOX_W) / 2, y = Math.round((H - h) / 2); const a = TIP.o.anchor;
     if (a) { x = a.x + a.w + 14; if (x + BOX_W > W - 12) x = a.x - BOX_W - 14; if (x < 12) x = Math.max(12, Math.min(W - BOX_W - 12, a.x + a.w / 2 - BOX_W / 2)); y = Math.max(12, Math.min(H - h - 12, a.y + a.h / 2 - h / 2)); }
-    const vy = y + TOP + HEAD_H + 6, vh = h - (TOP + HEAD_H + 6) - btn, max = Math.max(0, ch + 8 - vh);
+    const vy = y + TOP + HEAD_H + 6, vh0 = h - (TOP + HEAD_H + 6) - btn, vh = ch + 8 > vh0 ? vh0 - HINT_H : vh0, max = Math.max(0, ch + 8 - vh);   // R1219ADV：放不下时底下留一条给「往上滑看更多」，不再压着最后一行字
     const bs = (TIP.o.btns || []).map((b, i, A) => { const bw = A.length === 3 ? 136 : A.length > 1 ? 180 : 220, gap = A.length === 3 ? 14 : 24, tot = A.length * bw + (A.length - 1) * gap; return Object.assign({}, b, { r: { x: x + BOX_W / 2 - tot / 2 + i * (bw + gap), y: y + h - BTN_H - 16, w: bw, h: BTN_H } }); });
     return { M, R, ch, x, y, h, vy, vh, max, bs }; }
   // 深色描金的底：就是原来行囊详情框用的那一款（lacquer + 四角描金），颜色固定用「玄青」那一套，换主题也不变
@@ -205,7 +229,8 @@
   function drawBody(L, sc) { let y = L.vy + 4 - sc; for (const r of L.R) { if (y + r.h > L.vy - 4 && y < L.vy + L.vh + 4) r.draw(L.x + PAD, y); y += r.h; } }
   function scrollBar(x, y, h, sc, max, ch) { if (max <= 0) return; ctx.save(); ctx.fillStyle = 'rgba(194,173,120,.14)'; ctx.fillRect(x, y, 4, h); const th = Math.max(30, h * h / (ch + 8)), ty = y + (h - th) * (sc / max); ctx.fillStyle = 'rgba(233,217,168,.6)'; ctx.fillRect(x, ty, 4, th); ctx.restore(); }
   function fades(x, y, w, h, sc, max) { ctx.save(); if (sc > 2) { const g = ctx.createLinearGradient(0, y, 0, y + 22); const k8 = !!window.R882?.on?.(); g.addColorStop(0, k8 ? 'rgba(30,19,12,.95)' : 'rgba(24,44,54,.95)'); g.addColorStop(1, k8 ? 'rgba(30,19,12,0)' : 'rgba(24,44,54,0)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, 22); }
-    if (sc < max - 2) { const g = ctx.createLinearGradient(0, y + h - 30, 0, y + h); const k9 = !!window.R882?.on?.(); g.addColorStop(0, k9 ? 'rgba(26,16,10,0)' : 'rgba(14,30,38,0)'); g.addColorStop(1, k9 ? 'rgba(26,16,10,.96)' : 'rgba(14,30,38,.96)'); ctx.fillStyle = g; ctx.fillRect(x, y + h - 30, w, 30); txt('▼ 往上滑看更多', x + w / 2, y + h - 9, F(13, 600), 'rgba(233,217,168,.7)', 'center'); } ctx.restore(); }
+    if (sc < max - 2) { const g = ctx.createLinearGradient(0, y + h - 30, 0, y + h); const k9 = !!window.R882?.on?.(); g.addColorStop(0, k9 ? 'rgba(26,16,10,0)' : 'rgba(14,30,38,0)'); g.addColorStop(1, k9 ? 'rgba(26,16,10,.96)' : 'rgba(14,30,38,.96)'); ctx.fillStyle = g; ctx.fillRect(x, y + h - 30, w, 30); } ctx.restore(); }
+  const HINT_H = 22;   // R1219ADV：提示字挪到滑动区下面那一条里（drawModal 里画）
   let LAST = null;
   const GLOW = (ph, x, y, w, h, id, o) => { try { if (window.GEAR_GLOW) GEAR_GLOW.box(ph, x, y, w, h, id, o); } catch (e) {} };   // 外框按品级发光（r489；没有那个文件就什么都不画）
   function drawModal() { if (!TIP) return; const L = layout(); if (!L) { TIP = null; return; } LAST = L; TIP.sc = Math.max(0, Math.min(L.max, TIP.sc));
@@ -214,6 +239,7 @@
     GLOW(0, L.x, L.y, BOX_W, L.h, L.M.id); frame(L.x, L.y, BOX_W, L.h); GLOW(1, L.x, L.y, BOX_W, L.h, L.M.id); drawHead(L.M, L.x + PAD - 6, L.y + TOP, BOX_W - PAD * 2 + 6);   // 11-29 作者「这个框也要发金光」：按品级给外框加光（r489_goldgear.js；金 > 红 > 橙 > 紫，蓝绿白不加）
     ctx.fillStyle = COL.line; ctx.fillRect(L.x + PAD, L.y + TOP + HEAD_H + 1, BOX_W - PAD * 2, 1);
     ctx.save(); ctx.beginPath(); ctx.rect(L.x + 8, L.vy, BOX_W - 16, L.vh); ctx.clip(); drawBody(L, TIP.sc); fades(L.x + 8, L.vy, BOX_W - 16, L.vh, TIP.sc, L.max); ctx.restore();
+    if (L.max > 0 && TIP.sc < L.max - 2) txt('▼ 往上滑看更多', L.x + BOX_W / 2, L.vy + L.vh + HINT_H / 2, F(13, 600), 'rgba(233,217,168,.7)', 'center');   // R1219ADV
     scrollBar(L.x + BOX_W - 16, L.vy + 4, L.vh - 8, TIP.sc, L.max, L.ch);
     for (const b of L.bs) button(b);
     ctx.restore(); }
@@ -286,11 +312,11 @@
   // =====================================================================================================
   function inline(id, x, y, w, h, o) { o = o || {}; const M = model(id, o); if (!M) return 0; const key = o.key || 'inline', R = rows(M, w - 14);
     if (o.extra) { R.push({ h: 15, draw(xx, yy) { ctx.fillStyle = COL.line; ctx.fillRect(xx, yy + 7, w - 14, 1); } }); R.push({ h: o.extra.h, draw: o.extra.draw }); }
-    const ch = R.reduce((a, r) => a + r.h, 0), max = Math.max(0, ch - h); if (SC[key + '#id'] !== id) { SC[key + '#id'] = id; SC[key] = 0; } const sc = SC[key] = Math.max(0, Math.min(max, SC[key] || 0));
+    const ch = R.reduce((a, r) => a + r.h, 0), hv = ch > h ? h - 20 : h, max = Math.max(0, ch - hv);   // R1219ADV：滑动提示占底下 20px，不压字 if (SC[key + '#id'] !== id) { SC[key + '#id'] = id; SC[key] = 0; } const sc = SC[key] = Math.max(0, Math.min(max, SC[key] || 0));
     REG.push({ key, r: { x, y, w, h }, max });
-    ctx.save(); ctx.beginPath(); ctx.rect(x - 4, y, w + 8, h); ctx.clip(); let yy = y - sc; for (const r of R) { if (yy + r.h > y - 2 && yy < y + h + 2) r.draw(x, yy); yy += r.h; }
-    if (max > 0) { if (sc < max - 2) { const g = ctx.createLinearGradient(0, y + h - 26, 0, y + h); g.addColorStop(0, 'rgba(10,22,28,0)'); g.addColorStop(1, 'rgba(10,22,28,.92)'); ctx.fillStyle = g; ctx.fillRect(x - 4, y + h - 26, w + 8, 26); txt('▼ 往上滑看更多', x + w / 2, y + h - 8, F(13, 600), 'rgba(233,217,168,.7)', 'center'); } }
-    ctx.restore(); scrollBar(x + w - 4, y + 2, h - 4, sc, max, ch);
+    ctx.save(); ctx.beginPath(); ctx.rect(x - 4, y, w + 8, hv); ctx.clip(); let yy = y - sc; for (const r of R) { if (yy + r.h > y - 2 && yy < y + hv + 2) r.draw(x, yy); yy += r.h; }
+    if (max > 0) { if (sc < max - 2) { const g = ctx.createLinearGradient(0, y + hv - 26, 0, y + hv); g.addColorStop(0, 'rgba(10,22,28,0)'); g.addColorStop(1, 'rgba(10,22,28,.92)'); ctx.fillStyle = g; ctx.fillRect(x - 4, y + hv - 26, w + 8, 26); } }
+    ctx.restore(); if (max > 0 && sc < max - 2) txt('▼ 往上滑看更多', x + w / 2, y + hv + 10, F(13, 600), 'rgba(233,217,168,.7)', 'center'); scrollBar(x + w - 4, y + 2, h - 4, sc, max, ch);
     if (o.glow !== false) { const g = o.glow || { x: x - 14, y: y - 6, w: w + 28, h: h + 12 }; GLOW(0, g.x, g.y, g.w, g.h, id, { r: 10, k: .8 }); GLOW(1, g.x, g.y, g.w, g.h, id, { r: 10, k: .8 }); }   // 嵌在面板里时没有外框：围着这一栏发一圈稍弱的光（r489）
     return Math.min(ch, h); }
 
@@ -317,5 +343,5 @@
     return r; })(menuUpdate);
   if (typeof drawBag === 'function') drawBag = (o => function () { API.briefOn = true; try { return o.apply(this, arguments); } finally { API.briefOn = false; } })(drawBag);
 
-  const API = window.GEAR_TIP = { open, close, isOpen: () => !!TIP, inline, brief, hot, hotClear, model, briefOn: false, COL, _hot: () => HOT, _sc: SC, _btns: () => TIP && LAST ? LAST.bs.map(b => ({ label: b.label, r: b.r })) : [] };   // _hot / _sc / _btns 给测试脚本看
+  const API = window.GEAR_TIP = { advOf, advText, loreClean, open, close, isOpen: () => !!TIP, inline, brief, hot, hotClear, model, briefOn: false, COL, _hot: () => HOT, _sc: SC, _btns: () => TIP && LAST ? LAST.bs.map(b => ({ label: b.label, r: b.r })) : [] };   // _hot / _sc / _btns 给测试脚本看
 })();

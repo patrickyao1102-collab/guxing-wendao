@@ -8,7 +8,7 @@
   if (typeof TMAPS === 'undefined' || !TMAPS.lin_manor || typeof drawActorT !== 'function') return;
   const SEQ = { yun_wipe: 4, ye_sit: 3, ye_throw: 4, yun_receive: 4, expressions: 3, ye_drink: 2 };   // 图集列数
   const K = ['robe', 'wine_closed', 'wine_open', 'sword', ...Object.keys(SEQ)], IM = {}; let loaded = 0;
-  K.forEach(k => { const im = new Image(); im.onload = () => { IM[k] = im; loaded++; }; im.src = 'r135j/' + k + '.webp'; });
+  K.forEach(k => { const im = new Image(); im.onload = () => { IM[k] = im; loaded++; }; im.src = 'r135j/' + k + '.webp?v=r898'; });
   const ready = () => loaded >= K.length;
   const SC = .23;              // Codex 舞台 px → 屏幕 px（Codex 站立约 433px → 地图约 100px，和行走图同高）
   const SEAT = [1022, 594];    // 叶孤星坐处脚点（正厅台阶前，两盏灯之间、避开门口光圈）

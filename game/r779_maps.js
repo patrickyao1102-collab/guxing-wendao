@@ -5,6 +5,8 @@
   // 天剑宗实玩修整A 12-18：作者实玩说新版藏经阁一层太暗、布局也变了、往左走会卡住——一层先整张换回 R777 之前的老版（r646 拼接版）。
   //   r777/tj_library 的文件都留着不删；要接回新版把下面这行删掉即可。（卡住的病根是竹林侧廊落脚点，已在 r1218a/tj_fix.js 修）
   if(ids.includes('tj_library'))ids.splice(ids.indexOf('tj_library'),1);
+  // 作者 12-19 17:30：黑风谷、黑风寨的 R777 第28轮是整张生成（剪切法）太糊——两张都换回原来的拼接版（cx2 旧图）。r777/hf_* 文件留着不删。
+  ['hf_valley','hf_camp'].forEach(k=>{if(ids.includes(k))ids.splice(ids.indexOf(k),1);});
   const ready=new Map(),failed={},old=new URLSearchParams(location.search).get('maps')==='old';
   const P=([x,y])=>[x/64-.5,y/64-.8];
   const get=(id=world.mapName)=>ready.get(id);
@@ -372,7 +374,7 @@
     const s=a.shops,w=a.waypoints,place={典籍阁:s.skills,兵甲坊:s.armory,丹药铺:s.medicine,符阵坊:s.talismans,灵兽苑:s.beasts,天剑商阁:s.special,五曜商阁:s.special,宗门贡献榜:w.notice,松风茶歇:s.tea,灶膳摊大娘:[1760,2270]};
     const visitors=[...w.teaGuests,[2060,1570],[3040,1740],[1700,1250],[2440,1920],[2670,2270],b.clouds18?[3897,1722]:[3960,1510],w.porter,[1890,3010],[2540,3480],[3340,3130],
       [2030,2670],[1250,2240],[2190,3240],[2460,1410],[4110,3130],[2080,2170],[3740,2300],[2370,3000],[4200,3140],[4520,3190]];
-    const poses={},owners=[s.medicine,s.skills,s.armory,s.talismans,s.beasts,w.notice];
+    const poses={},owners=[s.medicine,s.skills,s.armory,s.talismans,s.beasts,[s.special[0],s.special[1]+20]]/* 集市排查1219：宗务值事是天剑商阁（旧五曜商阁）的掌柜，老版站在商阁门口，R777 误挪去告示牌，挪回 */;
     const npcs=D.npcs.map(n=>{
       let p=place[n.name];
       if(n.r60){
@@ -408,7 +410,7 @@
   "tj_shanmen/bank18.png": "1596e8da1666",
   "tj_shanmen/ground.webp": "a2e615aaf4e1",
   "tj_yunjie/ground.webp": "74194d7b2124",
-  "tj_scripture/ground.webp": "44a9d6be2e11",
+  "tj_scripture/ground.webp": "c1d58a829c27",
   "tj_forbidden/ground.webp": "4a23cf734fbf",
   "tj_xiashan/ground.webp": "8375018b6958",
   "qingzhu_upper_pavilion/ground.webp": "8110149409b5",
@@ -427,7 +429,7 @@
   "tj_shanmen/night.webp": "0307ae4cd6db",
   "tj_market/glow.webp": "2dd1ea92253a",
   "tj_market/ground.webp": "b303e49b07d4",
-  "tj_market/map.json": "63416c1f2ccf",
+  "tj_market/map.json": "mk1219c",
   "tj_market/mist18.png": "f904536066c7",
   "tj_market/night.webp": "1f394b78217f",
   "tj_market/spring18.webp": "026d1751ed62",
@@ -511,10 +513,10 @@
   "tj_room/lantern22.png": "077ef85ae990",
   "tj_room/map.json": "76c36c1330fa",
   "tj_room/night.webp": "08dad0d15297",
-  "tj_scripture/glow.webp": "408961ae45d1",
+  "tj_scripture/glow.webp": "3af06215d226",
   "tj_scripture/lantern22.png": "077ef85ae990",
   "tj_scripture/map.json": "39c99d2cff9a",
-  "tj_scripture/night.webp": "f74a8a5cbc0b",
+  "tj_scripture/night.webp": "2b19faf1039f",
   "tj_scripture/trim22.webp": "9120887e5793",
   "tj_shanmen/glow.webp": "c127f88a33c7",
   "tj_shanmen/lantern22.png": "077ef85ae990",

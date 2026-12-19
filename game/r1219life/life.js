@@ -1,0 +1,601 @@
+// ================= 12-19 · 天剑宗外门生活区接入（外门弟子院 / 膳堂外院 / 膳堂内堂 / 药圃与灵泉 / 东院甲一甲三 / 西院乙一乙二）=================
+// 作者 12-19 09:46：「你去接入吧……演武广场入口太多了，换个地图接，从集市接吧」。
+// 美术：Codex R777 第四十八轮分层源（scenes 净底 D/N、props 桌凳摊位、actors 四帧人物动作）——这是现有最新的「净底 + 分层」源；
+//   第四十九～五十四轮只交了带人物的审看 JPG（地面重铺、灵药园新布局、宿舍收紧），不能直接当底图用，已列入待 Codex 导出分层净底清单。
+// 比例：公共四图底图按 Codex 说明 ×0.8 一次（2688×1704 等），叶孤星可见身高约 99 像素（walk8 × .44），MAP_ZOOM 不设 = 1，和 Codex 比尺一致。
+// 时辰：接入天剑宗同一套五时辰（r162_qz_shi 的 TJZ 已加 tj_life_），戌、子用夜图，酉时日图加暖色。
+// 人流：照 Codex life.js 的排班和摆位（每个时辰取一个代表时刻），12 个有名有姓的人按本文件 WHERE 表出勤，能说话。
+// 对白：Codex 第五十轮《生活区对白》原文接入（待 Gemini 定稿）；支线串场旁白为占位，标「【占位】」。
+// 入口：天剑集市西侧弧形石径尽头（不走演武广场）。
+// 回退：网址加 ?life1219off 整块不加载（集市入口也不出现）。
+(function () {
+  'use strict';
+  if (new URLSearchParams(location.search).has('life1219off')) return;
+  if (typeof TMAPS === 'undefined' || typeof tileSetMap !== 'function') return;
+  const ROOT = 'r1219life/', VER = '?v=1';
+  const F = () => (S.flags = S.flags || {});
+  const CS = 32;
+  let cur = null;   // 当前在哪张生活区图 { id, shi }
+  const P = (x, y) => [x / 64 - .5, y / 64 - .8];
+
+  // ---------------- 地图表（坐标均为游戏世界像素）----------------
+  // s：对应 Codex life.js 的场景号；U：Codex 源坐标 → 游戏坐标的倍率
+  const MAPS = {
+    tj_life_court: { s: 2, U: .8, img: 'court', title: '外门弟子院', w: 2688, h: 1704,
+      walk: [
+        [[125, 555], [1230, 555], [1230, 750], [1010, 750], [1010, 1020], [860, 1020], [860, 1262], [748, 1262], [748, 1425], [628, 1425], [628, 1262], [455, 1262], [455, 1032], [125, 1032]],
+        [[1455, 600], [2545, 600], [2545, 1112], [2150, 1112], [2150, 1290], [2034, 1290], [2034, 1425], [1928, 1425], [1928, 1290], [1760, 1290], [1760, 1000], [1510, 1000], [1455, 960]],
+        [[403, 1418], [2285, 1418], [2285, 1603], [1529, 1603], [1529, 1704], [991, 1704], [991, 1603], [403, 1603]]],
+      block: [[150, 545, 85, 90], [372, 552, 66, 92], [728, 535, 76, 84], [886, 545, 62, 60], [188, 640, 180, 195], [352, 800, 86, 62], [448, 700, 64, 118], [846, 696, 62, 58], [852, 770, 56, 108], [946, 866, 78, 78], [1015, 740, 152, 190], [1115, 875, 98, 68], [995, 600, 240, 145],
+        [1448, 595, 156, 148], [1598, 575, 106, 80], [1698, 615, 96, 90], [1945, 595, 110, 70], [2190, 635, 112, 98], [2250, 735, 92, 80], [2335, 645, 160, 175], [1756, 786, 58, 118], [2195, 805, 180, 155], [2435, 895, 80, 140], [2150, 965, 60, 114], [2226, 970, 108, 104], [1455, 755, 90, 60],
+        [536, 1496, 48, 112], [2116, 1496, 48, 112]],
+      exits: [
+      // 枢纽出口配置表（R890 弟子院扩建定稿后，只换底图 + 这里的坐标；药圃灵泉的路口等 R890 补上后在此加一行，并删掉膳堂外院西侧的临时口）
+        { x: 991, y: 1672, w: 538, h: 32, to: 'tj_market', label: '天剑集市' },
+        { x: 403, y: 1418, w: 40, h: 185, to: 'tj_front', label: '演武广场' },
+        { x: 2245, y: 1418, w: 40, h: 185, to: 'tj_life_yard', label: '膳堂外院' }],
+      arrive: { tj_market: [1260, 1600, 'up'], tj_front: [500, 1515, 'right'], tj_life_yard: [2190, 1515, 'left'], tj_life_garden: [1260, 1500, 'up'], east: [1840, 668, 'down'], west: [640, 612, 'down'] } },
+    tj_life_yard: { s: 0, U: .8, img: 'yard', title: '膳堂外院', w: 2400, h: 1568,
+      walk: [[[1050, 640], [1340, 640], [1340, 712], [1050, 712]], [[330, 700], [2020, 700], [2020, 770], [2170, 800], [2185, 1350], [2140, 1392], [1370, 1392], [1370, 1568], [1020, 1568], [1020, 1392], [300, 1392], [150, 1300], [150, 830], [190, 780], [330, 780]]],
+      block: [[165, 676, 150, 118], [326, 656, 158, 108], [536, 696, 88, 78], [944, 676, 60, 108], [1380, 676, 54, 108], [1810, 706, 74, 68], [2026, 706, 68, 68], [660, 842, 80, 52], [1636, 842, 78, 52], [1992, 876, 62, 58], [2090, 966, 56, 108], [236, 946, 48, 102], [940, 1086, 54, 98], [1395, 1086, 50, 98], [406, 1200, 72, 74], [286, 1246, 44, 112], [816, 1266, 92, 68], [890, 1316, 60, 88], [1440, 1316, 56, 88], [1770, 1236, 74, 52], [2020, 1220, 64, 74]],
+      exits: [{ x: 1020, y: 1536, w: 350, h: 32, to: 'tj_life_court', label: '外门弟子院' }, { x: 162, y: 900, w: 30, h: 350, to: 'tj_life_garden', label: '药圃与灵泉', temp: true }],
+      doors: [{ x: 1195, y: 668, rw: 110, rh: 26, to: 'tj_life_hall', label: '膳堂内堂' }],
+      arrive: { tj_life_court: [1195, 1500, 'up'], tj_life_hall: [1195, 770, 'down'], tj_life_garden: [240, 1080, 'right'] } },
+    tj_life_hall: { s: 1, U: .8, img: 'hall', title: '膳堂内堂', w: 2144, h: 1392, indoor: true,
+      walk: [[[110, 600], [2035, 600], [2035, 1218], [1270, 1218], [1270, 1300], [880, 1300], [880, 1218], [110, 1218]]],
+      block: [[126, 670, 104, 104], [300, 525, 70, 104], [396, 500, 58, 114], [1690, 500, 56, 114], [826, 716, 50, 112], [1270, 716, 50, 112], [1876, 655, 120, 118], [136, 1076, 184, 145], [1826, 1080, 180, 140], [326, 1146, 74, 76], [1746, 1146, 74, 76], [1940, 970, 90, 94], [580, 1090, 54, 124], [1510, 1090, 60, 124], [816, 1116, 58, 150], [1276, 1116, 58, 150]],
+      exits: [{ x: 930, y: 1268, w: 290, h: 32, to: 'tj_life_yard', label: '膳堂外院' }],
+      arrive: { tj_life_yard: [1075, 1185, 'up'] } },
+    tj_life_garden: { s: 3, U: .8, img: 'garden', title: '药圃与灵泉', w: 2400, h: 1640,
+      walk: [[[172, 495], [2188, 495], [2188, 1425], [1400, 1425], [1400, 1640], [980, 1640], [980, 1425], [172, 1425]]],
+      block: [[756, 230, 890, 400], [606, 390, 54, 145], [1740, 395, 56, 140], [196, 690, 420, 205], [1786, 690, 420, 205], [196, 950, 420, 200], [1786, 950, 420, 200], [196, 1220, 420, 195], [1786, 1220, 420, 195], [664, 712, 192, 212], [1064, 684, 262, 250], [1524, 712, 192, 212], [686, 950, 58, 142], [1656, 950, 58, 142], [906, 1360, 58, 112], [1446, 1360, 58, 112], [730, 1312, 174, 92], [1500, 1312, 174, 92], [172, 400, 470, 100], [1690, 400, 500, 100]],
+      exits: [{ x: 980, y: 1608, w: 420, h: 32, to: 'tj_life_yard', label: '膳堂外院' }],
+      arrive: { tj_life_yard: [1190, 1560, 'up'], tj_life_court: [1190, 1560, 'up'] } },
+    tj_life_e1: { s: 4, U: 1, img: 'r1', title: '东院甲一 · 竹影间', w: 1280, h: 864, indoor: true, room: 'e',
+      walk: [[[40, 330], [1240, 330], [1240, 738], [690, 738], [690, 800], [430, 800], [430, 738], [40, 738]]],
+      block: [[150, 350, 104, 66], [76, 430, 132, 160], [452, 436, 52, 124], [718, 430, 424, 140], [1146, 404, 56, 146], [250, 536, 184, 84], [88, 580, 94, 112], [180, 616, 82, 92], [838, 606, 74, 112], [1086, 626, 116, 84], [380, 210, 70, 130], [820, 215, 210, 120], [1060, 140, 160, 170]],
+      exits: [{ x: 440, y: 770, w: 240, h: 30, to: 'tj_life_court', label: '外门弟子院', side: 'east' }],
+      arrive: { tj_life_court: [560, 700, 'up'] } },
+    tj_life_e3: { s: 5, U: 1, img: 'r2', title: '东院甲三 · 守灯间', w: 1536, h: 928, indoor: true, room: 'e',
+      walk: [[[40, 340], [1496, 340], [1496, 795], [934, 795], [934, 860], [609, 860], [609, 795], [40, 795]]],
+      block: [[146, 362, 118, 82], [1306, 362, 108, 82], [400, 210, 50, 136], [1096, 210, 46, 130], [662, 270, 196, 76], [730, 350, 46, 64], [730, 410, 320, 128], [70, 476, 134, 138], [326, 486, 140, 118], [470, 446, 46, 118], [1076, 506, 180, 88], [1136, 596, 50, 50], [1236, 586, 140, 150], [110, 646, 76, 98], [254, 636, 72, 118], [496, 676, 60, 70], [996, 616, 48, 138], [1376, 646, 70, 98]],
+      exits: [{ x: 620, y: 830, w: 300, h: 30, to: 'tj_life_court', label: '外门弟子院', side: 'east' }],
+      arrive: { tj_life_court: [770, 760, 'up'] } },
+    tj_life_w1: { s: 6, U: 1, img: 'r3', title: '西院乙一 · 听泉间', w: 1280, h: 864, indoor: true, room: 'w',
+      walk: [[[40, 330], [1240, 330], [1240, 738], [830, 738], [830, 800], [590, 800], [590, 738], [40, 738]]],
+      block: [[560, 160, 216, 228], [860, 130, 290, 256], [1146, 286, 60, 98], [96, 396, 40, 170], [226, 446, 280, 140], [316, 566, 90, 60], [796, 250, 56, 90], [1026, 416, 110, 70], [826, 556, 140, 100], [876, 656, 58, 70], [1076, 476, 128, 170], [1006, 616, 50, 148], [1116, 636, 70, 108], [216, 626, 210, 100], [456, 686, 80, 86]],
+      exits: [{ x: 600, y: 770, w: 220, h: 30, to: 'tj_life_court', label: '外门弟子院', side: 'west' }],
+      arrive: { tj_life_court: [710, 700, 'up'] } },
+    tj_life_w2: { s: 7, U: 1, img: 'r4', title: '西院乙二 · 春芽间', w: 1536, h: 928, indoor: true, room: 'w',
+      walk: [[[40, 340], [1496, 340], [1496, 795], [934, 795], [934, 860], [609, 860], [609, 795], [40, 795]]],
+      block: [[106, 300, 280, 84], [406, 246, 116, 118], [716, 300, 250, 44], [786, 326, 56, 66], [1096, 300, 290, 84], [1426, 276, 56, 98], [86, 406, 248, 196], [336, 426, 148, 178], [516, 466, 48, 136], [790, 520, 394, 164], [1286, 476, 136, 128], [1216, 556, 50, 146], [76, 616, 78, 108], [186, 686, 70, 88], [296, 626, 168, 136], [1376, 656, 74, 116]],
+      exits: [{ x: 620, y: 830, w: 300, h: 30, to: 'tj_life_court', label: '外门弟子院', side: 'west' }],
+      arrive: { tj_life_court: [770, 760, 'up'] } },
+  };
+  const IDS = Object.keys(MAPS);
+  const ROOMS = { e1: 'tj_life_e1', e3: 'tj_life_e3', w1: 'tj_life_w1', w2: 'tj_life_w2' };
+  window.LIFE1219_IDS = IDS;
+
+  // ---------------- 素材 ----------------
+  const IM = {}, img = (k, f) => { if (IM[k]) return IM[k].ok ? IM[k].im : null; const o = IM[k] = { im: new Image(), ok: false }; o.im.onload = () => { o.ok = true; }; o.im.src = ROOT + f + VER; return null; };
+  const ACT = 'eat drink talk skewer bite gossip cook grillman vendor walkSoup serve clear bowl tray queueF queueM idleM idleF music go wash water herb pour cat dog kitten'.split(' ');
+  const PROP = 'counter buns bench stand43 prep tea pickle kettle new_bamboo new_basin new_bloom new_box new_herbs new_orchid new_papers new_tea roast closed winebar steamer washbin festoon stool zither chess cushion bluepad teadesk cups sprouts'.split(' ');
+  const TAB = 'longEmpty longMeal longBBQ longUsed roundEmpty roundMeal roundTea roundUsed'.split(' ');
+  const pimg = id => TAB.includes(id) ? img('p_' + id, 'props/' + id + '.png') : img('p_' + id, 'props/' + id + '.webp');
+  const aimg = id => img('a_' + id, 'actors/' + id + '.webp');
+  function preload(id) { const M = MAPS[id]; img(M.img + 'D', M.img + 'D.webp'); img(M.img + 'N', M.img + 'N.webp'); for (const a of ACT) aimg(a); for (const p of PROP.concat(TAB)) pimg(p); }
+  // 夜色 / 阴影色调（照 Codex life.js 的 tinted）
+  const TC = {};
+  function tinted(key, im, n, shade) {
+    if (!n || !im) return im;
+    const k = key + ':' + shade; if (TC[k]) return TC[k];
+    const b = document.createElement('canvas'); b.width = im.width; b.height = im.height; const p = b.getContext('2d');
+    p.filter = ['brightness(.8) saturate(.9)', 'brightness(.72) saturate(.86)', 'brightness(.64) saturate(.82)'][shade || 0];
+    p.drawImage(im, 0, 0); p.filter = 'none'; p.globalCompositeOperation = 'source-atop'; p.fillStyle = ['#2a46a01e', '#2a46a026', '#1e46a230'][shade || 0]; p.fillRect(0, 0, b.width, b.height);
+    return TC[k] = b;
+  }
+
+  // ---------------- Codex life.js 的排班与摆位（照原样移植；人物和道具改为输出排序项）----------------
+  const schedule = [
+    [[0, '打烊', 0], [9, '备料', 1], [10.5, '开炉', 2, 1], [11.25, '午食', 3, 2], [11.75, '午食', 3, 3], [12.25, '午食', 3, 2], [12.75, '午食将散', 3, 1], [13, '收桌', 4], [13.5, '歇炉', 0], [15, '摆摊', 1], [16.5, '开炉', 2, 1], [17, '晚市初开', 5, 2], [17.5, '晚市', 5, 3], [18, '晚市', 5, 4], [18.5, '晚市', 5, 3], [19, '晚市渐散', 5, 2], [19.5, '晚市渐散', 5, 1], [20, '收摊', 4], [20.5, '打烊', 0]],
+    [[0, '闭堂', 0], [5.25, '备膳', 1], [6, '早膳', 2, 1], [6.25, '早膳', 2, 2], [6.5, '早膳', 2, 3], [7, '早膳', 2, 2], [7.25, '早膳将散', 2, 1], [7.75, '收碗', 4], [8.25, '歇灶', 0], [10, '备膳', 1], [11, '午膳初开', 3, 1], [11.25, '午膳', 3, 2], [11.5, '午膳', 3, 3], [11.75, '午膳', 3, 4], [12.25, '午膳', 3, 3], [12.5, '午膳', 3, 2], [12.75, '午膳将散', 3, 1], [13, '收碗', 4], [13.75, '歇灶', 0], [16, '备膳', 1], [17, '晚膳初开', 5, 1], [17.25, '晚膳', 5, 2], [17.5, '晚膳', 5, 3], [17.75, '晚膳', 5, 4], [18.25, '晚膳', 5, 3], [18.75, '晚膳', 5, 2], [19.25, '晚膳将散', 5, 1], [19.75, '收碗', 4], [20.5, '闭堂', 0]],
+    [[0, '就寝', 0], [5.5, '晨起', 6], [6.25, '出早课', 0], [7, '早课 · 洗晒', 1], [10.5, '早课', 0], [12.5, '午歇', 2], [13.5, '修习', 0], [15, '收衣', 3], [16.5, '晚课', 0], [18.25, '归院', 6], [18.75, '乘凉', 5], [19.75, '乘凉', 2], [20.5, '夜静', 4], [21.5, '就寝', 0]],
+    [[0, '夜静', 0], [5.5, '晨露', 1], [7, '理药', 3], [10, '送水', 3], [11, '歇晌', 2], [12.25, '午歇', 0], [14, '浇灌', 3], [16, '理药', 1], [17.25, '暮归', 5], [18.5, '静园', 0], [20.5, '巡夜', 6], [21.5, '夜静', 0], [23, '巡夜', 6], [23.5, '夜静', 0]]
+  ];
+  const stature = 224 * .44;
+  function status(s, h) {
+    if (s >= 4) return { p: 0, load: 0 };
+    const [, label, p, load = 0] = schedule[s].filter(x => h >= x[0]).pop();
+    return { p, label, load };
+  }
+  // 这些动作位属于有名有姓的人（由 drawActorT 单独画、能说话），人群层跳过
+  function named(s, id, x, o) {
+    if (s === 0) return id === 'grillman' && o === 1 ? 'zhou' : id === 'vendor' ? 'yu' : null;
+    if (s === 1) return id === 'drink' && o === 15 && x < 1000 ? 'jiang' : ({ cook: 'zheng', serve: 'xing', clear: 'xing' }[id] || null);
+    if (s === 2) return (id === 'go' && (o === 0 || o === 3)) ? 'tang' : ({ wash: 'su', water: 'shi', music: 'xu' }[id] || null);
+    if (s === 3) return id === 'idleM' && o === 14 ? 'lu' : ({ water: 'shi', herb: 'he', pour: 'shen' }[id] || null);
+    return null;
+  }
+  function compose(s, h, t, n) {
+    const { p, load: level } = status(s, h), U = s < 4 ? .8 : 1, unit = U;
+    const items = [], fx = [];
+    const prop = (id, x, y, w, hh, tone = 0, sd = true, sy) => { const im = pimg(id); hh = hh || (im ? w * im.height / im.width : w * .8); items.push({ k: 'p', id, x, y, w, h: hh, tone, sd, sy }); };
+    const actor = (id, x, y, hh = 122, flip = false, o = 0, tone = 0, drawShadow = true, clock = t) => {
+      if (named(s, id, x, o)) return;
+      if (!['kitten', 'dog', 'cat'].includes(id)) { const chair = ['bite', 'eat', 'talk', 'skewer', 'gossip', 'drink'].includes(id); hh = (chair ? 84 : (id === 'go' || id === 'music') ? 75 : stature); } else hh = hh * unit;
+      items.push({ k: 'a', id, x, y, h: hh, flip, o, tone, sd: drawShadow, clock });
+    };
+    const walk = (id, x, y, x2, y2, secs, hh = 120, seed = 0, tone = 0) => {
+      const u = (t / (secs * 2) + seed) % 1, back = u >= .5, k = back ? 2 - u * 2 : u * 2;
+      let sign = ['serve', 'walkSoup'].includes(id); const X = x + (x2 - x) * k, Y = y + (y2 - y) * k; if ((x2 < x) !== back) sign = !sign;
+      actor(id, X, Y, hh, sign, 0, tone, true, t * Math.abs(Math.hypot(x2 - x, y2 - y) / secs) / 91); return [X, Y];
+    };
+    const blur = (c, x, y, a, b, col, src = 'multiply') => { c.save(); c.globalCompositeOperation = src; c.translate(x, y); c.scale(a, b); const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, col); g.addColorStop(.47, col.slice(0, 7) + '4a'); g.addColorStop(1, col.slice(0, 7) + '00'); c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore(); };
+    const halo = (x, y, w, hh, alpha, col = '#ff8a21') => fx.push(c => { c.save(); c.translate(x, y); c.scale(w, hh); c.globalCompositeOperation = 'screen'; c.globalAlpha = alpha; const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, col); g.addColorStop(.31, col + '86'); g.addColorStop(1, col + '00'); c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore(); });
+    const steam = (x, y, k = 1, off = 0) => fx.push(c => { c.save(); c.globalCompositeOperation = 'screen'; for (let i = 0; i < 9; i++) { const f = (t * .56 + i * .347 + off) % 1, dx = Math.sin(i * 43 + off) * 16 * k + Math.sin(t * 1.64 + f * 5 + i * .91) * f * 18 * k; c.globalAlpha = Math.sin(f * Math.PI) ** .84 * (n ? .27 : .36); const r = (9 + f * 21) * k, Y = y - (5 + f * 91) * k, X = x + dx; const g = c.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, '#fffaedaa'); g.addColorStop(1, '#e2f4ff00'); c.fillStyle = g; c.fillRect(X - r, Y - r, r * 2, r * 2); } c.restore(); });
+    const fire = (x, y, w) => { if (!p) return; fx.push(c => { blur(c, x, y, w, 35, '#ff691666', 'screen'); for (let i = 0; i < 7; i++) { const r = (t * .53 + i * .37) % 1; c.fillStyle = 'rgba(255,201,100,' + (1 - r) * .83 + ')'; c.fillRect(x + Math.sin(i * 64) * w * .63 + 8 * Math.cos(t * 4 + i), y - r * r * 81, 2, 2.5); } }); };
+    function table(x, y, w, kind, occ, key, round = false) {
+      const full = occ > 0, used = p === 4 && key % 2;
+      const id = (round ? 'round' : 'long') + (used ? 'Used' : full ? kind : 'Empty');
+      const H = round ? 92 : 86, row = round ? 2 : 5, ht = 105;
+      const guests = kind === 'BBQ' ? ['bite', 'talk', 'skewer', 'eat', 'gossip'] : kind === 'Tea' ? ['gossip', 'talk'] : ['eat', 'talk', 'drink', 'eat', 'gossip'];
+      const shift = key % row, y0 = y - (round ? 43 : 37);
+      if (!round) prop('bench', x, y0, w * .87, 40, 1, true, y0 - 8);
+      for (let j = 0; j < row; j++) {
+        const X = round ? x + (j === 0 ? -1 : 1) * w * .24 : x + (j - 2) * w * .18;
+        if (round) prop('stool', X, y0 + 1, 44, 42, 1, true, y0 - 8);
+        const pos = round ? j : [3, 1, 0, 2, 4][j]; if (!full || pos >= occ) continue;
+        let g = guests[(j + shift) % guests.length];
+        if (round) g = kind === 'Tea' ? (j ? 'talk' : 'gossip') : (j === 0 ? (key % 2 ? 'eat' : 'drink') : (key % 2 ? 'gossip' : 'talk'));
+        if (!round && kind === 'BBQ') g = (key === 1 ? ['bite', 'talk', 'skewer', 'eat', 'gossip'] : ['gossip', 'skewer', 'talk', 'drink', 'bite'])[j];
+        if (!round && kind === 'Meal') g = (key === 3 ? ['talk', 'gossip', 'eat', 'drink', 'talk'] : ['drink', 'eat', 'talk', 'gossip', 'eat'])[j];
+        if (round && key === 3) g = j ? 'drink' : 'talk'; if (round && key === 4) g = j ? 'gossip' : 'eat';
+        actor(g, X, y0 - 2, ht + ((j + key) % 3) * 2, j >= Math.floor(row / 2) + Number(!round), key * 3 + j * 2, 0, false);
+      }
+      prop(id, x, y, w, H);
+      if (!round) prop('bench', x, y + 31, w * .83, 40); else for (const d of [-1, 1]) prop('stool', x + d * w * .30, y + 26, 44, 42);
+      if (full && kind !== 'Tea') steam(x + w * .05, y - H * .74, .68, key * .17);
+    }
+    const meal = p === 2 || p === 3 || p === 5, rush = level >= 3;
+    if (s === 0) {
+      const load = [[0, 0, 0], [1, 0, 0], [2, 1, 1], [4, 3, 1], [5, 4, 2]][level], lit = p === 2 || p === 3 || p === 5;
+      // 檐下灯索
+      fx.push(c => { const data = pimg('festoon'); if (!data) return; const D = tinted('p_festoon', data, n, 0); for (const x of [561, 1691]) { const y = 563, w = 748; c.save(); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + w / 2, y + 114, x + w, y); c.lineWidth = 3.2; c.strokeStyle = '#573323'; c.stroke(); c.lineWidth = 1.35; c.strokeStyle = '#ce9855'; c.stroke(); for (let j = 0; j < 7; j++) { const q = (j + 1) / 8, xx = x + q * w, yy = y + 228 * q * (1 - q); const sy = [37, 50, 58, 62, 58, 50, 37][j], sx = [63, 143, 224, 304, 387, 467, 545][j], sc = .54; c.drawImage(D, sx - 34, sy, 68, 156, xx - 34 * sc, yy - 1, 68 * sc, 156 * sc); } c.restore(); } });
+      if (n) for (const x of [561, 1691]) for (let j = 0; j < 7; j++) { const q = (j + 1) / 8, xx = x + q * 748, yy = 563 + 228 * q * (1 - q); halo(xx, yy + 33, 66, 74, .48 + .025 * Math.sin(t * 2 + j), '#ff7a23'); halo(xx, yy + 36, 20, 26, .53, '#ffcf85'); }
+      function broiler(x, y, right) {
+        const active = lit && (!right || rush), hot = active, u = right ? 1.6 : 0;
+        if (hot) { halo(x, y - 3, 158, 48, n ? .58 : .26); halo(x, y - 50, 128, 87, n ? .48 : .21); }
+        if (p && p !== 4 && (!right || rush)) actor('grillman', x, y - 28, 104, right, right ? 4 : 1);
+        prop(hot ? 'roast' : 'closed', x, y, 228, 88, hot ? 0 : 1);
+        if (!hot) return;
+        for (let j = 0; j < 5; j++) { const v = t * 4.6 + u + j * 2.3; halo(x + (j - 2) * 31, y - 54 + 2 * Math.sin(v), 30, 12, .38 + .16 * Math.cos(v), '#ff5416'); }
+        fx.push(c => { c.save(); c.globalCompositeOperation = 'lighter'; for (let j = 0; j < 11; j++) { const q = (t * (.63 + .067 * (j % 4)) + j * .758 + u) % 1; const xx = x + Math.sin(j * 58 + u) * 76 + Math.sin(t * 2.83 + j) * q * 9, yy = y - 59 - q * (38 + j % 3 * 15); c.globalAlpha = (1 - q) * .87; c.fillStyle = j % 3 ? '#ffa73b' : '#ffe195'; c.beginPath(); c.ellipse(xx, yy, .95, 1.72, -.27, 0, Math.PI * 2); c.fill(); } c.restore(); });
+        for (let k = 0; k < 3; k++) steam(x - 55 + 56 * k, y - 66, .83 + .16 * k, u + .28 * k);
+      }
+      prop('steamer', 523, 1181, 277, 200, p ? 0 : 1); if (lit) { steam(523, 1102, .77, .25); steam(465, 1069, .86, .77); }
+      prop('washbin', 302, 1125, 142, 83, 1); prop('winebar', 2398, 1177, 272, 195, p ? 0 : 1);
+      if (n) { halo(2362, 1102, 87, 72, .26); halo(479, 1112, 79, 83, .27); }
+      prop('prep', 749, 1135, 159, 96, p ? 0 : 1);
+      broiler(1056, 1115, false); broiler(1944, 1115, true);
+      if (rush) { actor('queueM', 985, 1242, 103, false, 5); actor('queueF', 905, 1285, 100, true, 3); actor('idleF', 2030, 1234, 100, true, 4); actor('queueF', 670, 1263, 99, false, 2); actor('queueM', 2259, 1242, 102, true, 6); }
+      if (level >= 2) walk('bowl', 1305, 1072, 1691, 1072, 5.2, 101, .06);
+      if (level >= 3) walk('tray', 1310, 1255, 1655, 1255, 4.85, 102, .35);
+      if (level === 4) { actor('idleF', 588, 1319, 100, true, 6); actor('idleM', 2319, 1330, 104, false, 9); }
+      table(2042, 1411, 437, 'BBQ', load[0], 1); table(944, 1490, 437, 'BBQ', load[1], 2); table(2018, 1620, 188, 'Tea', load[2], 3, true);
+      table(490, 1489, 189, 'Tea', rush ? 2 : 0, 5, true); table(1302, 1660, 191, 'Meal', rush ? (level === 4 ? 2 : 1) : 0, 6, true); table(1698, 1660, 187, 'Tea', level === 4 ? 2 : 0, 8, true);
+      prop('new_bloom', 420, 1611, 95, 98, 1); prop('new_bamboo', 2607, 1381, 88, 122, 1); prop('new_tea', 2462, 1342, 113, 89, p ? 0 : 1); prop('stool', 2368, 1368, 43, 41); prop('stool', 2533, 1370, 43, 41);
+      if (lit) { actor('idleM', 1182, 1307, 99, false, 1); actor('idleF', 1746, 1313, 99, true, 3); }
+      prop('stand43', 2412, 1614, 225, 208, p ? 0 : 1);
+      if (p) { steam(2377, 1517, .71); actor('dog', 1860, 1506, 63, false, 1); walk('cat', 704, 1632, 1024, 1632, 5.7, 45, .28); if (level >= 2) actor('queueF', 2204, 1685, 101, true, 6); }
+      actor('kitten', 637, 1595, 40, true, 5, 1);
+      if (n) for (const x of [2327, 2496]) halo(x, 1473, 61, 79, .35);
+    }
+    if (s === 1) {
+      const occ = [[0, 0, 0, 0, 0, 0], [1, 0, 0, 0, 1, 0], [3, 2, 0, 1, 1, 0], [4, 3, 2, 0, 1, 2], p === 5 ? [4, 5, 1, 1, 2, 2] : [5, 4, 2, 1, 2, 2]][level];
+      prop('tea', 2373, 511, 254, 137); prop('pickle', 2374, 716, 178);
+      prop('counter', 1107, 572, 453, 109, p ? 0 : 1); prop('kettle', 1420, 576, 141, 96, p ? 0 : 1); prop('buns', 1690, 578, 334, 134, p ? 0 : 1);
+      if (p) { for (const [x, y, k] of [[1421, 488, 1.25], [836, 393, .8], [595, 433, .87], [1039, 488, .86], [1185, 482, .75], [1597, 488, 1.09], [1766, 480, 1.13], [2463, 870, .99]]) steam(x, y, k, x * .2); fire(1421, 543, 46); }
+      if (meal) { const line = [['queueM', 1191, 694, 0], ['queueF', 1555, 692, 1], ['queueF', 1098, 737, 0], ['queueM', 1649, 735, 1], ['queueM', 1009, 769, 0], ['queueF', 1741, 770, 1]]; for (let j = 0; j < [0, 0, 2, 4, 6][level]; j++) { const [a, x, y, f] = line[j]; actor(a, x, y, 118, !!f, j * 3); } if (rush) actor('idleM', 2059, 754, 120, true, 8); }
+      table(651, 1012, 443, 'Meal', occ[0], 3); table(1994, 1032, 443, 'Meal', occ[1], 4);
+      prop('new_bamboo', 332, 1021, 90, 114, 1); prop('new_basin', 2298, 1018, 78, 89, 1);
+      if (meal) { const [x, y] = walk('walkSoup', 1183, 937, 1510, 937, 4.4, 121, .34); steam(x + (((t / 8.8 + .34) % 1) < .5 ? 23 : -23), y - 68, .37); if (rush) walk('tray', 1148, 1170, 1552, 1170, 5.1, 119, .17); if (level >= 2) walk('bowl', 1174, 1390, 1508, 1390, 4.6, 117, .15); if (level === 4) { actor('idleM', 2336, 1136, 121, false, 3); actor('idleF', 2420, 1163, 119, true, 7); } if (level >= 3) { actor('queueM', 340, 1158, 120, false, 9); actor('idleF', 888, 1175, 120, true, 8); } }
+      table(503, 1370, 190, 'Meal', occ[2], 1, true); table(936, 1370, 190, 'Meal', occ[3], 2, true); table(1731, 1366, 190, 'Meal', occ[4], 3, true); table(2185, 1363, 190, 'Meal', occ[5], 4, true);
+    }
+    if (s === 2) {
+      prop('new_papers', 803, 1081, 185, 96, 1); prop('stool', 805, 1136, 44, 42); prop('new_orchid', 664, 1088, 81, 89, 1); prop('new_tea', 2151, 972, 144, 105, 1);
+      for (const j of [-1, 1]) prop('stool', 2151 + j * 119, 971, 43, 41);
+      prop('new_bamboo', 1949, 987, 87, 102, 1); prop('new_bloom', 571, 881, 84, 86, 1); prop('new_box', 2640, 917, 102, 71, 1); prop('cushion', 260, 1250, 85, 42, 0, true, 1240);
+      prop('zither', 259, 1273, 179, 75);
+      for (const j of [-1, 1]) prop('bluepad', 2061 + j * 82, 1144, 73, 42, 1, true, 1130);
+      prop('chess', 2061, 1147, 94, 78);
+      prop('teadesk', 462, 1278, 139, 80); if (p) prop('cups', 460, 1226, 69, 36, 0, false, 1279);
+      prop('stool', 372, 1290, 42, 42); prop('stool', 547, 1290, 42, 42);
+      if (p) actor('kitten', 709, 838, 46, false, 4, 1);
+      if (p === 6) { actor('idleM', 2964, 1374, 125, true, 3, 1); actor('idleF', 621, 1208, 118, true, 0, 1); }
+      if (p === 5 || p === 4) { actor('idleF', 621, 1208, 118, true, 0, 1); if (p !== 4) actor('idleM', 2964, 1374, 125, true, 3, 1);
+        if (p === 5) { actor('idleF', 1082, 1270, 119, true, 5); actor('queueF', 1001, 1243, 115, false, 1, 1); actor('idleM', 2555, 1249, 119, true, 6); actor('idleM', 2445, 1207, 125, false, 2, 1); walk('bowl', 645, 948, 836, 948, 3.1, 115, .26, 1); } }
+      if (p === 1 || p === 0 && h >= 6 && h < 12) { actor('idleM', 2555, 1249, 119, true, 6); actor('idleF', 1082, 1270, 119, true, 5); }
+    }
+    if (s === 3) {
+      prop('new_herbs', 994, 1500, 221, 133, 1); prop('stool', 992, 1554, 43, 43, 1); prop('new_orchid', 1158, 1634, 72, 86, 1); prop('new_basin', 2003, 1455, 76, 99, 1); prop('new_box', 2139, 1491, 109, 72, 1);
+      prop('new_tea', 2480, 783, 142, 98, 1); for (const d of [-1, 1]) prop('stool', 2480 + 111 * d, 799, 43, 42, 1);
+      prop('new_bamboo', 2645, 721, 90, 115, 1); prop('new_box', 462, 754, 110, 66, 1); prop('new_papers', 661, 797, 172, 88, 1); prop('stool', 654, 847, 42, 41, 1);
+      if (p === 3) actor('idleF', 1240, 1524, 110, true, 1);
+      prop('sprouts', 1210, 1176, 126, 62); if (p === 2) actor('idleF', 1831, 885, 117, false, 4);
+      fx.push(c => { for (let j = 0; j < 33; j++) { const u = (t * .18 + j * .341) % 1; c.fillStyle = 'rgba(205,255,255,' + (.73 * Math.sin(u * Math.PI)) + ')'; c.beginPath(); c.arc(1500 + Math.cos(j * 7.1) * 340 + 7 * Math.sin(u * 3), 555 + 62 * Math.sin(j * 41) - 126 * u, 1.2 + j % 3 * .6, 0, 7); c.fill(); } });
+      // 沈禾浇水的水线（人在时）
+      if (whereOf('shen') === 'garden' && cur && cur.id === 'tj_life_garden') fx.push(c => { if (frame('pour', t, 1) < 2) return; for (let j = 0; j < 12; j++) { const u = (t * 2.75 + j / 12) % 1; c.fillStyle = n ? '#88f9fdde' : '#56afcdbb'; c.fillRect(776 - u * 62 + 2 * Math.cos(j * 2), 1240 + u * 14 + u * u * 58, 2.3, 4); } });
+    }
+    return { items, fx };
+  }
+
+  // ---------------- 时辰 ----------------
+  const shi = () => { const q = F().qz_shi; if (q) return q; const t = window.TOD ? TOD() : ''; return t === 'night' ? '戌' : t === 'dawn' ? '卯' : t === 'dusk' ? '酉' : '午'; };
+  const isNight = () => { const s = shi(); return s === '戌' || s === '子'; };
+  // 每个时辰取 Codex 排班里的一个代表时刻（饭点、早课、乘凉、巡夜都看得到）
+  const HOUR = { '卯': 6.6, '午': 11.8, '酉': 17.6, '戌': 18.9, '子': 23.2 };
+  const hour = () => HOUR[shi()] || 12;
+
+  // ---------------- 12 个有名有姓的人：在哪、做什么 ----------------
+  // 照 Codex 动作位；每个时辰一处。支线进行中的人另由 QUEST 覆盖。
+  const SPOT = {
+    zhou: { yard: ['tj_life_yard', 'grillman', 1056, 1087, 104], room: ['tj_life_e3', 'idleM', 493, 624, 99, true] },
+    yu: { yard: ['tj_life_yard', 'vendor', 2259, 1549, 100] },
+    zheng: { hall: ['tj_life_hall', 'cook', 1424, 529, 125] },
+    xing: { hall: ['tj_life_hall', 'serve', 719, 695, 127, false, [630, 808, 2.75]] },
+    jiang: { hall: ['tj_life_hall', 'drink', 560, 973, 84, false, null, 'seat'], room: ['tj_life_w2', 'idleF', 637, 595, 99] },
+    su: { court: ['tj_life_court', 'wash', 996, 935, 119] },
+    shi: { court: ['tj_life_court', 'water', 2472, 1020, 122, false, [2351, 2593, 4.4]], garden: ['tj_life_garden', 'water', 1800, 1566, 122, false, [1652, 1948, 4.5]] },
+    xu: { court: ['tj_life_court', 'music', 260, 1254, 102], room: ['tj_life_w1', 'idleF', 578, 638, 99, true] },
+    tang: { court: ['tj_life_court', 'go', 1988, 1137, 97], room: ['tj_life_e1', 'idleM', 510, 466, 99] },
+    he: { garden: ['tj_life_garden', 'herb', 1175, 1133, 125] },
+    shen: { garden: ['tj_life_garden', 'pour', 816, 1308, 124], room: ['tj_life_w2', 'queueF', 1157, 478, 99, true] },
+    lu: { garden: ['tj_life_garden', 'idleM', 1680, 1586, 122, true], room: ['tj_life_e3', 'queueM', 963, 564, 99] },
+  };
+  const WHERE = {
+    zhou: { '卯': 'room', '午': 'yard', '酉': 'yard', '戌': 'yard' },
+    yu: { '午': 'yard', '酉': 'yard', '戌': 'yard' },
+    zheng: { '卯': 'hall', '午': 'hall', '酉': 'hall', '戌': 'hall' },
+    xing: { '卯': 'hall', '午': 'hall', '酉': 'hall', '戌': 'hall' },
+    jiang: { '卯': 'hall', '午': 'hall', '酉': 'hall', '戌': 'room' },
+    su: { '卯': 'court', '午': 'court', '酉': 'court' },
+    shi: { '卯': 'court', '午': 'garden', '酉': 'court' },
+    xu: { '卯': 'room', '午': 'room', '酉': 'court', '戌': 'court' },
+    tang: { '卯': 'room', '午': 'room', '酉': 'court', '戌': 'court' },
+    he: { '卯': 'garden', '午': 'garden', '酉': 'garden' },
+    shen: { '卯': 'garden', '午': 'garden', '酉': 'garden', '戌': 'room' },
+    lu: { '卯': 'room', '午': 'room', '戌': 'garden', '子': 'garden' },
+  };
+  // 对白：Codex 第五十轮《生活区对白》原文（待 Gemini 定稿）。[名字, 切换时刻, 前句, 后句, [[问, 答]×3]]
+  const CHAT = window.LIFE1219_CHAT = {
+    zhou: ['周照', 16.5, '我第一次当值，把玉米烤成了炭。叶师兄，今天你来得巧，瞧这圈金边！', '叶师兄，这把刚翻过面，别急。等油滴下去，火苗一蹿，我就给你。', [['怎么轮到你烤串？', '上回我夸掌炉的手艺好。他说，既然懂行，下次你来。唉，这嘴！'], ['那只黄狗呢？', '叫阿黄。它守着东边的烤架呢。喊它十声，还不如翻一串肉。'], ['给谁留的玉米？', '给巡夜的闻朔。他总说不饿，回回连玉米粒儿都啃得干干净净。']]],
+    yu: ['余婶', 17, '少宗主，红薯烫手，容我拿两张荷叶给您垫着。', '少宗主，糖衣刚收住。您瞧，灯影落在山楂上，亮晶晶的。', [['哪一只最甜？', '挑这个裂口的。瞧着丑，可您顺着缝儿闻闻，蜜都烤出来啦。'], ['这串怎么短一截？', '有位弟子只带了半份钱。我把一串分成两串，他高高兴兴拿去跟同屋分了。'], ['忙得过来吗？', '过得来！哎，您快把筐放下，叫人看见我使唤少宗主，这可怎么好。']]],
+    zheng: ['郑师傅', 17, '少宗主，碗往前递一递。锅底这点焦黄的锅巴，得趁脆吃。', '散了晚课才来？给您留着呢。汤坐在热水里，连葱花都是刚撒的。', [['汤怎么这么鲜？', '松菌撕着下锅，手指粗细就成。火一急，香气全跑到梁上去啦。'], ['馒头好像小了些。', '唉，您也瞧出来了。我这就给您添一个。'], ['能搭把手吗？', '哎哟，灶前滑，您站着就好。真要帮忙，劳烦您把后头那几位劝成两队。']]],
+    xing: ['阿杏', 99, '少宗主，劳烦让半步。这两碗汤烫得很，我手可有点抖。', '嘘，师傅在后头打盹呢。您把碗给我吧，我轻轻搁下。', [['怎么认得这么多碗？', '看碗底。刻着一条鱼的是江沅的。她天天喝汤，鱼都快游活了。'], ['今天忙坏了吧？', '那桌说不吃姜，这桌说多放姜……我端到半道，还得停下来闻一闻。'], ['你吃过了吗？', '师傅给我扣了一碗饭。等您几位吃完，我就坐窗边去，能看见山下亮灯的地方。']]],
+    jiang: ['江沅', 17, '少宗主，这边还有空位。您往里坐，我把碗挪一挪。', '这汤太香了。我本想问问明早练什么，一抬头，师姐都吃完走了。', [['碗底怎么有条鱼？', '我爹烧的。他说我头回离家，怕我吃饭时没人作伴，就画了条鲤鱼。'], ['早课还习惯吗？', '以前听见钟响，我头一个念头是再睡一会儿。如今嘛，先想膳堂蒸的什么。'], ['怎么只喝汤？', '刚咬了一口师兄烤的辣椒。他说微辣……您替我尝？']]],
+    su: ['苏婶', 15, '少宗主，劳您认认这条发带。今早洗了七件衣裳，倒洗出八条发带来。', '西边日头落得早。我把没干透的都翻过一面了，您摸摸袖口再收。', [['发带上绣了什么？', '一尾小红鲤。咦，您说膳堂里有个姑娘，连碗底都画着鱼？那我可有处问啦。'], ['这篮子我来提吧。', '哎，您别沾这皂角水！手上刚磨了泡吧？我儿头回学木工，也这么攥着手。'], ['猫睡的是谁的衣裳？', '旧袄改的小垫子。它原先只挑晒好的白衣裳睡，我可算把这位祖宗哄住了。']]],
+    shi: ['石满', 99, '借过，借过……哎哟，少宗主！没溅着您的袍子吧？', '何伯说嫩根经不得冲。少宗主，您看，我这两桶水得分八趟往壶里舀。', [['肩上疼不疼？', '头几天疼。后来苏婶把旧布缝了个肩垫。您瞧，里头还絮着棉花。'], ['挑水有什么窍门？', '空桶下井，绳子得先松这么一寸。您听，咕咚一声，这就灌满了。'], ['怎么知道该歇了？', '听桶响。两只桶一块儿拍我的腿，我就知道步子乱了，该把担子放下了。']]],
+    xu: ['许听澜', 18, '少宗主，您坐近些。这段曲子里有一声落雨，听听我弹得像不像。', '东院的棋子又响了。少宗主，您听，下一声落子，我正好接上一拍。', [['这曲子有名字吗？', '原来叫《听泉》。自打搬来院里，多了井绳响、竹叶响，我还没想好新名字。'], ['谁在替你打拍子？', '唐砚。他下棋慢得很。我有一回按着弦等了半盏茶，他还在想。'], ['怎么停下来了？', '您听，井台上的水滴到桶里了。这个尾音，比我自己收的好。']]],
+    tang: ['唐砚', 18, '少宗主，先别说，容我再想一手。您一开口，他又要说我请了帮手。', '少宗主，刚才西院的琴停了？坏了，听澜又在等我落子。', [['这盘谁占上风？', '我占了四个角，他占了中间。我现在有点担心，他是特意让我围着院墙住。'], ['你怎么总在想？', '我师兄说，落子前要看三步。我倒是看了三步，可他偏走了第四条路。'], ['输了有什么彩头？', '替对方叠三天被子。我先前连输四局，东院那排床铺我闭着眼都认得。']]],
+    he: ['何伯', 17, '少宗主，当心脚边。那两片嫩芽我盼了四十来天，今早才肯冒头。', '天色暗下来，您往那叶尖上瞧，露珠底下那一点青，白日里可看不清。', [['怎么知道该浇水了？', '我没那辨灵气的本事。土攥一把，松手能散开，根底下就还透得过气。'], ['这么小也认得出来？', '您数数叶背的细筋。一边三道，一边四道。这一畦里，就它生得这样。'], ['为什么系着红线？', '给我自个儿记日子的。苗一冒头我就打个结，眼神再差，摸也摸得出来。']]],
+    shen: ['沈禾', 14, '少宗主，脚步轻些。何伯守了四十多天的那盆苗，今早终于顶开土了。', '我刚把这一壶水分完。少宗主，您瞧，最里头那株的叶子总算舒展开了。', [['这水从哪儿来？', '石满从东院挑来的。头一回我说半桶就够，他送来两只半满的桶，说这样肩膀才平。'], ['怎么浇得这么慢？', '我上回一壶下去，种子全挤到地头。何伯蹲在那儿，说，这一排倒是站得齐。'], ['你也来歇脚吗？', '再等一小会儿。我得看看水有没有渗到下头去，免得表面湿了，根还在渴。']]],
+    lu: ['闻朔', 22, '刚换的灯芯，亮得有点晃眼。少宗主，您从这边走，石阶上有露水。', '嘘……少宗主，您听见了吗？方才竹林里咔嚓一声。我还当有人，原来是我自己踩着了枯枝。', [['夜里怕不怕？', '头一晚怕。我从这里一路哼着曲子走到井边，第二天半个院子都知道我走调了。'], ['手里藏着什么？', '周照留的玉米。揣了一路，还带着点炭香。您要尝尝吗？'], ['要我陪你走一段吗？', '好啊。陪我走到下一盏灯就行。慢点儿走，那盏灯离得近。']]],
+  };
+
+  // ---------------- 三条小支线（三日自由期起即可接；计入主线「任意完成 2 个支线」）----------------
+  // 存档：S.flags.sq[id].s（0 未接 / 1 进行中 / 3 完成，和 SQ_DEFS 一致）；步骤 S.flags.tj_life[id]
+  const open = () => { const f = F(); return !!(f.ch1_free || f.ch1_after || f.ch2_roam || f.ch2_night || f.ch2_hall || f.ch2_liuyun) && !f.ch3; };
+  const sq = id => ((F().sq = F().sq || {})[id] = F().sq[id] || { s: 0, n: 0 });
+  const step = (id, v) => { const L = F().tj_life = F().tj_life || {}; if (v !== undefined) L[id] = v; return L[id] || 0; };
+  const QDEF = [
+    { id: 'tj_life_ribbon', name: '第八条发带', giver: ['tj_life_court', '苏婶'], target: ['tj_life_w2', '江沅'], where: '天剑宗 · 外门弟子院 · 西院井边苏婶',
+      desc: '苏婶今早洗了七件衣裳，倒洗出八条发带来。发带上绣着一尾小红鲤。',
+      goals: ['', '去西院乙二（春芽间）问问江沅', ''], reward: { exp: 120, gold: 150 } },
+    { id: 'tj_life_slow', name: '慢一手', giver: ['tj_life_e1', '唐砚'], target: ['tj_life_w1', '许听澜'], where: '天剑宗 · 东院甲一唐砚（黄昏后在院中棋席）',
+      desc: '唐砚昨晚迟迟没落子，许听澜的曲子停在了最后一句。',
+      goals: ['', '去西院乙一（听泉间）替唐砚给许听澜带句话', ''], reward: { exp: 120, gold: 150 } },
+    { id: 'tj_life_lamp', name: '留一盏灯', giver: ['tj_life_yard', '周照'], where: '天剑宗 · 膳堂外院炭炉旁周照（清晨在东院甲三）',
+      desc: '闻朔巡夜回来总摸黑，周照托你看一眼右边书案上的灯。',
+      goals: ['', '东院甲三：拨亮右侧书案的灯芯', '把字条的事告诉周照'], reward: { exp: 120, gold: 150 } },
+  ];
+  const QS = {};
+  for (const q of QDEF) {
+    const d = { id: q.id, name: q.name, giver: q.giver, where: q.where, desc: q.desc, type: 'talk', target: q.target || q.giver, n: 1, cond: open, accept: [], done: [], reward: q.reward, life1219: true };
+    Object.defineProperty(d, 'goal', { enumerable: true, get() { return q.goals[step(q.id)] || q.goals[1]; } });
+    QS[q.id] = d;
+  }
+  function regQuests() {
+    if (!window.SQ_DEFS) return false;
+    for (const d of Object.values(QS)) if (!SQ_DEFS.some(x => x.id === d.id)) SQ_DEFS.push(d);
+    if (window.TJ_SIDE_REG) for (const d of Object.values(QS)) try { TJ_SIDE_REG(d.id, () => sq(d.id).s >= 3); } catch (e) {}
+    return true;
+  }
+  if (!regQuests()) setTimeout(regQuests, 0);
+  setTimeout(regQuests, 1500);
+  // 任务栏寻路：支线目标在生活区里 → 先领到集市西口
+  async function acceptQ(id) {
+    const d = QS[id];
+    const k = await choose('支线 · ' + d.name, ['接下（报酬：修为 +' + d.reward.exp + '、灵石 ' + d.reward.gold + '）', '下次再说']);
+    if (k !== 0) return false;
+    sq(id).s = 1; step(id, 1); playSnd && playSnd('ui_confirm'); toast('接取支线：' + d.name + ' —— ' + d.goal, 2600); return true;
+  }
+  async function finishQ(id) {
+    const d = QS[id], h = S.hero, lv0 = h.lv;
+    sq(id).s = 3; step(id, 3);
+    h.gold += d.reward.gold; const ups = gainExp(d.reward.exp);
+    try { playSnd('jingle_win'); } catch (e) {}
+    await showPanel('支线完成 · ' + d.name, ['经验 +' + d.reward.exp, '灵石 +' + d.reward.gold]);
+    if (ups && typeof levelUpShow === 'function') await levelUpShow(lv0);
+    try { window.TJ_SIDE_CHECK && TJ_SIDE_CHECK(); } catch (e) {}
+  }
+  window.LIFE1219_Q = { QS, step, sq };
+
+  // 支线进行中，相关的人守在固定的地方（优先于日常排班）
+  function questPin(key) {
+    if (key === 'jiang' && step('tj_life_ribbon') === 1) return 'room';
+    if (key === 'shen' && step('tj_life_ribbon') === 1) return 'room';
+    if (key === 'xu' && step('tj_life_slow') === 1) return 'room';
+    if (key === 'zhou' && step('tj_life_lamp') >= 1 && step('tj_life_lamp') < 3) return 'room';
+    if (key === 'tang' && open() && sq('tj_life_slow').s === 0) return WHERE.tang[shi()] || 'room';
+    return null;
+  }
+  function whereOf(key) { if (open()) { const q = questPin(key); if (q) return q; } return WHERE[key][shi()] || null; }
+
+  // ---------------- 说话 ----------------
+  async function chat(key) {
+    const C = CHAT[key], h = hour();
+    const greet = key === 'xing' ? (h >= 13 && h < 16 || h >= 19.5 ? C[3] : C[2]) : key === 'shi' ? (whereOf('shi') === 'garden' ? C[3] : C[2]) : (h >= C[1] ? C[3] : C[2]);
+    if (!(key === 'su' && open() && sq('tj_life_ribbon').s === 0)) await say(C[0], greet);
+    for (;;) {
+      const k = await choose(C[0], C[4].map(x => x[0]).concat(['告辞']));
+      if (k < 0 || k >= C[4].length) return;
+      await say('叶孤星', C[4][k][0]); await say(C[0], C[4][k][1]);
+    }
+  }
+  // 支线对白：原文来自 Codex 第四十七 / 五十轮；「【占位】」旁白待 Gemini 定稿
+  async function talk(key) {
+    const C = CHAT[key];
+    if (open()) {
+      // 第八条发带
+      if (key === 'su' && sq('tj_life_ribbon').s === 0) {
+        await say('苏婶', C[2]);
+        await narrate('【占位】苏婶摊开手心，一条发带上绣着一尾小红鲤。');
+        if (await acceptQ('tj_life_ribbon')) return;
+        return chat(key);
+      }
+      if (key === 'jiang' && step('tj_life_ribbon') === 1 && world.mapName === 'tj_life_w2') {
+        await narrate('【占位】江沅接过发带，一眼认出那尾红鲤；翻到背面，却绣着一株禾苗。');
+        await say('江沅', '你绣的？我说呢，我爹画的鱼可没这么胖。');
+        await say('沈禾', '天天跟你去膳堂，能不胖么？');
+        await finishQ('tj_life_ribbon'); return;
+      }
+      // 慢一手
+      if (key === 'tang' && sq('tj_life_slow').s === 0) {
+        await say('唐砚', '少宗主，我想让她弹完。');
+        await narrate('【占位】昨晚许听澜弹到最后一句，唐砚迟迟没有落子。他想请你去西院乙一，替他说一声。');
+        if (await acceptQ('tj_life_slow')) return;
+        return chat(key);
+      }
+      if (key === 'xu' && step('tj_life_slow') === 1 && world.mapName === 'tj_life_w1') {
+        await say('许听澜', '少宗主，我也在等他呀。');
+        await narrate('【占位】隔院传来一声落子。她按下琴弦，接上了那个尾音。');
+        await finishQ('tj_life_slow'); return;
+      }
+      // 留一盏灯
+      if (key === 'zhou' && sq('tj_life_lamp').s === 0) {
+        await say('周照', C[2]);
+        await narrate('【占位】周照说，闻朔巡夜回来总是摸黑，托你看一眼右边书案上的灯。');
+        if (await acceptQ('tj_life_lamp')) return;
+        return chat(key);
+      }
+      if (key === 'zhou' && step('tj_life_lamp') === 2) {
+        await narrate('【占位】你把字条的事告诉了周照。他笑着把刚装好的食篮推到你手里。');
+        await say('周照', '叶师兄，篮子得还。等你回来，我还指着它装下一炉呢。');
+        await finishQ('tj_life_lamp'); return;
+      }
+      if (key === 'zhou' && step('tj_life_lamp') === 1) { await say('周照', C[2]); return; }
+    }
+    return chat(key);
+  }
+  // 头顶「!」：能接的支线 / 进行中该找的人
+  function marked(key) {
+    if (!open()) return false;
+    const s0 = id => sq(id).s === 0;
+    return (key === 'su' && s0('tj_life_ribbon')) || (key === 'tang' && s0('tj_life_slow')) || (key === 'zhou' && (s0('tj_life_lamp') || step('tj_life_lamp') === 2))
+      || (key === 'jiang' && step('tj_life_ribbon') === 1 && world.mapName === 'tj_life_w2') || (key === 'xu' && step('tj_life_slow') === 1 && world.mapName === 'tj_life_w1');
+  }
+  async function lampWick() {
+    if (step('tj_life_lamp') !== 1) return;
+    await narrate('【占位】你拨亮了灯芯。灯下压着一张字条——');
+    await narrate('「玉米我吃了。明晚换我烤，你去睡」');
+    step('tj_life_lamp', 2); toast('支线 · 留一盏灯 —— 把字条的事告诉周照', 2400);
+  }
+
+  // ---------------- 楼前名册（不做楼道，直接进房）----------------
+  const RES = { e1: ['甲一', '竹影间', ['tang']], e3: ['甲三', '守灯间', ['zhou', 'lu']], w1: ['乙一', '听泉间', ['xu']], w2: ['乙二', '春芽间', ['jiang', 'shen']] };
+  function state(k) { const w = whereOf(k); return w === 'room' ? '在舍' : !w ? '已歇' : '当值 · ' + ({ yard: '膳堂外院', hall: '膳堂', court: '院中', garden: '药圃' }[w] || '外出'); }
+  async function roster(side) {
+    const keys = side === 'e' ? ['e1', 'e3'] : ['w1', 'w2'];
+    const opts = keys.map(k => { const r = RES[k]; return (side === 'e' ? '东院 · ' : '西院 · ') + r[0] + '　' + r[1] + '　' + r[2].map(p => CHAT[p][0] + '（' + state(p) + '）').join('、'); });
+    const i = await choose(side === 'e' ? '东院男舍 · 名册' : '西院女舍 · 名册', opts.concat(['返回']));
+    if (i < 0 || i >= keys.length) return;
+    const id = ROOMS[keys[i]], a = MAPS[id].arrive.tj_life_court; const [c, r] = P(a[0], a[1]);
+    await goMap(id, c, r, a[2]);
+  }
+
+  // ---------------- 西院来访规则：白天结界留门；戌时起闭门 ----------------
+  const GATE = [624, 1262, 128, 166];
+  const inWest = (x, y) => x < 1240 && y < 1262;
+  async function westGateTalk() {
+    if (isNight()) await narrate('【占位】戌时已过，西院的结界合上了。月门上的剑纹微微发亮——明早卯时再来吧。');
+    else await narrate('【占位】西院女舍的结界留着门。白日里同门往来，戌时闭门。');
+  }
+
+  // ---------------- 地图注册 ----------------
+  const pip = (x, y, poly) => { let o = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o; } return o; };
+  function grid(id) {
+    const M = MAPS[id], cols = Math.ceil(M.w / CS), rows = Math.ceil(M.h / CS), g = new Uint8Array(cols * rows).fill(1);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const x = (c + .5) * CS, y = (r + .5) * CS; if (M.walk.some(p => pip(x, y, p))) g[r * cols + c] = 0; }
+    const blk = ([x, y, w, h]) => { for (let r = Math.floor(y / CS); r <= Math.floor((y + h - 1) / CS); r++) for (let c = Math.floor(x / CS); c <= Math.floor((x + w - 1) / CS); c++) if (r >= 0 && c >= 0 && r < rows && c < cols) g[r * cols + c] = 1; };
+    (M.block || []).forEach(blk);
+    // 分层道具（桌凳、炭炉、摊子）的脚底占位
+    for (const it of compose(M.s, 12, 0, false).items) if (it.k === 'p' && it.solid !== false && !/^(cups|festoon)$/.test(it.id)) { const U = M.U, w = it.w * U, h = it.h * U, x = it.x * U, y = it.y * U, fh = Math.max(18, Math.min(h * .42, 60)); blk([x - w * .44, y - fh, w * .88, fh]); }
+    M.cols = cols; M.rows = rows; M.grid = g;
+    return Array.from(g).join('');
+  }
+  // 外部地图的落点：集市＝原来从广场上来的石阶口；广场＝原来从集市回广场的东口落点（[c,r] 64 格）
+  const EXT = { tj_market: [2272, 3680, 'up'], tj_front: [47.75, 28, 'left', 'cr'] };
+  for (const id of IDS) {
+    const M = MAPS[id];
+    const blocked = grid(id);
+    const exits = M.exits.map(e => {
+      let a = e.side ? MAPS.tj_life_court.arrive[e.side] : MAPS[e.to] ? MAPS[e.to].arrive[id] : null;
+      if (EXT[e.to]) a = EXT[e.to];
+      const at = a ? (a[3] === 'cr' ? [a[0], a[1]] : P(a[0], a[1])) : null;
+      return { x: Math.floor(e.x / CS), y: Math.floor(e.y / CS), w: Math.max(1, Math.ceil(e.w / CS)), h: Math.max(1, Math.ceil(e.h / CS)), to: e.to, label: e.label, at, face: a ? a[2] : 'down', noGlow: true, life1219: true };
+    });
+    const doors = (M.doors || []).map(d => { const a = MAPS[d.to].arrive[id]; return { x: d.x, y: d.y, rw: d.rw, rh: d.rh, to: d.to, label: d.label, at: P(a[0], a[1]), face: a[2], noGlow: true, life1219: true }; });
+    const st = M.arrive[Object.keys(M.arrive)[0]];
+    TMAPS[id] = { title: M.title, baked: { ground: 'l1219_' + id, w: M.w, h: M.h, cs: CS, cols: M.cols, rows: M.rows, blocked, objs: [] }, indoor: !!M.indoor, chests: [], npcs: [], exits, doors, start: P(st[0], st[1]), life1219: true };
+  }
+  // 门（doors）在 bakedTileMap 里按 rect 判定：rect = [中心x, 中心y, 半宽?]；照现有门口写法，用 x/y 中心 + rw/rh
+  // （bakedTileMap：rect: [d.x, d.y, d.rw || 30, d.rh || 22]）
+
+  // ---------------- 入口（作者 12-19 10:11）：演武广场东口 → 外门弟子院 → 集市 ----------------
+  // 广场「东 · 集市」出口位置不动，只把目标改成弟子院；集市石阶口原来回广场，改成回弟子院（集市 → 弟子院 → 广场）。
+  function retarget(T, map) {
+    const from = map === 'tj_front' ? 'tj_market' : map === 'tj_market' ? 'tj_front' : null; if (!from) return;
+    const a = MAPS.tj_life_court.arrive[map], at = P(a[0], a[1]);
+    // 集市的 TMAPS 出口表留给 r779 bazaar（它按 exitTarget='tj_front' 找石阶口），这里只改进图后的实时门表
+    const lists = map === 'tj_front' ? [(TMAPS[map] && TMAPS[map].exits) || [], (TMAPS[map] && TMAPS[map].doors) || []] : []; if (T) lists.push(T.doors || []);
+    for (const list of lists) for (const d of list) if (d && d.to === from) { d.to = 'tj_life_court'; d.at = at; d.face = a[2]; d.label = '外门弟子院'; d.life1219r = true; }
+  }
+  retarget(null, 'tj_front');
+
+  // ---------------- 进图 / 每帧 ----------------
+  const groundKey = id => 'l1219_' + id;
+  function setGround(id) {
+    const M = MAPS[id], n = isNight(), im = img(M.img + (n ? 'N' : 'D'), M.img + (n ? 'N' : 'D') + '.webp') || img(M.img + 'D', M.img + 'D.webp');
+    if (im && IMG[groundKey(id)] !== im) { IMG[groundKey(id)] = im; if (typeof releaseGroundTiles === 'function') releaseGroundTiles(); }
+    return !!im;
+  }
+  function rebuildPeople() {
+    if (!cur) return;
+    world.actors = world.actors.filter(a => !(a.npc && a.npc.l1219));
+    const id = cur.id, U = MAPS[id].U;
+    for (const key of Object.keys(SPOT)) {
+      const w = whereOf(key); if (!w) continue; const sp = SPOT[key][w]; if (!sp || sp[0] !== id) continue;
+      const [, act, x, y, h, flip, path, seat] = sp;
+      const a = addActor('none', x * U, y * U, CHAT[key][0], '#c9a86a');
+      a.npc = { l1219: true, key, name: CHAT[key][0], act, flip: !!flip, path, seat, hs: h, talk: () => talk(key), mark: () => marked(key) };
+      a.h = Math.round((seat ? 84 : ['go', 'music'].includes(act) ? 78 : 99) * 1.05); a.dir = flip ? -1 : 1;
+      a.x0 = x * U; a.y0 = y * U;
+    }
+    // 楼前名册、西院月门、甲三灯芯
+    const hot = (x, y, name, fn, h = 70) => { const a = addActor('none', x, y, name, '#ffe9b0'); a.npc = { l1219: true, hot: true, name, talk: fn }; a.h = h; return a; };
+    if (id === 'tj_life_court') { hot(1840, 640, '东院名册', () => roster('e')); hot(600, 596, '西院名册', () => roster('w')); hot(688, 1448, '西院月门', westGateTalk, 60); }
+    if (id === 'tj_life_e3' && step('tj_life_lamp') === 1) { const w = hot(1196, 600, '拨亮灯芯', lampWick, 60); w.npc.mark = () => step('tj_life_lamp') === 1; }
+    cur.shi = shi();
+  }
+  function applyGate() {
+    if (!cur || cur.id !== 'tj_life_court') return;
+    const T = world.map.T, p = world.player, close = isNight() && !(p && inWest(p.x, p.y));
+    const [x, y, w, h] = GATE;
+    for (let r = Math.floor(y / CS); r < Math.ceil((y + h) / CS); r++) for (let c = Math.floor(x / CS); c < Math.ceil((x + w) / CS); c++) if (T.block[r]) {
+      const base = MAPS.tj_life_court.grid[r * MAPS.tj_life_court.cols + c]; T.block[r][c] = close ? 1 : base;
+    }
+  }
+  tileSetMap = (orig => function (name, c, r, face) {
+    if (MAPS[name]) { preload(name); setGround(name); }
+    const out = orig.apply(this, arguments);
+    cur = MAPS[name] ? { id: name, shi: null } : null;
+    if (cur) { rebuildPeople(); applyGate(); }
+    if (name === 'tj_front' || name === 'tj_market') retarget(world.map && world.map.T, name);
+    return out;
+  })(tileSetMap);
+  // 时辰变了：换底图、换人
+  setInterval(() => {
+    try {
+      if (world.mapName === 'tj_front' || world.mapName === 'tj_market') retarget(world.map && world.map.T, world.mapName);
+      if (!cur || world.mapName !== cur.id) { if (cur && world.mapName !== cur.id) cur = null; return; }
+      setGround(cur.id); applyGate();
+      if (cur.shi !== shi() && !world.locked) rebuildPeople();
+    } catch (e) { console.warn('life1219', e); }
+  }, 800);
+
+  // ---------------- 画：分层道具 + 人群（按脚底 y 和主角一起排序）----------------
+  function shadow(c, x, y, w, h) {
+    c.save(); c.globalCompositeOperation = 'multiply'; c.translate(x, y); c.scale(Math.max(1, w), Math.max(1, h));
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#251914b6'); g.addColorStop(.47, '#2519144a'); g.addColorStop(1, '#25191400');
+    c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore();
+  }
+  const walks = ['water', 'serve', 'walkSoup', 'bowl', 'tray', 'clear', 'cat'];
+  function frame(id, t, off = 0) {
+    const walk = walks.includes(id), length = walk ? 0.89 : id === 'music' ? 1.85 : id === 'cook' ? 2.36 : id === 'grillman' ? 2.03 : id === 'go' ? 4.1 : ['kitten', 'dog'].includes(id) ? 5.6 : 2.84 + (id.length % 4) * .34;
+    let u = (t / (length * (walk ? 1 : 1 + (off % 7) * .021)) + off * .173) % 1;
+    if (walk) return Math.floor(u * 4);
+    if (id === 'cook') return [0, 0, 1, 1, 2, 2, 2, 3, 3, 1][Math.floor(u * 10)];
+    const seq = id === 'go' ? [0, 0, 0, 0, 1, 2, 3, 3, 2, 1] : id === 'music' ? [0, 1, 2, 3, 2, 1] : id === 'grillman' ? [0, 1, 2, 3, 3, 1, 0, 0] : [0, 0, 1, 2, 3, 3, 2, 1, 0];
+    return seq[Math.floor(u * seq.length)];
+  }
+  function drawActorSprite(c, id, x, y, h, t, f, off, n, tone) {
+    const im0 = aimg(id); if (!im0) return; const im = tinted('a_' + id, im0, n, tone);
+    const j = frame(id, t, off);
+    const sc = ({ herb: [1, .96, .92, .88], dog: [.8, .9, .96, 1], kitten: [.87, .87, .92, 1], water: [1, .986, 1, .986], music: [.97, .98, .96, .94], go: [1, .98, .94, .91] })[id]?.[j] || 1;
+    let a = h * sc / 244; if (id === 'kitten' || id === 'cat') a *= 244 / 166; if (id === 'music' || id === 'go') a *= 1.04;
+    c.save(); c.translate(x, y); if (f) c.scale(-1, 1); c.drawImage(im, j * 304, 0, 304, 264, -152 * a, -254 * a, 304 * a, 264 * a); c.restore();
+  }
+  // 物件（T.objs 里的 bk 物件，带 l1219 字段）：drawBaked 接管
+  const _db = drawBaked;
+  drawBaked = function (o, now) {
+    if (!o || !o.l1219) return _db.apply(this, arguments);
+    const it = o.l1219, U = it.U, n = it.n;
+    if (it.k === 'p') {
+      const im0 = pimg(it.id); if (!im0) return; const im = tinted('p_' + it.id, im0, n, it.tone || 0);
+      const w = it.w * U, h = it.h * U, x = it.x * U, y = it.y * U;
+      if (it.sd !== false) shadow(ctx, x, y - h * .06, w * .6, Math.max(6, h * .16));
+      ctx.drawImage(im, x - w / 2, y - h, w, h);
+    } else {
+      const x = it.x * U, y = it.y * U, h = it.h;
+      if (it.sd !== false) shadow(ctx, x, y - 2, h * .35, h * .088);
+      drawActorSprite(ctx, it.id, x, y, h, it.clock, it.flip, it.o, n, it.tone || 0);
+    }
+  };
+  // 有名字的人：drawActorT 接管（画 Codex 动作帧；名牌由引擎照常画）
+  const _da = drawActorT;
+  drawActorT = function (a, now) {
+    const n = a && a.npc; if (!n || !n.l1219) return _da.apply(this, arguments);
+    if (n.hot) return;   // 热点不画人
+    const night = isNight();
+    if (n.path && !a.talking) { const [x0, x1, secs] = n.path, U = MAPS[cur.id].U, u = (now / (secs * 2)) % 1, back = u >= .5, k = back ? 2 - u * 2 : u * 2; a.x = (x0 + (x1 - x0) * k) * U; n.flip = (x1 < x0) !== back ? !['serve', 'walkSoup'].includes(n.act) : ['serve', 'walkSoup'].includes(n.act); }
+    shadow(ctx, a.x, a.y - 2, n.hs * .35 * .8, n.hs * .088 * .8);
+    drawActorSprite(ctx, n.act, a.x, a.y, n.seat ? 84 : ['go', 'music'].includes(n.act) ? 75 : 98.56, a.talking ? 0 : now, n.flip, 1, night, 0);
+  };
+
+  // 每帧：按当前时辰重排 T.objs（道具 + 不说话的人群），再画特效
+  let fxList = [];
+  tileDraw = (orig => function () {
+    if (cur && world.map && world.map.T && world.mapName === cur.id) {
+      const M = MAPS[cur.id], now = performance.now() / 1000, n = isNight();
+      const C = compose(M.s, hour(), now, n);
+      world.map.T.objs = C.items.map(it => { it.U = M.U; it.n = n; const sy = (it.sy != null ? it.sy : it.y) * M.U; return { bk: true, l1219: it, x: it.x * M.U - 200, y: it.y * M.U - 300, w: 400, h: 320, sy }; });
+      fxList = C.fx;
+    } else fxList = [];
+    orig.apply(this, arguments);
+    if (!cur || world.mapName !== cur.id) return;
+    const cam = world.cam || { x: 0, y: 0 }, M = MAPS[cur.id];
+    ctx.save(); { const z = VZ(); if (z !== 1) ctx.scale(z, z); } ctx.translate(-Math.round(cam.x), -Math.round(cam.y)); ctx.scale(M.U, M.U);
+    for (const f of fxList) try { f(ctx); } catch (e) {}
+    ctx.restore();
+    // 出口地名：走近才浮出来（不画光阵）
+    { const p = world.player, T = world.map.T; ctx.save(); { const z = VZ(); if (z !== 1) ctx.scale(z, z); } ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
+      for (const d of T.doors || []) { if (!d.life1219) continue; let x, y; if (d.rect) { x = d.rect[0]; y = d.rect[1] - 30; } else { x = (d.x + d.w / 2) * CS; y = (d.y + d.h / 2) * CS; }
+        const dist = Math.hypot(p.x - x, p.y - y), a = Math.max(0, Math.min(1, (320 - dist) / 120)); if (a <= 0) continue;
+        const tx = Math.min(Math.max(x, 90), T.mw - 90), ty = Math.min(Math.max(y - 70, 40), T.mh - 40);
+        ctx.globalAlpha = a; ctx.font = `600 24px ${FONT}`; ctx.textAlign = 'center'; textOutline(d.label, tx, ty, '#ffe7b0', '#2a1400', 5); }
+      ctx.restore(); }
+    if (shi() === '酉') { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,170,90,.38)'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  })(tileDraw);
+
+  window.LIFE1219 = { MAPS, compose, shi, hour, whereOf, rebuildPeople };
+})();

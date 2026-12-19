@@ -77,7 +77,7 @@ function drawPage(now){
   const {prev,next,fee,mat,reason,key}=plan(),center=(t,x,y,s,c=C.text,f=KAI())=>T(t,x,y,s,c,f,600,'center');
   D('panel_well_9',64,138,540,444);D('panel_well_9',620,138,596,444);
   itemIcon(ID,334,302,62);
-  center('叶孤星 · 仙衣　强化 +'+G.refLv(ID),334,392,22);
+  center('叶孤星 · 仙衣　'+R844.realm(prev)+'境 '+((prev-1)*10+1)+'–'+(prev*10)+' 级　强化 +'+G.refLv(ID),334,392,22);   // R1219ADV：写明当前阶
   center('副属性 '+G.linesOf(ID).length+' / 5　　镶嵌 '+G.gemsOf(ID).filter(Boolean).length+' / '+G.socksOf(ID),334,431,20,C.sub);
   center('同阶成语衣甲防御 '+ARMOR_IDIOM[prev]+'　·　仙衣 '+DEF[prev],334,472,18,C.gold2);
   center('流云仙衣 · '+R844.realm(prev)+(next<=9?'  →  '+R844.realm(next):'境圆满'),918,184,31,C.gold2,BR());

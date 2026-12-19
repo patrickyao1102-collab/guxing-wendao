@@ -23,7 +23,15 @@
   const art = n => { const m = /^(halo|seal)_(.+)$/.exec(n), al = m && ALIAS[m[2]]; if (!al) return art0(n); const [src, tint] = Array.isArray(al) ? al : [al, null], im = art0(m[1] + '_' + src); return im && (tint === 'silver' || tint === 'ice' || tint === 'violet' || TINT3[tint]) ? silver(im, n, tint === 'ice' ? true : tint === 'violet' || TINT3[tint] ? tint : false) : im; };
   const hex = h => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(h || ''); return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null; };
   const lift = c => { const mx = Math.max(c[0], c[1], c[2], 1), k = Math.max(1, 235 / mx); return c.map(v => Math.min(255, Math.round(v * k * .92 + 20))); };   // 太暗的招式色提亮一点
-  const idOf = u => u._r377 || (u._yw && u._id) || 'boss';   // u._r377：首领自己指定一套光（如寒蛟用冰蓝）
+  // R1219（作者 12-19：「方烈、周虎的光环为什么用的是绛蘅的」「魔族首领的光环也不对」）：通用那套 halo_boss / seal_boss 就是绛蘅的光圈（12-12 她留用的那套），
+  //   原来凡是没有自己那套图的首领（idOf 落到 'boss'）都套它。改成：原样的 boss 那套只给绛蘅（塔一层 tw_bianhua）用；
+  //   别的落到 'boss' 的首领（周虎、方烈、魔族高手等）、以及没有自己光圈图也没登记借用的头目，不画妖阵 / 光轮（不借绛蘅的，也不画代码圈），
+  //   只留原来就有的身后暗底、地上光晕、身体描边光和光尘（用它自己的颜色）。六位妖王、星狼、寒蛟、殷无赦、塔里各层的登记照旧不动。
+  //   等 Codex 给这几位画了各自的光圈，放进 r377/ 并在 HAVE 里登记、给首领设 u._r377 即可。window.R377_BORROW = true 回到老的借用规则。
+  const isJH = u => !!u && ((u._tw && u._tw.id === 'tw_bianhua') || u._id === 'tw_bianhua');
+  const ownRing = (id, u) => { if (window.R377_BORROW) return id; if (id === 'tw_bianhua' || isJH(u)) return 'boss';   // 绛蘅（塔一层，idOf 给 tw_bianhua）：她自己那套
+    if (id === 'boss') return u ? null : 'boss'; return HAVE.has(id) || ALIAS[id] ? id : null; };   // u 为空 = 地图巢穴，照旧
+  const idOf = u => u._r377 || (u._yw && u._id) || (!u._yw && /^烈焰妖豹/.test(u.name || '') ? 'leopard' : 'boss');   // 剧情里那只「烈焰妖豹（凝丹四重）」就是妖王烈焰妖豹本尊，用它自己的   // u._r377：首领自己指定一套光（如寒蛟用冰蓝）
   const colOf = u => COL[u._r377] || COL[u._id] || (u.fxColor && hex(u.fxColor) ? lift(hex(u.fxColor)) : COL.boss);
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
   setTimeout(() => { for (const k of ['boss', 'boar', 'wolf', 'leopard', 'spider', 'treant', 'rhino']) { art('halo_' + k); art('seal_' + k); } }, 14000);
@@ -62,13 +70,15 @@
     // R712（12-12）：塔里六位首领有了 Codex 画的专属光轮 / 环身后层 / 脚下阵（r712_bossring.js），接管了就不再画下面这套代码光圈；window.R712_RING = false 或网址带 ?oldring 回到老的
     let r712 = false; try { r712 = !!(curU && window.R712R && R712R.back(curU, x, y, a0)); } catch (e) {}
     if (r712) { ctx.restore(); return; }
+    const own = ownRing(id, curU); if (!own) { ctx.restore(); return; }   // R1219：没有自己那套光圈的首领不画妖阵 / 光轮（不借别人的，也不画代码圈）
+    id = own;
     // 妖阵
-    const seal = art('seal_' + id) || art('seal_boss'), sw = H * 1.95 * ks;
+    const seal = art('seal_' + id) || (window.R377_BORROW ? art('seal_boss') : null), sw = H * 1.95 * ks;
     if (seal) { ctx.globalAlpha = Math.min(1, (.55 + pulse * .25) * a0 * 1.1) * ka; ctx.drawImage(seal, x - sw / 2, y - sw / 4 + H * .01, sw, sw / 2); ctx.globalAlpha = 1; }
     else { ctx.lineWidth = 3; for (let i = 0; i < 3; i++) { const r = H * (.42 + i * .2) * (1 + pulse * .03) * ks; ctx.strokeStyle = rgba(c, (.5 - i * .13) * a0 * ka); ctx.beginPath(); ctx.ellipse(x, y, r, r * .3, 0, 0, 7); ctx.stroke(); }
       ctx.setLineDash([10, 16]); ctx.lineDashOffset = -t * 30; ctx.strokeStyle = rgba(c, .55 * a0 * ka); ctx.beginPath(); ctx.ellipse(x, y, H * .72 * ks, H * .216 * ks, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
     // 光轮
-    const halo = art('halo_' + id) || art('halo_boss'), cy = y - H * .56, hs = H * 1.8 * (1 + pulse * .035);
+    const halo = art('halo_' + id) || (window.R377_BORROW ? art('halo_boss') : null), cy = y - H * .56, hs = H * 1.8 * (1 + pulse * .035);
     ctx.globalAlpha = 1; { const g = ctx.createRadialGradient(x, cy, H * .1, x, cy, H * .95); g.addColorStop(0, rgba(c, .2 * a0)); g.addColorStop(.5, rgba(c, .08 * a0)); g.addColorStop(1, rgba(c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, cy, H * .95, 0, 7); ctx.fill(); }
     if (halo) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.translate(x, cy); ctx.rotate(t * .1 + seed); ctx.globalAlpha = Math.min(1, (.5 + pulse * .22) * a0 * 1.05); ctx.drawImage(halo, -hs / 2, -hs / 2, hs, hs); ctx.restore(); }   /* screen：比 lighter 不容易曝成一片白 */
     else { ctx.save(); ctx.translate(x, cy); ctx.rotate(t * .25 + seed); ctx.lineWidth = 2.5; for (let i = 0; i < 2; i++) { const r = H * (.62 + i * .14); ctx.strokeStyle = rgba(c, (.5 - i * .15) * a0 * (.7 + pulse * .3)); ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke(); }

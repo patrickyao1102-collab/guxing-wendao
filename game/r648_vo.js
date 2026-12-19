@@ -18,7 +18,10 @@
   let cur = null, last = null;
   const off = () => { try { return localStorage.getItem('r227_vo_off') === '1'; } catch (e) { return false; } };
   const stop = () => { if (cur) { try { cur.pause(); } catch (e) {} cur = null; } };
-  function play(id) { stop(); try { if (off() || (typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode))) return; const a = new Audio('r648vo/' + id + '.mp3'); a.volume = .95; cur = a; a.play().catch(() => {}); } catch (e) {} }
+  // 12-19 作者：「除了起手剧情有配音以外，星旋教叶孤星打小怪不要用配音」——开场（ch1_s01 崖顶醒来那一段）保留；
+  //   借力一战（ch1_s02）、之后后山打兽火的指点（ch1_s03）、小院说「拿妖兽练破军剑阵」（ch1_s06_027/028）这几句只显示文字不放配音。想恢复就把编号从下面删掉。
+  const MUTE_1219 = new Set(['ch1_s02_001', 'ch1_s02_002', 'ch1_s02_003', 'ch1_s02_006', 'ch1_s02_007', 'ch1_s03_001', 'ch1_s03_002', 'ch1_s03_003', 'ch1_s03_004', 'ch1_s03_005', 'ch1_s03_007', 'ch1_s03_008', 'ch1_s03_009', 'ch1_s03_011', 'ch1_s06_027', 'ch1_s06_028']);
+  function play(id) { stop(); if (MUTE_1219.has(id)) return; try { if (off() || (typeof AUD !== 'undefined' && (AUD.muted || !AUD.mode))) return; const a = new Audio('r648vo/' + id + '.mp3'); a.volume = .95; cur = a; a.play().catch(() => {}); } catch (e) {} }
   function find(who, text) {
     const w = base(who), n = norm(text); if (!w || !n) return null;
     for (const [c, ks, id] of V) if (c === w && ks.includes(n)) return id;

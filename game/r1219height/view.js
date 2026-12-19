@@ -1,0 +1,108 @@
+// R1219 · 全局「人物放大 × 镜头远近」两个总开关（作者 12-19：人物太小、建筑太大，可适当把人物放大、镜头拉远一点）
+// 集中在这一处：
+//   CHAR：所有地图上的人物（叶孤星、队友、NPC、路人、地图怪）统一放大倍数——只缩放显示，不换行走帧；影子、名字、头顶图标跟着走。
+//   PER ：个别地图再额外乘的人物倍数（例：天剑集市新美术件比 11 月老集市大一圈，只在集市把人物再放大）。
+//   CAM ：地图镜头缩放（<1 拉远，看到更大范围）。地图比屏幕小时自动限制，不露黑边（藏经阁二层这类本来就留暗边的图除外）。
+// 碰撞、站位、寻路、出口判定都用世界坐标，不受影响。
+// 网址覆盖（对比用）：?hchar=1.15&hcam=0.9&hper=tj_market:1.2 ；默认值改下面 DEFAULT / PER。
+(() => {
+  'use strict';
+  if (window.HGT_VIEW || typeof VZ !== 'function' || typeof CZ !== 'function') return;
+  const DEFAULT = { char: 1, cam: 1, nov: false };
+  // R1219 青竹比例基准（作者 12-19 17:08：「叶孤星的青竹小院，人物和建筑的比例是最完美的，拿这个为参照」）
+  //   以青竹小院（qingzhu_court，倍数 1.0）里「叶孤星屏幕高 ÷ 居室门洞高 ≈ 0.86」为基准，逐图量门洞（门框优先）/ 屋檐 / 石灯 / 桌椅，
+  //   算出让人物和建筑比例与青竹小院一致所需的人物倍数。实测见 _claude_tmp/智能体_1219/青竹比例基准/比例表.md。没列的图 = 1.0（已和青竹一致，差 ≤6% 不动）。
+  //   对比原样：网址加 ?hper0=1（关掉这张表）。单图试别的值：?hper=tj_market:1.3
+  const PER = {
+    tj_market: 1.6,                                           // 集市：摊棚檐口 / 柜台 / 兵器架 / 新美术件比老集市大一圈（1.5 与 1.6 对比后取 1.6）
+    tj_front: 1.2, tj_scripture: 1.2,                         // 演武广场（大殿门、石灯折中）、藏经阁外院（阁门）
+    tj_library: 1.3, tj_forbidden: 1.1,                       // 藏经阁一层 / 二层
+    tj_life_yard: 1.4, tj_life_hall: 1.3,                     // 膳堂外院（膳堂大门）、膳堂内堂
+    tj_life_e1: 1.3, tj_life_e3: 1.3, tj_life_w1: 1.3, tj_life_w2: 1.3,   // 外门弟子院四间屋
+    tj_room: 1.3,                                             // 叶孤星居室
+    qingzhu_room_qinghe: 1.3, qingzhu_room_xiaotao: 1.3, qingzhu_room_afu: 1.3, qingzhu_kitchen: 1.3, qingzhu_steward_room: 1.3, qingzhu_garden2_watch_room: 1.3,   // 青竹各屋
+    qy_herb: 1.2, qy_tea: 1.2, qy_smith: 1.2,                 // 青阳镇百草轩 / 茶馆 / 铁匠铺（= 11 月作者认可的屋内倍数）
+  };
+  // 「11 月比例」：R355（作者 11-17 定、11-18 逐张查过）的屋内人物倍数——12-02 R550 把所有地图统一成 .986，屋里的 1.1~1.3 被冲掉了。
+  //   天剑大殿除外（作者 12-02：叶孤星在大殿里太大）。开：?hnov=1 或把 DEFAULT.nov 设 true。
+  const NOV11 = {"qy_inn": 1.1, "qy_herb": 1.2, "qy_smith": 1.2, "qy_tea": 1.2, "qy_house": 1.2, "lin_manor": 1.2, "qy_tavern": 1.1, "qy_grocery": 1.2, "qy_treasure": 1.2, "tj_library": 1.2, "tj_forbidden": 1.2, "tj_room": 1.2, "qingzhu_steward_room": 1.2, "xt_manor_hall": 1.2, "xt_manor_recovery": 1.2, "xt_manor_treasury": 1.2, "xt_auction": 1.2, "xt_auction_vip": 1.2, "xt_wanbao": 1.2, "lin_guest_west": 1.2, "lin_guest_east": 1.2, "lin_guest_xue": 1.2, "lin_study": 1.2, "lin_yi_room": 1.2, "lin_service": 1.2, "lin_teahouse": 1.2, "lin_servants": 1.2, "m_cy_council": 1.2, "m_cy_study": 1.2, "m_cy_bedroom": 1.2, "m_cy_kitchen": 1.2, "m_cy_guest": 1.2, "m_cy_guiying": 1.2, "qingzhu_servant_room": 1.2, "qingzhu_garden2_watch_room": 1.2, "qy_yicui": 1.2, "qy_changle": 1.2, "qy_yicui_2f": 1.2, "qy_changle_2f": 1.2, "xt_inn_hall": 1.1, "xt_inn_room3": 1.2, "xt_wanbao_vip": 1.2, "xt_wanbao_store": 1.2, "xt_inn_corr": 1.2, "xt_teahouse": 1.1, "xt_inn_room1": 1.2, "xt_sect_hall": 1.2, "xt_sect_rest": 1.2, "xt_teahouse_2f": 1.1, "xt_home_zhou": 1.2, "xt_home_shen": 1.2, "xt_home_xu": 1.2, "xt_home_luo": 1.2, "xt_home_liang": 1.2, "qy_home_li": 1.2, "xt_home_liu": 1.2, "xt_home_feng": 1.2, "xt_home_qian": 1.2, "xt_home_he": 1.2, "qy_home_wang": 1.2, "xt_home_zheng": 1.2, "xt_home_song": 1.2, "qy_inn_room_a": 1.2, "qy_inn_room_b": 1.2, "qy_home_chen": 1.2, "qy_home_sun": 1.2, "qy_inn_s1": 1.2, "qy_inn_s2": 1.2, "qy_inn_s3": 1.2, "xt_inn_room2": 1.2, "xt_inn_room4": 1.2, "ml_yamen": 1.2, "ml_morgue": 1.2, "ml_jail": 1.2, "ml_archive": 1.2, "ml_secret": 1.2, "ml_cellar": 1.2, "ml_huapo": 1.2, "xt_danxia": 1.2, "dh_zheng": 1.3, "dh_zheng_in": 1.3, "dh_song": 1.3, "dh_song_in": 1.3, "dh_fang": 1.3, "dh_fang_in": 1.3, "dh_xie": 1.3, "dh_xie_in": 1.3, "dh_tang": 1.3, "dh_tang_in": 1.3, "dh_han": 1.3, "dh_han_in": 1.3, "qingzhu_room_qinghe": 1.2, "qingzhu_room_xiaotao": 1.2, "qingzhu_room_afu": 1.2, "qingzhu_kitchen": 1.2, "dx_mainroom": 1.15, "dx_kitchen": 1.15, "dx_east": 1.15};
+  const q = new URLSearchParams(location.search);
+  const num = (k, d) => { const v = parseFloat(q.get(k)); return v > 0.3 && v < 3 ? v : d; };
+  const V = window.HGT_VIEW = { char: num('hchar', DEFAULT.char), cam: num('hcam', DEFAULT.cam), per: q.get('hper0') === '1' ? {} : Object.assign({}, PER) };
+  if (q.get('hnov') === '1' || (DEFAULT.nov && q.get('hnov') !== '0')) for (const k in NOV11) V.per[k] = V.per[k] || NOV11[k];
+  for (const kv of (q.get('hper') || '').split(',')) { const [k, v] = kv.split(':'); if (k && +v > 0.3 && +v < 3) V.per[k] = +v; }
+  if (V.char === 1 && V.cam === 1 && !Object.keys(V.per).length) return;
+  const vz0 = VZ, cz0 = CZ;
+  VZ = function () {
+    const z = vz0.apply(this, arguments); if (V.cam === 1) return z;
+    try {
+      const m = world && world.map && world.mapName, T = world.map && world.map.T;
+      let n = z * V.cam;
+      if (T && T.mw && !(typeof WIDE_OK !== 'undefined' && WIDE_OK[m])) n = Math.max(n, W / T.mw, H / T.mh);   // 不露黑边
+      return n;
+    } catch (e) { return z; }
+  };
+  CZ = function () {
+    let m = null; try { m = world && world.mapName; } catch (e) {}
+    return cz0.apply(this, arguments) * V.char * (V.per[m] || 1) * (V.cam === 1 ? 1 : VZ() / vz0());
+  };
+  // 放大的图里身体变宽：站位判定（脚底左右 ±16）按图倍数往外加宽一点（最多 +8），贴墙时身子不再压进墙柱 / 屋角。
+  //   只在 PER > 1 的图生效；进图时先自检：加宽后要是把哪块原本连通的地方隔断了（窄过道），这张图就不加宽，绝不卡路。
+  //   人已经站在墙边（进门 / 剧情摆位）时照旧判定，能自己走开。关掉：?hwall=0
+  if (typeof canStand === 'function' && q.get('hwall') !== '0') {
+    const cs0 = canStand;
+    const dOf = () => { let m = null; try { m = world && world.mapName; } catch (e) {} const k = (V.per[m] || 1) - 1; return k > 0.05 ? Math.min(8, 16 * k) : 0; };
+    function safe(T, d) {   // 加宽后连通性不变才用
+      const C = T._hwC || (T._hwC = {}); if (d in C) return C[d];
+      let ok = true;
+      try {
+        const st = T.mw > 2500 ? 8 : 4, nx = Math.floor(T.mw / st), ny = Math.floor(T.mh / st), N = nx * ny;
+        const A = new Uint8Array(N), B = new Uint8Array(N);
+        for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = i * st, y = j * st; if (cs0(T, x, y)) { A[j * nx + i] = 1; if (cs0(T, x - d, y) && cs0(T, x + d, y)) B[j * nx + i] = 1; } }
+        const lab = G => { const L = new Int32Array(N).fill(-1), sz = []; let c = 0; const q = []; for (let s = 0; s < N; s++) { if (!G[s] || L[s] >= 0) continue; L[s] = c; q.push(s); let n = 0; while (q.length) { const v = q.pop(); n++; const i = v % nx; for (const w of [i > 0 ? v - 1 : -1, i < nx - 1 ? v + 1 : -1, v - nx, v + nx]) if (w >= 0 && w < N && G[w] && L[w] < 0) { L[w] = c; q.push(w); } } sz.push(n); c++; } return [L, sz]; };
+        const [LA, sa] = lab(A), [LB, sb] = lab(B), mp = {};
+        for (let s = 0; s < N; s++) if (B[s] && sa[LA[s]] >= 30 && sb[LB[s]] >= 10) (mp[LA[s]] = mp[LA[s]] || new Set()).add(LB[s]);
+        for (let a = 0; a < sa.length && ok; a++) if (sa[a] >= 30 && (!mp[a] || mp[a].size > 1)) ok = false;
+      } catch (e) { ok = false; }
+      C[d] = ok; return ok;
+    }
+    canStand = function (T, x, y) {
+      if (!cs0(T, x, y)) return false;
+      let d = dOf(); if (!d || !T) return true;
+      if (!safe(T, d)) { d = d / 2; if (d < 2 || !safe(T, d)) return true; }   // 隔断了就减半再试，还不行就不加宽
+      const wide = (px, py) => cs0(T, px - d, py) && cs0(T, px + d, py);
+      if (wide(x, y)) return true;
+      try { const p = world.player; if (p && T === world.map.T && !wide(p.x, p.y)) return true; } catch (e) {}
+      return false;
+    };
+    if (typeof tileSetMap === 'function') { const ts0 = tileSetMap; tileSetMap = function () { const r = ts0.apply(this, arguments); try { const T = world.map && world.map.T; if (T) T._hwC = null; } catch (e) {} return r; }; }
+    V.cs0 = cs0; V.wallSafe = safe; V.wallD = dOf;
+  }
+  // 头顶名字 / 任务「!」：人物按 CHAR × PER 放大时，名字字号保持原样（只跟着落到头顶）。
+  //   名字循环里画布按 AZ() 放大，此时变换的横向倍数 = CZ()；只在这种情况下、只对名字（600 18px）和「!」（900 56px）反向缩回。
+  V.extra = () => { let m = null; try { m = world && world.mapName; } catch (e) {} return V.char * (V.per[m] || 1); };
+  if (typeof textOutline === 'function') {
+    const to0 = textOutline;
+    textOutline = function (t, x, y) {
+      try {
+        const k = V.extra(), f = ctx.font || '';
+        if (k !== 1 && /^(600 18px|900 56px)/.test(f) && Math.abs(ctx.getTransform().a / ((typeof cv !== 'undefined' && cv.width) ? cv.width / W : 1) - CZ()) < 0.02) {
+          ctx.save(); ctx.translate(x, y); ctx.scale(1 / k, 1 / k); ctx.translate(-x, -y);
+          try { return to0.apply(this, arguments); } finally { ctx.restore(); }
+        }
+      } catch (e) {}
+      return to0.apply(this, arguments);
+    };
+  }
+})();
+// 预览（只看效果，不改数据）：?hmkobj=0.7 把天剑集市的建筑 / 摊位 / 物件按各自脚底缩小，地面底图不动；碰撞不变。
+(() => {
+  const k = parseFloat(new URLSearchParams(location.search).get('hmkobj'));
+  if (!(k > 0.3 && k < 1.5) || !window.R779Maps) return;
+  const p0 = R779Maps.paint;
+  R779Maps.paint = function (c, o, x = o.x, y = o.y, w = o.w, h = o.h) {
+    if (world.mapName !== 'tj_market' || !o || o.flat || w > 1600) return p0.call(this, c, o, x, y, w, h);
+    const foot = o.sy != null ? o.sy : y + h, cx = x + w / 2, nw = w * k, nh = h * k;
+    return p0.call(this, c, o, cx - nw / 2, y + (foot - y) - (foot - y) * k, nw, nh);
+  };
+})();

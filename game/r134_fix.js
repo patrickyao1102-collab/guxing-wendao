@@ -129,7 +129,7 @@
   const phaseB = () => !!F().ch1_free;
   tileSetMap = (orig => function (name) {
     const prev = world.mapName, f = F();
-    const block = name === 'tj_front' && phaseB() && !f.ch1_hunt_done && prev && prev !== 'tj_front';
+    const block = name === 'tj_front' && phaseB() && !f.ch1_hunt_done && prev && prev !== 'tj_front' && !window.ZX2_ON;   // 12-19 主线两支线：兽火改可选
     if (!block) return orig.apply(this, arguments);
     f.ch1_free = 0;   // 让早期的「三日已到」弹窗这一次不出来
     let r; try { r = orig.apply(this, arguments); } finally { f.ch1_free = 1; }

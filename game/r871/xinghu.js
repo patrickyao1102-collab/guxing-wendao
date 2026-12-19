@@ -15,6 +15,7 @@
   const url = f => encodeURI(ROOT + f) + VER;
   const isFx = id => id >= 101 && id <= 199;
   const NIGHT_IDS = new Set([207, 208]);
+  const SKY_NIGHT = 'rgb(84,106,196)';   // 12-19 夜里云海压色（Codex 补出星湖夜云海地块后改成换图）
 
   // ---- 12-19 人物与建筑比例：作者「人和建筑比例不协调，星亭/栏杆/灯/巨剑太大、人太小」。以后山崖顶为准实测（报告：_claude_tmp/智能体_1219/星湖剑坪比例/报告.md）：
   //      同一个叶孤星，本图的栏杆/宫灯/台阶/地砖相对人物比后山大约 VIEW 倍 → 人物相对地图放大 VIEW 倍。
@@ -79,12 +80,13 @@
     const segs = [];   // {kind:'still'|'fx', ls:[]}
     const objs = [], late = [];
     const sobs = [];   // 已出现的 sy 物件（判断后面无 sy 的花草压在谁身上）
-    let nightLayers = [];
+    let nightLayers = [], sky = null;
     // R874 星阙旗：撤下旧 032 剑幡这两处实例，换成 24fps 新旗（r874/xingque.js）
     const XQ = window.R874 ? R874.drops(ID) : new Set();
     layers.forEach((l, i) => {
       if (l.id === 32 && XQ.has(l.inst)) return;
       if (NIGHT_IDS.has(l.id)) { nightLayers.push(l); return; }
+      if (i === 0 && l.id === 4 && l.repeat && !l.mask) { sky = l; return; }   // 云海底层不烘进地面：运行时平铺，夜里单独压成月下蓝（见 ground）
       if (firstSy < 0 || i < firstSy) {
         const kind = isFx(l.id) ? 'fx' : 'still', last = segs[segs.length - 1];
         if (last && last.kind === kind) last.ls.push(l); else segs.push({ kind, ls: [l] });
@@ -123,7 +125,9 @@
       await new Promise(r => setTimeout(r, 0));   // 让出主线程，进图动画不卡死
     }
     // 1 倍合成底图（小地图、人物取地面亮度等旧代码按地图原尺寸读它，必须与地图同尺寸）
-    { const mc = canvas(W, H), m = mc.getContext('2d'); for (const p of plan) if (p.still) m.drawImage(images[p.still], p.x, p.y, p.w, p.h); images.mini = mc; }
+    const drawSky = c => { if (!sky) return; const im = images.sky; if (!im) return; for (let y = 0; y < H; y += sky.h) for (let x = 0; x < W; x += sky.w) c.drawImage(im, x, y, sky.w, sky.h); };
+    if (sky) images.sky = imgs[sky.id];
+    { const mc = canvas(W, H), m = mc.getContext('2d'); drawSky(m); for (const p of plan) if (p.still) m.drawImage(images[p.still], p.x, p.y, p.w, p.h); images.mini = mc; }
     // 物件：每件单独一张小画布（含 shear/flip），2 倍清晰度
     const objects = objs.map((o, j) => {
       const l = o.l, b = box(l), cv = canvas(b.w * K, b.h * K);
@@ -155,6 +159,8 @@
       K, plan, night,
       ground(t) {
         const kn = kNight(), sm = ctx.imageSmoothingQuality; ctx.imageSmoothingQuality = 'high';
+        // 12-19 开局夜景：云海只有白昼原画（白云蓝天），夜里整片压成和四象剑坪 008「月下远岫」接近的月下深蓝；只压云海这一层，地面/灯/水另有 207/208/107/108 夜层
+        if (sky) { drawSky(ctx); if (kn) { ctx.save(); ctx.globalAlpha = kn; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = SKY_NIGHT; ctx.fillRect(0, 0, W, H); ctx.restore(); } }
         if (xq.length) R874.tick(xq, t);
         for (const p of plan) {
           if (p.still) ctx.drawImage(images[p.still], p.x, p.y, p.w, p.h);

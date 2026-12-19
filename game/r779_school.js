@@ -22,16 +22,20 @@
     await showPanel('传功 · '+name[w],[SKT.nodeOf(w,id).short+'  一重 → 二重','!初授免费 · 未消耗剑诀']);
     return true;
   }
+  // R1219 传功堂：长老原台词集中在这里，选项条和传功堂共用
+  const ORIGIN='演武广场东口进集市，点左上角地图找典籍阁。剑诀·卷二首册一百二十灵石。';
+  const HEAD=()=>f().r779_lesson?'以卷升重，免收灵石':'点星或群星，初授共享一次免费';
   let teaching=false;
   async function talk(){
     if(teaching)return true;
     if(!f().ch2_hall){await say('传功长老','大殿议事，弟子在集结处候命即可。');return true;}
+    if(window.R1219CG?.on?.()){teaching=true;try{await R1219CG.open();return true;}finally{teaching=false;}}   // R1219：直接打开传功堂（?cg1219off 退回下面的选项条）
     teaching=true;
     try{
       const people=students();
-      const pick=await choose(f().r779_lesson?'传功长老 · 以卷升重，免收灵石':'传功长老 · 点星或群星，初授共享一次免费',
+      const pick=await choose('传功长老 · '+HEAD(),
         [...people.map(w=>name[w]+' · 天剑诀'),'问剑谱出处','告辞']);
-      if(pick===people.length)await say('传功长老','演武广场东口进集市，点左上角地图找典籍阁。剑诀·卷二首册一百二十灵石。');
+      if(pick===people.length)await say('传功长老',ORIGIN);
       const w=people[pick]; if(!w)return true;
       const ids=classes[w],rows=ids.map(id=>lesson(w,id));
       const i=await choose(name[w]+' · 传功升重',[...rows.map(r=>r.title),'暂不修习']);
@@ -45,7 +49,7 @@
     elder.talk=talk;elder.random=false;elder.wander=false;
     elder.mark=()=>!!f().ch2_hall&&!f().r779_lesson;
   }
-  window.R779School={talk,lesson,students};
+  window.R779School={talk,lesson,students,teach,classes,originLine:ORIGIN,headline:HEAD};
 
   // 天璇是群攻。用本次真实扣过血的目标集合追踪，限定孤星的下一次行动。
   const oldApply=applyDamage;

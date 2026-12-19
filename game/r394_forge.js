@@ -403,7 +403,7 @@
     btn(weaponTab(1),'昼夜轮',wheel?'p':'n',24);
     if(id){
       itemIcon(id,334,302,62);
-      center((wheel?'洛尘 · 本命兵器':S.hero.equip.weapon===id?'叶孤星 · 已佩戴':'行囊中')+'　强化 +'+G.refLv(id),334,392,22);
+      center((wheel?'洛尘 · 本命兵器':S.hero.equip.weapon===id?'叶孤星 · 已佩戴':'行囊中')+'　'+realm(prev)+'境 '+((prev-1)*10+1)+'–'+(prev*10)+' 级　强化 +'+G.refLv(id),334,392,22);   // R1219ADV：写明当前阶
       center('副属性 '+G.linesOf(id).length+' / 5　　镶嵌 '+G.gemsOf(id).filter(Boolean).length+' / '+G.socksOf(id),334,431,20,C.sub);
       if(wheel){
         const holes = R818.slots();

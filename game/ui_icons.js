@@ -13,7 +13,9 @@
   // 战斗技能 id → 图标名（id 和图标名不一样的几个）
   const ALIAS = { pojun: 'tianxuan', tanlang: 'zhuihun', xz_lv1: 'qingxin', xz_lv2: 'qingxin', xz_lv3: 'qingxin', xz_lv4: 'qingxin', xz_lv5: 'qingxin', xz_lv6: 'qingxin', xz_lv7: 'qingxin' };   // R94：夺魄等 17 招已有正式图标（skills_r94.webp），不再借图
   window.UI_ICONS = {
-    key: id => (id in ALIAS ? ALIAS[id] : id),
+    // R1219（作者 12-19：「云霆九天神雷的图标怎么没了」）：战斗「秘传」列表里必杀那一行的招式 id 是通用的 'ult'，图集里没有这一格 → 只画了通用卷轴。
+    //   按当前出手的人换成他自己的必杀图标：云霆 → 九天神雷（jiutian），林雪 → 大雪纷飞（daxue）。
+    key: id => { if (id === 'ult') { try { const P = typeof battle !== 'undefined' && battle && battle.P, u = P && P.ally && typeof PARTY_DB !== 'undefined' && PARTY_DB[P.ally] && PARTY_DB[P.ally].ult; if (u && (u in MAP || u in MAP2)) return u; } catch (e) {} } return id in ALIAS ? ALIAS[id] : id; },
     has: k => (ok && k in MAP) || (ok2 && k in MAP2) || !!EXTRA[k],
     // 以圆徽章半径 r 画在 (x,y)；dim=锁定时压暗去色
     draw(k, x, y, r, dim) { if (EXTRA[k]) { const c = ctx, sz = 2 * r * 512 / 470; c.save(); if (dim) c.filter = 'grayscale(.85) brightness(.55)'; c.drawImage(EXTRA[k], x - sz / 2, y - sz / 2, sz, sz); c.restore(); return true; }

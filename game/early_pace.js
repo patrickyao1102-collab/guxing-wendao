@@ -119,7 +119,7 @@
 
   // ---------- 自由期任务提示 ----------
   function setQuest() {
-    const f = F();
+    const f = F(); if (window.ZX2_QUEST) { S.quest = ZX2_QUEST(); return; }   // 12-19 主线两支线
     S.quest = '三日后修为检测：' + (f.ch1_hunt_done ? '前往演武广场测灵碑（木人切磋可选）' : '后山历练（击败一团兽火）');
   }
 
@@ -135,7 +135,7 @@
     await say('星旋', '院子里我也给你留了几个星影木人，随时能打。');
     await say('叶孤星', '行。练够了，就去演武广场。');
     setQuest(); world.locked = false;
-    toast('自由行动：出门北上云海大亭 → 后山打兽火；院里木人可切磋；往南过竹林就是演武广场', 4200);
+    toast(window.ZX2_ON ? '自由行动：宗门内到处转一转，任意完成 2 个支线（头顶有「！」的人）；后山兽火、院里木人可选' : '自由行动：出门北上云海大亭 → 后山打兽火；院里木人可切磋；往南过竹林就是演武广场', 4200);
   };
 
   // ---------- 演武广场 = 测灵碑剧情入口 ----------
@@ -144,7 +144,7 @@
   tileSetMap = function (name, c, r, face) {
     const prev = world.mapName;
     const out = _tsm2.apply(this, arguments);
-    if (name === 'tj_front' && phaseB() && !gateBusy && prev && prev !== 'tj_front') {
+    if (name === 'tj_front' && phaseB() && !gateBusy && prev && prev !== 'tj_front' && !(window.ZX2_ON && ZX2_ON())) {   // 12-19：没完成 2 个支线前不弹测灵碑
       gateBusy = true;
       setTimeout(async () => {
         try {

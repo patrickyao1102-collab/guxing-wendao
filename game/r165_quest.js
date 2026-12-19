@@ -27,7 +27,7 @@
     // 作者 11-10：没有「xx：」前缀的任务，标题不再硬截前 8 个字加省略号（和下面的摘要重复、还被截断）→ 标题写「当前目标」，整句放摘要里折行显示
     const i = q.search(/[：:]/); const pre = i > 0 && i <= 12 ? q.slice(0, i).trim() : ''; const title = pre || '当前目标', obj = pre ? q.slice(i + 1).trim() : q;
     let dest = '';
-    try { const R = window.QUEST_ROUTE && QUEST_ROUTE.RULES; const r = R && R.find(([re]) => re.test(q)); const g = r && r[1](); if (g && g.map) dest = shortMap(g.map); } catch (e) {}
+    try { const R = window.QUEST_ROUTE && QUEST_ROUTE.RULES; const r = R && R.find(([re]) => re.test(q)); const g = r && r[1](); if (g && g.destLabel) dest = g.destLabel; else if (g && g.map) dest = shortMap(g.map); } catch (e) {}
     return { title, summary: obj, objective: obj, destination: dest };
   }
   function sideModel() {

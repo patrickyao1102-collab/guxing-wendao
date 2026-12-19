@@ -174,8 +174,37 @@
 
   // ======================== ④ 剧情提示：卷轴 → F 通告框 ========================
   const R208WANT = p => /星旋|玉佩|传音|黑玉|吞噬之力|封印/.test(String(p.title || '')) && !/领悟/.test(String(p.title || ''));
-  const noteFor = p => !!p && !p.eqp && on('note') && has(...NOTE) && !/江湖传闻/.test(String(p.title || '')) && !R208WANT(p);
+  // 12-19 进阶等级：作者「书卷 / 云纹那类框只给江湖传闻用，其余提示一律乌木描金」→ F 通告框（白底云纹）换成 R440 / R505 乌木描金：
+  //   r505ui 的 panel（九宫格，叠两层免得底下地图字透出来）+ panel_title（标题签）+ divider（分隔线）+ confirm_yes（确定钮），都是 Codex 手绘透明原件（2 倍图），
+  //   不用代码画框和光；字用浅米白 / 淡金。乌木件没到齐时照旧画 F 白框。
+  const EB = {}; ['panel', 'panel_title', 'divider', 'confirm_yes'].forEach(k => { const im = new Image(); im.onload = () => { EB[k] = im; }; im.src = 'r505ui/' + k + '.webp?v=1'; });
+  const ebReady = () => !!(EB.panel && EB.panel_title && EB.divider && EB.confirm_yes);
+  function ebNine(im, x, y, w, h, L, T, R, B) { const SX = [0, L, im.width - R, im.width], SY = [0, T, im.height - B, im.height], DX = [x, x + L / 2, x + w - R / 2, x + w], DY = [y, y + T / 2, y + h - B / 2, y + h];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const sw = SX[i + 1] - SX[i], sh = SY[j + 1] - SY[j], dw = DX[i + 1] - DX[i], dh = DY[j + 1] - DY[j]; if (sw > 0 && sh > 0 && dw > 0 && dh > 0) ctx.drawImage(im, SX[i], SY[j], sw, sh, DX[i], DY[j], dw, dh); } }
+  function ebThree(im, L, R, x, y, w, h) { const l = L / 2, r = R / 2; ctx.drawImage(im, 0, 0, L, im.height, x, y, l, h); ctx.drawImage(im, L, 0, im.width - L - R, im.height, x + l, y, Math.max(1, w - l - r), h); ctx.drawImage(im, im.width - R, 0, R, im.height, x + w - r, y, r, h); }
+  const EBC = { title: '#F8E8BC', body: '#F5ECD9', hl: '#FFE6B0', note: '#CDBFA6', btn: '#FFE9B0' };
+  function drawEbony(p, k) {
+    const HEAD = '"GuxingDF",' + BRUSH, BODY = '"GuxingWKB",' + FONT;
+    const lines = p.lines || [], lh = 46, n = lines.length, w = 780, h = Math.max(300, 224 + n * lh), x = (W - w) / 2, y = Math.max(56, (H - h) / 2 + 14);
+    const out = (s, cx, cy, font, col) => { ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (typeof textOutline === 'function') textOutline(s, cx, cy, col, 'rgba(0,0,0,.6)', 3); else { ctx.fillStyle = col; ctx.fillText(s, cx, cy); } };
+    ctx.save(); ctx.fillStyle = `rgba(6,4,2,${.5 * k})`; ctx.fillRect(0, 0, W, H);
+    ctx.translate(W / 2, H / 2); const z = (.92 + .08 * k) * Math.min(1, (H - 8) / (h + 60)); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2); ctx.globalAlpha = k;
+    ebNine(EB.panel, x, y, w, h, 96, 82, 96, 82); ebNine(EB.panel, x, y, w, h, 96, 82, 96, 82);
+    const title = String(p.title || ''); ctx.font = '32px ' + HEAD; const tw = Math.max(240, ctx.measureText(title).width + 120), th = 54;
+    ebThree(EB.panel_title, 48, 48, W / 2 - tw / 2, y - th / 2 + 2, tw, th);
+    out(title, W / 2, y + 3, fitFont(title, '#px ' + HEAD, 32, tw - 80, 20), EBC.title);
+    const y0 = y + 84 + Math.max(0, (h - 224 - n * lh) / 2);
+    lines.forEach((l, i) => { const hl = l.startsWith('!'), s = hl ? l.slice(1) : l, nt = /^[（(].*[）)]$/.test(s), cy = y0 + i * lh;
+      if (hl) out(s, W / 2, cy, fitFont(s, `700 #px ${BODY}`, 30, w - 130, 16), EBC.hl);
+      else if (nt) out(s, W / 2, cy, fitFont(s, `500 #px ${BODY}`, 22, w - 130, 14), EBC.note);
+      else out(s, W / 2, cy, fitFont(s, `500 #px ${BODY}`, 26, w - 130, 15), EBC.body); });
+    if (p.t > .3) ctx.drawImage(EB.divider, W / 2 - 160, y + h - 120, 320, 11);
+    { const bw = 188, bh = 76, by = y + h - 62; ctx.drawImage(EB.confirm_yes, W / 2 - bw / 2, by - bh / 2, bw, bh); out('确　定', W / 2 + 2, by + 1, `600 28px ${BODY}`, EBC.btn); }
+    ctx.restore(); return true;
+  }
+  const noteFor = p => !!p && !p.eqp && on('note') && (ebReady() || has(...NOTE)) && !/江湖传闻/.test(String(p.title || '')) && !R208WANT(p);
   function drawNote(p, k) {
+    if (ebReady()) return drawEbony(p, k);
     const lines = p.lines || [], lh = 42, n = lines.length, bt = /突破|境界/.test(String(p.title || ''));
     const h = Math.max(300, 215 + n * lh), x = 290, w = 700, y = Math.max(70, (H - h) / 2 + 26);
     ctx.save(); ctx.fillStyle = `rgba(5,7,13,${.5 * k})`; ctx.fillRect(0, 0, W, H);

@@ -41,13 +41,26 @@
   }
   const gold='#ffe8ae', ink='#362619', umber='#75411d', red='#983623';
   function text(s,x,y,size,col=ink,align='center',width=300,font='"GuxingWKB",'+FONT){
-    ctx.font='600 '+size+'px '+font; ctx.textBaseline='middle';ctx.textAlign=align;
+    // 集市排查1219：放不下时先把字号缩小（最多到 8 成），再不行才横向压；原来直接压扁，长书名挤成一团
+    ctx.font='600 '+size+'px '+font;
+    const w0=ctx.measureText(String(s)).width;
+    if(w0>width){size=Math.max(size*.8,size*width/w0);ctx.font='600 '+size+'px '+font;}
+    ctx.textBaseline='middle';ctx.textAlign=align;
     ctx.fillStyle=col;ctx.fillText(String(s),x,y,width);
+  }
+  // 集市排查1219：格子里的货名放不下就分两行（优先在》或·后断开），不压扁
+  function nameFit(s,x,y,col){
+    s=String(s);
+    for(const z of [19,18,17,16,15,14]){ctx.font='600 '+z+'px "GuxingWKB",'+FONT;if(ctx.measureText(s).width<=103)return text(s,x,y,z,col,'left',103);}
+    let k=s.indexOf('》')+1;
+    if(k<2||k>s.length-1)k=Math.ceil(s.length/2);
+    text(s.slice(0,k),x,y-9,15,col,'left',103);text(s.slice(k),x,y+9,15,col,'left',103);
   }
   function paragraph(s,cx,y,max,lines,size){
     ctx.font='600 '+size+'px "GuxingWKB",'+FONT;const parts=[''];
-    for(const c of String(s).replace(/\s+/g,' ')){
-      if(ctx.measureText(parts.at(-1)+c).width>max)parts.push('');
+    // 集市排查1219：数字/百分号连成一块不拆行（原来「340%」会断成「34」「0%」），标点不放行首
+    for(const c of String(s).replace(/\s+/g,' ').match(/[0-9.%+~～\-]+|[\s\S]/g)||[]){
+      if(ctx.measureText(parts.at(-1)+c).width>max&&parts.at(-1)&&!/^[，。、；：！？）》」]/.test(c))parts.push('');
       parts[parts.length-1]+=c;
     }
     parts.slice(0,lines).forEach((s,i)=>text(i===lines-1&&parts.length>lines?s.slice(0,-1)+'…':s,cx,y+i*(size+6),size,ink,'center',max));
@@ -84,7 +97,7 @@
         const [x,y]=rect(i),on=id===u.sel,it=ITEM_DB[id],price=api.priceOf(id),poor=!api.maxQty(id);
         drawArt(on?'slot_selected':poor?'slot_disabled':'slot_normal',rect(i,true));
         itemIcon(id,x+45,y+40,30);
-        text(api.shortName(it.name),x+91,y+26,19,on?gold:ink,'left',103);
+        nameFit(api.shortName(it.name),x+91,y+26,on?gold:ink);
         drawArt('currency',[x+90,y+45,16,18]);
         const extra=sell?' ×'+api.have(id):it.xs?' +'+it.xs+'赏':'';
         text((!sell&&!price&&!it.xs?'领 取':price)+extra,x+110,y+55,17,on?gold:poor?red:umber,'left',86);

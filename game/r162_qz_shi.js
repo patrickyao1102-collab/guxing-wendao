@@ -13,7 +13,7 @@
   const F = () => (S.flags = S.flags || {});
   const now = () => performance.now() / 1000;
   const QZ = m => /^qingzhu_|^tj_room$/.test(m || '');
-  const TJZ = m => /^qingzhu_/.test(m || '') || /^tj_(shanmen|yunjie|front|market|hall|library|scripture|forbidden|houshan|room|plaza)$/.test(m || '');   // 天剑宗：天剑山门往里（下山的松风林道不算）
+  const TJZ = m => /^qingzhu_/.test(m || '') || /^tj_life_/.test(m || '') || /^tj_(shanmen|yunjie|front|market|hall|library|scripture|forbidden|houshan|room|plaza)$/.test(m || '');   // 天剑宗：天剑山门往里（下山的松风林道不算）
   const night = () => { try { return window.TOD ? TOD() === 'night' : false; } catch (e) { return false; } };
   const pick = l => l[Math.floor(Math.random() * l.length)];
   const URL = n => (window.R162_ASSETS && R162_ASSETS[n]) || ('r162/' + n);
@@ -1405,16 +1405,16 @@
   }
   // 作者 11-08：「青竹小记翻不开」——原来的点选框落在书桌前面的地板上（名字和书画在上面，点上去点不到）。
   //   改成：就用书桌上原本摊开的那本书（世界坐标约 786–871 × 443–480），点选框正好罩住它；书会发光，有新东西时更亮、往上飘光点。
-  const BKC = [829, 461];
+  const BKC = [828, 489], BKS = .75;   // R1219：书案按 0.75 缩小（r1219desk），书落到 (828,489)，光晕跟着缩
   const bookNews = () => { const f = F(); return Object.keys(f.qz_ev || {}).length + SECRETS.filter(e => hidSeen(e.id)).length + Object.keys(Q()).length; };
   const bookNew = () => { const f = F(); return !f.qz_book_open || bookNews() > (f.qz_book_seen || 0); };
-  { const R = TMAPS.tj_room; R.npcs = R.npcs || []; const [c, r] = P(BKC[0], 486);
+  { const R = TMAPS.tj_room; R.npcs = R.npcs || []; const [c, r] = P(BKC[0], 508);
     R.npcs.push({ key: 'none', name: '青竹小记', c, r, h: 76, hidden: true, wander: false, q162book: 1,
       talk: async () => { const f = F(); f.qz_book_open = 1; f.qz_book_seen = bookNews(); await openBook(); } }); }
   if (typeof tileAmbientHigh === 'function') tileAmbientHigh = (o => function () {
     o.apply(this, arguments);
     try { if (world.mapName !== 'tj_room' || BOOK) return; const t = now(), nw = bookNew(), k = nw ? 1.1 : .85, [x, y] = BKC, pu = .8 + .2 * Math.sin(t * (nw ? 3 : 1.6));
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y); ctx.scale(BKS, BKS); ctx.translate(-x, -y);
       // 书四周一圈暖光（落在桌面木头上看得出来），书页上一层柔亮
       ctx.save(); ctx.translate(x, y); ctx.scale(1, .55); let g = ctx.createRadialGradient(0, 0, 20, 0, 0, 120); g.addColorStop(0, `rgba(255,214,130,${.5 * k * pu})`); g.addColorStop(.5, `rgba(255,186,90,${.2 * k * pu})`); g.addColorStop(1, 'rgba(255,180,90,0)'); ctx.fillStyle = g; ctx.fillRect(-120, -120, 240, 240); ctx.restore();
       g = ctx.createRadialGradient(x, y - 2, 0, x, y - 2, 46); g.addColorStop(0, `rgba(255,236,180,${.4 * k * pu})`); g.addColorStop(1, 'rgba(255,230,170,0)'); ctx.fillStyle = g; ctx.fillRect(x - 50, y - 50, 100, 100);

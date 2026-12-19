@@ -23,8 +23,8 @@
   function mainItem() {
     const q = String(S.quest || ''); if (!q || (window.ML_ACTIVE && ML_ACTIVE())) return null;   /* 主线案《名录》办着的时候，它就是主线 */
     const i = q.search(/[：:]/), pre = i > 0 && i <= 12 ? q.slice(0, i).trim() : '', step = pre ? q.slice(i + 1).trim() : q;
-    let map = ''; try { const RU = window.QUEST_ROUTE && QUEST_ROUTE.RULES, r = RU && RU.find(([re]) => re.test(q)), g = r && r[1](); if (g && g.map) map = g.map; } catch (e) {}
-    return { id: '__main', kind: 'main', name: pre || '主线', status: 'doing', step, map, where: map ? mapTitle(map) : '', region: REG(map), reward: '', desc: typeof CHAP === 'function' ? CHAP() : '', notes: [] };
+    let map = '', dl = ''; try { const RU = window.QUEST_ROUTE && QUEST_ROUTE.RULES, r = RU && RU.find(([re]) => re.test(q)), g = r && r[1](); if (g && g.map) map = g.map; if (g && g.destLabel) dl = g.destLabel; } catch (e) {}   // 12-19 主线两支线：地点可由寻路规则指定（显示「天剑宗」）
+    return { id: '__main', kind: 'main', name: pre || '主线', status: 'doing', step, map, where: dl || (map ? mapTitle(map) : ''), region: REG(map), reward: '', desc: typeof CHAP === 'function' ? CHAP() : '', notes: [] };
   }
   function sideItem(q, s) {
     const Q = R(); s = s || { s: 0 };
@@ -45,6 +45,13 @@
     const where = status === 'doing' && map ? mapTitle(map) : q.where;
     return { id: q.id, kind: q.main ? 'main' : 'side', name: q.name, status, step, map, where: where || q.where || '', region: REG(map || q.giver[0]), reward: Q.RT(q) || '', desc: String(q.desc || '').replace(/\s*【证词本】[\s\S]*$/, ''), notes: (F()[NOTES[q.id] || q.notesKey] || []).slice(), giverWhere: q.where };
   }
+  // 12-19 作者：天剑宗阶段「可接」里列出玄天城 / 万妖塔的支线，那时根本去不了 → 发话人所在区域一张图都没去过的先不列（进过那片区域自然出现）。
+  //   区域：天剑宗一带始终算去过；青阳镇（qy_/lin_/qingyang）、黑风寨 hf_、玄天城 xt_、万妖塔 wyt_ 等按前缀成片算；认不出的按那张图本身。已接 / 进行中 / 已完成不受影响；悬赏榜同用这份列表。
+  const ZONE = [[/^(tj_|tj$|qingzhu|seal_|wbg_|tjb_)/, ''], [/^(qy_|lin_|qingyang)/, 'qy'], [/^hf_/, 'hf'], [/^xt_/, 'xt'], [/^wyt_/, 'wyt'], [/^ly_/, 'ly'], [/^(fn_|funiu)/, 'fn'], [/^m_([a-z]+)_/, null]];
+  const zoneOf = m => { m = String(m || ''); for (const [re, z] of ZONE) { const r = re.exec(m); if (r) return z === null ? 'm_' + r[1] : z; } return '=' + m; };
+  function reach(q) { const m = q && q.giver && q.giver[0]; if (!m) return true; const z = zoneOf(m); if (z === '') return true;
+    const V = F().visited || {}; if (z[0] === '=') return !!V[m] || world.mapName === m;
+    if (zoneOf(world.mapName) === z) return true; for (const k in V) if (V[k] && zoneOf(k) === z) return true; return false; }
   function all() {
     const Q = R(); if (!Q) return { doing: [], avail: [], done: [] };
     const st = Q.stOf(), here = REG(world.mapName), out = { doing: [], avail: [], done: [] };
@@ -58,7 +65,7 @@
     for (const q of Q.SQ) { const s = st[q.id];
       if (q.id === 'ml_case' && s && s.s === 1 && window.ML_ACTIVE && !ML_ACTIVE()) continue;
       const it = sideItem(q, s);
-      if (it.status === 'avail') { if (Q.avail(q)) out.avail.push(it); }
+      if (it.status === 'avail') { if (Q.avail(q) && reach(q)) out.avail.push(it); }
       else if (it.status === 'done') out.done.push(it); else out.doing.push(it); }
     const near = it => (it.region === here ? 0 : 1);
     out.doing.sort((a, b) => (a.kind === 'main' ? -9 : 0) - (b.kind === 'main' ? -9 : 0) || (a.status === 'ready' ? -1 : 0) - (b.status === 'ready' ? -1 : 0) || near(a) - near(b));
@@ -197,11 +204,11 @@
       ctx.font = fnt(18, 600); const sl = lines(it.step, 410, 2); sl.forEach((l, i) => txt(l, 708, y + (sl.length > 1 ? 41 + i * 23 : 51), 18, '#fff2d6', 600)); y += 96;
       if (it.where) { SEC('地点', 692, y); y += 34; img('ic_loc', 692, y, 22, 22); ctx.font = fnt(15.5); const wl = lines(it.where, 400); wl.forEach((l, i) => txt(l, 722, y + 12 + i * 22, 15.5, '#efe6d2')); y += wl.length * 22 + 6;
         if (it.kind === 'side' && it.giverWhere && it.giverWhere !== it.where) { txt('发话人在：' + it.giverWhere, 722, y + 8, 13.5, '#a9b3bd'); y += 26; } y += 6; }
-      const cells = []; if (R2.xs) cells.push(['cell_xs', 'ic_xs', '悬赏点 ' + R2.xs]); if (R2.gold) cells.push(['cell_stone', 'ic_stone', '灵石 ' + R2.gold]); if (R2.exp) cells.push(['cell_exp', '', '经验 +' + R2.exp]);
-      for (const [id, n] of R2.books) cells.push(['cell_book', bookIc(id), inm(id) + (n > 1 ? ' ×' + n : '')]);
-      if (R2.other.length) cells.push(['cell_book', '', R2.other.map(([id, n]) => inm(id) + (n > 1 ? '×' + n : '')).join('、')]);
+      const cells = []; if (R2.xs) cells.push(['cell_xs', 'ic_xs', '悬赏点 ' + R2.xs, '$xs', R2.xs]); if (R2.gold) cells.push(['cell_stone', 'ic_stone', '灵石 ' + R2.gold, '$gold', R2.gold]); if (R2.exp) cells.push(['cell_exp', '', '经验 +' + R2.exp, '$exp', R2.exp]);
+      for (const [id, n] of R2.books) cells.push(['cell_book', bookIc(id), inm(id) + (n > 1 ? ' ×' + n : ''), id, n]);
+      if (R2.other.length) cells.push(['cell_book', '', R2.other.map(([id, n]) => inm(id) + (n > 1 ? '×' + n : '')).join('、'), R2.other[0][0], R2.other[0][1]]);
       if (cells.length) { SEC('奖励', 692, y); y += 33;
-        cells.forEach(([bg, ic, t], i) => { const x = 692 + (i % 2) * 220, yy = y + Math.floor(i / 2) * 64; img(bg, x, yy, 212, 56);
+        cells.forEach(([bg, ic, t, rid, rn], i) => { const x = 692 + (i % 2) * 220, yy = y + Math.floor(i / 2) * 64; img(bg, x, yy, 212, 56); rewHit(rid, rn, x, yy, 212, 56);
           if (ic === 'ic_stone') img(ic, x + 8, yy + 12, 32, 32); else if (ic) img(ic, x + 12, yy + 16, 24, 24);
           ctx.font = fnt(15.5); txt(ell(t, ic ? 156 : 186), x + (ic ? 46 : 16), yy + 29, 15.5, '#f2ead8'); });
         y += Math.ceil(cells.length / 2) * 64 + 10; }
@@ -254,9 +261,9 @@
       SECL('委托', 244); ctx.font = fnt(14.5); const dl = lines(it.desc || (q && q.goal) || it.step, 290, 2); dl.forEach((l, i) => txt(l, 900, 288 + i * 22, 14.5, DK));
       SECL('地点', 328); ctx.font = fnt(14.5); txt(ell((q && q.where) || it.where || it.giverWhere || '', 290), 900, 372, 14.5, DK);
       SECL('奖励', 396);
-      const rows = []; if (R2.xs) rows.push(['ic_xs', '悬赏点 ' + R2.xs]); if (R2.gold) rows.push(['ic_stone', '灵石 ' + R2.gold]); for (const [id, n] of R2.books) rows.push([bookIc(id), inm(id) + (n > 1 ? ' ×' + n : '')]);
-      if (rows.length < 3 && R2.exp) rows.push(['', '经验 +' + R2.exp]); if (rows.length < 3 && R2.other.length) rows.push(['', R2.other.map(([id, n]) => inm(id) + (n > 1 ? '×' + n : '')).join('、')]);
-      rows.slice(0, 3).forEach(([ic, t], i) => { const yy = 438 + i * 40; if (ic === 'ic_stone') img(ic, 898, yy - 4, 30, 30); else if (ic) img(ic, 900, yy, 24, 24); ctx.font = fnt(15); txt(ell(t, 230), 938, yy + 12, 15, DK); });
+      const rows = []; if (R2.xs) rows.push(['ic_xs', '悬赏点 ' + R2.xs, '$xs', R2.xs]); if (R2.gold) rows.push(['ic_stone', '灵石 ' + R2.gold, '$gold', R2.gold]); for (const [id, n] of R2.books) rows.push([bookIc(id), inm(id) + (n > 1 ? ' ×' + n : ''), id, n]);
+      if (rows.length < 3 && R2.exp) rows.push(['', '经验 +' + R2.exp, '$exp', R2.exp]); if (rows.length < 3 && R2.other.length) rows.push(['', R2.other.map(([id, n]) => inm(id) + (n > 1 ? '×' + n : '')).join('、'), R2.other[0][0], R2.other[0][1]]);
+      rows.slice(0, 3).forEach(([ic, t, rid, rn], i) => { const yy = 438 + i * 40; if (rid && window.REWTIP) QB.hits.push({ a: 'rew', rid, n: rn, r: [894, yy - 6, 270, 36] }); if (ic === 'ic_stone') img(ic, 898, yy - 4, 30, 30); else if (ic) img(ic, 900, yy, 24, 24); ctx.font = fnt(15); txt(ell(t, 230), 938, yy + 12, 15, DK); });
       img(pressed('go') ? 'jie_p' : 'jie', 890, 590, 168, 44); txt('揭 榜', 974, 612.5, 18, '#ffe3a3', 700, 'center'); QB.hits.push({ a: 'go', it, r: [890, 590, 168, 44] });
     } else txt(list.length ? '点一张榜文看详情' : '', 1040, 380, 15, SUB, 400, 'center');
     img(pressed('close2') ? 'back_p' : 'back', 1080, 590, 96, 40); txt('返回', 1128, 610.5, 16, '#ffe3a3', 700, 'center'); QB.hits.push({ a: 'close', k: 2, r: [1080, 590, 96, 40] });
@@ -341,10 +348,10 @@
   // R1219小修 Q3：问道录任务页的报酬改成物品格（格子暂用问道录乾坤袋同款格子，等 Codex 的物品格素材到了再换）
   function rewardCells(it, x0, IW, y0, P, setY) {
     const R2 = rw(it), cells = [];
-    if (R2.xs) cells.push({ ic: 'ic_xs', s: 26, name: '悬赏点 +' + R2.xs });
-    if (R2.gold) cells.push({ ic: 'ic_stone', s: 34, name: '灵石 +' + R2.gold });
-    if (R2.exp) cells.push({ t: '修为', name: '修为 +' + R2.exp });
-    for (const [id, n] of R2.books.concat(R2.other)) cells.push({ id, name: inm(id) + (n > 1 ? ' ×' + n : '') });
+    if (R2.xs) cells.push({ ic: 'ic_xs', s: 26, name: '悬赏点 +' + R2.xs, rid: '$xs', n: R2.xs });
+    if (R2.gold) cells.push({ ic: 'ic_stone', s: 34, name: '灵石 +' + R2.gold, rid: '$gold', n: R2.gold });
+    if (R2.exp) cells.push({ t: '修为', name: '修为 +' + R2.exp, rid: '$exp', n: R2.exp });
+    for (const [id, n] of R2.books.concat(R2.other)) cells.push({ id, name: inm(id) + (n > 1 ? ' ×' + n : ''), rid: id, n });
     if (!cells.length) return false;
     let y = y0; ctx.fillStyle = P.gold; ctx.font = fnt(15, 700); ctx.fillText('报酬', x0, y);
     if (R2.diff) { ctx.fillStyle = P.sub; ctx.font = fnt(13.5); ctx.fillText(String(R2.diff).replace(/[【】]/g, ''), x0 + 44, y + 1); }
@@ -355,10 +362,13 @@
       if (c.id && typeof ITEM_DB !== 'undefined' && ITEM_DB[c.id]) { ctx.save(); itemIcon(c.id, cx + CS / 2, cy + CS / 2, 23); ctx.restore(); }
       else if (c.ic) img(c.ic, cx + (CS - c.s) / 2, cy + (CS - c.s) / 2, c.s, c.s);
       else if (c.t) { ctx.save(); ctx.font = '22px ' + (typeof BRUSH !== 'undefined' ? BRUSH : FONT); ctx.textAlign = 'center'; ctx.fillStyle = P.gold; ctx.fillText(c.t, cx + CS / 2, cy + CS / 2 + 1); ctx.restore(); }
-      ctx.save(); ctx.font = fnt(13); ctx.textAlign = 'center'; ctx.fillStyle = P.text; ctx.fillText(ell(c.name, STEP - 6), cx + CS / 2, cy + CS + 13); ctx.restore(); });
+      ctx.save(); ctx.font = fnt(13); ctx.textAlign = 'center'; ctx.fillStyle = P.text; ctx.fillText(ell(c.name, STEP - 6), cx + CS / 2, cy + CS + 13); ctx.restore();
+      rewHit(c.rid, c.n, cx - 4, cy - 4, CS + 8, CS + 26); });   // 12-19：报酬格点一下看详情（r1219qrew/rewtip.js）
     y += Math.ceil(cells.length / per) * (CS + 32) + 10; setY(y); return true;
   }
   const K8q = () => window.R882?.on?.() ? window.R882 : null;   // R882 手绘部件（?r882off 退回）
+  // 12-19：报酬格登记成可点（只登记详情区里露出来的那部分）
+  function rewHit(rid, n, x, y, w, h) { if (!rid || !window.REWTIP) return; const D = QB.detail; if (D) { const y0 = Math.max(y, D[1]), y1 = Math.min(y + h, D[1] + D[3]); if (y1 - y0 < 12) return; y = y0; h = y1 - y0; } QB.hits.push({ a: 'rew', rid, n, r: [x, y, w, h] }); }
   const SEAL8 = { '主': 'main', '接': 'accept', '交': 'turnin' };
   function tag8(t, col, x, y, s) { const k = K8q(); if (!k) return tag(t, col, x, y, s); const z = s >= 28 ? 30 : 24, n = SEAL8[t];
     if (n && k.draw('q_seal_' + n + '_' + z, x, y, s, s)) return; if (k.draw('q_seal_' + (n || 'accept') + '_blank_' + z, x, y, s, s)) { ctx.save(); ctx.font = fnt(Math.round(s * .58), 800); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3dcaa'; ctx.fillText(t, x + s / 2, y + s / 2 + 1); ctx.restore(); return; } tag(t, col, x, y, s); }
@@ -428,6 +438,7 @@
     const t = input.tapped; if (t.key || !tapBook(t)) return o(); input.tapped = null;
   })(menuUpdate);
   function tapBook(t) { const h = QB.hits.find(h => inR(t.x, t.y, h.r)); if (!h) return false;
+    if (h.a === 'rew') { if (window.REWTIP) REWTIP.open(h.rid, { x: h.r[0], y: h.r[1], w: h.r[2], h: h.r[3] }, h.n); return true; }   // 12-19：报酬点开详情
     try { playSnd('ui_click'); } catch (e) {}
     press.k = h.a + (h.k || ''); press.t = performance.now();
     if (h.a === 'close') { setTimeout(closeSolo, 90); return true; }
@@ -457,7 +468,7 @@
     QB.solo = true; QB.mode = mode || 'book'; QB.title = title || ''; QB.filter = mode === 'board' ? 'avail' : 'doing'; QB.sel = null; QB.scroll = 0; QB.dscroll = 0;
     SOLO = { layer: { draw() { try { drawSolo(); } catch (e) { console.warn('R287 solo', e); } } }, hud0: S.hud, lock0: world.locked };
     S.hud = false; world.locked = true; S.overlay.push(SOLO.layer); input.tapped = null;
-    SOLO.up = e => { if (!SOLO) return; setTimeout(() => { input.tapped = null; }, 0); if (drag && drag.moved) return; let p; try { p = toLogical(e); } catch (er) { return; }
+    SOLO.up = e => { if (!SOLO) return; setTimeout(() => { input.tapped = null; }, 0); if (drag && drag.moved) return; if (window.REWTIP && REWTIP.busy()) return;   /* 12-19：详情弹层开着 / 刚点框外关掉，这一下不算点任务簿 */ let p; try { p = toLogical(e); } catch (er) { return; }
       if (inR(p.x, p.y, SOLO.close) || !inR(p.x, p.y, SOLO.bounds || [SB.x - 18, SB.y - 46, SB.w + 36, SB.h + 64])) { try { playSnd('ui_click'); } catch (e2) {} return closeSolo(); }
       tapBook(p); };
     setTimeout(() => { if (SOLO) cv.addEventListener('pointerup', SOLO.up); }, 120); }
