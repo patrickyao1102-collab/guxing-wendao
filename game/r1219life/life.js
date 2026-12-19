@@ -12,7 +12,7 @@
   'use strict';
   if (new URLSearchParams(location.search).has('life1219off')) return;
   if (typeof TMAPS === 'undefined' || typeof tileSetMap !== 'function') return;
-  const ROOT = 'r1219life/', VER = '?v=5';   // 12-20 R913d 枢纽去画死路人   // 12-20 R913c 弟子院枢纽（hub）+ R919 膳堂外院地面修缝   // R911 生活区纯地面（膳堂外院 yard、外门弟子院 court 日 / 夜）换新 — 12-20
+  const ROOT = 'r1219life/', VER = '?v=6';   // 12-20 R913d 枢纽去画死路人   // 12-20 R913c 弟子院枢纽（hub）+ R919 膳堂外院地面修缝   // R911 生活区纯地面（膳堂外院 yard、外门弟子院 court 日 / 夜）换新 — 12-20
   const F = () => (S.flags = S.flags || {});
   const CS = 32;
   let cur = null;   // 当前在哪张生活区图 { id, shi }
@@ -570,6 +570,7 @@
   drawBaked = function (o, now) {
     if (!o || !o.l1219) return _db.apply(this, arguments);
     const it = o.l1219, U = it.U, n = it.n;
+    if (it.k === 'L') { if (window.L933) L933.draw(ctx, it, U, it.ox); return; }
     if (it.k === 'p') {
       const im0 = pimg(it.id); if (!im0) return; const im = tinted('p_' + it.id, im0, n, it.tone || 0);
       const w = it.w * U, h = it.h * U, x = it.x * U + (it.ox || 0), y = it.y * U;
@@ -598,7 +599,7 @@
   tileDraw = (orig => function () {
     if (cur && world.map && world.map.T && world.mapName === cur.id) {
       const M = MAPS[cur.id], now = performance.now() / 1000, n = isNight();
-      const C = compose(M.s, hour(), now, n);
+      let C = compose(M.s, hour(), now, n); if (window.L933 && L933.on(cur.id)) C = L933.mix(cur.id, C, n);   // 12-20 R933 新图摆放件
       world.map.T.objs = C.items.map(it => { it.U = M.U; it.n = n; it.ox = M.ox || 0; const sy = (it.sy != null ? it.sy : it.y) * M.U; return { bk: true, l1219: it, x: it.x * M.U + it.ox - 200, y: it.y * M.U - 300, w: 400, h: 320, sy }; });
       fxList = C.fx;
     } else fxList = [];
