@@ -47,7 +47,7 @@
     const dt = Math.min(100, now - last); last = now;
     if (!(battle && battle.freeze)) OP.el += dt;
     const P = OP.P, e = tq(OP);
-    if (OP.vo && !OP.vo.used && OP.fx && OP.fx.t >= SK[OP.sk].rel - LEAD - SK[OP.sk].word * 1000) playHeld(OP.vo);
+    if (OP.vo && !OP.vo.used && OP.fx && OP.fx.t >= SK[OP.sk].rel - REL_MS - 100) playHeld(OP.vo);   // 作者 12-20 07:22：喊的时候人还没动作，不搭 → 喊招从起手第一个动作（沉肩）开始喊，「贪狼剑意」配蓄势，「绝影/追魂」落在出剑后冲刺
     if (OP.vo && !OP.vo.used && !OP.fx && OP.el > 1600) playHeld(OP.vo);
     if (P.pose === 'atk') OP.sawAtk = true;
     if (OP.fadeAt == null && e > N / FPS * 1000 && (OP.done || (OP.sawAtk && P.pose == null))) OP.fadeAt = OP.el;
