@@ -51,7 +51,7 @@
     if (live) return live.b;
     const L = await (await fetch(url(LAYOUT))).json();
     const D = TMAPS[ID], W = L.width, H = L.height;
-    if (W !== D.baked.w || H !== D.baked.h) throw Error('R871 四象尺寸不符');
+    if ((W !== D.baked.w && !(D.baked.r891 && W === 1894)) || H !== D.baked.h) throw Error('R871 四象尺寸不符');
     const mobile = window.R846Memory && R846Memory.mobile;
     const K = mobile ? 1.5 : 2;
     const A = L.assets, layers = L.layers;
