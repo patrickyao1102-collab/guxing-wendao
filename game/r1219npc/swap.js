@@ -16,8 +16,7 @@
     tj_library: [['借书的女弟子', 'H3']],
     tj_houshan: [['守夜弟子', 'D4'], ['练剑弟子甲', 'A3'], ['练剑弟子乙', 'H2']],
     tj_yunjie: [['观瀑的弟子', 'I6']],
-    qingzhu_upper_pavilion: [[n => n.forge && n.cx === 'spirit_swordsmith', 'D7'], ['看云海的师妹', 'H4']],
-    tj_market: [[n => n.forge && n.cx === 'spirit_swordsmith', 'D7']],   // 集市剑炉铺的铸剑师分身
+    qingzhu_upper_pavilion: [['看云海的师妹', 'H4']],   // 12-19 作者：铸剑师用回他原来的形象，不换铁匠图
     qingzhu_bamboo: [['扫竹叶的杂役', 'C3']],
   };
   // 演武广场：外门弟子、内门弟子原来站在祖师像台座上（被两把飞剑的光罩住），挪到台座前的地面上
