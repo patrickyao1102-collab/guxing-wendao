@@ -11,8 +11,9 @@
   'use strict';
   if (window.GX_RELEASE) return;
   // 12-20 07:30 作者：09 青岚袖、10 回澜袖也接进测试版对比 → 测试面板按钮依次切换 原版 / 06 行云 / 09 青岚袖 / 10 回澜袖（默认原版）
-  const KEY = 'walk_xy_var', VARS = [['', '原版'], ['06', '06 行云', 'r1224walk/xingyun_walk.webp?v=1'], ['09', '09 青岚袖', 'r1224walk/qinglan09_walk.webp?v=1'], ['10', '10 回澜袖', 'r1224walk/huilan10_walk.webp?v=1']];
-  let vk = ''; try { vk = localStorage.getItem(KEY) || (localStorage.getItem('walk_xingyun') === '1' ? '06' : ''); } catch (e) {}
+  const KEY = 'walk_xy_var', VARS = [['', '原版'], ['06', '06 行云', 'r1224walk/xingyun_walk.webp?v=1'], ['09', '09 青岚袖', 'r1224walk/qinglan09_walk.webp?v=1'], ['10', '10 回澜袖', 'r1224walk/huilan10_walk.webp?v=1'], ['11', '11 松肩', 'r1224walk/songjian11_walk.webp?v=1']];
+  // 作者 12-20 07:44：11 松肩「好很多了，接入」→ 测试版默认穿白袍正蓝时就走 11（测试面板可换回原版/别的版本）
+  const KEY2 = 'walk_xy_var2'; let vk = '11'; try { const v = localStorage.getItem(KEY2); if (v !== null) vk = v; } catch (e) {}
   if (!VARS.some(v => v[0] === vk)) vk = '';
   let on = !!vk;
   const im = new Image(); im.ok = false;
@@ -65,8 +66,8 @@
   };
   setTimeout(wrap, 0);
   let tries = 0; const keep = setInterval(() => { tries++; try { if (typeof WalkLab !== 'undefined' && WalkLab.draw && !WalkLab.draw.__xy && window.WALK8) wrap(); } catch (e) {} if (tries > 90) clearInterval(keep); }, 1000);
-  const setVar = k => { vk = k; on = !!vk; try { localStorage.setItem(KEY, vk); } catch (e) {} load(); };
-  const set = v => setVar(v ? (vk || '10') : '');
+  const setVar = k => { vk = k; on = !!vk; try { localStorage.setItem(KEY2, vk); } catch (e) {} load(); };
+  const set = v => setVar(v ? (vk || '11') : '');
   window.XINGYUN_WALK = { get on() { return on; }, get ready() { return im.ok; }, get hits() { return hits; }, get active() { return use('guxing'); }, set, img: im };
   (function addBtn(n) {
     const pan = document.getElementById('dbgPanel'); if (!pan) { if ((n || 0) < 40) setTimeout(() => addBtn((n || 0) + 1), 500); return; }
