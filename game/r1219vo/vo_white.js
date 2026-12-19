@@ -27,7 +27,7 @@
   ];
   function judge(src) {
     let s = String(src || ''); try { s = decodeURIComponent(s); } catch (e) {}
-    for (const [re, g, fn] of DIRS) { const m = s.match(re); if (m) return { gated: true, g, id: m[1], keep: ALL || (!!fn(m[1]) && !(window.VO_BLOCK && window.VO_BLOCK.has(m[1]))) }; }   // R1220：改了字的句子（VO_BLOCK）旧配音不播
+    for (const [re, g, fn] of DIRS) { const m = s.match(re); if (m) return { gated: true, g, id: m[1], keep: ALL || !!fn(m[1]) }; }
     return { gated: false, keep: true };
   }
   const log = [];

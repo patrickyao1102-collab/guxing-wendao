@@ -10,6 +10,8 @@
 // ③ 配音：按作者 12-19 规则，支线对话本来就不配音（vo_white 已关）；改了字的林雪主线台词，原来的配音编号放进 VO_BLOCK，不会再播旧音。
 (function () {
   if (typeof say !== 'function' || typeof TMAPS === 'undefined') return;
+  // 作者 12-20 05:42：Gemini 新台词全部打回，接回旧版——换字/插句/挡旧配音全部关掉，只保留①开放条件
+  const GEM_OFF = true;
   const F = () => (S.flags = S.flags || {});
   const LX_OK = window.XT_LX_OK = () => { const f = F(); return !!(f.ch4_clear || (f.ch4s || 0) >= 1); };
   // ---------------- ① 开放条件 ----------------
@@ -322,8 +324,8 @@
       if (ins && !depth && LX_OK() && inParty('linxue')) { depth++; try { for (const [w, t] of ins) { if (fixWho(w) === '云霆' && !inParty('yunting')) continue; await say(w, t); } } finally { depth--; } }
       return res; })(say);
     W._r1220 = 1; say = W; };
-  wrap();
+  if (!GEM_OFF) wrap();
   // ---------------- ③ 配音：改了字的句子，旧配音别再播 ----------------
-  try { const B = window.VO_BLOCK = window.VO_BLOCK || new Set(); for (const id of VOB) B.add(id); } catch (e) {}
+  if (!GEM_OFF) try { const B = window.VO_BLOCK = window.VO_BLOCK || new Set(); for (const id of VOB) B.add(id); } catch (e) {}
   window.R1220XT = { LATE, REPL, INS, VOB, LX_OK };
 })();
