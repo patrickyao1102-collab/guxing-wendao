@@ -38,7 +38,14 @@
   function kick() { if (rafOn) return; rafOn = true; last = performance.now(); requestAnimationFrame(tick); }
   function playHeld(h) { if (!h || h.used) return; h.used = true; try { h.a.currentTime = 0; h.a.play().catch(() => {}); } catch (e) {} }
   // 起手里的时刻（ms）：有光效时钟就用光效时钟；光效没起来（降级）就按真实时间估（头像约 950ms）
-  function tq(o) { const off = SK[o.sk].rel - REL_MS; return o.fx ? o.fx.t - off : o.el - 950 - off; }
+  // 作者 12-20 07:27：喊招比起手长 → 起手从光效一开始就动，多出来的时间垫在「立剑蓄势」里（剑上血光、指诀亮光来回明灭），出手仍对在光效出招点
+  const HOLD = o => o.fx ? Math.max(0, Math.min(1000, SK[o.sk].rel - REL_MS)) : 0;
+  function tq(o) { if (o.fx) return o.fx.t; const off = SK[o.sk].rel - REL_MS; return o.el - 950 - off; }
+  const PP = [17, 16, 15, 14, 15, 16];
+  function frameAt(t, H) { if (t < 0) return -1; const f = ms => Math.floor(ms * FPS / 1000);
+    if (t < 250) return f(t); if (t < 750) return Math.min(17, 6 + f(t - 250));
+    if (t < 750 + H) return PP[f(t - 750) % PP.length];
+    return Math.min(N - 1, 18 + f(t - 750 - H)); }
   function tick(now) {
     rafOn = false;
     // 喊招压住后，起手没接上（降级 / 换了出招），1.2 秒内补喊，不吞掉
@@ -47,10 +54,10 @@
     const dt = Math.min(100, now - last); last = now;
     if (!(battle && battle.freeze)) OP.el += dt;
     const P = OP.P, e = tq(OP);
-    if (OP.vo && !OP.vo.used && OP.fx && OP.fx.t >= SK[OP.sk].rel - REL_MS - 100) playHeld(OP.vo);   // 作者 12-20 07:22：喊的时候人还没动作，不搭 → 喊招从起手第一个动作（沉肩）开始喊，「贪狼剑意」配蓄势，「绝影/追魂」落在出剑后冲刺
+    if (OP.vo && !OP.vo.used && OP.fx && OP.fx.t >= Math.max(150, SK[OP.sk].rel - LEAD - SK[OP.sk].word * 1000)) playHeld(OP.vo);   // 起手已在动（蓄势中）时开喊，「绝影/追魂」两字咬在出手上   // 作者 12-20 07:22：喊的时候人还没动作，不搭 → 喊招从起手第一个动作（沉肩）开始喊，「贪狼剑意」配蓄势，「绝影/追魂」落在出剑后冲刺
     if (OP.vo && !OP.vo.used && !OP.fx && OP.el > 1600) playHeld(OP.vo);
     if (P.pose === 'atk') OP.sawAtk = true;
-    if (OP.fadeAt == null && e > N / FPS * 1000 && (OP.done || (OP.sawAtk && P.pose == null))) OP.fadeAt = OP.el;
+    if (OP.fadeAt == null && e > N / FPS * 1000 + HOLD(OP) && (OP.done || (OP.sawAtk && P.pose == null))) OP.fadeAt = OP.el;
     if (OP.fadeAt != null && OP.el - OP.fadeAt > 160) { if (OP.vo) playHeld(OP.vo); OP = null; return; }
     if (!battle || !P.alive) { if (OP.vo) playHeld(OP.vo); OP = null; return; }
     rafOn = true; requestAnimationFrame(tick);
@@ -59,7 +66,7 @@
     const vo = HELD && !HELD.used && HELD.sk === sk && performance.now() - HELD.at < 1500 ? HELD : null;
     OP = { P, sk, el: 0, fx: null, sawAtk: false, fadeAt: null, done: false, vo }; if (!rafOn) kick(); else last = performance.now();
   }
-  function frameOf(o) { const e = tq(o); if (e < 0) return -1; return Math.min(N - 1, Math.floor(e * FPS / 1000)); }
+  function frameOf(o) { return frameAt(tq(o), HOLD(o)); }
 
   function install() {
     const sprite = drawSprite;
