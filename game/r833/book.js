@@ -73,11 +73,15 @@ const oldLayout=menuLayout;
 menuLayout=function(){
  const m=S.menu;if(!m)return oldLayout();
  const tabs=MTABS.map((t,i)=>rect(14*scale,(123+i*62)*scale,150*scale,62*scale));
- const members=party().map((k,i)=>({...split(m)?local(29+114*i,625,112,75):rect(427+i*106,112,103,54),k}));
+ // R1219 物品详情点击（作者 12-19）：人物 / 装备 / 乾坤袋三页的换人按钮挪到左栏最上面的标题栏里（「装备」字样右边），不再压在装备、属性那一块
+ const n=party().length,hw=Math.min(120,330/Math.max(1,n));
+ const members=party().map((k,i)=>({...split(m)?rect(301+hw*i,99,hw,56):rect(427+i*106,112,103,54),k,top:split(m)}));
  return {tabs,close:rect(1164,18,102,67),members,body:m.tab===3?rect(164,164,1090,495):rect(171,115,1077,540),skin:rect(-10,-10,0,0)}
 };
 function portraits(m){
- for(const {k,x,y,w,h} of menuLayout().members){
+ const all=menuLayout().members;
+ for(const {k,x,y,w,h,top} of all){
+  if(top){headChip(m,k,x,y,w,h,all.length);continue}
   const [,a,b,z,im]=R.book.portraits[k],on=k===m.who,r=on?22:19,cx=x+26,cy=y+h/2;
   C.save();C.beginPath();C.arc(cx,cy,r,0,7);C.fillStyle='#211622';C.fill();
   const k8=K8()&&K8().img(on?'portrait_selected':'portrait_normal');
@@ -86,6 +90,16 @@ function portraits(m){
   const u=im.width*z;if(u)C.drawImage(im,im.width*a-u/2,im.height*b-u/2,u,u,cx-r,cy-r,r*2,r*2);
   C.restore();if(k8)K8().center(on?'portrait_selected':'portrait_normal',cx,cy,on?50:42,on?50:42);center(memberInfo(k).name,x+73,cy,15,on?gold:ink,48)
  }
+}
+// 顶上标题栏里的换人小牌：圆头像 + 名字（五人时只放头像，名字在左栏底下写着）；选中的金框
+function headChip(m,k,x,y,w,h,n){
+ const [,a,b,z,im]=R.book.portraits[k],on=k===m.who,r=on?18:16,cx=x+22,cy=y+h/2-2;
+ const k8=K8()&&K8().img(on?'portrait_selected':'portrait_normal');
+ C.save();C.beginPath();C.arc(cx,cy,r,0,7);C.fillStyle='#211622';C.fill();
+ if(!k8){C.lineWidth=on?2.5:1.5;C.strokeStyle=on?gold:line;if(on){C.shadowColor='#ffbd53';C.shadowBlur=8}C.stroke()}C.clip();
+ const u=im.width*z;if(u)C.drawImage(im,im.width*a-u/2,im.height*b-u/2,u,u,cx-r,cy-r,r*2,r*2);
+ C.restore();if(k8)K8().center(on?'portrait_selected':'portrait_normal',cx,cy,on?42:36,on?42:36);
+ if(n<5)text(memberInfo(k).name,cx+r+6,cy+1,n>3?14:16,on?gold:ink,'left',w-(r*2+12))
 }
 const percent=v=>+(100*(v||0)).toFixed(2)+'%';
 const eq=()=>R103_EQ.eqNow();
@@ -106,8 +120,8 @@ function itemCaption(id,label,x,y,size,col,width){
 }
 function stage(m,mi,fx){
  text(['人物','装备','乾坤袋'][m.tab]||'人物',66,96,m.tab===2?24:32,ink,'left',m.tab===2?64:75,brush); // R1219小修 B1：乾坤袋页写「乾坤袋」
- text(mi.name,205,96,30,ink,'left',128,brush);
- text((mi.lv||1)+' 级 · '+(mi.realm||realmOf(mi.lv||1)),375,97,19,gold,'left',198);
+ { const lvT=(mi.lv||1)+' 级 · '+(mi.realm||realmOf(mi.lv||1));C.save();C.font='600 20px '+kai;const lw=Math.min(300,C.measureText(lvT).width);C.font='400 30px '+brush;const nw=Math.min(150,C.measureText(mi.name).width);C.restore();
+   const x0=307-(nw+18+lw)/2;text(mi.name,x0,662,30,ink,'left',150,brush);text(lvT,x0+nw+18,663,20,gold,'left',300) } // R1219 物品详情点击：名字和等级挪到左栏底部（顶上让给换人按钮）
  if(m.who===R.LC)R.book.orbs(R.sum()); // R1219小修 E9：双珠画在立绘背后，不再挡脸和胸口
  const im=art[m.who],i=Object.keys(R.book.portraits).indexOf(m.who);
  if(im?.naturalWidth){
@@ -270,19 +284,19 @@ function wear(m,id,off){
  }
  sync(m);m.gearPage=0
 }
-function tip(m,id,worn=false){
+function tip(m,id,worn=false,anchor=null){
  if(id===R.ID)return R.book.open(m);
  const buttons=[{label:worn?'卸下':'换上',on:()=>wear(m,id,worn)}];
  if(G.socksOf(id))buttons.push({label:'镶嵌',on:()=>startInlay(m,id)});
  buttons.push({label:'关闭'});
- GEAR_TIP.open(id,{book833:true,cmp:worn?null:eq()[ITEM_DB[id].slot]||null,who:memberInfo(m.who).name,btns:buttons})
+ GEAR_TIP.open(id,{book833:true,anchor,cmp:worn?null:eq()[ITEM_DB[id].slot]||null,who:memberInfo(m.who).name,btns:buttons})
 }
 function filter(m,s){
  m.filter=s;m.gearPage=0;m.inlay=null;m.rWheel=false;
  if(s==='weapon'&&m.who===R.LC)R.book.open(m)
 }
 function equipment(m){
- for(const [s,[x,y]] of Object.entries(positions(m)))hot(x-60,y-42,120,112,()=>filter(m,s));
+ for(const [s,[x,y]] of Object.entries(positions(m)))hot(x-60,y-42,120,112,()=>{filter(m,s);const id=eq()[s];if(id&&id!==R.ID&&ITEM_DB[id]?.slot)tip(m,id,true,local(x-36,y-36,72,72))}); // R1219 物品详情点击：点已穿的装备格弹详情
  if(m.rWheel){R.book.detail(m,R.sum());return}
  if(m.inlay){inlay(m);return}
  const list=candidates(m),s=m.filter,cur=eq()[s];

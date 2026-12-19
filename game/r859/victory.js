@@ -164,25 +164,34 @@
     } catch (err) { console.warn('R859 draw', err); ctx.restore(); close(); return; }
     ctx.restore();
   }
-  function close() { const c = cur; cur = null; if (c) { c.base.width = c.base.height = 0; c.res(true); } }
-  if (typeof frameInner === 'function') frameInner = (o => function () { const r = o.apply(this, arguments); if (cur) { ctx.save(); ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); ctx.globalAlpha = 1; draw(); ctx.restore(); } return r; })(frameInner);
+  // R1219 物品详情点击（作者 12-19「战斗掉落的物品点一下能看详情」）：点掉落格弹详情（REWTIP → R477 乌木详情框；装备照旧整套属性），
+  //   点框外 / 再点一下 / 点「关闭」收起，收起那一下不算点结算页（不会顺手点到「确定」）
+  const slotR = i => ({ x: 748 + i * 112 - 42, y: 507 - 40, w: 84, h: 98 });
+  const tipBusy = () => !!(window.REWTIP && REWTIP.busy());
+  function dropTip(i) { const it = cur && cur.d.drops[PER * cur.page + i]; if (!it || !it.id || !window.REWTIP) return; try { REWTIP.open(it.id, slotR(i), it.n); } catch (e) { console.warn('R859 droptip', e); } }
+  function close() { const c = cur; cur = null; try { if (window.GEAR_TIP && GEAR_TIP.isOpen()) GEAR_TIP.close(); } catch (e) {} if (c) { c.base.width = c.base.height = 0; c.res(true); } }
+  if (typeof frameInner === 'function') frameInner = (o => function () { const r = o.apply(this, arguments); if (cur) { ctx.save(); ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); ctx.globalAlpha = 1; draw(); if (window.GEAR_TIP && GEAR_TIP.isOpen()) { ctx.globalAlpha = 1; GEAR_TIP.drawTop(); } ctx.restore(); } return r; })(frameInner);
+  if (window.GEAR_TIP) GEAR_TIP.late = () => !!cur;
   const hit = (x, y) => {
     if (!cur) return null;
     if (x >= 925 - 133 && x <= 925 + 133 && y >= 620 - 36 && y <= 620 + 36) return 'ok';
     if (cur.pages > 1 && y >= 511 - 30 && y <= 511 + 30) { if (Math.abs(x - 664) <= 30) return 'prev'; if (Math.abs(x - 1168) <= 30) return 'next'; }
+    const n = Math.min(PER, cur.d.drops.length - PER * cur.page);
+    for (let i = 0; i < n; i++) { const r = slotR(i); if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return 'drop' + i; }
     return null;
   };
   function act(a) {
     if (!cur || performance.now() - cur.t0 < 500 || !a) return;
+    if (a.startsWith('drop')) { dropTip(+a.slice(4)); return; }
     if (a === 'ok') { try { playSnd('ui_click'); } catch (e) {} close(); return; }
     const np = Math.max(0, Math.min(cur.pages - 1, cur.page + (a === 'next' ? 1 : -1)));
     if (np !== cur.page) { cur.page = np; try { playSnd('ui_click'); } catch (e) {} }
   }
   consumeTap = (o => function () { if (cur) { o(); return null; } return o(); })(consumeTap);
   if (typeof menuUpdate === 'function') menuUpdate = (o => function () { if (cur) { input.tapped = null; return; } return o.apply(this, arguments); })(menuUpdate);
-  cv.addEventListener('pointerup', e => { if (!cur) return; try { const p = toLogical(e); act(hit(p.x, p.y)); } catch (err) {} });
-  window.addEventListener('keydown', e => { if (!cur) return; if (e.key === ' ' || e.key === 'Enter') act('ok'); else if (e.key === 'ArrowRight') act('next'); else if (e.key === 'ArrowLeft') act('prev'); });
-  (function tick() { if (cur) { cur.pressed = input.down ? hit(input.x, input.y) : null; input.tapped = null; } requestAnimationFrame(tick); })();
+  cv.addEventListener('pointerup', e => { if (!cur || tipBusy()) return; try { const p = toLogical(e); act(hit(p.x, p.y)); } catch (err) {} });
+  window.addEventListener('keydown', e => { if (!cur || tipBusy()) return; if (e.key === ' ' || e.key === 'Enter') act('ok'); else if (e.key === 'ArrowRight') act('next'); else if (e.key === 'ArrowLeft') act('prev'); });
+  (function tick() { if (cur) { cur.pressed = input.down && !tipBusy() ? hit(input.x, input.y) : null; input.tapped = null; } requestAnimationFrame(tick); })();
 
   // 进游戏后空闲时先把界面图载好（不占开场加载），打第一场时就不用等
   setTimeout(() => { try { loadUI().catch(() => {}); } catch (e) {} }, 6000);

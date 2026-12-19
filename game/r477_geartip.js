@@ -327,7 +327,7 @@
   // 每一帧：开头清掉上一帧登记的格子；最后把弹框画在所有东西上面
   if (typeof frameInner === 'function') frameInner = (o => function () { HOT = []; REG = []; const r = o.apply(this, arguments);
     try { hoverTick(); } catch (e) {} if (TIP && TIP.o.peek === 'touch' && !PK) TIP = null;   // 11-29：悬停 / 按住看一眼
-    if (TIP) { try { drawModal(); } catch (e) { console.warn('R477 tip', e); TIP = null; } } return r; })(frameInner);
+    if (TIP && !(API.late && API.late())) { try { drawModal(); } catch (e) { console.warn('R477 tip', e); TIP = null; } } return r; })(frameInner);   // R1219 物品详情点击：战斗结算页开着时（API.late），框改由结算页画完后再画（drawTop），不被结算页盖住
 
   // =====================================================================================================
   // 五、行囊 · 背包页：点一件装备 → 弹详情框（换上 / 关闭）；下面那一条说明只写一句简介
@@ -343,5 +343,5 @@
     return r; })(menuUpdate);
   if (typeof drawBag === 'function') drawBag = (o => function () { API.briefOn = true; try { return o.apply(this, arguments); } finally { API.briefOn = false; } })(drawBag);
 
-  const API = window.GEAR_TIP = { advOf, advText, loreClean, open, close, isOpen: () => !!TIP, inline, brief, hot, hotClear, model, briefOn: false, COL, _hot: () => HOT, _sc: SC, _btns: () => TIP && LAST ? LAST.bs.map(b => ({ label: b.label, r: b.r })) : [] };   // _hot / _sc / _btns 给测试脚本看
+  const API = window.GEAR_TIP = { drawTop: () => { if (TIP) { try { drawModal(); } catch (e) { console.warn('R477 tip', e); TIP = null; } } }, late: null, advOf, advText, loreClean, open, close, isOpen: () => !!TIP, inline, brief, hot, hotClear, model, briefOn: false, COL, _hot: () => HOT, _sc: SC, _btns: () => TIP && LAST ? LAST.bs.map(b => ({ label: b.label, r: b.r })) : [] };   // _hot / _sc / _btns 给测试脚本看
 })();
