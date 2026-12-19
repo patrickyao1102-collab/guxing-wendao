@@ -41,7 +41,7 @@
   // 作者 12-20 07:27：喊招比起手长 → 起手从光效一开始就动，多出来的时间垫在「立剑蓄势」里（剑上血光、指诀亮光来回明灭），出手仍对在光效出招点
   const HOLD = o => o.fx ? Math.max(0, Math.min(1000, SK[o.sk].rel - REL_MS)) : 0;
   function tq(o) { if (o.fx) return o.fx.t; const off = SK[o.sk].rel - REL_MS; return o.el - 950 - off; }
-  const PP = [17, 16, 15, 14, 15, 16];
+  const PP = [17];   // 作者 12-20 07:56：蓄势时剑和手不能抖 → 定在第 17 帧不动（血光往上冒的循环帧等 Codex 手绘）
   function frameAt(t, H) { if (t < 0) return -1; const f = ms => Math.floor(ms * FPS / 1000);
     if (t < 250) return f(t); if (t < 750) return Math.min(17, 6 + f(t - 250));
     if (t < 750 + H) return PP[f(t - 750) % PP.length];
