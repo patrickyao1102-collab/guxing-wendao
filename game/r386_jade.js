@@ -311,10 +311,11 @@
   const HB = { x: 1066, y: 614, w: 88, h: 88 };
   const unlocked = () => !!(F().xlw_seen || F().r386_intro || F().hs_explored);
   const hudOn = () => world.map && S.scene === drawMap && S.hud && !world.locked && !dialog && !choice && !sysPanel && !S.menu && !(typeof battle !== 'undefined' && battle) && !UI.open && unlocked();
-  try { cv.addEventListener('pointerdown', e => { if (UI.open || !hudOn()) return; const p = toLogical(e); if (!inR(p, HB)) return; e.stopImmediatePropagation(); e.preventDefault(); try { input.tapped = null; } catch (e2) {} open(); }, true); } catch (e) {}
+  try { cv.addEventListener('pointerdown', e => { if (UI.open || !hudOn()) return; const p = toLogical(e); if (!inR(p, (window.HUD892 && HUD892.ok() && HUD892.rect('jade')) || HB)) return; e.stopImmediatePropagation(); e.preventDefault(); try { input.tapped = null; } catch (e2) {} open(); }, true); } catch (e) {}
   const JB = {}; const jbtn = n => { let o = JB[n]; if (!o) { o = JB[n] = { ok: false, im: new Image() }; o.im.onload = () => { o.ok = true; }; o.im.src = 'r389i/' + n + '.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(o.im); } catch (e) {} } return o.ok ? o.im : null; };
   let lastN = -1, nudgeT = 0;
-  function hud() { if (!hudOn()) return; kitLoad(); const now = performance.now(), cx = HB.x + 44, cy = HB.y + 40, nc = TASKS.filter(tClaimable).length, pu = .5 + .5 * Math.sin(now / 300);
+  try { window.R386.hudOn = hudOn; } catch (e) {}
+  function hud() { if (!hudOn()) return; if (window.HUD892 && HUD892.ok()) return;   // 12-20 R892：钮由 r1227hud 统一画 kitLoad(); const now = performance.now(), cx = HB.x + 44, cy = HB.y + 40, nc = TASKS.filter(tClaimable).length, pu = .5 + .5 * Math.sin(now / 300);
     ctx.save();
     // 11-27：钮子换成 Codex R389 画的玉佩钮（和右边行囊钮成对，「玉佩」两个字画在钮里）；有事迹可交时用发光的那一张
     const bim = jbtn(nc ? 'jade_btn_glow' : 'jade_btn') || jbtn('jade_btn');

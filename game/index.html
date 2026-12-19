@@ -1617,7 +1617,7 @@ setMap = (orig => function (name, ...a) { const r = orig(name, ...a); world.mobs
 updateMap = (orig => function (dt) {
   if (S.menu) { menuUpdate(); return; }
   // 菜单按钮（先于走路判断）
-  if (world.map && !world.locked && !dialog && !choice && !sysPanel && S.hud && input.tapped && input.tapped.x > W - 140 && input.tapped.y > H - 120) { consumeTap(); openMenu(); return; }
+  if (world.map && !world.locked && !dialog && !choice && !sysPanel && S.hud && input.tapped && (window.HUD892 && HUD892.ok() ? HUD892.inBook(input.tapped) : input.tapped.x > W - 140 && input.tapped.y > H - 120)) { consumeTap(); openMenu(); return; }
   orig(dt);
   if (!world.map) return;
   if (S.hero.learnQ && S.hero.learnQ.length && !world.locked && !dialog && !sysPanel && !battle) { world.locked = true; showLearns().then(() => world.locked = false); }
@@ -2504,7 +2504,7 @@ function tileUpdate(dt) {
   // 菜单
   if (S.menu) { menuUpdate(); return; }
   const free = !world.locked && !dialog && !choice && !sysPanel;
-  if (free && S.hud && input.tapped && !input.tapped.key && input.tapped.x > W - 140 && input.tapped.y > H - 120) { consumeTap(); openMenu(); return; }
+  if (free && S.hud && input.tapped && !input.tapped.key && (window.HUD892 && HUD892.ok() ? HUD892.inBook(input.tapped) : input.tapped.x > W - 140 && input.tapped.y > H - 120)) { consumeTap(); openMenu(); return; }
   if (free && S.hero.learnQ && S.hero.learnQ.length && !battle) { world.locked = true; showLearns().then(() => world.locked = false); return; }
   const cam = world.cam || { x: 0, y: 0 };
   let vx = 0, vy = 0; const spd = (typeof WALK_FINAL_SPEED !== 'undefined' ? WALK_FINAL_SPEED : 190) * (window.WALK_MUL || 1) * AZ() * ((window.MAP_SPEED && MAP_SPEED[world.mapName]) || 1); // 三人定稿：112px/s，与步频 170ms×6 匹配（原 190 / 300）
@@ -4634,7 +4634,8 @@ drawMapHud = function () {
     const lw = Math.max(...lines.map(l => ctx.measureText(l).width)), w = lw + 92, h = lines.length > 1 ? 70 : 46, x = W - w - 14, y = x < hx + 4 ? 96 : 12; window.QUEST_RECT = { x, y, w, h };
     lacquer(x, y, w, h, { r: 12, thin: true, top: 'rgba(40,24,14,.86)', bot: 'rgba(18,10,6,.86)' });
     sealText('任务', x + 8, y + (h - 30) / 2, 50, 30, true); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f5e6c4'; lines.forEach((l, i) => ctx.fillText(l, x + 72, y + (lines.length > 1 ? 23 + i * 25 : 24))); }
-  // 菜单按钮：圆形漆印
+  // 菜单按钮：圆形漆印（12-20 R892：载好后改画 A 星盘圆框一整排，见 r1227hud）
+  if (window.HUD892 && HUD892.drawAll()) { ctx.restore(); if (S.menu) drawMenu(); return; }
   const bx = W - 70, by = H - 66, pulse = 1 + Math.sin(performance.now() / 600) * .03; ctx.save(); ctx.translate(bx, by); ctx.scale(pulse, pulse);
   const g = ctx.createRadialGradient(-10, -10, 4, 0, 0, 44); g.addColorStop(0, UI.red2); g.addColorStop(1, '#4a120a'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 42, 0, 7); ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = UI.gold; ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 35, 0, 7); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(246,223,166,.6)'; ctx.stroke();
@@ -17271,4 +17272,5 @@ window.MarketEffects = (() => {
 <script src="r1224walk/xingyun.js?v=5"></script>
 <!-- r1226wi 武器精细版（作者 12-20 07:22：太细不像剑，等加粗版）暂不加载 -->
 <script src="r1225ls/meta.js?v=1"></script><script src="r1225ls/ls.js?v=1"></script>
+<script src="r1227hud/hud.js?v=1"></script>
 </body></html>

@@ -96,15 +96,16 @@
   })(drawMenu);
 
   // ---- 地图界面：行囊按钮上方的符按钮 ----
-  const BTN = () => ({ x: W - 80, y: H - 166, r: 34 });
+  const BTN = () => { const r = window.HUD892 && HUD892.ok() && HUD892.rect('pokong'); return r ? { x: r.x + r.w / 2, y: r.y + r.h / 2, r: 40 } : { x: W - 80, y: H - 166, r: 34 }; };   // 12-20 R892
   const showBtn = () => own() && onMap() && S.hud && !world.locked && !talking() && !S.menu && !inBattle() && !busy && !world.hold;
   tileUpdate = (o => function (dt) {
     const t = input.tapped;
     if (t && !t.key && showBtn()) { const b = BTN(); if (Math.hypot(t.x - b.x, t.y - b.y) < b.r + 8) { consumeTap(); use(); return o(0); } }
     return o(dt);
   })(tileUpdate);
+  window.R138_SHOW = showBtn;
   if (S.overlay) S.overlay.push({ draw() {
-    if (!showBtn()) return;
+    if (!showBtn() || (window.HUD892 && HUD892.ok())) return;
     const b = BTN(), now = performance.now() / 1000, here = world.mapName === HOME;
     ctx.save(); ctx.globalAlpha = here ? .55 : 1;
     const g = ctx.createRadialGradient(b.x, b.y - b.r * .3, 3, b.x, b.y, b.r); g.addColorStop(0, '#2d4a66'); g.addColorStop(1, '#0d1a2a');
