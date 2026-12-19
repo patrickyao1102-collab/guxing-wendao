@@ -8,10 +8,14 @@
   try { if (window.BGM_LIB) { if (BGM_LIB.groups && !BGM_LIB.groups.includes(G)) BGM_LIB.groups.push(G);
     BGM_LIB.tracks.lib_r875_xh01 = { no: '星湖01', name: '夜色星亭', group: G, kind: 'bgm', file: 'r875m/xinghu01.mp3', vol: .7, desc: '小云雀 Seed Audio 1.5 · 星湖 / 四象剑坪', dur: 100 };
     BGM_LIB.tracks.lib_r875_lib07 = { no: '藏经阁07', name: '二胡钢琴', group: G, kind: 'bgm', file: 'r875m/library07.mp3', vol: .7, desc: '小云雀 Seed Audio 1.5 · 松风林道', dur: 100 };
+    BGM_LIB.tracks.lib_r1228_cjg = { no: '藏经阁', name: '结案·轻松（藏经阁）', group: G, kind: 'bgm', file: 'r227/case_jiean.mp3', vol: .68, desc: '作者 12-20：藏经阁除第一夜外都放这首（同 r227 结案·轻松，单独登记免得被支线配乐收回）', dur: 61 };
     BGM_LIB.tracks.lib_r875_qy08 = { no: '剑坪08', name: '箫笛剑舞', group: G, kind: 'bgm', file: 'r875m/qytown_sx08.mp3', vol: .7, desc: '小云雀 Seed Audio 1.5 · 青阳镇', dur: 100 }; } } catch (e) {}
   const FIGHT = n => { try { const T = (window.BGM29 && BGM29.T) || {}; return n === T.battle || n === T.boss || n === 'bgm_battle' || n === 'bgm_boss' || (typeof battle !== 'undefined' && !!battle); } catch (e) { return false; } };
   function want(m) {
-    if (m === 'tj_yj_b' || m === 'tj_yj_c') return 'lib_r875_xh01';
+    // 作者 12-20 07:59：星湖、四象剑坪、新做的外门弟子院（生活区各图）都用星湖这首「夜色星亭」（居家感）
+    if (m === 'tj_yj_b' || m === 'tj_yj_c' || /^tj_life_/.test(m)) return 'lib_r875_xh01';
+    // 作者 12-20 07:59：藏经阁（外院 / 一层 / 二层）除了第一天晚上（lib_ch1 夜入藏经阁那段照旧），其余时候都放「结案·轻松」（支线配乐，竹笛古筝）
+    if (/^tj_(scripture|library|forbidden)/.test(m) && !(S.flags && S.flags.lib_ch1) && BGM_LIB.tracks.lib_r1228_cjg) return 'lib_r1228_cjg';
     if (m === 'qy_town') return 'lib_r875_qy08';
     if (m === 'tj_xiashan') return 'lib_r875_lib07';   // 12-19 作者：松风林道用「藏经阁 07」；藏经阁一层保持原来的曲子
     return null;
