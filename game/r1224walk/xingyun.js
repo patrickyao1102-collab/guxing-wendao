@@ -6,12 +6,12 @@
 //   测试版按真走出去的路程切帧：每走「29.87 × 人物倍率」切一帧 —— 满速时正好 90ms 一帧，走慢/贴墙脚跟着慢，不滑步。
 //   起步从第 3 帧（迈步）开始；斜向/正向换脚时补半轮，转身不错脚（和 Codex 试走页同一套）。
 // 以后 Codex 交修好袖子的新版：只需把新「行走.webp」改名 xingyun_walk.webp 覆盖本目录同名文件（尺寸必须 2016×1200），再把 index.html 里本文件的 ?v= 加 1。
-// 测试面板「叶孤星 · 行云行走（测试）」开关，存 localStorage 'walk_xingyun'（默认开，'0' = 关，回原版八向）。
+// 测试面板「叶孤星 · 行云行走（测试）」开关，存 localStorage 'walk_xingyun'（默认关＝原版八向；'1' = 开行云）。
 (() => {
   'use strict';
   if (window.GX_RELEASE) return;
   const KEY = 'walk_xingyun', SRC = 'r1224walk/xingyun_walk.webp?v=1';
-  let on = true; try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
+  let on = false; try { on = localStorage.getItem(KEY) === '1'; } catch (e) {}   // 作者 12-20 06:31：默认还是原版行走，行云只在测试面板手动打开
   const im = new Image(); im.ok = false;
   im.onload = () => { im.ok = im.naturalWidth === 2016 && im.naturalHeight === 1200; };
   im.src = SRC;
