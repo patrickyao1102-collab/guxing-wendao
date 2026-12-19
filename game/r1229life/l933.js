@@ -33,6 +33,10 @@
     for (const from in TMAPS) { const T = TMAPS[from]; if (!T) continue;
       for (const list of [T.exits || [], T.doors || []]) for (const d of list) { const m = d && META[d.to]; if (!m) continue; const a = m.arrive[from]; if (a) { d.at = P(a[0], a[1]); d.face = a[2]; } } }
   }
+  // 作者 12-20 08:11：弟子院「广角太小、看得头晕，地面和建筑跟人物不成比例」→ 公共区镜头拉远（人物屏幕大小不变，地图缩小；同四象剑坪的做法，集市也是 0.6）
+  const ZOOM = { tj_life_court: .6, tj_life_yard: .62, tj_life_garden: .62 };
+  const setZoom = () => { try { for (const k in ZOOM) MAP_ZOOM[k] = ZOOM[k]; } catch (e) {} };
+  setZoom(); setTimeout(setZoom, 0); setTimeout(setZoom, 2000);
   for (const id in META) patch(id);
   retargetIn();
   // ---- 可走格 ----
