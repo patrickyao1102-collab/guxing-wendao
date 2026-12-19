@@ -74,12 +74,13 @@
   }
   // 右上任务栏跟哪两条支线：玩家点了「放进任务栏」的优先；没点过就挑正在带路的、本地的
   function hudSides(A) {
-    const T = track(), sides = A.doing.filter(x => x.kind === 'side');
+    const T = track(), sides = A.doing.filter(x => x.kind === 'side' || (x.id === 'lx_wolf' && /^tj_|^qingzhu/.test(world.mapName || '')));   // 12-19 狼王引导：主线分支「落星坡火狼」在天剑宗一带也上右上任务栏
     let pick = T.map(id => sides.find(x => x.id === id)).filter(Boolean);
     if (!pick.length) { const nav = R() && R().navId && R().navId(); const here = REG(world.mapName);
       pick = sides.slice().sort((a, b) => (b.id === nav) - (a.id === nav) || (b.status === 'ready') - (a.status === 'ready') || (b.region === here) - (a.region === here)); }
     const sword = sides.find(it => it.id === 'xh843');
     if (sword) pick = [sword].concat(pick.filter(it => it !== sword));
+    { const lx = sides.find(it => it.id === 'lx_wolf'); if (lx) pick = [lx].concat(pick.filter(it => it !== lx)); }
     return pick.slice(0, 2);
   }
   function go(it) { try { if (it.id === '__main') R().goMain(); else R().goSide(it.id); } catch (e) {} }

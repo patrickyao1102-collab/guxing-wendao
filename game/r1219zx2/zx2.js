@@ -17,7 +17,7 @@
   window.TJ_SIDE_REG = (id, fn) => { EXTRA[id] = fn; };
   const TJ_MAP = m => /^tj_|^qingzhu_/.test(m || '') || (window.TJ_SIDE_MAPS || []).includes(m);
   const sqState = id => { const s = (F().sq || {})[id]; return s ? s.s || 0 : 0; };
-  const tjQuests = () => (window.SQ_DEFS || []).filter(q => q && q.giver && TJ_MAP(q.giver[0]));
+  const tjQuests = () => (window.SQ_DEFS || []).filter(q => q && q.giver && !q.main && TJ_MAP(q.giver[0]));   // 12-19 狼王引导：主线分支（落星坡火狼）不算支线
   function count() {
     const ids = new Set();
     for (const q of tjQuests()) if (sqState(q.id) === 3) ids.add(q.id);
