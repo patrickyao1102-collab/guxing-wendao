@@ -40,7 +40,7 @@
   // 灵窍小圆点：金黄、木绿、水蓝、火红、土褐
   const ELC = { jin: '#f2cf4a', mu: '#6fd36a', shui: '#58a8ff', huo: '#ff5b45', tu: '#b98a55' };
   const ELN = { jin: '金', mu: '木', shui: '水', huo: '火', tu: '土' };
-  const SPECIAL = { xx: 1, fz: 1, dx: 1, xj: 1, ny: 1, ke: 1 };
+  const SPECIAL0 = { xx: 1, fz: 1, dx: 1, xj: 1, ny: 1, ke: 1 }, SPECIAL = new Proxy(SPECIAL0, { get: (o, k) => window.R1220ATTR ? (R1220ATTR.isSpecial(k) ? 1 : 0) : o[k] });   // R1220：特殊属性 9 条
   const baseName = s => String(s || '').replace(/ \+\d+$/, '').replace(/（(下品|中品|上品|极品|绝品)）$/, '');
   const hero = () => S.hero || {};
   const refLv = id => { try { const f = GF(); if (f && f.refLv) return f.refLv(id); } catch (e) {} return ((hero().refine || {})[id]) || 0; };
@@ -96,8 +96,9 @@
       const line = f?.refSpecial(id);
       const saved = f?.recOf(id)?.refine841;
       const preview = saved ? '恢复 ' + cr.lineText(saved) : '20% 概率领悟强化特殊属性';
-      M.ref = { lv, max: 5, bonus: '暴击率 +3%', done: lv === 5, special: line ? cr.lineText(line) : '', preview };
+      M.ref = window.R1220ATTR ? R1220ATTR.refModel(id, lv, line, saved) : { lv, max: 5, bonus: '暴击率 +3%', done: lv === 5, special: line ? cr.lineText(line) : '', preview };
     }
+    try { if (window.R1220ATTR) M.talent = R1220ATTR.talentModel(id); } catch (e) {}   // R1220：仙器功能 / 仙器天赋（+7 激活）
     // 旧珠补偿仍按原存档显示。
     try { const r = f && f.recOf(id);
       if (r && r.leg) { const t = KEYS.filter(k => r.leg[k]).map(k => SN[k] + ' +' + r.leg[k]).join('、'); if (t) M.leg = '旧珠余韵：' + t + '（老存档里镶过的灵珠化进了这件装备，已算在主属性里）'; } } catch (e) {}
@@ -168,9 +169,15 @@
     // 5 强化
     if (M.ref) { sec(); const r = M.ref;
       R.push({ h: 30, draw(x, y) { const c = y + 15; const tw = txt('强化', x, c, F(19, 700), COL.title); txt('+' + r.lv, x + tw + 10, c + 1, F(21, 700, 0, NUM()), COL.star); } });
-      R.push({ h: 26, draw(x, y) { txt(r.done ? r.bonus : '到 +5 暴击率 +3% · ' + r.preview, x, y + 12, F(r.done ? 18 : 15, 600), r.done ? COL.bonus : COL.dim); } });
+      if (r.line2 !== undefined) { for (const l of wrapLines(r.line2 || '', w, F(r.done ? 17 : 15, 600))) R.push({ h: 25, draw(x, y) { txt(l, x, y + 12, F(r.done ? 17 : 15, 600), r.done ? COL.bonus : COL.dim); } }); }
+      else R.push({ h: 26, draw(x, y) { txt(r.done ? r.bonus : '到 +5 暴击率 +3% · ' + r.preview, x, y + 12, F(r.done ? 18 : 15, 600), r.done ? COL.bonus : COL.dim); } });
       if (r.special) R.push({ h: 27, draw(x, y) { txt('强化特殊属性　' + r.special, x, y + 13, F(18, 700), COL.star); } });
     }
+    // R1220 仙器：功能 + 天赋（未激活灰显「+7 激活」）
+    if (M.talent) { sec(); const t = M.talent;
+      if (t.func) for (const l of wrapLines(t.func, w, F(15, 500))) R.push({ h: 22, draw(x, y) { txt(l, x, y + 11, F(15, 500), COL.sub); } });
+      if (t.name) { R.push({ h: 29, draw(x, y) { const c = y + 14, tw = txt('仙器天赋 · ' + t.name, x, c, F(18, 700), t.on ? COL.star : COL.dim); if (!t.on) txt('（' + t.need + '）', x + tw + 8, c, F(15, 600), COL.dim); } });
+        for (const l of wrapLines(t.text, w, F(15, 500))) R.push({ h: 22, draw(x, y) { txt(l, x, y + 11, F(15, 500), t.on ? COL.sub : COL.dim); } }); } }
     // 套装
     if (M.set) { sec(); R.push({ h: 26, draw(x, y) { txt(M.set.n, x, y + 12, F(16, 700), COL.set); } });
       for (const l of wrapLines(M.set.t, w, F(16, 500))) R.push({ h: 23, draw(x, y) { txt(l, x, y + 11, F(16, 500), COL.set); } }); }

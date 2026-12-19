@@ -209,7 +209,7 @@
   // 先机 xj：开战时行动条先走几成。调息 tx：打完一场回几成气血灵力。聚财 jc：这一场的灵石多几成。悟性 wu：这一场的修为多几成（聚财、悟性全队加起来算）。
   // 11-27 夜里添：怒意 ny：开战时怒气先有一截。寻宝 xb：这一场掉东西的机会多几成（全队加起来算）。
   if (typeof updateBattle === 'function') updateBattle = (orig => function (dt) {
-    try { const b = battle; if (b && !b._xj && b.units && b.state === 'run') { b._xj = 1; xbBack(); for (const u of b.units) if (u.side === 'hero' && u.alive) { const f = fxOf(u), v = f.xj; if (v) { u.gauge = Math.min(99, (u.gauge || 0) + 100 * v); try { floatText(u.x, u.y - u.h - 30, '先机', '#f0d890', 28); } catch (e) {} }
+    try { const b = battle; if (b && !b._xj && b.units && b.state === 'run') { b._xj = 1; xbBack(); for (const u of b.units) if (u.side === 'hero' && u.alive) { const f = fxOf(u), v = 0; if (v) {   /* R1220（作者 12-20）：旧「开战行动条先走」作废，先机改为出手后几率再动（r1220jl/jl.js） */ u.gauge = Math.min(99, (u.gauge || 0) + 100 * v); try { floatText(u.x, u.y - u.h - 30, '先机', '#f0d890', 28); } catch (e) {} }
           if (f.ny) { u.rage = Math.min(100, (u.rage || 0) + f.ny); try { floatText(u.x, u.y - u.h - (v ? 62 : 30), '怒意', '#ff9a6a', 28); } catch (e) {} } } } } catch (e) {}   // 怒意：开战时怒气先有一截
     return orig.apply(this, arguments); })(updateBattle);
   // 寻宝抬过的掉落表记在这儿，摇完放回去；万一结算那一串没走完（没放回去），下一场开打、下一回结算之前也会先放回去，不会越抬越高

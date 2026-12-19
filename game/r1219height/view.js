@@ -32,19 +32,26 @@
   if (q.get('hnov') === '1' || (DEFAULT.nov && q.get('hnov') !== '0')) for (const k in NOV11) V.per[k] = V.per[k] || NOV11[k];
   for (const kv of (q.get('hper') || '').split(',')) { const [k, v] = kv.split(':'); if (k && +v > 0.3 && +v < 3) V.per[k] = +v; }
   if (V.char === 1 && V.cam === 1 && !Object.keys(V.per).length) return;
+  // 作者 12-19 23:54：屋里叶孤星（人物 ×1.3）比外面大太多、难看——屋内改成「镜头拉远（广角）」：人和屋子一起缩回，
+  //   叶孤星屏幕上的大小和外面一样，人与家具的比例仍按青竹基准；四周空出来的地方留黑。关掉：?hroomcam=0
+  const PCAM = {};
+  if (q.get('hroomcam') !== '0') for (const k of ['tj_room', 'qingzhu_room_qinghe', 'qingzhu_room_xiaotao', 'qingzhu_room_afu', 'qingzhu_kitchen', 'qingzhu_steward_room', 'qingzhu_garden2_watch_room',
+    'tj_life_e1', 'tj_life_e3', 'tj_life_w1', 'tj_life_w2', 'tj_life_hall', 'tj_library', 'qy_herb', 'qy_tea', 'qy_smith']) if (V.per[k] > 1) { PCAM[k] = 1 / V.per[k]; try { if (typeof WIDE_OK === 'object') WIDE_OK[k] = 1; } catch (e) {} }
+  V.pcam = PCAM;
   const vz0 = VZ, cz0 = CZ;
+  const camOf = () => { let m = null; try { m = world && world.mapName; } catch (e) {} return V.cam * (PCAM[m] || 1); };
   VZ = function () {
-    const z = vz0.apply(this, arguments); if (V.cam === 1) return z;
+    const z = vz0.apply(this, arguments), f = camOf(); if (f === 1) return z;
     try {
       const m = world && world.map && world.mapName, T = world.map && world.map.T;
-      let n = z * V.cam;
-      if (T && T.mw && !(typeof WIDE_OK !== 'undefined' && WIDE_OK[m])) n = Math.max(n, W / T.mw, H / T.mh);   // 不露黑边
+      let n = z * f;
+      if (T && T.mw && !PCAM[m] && !(typeof WIDE_OK !== 'undefined' && WIDE_OK[m])) n = Math.max(n, W / T.mw, H / T.mh);   // 不露黑边（屋内广角例外，四周留黑）
       return n;
     } catch (e) { return z; }
   };
   CZ = function () {
     let m = null; try { m = world && world.mapName; } catch (e) {}
-    return cz0.apply(this, arguments) * V.char * (V.per[m] || 1) * (V.cam === 1 ? 1 : VZ() / vz0());
+    return cz0.apply(this, arguments) * V.char * (V.per[m] || 1) * (camOf() === 1 ? 1 : VZ() / vz0());
   };
   // 放大的图里身体变宽：站位判定（脚底左右 ±16）按图倍数往外加宽一点（最多 +8），贴墙时身子不再压进墙柱 / 屋角。
   //   只在 PER > 1 的图生效；进图时先自检：加宽后要是把哪块原本连通的地方隔断了（窄过道），这张图就不加宽，绝不卡路。
@@ -105,4 +112,19 @@
     const foot = o.sy != null ? o.sy : y + h, cx = x + w / 2, nw = w * k, nh = h * k;
     return p0.call(this, c, o, cx - nw / 2, y + (foot - y) - (foot - y) * k, nw, nh);
   };
+})();
+// R910 验证补丁（12-20）：屋内广角后整间屋几乎一屏装下，镜头不再跟着人往下滚——叶孤星站在门口（屋子下沿）时，
+//   一开对话，他正好被底部对话框盖住（tj_room 开场「一觉睡到日上三竿」那几句就是）。对话框开着时，若叶孤星脚底落进对话框区，
+//   把镜头往下挪到他站在框上方（下面露出的是屋外留黑）；对话关了，地图更新照常把镜头拉回。剧情自己定镜头（world.camFocus）时不管。
+//   对话期间地图更新（tileUpdate）不跑，所以挂在每帧都画的 S.overlay 上。
+(() => {
+  const V = window.HGT_VIEW; if (!V || !V.pcam || !Object.keys(V.pcam).length || typeof S === 'undefined' || !S.overlay) return;
+  S.overlay.push({ draw() {
+    try {
+      const p = world.player, c = world.cam;
+      if (!(V.pcam[world.mapName] && p && c && !p.hidden && !world.camFocus && S.scene === drawMap && typeof dialog !== 'undefined' && dialog)) return;
+      const z = VZ(), want = p.y - (H - 236) / z;   // 脚底留在对话框（约 H-190 起）上方
+      if (c.y < want - .5) c.y += Math.max(.5, (want - c.y) * .25);
+    } catch (e) {}
+  } });
 })();

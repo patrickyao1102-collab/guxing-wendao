@@ -169,12 +169,13 @@ CRAFT.setRefine=function(id,level,move){
   const previous=G.refLv(id);
   const delta=refine.apply(this,arguments);
   if(delta && id!==wheel){
-    if(!move && previous===4 && level===5){
+    if(!move && previous<5 && level>=5){
       const r=G.recOf(id);
-      if(r && !r.refine841 && Math.random()<.20){
-        const key=specialKeys[Math.floor(Math.random()*specialKeys.length)];
-        r.refine841=key+':'+G.rollVal(key,G.tierOfId(id),.1,[0,1]);
-        delta.learned841=r.refine841;
+      // R1220：按部位分池领悟（兵器 先机/怒意/克制，饰品 定心/反震/回灵/聚财/悟性/寻宝；仙器必定），见 r1220jl/jl.js learn5
+      const L5=window.R1220ATTR&&R1220ATTR.learn5;
+      if(r && !r.refine841){
+        const ln=L5?L5(id):(Math.random()<.20?(k=>k+':'+G.rollVal(k,G.tierOfId(id),.1,[0,1]))(specialKeys[Math.floor(Math.random()*specialKeys.length)]):null);
+        if(ln){r.refine841=ln;delta.learned841=r.refine841;}
       }
     }
     if(hero()?.equip?.[ITEM_DB[id]?.slot]===id)G.heroSync();
@@ -230,6 +231,7 @@ function previewStone(id,line,index){
     if(a.length<5)return {next:'jy:'+v,add:true,jy:1};
     return {err:'属性已满：点选上方一条属性，经验符石会覆盖那一条。'};
   }
+  {const sw=window.R1220ATTR&&R1220ATTR.stoneSlotErr(k,ITEM_DB[id]?.slot||ITEM_DB[G.recOf?.(id)?.b]?.slot);if(sw)return {err:sw+'。'};}   // R1220：特殊属性只能转移到同类部位
   if(special(line))return a.length>=5?{err:'属性已满，可先用剥灵砂腾出空位。'}:{next:k+':'+Math.min(v0,limit),add:true};
   const same=i=>a[i]&&CRAFT.parse(a[i])[0]===k;
   if(!same(index))index=a.findIndex((l,i)=>same(i)&&CRAFT.parse(l)[1]<limit);

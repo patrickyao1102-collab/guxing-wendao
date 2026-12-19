@@ -20,7 +20,10 @@
     qingzhu_bamboo: [['扫竹叶的杂役', 'C3']],
   };
   // 演武广场：外门弟子、内门弟子原来站在祖师像台座上（被两把飞剑的光罩住），挪到台座前的地面上
-  const MOVE = { c_d1: [1565, 1400], c_a3: [2075, 1385] };
+  // R910（12-19 晚）：左边那位离左下飞剑的光还是太近、杂役挤着弟子 → 三人都挪到祖师像台下的空地：
+  //   杂役靠左上、外门弟子到左下（屋脊前）、内门弟子到右下（胖师兄右边，不再挡宝箱、不碰右下飞剑的光）
+  const MOVE = { c_d1: [1530, 1598], c_a3: [2090, 1598], c_b3: [1498, 1462] };
+  const MOVE_NAME = { c_d1: '外门弟子', c_a3: '内门弟子', c_b3: '杂役' };
   function key(a) {
     const L = RULES[world.mapName], n = a && a.npc;
     if (!L || !n || a === world.player || a.follower != null) return;
@@ -55,7 +58,7 @@
     return r;
   })(tileUpdate);
   if (typeof tileSetMap === 'function') tileSetMap = (o => function (name) {
-    try { if (name === 'tj_front') for (const n of TMAPS.tj_front?.npcs || []) { const p = MOVE[n.key]; if (p && !n.hidden && (n.name === '外门弟子' || n.name === '内门弟子')) { n.c = p[0] / 64 - .5; n.r = p[1] / 64 - .8; } } } catch (e) {}
+    try { if (name === 'tj_front') for (const n of TMAPS.tj_front?.npcs || []) { const p = MOVE[n.key]; if (p && !n.hidden && n.name === MOVE_NAME[n.key]) { n.c = p[0] / 64 - .5; n.r = p[1] / 64 - .8; } } } catch (e) {}
     return o.apply(this, arguments);
   })(tileSetMap);
   window.R1219NPC = { key, RULES, MOVE };

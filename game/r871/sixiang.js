@@ -11,7 +11,7 @@
   if (typeof TMAPS === 'undefined' || !TMAPS[ID]) return;
   const ROOT = 'r871/tj_yj_c/定稿/';   // 12-19 换 Codex 定稿「月白云桥」（月白石板、云桥，032 旗位空出给 R874 星阙旗）；旧素材仍在 r871/tj_yj_c/ 各子目录，验收后再删
   const LAYOUT = '08_拼接与核对/301_四象剑坪布局.json';
-  const VER = '?v=871s2';
+  const VER = '?v=871s3';   // R912：去星台前沿石阶（033 全透明、206 去阶影）+ 浑天仪 96 帧
   const NIGHT_GAIN = .72;   // 207 原表透明度再乘此系数：作者要「夜里亮」
   const url = f => encodeURI(ROOT + f) + VER;
   const isFx = id => id >= 101 && id <= 104;
@@ -94,6 +94,11 @@
 
     // ---- 物件 ----
     const fxObjs = [], swaps = [], sleepers = [];
+    // R912（作者 12-20 通过）：浑天仪日 / 夜各 96 帧、24fps、4 秒一轮（图集 12 列 × 8 行，每格 204×196 = 布局 i287 原大），昼夜切换保持帧号。
+    //   夜色层 207 不再按静图挖洞（转动的环和静图轮廓对不上会留亮痕）——夜里在 high() 里把当前帧补画在夜层之上（同四剑剑光）。
+    const ARM = { day: '04_四剑与浑天仪/044_浑天仪日_12x8.webp', night: '04_四剑与浑天仪/045_浑天仪夜_12x8.webp', fw: 204, fh: 196, cols: 12, n: 96 };
+    let arm = null;
+    try { const [ad, an] = await Promise.all([loadImg(ARM.day), loadImg(ARM.night)]); images.armD = ad; images.armN = an; } catch (e) { console.warn(String(e)); }
     // 四剑本体原画自带一圈剑光（半透明光晕 + 发光剑身）。剧情前：光晕淡到四成多、剑身褪色压暗，看着是「没醒」的剑；逐像素处理一次，手机同样适用
     function dormant(src) {
       const cv = canvas(src.width, src.height), c = cv.getContext('2d'); c.drawImage(src, 0, 0);
@@ -119,6 +124,11 @@
         fxObjs.push({ l, a, src, key, dk, dc });
         return { id: 'r871', uid: 'r871sx_' + l.inst, x: l.x, y: l.y, w: l.w, h: l.h, sy: l.sy + 1e-3, src };
       }
+      if (l.id === 44 && images.armD && images.armN) {
+        const src = ['armD', 0, 0, ARM.fw, ARM.fh];
+        arm = { l, src };
+        return { id: 'r871', uid: 'r871sx_' + l.inst, x: l.x, y: l.y, w: l.w, h: l.h, sy: l.sy + 1e-5 * i, src };
+      }
       const b = box(l), mk = im => { const cv = canvas(b.w * K, b.h * K); place(cv.getContext('2d'), Object.assign({}, l, { blend: 'source-over' }), im, K, b.x, b.y); return cv; };
       images[key] = mk(imgs[l.id]);
       const src = [key, 0, 0, images[key].width, images[key].height];
@@ -135,7 +145,8 @@
       c.globalCompositeOperation = 'destination-out';
       for (const { l } of objLs) {
         if (!LIT.has(l.id)) continue;
-        if (isFx(l.id)) continue;   // 剑光不挖洞（48 帧并集会在剑周围挖出一圈亮雾），夜里在 high() 里补画
+        if (isFx(l.id)) continue;   // 剑光不挖洞
+        if (l.id === 44 && arm) continue;   // R912 浑天仪转起来了：不按静图挖洞，夜里补画当前帧（48 帧并集会在剑周围挖出一圈亮雾），夜里在 high() 里补画
         { place(c, Object.assign({}, l, { blend: 'destination-out' }), imgs[l.id], 1, 0, 0); if (l.nightId) place(c, Object.assign({}, l, { blend: 'destination-out' }), imgs[l.nightId], 1, 0, 0); }
       }
       images.n207 = cv; night = { key: 'n207', blend: nightL.blend || 'multiply', alpha: (nightL.alpha == null ? 1 : nightL.alpha) * NIGHT_GAIN };
@@ -165,6 +176,7 @@
           o.src[0] = o.dk; o.src[1] = 0; o.src[2] = 0;
         }
         if (xq.length) R874.tick(xq, t);
+        if (arm) { const k = f24 % ARM.n; arm.src[0] = kn >= .5 ? 'armN' : 'armD'; arm.src[1] = (k % ARM.cols) * ARM.fw; arm.src[2] = Math.floor(k / ARM.cols) * ARM.fh; }
         for (const s of swaps) s.src[0] = kn >= .5 ? s.night : s.day;
         if (sky) {
           ctx.drawImage(images.skyD, 0, 0, W, H);
@@ -179,6 +191,8 @@
         ctx.drawImage(images[night.key], 0, 0, W, H); ctx.restore();
         // 剑光在夜层之后补画（交付说明：四剑在 207 之后）；有人站在剑前挡住剑光时不补，免得光盖到人身上
         const actors = window.world ? [world.player, ...(world.followers || []), ...(world.actors || [])] : [];
+        if (arm) { const l = arm.l, blocked = actors.some(a => a && a.y > l.sy && a.x > l.x - 30 && a.x < l.x + l.w + 30 && a.y - 150 * VIEW < l.y + l.h);
+          if (!blocked) { ctx.save(); ctx.globalAlpha = kn; ctx.drawImage(images[arm.src[0]], arm.src[1], arm.src[2], ARM.fw, ARM.fh, l.x, l.y, l.w, l.h); ctx.restore(); } }
         for (const o of fxObjs) {
           const l = o.l, blocked = actors.some(a => a && a.y > l.sy && a.x > l.x - 30 && a.x < l.x + l.w + 30 && a.y - 150 * VIEW < l.y + l.h);
           if (blocked) continue;

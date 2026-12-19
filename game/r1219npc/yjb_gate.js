@@ -1,0 +1,49 @@
+// R910 · 星湖（tj_yj_b）北口「双灯石阶 · 上峰」（作者 12-19 23:42）
+// ① 「这个阶梯取消」：拼接上去的 033 描金莲纹白玉云阶（布局 inst i245）撤下（作者规定台阶只能剪切进底图，拼接的不要）。撤下后底下是同一片霜青板岩，路直通北边。
+// ② 「法阵挪下来点」：出口法阵从地图上沿 (1681,16)（被画面切掉一半）挪到板岩平地 (1681,122)，出口判定格跟着挪；
+//    从四象剑坪下来的落点从 (1673,97) 挪到法阵下方 (1622,238)，免得一落地就踩进阵里被弹回去。
+// ③ 「换上新法阵」：不用代码画的圈（door_portals_all 那套），改用 Codex 手绘法阵图（选型见 _claude_tmp/智能体_1219/杂项与R910/报告）。
+//    贴地压扁成椭圆、慢慢转、呼吸明暗；画在人物脚下。候选可用网址 ?gate910=a|b|c 切换（a 冰蓝星芒 / b 北斗星盘 / c 彼岸冰花动画）。
+(() => {
+  window.R871_DROP = new Set(['i245']);
+  const ID = 'tj_yj_b', C = [1681, 122], ARRIVE = [1622, 238];
+  const P = (x, y) => [x / 64 - .5, y / 64 - .8];
+  const q = new URLSearchParams(location.search).get('gate910');
+  const PICK = /^[abc]$/.test(q || '') ? q : 'a';
+  // 候选：a = sx_assets/array4.webp 左下那枚（冰蓝八芒星阵）；b = sun28/quality_array.webp（北斗星盘）；c = r555 彼岸冰花（24 帧动画）
+  const SRC = { a: ['sx_assets/array4.webp', [0, 627, 627, 627]], b: ['sun28/quality_array.webp', [0, 0, 1254, 1254]] };
+  const IM = {}; const img = (k, s) => { if (!IM[k]) { const im = new Image(); im.onload = () => { im._ok = 1; }; im.src = s; IM[k] = im; } return IM[k]._ok ? IM[k] : null; };
+  function fix() {
+    const B = TMAPS[ID], CM = TMAPS.tj_yj_c; if (!B) return;
+    const cs = (B.baked && B.baked.cs) || 16;
+    for (const e of B.exits || []) if (e.to === 'tj_yj_c' && !e.r910) { e.x = Math.floor(C[0] / cs) - 3; e.y = Math.floor(C[1] / cs) - 3; e.w = 6; e.h = 6; e.spotAt = C.slice(); e.noGlow = true; e.r910 = 1; }
+    for (const e of (CM && CM.exits) || []) if (e.to === ID && !e.r910) { e.at = P(ARRIVE[0], ARRIVE[1]); e.face = 'down'; e.r910 = 1; }
+  }
+  fix();
+  const OBJ = { id: 'r910gate', uid: 'r910gate', x: C[0] - 100, y: C[1] - 44, w: 200, h: 88, sy: C[1] - 60, flat: true, noBlock: true, noPre: true, bk: true };
+  if (typeof tileSetMap === 'function') tileSetMap = (o => function (name) { try { fix(); } catch (e) {} return o.apply(this, arguments); })(tileSetMap);
+  if (typeof tileUpdate === 'function') tileUpdate = (o => function () {
+    const r = o.apply(this, arguments);
+    try { const T = world.mapName === ID && world.map && world.map.T; if (T && T.objs && !T.objs.includes(OBJ)) T.objs.push(OBJ); } catch (e) {}
+    return r;
+  })(tileUpdate);
+  function draw(now) {
+    const t = now || performance.now() / 1000, pulse = .86 + Math.sin(t * 2.0) * .14;
+    ctx.save(); ctx.translate(C[0], C[1]);
+    if (PICK === 'c') {   // r555 彼岸冰花：贴地层 24 帧 12fps（原画 420×525 一格，脚点 (210,430)）
+      const im = img('c', 'r555/loop_ground.webp?v=1'); if (im) { const f = Math.floor(t * 12) % 24, k = .5; ctx.globalAlpha *= .95; ctx.drawImage(im, f * 420, 0, 420, 525, -210 * k, -430 * k + 18, 420 * k, 525 * k); }
+      ctx.restore(); return;
+    }
+    const [src, r] = SRC[PICK], im = img(PICK, src); if (!im) { ctx.restore(); return; }
+    const D = 196;   // 地面上的直径（世界像素）
+    ctx.scale(1, .42); ctx.rotate(t * .22);
+    const a0 = ctx.globalAlpha;
+    ctx.globalAlpha = a0; ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(im, r[0], r[1], r[2], r[3], -D / 2, -D / 2, D, D);   // 浅色板岩上要压得住：先正片叠底压出蓝色线稿
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a0 * .95; ctx.drawImage(im, r[0], r[1], r[2], r[3], -D / 2, -D / 2, D, D);
+    ctx.globalAlpha = a0 * .55 * pulse; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im, r[0], r[1], r[2], r[3], -D / 2, -D / 2, D, D);   // 再提一层亮，呼吸
+    ctx.globalAlpha *= .45; ctx.rotate(-t * .44); ctx.drawImage(im, r[0], r[1], r[2], r[3], -D * .36, -D * .36, D * .72, D * .72);   // 内圈同一张图缩小反转，转出层次
+    ctx.restore();
+  }
+  if (typeof drawBaked === 'function') drawBaked = (o => function (ob, now) { if (ob && ob.id === 'r910gate') { try { draw(now); } catch (e) {} return; } return o.apply(this, arguments); })(drawBaked);
+  window.R910_GATE = { C, PICK, fix };
+})();

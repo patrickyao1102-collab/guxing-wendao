@@ -64,6 +64,7 @@
     }
     for (const q of Q.SQ) { const s = st[q.id];
       if (q.id === 'ml_case' && s && s.s === 1 && window.ML_ACTIVE && !ML_ACTIVE()) continue;
+      if (q.id === 'lx_wolf' && s && s.s === 1 && window.LX_OPEN && !LX_OPEN()) continue;   // R910：落星坡未开放 → 自由期接下的老存档先挂起不显示
       const it = sideItem(q, s);
       if (it.status === 'avail') { if (Q.avail(q) && reach(q)) out.avail.push(it); }
       else if (it.status === 'done') out.done.push(it); else out.doing.push(it); }

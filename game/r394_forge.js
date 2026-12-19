@@ -436,9 +436,7 @@
       center('按当前兵器阶比较，未计强化、五属和宝石。',640,628,21,C.sub);
       return;
     }
-    const title = !wheel && stage === 2 ? '星痕剑  →  下品玄器 · 凝丹'
-      : !wheel && stage === 3 ? '下品玄器  →  中品玄器 · 引魂'
-      : name+' · '+realm(prev)+(stage<=9?'  →  '+realm(stage):'境圆满');
+    const title = name+' · '+realm(prev)+(stage<=9?'  →  '+realm(stage):'境圆满');
     center(title,918,184,31,C.gold2,BR());
     const change=(k)=>cur[k]+(stage<=9?' → '+next[k]:'');
     center('基础攻击 '+change('atk')+(wheel?'　　基础治疗 '+change('baseHeal'):''),918,240,26,C.green);
@@ -483,7 +481,7 @@
     GEARFUSE.heroSync();
     burst(334,302,'jin',1.2);snd('jingle_levelup');
     const after=R844.stats(stage,wheel);
-    speak((wheel?'昼夜轮':stage===2?'星痕剑 · 下品玄器':stage===3?'星痕剑 · 中品玄器':'星痕剑')+' · '+R844.realm(stage)+'境　攻击 '+before.atk+' → '+after.atk+(wheel?'　基础治疗 '+before.baseHeal+' → '+after.baseHeal:''));
+    speak((wheel?'昼夜轮':'星痕剑')+' · '+R844.realm(stage)+'境　攻击 '+before.atk+' → '+after.atk+(wheel?'　基础治疗 '+before.baseHeal+' → '+after.baseHeal:''));
   }
 
   const DRAW = [drawSynth, drawRefine, drawInlay, drawMelt, drawRune], TAP = [tapSynth, tapRefine, tapInlay, tapMelt, tapRune];
@@ -533,7 +531,7 @@
     await open(0); }
   window.R394 = { open, talk, isOpen: () => UI.open, UI, RUNE, ARTN, art, sockN, gemsOf, setGem };
   // 11-28：新装备系统（r467_gearfuse.js）要换掉打造 / 强化 / 镶嵌三页、加一页「合成」——把这里的画法和小工具借给它用（不改这里的老逻辑）
-  window.R394.K = { drawAdvance, tapAdvance, TABS, TABK, DRAW, TAP, UI, P, BODY, CLOSE, btn, speak, saying, armed, burst, snd, have, owned, statText, drawMats, tapMats, matList, drawDisc, fillRecipe, slotXY, CX, CY, DISC, SEAT, SLOT_R, CORE_R, B_CLEAR, B_GO, RB, rcR, GL, GD, GPG, gcR, gearList, refCost, quenchOf, gearTier, moveFee, peekNext, RATE, MAXLV, B_REF, B_MOVE, smith: () => SMITH, LINE_COL, GLOW, edgeText, tierText, mergeFee, STAT_NAME, KEYS, SLOT_CN, MCOLS, MROWS, mcR };
+  window.R394.K = { TIPB, drawAdvance, tapAdvance, TABS, TABK, DRAW, TAP, UI, P, BODY, CLOSE, btn, speak, saying, armed, burst, snd, have, owned, statText, drawMats, tapMats, matList, drawDisc, fillRecipe, slotXY, CX, CY, DISC, SEAT, SLOT_R, CORE_R, B_CLEAR, B_GO, RB, rcR, GL, GD, GPG, gcR, gearList, refCost, quenchOf, gearTier, moveFee, peekNext, RATE, MAXLV, B_REF, B_MOVE, smith: () => SMITH, LINE_COL, GLOW, edgeText, tierText, mergeFee, STAT_NAME, KEYS, SLOT_CN, MCOLS, MROWS, mcR };
 })();
 
 // ================= 剑炉和铸剑师摆进云海大亭（Codex R389 的画）=================

@@ -183,15 +183,18 @@
     return r; })(tileMobs);
   setTimeout(() => { for (const n of ['pick_herb', 'pick_ore', 'pick_relic', 'sparkle_1', 'sparkle_2', 'sparkle_3', 'sparkle_4', 'fire_beast_1', 'fire_beast_2', 'fire_beast_3', 'fire_beast_4', 'fire_beast_5', 'fire_beast_6', 'fire_ghost_1', 'fire_ghost_2', 'fire_ghost_3', 'fire_ghost_4', 'fire_ghost_5', 'fire_ghost_6']) art(n); }, 9000);
   // ---------- ⑥ 对话快进：对话框右上角「快进 ▶▶」，点一下自动往下翻，遇到要选的地方 / 开打 / 再点一下就停 ----------
-  let FF = false, ffT = 0, ffIdle = 0; const FFR = { x: 1086, y: 482, w: 150, h: 40 }; window.R379_FFR = FFR;   /* F875：F 对话框把快进签挪到框右上方，点击区跟着挪 */
+  let FF = false, ffT = 0, ffIdle = 0, ffHold = false; const FFR = { x: 1086, y: 482, w: 150, h: 40 }; window.R379_FFR = FFR;   /* F875：F 对话框把快进签挪到框右上方，点击区跟着挪 */
   const ffShow = () => typeof dialog !== 'undefined' && dialog && !(typeof choice !== 'undefined' && choice) && !(typeof sysPanel !== 'undefined' && sysPanel);
   try { cv.addEventListener('pointerdown', e => { if (!ffShow() && !FF) return; const p = toLogical(e), pad = 14 /* 手机上这枚小签只有二十来像素高，点击范围放宽一圈 */, hit = p.x >= FFR.x - pad && p.x <= FFR.x + FFR.w + pad && p.y >= FFR.y - pad && p.y <= FFR.y + FFR.h + 6;
-      if (FF) { FF = false; e.stopImmediatePropagation(); e.preventDefault(); try { input.tapped = null; } catch (er) {} return; }
-      if (hit) { FF = true; ffT = 0; ffIdle = performance.now(); e.stopImmediatePropagation(); e.preventDefault(); try { input.tapped = null; playSnd('ui_click', .6); } catch (er) {} } }, true); } catch (e) {}
+      // R1220（作者 12-20：「剧情点那个按钮根本没用」）：快进开着时，只有再点这枚签才停；点别处照常翻页，不再把这一下吞掉、悄悄关掉快进（连点几下就等于没开过）
+      if (FF) { if (hit && !(typeof choice !== 'undefined' && choice) && !(typeof sysPanel !== 'undefined' && sysPanel) && !(typeof battle !== 'undefined' && battle && !dialog)) { FF = false; ffHold = false; e.stopImmediatePropagation(); e.preventDefault(); try { input.tapped = null; } catch (er) {} } return; }
+      if (hit) { FF = true; ffHold = false; ffT = 0; ffIdle = performance.now(); e.stopImmediatePropagation(); e.preventDefault(); try { input.tapped = null; playSnd('ui_click', .6); } catch (er) {} } }, true); } catch (e) {}
   try { S.overlay.push({ draw() { try { const now = performance.now();
-      if (FF) { if ((typeof choice !== 'undefined' && choice) || (typeof sysPanel !== 'undefined' && sysPanel) || (typeof battle !== 'undefined' && battle && battle.state === 'menu')) FF = false;
-        else if (typeof dialog !== 'undefined' && dialog) { ffIdle = now; if (now - ffT > 170) { ffT = now; const d = dialog, total = [...String(d.text || '')].length; if (d.shown < total) d.shown = total; else { dialog = null; try { d.res(); } catch (er) {} } } }
-        else if (now - ffIdle > 2500) FF = false; }
+      // R1220：遇到要选的地方 / 系统提示 / 打斗里轮到出手，只是暂停（ffHold），选完、打完回到剧情接着快进；整段剧情放完、人能自由走动 1.2 秒才自己关
+      if (FF) { const busy = (typeof choice !== 'undefined' && choice) || (typeof sysPanel !== 'undefined' && sysPanel) || (typeof battle !== 'undefined' && battle && battle.state === 'menu');
+        if (busy) { ffHold = true; ffIdle = now; }
+        else if (typeof dialog !== 'undefined' && dialog) { ffHold = false; ffIdle = now; if (now - ffT > 170) { ffT = now; const d = dialog, total = [...String(d.text || '')].length; if (d.shown < total) d.shown = total; else { dialog = null; try { d.res(); } catch (er) {} } } }
+        else { const scripted = typeof world !== 'undefined' && (world.locked || S.scene !== drawMap); if (scripted) ffIdle = now; else if (now - ffIdle > 1200) { FF = false; ffHold = false; } } }
       if (!ffShow() && !FF) return; if (window.R381_FF && typeof dialog !== 'undefined' && dialog) return;   /* R381 对话框自己画快进签 */ ctx.save(); ctx.font = `700 17px ${FONT}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.globalAlpha = FF ? .75 + Math.sin(now / 160) * .25 : .82;
       textOutline(FF ? '快进中 ▶▶（点一下停）' : '快进 ▶▶', FFR.x + FFR.w - 8, FFR.y + FFR.h / 2, FF ? '#ffe27a' : '#f2e6c8', 'rgba(20,10,0,.88)', 4); ctx.restore(); } catch (e) {} } }); } catch (e) {}
 
@@ -252,7 +255,7 @@
       try { if (ini) { if (window.QBOOK_OPEN) QBOOK_OPEN(); } else if (QR.it.id === '__main') R140Q.goMain(); else R140Q.goSide(QR.it.id); } catch (er) { console.warn('R380 quest', er); } }, true); } catch (e) {}
 
   // 测试面板：切回原来的火
-  window.R379 = { get show() { return SHOW; }, set() {}, get near() { return NEAR; }, setNear(v) { NEAR = !!v; try { localStorage.setItem('r379_cam', NEAR ? 'near' : 'far'); } catch (e) {} }, get ff() { return FF; }, get clean() { return CLEAN; }, setClean(v) { CLEAN = !!v; try { localStorage.setItem('r380_clean', CLEAN ? 'on' : 'off'); } catch (e) {} }, get names() { return NAMES; }, setNames(v) { NAMES = !!v; try { localStorage.setItem('r379_names', NAMES ? 'on' : 'off'); } catch (e) {} }, gen, art };
+  window.R379 = { get show() { return SHOW; }, set() {}, get near() { return NEAR; }, setNear(v) { NEAR = !!v; try { localStorage.setItem('r379_cam', NEAR ? 'near' : 'far'); } catch (e) {} }, get ff() { return FF && !ffHold; }, get ffOn() { return FF; }, get clean() { return CLEAN; }, setClean(v) { CLEAN = !!v; try { localStorage.setItem('r380_clean', CLEAN ? 'on' : 'off'); } catch (e) {} }, get names() { return NAMES; }, setNames(v) { NAMES = !!v; try { localStorage.setItem('r379_names', NAMES ? 'on' : 'off'); } catch (e) {} }, gen, art };
   try { const pan = document.getElementById('dbgPanel'); const add = () => { const p = document.getElementById('dbgPanel'); if (!p || p.querySelector('[data-r379]')) return; const h = document.createElement('h4'); h.textContent = '11-27 新加 · 界面收起 / 名字 / 镜头（R379）'; h.setAttribute('data-r379', '1');
       const row = document.createElement('div'); row.className = 'row'; const b2 = document.createElement('button'); const lab2 = () => { b2.textContent = 'NPC 名字：' + (NAMES ? '走近才显示（点一下改回一直显示）' : '一直显示（点一下改成走近才显示）'); }; lab2(); b2.onclick = () => { R379.setNames(!NAMES); lab2(); }; row.appendChild(b2); const b3 = document.createElement('button'); const lab3 = () => { b3.textContent = '镜头：' + (NEAR ? '近一档（点一下改回原来）' : '原来（点一下拉近一档，人物大两成）'); }; lab3(); b3.onclick = () => { R379.setNear(!NEAR); lab3(); }; row.appendChild(b3); const b4 = document.createElement('button'); const lab4 = () => { b4.textContent = '★ 清爽模式：' + (CLEAN ? '开着（点一下关）' : '关着（点一下开：界面收起来）'); }; lab4(); b4.onclick = () => { R379.setClean(!CLEAN); lab4(); p.hidden = true; }; row.prepend(b4); p.prepend(h, row); };
     if (pan) add(); else { const mo = new MutationObserver(() => { if (document.getElementById('dbgPanel')) { add(); mo.disconnect(); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}

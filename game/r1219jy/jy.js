@@ -24,7 +24,17 @@ const GIVEN={
   c_chideng:['mpF','hlP'], c_foxtail:['spdP','xb'], c_guihua:['hpP','heal'], c_jianjing:['xb','crit'], c_jiansui:['atkP','crit'], c_jinling:['jc','spdP'],
   c_lianming:['wu','jc'], c_lingshu:['mpF','hlP'], c_pingan:['hpP','defF'], c_tianzi:['jc','hpF'], c_tongling:['spdP','jc'], c_xingmu:['wu','crit'], c_yunxing:['atkP','crit']
 };
-const XIAN_L={w_xinghen:['atkP','crit'], w_xinghen2:['atkP','crit'], a_liuyun:['defP','hpP']};
+// 12-20 作者：星痕剑起手就是完美属性（五属三孔满值，r858 xhInit 负责）——这里不再给星痕剑补两条（之前补了会抢在 xhInit 前面，导致星痕剑不完美）
+const XIAN_L={};   // 12-20：流云仙衣同为仙器，起手完美属性另做（见待办），这里不再补两条
+// 修复：已被本文件补成「两条」的星痕剑，改回 r858 的完美五属三孔
+function fixXH(){
+  const h=H();if(!h||!window.R858||!R858.XH_LINES)return;
+  for(const id of ['w_xinghen','w_xinghen2']){const r=G.recOf(id);if(!r||!r.jy1219||r.xh1220)continue;
+    if((r.s||[]).length<=2){r.s=R858.XH_LINES.map(k=>k+':'+G.valOf(k,1)[2]);r.k=3;}
+    r.xh1220=1;}
+  try{G.heroSync()}catch(e){}
+}
+setInterval(()=>{try{fixXH()}catch(e){}},1500);
 const GIFT_SHOP={a_leather:['defP','hpF'], c_jade:['hlP','mpF'], w_qingfeng:['atkP','pj'], w_yantie:['atkP','crit'], a_yunjin:['defP','hpP']};
 for(const [id,ks] of Object.entries(GIVEN))G.addGiven(id,()=>({s:ks.map(k=>lineOf(id,k)),k:1}));
 const seen=new WeakSet();
@@ -80,7 +90,7 @@ if(window.R854?.victory){
   R854.victory=function(c,base){
     const x=v0.apply(this,arguments);
     try{
-      const p=pct('hero');last={pct:p,bonus:0,base:x,b:(typeof battle!=='undefined'?battle:null)};
+      const p=window.R1220JL?R1220JL.partyJy():pct('hero');last={pct:p,bonus:0,base:x,b:(typeof battle!=='undefined'?battle:null)};
       if(x>0&&p>0){const add=Math.min(Math.max(0,R854.room()-x),Math.round(x*p/100));last.bonus=add;return x+add}
     }catch(e){console.warn('R1219JY exp',e)}
     return x;

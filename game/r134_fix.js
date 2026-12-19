@@ -77,7 +77,7 @@
   // 星痕剑原来不加面板攻击（只加 +12 的佩剑加成），比寒星剑 24 还低。现在：星痕剑 攻击 28（+12 佩剑 = 40），中品玄器 36（+12 = 48）。
   // 专属：装备星痕剑时，九曜剑典的剑招（破军 / 贪狼 / 纳月 / 太阳 一系）威力 +30%，别的功法不吃这个加成。
   if (ITEM_DB.w_xinghen) Object.assign(ITEM_DB.w_xinghen, { atk: 28, heroOnly: true, desc: '叶孤星专属 · 专为九曜剑典打造的极品灵器。九曜剑典剑招威力 +20%，杀招每战多 1 次' });
-  if (ITEM_DB.w_xinghen2) Object.assign(ITEM_DB.w_xinghen2, { atk: 36, heroOnly: true, desc: '叶孤星专属 · 星痕剑升为中品玄器。九曜剑典剑招威力 +20%，杀招每战多 1 次' });
+  if (ITEM_DB.w_xinghen2) Object.assign(ITEM_DB.w_xinghen2, { atk: 36, heroOnly: true, desc: '叶孤星专属 · 进阶过的星痕剑。九曜剑典剑招威力 +20%，杀招每战多 1 次' });
   const isXH = id => !!id && /^w_xinghen2?$/.test(window.GEAR6?.baseOf(id)||id);
   applyItemStats = function (id, sign) {
     const it = ITEM_DB[id]; if (!it) return; const h = S.hero;

@@ -92,7 +92,7 @@
 
   // ---- 战斗 ----
   drawUnit = (orig => function (u) {
-    let on = false; try { on = !!(u && u.side === 'enemy' && u.alive && (u._yw || u.boss || u._r377) && !u.eye && typeof battle !== 'undefined' && battle); } catch (e) {}
+    let on = false; try { on = !!(u && u.side === 'enemy' && u.alive && (u._yw || u.boss || u._r377) && !u.eye && !u._noR377 && typeof battle !== 'undefined' && battle); } catch (e) {}   // u._noR377：有自己手绘光效的首领（R908 魔族首领）不叠这套代码光
     if (!on) return orig.apply(this, arguments);
     const now = performance.now() / 1000, t0 = u._glowT0 || (u._glowT0 = now), ramp = Math.min(1, (now - t0) / .9), c = colOf(u), id = idOf(u);
     const power = (u._break > 0 ? .12 : u._charge ? 1 : .62) * ramp, sc = u._scale || 1, ax = u.x + (u.ox || 0), ay = u.y + (u.oy || 0), seed = (u.x * .013) % 6.28;

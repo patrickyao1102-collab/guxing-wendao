@@ -76,7 +76,7 @@
     // 脚下：黑色压痕 + 两圈魔纹（紫外圈顺转、暗红内圈逆转）
     g = ctx.createRadialGradient(bx, by, 4, bx, by, u.h * .7); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.save(); ctx.translate(bx, by); ctx.scale(1, .3); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, u.h * .7, 0, 7); ctx.fill(); ctx.restore();
-    const cir = IMG.fx3_circle_blue; if (cir) { const m = FXM.fx3_circle_blue, fr = Math.floor(t * 8) % m.n;
+    const cir = window.R890 && R890.ownSeal ? null : IMG.fx3_circle_blue; if (cir) {   /* R908：魔族首领有自己的魔纹阵了，不再垫这圈去色的通用光阵 */ const m = FXM.fx3_circle_blue, fr = Math.floor(t * 8) % m.n;
       for (const [hue, sc, sp, a] of [[70, u.h * 1.15 / m.w, .25, .75 + bt * .25], [140, u.h * .72 / m.w, -.45, .55]]) {
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * K; ctx.filter = `hue-rotate(${hue}deg) saturate(1.6)`;
         ctx.translate(bx, by); ctx.scale(1, .3); ctx.rotate(t * sp); ctx.scale(sc, sc); ctx.drawImage(cir, fr * m.w, 0, m.w, m.h, -m.w / 2, -m.h / 2, m.w, m.h); ctx.restore(); } }

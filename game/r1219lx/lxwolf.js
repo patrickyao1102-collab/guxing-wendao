@@ -12,7 +12,8 @@
   const st = () => ((F().sq = F().sq || {})[ID] = F().sq[ID] || { s: 0, n: 0 });
   const beat = () => !!F().yw_xingwolf;
   const freeNow = () => typeof battle !== 'undefined' && !battle && world && world.map && world.player && S.scene === drawMap && !world.locked && !dialog && !choice && !S.menu && !(typeof sysPanel !== 'undefined' && sysPanel) && S.fade === 0 && (!window.LOADING_SHOWN || LOADING_SHOWN() === 0);
-  const phase = () => { const f = F(); return !!(f.ch1_free && !f.ch1_after && !f.ch2_roam); };
+  // R910（12-19 23:43）：落星坡在悬赏开放（取得流云仙衣）之前不开放 → 这条分支改成开放以后才来报（开放后第一次回青竹小院 / 到后山崖顶），不再在三日自由期触发
+  const phase = () => !!(window.LX_OPEN && LX_OPEN());
   const wolfPos = () => { try { return R388.y.pos.slice(); } catch (e) { return [1400, 760]; } };
   const REWARD = { exp: 200, gold: 150, points: 30, items: [['p_big', 2]] };
 

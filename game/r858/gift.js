@@ -9,6 +9,11 @@
 //     合成前关炉可以走，回来接着这一步；合成到第二次轮回之间关不了炉（关了这一炉的结果就没了）。
 // 四、藏经阁暗箱的「灵犀一点」改成三属二孔、不强化。
 // 五、星辰宝库第一次引导：踏入凝丹、星辰点够 300（12-19 凝丹层炼器料降到 300）而凝丹层还没换过东西 → 星旋提醒，玉佩里金框指路，玩家自己点兑换。
+// R1220（作者 12-20 00:25～00:29）：
+//   · 流云仙衣起手就是五属三孔满值（r1220jl/jl.js），不再给三件「合成专用」衣甲，也不再拿仙衣教合成。
+//   · 超级轮回石只给一颗；教学改成拿新剑「余烬未冷」+ 三把旧剑练合成：先勾「使用超级轮回石」→ 合成 → 是 → 第一次轮回（保证不满）
+//     → 「再轮一次」（保证五属三孔满值）→ 满意（保留新）。开炉前弹「是否合成？」，点「不合」就跳过这一步，不强制。
+//   · 礼包：补「金」属性打造材料；新宝石第一批多给；3 颗五级经验宝石；3 把经验剑（每把五条经验 +20%，三人各带一把刷怪）。
 // 台词由 Gemini 写（12-19 稿见 _claude_tmp/智能体_1219/仙衣铸剑师/新台词.md），配音 r858/vo/<键>.mp3（小云雀）。界面上的操作提示是界面文字。
 (()=>{
 'use strict';
@@ -25,30 +30,33 @@ const SUB_KEYS=['hpP','defP','hpF','dx','mpF'];                    // 合成专�
 const SUB_BASE='a_yunjin';                                         // 云锦长衫（练气普通衣甲）
 const SWORD_BASE='w_yujin',SWORD_KEYS=['atkP','crit','pj'];        // 余烬未冷：练气成语剑，攻击 28（星痕剑 32），火行合云霆
 const FODDER_BASE='w_chitong',FODDER=[[['cd','atkF'],3],[['cd','penFlat'],0],[['atkF','penFlat'],0]];   // 三把赤铜剑：[属性, 强化]
-const GEMS=[['g_def3',2],['g_hp3',2],['g_atk3',2]];
+const GEMS=[['g_def3',2],['g_hp3',2],['g_atk3',2],['g_zat',4],['g_zap',3],['g_zcr',3],['g_zcd',2],['g_zpt',2],['g_zxx',2],['g_zhl',2],['g_zdf',3],['g_zhp',3],['g_zsp',2]];   // R1220：新宝石第一批多给
+const JY_GEM=['g_jy5',3];                                          // R1220：三颗五级经验宝石（各 +20%）
+const JIN_MATS=[['m_duanren',3],['m_jiapian',2],['m_tooth',2],['m_tielin',1]];   // R1220：「金」属性打造材料（之前只有水木土火，第一次打造凑不齐五行相生）
+const JY_SWORD='w_chitong';                                        // R1220：经验剑底子（谁都能佩）
 const QUENCH='q_sha',SAND='f_bolingsha',FIRE=()=>WXJ.ID('huo'),GOLD=5000;
 const TAG='合成专用·',NOTE='宗主托铸剑师转交，只能合进流云仙衣，合成后消耗。',TITLE='宗主所托 · 铸剑师转交';
 // ---------- 台词（12-19 Gemini 稿；back / pre 是 12-18 Gemini 稿）----------
 const LINES={
   x01:['星旋','哟，这破衣裳灵脉才醒了一半啊？别愣着了，快去云海大亭的剑炉找那老铁匠，本神仙瞧着他准有法子修！'],
   z1:[SMITH,'宗主早交代过老夫了，这三件衣甲你先收着，穿不得，只管拿去合进流云仙衣里当料子。'],
-  z2:[SMITH,'这两颗超级轮回石也拿着，合出来的灵纹若是不合心意，便能重炼，新旧任你挑。'],
-  z3:[SMITH,'这几颗宝石，等仙衣和兵器开了孔，就能嵌上去添些灵气。'],
-  z4:[SMITH,'这一批是强化用的料子，省着点用，别糟蹋了。'],
-  z5:[SMITH,'还有这一新三旧四把剑，新的给你同行的伙伴防身，旧的拿去全合进新剑里。'],
+  z2:[SMITH,'这颗超级轮回石拿着。合成之前记得勾上它，合出来不合心意，能重炼两回，新旧任你挑。'],   // 台词待 Gemini 定稿
+  z3:[SMITH,'这几颗宝石，等兵器衣甲开了孔就能嵌上去。那三颗金灿灿的是经验宝石，金贵得很，往后难再得了。'],   // 台词待 Gemini 定稿
+  z4:[SMITH,'这一批是强化用的料子，还有几样金行的打造料，凑齐五行才好开炉。'],   // 台词待 Gemini 定稿
+  z5:[SMITH,'一把新剑、三把旧剑，拿来练手合成。另有三把养剑，刃上全是悟道的纹路，带着打妖修为长得快。'],   // 台词待 Gemini 定稿
   z6:[SMITH,'这五千灵石是宗主留给你的，往后进阶炼器处处要花钱，收好了。'],
-  z7:[SMITH,'东西都齐了，少宗主，先把那三件衣甲合进仙衣，动手吧。'],
+  z7:[SMITH,'东西都齐了。先拿那把新剑练练合成——勾上超级轮回石，动手吧。'],   // 台词待 Gemini 定稿
   zc:[SMITH,'哼，还差了一口气，灵纹没透，再来一回。'],
   zd:[SMITH,'嗯，这回像点样子了，灵脉也顺了不少。'],
   ze:[SMITH,'去试试强化吧，头一回，老夫替你稳住火候，别手抖。'],
   zf:[SMITH,'正事办完了，剩下的镶嵌、强化、星纹，少宗主自己摸索去，老夫可不伺候了。'],
   t07:[SMITH,'且慢，这一颗轮回石、一颗超级轮回石是老夫私下添的，权当少宗主下山的彩头，拿好。'],
   x02:['星旋','喂，星辰点攒够啦！快打开玉佩去星辰宝库换点好东西，本神仙可等不及瞧热闹了！'],
-  back:[SMITH,'急什么？那三件衣甲还没合进仙衣里呢，办完正事再走！'],
+  back:[SMITH,'急什么？那把新剑还没合呢，练完这一炉再走！'],   // 台词待 Gemini 定稿
   pre:[SMITH,'炉子还没生火呢，不开炉。少宗主先把仙衣取回来再说吧。']
 };
 // ---------- 配音：r858/vo/<键>.mp3。静音 / 关配音（r227_vo_off）时不放；这句话讲完就停 ----------
-const VO=new Set(['x01','z1','z2','z3','z4','z5','z6','z7','zc','zd','ze','zf','t07','x02']);
+const VO=new Set(['x01','z1','z6','zc','zd','ze','zf','t07','x02']);   // R1220：z2/z3/z4/z5/z7 台词改了，旧配音不再放（待 Gemini 定稿后重配）
 let voA=null;
 const voOff=()=>{try{return document.hidden||typeof AUD==='undefined'||AUD.muted||!AUD.mode||localStorage.getItem('r227_vo_off')==='1';}catch(e){return true;}};
 function voStop(){const a=voA;voA=null;if(a)try{a.pause();a.removeAttribute('src');a.load();}catch(e){}}
@@ -101,21 +109,23 @@ let BUSY=false;
 function newSub(){const id=G.newInst(SUB_BASE,SUB_KEYS.map(cap),3,null,ITEM_DB[SUB_BASE].wx);H().fg[id].r858=1;CR.reg(id,true);give(id,1);return id;}
 function newSword(){const id=G.newInst(SWORD_BASE,SWORD_KEYS.map(k=>rollIn(k,k==='atkP'?2:0)),3,null,ITEM_DB[SWORD_BASE].wx);give(id,1);return id;}
 function newFodder([keys,lv]){const id=G.newInst(FODDER_BASE,keys.map(k=>rollIn(k)),0,null,ITEM_DB[FODDER_BASE].wx);give(id,1);if(lv)CR.setRefine(id,lv);return id;}
-function robeInit(){const r=G.recOf(ROBE);if(r&&!(r.s||[]).length&&!((H().gems||{})[ROBE]||[]).some(Boolean)){r.s=ROBE_START.map(cap);r.k=1;G.heroSync();}}
+function robeInit(){try{window.R1220JL&&R1220JL.robeFix();}catch(e){}}   // R1220：流云仙衣起手完美（五属三孔满值），见 r1220jl/jl.js
 // 每一样各记一笔：读档时领了一半的，从没领的那样接着给
+function newJySword(){const id=G.newInst(JY_SWORD,[0,1,2,3,4].map(()=>'jy:20'),0,null,ITEM_DB[JY_SWORD].wx);give(id,1);return id;}
 const HAND=[
-  ['subs','z1',()=>{const subs=[0,1,2].map(newSub);ST().subs=subs;return [subs.map(id=>card(id,1,NOTE)),TITLE+' · 衣甲'];}],
-  ['sup','z2',()=>{give(G.FUSE.SUPER,2);return [[card(G.FUSE.SUPER,2)],TITLE];}],
-  ['gems','z3',()=>{for(const [id,n] of GEMS)give(id,n);return [GEMS.map(([id,n])=>card(id,n)),TITLE+' · 宝石'];}],
-  ['mat','z4',()=>{give(QUENCH,30);give(SAND,16);return [[card(QUENCH,30),card(SAND,16)],TITLE+' · 强化材料'];}],
-  ['sword','z5',()=>{const sw=newSword();ST().sword=sw;const fod=FODDER.map(newFodder);ST().fodder=fod;
-    return [[card(sw,1,'三条属性 · 三个空孔　叶孤星、云霆都能佩戴')].concat(fod.map(id=>card(id,1,'可作那把新剑的合成副装备'))),TITLE+' · 剑'];}],
+  ['sup','z2',()=>{give(G.FUSE.SUPER,1);return [[card(G.FUSE.SUPER,1,'合成前勾上「使用超级轮回石」：一颗能轮两次，每次新旧对比自己挑。')],TITLE];}],
+  ['gems','z3',()=>{for(const [id,n] of GEMS)if(ITEM_DB[id])give(id,n);give(JY_GEM[0],JY_GEM[1]);
+    return [GEMS.filter(([id])=>ITEM_DB[id]).map(([id,n])=>card(id,n)).concat([card(JY_GEM[0],JY_GEM[1],'经验加成 +20%，只镶兵器。铸剑师之后极难再得。')]),TITLE+' · 宝石'];}],
+  ['mat','z4',()=>{give(QUENCH,30);give(SAND,16);for(const [id,n] of JIN_MATS)if(ITEM_DB[id])addItem(id,n);
+    return [[card(QUENCH,30),card(SAND,16)].concat(JIN_MATS.filter(([id])=>ITEM_DB[id]).map(([id,n])=>card(id,n,'金行打造料'))),TITLE+' · 强化与打造材料'];}],
+  ['sword','z5',()=>{const sw=newSword();ST().sword=sw;const fod=FODDER.map(newFodder);ST().fodder=fod;const jy=[0,1,2].map(newJySword);ST().jysw=jy;
+    return [[card(sw,1,'三条属性 · 三个空孔　教学用它练合成')].concat(fod.map(id=>card(id,1,'可作那把新剑的合成副装备'))).concat(jy.map(id=>card(id,1,'五条「经验加成 +20%」，单把 +100%。三人各带一把刷怪，修为长得快'))),TITLE+' · 剑'];}],
   ['gold','z6',()=>{H().gold=(H().gold||0)+GOLD;return [[{icon:'gold',name:'灵石',count:'×'+GOLD,desc:'宗主留下的。进阶、合成、强化都要花灵石。'}],TITLE];}]];
 function migrate(){const st=ST();if(st.g)return;
   st.g={};
   if(!st.gift)return;
   // 旧档（12-18 版）：父亲赠礼已领（除了 5000 灵石）；旧流程合满了的算教学做完
-  Object.assign(st.g,{subs:1,sup:1,gems:1,mat:1,sword:1});
+  Object.assign(st.g,{sup:1,gems:1,mat:1,sword:1});
   if(st.fused&&G.linesOf(ROBE).length>=5&&G.socksOf(ROBE)>=3)st.redo1=st.redo2=1;
   if(st.done){st.redo1=st.redo2=1;st.t07=1;}
 }
@@ -151,51 +161,46 @@ function sayIn(k){const [w,t]=LINES[k];COACH.say=w+'：'+t;COACH.sayT=performanc
 const sigOf=id=>JSON.stringify([{s:G.linesOf(id),k:G.socksOf(id),quality:G.gradeOf(id),lv:G.refLv(id)},G.gemsOf(id)]);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const EXTRA=SUB_KEYS.slice(2);
-// 合成那一炉：照常随机，只保证不失败、出四条（主装备原有两条 + 补进两条），孔位照摇（至少两孔）
+// R1220：教学拿新剑练合成（主：余烬未冷；副：三把旧剑）。结果只在规则里保证：合成四条不满 → 第一次轮回不满 → 第二次五属三孔满值
+const SW_FULL=SWORD_KEYS.concat(['cd','atkF']);
+const teachMain=()=>ST().sword;
+const isTeachFuse=f=>!!(f&&f.main&&f.main.id===teachMain());
 function fixFuse(f){
   const id=f.snap.id,res=f.res.res,before=f.snap.before;
-  const s=ROBE_START.map(cap).concat(shuffle(EXTRA.slice()).slice(0,2).map(cap));
-  Object.assign(res,{fail:false,lost:[],lostK:0,s,gained:s.slice(2),k:Math.max(2,Math.min(3,res.k||2))});
-  const r=G.recOf(id);r.s=s.slice();r.k=res.k;G.heroSync();f.snap.signature=sigOf(id);
-  f.fx={ok:true,g:Math.max(0,G.gradeOf(id)),t:performance.now()};
-  K.speak('继承了 2 条属性'+(res.k>before.k?'，多开了 '+(res.k-before.k)+' 个孔':'')+'。四条属性——还差一条。');
+  const s0=(before.s||[]).slice(0,3),add=shuffle(['cd','atkF'].slice()).slice(0,1).map(cap);
+  const s=s0.concat(add);
+  Object.assign(res,{fail:false,lost:[],lostK:0,s,gained:add.slice(),k:Math.max(2,Math.min(3,res.k||2))});
+  const r=G.recOf(id);r.s=s.slice();r.k=res.k;G.heroSync();f.snap.signature=sigOf(id);f.snap.original=res;
+  f.fx={ok:true,t:performance.now()};f.status='';
+  K.speak('继承了 1 条属性。四条属性——还差一条。下面点「是」，用超级轮回石重炼。');
 }
-// 超级轮回：第一次保证不满五属三孔（四属三孔或五属两孔，和原结果不一样），第二次保证五属三孔、五条满值
 function fixChoice(f,full){
-  const c=f.snap.choice,o=f.snap.original;let s,k;
-  if(full){s=ROBE_START.concat(EXTRA).map(cap);k=3;}
-  else{const five=Math.random()<.5;
-    if(five){s=ROBE_START.concat(EXTRA).map(cap);k=2;}
-    else{const keep=new Set((o.s||[]).map(l=>l.split(':')[0]));let pick=EXTRA.filter(x=>!keep.has(x)).concat(shuffle(EXTRA.filter(x=>keep.has(x)))).slice(0,2);s=ROBE_START.concat(pick).map(cap);k=3;}}
+  const c=f.snap.choice;let s,k;
+  if(full){s=SW_FULL.map(cap);k=3;}
+  else if(Math.random()<.5){s=SWORD_KEYS.map(k=>k+':'+G.valOf(k,1)[0]).concat(['cd','atkF'].map(cap));k=2;}
+  else{s=SWORD_KEYS.map(cap).concat(['cd'].map(cap));k=3;}
   const b=new Set((f.snap.before.s||[]).map(l=>l.split(':')[0]));
   Object.assign(c,{fail:false,lost:[],lostK:0,s,k,gained:s.filter(l=>!b.has(l.split(':')[0]))});
   try{if(H().choice835)H().choice835.choice=c;}catch(e){}
 }
 const robeFull=()=>G.linesOf(ROBE).length>=5&&G.socksOf(ROBE)>=3;
-if(T_FUSE>=0){const t0=K.TAP[T_FUSE];K.TAP[T_FUSE]=function(tp){
-  const st=ST(),f=FUI.FU(),snap0=f.snap,ch0=!!f.snap?.choice;
-  try{
-    if(COACH.on&&!st.redo2){
-      if(ch0&&st.redo1&&inR(tp,FUI.B_OLD)){K.speak('这回新结果五条满值、三孔，点「保留新结果」。');K.snd('ui_cancel');return;}
-      if(st.fused&&f.res&&!ch0&&(inR(tp,FUI.B_REDO)||inR(tp,FUI.B_UNDO)||inR(tp,B_STRIP))){K.speak('这一炉先用超级轮回石重炼。');K.snd('ui_cancel');return;}
-    }else if(f.pick==null&&!f.strip&&!ch0){
-      const m=f.main?.id,subs=f.subs||[];
-      if(m&&locked(m)){K.speak(NOTE);K.snd('ui_cancel');f.main=null;return;}
-      if(subs.some(locked)&&m!==ROBE&&inR(tp,FUI.B_FUSE)){K.speak(NOTE);K.snd('ui_cancel');return;}
-      if(subs.some(locked)&&inR(tp,B_STRIP)){K.speak('合成专用的衣甲不能剥离。');K.snd('ui_cancel');return;}
-    }}catch(e){}
-  const r=t0.apply(this,arguments);
-  try{const f2=FUI.FU();
-    if(COACH.on&&!st.fused&&f2.res&&f2.snap&&f2.snap!==snap0&&f2.main?.id===ROBE){fixFuse(f2);st.fused=1;}
-    else if(COACH.on&&st.fused&&!st.redo2&&!ch0&&f2.snap?.choice){fixChoice(f2,!!st.redo1);}
-    else if(COACH.on&&st.fused&&!st.redo2&&ch0&&!f2.snap?.choice){
-      if(!st.redo1){st.redo1=1;if(f2.snap){f2.snap.used=false;f2.kept=null;f2.snap.original={fail:false,lost:[],lostK:0,gained:[],s:G.linesOf(ROBE).slice(),k:G.socksOf(ROBE)};}   // 第二回比的是现在留下的那份
-        if(!(H().bag?.[G.FUSE.SUPER]>0)){give(G.FUSE.SUPER,1);try{toast('铸剑师又递来一颗超级轮回石',2200);}catch(e){}}
-        setTimeout(()=>sayIn('zc'),900);}
-      else if(robeFull()){st.redo2=1;sayIn('zd');setTimeout(()=>{if(UI.open&&!ST().ref5){COACH.ref=true;sayIn('ze');}},4200);}
-      else if(f2.snap){f2.snap.used=false;f2.kept=null;}}
-  }catch(e){console.warn('R858 fuse',e);}
-  return r;};}
+function coachStep(){const st=ST();if(!COACH.on||st.redo2)return null;return st.fused?'cycle':'fuse';}
+if(window.R1220F){const HK=R1220F.hooks;
+  HK.allow=(act,f)=>{const st=ST(),step=coachStep();if(!step)return '';
+    if(step==='fuse'){
+      if(act==='fuseBtn'&&isTeachFuse(f)&&f.useR!=='super')return '先勾上右边的「使用超级轮回石」——不勾，合完就不能轮回。';
+      return '';}
+    // 合成之后、第二次轮回之前
+    if(['pickMain','pickSub','strip','undo'].includes(act))return '这一炉先用超级轮回石重炼完。';
+    if(act==='no')return '先点「是」，用超级轮回石重炼。';
+    if(f.cmp==='super'&&f.left>0&&(act==='keepNew'||act==='keepOld'))return '这回还差一口气——点「再轮一次」，一颗超级轮回石能轮两次。';
+    if(f.cmp==='super'&&f.left===0&&act==='keepOld')return '这回新结果五条满值、三孔，点「满意（保留新）」。';
+    return '';};
+  HK.fused=f=>{const st=ST();if(coachStep()==='fuse'&&isTeachFuse(f)){fixFuse(f);st.fused=1;f.ask=true;f.useR='super';}};
+  HK.rolled=(f,n)=>{const st=ST();if(coachStep()==='cycle'){fixChoice(f,n>=2);if(n>=2){st.redo1=1;}else setTimeout(()=>sayIn('zc'),700);}};
+  HK.chosen=(f,side)=>{const st=ST();if(coachStep()==='cycle'&&side==='new'){st.redo1=st.redo2=1;sayIn('zd');setTimeout(()=>{if(UI.open&&!ST().ref5){COACH.ref=true;sayIn('ze');}},4200);}};
+  HK.declined=f=>{const st=ST();if(coachStep()==='fuse'){st.fused=st.redo1=st.redo2=1;st.skipFuse=1;K.speak('不合也行，那几把剑留着。往后想合，随时来炉边。');setTimeout(()=>{if(UI.open&&!ST().ref5){COACH.ref=true;sayIn('ze');}},2600);}};
+}
 // 第一次强化：必成，直接 +5（之后照常）
 if(T_REF>=0){const t0=K.TAP[T_REF];K.TAP[T_REF]=function(tp){
   const st=ST(),mv0=UI.mv,q0=quenchN(),lv0=UI.gsel?G.refLv(UI.gsel):0;
@@ -204,7 +209,7 @@ if(T_REF>=0){const t0=K.TAP[T_REF];K.TAP[T_REF]=function(tp){
     const id=UI.gsel;st.ref5=1;
     if(G.refLv(id)<5){CR.setRefine(id,5);try{G.heroSync();}catch(e){}}
     K.burst(GD_X+66,GD_Y+70,WX5.GEAR[id]||'jin',1.3);try{S.flash=.25;S.flashColor='#ffe9b8';playSnd('jingle_levelup',.5);}catch(e){}
-    K.speak('+5 成功 · 头一回，铸剑师替你稳住了火候。+5 另加暴击率 3%。');
+    K.speak('+5 成功 · 头一回，铸剑师替你稳住了火候。'+(window.R1220ATTR?(R1220ATTR.p5Text(id)?'+5 另加'+R1220ATTR.p5Text(id)+'。':''):'+5 另加暴击率 3%。'));
     if(COACH.on){COACH.ref=false;setTimeout(()=>sayIn('zf'),2600);}}}catch(e){console.warn('R858 ref',e);}
   return r;};}
 const GD_X=516,GD_Y=124;
@@ -217,8 +222,8 @@ try{window.addEventListener('pointerdown',e=>{try{
 }catch(er){}},true);}catch(e){}
 // 每个页签第一次点开：一条小提示（可点 × 关掉，不挡按钮）。界面文字。
 const TIPS={'打造':'打造：五样材料在阵盘上围一圈开炉，相生出好东西。左上角「五行」可随时看相生相克。',
-  '合成':'合成：一件主装备 + 三件同部位副装备，副装备的属性有机会传进主装备，最多五属三孔。',
-  '强化':'强化：提升主属性。前三级必成，+4、+5 可能失败；+5 另加暴击率 3%。',
+  '合成':'合成：一主三副，副装备的属性有机会传进主装备，最多五属三孔。合成前勾上轮回石，合完才能轮回。',
+  '强化':'强化：前三级必成。+5 护腕加暴击、衣鞋加减伤；兵器饰品有机会领悟特殊属性。仙器可到 +7。',
   '镶嵌':'镶嵌：把宝石镶进装备的孔里。三个孔都镶满，就是红装。',
   '精炼':'精炼：调整装备的五行，让它和佩戴的人更合。',
   '星纹':'星纹：给星痕剑点亮五行星纹，亮了几道，战斗里就能在几种五行之间切换。',
@@ -238,20 +243,24 @@ try{window.addEventListener('pointerdown',e=>{try{
 }catch(er){}},true);}catch(e){}
 // 指位置：金框 + 箭头 + 一句提示，不压暗、不拦别的点按
 function hint(){
-  const st=ST(),f=FUI.FU();
-  if(!COACH.on||!UI.open)return null;
+  const st=ST(),f=FUI.FU(),Rf=window.R1220F;
+  if(!COACH.on||!UI.open||!Rf)return null;
   if(!st.redo2){
-    if(UI.tab!==T_FUSE)return {r:[tabR(T_FUSE)],t:'回「合成」页，把三件衣甲合进流云仙衣'};
+    if(UI.tab!==T_FUSE)return {r:[tabR(T_FUSE)],t:'回「合成」页，拿新剑练一次合成'};
     if(!st.fused){
       if(f.strip)return null;
-      if(f.pick==='main'){const L=FUI.pickList(),i=L.findIndex(e=>e.id===ROBE);return i>=0&&Math.floor(i/24)===(f.pp||0)?{r:[FUI.pkR(i%24)],t:'点流云仙衣，放进主装备格'}:{t:'在单子里找到流云仙衣'};}
-      if(typeof f.pick==='number'){const L=FUI.pickList(),i=L.findIndex(e=>locked(e.id));return i>=0&&Math.floor(i/24)===(f.pp||0)?{r:[FUI.pkR(i%24)],t:'点一件「合成专用」衣甲'}:{t:'在单子里找「合成专用」衣甲'};}
-      if(f.main?.id!==ROBE)return {r:[FUI.MCR],t:'点中间的大格子，放入流云仙衣'};
-      const j=(f.subs||[]).findIndex(x=>!x);if(j>=0)return {r:[FUI.SCR(j)],t:'点副装备格，放入一件「合成专用」衣甲'};
-      return {r:[FUI.B_FUSE],t:'三件都放好了。点「合成」，再点一次确认开炉'};
+      if(f.confirm)return {r:[Rf.CF_YES,Rf.CF_NO],t:'点「合成」开炉；不想合就点「不合」'};
+      const sw=teachMain(),fod=(ST().fodder||[]).filter(id=>H()?.bag?.[id]>0);
+      if(f.pick==='main'){const L=FUI.pickList(),i=L.findIndex(e=>e.id===sw);return i>=0&&Math.floor(i/24)===(f.pp||0)?{r:[FUI.pkR(i%24)],t:'点「余烬未冷」，放进主装备格'}:{t:'在单子里找到「余烬未冷」'};}
+      if(typeof f.pick==='number'){const L=FUI.pickList(),i=L.findIndex(e=>fod.includes(e.id));return i>=0&&Math.floor(i/24)===(f.pp||0)?{r:[FUI.pkR(i%24)],t:'点一把旧剑（赤铜剑）'}:{t:'在单子里找旧剑（赤铜剑）'};}
+      if(f.main?.id!==sw)return {r:[Rf.MCR],t:'点中间的格子，放入新剑「余烬未冷」'};
+      const j=(f.subs||[]).findIndex(x=>!x);if(j>=0)return {r:[Rf.SCR(j)],t:'点左边的副装备格，放入一把旧剑'};
+      if(f.useR!=='super')return {r:[Rf.CHK_SUPER],t:'勾上「使用超级轮回石」——不勾，合完就不能轮回'};
+      return {r:[Rf.B_FUSE],t:'点「合成」'};
     }
-    if(f.snap?.choice)return st.redo1?{r:[FUI.B_NEW],t:'这回新结果五条满值、三孔——点「保留新结果」'}:{r:[FUI.B_OLD,FUI.B_NEW],t:'两边比一比，自己挑一边保留'};
-    if(f.res)return {r:[FUI.B_SUPER],t:st.redo1?'还差一口气——再用一颗超级轮回石重炼（点两下）':'只合出四条。点「超级轮回石」，再点一次确认，用原料重炼'};
+    if(f.ask)return {r:[Rf.ASK_YES],t:'只合出四条。点「是」，用超级轮回石重炼'};
+    if(f.cmp==='super'&&f.left>0)return {r:[Rf.B_AGAIN],t:'还差一口气——点「再轮一次」（一颗超级轮回石能轮两次）'};
+    if(f.cmp==='super')return {r:[Rf.B_KEEP_NEW],t:'这回五条满值、三孔——点「满意（保留新）」'};
     return null;
   }
   if(COACH.ref&&!st.ref5){
@@ -292,7 +301,7 @@ function slotBtns(f,which){const lockNow=midFuse();
     {label:'卸　下',ok:!lockNow,no,on:()=>{if(which==='main'){f.main=null;f.subs=[null,null,null];f.res=null;f.snap=null;f.fx=null;try{G.forgetResult();}catch(e){}}else{f.subs[which]=null;f.res=null;}UI.arm=null;K.snd('ui_click');}},
     {label:'关　闭'}];}
 if(T_FUSE>=0&&window.GEAR_TIP){const d0=K.DRAW[T_FUSE];K.DRAW[T_FUSE]=function(now){const r=d0.apply(this,arguments);
-  try{const f=FUI.FU();if(f.pick==null&&!f.strip&&!f.snap?.choice&&!window.R831?.pageOpen?.()){   // R1219JY：属性石 / 经验符石页开着时不登记主装备格（否则点页上的属性条会弹出主装备详情）
+  try{const f=FUI.FU();if(f.pick==null&&!f.strip&&!f.snap?.choice&&!f.confirm&&!f.confirm2&&!f.tipAttr&&!window.R831?.pageOpen?.()){   // R1219JY：属性石 / 经验符石页开着时不登记主装备格（否则点页上的属性条会弹出主装备详情）
     if(f.main&&ITEM_DB[f.main.id])GEAR_TIP.hot(f.main.id,FUI.MCR,{tap:true,tip:{btns:slotBtns(f,'main')}});
     for(let i=0;i<3;i++){const id=f.subs?.[i];if(id&&ITEM_DB[id])GEAR_TIP.hot(id,FUI.SCR(i),{tap:true,tip:{btns:slotBtns(f,i)}});}}}catch(e){}
   return r;};}
@@ -315,8 +324,9 @@ async function teach(){
       window.R835?.giveStone('atkP:6',1);window.R835?.giveStone('atkP:6',1);give(FIRE(),6);
       await ig([card(window.R835?.stone||'f_attr835',2,'攻击 +6% 两颗'),card(FIRE(),6)],SMITH+' · 炉边的料');}   // 12-19：打造 / 强化 / 进阶 / 合成不收灵石，不再补炭火钱
     // 读档时停在合成与第二次轮回之间（这一炉的结果已经不在了）→ 兜底：仙衣补成五属三孔满值
-    if(st.fused&&!st.redo2&&!h.choice835){const r=G.recOf(ROBE);r.s=ROBE_START.concat(EXTRA).map(cap);r.k=3;G.heroSync();st.redo1=st.redo2=1;}
-    if(!st.fused&&subsLeft().length<3){for(const id of subsLeft())G.eat(id);const r=G.recOf(ROBE);if(G.linesOf(ROBE).length<5){r.s=ROBE_START.concat(EXTRA).map(cap);r.k=3;G.heroSync();}st.fused=st.redo1=st.redo2=1;}   // 衣甲不全（异常）
+    if(st.fused&&!st.redo2&&!h.choice835){st.redo1=st.redo2=1;}   // R1220：读档时这一炉的结果已不在，教学直接算过
+    for(const id of subsLeft())G.eat(id);   // R1220：老档里没用上的「合成专用」衣甲收回（仙衣已起手完美）
+    if(!st.fused&&(!st.sword||!(H().bag?.[st.sword]>0)||(st.fodder||[]).filter(id=>H().bag?.[id]>0).length<3)){st.fused=st.redo1=st.redo2=1;st.skipFuse=1;}   // 剑不全（异常 / 老档）：跳过合成教学
     if(!st.fused)await line(fresh?'z7':'back');
     COACH.on=true;COACH.ref=!!st.redo2&&!st.ref5;COACH.say='';
     const p=R394.open(0,SMITH);UI.tab=T_FUSE;   // r467 把 R394.open 的老页号往后挪了一位：先按 0 开，再切到「合成」

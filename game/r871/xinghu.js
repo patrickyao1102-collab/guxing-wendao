@@ -84,6 +84,7 @@
     // R874 星阙旗：撤下旧 032 剑幡这两处实例，换成 24fps 新旗（r874/xingque.js）
     const XQ = window.R874 ? R874.drops(ID) : new Set();
     layers.forEach((l, i) => {
+      if (window.R871_DROP && R871_DROP.has(l.inst)) return;   // R910（12-19 作者「这个阶梯取消」）：拼接件按 inst 撤下，表在 r1219npc/yjb_gate.js
       if (l.id === 32 && XQ.has(l.inst)) return;
       if (NIGHT_IDS.has(l.id)) { nightLayers.push(l); return; }
       if (i === 0 && l.id === 4 && l.repeat && !l.mask) { sky = l; return; }   // 云海底层不烘进地面：运行时平铺，夜里单独压成月下蓝（见 ground）

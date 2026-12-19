@@ -192,10 +192,10 @@
         else if (st === 'done') { const pk = ease((ft - 2.4) / .4); glow(scx, scy, 80, '200,170,255', .3); picC('xingchen', scx, scy, 128 * (.7 + .3 * pk), pk); }
         if (st !== 'done') {
           txt('星辰砂 ×1', 1010, 410, 28, '#ead5a6');
-          ctx.font = `600 20px ${FONT}`; ctx.fillStyle = '#cfd6df'; ctx.textAlign = 'center'; ctx.fillText('星痕剑 → 下品玄器', 1010, 456);
+          ctx.font = `600 20px ${FONT}`; ctx.fillStyle = '#cfd6df'; ctx.textAlign = 'center'; ctx.fillText('星痕剑 → 凝丹境', 1010, 456);
           ctx.font = `600 18px ${FONT}`; ctx.fillStyle = '#9fb0c4'; ctx.fillText('灵力引火，剑纳星辰', 1010, 494);
         } else { const a = ease((ft - 2.7) / .35); ctx.save(); ctx.globalAlpha *= a;
-          ctx.font = `32px ${BRUSH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; textOutline('星痕剑·下品玄器', 1010, 410, '#fff0c8', 'rgba(20,12,4,.9)', 5);
+          ctx.font = `32px ${BRUSH}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; textOutline('星痕剑 · 凝丹境', 1010, 410, '#fff0c8', 'rgba(20,12,4,.9)', 5);
           ctx.font = `600 18px ${FONT}`; ctx.fillStyle = '#cfd6df'; ctx.fillText('剑身浮现璀璨的星辰纹路', 1010, 456);
           ctx.font = `600 24px ${FONT}`; ctx.fillStyle = '#ffd77a'; ctx.fillText('攻击 +8', 1010, 498); ctx.restore(); }
         // 底栏按钮

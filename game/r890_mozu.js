@@ -2,102 +2,136 @@
 // 不改原文件：外挂包装 mozuBoss()（index.html）、applyDamage、dmgCalc。原来的半血突破 → 魔渊护体 → 撕斗篷变身 → 一爪重伤云霆 → 双曜暴怒，剧情一字不动。
 // 1) 数值：血 2600→3400、攻 56→88、防 20→30；变身后攻 100、速 22（原脚本 ×1.7 会到 150，叶孤星那时只剩一人，压到 100；速度跟叶孤星差不多，新招放得出来）。按「凝丹三重（13 级）、两人、绿 / 蓝装」跑测 6–10 回合。
 // 2) 半血卡线：一下打穿 50% 时卡在 50%，马上轮到他出手 → 先演转阶段，不会再「一下就死」；变身后、重伤云霆那一手之前也打不死（剧情要演完）。
-// 3) 转阶段：台词「……有意思。」+ 魔气漩涡爆闪（r702 手绘漩涡帧）+ 震屏 + 脚下暗焰（r698 手绘暗焰帧）从此一直在身后烧，魔气越来越浓。
-// 4) 二阶段新招（变身、重伤云霆之后轮换）：锁魂魔链（新：r695 手绘锁链缠身 + 魔气漩涡，伤害并「魔链锁魂」：攻击 -25%，两手）
-//    → 魔焰·焚天（新：每人脚下手绘暗焰冲起 + 漩涡炸开，全体重击）→ 噬魂魔爪（原）→ 普攻 → 魔翼·黑煞天坠（原）→ 普攻。
-// 特效全用现成手绘帧（黑底加色叠），不画代码光圈 / 线条，不合成声音（只用游戏里已有的 sfx）。
+// 3) 转阶段：台词「……有意思。」+ 魔渊开眼（R908 手绘，首领身后 1.5 秒）+ 震屏；之后身后魔焰（R908）一直烧。
+// 4) 二阶段新招（变身、重伤云霆之后轮换）：锁魂魔链（R908 正式版：阵中出链 → 缠上 → 前后两层循环 → 崩散；伤害并「魔链锁魂」：攻击 -25%，两手）
+//    → 魔翼·万魂噬天（R908：展翼显魂、万魂归掌、掌中魂珠、魂爪暴雨，全体重击；顶替原来借暗焰帧的「魔焰·焚天」）→ 噬魂魔爪（原）→ 普攻 → 魔翼·黑煞天坠（原）→ 普攻。
+// 5) R908（作者 12-19）：脚下魔纹阵常驻（斗篷 84%、真身原大），身后魔焰二阶段起常驻；不再画通用的金色护盾光球、r189 那圈去色的蓝光阵、r377 的地光和描边光。
+// 特效全用 R908 手绘帧（普通 Alpha 叠，不再黑底加色），不画代码光圈 / 线条，不合成声音（只用游戏里已有的 sfx）。
 (function () {
   if (typeof mozuBoss !== 'function' || window.R890) return;
-  const STAT = Object.assign({ hp: 3400, atk: 88, def: 30, tfAtk: 100, tfSpd: 22 }, window.R890_TUNE || {});   // tfAtk：变身后攻击（原脚本 ×1.7 = 161，叶孤星这时只剩一人，压到 100）
-  const p3 = n => String(n).padStart(3, '0'), p4 = n => String(n).padStart(4, '0');
-  // ---------- 手绘帧 ----------
-  // g：r702 殷无赦「无赦」魔气漩涡（文件 022–041，舞台坐标框；漩涡中心约 [912,466]）
-  const GR = { 22: [672, 246, 481, 443], 23: [677, 247, 473, 441], 24: [672, 247, 479, 441], 25: [679, 246, 473, 439], 26: [679, 246, 474, 440], 27: [674, 251, 478, 432], 28: [674, 251, 478, 433], 29: [674, 251, 478, 434], 30: [673, 254, 475, 428], 31: [673, 253, 475, 429],
-    32: [683, 252, 456, 427], 33: [681, 250, 461, 432], 34: [675, 253, 466, 430], 35: [675, 252, 466, 431], 36: [675, 251, 466, 432], 37: [683, 251, 452, 431], 38: [683, 251, 452, 431], 39: [689, 265, 433, 403], 40: [683, 262, 442, 407], 41: [683, 262, 443, 409] }, GC = [912, 466];
-  // ay：r698 暗焰（文件 0023–0046，画布 560×540、脚底 [326,504]，存半分辨率）
-  const AR = { 23: [58, 136, 556, 468], 24: [46, 118, 570, 494], 25: [42, 124, 586, 492], 26: [30, 106, 614, 510], 27: [22, 78, 626, 542], 28: [8, 64, 640, 556], 29: [0, 58, 648, 564], 30: [0, 52, 660, 570], 31: [0, 50, 664, 572], 32: [0, 42, 670, 580], 33: [0, 40, 672, 582], 34: [0, 36, 672, 588],
-    35: [0, 34, 672, 590], 36: [0, 40, 670, 584], 37: [0, 36, 662, 588], 38: [0, 46, 654, 578], 39: [0, 56, 652, 568], 40: [22, 86, 606, 536], 41: [34, 100, 590, 520], 42: [34, 100, 590, 520], 43: [36, 104, 586, 516], 44: [42, 110, 576, 506], 45: [48, 118, 564, 496], 46: [58, 124, 544, 482] }, AF = [326, 504];
-  const SEQ = {
-    g: { files: Object.keys(GR).map(Number), src: n => 'r702/a/skill3/g/' + p3(n) + '.webp' },
-    ay: { files: Object.keys(AR).map(Number), src: n => 'r698/ay/' + p4(n) + '.webp' },
-    imp: { files: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19], src: n => 'r695/g/suohun/impact/' + p3(n) + '.webp' },
-    wf: { files: Array.from({ length: 22 }, (_, i) => i + 1), src: n => 'r695/g/suohun/wrap_front/' + p3(n) + '.webp' },
-    wb: { files: Array.from({ length: 16 }, (_, i) => i + 3), src: n => 'r695/g/suohun/wrap_back/' + p3(n) + '.webp' } };
+  const STAT = Object.assign({ hp: 3200,   /* R908：二阶段多了「万魂噬天」，3400→3200，13 级绿装两人跑测 9–10 回合 */ atk: 88, def: 30, tfAtk: 100, tfSpd: 22 }, window.R890_TUNE || {});   // tfAtk：变身后攻击（原脚本 ×1.7 = 161，叶孤星这时只剩一人，压到 100）
+  // ---------- R908 手绘帧（作者 12-19：魔族首领特效换成 Codex R908 专门画的，不再借 r702 漩涡 / r698 暗焰 / r695 锁链）----------
+  // 全部普通 Alpha 叠（R908 说明：沿用黑底加色会丢掉黑色骨刺、裂隙和链条）；24 fps；绘制左上角 = 挂点 − 图内锚点 × 缩放。
+  const M8 = window.R908_META || null, FPS = 24, DIR8 = 'r908/', V8 = '?v=1';
   const IM = {}; let loaded = false;
-  function load() { if (loaded) return; loaded = true; for (const k in SEQ) for (const n of SEQ[k].files) { const im = new Image(); im.onload = () => { IM[k + n] = im; }; im.src = SEQ[k].src(n); } }
-  const frame = (k, i) => { const fs = SEQ[k].files; for (let j = Math.min(i, fs.length - 1); j >= 0; j--) { const im = IM[k + fs[j]]; if (im) return [im, fs[j]]; } return null; };   // 缺帧就用前一张
-  // 一张帧按「黑底加色」叠上去
-  function blit(im, x, y, w, h, a) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; ctx.drawImage(im, x, y, w, h); ctx.restore(); }
-  // 漩涡：cx, cy = 漩涡中心，S = 舞台像素 → 屏幕像素
-  function drawG(f, cx, cy, S, a) { const r = frame('g', f); if (!r) return; const R = GR[r[1]]; blit(r[0], cx + (R[0] - GC[0]) * S, cy + (R[1] - GC[1]) * S, R[2] * S, R[3] * S, a); }
-  // 暗焰：fx, fy = 脚底，S = 画布像素 → 屏幕像素
-  function drawAY(f, fx, fy, S, a) { const r = frame('ay', f); if (!r) return; const R = AR[r[1]]; blit(r[0], fx + (R[0] - AF[0]) * S, fy + (R[1] - AF[1]) * S, R[2] * S, R[3] * S, a); }
-  function drawSq(k, f, cx, cy, size, a) { const r = frame(k, f); if (!r) return; blit(r[0], cx - size / 2, cy - size / 2, size, size, a); }
-  const play = (life, layer, fn) => addFx({ life, layer, draw(F) { const k = Math.min(1, F.t / F.life); fn(k, F.t); } });
-  const fps = 24;
+  const url8 = (s, i) => DIR8 + s + '/' + String(i).padStart(3, '0') + '.webp' + V8;
+  const ok8 = im => !!(im && im.complete && im.naturalWidth);
+  function img8(s, i) { const k = s + i; let im = IM[k]; if (!im) { im = IM[k] = new Image(); im.decoding = 'async'; im.src = url8(s, i); } return im; }
+  function want(s) { if (!M8 || !M8[s]) return; for (let i = 1; i <= M8[s].n; i++) img8(s, i); }
+  function drop(s) { if (!M8 || !M8[s]) return; for (let i = 1; i <= M8[s].n; i++) delete IM[s + i]; }
+  function prep(s, k = 8, ms = 600) { if (!M8 || !M8[s]) return Promise.resolve(); want(s); const ps = []; for (let i = 1; i <= Math.min(k, M8[s].n); i++) { const im = img8(s, i); ps.push(im.decode ? im.decode().catch(() => {}) : Promise.resolve()); } return Promise.race([Promise.all(ps), sleep(ms)]); }
+  // 常驻的两套循环（脚下魔纹阵、身后魔焰）开打就载；招式用到才载
+  function load() { if (loaded) return; loaded = true; want('seal'); want('flame'); want('eye'); }
+  // 画第 i 帧：(x,y) = 挂点，(ax,ay) = 图内锚点，sc 缩放，a 不透明度；缺帧用前一张解好的
+  function put(s, i, x, y, ax, ay, sc = 1, a = 1, shy = 0, sx = 1) {
+    if (!M8 || !M8[s]) return; const m = M8[s]; i = Math.max(1, Math.min(m.n, i)); let im = IM[s + i];
+    if (!ok8(im)) { img8(s, i); im = null; for (let j = i - 1; j >= 1; j--) if (ok8(IM[s + j])) { im = IM[s + j]; i = j; break; } }
+    if (!im || a <= 0) return; const f = m.f[i - 1];
+    ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); if (shy || sx !== 1) ctx.transform(sx, shy, 0, 1, 0, 0);
+    ctx.drawImage(im, (f[0] - ax) * sc, (f[1] - ay) * sc, f[2] * sc, f[3] * sc); ctx.restore();
+  }
+  const now = () => performance.now() / 1000;
+  const fr = t0 => 1 + Math.floor((now() - t0) * FPS);   // 从 t0 起第几帧
+  const play = (life, layer, fn) => addFx({ life, layer, draw(F) { fn(1 + Math.floor(F.t * FPS), F.t); } });
+  const footOf = u => [u.x + (u.ox || 0), u.y + (u.oy || 0)];
+  const tScale = t => Math.max(.8, Math.min(1.25, (t.h || 240) / 240));   // 目标层按叶孤星身高 240 等比
+  const bScale = e => (e.trueForm || e.key === 'e_mozu2' ? 1 : .84);       // 斗篷形态 84%，真身原尺寸
+  let WING = null;   // 正在放的魔翼：{ e, t0 }
 
-  // ---------- 转阶段 ----------
+  // ---------- 常驻：脚下魔纹阵（人物和魔焰下面）、身后魔焰（二阶段起）、魔翼翼膜（首领身后）----------
+  drawFx = (o => function (layer) {
+    const r = o.apply(this, arguments);
+    if ((layer || 0) === 0) try { const b = battle; if (b) for (const u of b.enemies || []) if (u.alive && u._r890) {
+      const [x, y] = footOf(u), sc = bScale(u), t = now();
+      put('seal', 1 + Math.floor(t * FPS) % 12, x, y, 272, 100, sc);
+      if (u._r890aura) put('flame', 1 + Math.floor(t * FPS) % 12, x, y, 320, 520, .86 * sc, WING && WING.e === u ? .49 : .78);
+      if (WING && WING.e === u) { const i = fr(WING.t0); if (i <= 24) put('wing', i, x, y, 460, 600, sc); }
+    } } catch (e) {}
+    if ((layer || 0) === 0) try { const b = battle; if (b) for (const u of b.heroes || []) if (u._r908ch) drawChain(u, 0); } catch (e) {}
+    if ((layer || 0) === 1) try { const b = battle; if (b) for (const u of b.heroes || []) if (u._r908ch) drawChain(u, 1); } catch (e) {}
+    return r; })(drawFx);
+
+  // ---------- 锁魂魔链（正式版）----------
+  // 施法帧 001–012 阵中出链；007 起目标后层循环、前层缠上 001–012；019 起前后层同步循环；解除时前层换崩散，后层前三帧淡出
+  function drawChain(u, layer) {
+    const C = u._r908ch, [x, y] = [u.x, u.y], sc = tScale(u), i = fr(C.t0);
+    if (!u.alive && !C.rel) C.rel = now();
+    if (C.rel) { const k = fr(C.rel);
+      if (k > 12) { u._r908ch = null; return; }
+      if (layer === 0 && k <= 3) put('chain_lb', 1 + (Math.floor((C.rel - C.t0) * FPS) - 6) % 12, x, y, 160, 274, sc, 1 - k / 3);
+      if (layer === 1) put('chain_br', k, x, y, 160, 274, sc);
+      return; }
+    if (i < 7) return;
+    const lp = 1 + (i - 7) % 12;
+    if (layer === 0) put('chain_lb', lp, x, y, 160, 274, sc);
+    else put(i < 19 ? 'chain_on' : 'chain_lf', i < 19 ? i - 6 : lp, x, y, 160, 274, sc);
+  }
+  function chainOut(e, t, t0) {   // 阵中出链：链根钉在首领脚下魔纹阵，横向跨度按目标站位拉伸（链根不动），竖向按目标脚点斜切
+    const [bx, by] = footOf(e), sx = Math.max(.5, Math.min(1.6, (t.x - bx) / 630)), shy = (t.y - by - 20) / 630;
+    play(13 / FPS, 1, i => put('chain_out', i, bx, by, 96, 298, 1, 1, shy, sx));
+  }
+  function release(u) { if (u._r908ch && !u._r908ch.rel) { u._r908ch.rel = now(); want('chain_br'); } }
+
+  // ---------- 转阶段：魔渊开眼（首领身后，1.5 秒）----------
   async function transition(e) {
-    load(); const cx = e.x, cy = e.y - e.h * .5;
+    load(); await prep('eye', 12);
     // 台词待 Gemini 定稿
     await say('魔族高手·坏笑', '……有意思。');
-    try { playSnd('sfx_charge'); } catch (er) {} S.shake = 6;
-    const n = SEQ.g.files.length;
-    play(n / fps, 2, (k, t) => drawG(Math.floor(t * fps), cx, cy, e.h / 300, 1));
-    play(n / fps + .2, 0, (k, t) => drawAY(Math.floor(t * fps), e.x, e.y, e.h / 430, 1));
-    await sleep(n / fps * 1000 * .62); S.shake = 20; try { playSnd('sfx_boom', .8); } catch (er) {}   // 漩涡收成一点、爆闪那一下
-    await sleep(n / fps * 1000 * .38 + 150);
-    e._r890aura = performance.now() / 1000;
+    try { playSnd('sfx_charge'); } catch (er) {} S.shake = 6; R890.cur = 'eye';
+    const [x, y] = footOf(e);
+    play(36 / FPS, 0, i => put('eye', i, x, y, 360, 600, 1));
+    await sleep(26 / FPS * 1000); S.shake = 20; try { playSnd('sfx_boom', .8); } catch (er) {}   // 027 第一张强白芯
+    await sleep(10 / FPS * 1000 + 150); drop('eye');
+    e._r890aura = performance.now() / 1000;   // 身后魔焰从这里起常驻
   }
-  // 魔气在身后越烧越旺：二阶段起一直循环暗焰（中段 0030–0041 来回）
-  drawFx = (o => function (layer) {
-    if ((layer || 0) === 0) try { const b = battle; if (b) for (const u of b.enemies || []) if (u.alive && u._r890aura) {
-      const t = performance.now() / 1000 - u._r890aura, seq = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], i = Math.floor(t * 12) % (seq.length * 2 - 2), f = seq[i < seq.length ? i : seq.length * 2 - 2 - i];
-      drawAY(f, u.x + (u.ox || 0), u.y + (u.oy || 0) + 6, u.h / 470, Math.min(.85, .45 + t * .03)); } } catch (e) {}
-    const r = o.apply(this, arguments);
-    if ((layer || 0) === 1) try { const b = battle; if (b) for (const u of b.heroes || []) if (u.alive && u._r890cur > 0) {   // 魔链锁魂：锁链一直缠在身上
-      const t = performance.now() / 1000, i = 12 + Math.floor(t * 10) % 8; drawSq('wf', i, u.x + (u.ox || 0), u.y + (u.oy || 0) - u.h * .45, u.h * 1.05, .75); } } catch (e) {}
-    return r; })(drawFx);
 
   // ---------- 二阶段新招 ----------
   const banner = (t, col) => floatText(W / 2, 210, t, col, 78, 1.3, typeof BRUSH !== 'undefined' ? BRUSH : undefined);
   const hit = (e, t, pct) => { let d = Math.round(t.maxhp * pct * (.92 + Math.random() * .16)), crit = false;   /* 按最大血百分比结算（不吃首领提速的伤害折算），一下就看得出分量 */ if (t.buffs && t.buffs.def) { d = Math.round(d * .4); delete t.buffs.def; } else if (t.buffs && t.buffs.shield) d = Math.round(d * .5); applyDamage(t, d, crit); };
-  async function windup(e, name, col) { banner(name, col); try { playSnd('sfx_charge'); } catch (er) {} await dimTo(.6, 220); e.pose = 'atk'; S.shake = 8; await sleep(450); }
-  async function chains(e, b) {   // 锁魂魔链
+  async function windup(e, name, col) { banner(name, col); try { playSnd('sfx_charge'); } catch (er) {} await dimTo(.6, 220); e.pose = 'atk'; S.shake = 8; await sleep(300); }
+  async function chains(e, b) {   // 锁魂魔链：伤害并「魔链锁魂」——攻击 -25%，两手
     const al = (b.heroes || [b.P]).filter(u => u.alive); if (!al.length) return false; load();
+    await Promise.all(['chain_out', 'chain_on', 'chain_lf', 'chain_lb'].map(s => prep(s, 12)));
     await windup(e, '锁魂魔链', '#c98bff');
-    for (const t of al) { const x = t.x, y = t.y - t.h * .45, s = t.h * 1.05;
-      play(SEQ.wb.files.length / fps, 0, (k, tt) => drawSq('wb', Math.floor(tt * fps), x, y, s, 1));
-      play(SEQ.wf.files.length / fps, 1, (k, tt) => drawSq('wf', Math.floor(tt * fps), x, y, s, 1)); }
-    await sleep(520); try { playSnd('sfx_hit_heavy', .8); } catch (er) {} S.shake = 14;
-    for (const t of al) { const x = t.x, y = t.y - t.h * .5; play(SEQ.imp.files.length / fps, 1, (k, tt) => drawSq('imp', Math.floor(tt * fps), x, y, t.h * 1.2, 1)); hit(e, t, .10); t._r890cur = 2; floatText(t.x, t.y - t.h - 50, '魔链锁魂 · 攻击下降', '#d6a8ff', 34, 1.4); }
-    await sleep(800); e.pose = null; await dimTo(0, 250); return true;
+    const t0 = now(); R890.cur = 'chain';
+    for (const t of al) { chainOut(e, t, t0); t._r908ch = { t0 }; }
+    await sleep(12 / FPS * 1000); try { playSnd('sfx_hit_heavy', .8); } catch (er) {} S.shake = 14;   // 013 帧链条已交叉
+    for (const t of al) { hit(e, t, .10); t._r890cur = 2; floatText(t.x, t.y - t.h - 50, '魔链锁魂 · 攻击下降', '#d6a8ff', 34, 1.4); }
+    await sleep(700); e.pose = null; await dimTo(0, 250); return true;
   }
-  async function burn(e, b) {   // 魔焰·焚天
+  async function wings(e, b) {   // 魔翼 · 万魂噬天（全体）：展翼显魂 → 万魂归掌 → 掌中魂珠 → 每人一套魂爪暴雨，第 030 帧重爪落地
     const al = (b.heroes || [b.P]).filter(u => u.alive); if (!al.length) return false; load();
-    await windup(e, '魔焰 · 焚天', '#b07aff');
-    const n = SEQ.ay.files.length;
-    for (const t of al) play(n / fps, 1, (k, tt) => drawAY(Math.floor(tt * fps), t.x, t.y + 4, t.h / 380, 1));
-    try { playSnd('sfx_boom', .7); } catch (er) {} S.shake = 12;
-    await sleep(n / fps * 1000 * .4);
-    for (const t of al) { const x = t.x, y = t.y - t.h * .5; play(SEQ.imp.files.length / fps, 2, (k, tt) => drawSq('imp', Math.floor(tt * fps), x, y, t.h * 1.4, 1)); hit(e, t, .20); }
-    S.shake = 22; try { playSnd('sfx_hit_heavy', .9); } catch (er) {}
-    await sleep(900); e.pose = null; await dimTo(0, 250); return true;
+    await Promise.all([prep('wing', 24), prep('souls', 18), prep('orb', 12), prep('claw_b', 12), prep('claw_f', 12)]); want('claw_b'); want('claw_f');
+    banner('魔翼 · 万魂噬天', '#c08aff'); try { playSnd('sfx_charge'); } catch (er) {} await dimTo(.6, 220); S.shake = 8;
+    const [x, y] = footOf(e), sc = bScale(e); WING = { e, t0: now() }; R890.cur = 'wing';
+    setTimeout(() => play(18 / FPS, 1, i => put('souls', i, x, y, 460, 600, sc)), 6 / FPS * 1000);   // 007 起万魂归掌
+    setTimeout(() => { R890.cur = 'souls'; play(12 / FPS, 1, i => put('orb', i, x + 110 * sc, y - 306 * sc, 176, 176, .58 * sc)); }, 17 / FPS * 1000);   // 018–029 掌中魂珠
+    await sleep(27 / FPS * 1000); e.pose = 'atk'; R890.cur = 'claw';   // 028 起魂爪暴雨，放出后换出手姿势
+    al.forEach((t, n) => setTimeout(() => { const s2 = tScale(t), tx = t.x, ty = t.y;
+      play(33 / FPS, 0, i => put('claw_b', i, tx, ty, 208, 632, s2));
+      setTimeout(() => play(34 / FPS, 1, i => put('claw_f', i, tx, ty, 208, 632, s2)), 2 / FPS * 1000); }, n * 3 / FPS * 1000));
+    for (let k = 0; k < 4; k++) { await sleep(6 / FPS * 1000); S.shake = 6 + k * 2; }
+    await sleep(5 / FPS * 1000);
+    al.forEach((t, n) => setTimeout(() => { if (!t.alive) return; hit(e, t, .22); S.shake = 22; try { playSnd('sfx_hit_heavy', .9); } catch (er) {} }, n * 3 / FPS * 1000));   // 第 030 帧最后的重爪触地
+    await sleep((al.length - 1) * 3 / FPS * 1000 + 8 / FPS * 1000); WING = null;
+    await sleep(500); e.pose = null; await dimTo(0, 250);
+    setTimeout(() => { for (const s2 of ['wing', 'souls', 'orb', 'claw_b', 'claw_f']) drop(s2); }, 800);
+    return true;
   }
 
   // ---------- 包装 mozuBoss ----------
   mozuBoss = (orig => function () {
-    const o = orig.apply(this, arguments); o.hp = o.maxhp = STAT.hp; o.atk = STAT.atk; o.def = STAT.def; o._r890 = 1;
+    const o = orig.apply(this, arguments); o.hp = o.maxhp = STAT.hp; o.atk = STAT.atk; o.def = STAT.def; o._r890 = 1; o._noR377 = 1;   /* R908：不要通用的地光 / 描边光 / 光尘（代码画的），他有自己的魔纹阵和魔焰 */
     const ai0 = o.ai;
     o.ai = async function (e, b) {
       load(); e._turnNow = 0;
-      for (const u of (b.heroes || [])) if (u._r890cur > 0 && --u._r890cur <= 0) { u._r890cur = 0; floatText(u.x, u.y - u.h - 40, '锁链崩散', '#e8d0ff', 30); }
+      for (const u of (b.heroes || [])) if (u._r890cur > 0 && --u._r890cur <= 0) { u._r890cur = 0; release(u); floatText(u.x, u.y - u.h - 40, '锁链崩散', '#e8d0ff', 30); }
       if (e.hp < e.maxhp * .5 && !e.phase2 && !e._r890t) { e._r890t = 1; await transition(e); }
       if (e.trueForm && !e._r890tf) { e._r890tf = 1; e.atk = STAT.tfAtk; e.spd = Math.max(e.spd, STAT.tfSpd); }   // 真身出手跟叶孤星差不多快：新招真的放得出来
       if (e.trueForm && e.phase3 && window.R189M && R189M.trueSkill) {   // 变身后的出手轮换（原来是 爪→普→天坠→普）
         const n = (e._r890n = (e._r890n || 0) + 1) % 6;
         if (n === 1) return chains(e, b);
-        if (n === 2) return burn(e, b);
+        if (n === 2) return wings(e, b);
         if (n === 3) return R189M.trueSkill(e, b, 'claw');
         if (n === 5) return R189M.trueSkill(e, b, 'aoe');
         return false;
@@ -115,5 +149,9 @@
     return orig.call(this, t, d, crit, opts); })(applyDamage);
   // 魔链锁魂：被锁的人打出去的伤害 -25%
   dmgCalc = (orig => function (att, def) { const r = orig.apply(this, arguments); try { if (att && att._r890cur > 0 && att.side === 'hero') r.d = Math.max(1, Math.round(r.d * .75)); } catch (e) {} return r; })(dmgCalc);
-  window.R890 = { STAT, load, IM, transition, chains, burn };
+  // 他身上那圈金色「金铃罩」光球（魔渊护体的护盾，通用代码画法）不画：护盾照旧算，画面交给魔纹阵和魔焰
+  drawUnit = (o => function (u) { if (u && u._r890 && u.side === 'enemy' && u.shield > 0) { const sh = u.shield; u.shield = 0; try { return o.apply(this, arguments); } finally { u.shield = sh; } } return o.apply(this, arguments); })(drawUnit);
+  // 打完：锁链状态和帧图放掉
+  try { R846Memory.onBattleEnd(() => { WING = null; for (const k in IM) delete IM[k]; loaded = false; }); } catch (e) {}
+  window.R890 = { STAT, load, IM, transition, chains, wings, cur: '-', ownSeal: !!M8 };
 })();
