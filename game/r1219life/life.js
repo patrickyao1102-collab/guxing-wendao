@@ -12,7 +12,7 @@
   'use strict';
   if (new URLSearchParams(location.search).has('life1219off')) return;
   if (typeof TMAPS === 'undefined' || typeof tileSetMap !== 'function') return;
-  const ROOT = 'r1219life/', VER = '?v=7';   // 12-20 R913d 枢纽去画死路人   // 12-20 R913c 弟子院枢纽（hub）+ R919 膳堂外院地面修缝   // R911 生活区纯地面（膳堂外院 yard、外门弟子院 court 日 / 夜）换新 — 12-20
+  const ROOT = 'r1219life/', VER = '?v=8';   // 12-20 R913d 枢纽去画死路人   // 12-20 R913c 弟子院枢纽（hub）+ R919 膳堂外院地面修缝   // R911 生活区纯地面（膳堂外院 yard、外门弟子院 court 日 / 夜）换新 — 12-20
   const F = () => (S.flags = S.flags || {});
   const CS = 32;
   let cur = null;   // 当前在哪张生活区图 { id, shi }

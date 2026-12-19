@@ -12,7 +12,7 @@
   'use strict';
   if (new URLSearchParams(location.search).has('r933off')) return;
   const META = window.L933_META; if (!META || typeof TMAPS === 'undefined') return;
-  const ROOT = 'r1229life/', V = '?v=1', CS = 32, P = (x, y) => [x / 64 - .5, y / 64 - .8];
+  const ROOT = 'r1229life/', V = '?v=2', CS = 32, P = (x, y) => [x / 64 - .5, y / 64 - .8];
   const KEEP_COMPOSE_PROPS = { tj_life_yard: 1, tj_life_hall: 1 };
   const IM = {};
   const img = f => { let o = IM[f]; if (!o) { o = IM[f] = { ok: false, im: new Image() }; o.im.onload = () => { o.ok = true; }; o.im.src = ROOT + f + V; } return o.ok ? o.im : null; };
@@ -62,11 +62,12 @@
   function mix(id, C, night) {
     const m = META[id]; if (!m) return C;
     let items = C.items;
-    if (!KEEP_COMPOSE_PROPS[id]) items = items.filter(it => it.k !== 'p' && !(it.k === 'a' && !walk(id, it.x * m.U * sx(id), it.y * m.U * sy(id))))
+    // 12-20 R936：膳堂内外的桌凳餐食也换了新素材 → 旧道具一律不画，改画 R936 摆放件；膳堂里坐着吃饭的人照旧（位置和旧桌一致）
+    if (KEEP_COMPOSE_PROPS[id]) items = items.filter(it => it.k !== 'p');
+    else items = items.filter(it => it.k !== 'p' && !(it.k === 'a' && !walk(id, it.x * m.U * sx(id), it.y * m.U * sy(id))))
       .map(it => it.k === 'a' && sx(id) !== 1 ? Object.assign({}, it, { x: it.x * sx(id), y: it.y * sy(id) }) : it);
     const t = night ? 'N' : 'D';
     for (const L of m.layers[t]) { const [f, type, left, top, w, h, bx, by] = L;
-      if (KEEP_COMPOSE_PROPS[id] && type === 'life') continue;
       const yb = type === 'light' || type === 'rug' ? -1e5 : (by || top + h);
       items.push({ k: 'L', f: m.key + '/' + t + '/' + f, left, top, w, h, x: bx || left + w / 2, y: yb < 0 ? top + h : yb, sy: yb }); }
     return { items, fx: KEEP_COMPOSE_PROPS[id] ? C.fx : [] };
