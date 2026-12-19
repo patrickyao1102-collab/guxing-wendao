@@ -77,5 +77,5 @@
   const oldActor=drawActorT, oldBaked=drawBaked;
   drawActorT=function(a){const k=ready && actor(a);return k?render(oldActor,this,arguments,k):oldActor.apply(this,arguments);};
   drawBaked=function(o){const k=ready && baked(o);return k?render(oldBaked,this,arguments,k):oldBaked.apply(this,arguments);};
-  window.R782={get ready(){return ready},actor,baked};
+  window.R782={get ready(){return ready},actor,baked,render};   // 12-19 NPC换新：render 给 r1219npc/swap.js 用
 })();

@@ -7,11 +7,14 @@
 // 接的时候已经打倒过 → 当场交付。和「落星坡火狼」主线分支（r1219lx）各管各的：同一次打倒，两边各完成一次、各发各的报酬，互不计数。
 // 界面：r505ui 乌木描金大框 / 标题签 / 分隔线（Codex 手绘）+ r882 问道录乌木切图（行、详情底、按钮、格子），不用代码画框和光。
 // 新台词都是占位：// 台词待 Gemini 定稿
+// 12-19 晚 作者：「悬赏肯定是……拿了衣服以后再出现」→ 取得流云仙衣（S.flags.ch2_liuyun / seal_liuyun==='claimed'，或已下山）之前：
+//   木牌照旧是「宗门贡献榜」老样子（原来的那句话），悬赏执事不出现；取得仙衣之后才换成悬赏榜、执事站出来。
 (() => {
   'use strict';
   if (window.R1219XS || typeof TMAPS === 'undefined' || !TMAPS.tj_market || !window.R370_YW || !window.SQ_DEFS) return;
   const MAP = 'tj_market', CLERK = '悬赏执事', BOARD0 = '宗门贡献榜', BOARD = '悬赏榜';
   const F = () => (S.flags = S.flags || {});
+  const unlocked = () => { const f = F(); return !!(f.ch2_liuyun || f.seal_liuyun === 'claimed' || f.ch2_depart || f.ch3); };   // 取得流云仙衣以后
   const H = () => S.hero || {};
   // ---------- 报酬（妖王本身的法宝 / 内丹照旧由讨伐发；这里是悬赏另给的赏格）----------
   const REW = {
@@ -20,10 +23,10 @@
     chuanshanjia: { gold: 300, xs: 30, items: [['p_mp', 2]] },
     boar:         { gold: 400, xs: 40, items: [['p_big', 2]] },
     wolf:         { gold: 450, xs: 40, items: [['p_big', 2]] },
-    leopard:      { gold: 500, xs: 45, items: [['p_mp', 2]] },
-    spider:       { gold: 550, xs: 50, items: [['p_revive', 1]] },
-    treant:       { gold: 600, xs: 55, items: [['p_revive', 1]] },
-    rhino:        { gold: 1500, xs: 120, items: [['p_revive', 2]] },
+    leopard:      { gold: 500, xs: 45, items: [['p_mp', 2], ['g_jy', 1]] },
+    spider:       { gold: 550, xs: 50, items: [['p_revive', 1], ['g_jy', 1]] },
+    treant:       { gold: 600, xs: 55, items: [['p_revive', 1], ['g_jy', 1]] },
+    rhino:        { gold: 1500, xs: 120, items: [['p_revive', 2], ['g_jy', 2]] },   // R1219JY：后四档另给一级经验宝石
   };
   // 头目「为什么还没露面」的说明（mini 的露面条件在各自文件里）
   const WHY = { xingwolf: '手里有了真剑，它才会在陨星坑里露面', songxiao: '下山（第二章）以后，松风林道才见得到它', chuanshanjia: '救下林溪以后，山外树林北边空地才有它的动静' };
@@ -239,6 +242,12 @@
     const D = TMAPS[MAP]; if (!D || !window.R779Maps || !R779Maps.ready || !R779Maps.ready.has(MAP)) return;   // R779 进坊才重排 NPC（不认识的名字会被丢掉），等它排完再改
     const ns = D.npcs = D.npcs || [];
     const b = ns.find(n => n.name === BOARD0 || n.name === BOARD);
+    if (b && !b.r1219xs0) b.r1219xs0 = { name: b.name === BOARD ? BOARD0 : b.name, talk: b.talk, random: b.random, has: Object.prototype.hasOwnProperty.call(b, 'talk') };   // 记下木牌原来的样子
+    if (!unlocked()) {   // 取得流云仙衣之前：木牌照旧、不见执事
+      if (b && b.r1219xs0) { const o = b.r1219xs0; b.name = o.name; if (o.has) b.talk = o.talk; else delete b.talk; b.random = o.random; }
+      for (let i = ns.length - 1; i >= 0; i--) if (ns[i].name === CLERK && ns[i].r1219xs) ns.splice(i, 1);
+      return;
+    }
     if (b) { b.name = BOARD; b.talk = async () => { await open(); }; b.random = false; }
     if (!ns.some(n => n.name === CLERK)) {
       const B = R779Maps.get(MAP), ok = p => !B || !B.valid || B.valid(p); const at = CLERK_AT.find(ok) || CLERK_AT[0];
@@ -253,5 +262,5 @@
   updateMap = (o => function (dt) { o.apply(this, arguments); acc += dt || 0; if (acc < .5) return; acc = 0;
     try { for (const y of YW()) { if (!QS[y.id]) continue; const s = sq(y); if (s.s === 1 && beaten(y) && s.n < 1) { s.n = 1; toast('悬赏「' + y.ep + ' · ' + y.name + '」已办妥 · 回天剑集市悬赏榜交付', 3200); } } } catch (e) {} })(updateMap);
 
-  window.R1219XS = { open, listed, state, opened, accept, turnIn, REW, UI, L, setupMarket };
+  window.R1219XS = { open, listed, state, opened, accept, turnIn, REW, UI, L, setupMarket, unlocked };
 })();

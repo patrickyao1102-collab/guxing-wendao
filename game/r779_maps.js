@@ -389,7 +389,7 @@
       const [c,r]=P(p);npcs.push({key:'none',cx,c,r,h:118,name,mapLabel:'shop',talk,forge});
     }
     station(s.herb,'百草轩','kitchen_helper',()=>openShop(['moon_dew'],'百草轩'));
-    station(s.forge,'铸剑师','spirit_swordsmith',()=>R394.talk(),true);
+    // 12-19 NPC换新：集市不再另站一位铸剑师（同一人；剧情与剑炉都在云海大亭 r394），原句：station(s.forge,'铸剑师','spirit_swordsmith',()=>R394.talk(),true);
     const [x,y,width,height]=a.exit;
     const gate={...D.exits.find(e=>e.to===a.exitTarget),x:x/cs,y:y/cs,w:width/cs,h:height/cs};
     const blocked=lines.map(row=>row.join('')).join('');

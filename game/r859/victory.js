@@ -95,6 +95,7 @@
       C.restore();
       call('本场经验', 1111, 214, 22, brass);
       num('+' + v.gain, 1111, 263, 43, sea);
+      if (d.jy) t('经验加成 +' + d.jy.pct + '%', 1111, 300, 16, brass);
       line(916, 323, 504, .55);
       call('升级进度', 721, 353, 23, brass);
       if (d.text) { t(d.text, 916, 353, 21, ink, fontF(), 280); }
@@ -102,6 +103,7 @@
       progress(d.frac, 916, 388, 488, 16);
     } else {
       [['出战角色', 752], ['本场经验', 933], ['升级进度', 1090]].forEach(([s, x]) => call(s, x, 142, 22, brass));
+      if (d.jy) t('经验加成 +' + d.jy.pct + '%', 933, 118, 15, brass);
       line(917, 164, 520);
       const pitch = 264 / n, r = [0, 0, 35, 29, 23, 18.5][n], big = n <= 3;
       team.forEach((m, j) => {
@@ -226,7 +228,8 @@
       const tries = n => want().catch(e => n > 0 ? new Promise(r => setTimeout(r, 700)).then(() => tries(n - 1)) : Promise.reject(e));
       return timeout(tries(4), 90000).then(([, group]) => {
         const k = Math.max(1, Math.min(2, cv.width / W));
-        const d = { members, drops, gold, total: drops.reduce((s, x) => s + x.n, 0), lv, lv0, realm, need, cur: cur0, frac, text, group };
+        const J = window.R1219JY && R1219JY.last, jy = J && J.b === b && J.pct > 0 ? J : null;   // R1219JY：叶孤星兵器的经验加成
+        const d = { jy, members, drops, gold, total: drops.reduce((s, x) => s + x.n, 0), lv, lv0, realm, need, cur: cur0, frac, text, group };
         const base = buildBase(d, k);
         for (const g in GR) if (g !== gk) delete GR[g];   // 别的合照不留在内存里
         return new Promise(res => { cur = { d, base, page: 0, pages: Math.max(1, Math.ceil(drops.length / PER)), t0: performance.now(), pressed: null, res, group: gk }; });

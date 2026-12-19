@@ -169,7 +169,7 @@ function heading(s,sub=''){
 function section(s,y){
  text(s,652,y,23,gold,'left',200,brush);rule(764,y,466)
 }
-const statGroups=[['攻伐',['crit','cd','pj','penFlat','ke','dmg']],['护体',['guard','resA','hk','fz','dx']],['回复',['heal','xx','regen','hlP','mpRegen','tx']],['先手',['xj','ny']],['机缘',['jc','wu','xb']]];
+const statGroups=[['攻伐',['crit','cd','pj','penFlat','ke','dmg']],['护体',['guard','resA','hk','fz','dx']],['回复',['heal','xx','regen','hlP','mpRegen','tx']],['先手',['xj','ny','jy']],['机缘',['jc','wu','xb']]]; // R1219JY：经验加成放进「先手」那一行的空位（多一行会压到「五行加成」标题）;
 function statCells(){
  const out=[];let row=0;
  statGroups.forEach(([g,ks],gi)=>ks.forEach((k,j)=>{
@@ -187,10 +187,10 @@ function profile(m,mi,fx){
  C.fillStyle=gradient(146,10,'#ffe6a8','#ae6d29');C.fillRect(720,147,322*Math.min(1,third[1]/third[2]),8)}
  text(mi.ally?third[1]+' / '+third[2]:R854.label(),1225,151,18,ink,'right',175);
  section('战斗加成',192);
- const fields={crit:'暴击',cd:'暴击增伤',pj:'破防',penFlat:'穿透',heal:'治疗强度',xx:'吸血',hlP:'回灵',guard:'减伤',fz:'反震',dx:'定心',xj:'先机',ny:'怒意',ke:'克制',regen:'回血',mpRegen:'回灵点数',tx:'调息',hk:'抗克制',jc:'聚财',wu:'悟性',xb:'寻宝',dmg:'五行增伤',resA:'五行减伤'};
+ const fields={crit:'暴击',cd:'暴击增伤',pj:'破防',penFlat:'穿透',heal:'治疗强度',xx:'吸血',hlP:'回灵',guard:'减伤',fz:'反震',dx:'定心',xj:'先机',ny:'怒意',ke:'克制',regen:'回血',mpRegen:'回灵点数',tx:'调息',hk:'抗克制',jc:'聚财',wu:'悟性',xb:'寻宝',jy:'经验加成',dmg:'五行增伤',resA:'五行减伤'};
  // R1219小修 P8：22 项照用途分五组（不删项），每组带小标题；数值为 0 的整行淡化，有加成的亮出来。
  for(const c of statCells()){
-  const k=c.k,v=k==='penFlat'?(fx[k]||0)+' 点':k==='heal'?R831.strength(m.who)+'%':k==='ny'||k==='mpRegen'?fx[k]||0:percent(fx[k]);
+  const k=c.k,v=k==='jy'?(window.R1219JY?R1219JY.pct('hero'):0)+'%':k==='penFlat'?(fx[k]||0)+' 点':k==='heal'?R831.strength(m.who)+'%':k==='ny'||k==='mpRegen'?fx[k]||0:percent(fx[k]);
   const zero=!v||v==='0%'||v==='0 点';
   if(c.head){text(c.head,652,c.y,16,'#d8b77a','left',56,brush);C.fillStyle='#996b3855';C.fillRect(652,c.y+11,44,1)}
   text(fields[k],c.x,c.y,16,zero?'#8f7d66':soft,'left',104);text(v,c.x+158,c.y,17,zero?'#7d6c58':jade,'right',62)

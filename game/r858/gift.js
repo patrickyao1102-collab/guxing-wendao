@@ -292,7 +292,7 @@ function slotBtns(f,which){const lockNow=midFuse();
     {label:'卸　下',ok:!lockNow,no,on:()=>{if(which==='main'){f.main=null;f.subs=[null,null,null];f.res=null;f.snap=null;f.fx=null;try{G.forgetResult();}catch(e){}}else{f.subs[which]=null;f.res=null;}UI.arm=null;K.snd('ui_click');}},
     {label:'关　闭'}];}
 if(T_FUSE>=0&&window.GEAR_TIP){const d0=K.DRAW[T_FUSE];K.DRAW[T_FUSE]=function(now){const r=d0.apply(this,arguments);
-  try{const f=FUI.FU();if(f.pick==null&&!f.strip&&!f.snap?.choice){
+  try{const f=FUI.FU();if(f.pick==null&&!f.strip&&!f.snap?.choice&&!window.R831?.pageOpen?.()){   // R1219JY：属性石 / 经验符石页开着时不登记主装备格（否则点页上的属性条会弹出主装备详情）
     if(f.main&&ITEM_DB[f.main.id])GEAR_TIP.hot(f.main.id,FUI.MCR,{tap:true,tip:{btns:slotBtns(f,'main')}});
     for(let i=0;i<3;i++){const id=f.subs?.[i];if(id&&ITEM_DB[id])GEAR_TIP.hot(id,FUI.SCR(i),{tap:true,tip:{btns:slotBtns(f,i)}});}}}catch(e){}
   return r;};}

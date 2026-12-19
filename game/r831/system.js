@@ -57,9 +57,13 @@ const lineText=l=>CRAFT.lineText(rawLine(l)).replace('会心','暴击');
 const stone='f_attr835', redo=G.FUSE.REDO, superRedo=G.FUSE.SUPER, icons=Object.create(null);
 const special=l=>G.SUB2[CRAFT.parse(rawLine(l))[0]]?.[2]==='S';
 const inventory=()=>hero()?.stones835||[];
+// R1219JY 经验符石（作者 12-19）：兵器上的「经验加成」提炼出来不叫属性石，叫经验符石；和属性石同存一份清单（stones835），行囊里分两样显示。
+const jyfu='f_jyfu', isJy=l=>CRAFT.parse(rawLine(String(l||'')))[0]==='jy', jyVal=l=>CRAFT.parse(rawLine(l))[1];
+const iconOf=l=>isJy(l)?jyfu:stone;
 function syncStones(h){
-  if(h.stones835?.length)h.bag[stone]=h.stones835.length;
-  else delete h.bag[stone];
+  const all=h.stones835||[],n=all.filter(l=>!isJy(l)).length,j=all.length-n;
+  if(n)h.bag[stone]=n;else delete h.bag[stone];
+  if(j)h.bag[jyfu]=j;else delete h.bag[jyfu];
 }
 function migrate(h=hero()){
   if(!h?.bag)return;
@@ -109,12 +113,16 @@ if(descriptor?.set&&descriptor.configurable){
 }
 migrate();loadRefine(hero());
 ITEM_DB[stone]={name:'属性石',price:0,sell:0,rare:1,get desc(){
-  const lines=Array.from(new Set(inventory())).slice(0,3).map(lineText);
+  const lines=Array.from(new Set(inventory().filter(l=>!isJy(l)))).slice(0,3).map(lineText);
   return lines.join('、')+'。剑炉「合成」中升级已有同类副属性，特殊属性可整条转贴。';
+}};
+ITEM_DB[jyfu]={name:'经验符石',price:0,sell:0,rare:1,get desc(){
+  const v=inventory().filter(isJy).map(jyVal).sort((a,b)=>b-a);
+  return (v.length?'现有：'+v.map(x=>'经验加成 +'+x+'%').join('、')+'。':'')+'从兵器的「经验加成」提炼而来（剑炉「回炉」→ 提炼属性石，原兵器销毁）。在剑炉「合成」→ 使用属性石里贴到另一件兵器上：有空位就新添一条，满五条时点选一条覆盖。只能用在兵器上，每条最高 +20%。';
 }};
 ITEM_DB[redo]={name:'轮回石',price:0,sell:0,rare:1,desc:'合成后用原材料重来，必须接受新结果。两种轮回石每炉共限一颗。打怪或开宝箱可得。'};
 ITEM_DB[superRedo]={name:'超级轮回石',price:0,sell:0,rare:1,desc:'合成后用原材料重来，新旧结果二选一。两种轮回石每炉共限一颗。仅首领和隐藏宝箱可得。'};
-for(const [id,url] of [[stone,'r835/attribute.webp'],[redo,'r835/rebirth.webp?v=2'],[superRedo,'r835/supercycle.webp']]){
+for(const [id,url] of [[jyfu,'r1219jy/fushi.webp?v=1'],[stone,'r835/attribute.webp'],[redo,'r835/rebirth.webp?v=2'],[superRedo,'r835/supercycle.webp']]){
   const img=icons[id]=new Image();img.src=url;
 }
 const oldIcon=itemIcon,oldBook=window.R370_ICON;
@@ -210,6 +218,18 @@ function previewStone(id,line,index){
   const a=G.linesOf(id), [k,v0]=CRAFT.parse(rawLine(line)),t=sourceTier(line);
   const limit=t?G.valOf(k,t)?.[2]:v0;
   if(!G.SUB2[k]||!(limit>0))return {err:'无效属性石'};
+  if(k==='jy'){
+    const base=G.recOf?.(id)?.b||id;
+    if((ITEM_DB[id]?.slot||ITEM_DB[base]?.slot)!=='weapon')return {err:'经验符石只能贴在兵器上。'};
+    const v=Math.min(v0,20);
+    if(Number.isInteger(index)&&a[index]){
+      const [k1,v1]=CRAFT.parse(a[index]);
+      if(k1==='jy'&&v1>=v)return {err:'这一条经验加成已不低于符石，不必覆盖。',index};
+      return {index,from:a[index],next:'jy:'+v,jy:1};
+    }
+    if(a.length<5)return {next:'jy:'+v,add:true,jy:1};
+    return {err:'属性已满：点选上方一条属性，经验符石会覆盖那一条。'};
+  }
   if(special(line))return a.length>=5?{err:'属性已满，可先用剥灵砂腾出空位。'}:{next:k+':'+Math.min(v0,limit),add:true};
   const same=i=>a[i]&&CRAFT.parse(a[i])[0]===k;
   if(!same(index))index=a.findIndex((l,i)=>same(i)&&CRAFT.parse(l)[1]<limit);
@@ -240,9 +260,10 @@ function imprint(id,who,line,index){
   return target;
 }
 window.R831={main,profile,base,preview,description,scaled,strength,gain,amount,choices,extract,imprint,inventory,marks,wheelFx,lineText,reset};
-window.R835={stone,redo,superRedo,hiddenReward,previewStone,migrate,special,giveStone};
+window.R835={jyfu,isJy,stone,redo,superRedo,hiddenReward,previewStone,migrate,special,giveStone};
 let page=null;
 function reset(){page=null;G.forgetResult()}
+window.R831.pageOpen=()=>!!page;
 // 两个入口共用一张选择页。显示、点选、确认均按原装备编号和词条值复核。
 const {D,T,C,BR,KAI,inR}=R386_KIT;
 const rect=(x,y,w,h)=>({x,y,w,h}), back=rect(1061,141,140,43), go=rect(959,591,234,54);
@@ -311,15 +332,15 @@ function draw(){
     const n=G.gemsOf(id).filter(Boolean).length;
     T('强化 +'+G.refLv(id)+'　·　'+(n?'退回 '+n+' 颗镶嵌物':'无镶嵌物')+'　·　仅保留选中的一条',655,274,17,C.sub);
   }else if(q.done){
-    itemIcon(stone,592,254,39);
-    T('已获得属性石 · '+lineText(q.done),659,240,23,C.green);
+    itemIcon(iconOf(q.done),592,254,39);
+    T((isJy(q.done)?'已获得经验符石 · ':'已获得属性石 · ')+lineText(q.done),659,240,23,C.green);
     T('旧装备已销毁。前往「合成」使用属性石。',659,276,17,C.sub);
   }else{
     T(apply?'从左侧选择一件装备':'从左侧选择一件旧装备',551,244,23,C.text);
     T(apply?'普通石升级已有同类副属性，特殊石可整条转贴。':'选择一条属性，提炼的属性石继承来源装备阶。',551,280,17,C.sub);
   }
   rule(546,319,648);
-  T(apply?'行囊属性石  ·  '+inventory().length+' 颗':'选择一条属性',551,341,20,C.gold2);
+  T(apply?(inventory().some(isJy)?'行囊属性石 · 经验符石  ·  ':'行囊属性石  ·  ')+inventory().length+' 颗':'选择一条属性',551,341,20,C.gold2);
   if(pages>1){
     T((q.j+1)+' / '+pages,1027,340,16,C.sub,KAI(),500,'right');
     K.btn(nav(true,false),'上页',q.j?'n':'d',16);K.btn(nav(true,true),'下页',q.j+1<pages?'n':'d',16);
@@ -327,24 +348,24 @@ function draw(){
   lines.slice(q.j*6,q.j*6+6).forEach((l,i)=>{
     const r=cell(i),on=l===q.ln;
     D(on?'card_s_9':'card_n_9',r.x,r.y,r.w,r.h);
-    itemIcon(stone,r.x+30,r.y+24,17);
+    itemIcon(iconOf(l),r.x+30,r.y+24,17);
     T(lineText(l),r.x+57,r.y+24,17,on?C.gold2:C.text);
-    const tail=(sourceTier(l)?R844.realm(sourceTier(l))+' · ':'')+(special(l)?'特殊':'普通')+(apply?' ×'+inventory().filter(x=>x===l).length:'');
+    const tail=isJy(l)?'经验符石'+(apply?' ×'+inventory().filter(x=>x===l).length:''):(sourceTier(l)?R844.realm(sourceTier(l))+' · ':'')+(special(l)?'特殊':'普通')+(apply?' ×'+inventory().filter(x=>x===l).length:'');
     T(tail,r.x+296,r.y+24,15,special(l)?'#dbc0ff':C.sub,KAI(),500,'right');
   });
   if(!lines.length)T(apply?(q.message?'属性石已用完，可在「回炉」中继续提炼。':'尚无属性石，可在「回炉」中提炼。'):q.done?'属性石已收入行囊':'选定装备后，在此查看可提炼的属性。',870,431,18,C.sub,KAI(),500,'center');
   rule(546,538,648);
-  const add=q.ln&&special(q.ln);
+  const jy=q.ln&&isJy(q.ln),add=q.ln&&(special(q.ln)||(jy&&plan.add));
   const t=q.ln&&(apply?sourceTier(q.ln):G.tierOfId(id));
   const k=q.ln&&CRAFT.parse(rawLine(q.ln))[0];
-  const limit=t?R844.realm(t)+'阶上限 '+lineText(k+':'+G.valOf(k,t)[2]):'旧石沿用原石值';
+  const limit=jy?'经验加成每条上限 +20%':t?R844.realm(t)+'阶上限 '+lineText(k+':'+G.valOf(k,t)[2]):'旧石沿用原石值';
   const hint=!q.ln?(apply?'选择属性石查看来源阶和上限。':'提炼将销毁原装备。'):
-    limit+(apply?add?' · 特殊属性占用一个空位。':' · 普通石可突破装备阶上限。':' · 提炼后原装备将销毁。');
+    limit+(apply?jy?' · 只贴兵器：有空位新添，满了点选一条覆盖。':add?' · 特殊属性占用一个空位。':' · 普通石可突破装备阶上限。':jy?' · 提炼成经验符石，原兵器销毁。':' · 提炼后原装备将销毁。');
   T(q.message||plan.err||hint,550,564,17,q.message?C.green:plan.err||!apply?'#ffb192':C.sub);
   const summary=plan.from?lineText(plan.from)+'  →  '+lineText(plan.next):q.ln?(add?'整条转贴  ·  ':'已选  ·  ')+lineText(q.ln):apply?'同类有多条时，可点选上方属性':'每件旧装备限提炼一条';
   T(q.message?'属性已生效':summary,550,617,18,q.ln?C.gold2:C.sub);
-  const action=apply?(add?'转贴':'升级'):'销毁并提炼';
-  button(go,q.arm?'确认'+action:apply?add?'转贴特殊属性':'升级已有属性':'提　炼',!ok?'d':q.arm?'p':'n');
+  const action=apply?(jy?(add?'贴上':'覆盖'):add?'转贴':'升级'):'销毁并提炼';
+  button(go,q.arm?'确认'+action:apply?jy?(add?'贴上经验符石':'覆盖这一条'):add?'转贴特殊属性':'升级已有属性':'提　炼',!ok?'d':q.arm?'p':'n');
 }
 function select(e){Object.assign(page,e,{j:0,ln:null,index:null,used:null,arm:false,message:'',done:null})}
 function tap(tp){
@@ -373,7 +394,7 @@ function tap(tp){
   q.arm=false;
   if(!id)return;
   if(q.apply){select({id,who:q.who});q.used=plan.add?G.linesOf(id).length-1:plan.index;
-    q.message=plan.add?'已转贴  ·  '+lineText(plan.next):'已升级  ·  '+lineText(plan.from)+'  →  '+lineText(plan.next);
+    q.message=plan.jy?(plan.add?'已贴上  ·  ':'已覆盖  ·  '+lineText(plan.from)+'  →  ')+lineText(plan.next):plan.add?'已转贴  ·  '+lineText(plan.next):'已升级  ·  '+lineText(plan.from)+'  →  '+lineText(plan.next);
     ui.gsel=id===wheel?null:id;ui.gwho=q.who;
     ui.fu.main=id===wheel?null:{id,who:q.who};ui.fu.t0=ui.t0;ui.fu.subs=[null,null,null];ui.fu.res=null;ui.fu.snap=null;}
   else {select({id:null,who:null});q.done=line;ui.meltId=null;ui.receipt=null}
