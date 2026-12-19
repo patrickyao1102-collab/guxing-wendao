@@ -115,7 +115,7 @@
     btnGo: { src: 'r882/btn_l_primary.webp', ins: [19, 19, 19, 19] }, btnGoDown: { src: 'r882/btn_l_pressed.webp', ins: [19, 19, 19, 19] }, btnOff: { src: 'r882/btn_l_disabled.webp', ins: [19, 19, 19, 19] },
     btnS: { src: 'r882/btn_s_normal.webp', ins: [14, 14, 14, 14] }, btnSDown: { src: 'r882/btn_s_pressed.webp', ins: [14, 14, 14, 14] },
   };
-  const PIC = { xingwolf: 'r388/xingwolf_pic.webp?v=1', songxiao: 'r399/songxiao_pic.webp', chuanshanjia: 'r399/chuanshanjia_pic.webp', boar: 'r372/yw_boar.webp?v=1', wolf: 'r372/yw_wolf.webp?v=1', leopard: 'r372/yw_leopard.webp?v=1', spider: 'r372/yw_spider.webp?v=1', treant: 'r372/yw_treant.webp?v=1' };
+  const PIC = { xingwolf: 'r388/xingwolf_pic.webp?v=1', songxiao: 'r1225ls/songxiao_pic.webp?v=1' /* R1225：换成「杖倚千峰」新老松魈 */, chuanshanjia: 'r399/chuanshanjia_pic.webp', boar: 'r372/yw_boar.webp?v=1', wolf: 'r372/yw_wolf.webp?v=1', leopard: 'r372/yw_leopard.webp?v=1', spider: 'r372/yw_spider.webp?v=1', treant: 'r372/yw_treant.webp?v=1' };
   const IM = {};
   const load = (k, src) => { let im = IM[k]; if (!im) { im = IM[k] = new Image(); im.src = src; try { window.IMG_GUARD?.bump?.(im); } catch (e) {} } return im.complete && im.naturalWidth ? im : null; };
   const img = k => ART[k] ? load(k, ART[k].src) : null;
