@@ -72,9 +72,11 @@
       await say('云霆·苦笑', '……你话真多。');
       await say('叶孤星·坏笑', '这叫活泼。');
       await say('云霆·苦笑', '这叫吵。');
+      try { if (window.SX1219) await SX1219.wake(true); } catch (e) { console.warn('SX1219', e); }   // R905：身后那棵老松醒了（r1219sx/sx.js）
       await fadeOut(350); PINE.show = false; hid.forEach(a => { a.alpha = a._pa; a.hidden = a._ph; }); await fadeIn(400);
     } finally { world.locked = false; S.hud = true; }
-    S.quest = '松风林道：往东继续下山（山外树林）'; toast('往东走，继续下山', 2200);
+    S.quest = '松风林道：往东继续下山（山外树林）';
+    if (window.SX1219 && SX1219.pending()) SX1219.fight(); else toast('往东走，继续下山', 2200);   // R905：老松魈醒了就直接开打
   }
   tileAmbientHigh = (o => function (T, cam, now) {
     o && o.apply(this, arguments);

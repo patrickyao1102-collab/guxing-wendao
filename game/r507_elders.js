@@ -17,8 +17,8 @@
     ready: () => !!(load('sj_idle') && load('cg_idle') && load('D_raise') && load('D_hold') && load('D_lower')),
   };
   drawActorT = (o => function (a, now) {
-    const w = a && a.npc && WHO[a.npc.key]; if (!w) return o.apply(this, arguments);
-    const an = anim[a.npc.key], id = an ? an.id : 'idle', q = SEQ[id], im = load(id === 'idle' ? w + '_idle' : id);
+    const w = a && a.npc && (WHO[a.npc.key] || (a.npc.cx === 'teaching_elder' && world.mapName === 'tj_hall' ? 'cg' : null)); if (!w) return o.apply(this, arguments);   // 12-19：大殿传功长老 key 是 'none'，原来按 key 认不到，正面像一直没画上
+    const an = anim[a.npc.key === 'none' ? 'teaching_elder' : a.npc.key], id = an ? an.id : 'idle', q = SEQ[id], im = load(id === 'idle' ? w + '_idle' : id);
     if (!im) return o.apply(this, arguments);
     let f = Math.floor(((performance.now() - (an ? an.t0 : 0)) / 1000) * q.fps); if (f >= q.n) f = q.loop ? f % q.n : q.n - 1;
     const h = (a.h || 108) * .96, ww = h * FW / FH;   // 和队里三人差不多高（1.12 时比叶孤星高出一头）

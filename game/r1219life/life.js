@@ -12,7 +12,7 @@
   'use strict';
   if (new URLSearchParams(location.search).has('life1219off')) return;
   if (typeof TMAPS === 'undefined' || typeof tileSetMap !== 'function') return;
-  const ROOT = 'r1219life/', VER = '?v=1';
+  const ROOT = 'r1219life/', VER = '?v=2';
   const F = () => (S.flags = S.flags || {});
   const CS = 32;
   let cur = null;   // 当前在哪张生活区图 { id, shi }
