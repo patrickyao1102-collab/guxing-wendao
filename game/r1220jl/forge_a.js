@@ -44,7 +44,7 @@ function orn(x,y,w,title,z){   // 标题两边的小金线
 }
 const hline=(x0,x1,y,a)=>{ctx.save();ctx.fillStyle='rgba(190,150,92,'+(a||.35)+')';ctx.fillRect(x0,y,x1-x0,1);ctx.restore();};
 // ---------- 外框：所有页签共用（页签在上）----------
-const tabR=i=>({x:228+i*93,y:36,w:90,h:44});
+const tabR=i=>K.TABS.length>8?{x:205+i*86,y:36,w:84,h:44}:{x:228+i*93,y:36,w:90,h:44};   // 12-20 02:17：加了「宝石合成」页，九个页签再挤一挤（同 r394 / r858）
 if(K.TIPB){K.TIPB.x=1003;K.TIPB.y=58;K.TIPB.r=22;}   // 「五行」小贴士挪到页签右边（原位置和标题重叠）
 function frame(kind){
   ctx.save();ctx.fillStyle='#120c08';ctx.fillRect(0,0,1280,720);ctx.restore();
@@ -52,8 +52,8 @@ function frame(kind){
   K.TABS.forEach((t,i)=>{const r=tabR(i),on=UI.tab===i;
     if(on)img('tab_on',{x:r.x-6,y:r.y-4,w:r.w+12,h:r.h+10});
     if(i&&!on&&UI.tab!==i-1){ctx.save();ctx.fillStyle='rgba(170,130,80,.45)';ctx.fillRect(r.x-3,r.y+10,1,r.h-18);ctx.restore();}
-    tx(t,r.x+r.w/2,r.y+r.h/2+1,22,on?'#ffe7b0':'#e6d3ad','center',KAI(),null,on?800:600);});
-  tx('灵石 '+(H().gold||0),1100,58,15,GOLD,'right',NUM(),null,600);
+    tx(t,r.x+r.w/2,r.y+r.h/2+1,t.length>2?18:22,on?'#ffe7b0':'#e6d3ad','center',KAI(),null,on?800:600);});
+  tx('灵石 '+(H().gold||0),1104,58,K.TABS.length>8?14:15,GOLD,'right',NUM(),null,600);
 }
 // 其他页签：换 A 方案外框 + 原来的内容；原来那套青黑面板件（r209）在剑炉里临时换成乌木描金件（r1220jl/kit/，画完换回）
 const KITS=['panel_well_9','panel_detail_9','panel_main_9','card_n_9','card_s_9','card_d_9','button_n','button_p','button_d'];

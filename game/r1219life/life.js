@@ -12,7 +12,7 @@
   'use strict';
   if (new URLSearchParams(location.search).has('life1219off')) return;
   if (typeof TMAPS === 'undefined' || typeof tileSetMap !== 'function') return;
-  const ROOT = 'r1219life/', VER = '?v=3';   // R911 生活区纯地面（膳堂外院 yard、外门弟子院 court 日 / 夜）换新 — 12-20
+  const ROOT = 'r1219life/', VER = '?v=4';   // 12-20 R913c 弟子院枢纽（hub）+ R919 膳堂外院地面修缝   // R911 生活区纯地面（膳堂外院 yard、外门弟子院 court 日 / 夜）换新 — 12-20
   const F = () => (S.flags = S.flags || {});
   const CS = 32;
   let cur = null;   // 当前在哪张生活区图 { id, shi }
@@ -21,24 +21,32 @@
   // ---------------- 地图表（坐标均为游戏世界像素）----------------
   // s：对应 Codex life.js 的场景号；U：Codex 源坐标 → 游戏坐标的倍率
   const MAPS = {
-    tj_life_court: { s: 2, U: .8, img: 'court', title: '外门弟子院', w: 2688, h: 1704,
+    // 12-20 作者定 R913c「双翼分流 · 路通出画」：外门弟子院换成 6384×3080 的枢纽大图（hubD/hubN）。
+    //   原院（R911 纯地面）原封不动嵌在左上偏移 (1848, 0)，所以原院的行走区、碰撞、道具、人物坐标都只整体右移 OX=1848；
+    //   原院以外的路网（藏经阁 / 演武广场 / 后山崖顶三条北上路 + 横街 + 南边三道门）按新图石板路面逐格取的行走格（mask，32 像素一格）。
+    //   底图：R913c 日 / 夜整图；两院院内（院墙以上的石板地）换回 R911 纯地面（羽化 6 像素贴在石板与草地交界），避免底图里画死的人、桌子和活人叠在一起。
+    tj_life_court: { s: 2, U: .8, img: 'hub', title: '外门弟子院', w: 6384, h: 3080, ox: 1848,
       walk: [
         [[125, 555], [1230, 555], [1230, 750], [1010, 750], [1010, 1020], [860, 1020], [860, 1262], [748, 1262], [748, 1425], [628, 1425], [628, 1262], [455, 1262], [455, 1032], [125, 1032]],
-        [[1455, 600], [2545, 600], [2545, 1112], [2150, 1112], [2150, 1290], [2034, 1290], [2034, 1425], [1928, 1425], [1928, 1290], [1760, 1290], [1760, 1000], [1510, 1000], [1455, 960]],
-        [[403, 1418], [2285, 1418], [2285, 1603], [1529, 1603], [1529, 1704], [991, 1704], [991, 1603], [403, 1603]]],
+        [[1455, 600], [2545, 600], [2545, 1112], [2150, 1112], [2150, 1290], [2034, 1290], [2034, 1425], [1928, 1425], [1928, 1290], [1760, 1290], [1760, 1000], [1510, 1000], [1455, 960]]],
+      mask: '9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.104.9.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.9.104.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.18.11.103.11.38|9.11.16.12.103.12.37|9.39.103.24.25|9.39.103.24.25|9.39.103.25.24|9.39.103.25.24|9.39.103.25.24|10.37.105.24.24|11.3.5.27.107.23.24|23.11.131.11.24|23.11.132.10.24|23.10.133.10.24|23.10.41.9.1.1.9.1.1.2.3.3.1.1.5.1.3.10.2.1.38.10.24|23.10.39.56.38.10.24|23.10.37.59.37.10.24|23.10.37.54.1.4.37.10.24|23.10.37.54.1.3.38.10.24|23.10.41.50.1.3.38.10.24|23.10.43.48.1.1.40.10.24|23.10.61.11.61.10.24|23.10.62.10.61.10.24|23.10.61.11.61.10.24|23.10.61.11.61.10.24|23.10.62.10.61.10.24|23.10.62.10.61.10.24|23.10.61.11.61.10.24|23.11.60.11.60.11.24|23.12.58.13.58.12.24|23.56.1.96.24|23.56.1.96.24|23.153.24|23.153.24|23.153.24|23.153.24|23.153.24|23.11.60.11.60.11.24|23.11.60.11.61.10.24|23.10.61.11.61.10.24|23.10.62.10.61.10.24|23.10.62.10.61.10.24|23.10.61.11.61.10.24|23.10.62.10.61.10.24|23.10.61.11.61.10.24|23.10.61.11.61.10.24|23.10.61.11.61.10.24|23.10.62.10.61.10.24|23.10.62.10.61.10.24|23.10.61.11.61.10.24|23.10.62.10.61.10.24|23.5.1.4.71.1.61.10.24|165.2.1.5.1.2.24|200|200|200|200|200|200|200|200|200|200|200|200|200|200',
       block: [[150, 545, 85, 90], [372, 552, 66, 92], [728, 535, 76, 84], [886, 545, 62, 60], [188, 640, 180, 195], [352, 800, 86, 62], [448, 700, 64, 118], [846, 696, 62, 58], [852, 770, 56, 108], [946, 866, 78, 78], [1015, 740, 152, 190], [1115, 875, 98, 68], [995, 600, 240, 145],
         [1448, 595, 156, 148], [1598, 575, 106, 80], [1698, 615, 96, 90], [1945, 595, 110, 70], [2190, 635, 112, 98], [2250, 735, 92, 80], [2335, 645, 160, 175], [1756, 786, 58, 118], [2195, 805, 180, 155], [2435, 895, 80, 140], [2150, 965, 60, 114], [2226, 970, 108, 104], [1455, 755, 90, 60],
         [536, 1496, 48, 112], [2116, 1496, 48, 112]],
+      // 枢纽出口（新图整图坐标，不再加 OX）：北边三处是画在路面上的传送法阵（踩上去先问），路一直通到画外，路尽头那一条也算同一个出口；南边三道门洞
       exits: [
-      // 枢纽出口配置表（R890 弟子院扩建定稿后，只换底图 + 这里的坐标；药圃灵泉的路口等 R890 补上后在此加一行，并删掉膳堂外院西侧的临时口）
-        { x: 991, y: 1672, w: 538, h: 32, to: 'tj_market', label: '天剑集市' },
-        { x: 403, y: 1418, w: 40, h: 185, to: 'tj_front', label: '演武广场' },
-        { x: 2245, y: 1418, w: 40, h: 185, to: 'tj_life_yard', label: '膳堂外院' }],
-      arrive: { tj_market: [1260, 1600, 'up'], tj_front: [500, 1515, 'right'], tj_life_yard: [2190, 1515, 'left'], tj_life_garden: [1260, 1500, 'up'], east: [1840, 668, 'down'], west: [640, 612, 'down'] } },
+        { x: 330, y: 576, w: 230, h: 90, to: 'tj_scripture', label: '藏经阁', abs: true }, { x: 288, y: 0, w: 320, h: 40, to: 'tj_scripture', label: '藏经阁', abs: true },
+        { x: 1250, y: 576, w: 230, h: 90, to: 'tj_front', label: '演武广场', abs: true }, { x: 1216, y: 0, w: 320, h: 40, to: 'tj_front', label: '演武广场', abs: true },
+        { x: 4882, y: 576, w: 230, h: 90, to: 'tj_houshan', label: '后山崖顶', abs: true }, { x: 4832, y: 0, w: 320, h: 40, to: 'tj_houshan', label: '后山崖顶', abs: true },
+        { x: 736, y: 2560, w: 320, h: 64, to: 'tj_life_yard', label: '膳堂外院', abs: true },
+        { x: 3040, y: 2528, w: 320, h: 64, to: 'tj_market', label: '天剑集市', abs: true },
+        { x: 5312, y: 2592, w: 320, h: 64, to: 'tj_life_garden', label: '药圃与灵泉', abs: true }],
+      // 落点（整图坐标）：从哪张图回来，就站在通往那张图的路口 / 法阵前
+      arrive: { tj_market: [3200, 2440, 'up'], tj_front: [1365, 770, 'down'], tj_life_yard: [896, 2470, 'up'], tj_life_garden: [5472, 2500, 'up'], tj_scripture: [445, 770, 'down'], tj_houshan: [4997, 770, 'down'], east: [1840 + 1848, 668, 'down'], west: [640 + 1848, 612, 'down'] } },
     tj_life_yard: { s: 0, U: .8, img: 'yard', title: '膳堂外院', w: 2400, h: 1568,
       walk: [[[1050, 640], [1340, 640], [1340, 712], [1050, 712]], [[330, 700], [2020, 700], [2020, 770], [2170, 800], [2185, 1350], [2140, 1392], [1370, 1392], [1370, 1568], [1020, 1568], [1020, 1392], [300, 1392], [150, 1300], [150, 830], [190, 780], [330, 780]]],
       block: [[165, 676, 150, 118], [326, 656, 158, 108], [536, 696, 88, 78], [944, 676, 60, 108], [1380, 676, 54, 108], [1810, 706, 74, 68], [2026, 706, 68, 68], [660, 842, 80, 52], [1636, 842, 78, 52], [1992, 876, 62, 58], [2090, 966, 56, 108], [236, 946, 48, 102], [940, 1086, 54, 98], [1395, 1086, 50, 98], [406, 1200, 72, 74], [286, 1246, 44, 112], [816, 1266, 92, 68], [890, 1316, 60, 88], [1440, 1316, 56, 88], [1770, 1236, 74, 52], [2020, 1220, 64, 74]],
-      exits: [{ x: 1020, y: 1536, w: 350, h: 32, to: 'tj_life_court', label: '外门弟子院' }, { x: 162, y: 900, w: 30, h: 350, to: 'tj_life_garden', label: '药圃与灵泉', temp: true }],
+      exits: [{ x: 1020, y: 1536, w: 350, h: 32, to: 'tj_life_court', label: '外门弟子院' }],   // 12-20：药圃与灵泉改从弟子院枢纽东南门走，删掉这里西侧的临时口
       doors: [{ x: 1195, y: 668, rw: 110, rh: 26, to: 'tj_life_hall', label: '膳堂内堂' }],
       arrive: { tj_life_court: [1195, 1500, 'up'], tj_life_hall: [1195, 770, 'down'], tj_life_garden: [240, 1080, 'right'] } },
     tj_life_hall: { s: 1, U: .8, img: 'hall', title: '膳堂内堂', w: 2144, h: 1392, indoor: true,
@@ -49,7 +57,7 @@
     tj_life_garden: { s: 3, U: .8, img: 'garden', title: '药圃与灵泉', w: 2400, h: 1640,
       walk: [[[172, 495], [2188, 495], [2188, 1425], [1400, 1425], [1400, 1640], [980, 1640], [980, 1425], [172, 1425]]],
       block: [[756, 230, 890, 400], [606, 390, 54, 145], [1740, 395, 56, 140], [196, 690, 420, 205], [1786, 690, 420, 205], [196, 950, 420, 200], [1786, 950, 420, 200], [196, 1220, 420, 195], [1786, 1220, 420, 195], [664, 712, 192, 212], [1064, 684, 262, 250], [1524, 712, 192, 212], [686, 950, 58, 142], [1656, 950, 58, 142], [906, 1360, 58, 112], [1446, 1360, 58, 112], [730, 1312, 174, 92], [1500, 1312, 174, 92], [172, 400, 470, 100], [1690, 400, 500, 100]],
-      exits: [{ x: 980, y: 1608, w: 420, h: 32, to: 'tj_life_yard', label: '膳堂外院' }],
+      exits: [{ x: 980, y: 1608, w: 420, h: 32, to: 'tj_life_court', label: '外门弟子院' }],   // 12-20：回弟子院枢纽（原来回膳堂外院的临时路）
       arrive: { tj_life_yard: [1190, 1560, 'up'], tj_life_court: [1190, 1560, 'up'] } },
     tj_life_e1: { s: 4, U: 1, img: 'r1', title: '东院甲一 · 竹影间', w: 1280, h: 864, indoor: true, room: 'e',
       walk: [[[40, 330], [1240, 330], [1240, 738], [690, 738], [690, 800], [430, 800], [430, 738], [40, 738]]],
@@ -72,6 +80,10 @@
       exits: [{ x: 620, y: 830, w: 300, h: 30, to: 'tj_life_court', label: '外门弟子院', side: 'west' }],
       arrive: { tj_life_court: [770, 760, 'up'] } },
   };
+  // 原院坐标整体右移 OX（行走多边形、碰撞框）；出口和落点已是整图坐标
+  const OXOF = id => (MAPS[id] && MAPS[id].ox) || 0;
+  for (const id in MAPS) { const M = MAPS[id], o = M.ox || 0; if (!o) continue;
+    M.walk = M.walk.map(p => p.map(([x, y]) => [x + o, y])); M.block = (M.block || []).map(([x, y, w, h]) => [x + o, y, w, h]); }
   const IDS = Object.keys(MAPS);
   const ROOMS = { e1: 'tj_life_e1', e3: 'tj_life_e3', w1: 'tj_life_w1', w2: 'tj_life_w2' };
   window.LIFE1219_IDS = IDS;
@@ -424,8 +436,8 @@
   }
 
   // ---------------- 西院来访规则：白天结界留门；戌时起闭门 ----------------
-  const GATE = [624, 1262, 128, 166];
-  const inWest = (x, y) => x < 1240 && y < 1262;
+  const GATE = [624 + 1848, 1262, 128, 166];   // 12-20：原院整体右移 1848（R913c 枢纽）
+  const inWest = (x, y) => x >= 1848 && x < 1240 + 1848 && y < 1262;
   async function westGateTalk() {
     if (isNight()) await narrate('【占位】戌时已过，西院的结界合上了。月门上的剑纹微微发亮——明早卯时再来吧。');
     else await narrate('【占位】西院女舍的结界留着门。白日里同门往来，戌时闭门。');
@@ -436,15 +448,20 @@
   function grid(id) {
     const M = MAPS[id], cols = Math.ceil(M.w / CS), rows = Math.ceil(M.h / CS), g = new Uint8Array(cols * rows).fill(1);
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const x = (c + .5) * CS, y = (r + .5) * CS; if (M.walk.some(p => pip(x, y, p))) g[r * cols + c] = 0; }
+    if (M.mask) M.mask.split('|').forEach((row, r) => { let c = 0, on = false; for (const n of row.split('.')) { const k = +n; if (on) for (let i = 0; i < k; i++) if (r < rows && c + i < cols) g[r * cols + c + i] = 0; c += k; on = !on; } });
     const blk = ([x, y, w, h]) => { for (let r = Math.floor(y / CS); r <= Math.floor((y + h - 1) / CS); r++) for (let c = Math.floor(x / CS); c <= Math.floor((x + w - 1) / CS); c++) if (r >= 0 && c >= 0 && r < rows && c < cols) g[r * cols + c] = 1; };
     (M.block || []).forEach(blk);
     // 分层道具（桌凳、炭炉、摊子）的脚底占位
-    for (const it of compose(M.s, 12, 0, false).items) if (it.k === 'p' && it.solid !== false && !/^(cups|festoon)$/.test(it.id)) { const U = M.U, w = it.w * U, h = it.h * U, x = it.x * U, y = it.y * U, fh = Math.max(18, Math.min(h * .42, 60)); blk([x - w * .44, y - fh, w * .88, fh]); }
+    for (const it of compose(M.s, 12, 0, false).items) if (it.k === 'p' && it.solid !== false && !/^(cups|festoon)$/.test(it.id)) { const U = M.U, w = it.w * U, h = it.h * U, x = it.x * U + (M.ox || 0), y = it.y * U, fh = Math.max(18, Math.min(h * .42, 60)); blk([x - w * .44, y - fh, w * .88, fh]); }
     M.cols = cols; M.rows = rows; M.grid = g;
     return Array.from(g).join('');
   }
   // 外部地图的落点：集市＝原来从广场上来的石阶口；广场＝原来从集市回广场的东口落点（[c,r] 64 格）
   const EXT = { tj_market: [2272, 3680, 'up'], tj_front: [47.75, 28, 'left', 'cr'] };
+  // 12-20 枢纽北边两处法阵：落点照演武广场去藏经阁外院 / 后山崖顶那两个口子的落点（读不到就用下面的备用值）
+  for (const [to, dflt] of [['tj_scripture', [15.75, 29, 'up', 'cr']], ['tj_houshan', [19.359375, 24.871875, 'down', 'cr']]]) {
+    let d = null; try { const F0 = TMAPS.tj_front || {}; d = (F0.exits || []).concat(F0.doors || []).find(e => e && e.to === to && Array.isArray(e.at)); } catch (e) {}
+    EXT[to] = d ? [d.at[0], d.at[1], d.face || dflt[2], 'cr'] : dflt; }
   for (const id of IDS) {
     const M = MAPS[id];
     const blocked = grid(id);
@@ -486,14 +503,14 @@
     for (const key of Object.keys(SPOT)) {
       const w = whereOf(key); if (!w) continue; const sp = SPOT[key][w]; if (!sp || sp[0] !== id) continue;
       const [, act, x, y, h, flip, path, seat] = sp;
-      const a = addActor('none', x * U, y * U, CHAT[key][0], '#c9a86a');
+      const a = addActor('none', x * U + OXOF(id), y * U, CHAT[key][0], '#c9a86a');
       a.npc = { l1219: true, key, name: CHAT[key][0], act, flip: !!flip, path, seat, hs: h, talk: () => talk(key), mark: () => marked(key) };
       a.h = Math.round((seat ? 84 : ['go', 'music'].includes(act) ? 78 : 99) * 1.05); a.dir = flip ? -1 : 1;
-      a.x0 = x * U; a.y0 = y * U;
+      a.x0 = x * U + OXOF(id); a.y0 = y * U;
     }
     // 楼前名册、西院月门、甲三灯芯
     const hot = (x, y, name, fn, h = 70) => { const a = addActor('none', x, y, name, '#ffe9b0'); a.npc = { l1219: true, hot: true, name, talk: fn }; a.h = h; return a; };
-    if (id === 'tj_life_court') { hot(1840, 640, '东院名册', () => roster('e')); hot(600, 596, '西院名册', () => roster('w')); hot(688, 1448, '西院月门', westGateTalk, 60); }
+    if (id === 'tj_life_court') { const o = OXOF(id); hot(1840 + o, 640, '东院名册', () => roster('e')); hot(600 + o, 596, '西院名册', () => roster('w')); hot(688 + o, 1448, '西院月门', westGateTalk, 60); }
     if (id === 'tj_life_e3' && step('tj_life_lamp') === 1) { const w = hot(1196, 600, '拨亮灯芯', lampWick, 60); w.npc.mark = () => step('tj_life_lamp') === 1; }
     cur.shi = shi();
   }
@@ -552,11 +569,11 @@
     const it = o.l1219, U = it.U, n = it.n;
     if (it.k === 'p') {
       const im0 = pimg(it.id); if (!im0) return; const im = tinted('p_' + it.id, im0, n, it.tone || 0);
-      const w = it.w * U, h = it.h * U, x = it.x * U, y = it.y * U;
+      const w = it.w * U, h = it.h * U, x = it.x * U + (it.ox || 0), y = it.y * U;
       if (it.sd !== false) shadow(ctx, x, y - h * .06, w * .6, Math.max(6, h * .16));
       ctx.drawImage(im, x - w / 2, y - h, w, h);
     } else {
-      const x = it.x * U, y = it.y * U, h = it.h;
+      const x = it.x * U + (it.ox || 0), y = it.y * U, h = it.h;
       if (it.sd !== false) shadow(ctx, x, y - 2, h * .35, h * .088);
       drawActorSprite(ctx, it.id, x, y, h, it.clock, it.flip, it.o, n, it.tone || 0);
     }
@@ -567,7 +584,7 @@
     const n = a && a.npc; if (!n || !n.l1219) return _da.apply(this, arguments);
     if (n.hot) return;   // 热点不画人
     const night = isNight();
-    if (n.path && !a.talking) { const [x0, x1, secs] = n.path, U = MAPS[cur.id].U, u = (now / (secs * 2)) % 1, back = u >= .5, k = back ? 2 - u * 2 : u * 2; a.x = (x0 + (x1 - x0) * k) * U; n.flip = (x1 < x0) !== back ? !['serve', 'walkSoup'].includes(n.act) : ['serve', 'walkSoup'].includes(n.act); }
+    if (n.path && !a.talking) { const [x0, x1, secs] = n.path, U = MAPS[cur.id].U, u = (now / (secs * 2)) % 1, back = u >= .5, k = back ? 2 - u * 2 : u * 2; a.x = (x0 + (x1 - x0) * k) * U + OXOF(cur.id); n.flip = (x1 < x0) !== back ? !['serve', 'walkSoup'].includes(n.act) : ['serve', 'walkSoup'].includes(n.act); }
     shadow(ctx, a.x, a.y - 2, n.hs * .35 * .8, n.hs * .088 * .8);
     drawActorSprite(ctx, n.act, a.x, a.y, n.seat ? 84 : ['go', 'music'].includes(n.act) ? 75 : 98.56, a.talking ? 0 : now, n.flip, 1, night, 0);
   };
@@ -578,13 +595,13 @@
     if (cur && world.map && world.map.T && world.mapName === cur.id) {
       const M = MAPS[cur.id], now = performance.now() / 1000, n = isNight();
       const C = compose(M.s, hour(), now, n);
-      world.map.T.objs = C.items.map(it => { it.U = M.U; it.n = n; const sy = (it.sy != null ? it.sy : it.y) * M.U; return { bk: true, l1219: it, x: it.x * M.U - 200, y: it.y * M.U - 300, w: 400, h: 320, sy }; });
+      world.map.T.objs = C.items.map(it => { it.U = M.U; it.n = n; it.ox = M.ox || 0; const sy = (it.sy != null ? it.sy : it.y) * M.U; return { bk: true, l1219: it, x: it.x * M.U + it.ox - 200, y: it.y * M.U - 300, w: 400, h: 320, sy }; });
       fxList = C.fx;
     } else fxList = [];
     orig.apply(this, arguments);
     if (!cur || world.mapName !== cur.id) return;
     const cam = world.cam || { x: 0, y: 0 }, M = MAPS[cur.id];
-    ctx.save(); { const z = VZ(); if (z !== 1) ctx.scale(z, z); } ctx.translate(-Math.round(cam.x), -Math.round(cam.y)); ctx.scale(M.U, M.U);
+    ctx.save(); { const z = VZ(); if (z !== 1) ctx.scale(z, z); } ctx.translate(-Math.round(cam.x) + (M.ox || 0), -Math.round(cam.y)); ctx.scale(M.U, M.U);
     for (const f of fxList) try { f(ctx); } catch (e) {}
     ctx.restore();
     // 出口地名：走近才浮出来（不画光阵）

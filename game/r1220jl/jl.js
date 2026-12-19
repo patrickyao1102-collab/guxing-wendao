@@ -1,5 +1,5 @@
 // R1220JL · 剑炉仙器（作者 12-20 00:25～00:50 定）：属性池重排、特殊属性只靠强化 +5 领悟、+5 部位规则、仙器 +7 与仙器天赋、
-//   新宝石体系（十种 × 境界三级）、先机新规则、冰/雷/风「废物属性」、流云仙衣起手完美、经验加成按各人兵器合计。
+//   新宝石体系（十种 × 境界三级）、先机新规则、冰/雷/风「废物属性」、流云仙衣起手完美、经验加成每人算自己的（12-20 02:17）、剑炉「宝石合成」页（第十节）。
 // 只在这里加规则；r467 / r831 / r477 / r389 / r1219jy 里各留了一两行挂钩（搜 R1220ATTR / R1220GEM / R1220JL）。
 (()=>{
 'use strict';
@@ -220,13 +220,8 @@ function robeFix(){
 }
 setInterval(()=>{try{robeFix();}catch(e){}},900);
 
-// ---------- 七、经验加成：叶孤星和出战队友各自兵器上的经验加成合起来算（修为全队共用）；悟性另算全队 ----------
-function partyJy(){
-  const J=window.R1219JY;if(!J)return 0;
-  const who=['hero'];try{const L=(S.lineup&&S.lineup.length?S.lineup:(S.party||[]).slice(0,2));for(const k of L)if(k&&!who.includes(k))who.push(k);}catch(e){}
-  let t=0;for(const w of who)t+=J.ofItem(J.weaponOf(w)).total;
-  return Math.min(300,t);
-}
+// ---------- 七、经验加成：12-20 02:17 作者改为每人只算自己兵器上的（见 r1219jy/jy.js 第二节），不再全队合计、不再有 300% 上限；悟性另算全队 ----------
+function partyJy(){const J=window.R1219JY;return J?J.pct('hero'):0;}   // 兼容旧调用：只返回叶孤星本人的
 
 // ---------- 八、新宝石：十种 × 炼气/凝丹/引魂各三级（1～9 级），经验宝石照旧（1～5 级，只镶兵器）----------
 const GEMS={   // [名, 加哪一条, 可镶部位, 九级的数, 图标前缀]
@@ -250,7 +245,7 @@ const gid=(k,n)=>CR.gemId(k,n);
 const MERGE_FEE=n=>100*n*n;
 for(const k in GEMS)for(let n=1;n<=9;n++){const q=GEMS[k],v=q[3][n-1];
   ITEM_DB[gid(k,n)]=Object.assign(ITEM_DB[gid(k,n)]||{},{name:GNAME[k]+'·'+LVN(n),gem:k,glv:n,r1220:1,price:n===1?300:0,sell:60*n*n,rare:n>=7?1:0,cat:'宝石',
-    desc:q[0]+'宝石。镶进'+q[2].map(s=>SLOTCN[s]).join('、')+'的孔里：「'+CR.subText(q[1],v).replace('会心','暴击')+'」。'+RN[1+Math.floor((n-1)/3)]+'境宝石，境界越高的宝石加得越多。'+(n<9?'两颗一样的可在剑炉「镶嵌」页合成高一级（灵石 '+MERGE_FEE(n)+'）'+((n%3===0)?'，合进下一境要先到'+RN[2+Math.floor((n-1)/3)]+'境':'')+'。':'已是最高一级。')});}
+    desc:q[0]+'宝石。镶进'+q[2].map(s=>SLOTCN[s]).join('、')+'的孔里：「'+CR.subText(q[1],v).replace('会心','暴击')+'」。'+RN[1+Math.floor((n-1)/3)]+'境宝石，境界越高的宝石加得越多。'+(n<9?'两颗一样的可在剑炉「宝石合成」页合成高一级（灵石 '+MERGE_FEE(n)+'）'+((n%3===0)?'，合进下一境要先到'+RN[2+Math.floor((n-1)/3)]+'境':'')+'。':'已是最高一级。')});}
 const GEM={
   isZ,
   line(tok){if(!isZ(tok))return null;const q=GEMS[tokEl(tok)];return [q[1],q[3][Math.min(9,tokLv(tok))-1]];},
@@ -295,7 +290,118 @@ function stripLearn(id){
   return {ln,fee};
 }
 
+// ---------- 十、剑炉「宝石合成」页（12-20 02:17 作者）：两颗 N 级 → 一颗 N+1 级 ----------
+//   普通宝石（十种 × 炼气/凝丹/引魂，1～9 级，合进下一境要先到那一境）和经验宝石（1～5 级，不垫料）都在这里合。
+//   乌木描金：外框 / 按钮沿用 forge_a（Codex R880d 切图）+ r1220jl/kit 乌木件；点一颗宝石，右边看详情和合成预览。
+const GM=(()=>{
+  const K=window.R394&&R394.K,F1=window.R1220F;if(!K||!F1||!window.R386_KIT)return null;
+  const {D,KAI,BR,NUM,inR}=R386_KIT,UI=K.UI,{tx,plateBtn,frame,art}=F1;
+  const have=id=>((H().bag||{})[id]||0);
+  const JYN='一二三四五';
+  const jyId=n=>CR.gemId('jy',n),JYFEE=n=>100*n;
+  // 行囊里的：经验宝石在前（高级在前），普通宝石按种类、等级
+  function stacks(){const out=[];
+    for(let n=5;n>=1;n--){const id=jyId(n),c=have(id);if(c>0&&ITEM_DB[id])out.push({gid:id,el:'jy',lv:n,n:c,jy:1});}
+    for(const k in GEMS)for(let n=9;n>=1;n--){const id=gid(k,n),c=have(id);if(c>0)out.push({gid:id,el:k,lv:n,n:c,z9:1});}
+    return out;}
+  function why(q){
+    if(!q)return '先点一颗宝石';
+    if(q.jy){if(q.lv>=5)return '已是最高一级';if(q.n<2)return '要两颗一样的才能合';if((H().gold||0)<JYFEE(q.lv))return '灵石不够（要 '+JYFEE(q.lv)+'）';return '';}
+    return GEM.merge(q);}
+  const fee=q=>q.jy?JYFEE(q.lv):MERGE_FEE(q.lv);
+  const upId=q=>q.jy?jyId(q.lv+1):gid(q.el,q.lv+1);
+  function merge1(q){
+    const w=why(q);if(w)return {err:w};
+    if(q.jy){CR.take(q.gid,2);H().gold-=JYFEE(q.lv);const up=jyId(q.lv+1);addItem(up,1);return {id:up};}
+    return GEM.doMerge(q);}
+  const effText=(id)=>{const it=ITEM_DB[id];if(!it)return '';if(it.gem==='jy')return '经验加成 +'+G.JY_V[(it.glv||1)-1]+'%';const l=GEM.line(it.gem+it.glv);return l?CR.subText(l[0],l[1],true).replace('会心','暴击'):'';};
+  const nameOf=q=>q.jy?'经验宝石':GNAME[q.el];
+  const lvOf=q=>q.jy?JYN[q.lv-1]+'级':LVN(q.lv);
+  // 版面
+  const LP={x:46,y:112,w:720,h:586},RP={x:782,y:112,w:452,h:586};
+  const cR=i=>({x:LP.x+22+(i%4)*170,y:LP.y+70+Math.floor(i/4)*92,w:160,h:84}),PER=20;
+  const PG={prev:{x:LP.x+LP.w-236,y:LP.y+14,w:100,h:40},next:{x:LP.x+LP.w-124,y:LP.y+14,w:100,h:40}};
+  const B_ONE={x:RP.x+30,y:RP.y+500,w:186,h:60},B_ALL={x:RP.x+236,y:RP.y+500,w:186,h:60};
+  const KITS=['panel_well_9','panel_detail_9','card_n_9','card_s_9','card_d_9','button_n','button_p','button_d'];
+  function swap(){const K0=R386_KIT.KIT,sv={};if(!K0)return sv;for(const n of KITS){const im=art(n,'r1220jl/kit/');if(im&&K0[n]){sv[n]=K0[n];K0[n]=im;}}return sv;}
+  function wrapT(s,x,y,w,z,col,lh,maxL){ctx.save();ctx.font='500 '+z+'px '+KAI();const L=[];let t='';for(const ch of String(s)){if(ctx.measureText(t+ch).width>w&&!/[，。、；：！？」）%]/.test(ch)){L.push(t);t=ch;}else t+=ch;}if(t)L.push(t);ctx.restore();
+    L.slice(0,maxL||99).forEach((l,i)=>tx(l,x,y+i*lh,z,col,'left',KAI(),null,500));return Math.min(L.length,maxL||99);}
+  const st=()=>(UI.gm1220=UI.gm1220||{p:0,sel:null,fx:null});
+  function cur(list){const g=st();return list.find(q=>q.gid===g.sel)||null;}
+  function draw(now){
+    frame('plain');const sv=swap();
+    try{
+      const g=st(),list=stacks(),np=Math.max(1,Math.ceil(list.length/PER));g.p=Math.min(g.p,np-1);
+      let q=cur(list);if(!q&&g.sel&&!have(g.sel))g.sel=null;
+      D('panel_well_9',LP.x,LP.y,LP.w,LP.h);D('panel_detail_9',RP.x,RP.y,RP.w,RP.h);
+      tx('行囊宝石',LP.x+28,LP.y+34,26,'#f0c97a','left',BR(),null,400);
+      tx('两颗同级合一颗高一级',LP.x+150,LP.y+36,15,'#bfae8c','left',KAI(),null,500);
+      if(np>1){plateBtn(PG.prev,'上一页','s',g.p>0);plateBtn(PG.next,'下一页','s',g.p<np-1);tx((g.p+1)+' / '+np,PG.prev.x-14,PG.prev.y+20,15,'#bfae8c','right',NUM(),null,600);}
+      if(!list.length){tx('行囊里没有宝石。',LP.x+LP.w/2,LP.y+260,20,'#9a8f7a','center',KAI(),null,600);
+        wrapT('普通宝石：王铁匠铺子有一级的卖，首领、宝箱也会出。经验宝石极难得：绛蘅、悬赏榜大悬赏、万妖塔一层宝箱各一颗五级，少数藏得深的宝箱里有低级的，日常小悬赏偶尔给一颗一级，星辰宝库可换一级、二级。',LP.x+90,LP.y+300,LP.w-180,16,'#8f8270',26);}
+      list.slice(g.p*PER,g.p*PER+PER).forEach((s,i)=>{const r=cR(i),on=g.sel===s.gid,can=!why(s);
+        D(on?'card_s_9':'card_n_9',r.x,r.y,r.w,r.h);
+        try{itemIcon(s.gid,r.x+38,r.y+r.h/2,24);}catch(e){}
+        tx(nameOf(s),r.x+70,r.y+24,17,s.jy?'#f2c14e':'#f3e2c0','left',KAI(),r.w-76,700);
+        tx(lvOf(s),r.x+70,r.y+48,15,'#cdbb98','left',KAI(),60,600);
+        tx('×'+s.n,r.x+r.w-12,r.y+48,16,s.n>=2?'#9fe0a0':'#bfae8c','right',NUM(),null,700);
+        if(can){ctx.save();ctx.fillStyle='rgba(240,201,122,.9)';ctx.beginPath();ctx.arc(r.x+r.w-14,r.y+16,4,0,7);ctx.fill();ctx.restore();}
+        tx(effText(s.gid).replace('经验加成 ','经验 '),r.x+70,r.y+70,13,'#9fe0a0','left',KAI(),r.w-78,500);});
+      // ---- 右：详情 + 合成预览 ----
+      if(!q){tx('宝石详情',RP.x+RP.w/2,RP.y+44,26,'#f0c97a','center',BR(),null,400);
+        wrapT('点左边一颗宝石，这里看它的详情。两颗一样的合成一颗高一级的：普通宝石 1～9 级（炼气一～三、凝丹一～三、引魂一～三，合进下一境要先到那一境），经验宝石 1～5 级。金点＝现在就能合。',RP.x+34,RP.y+96,RP.w-68,16,'#cdbb98',28);}
+      else{const it=ITEM_DB[q.gid];
+        tx(it.name,RP.x+RP.w/2,RP.y+44,24,q.jy?'#f2c14e':'#f0c97a','center',BR(),RP.w-40,400);
+        try{itemIcon(q.gid,RP.x+76,RP.y+122,40);}catch(e){}
+        tx(effText(q.gid),RP.x+136,RP.y+104,19,'#9fe0a0','left',KAI(),RP.w-160,700);
+        tx('持有 ×'+q.n,RP.x+136,RP.y+136,16,'#cdbb98','left',KAI(),null,600);
+        wrapT(it.desc||'',RP.x+34,RP.y+182,RP.w-68,15,'#e4d3b0',21,6);
+        let y=RP.y+296;ctx.save();ctx.fillStyle='rgba(190,150,92,.4)';ctx.fillRect(RP.x+30,y,RP.w-60,1);ctx.restore();y+=34;
+        const top=q.jy?q.lv>=5:q.lv>=9;
+        if(top)tx('已是最高一级，不能再合。',RP.x+RP.w/2,y+40,18,'#cdbb98','center',KAI(),null,600);
+        else{const up=upId(q);
+          tx('合成预览',RP.x+34,y,18,'#f0c97a','left',KAI(),null,700);
+          const cy=y+58;try{itemIcon(q.gid,RP.x+70,cy,24);itemIcon(q.gid,RP.x+126,cy,24);}catch(e){}
+          tx('＋',RP.x+98,cy,18,'#cdbb98','center',KAI(),null,700);tx('→',RP.x+176,cy,24,'#f0c97a','center',KAI(),null,700);
+          try{itemIcon(up,RP.x+226,cy,30);}catch(e){}
+          tx(ITEM_DB[up]?ITEM_DB[up].name:'',RP.x+268,cy-12,15,'#f3e2c0','left',KAI(),RP.w-290,700);
+          tx(effText(up),RP.x+268,cy+14,15,'#9fe0a0','left',KAI(),RP.w-290,600);
+          const w=why(q);
+          tx('灵石 '+fee(q)+'（持有 '+(H().gold||0)+'）',RP.x+34,cy+52,16,(H().gold||0)>=fee(q)?'#cdbb98':'#ff8a72','left',KAI(),null,600);
+          if(w)tx(w,RP.x+34,cy+78,16,'#ff8a72','left',KAI(),RP.w-68,600);
+          const nAll=Math.floor(q.n/2);
+          plateBtn(B_ONE,K.armed('gm1')?'再点一次 · 合成':'合成一颗',K.armed('gm1')?'hi':'hi',!w);
+          plateBtn(B_ALL,K.armed('gmA')?'再点 · 全部合成':'全部合成'+(nAll>1?' ×'+nAll:''),'m',!w&&nAll>=1);}}
+      if(g.fx){const t=now-g.fx.t;if(t<700){const k=t/700;ctx.save();ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(g.fx.x,g.fx.y,4,g.fx.x,g.fx.y,120*(.4+.8*k));gr.addColorStop(0,'rgba(255,216,120,'+(.8*(1-k))+')');gr.addColorStop(1,'rgba(255,216,120,0)');ctx.fillStyle=gr;ctx.fillRect(g.fx.x-160,g.fx.y-160,320,320);ctx.restore();}else g.fx=null;}
+      if(K.saying(now)){ctx.save();ctx.font='600 16px '+KAI();const w=Math.min(1180,ctx.measureText(K.smith()+'：'+UI.say).width+40);ctx.fillStyle='rgba(12,7,3,.88)';ctx.fillRect(640-w/2,684,w,32);ctx.restore();tx(K.smith()+'：'+UI.say,640,700,16,'#f0c97a','center',KAI(),1160);}
+    }finally{const K0=R386_KIT.KIT;for(const n in sv)K0[n]=sv[n];}
+  }
+  function tap(tp){
+    const g=st(),list=stacks(),np=Math.max(1,Math.ceil(list.length/PER));
+    if(np>1&&inR(tp,PG.prev)){if(g.p>0){g.p--;K.snd('ui_click');}return;}
+    if(np>1&&inR(tp,PG.next)){if(g.p<np-1){g.p++;K.snd('ui_click');}return;}
+    const page=list.slice(g.p*PER,g.p*PER+PER);
+    for(let i=0;i<page.length;i++)if(inR(tp,cR(i))){if(g.sel!==page[i].gid){g.sel=page[i].gid;UI.arm=null;UI.say='';K.snd('ui_click');}return;}
+    const q=cur(list);if(!q)return;
+    const one=inR(tp,B_ONE),all=inR(tp,B_ALL);if(!one&&!all)return;
+    const w=why(q);if(w){K.speak(w+'。');K.snd('ui_cancel');return;}
+    const key=one?'gm1':'gmA';
+    if(!K.armed(key)){UI.arm={k:key,t:performance.now()};K.snd('ui_click');return;}
+    UI.arm=null;let made=0,last=null,r;
+    do{const qq=stacks().find(s=>s.gid===q.gid);if(!qq||why(qq))break;r=merge1(qq);if(r.err)break;made++;last=r.id;}while(all);
+    if(!made){K.speak((r&&r.err)||'没合成。');K.snd('ui_cancel');return;}
+    g.sel=have(q.gid)>=1?q.gid:last;
+    g.fx={x:RP.x+226,y:RP.y+400,t:performance.now()};
+    try{K.burst(RP.x+226,RP.y+400,q.jy?'jin':'jin',.9);}catch(e){}
+    K.snd('ui_confirm');try{playSnd('jingle_levelup',.4);}catch(e){}
+    K.speak('两颗并作一颗：「'+ITEM_DB[last].name+'」'+(made>1?' ×'+made:'')+'。');
+  }
+  K.TABS.push('宝石合成');K.TABK.push('xiangqian');K.DRAW.push(draw);K.TAP.push(tap);
+  return {stacks,why,merge1,draw,tap,LP,RP,cR,B_ONE,B_ALL,PG,idx:K.TABS.length-1};
+})();
+
 window.R1220ATTR={SPECIAL,POOL_W,POOL_A,JUNK,NORMAL,isSpecial,clean,cleanPools,plus5,learn5,p5Text,p5Preview,poolText,refModel,talentOf,talentModel,talentOn,maxLv,isXian,XIAN7,realm,stoneSlotErr,stripLearn,canUp,setLv};
 window.R1220GEM=GEM;
+window.R1220GM=GM;
 window.R1220JL={partyJy,robeFix,ROBE_LINES,robeLines,realm,lyHeal,dayHeal,nightPen};
 })();

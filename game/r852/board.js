@@ -151,6 +151,7 @@ function deliver(b) {
     else { const q = t >= 3 ? ['q_jing', 2] : ['q_sha', 3]; if (ITEM_DB[q[0]]) { addItem(q[0], q[1]); out.push(nm(q[0]) + ' ×' + q[1]); } }
   }
   if (b.kind === 'chap') { gear('blue'); out.push(...RG.giveMats(3, 1)); }
+  if (b.kind !== 'chap' && rnd() < .15 && ITEM_DB.g_jy) { addItem('g_jy', 1); out.push(nm('g_jy') + ' ×1'); }   // R1220 02:17：日常小悬赏偶尔给一颗一级经验宝石（来源卡死，见 r1219jy/jy.js 第三节）
   b.st = 3; b.got = out;
   return out;
 }

@@ -23,10 +23,10 @@
     chuanshanjia: { gold: 300, xs: 30, items: [['p_mp', 2]] },
     boar:         { gold: 400, xs: 40, items: [['p_big', 2]] },
     wolf:         { gold: 450, xs: 40, items: [['p_big', 2]] },
-    leopard:      { gold: 500, xs: 45, items: [['p_mp', 2], ['g_jy', 1]] },
-    spider:       { gold: 550, xs: 50, items: [['p_revive', 1], ['g_jy', 1]] },
-    treant:       { gold: 600, xs: 55, items: [['p_revive', 1], ['g_jy', 1]] },
-    rhino:        { gold: 1500, xs: 120, items: [['p_revive', 2], ['g_jy', 2]] },   // R1219JY：后四档另给一级经验宝石
+    leopard:      { gold: 500, xs: 45, items: [['p_mp', 2]] },
+    spider:       { gold: 550, xs: 50, items: [['p_revive', 1]] },
+    treant:       { gold: 600, xs: 55, items: [['p_revive', 1], ['g_jy5', 1]] },   // R1220 02:17：大悬赏两条各一颗五级经验宝石（荆棘妖姬 + 黑甲犀王）
+    rhino:        { gold: 1500, xs: 120, items: [['p_revive', 2], ['g_jy5', 1]] },   // R1220 02:17：经验宝石来源卡死，只这两条给五级
   };
   // 头目「为什么还没露面」的说明（mini 的露面条件在各自文件里）
   const WHY = { xingwolf: '手里有了真剑，它才会在陨星坑里露面', songxiao: '下山（第二章）以后，松风林道才见得到它', chuanshanjia: '救下林溪以后，山外树林北边空地才有它的动静' };

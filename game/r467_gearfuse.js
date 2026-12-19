@@ -262,8 +262,8 @@
   ITEM_DB[WXG] = ITEM_DB[WXG] || { name: '五行灵珠', price: 0, sell: 4000, gem: 'wx', glv: 6, rare: 1, r491: 1,
     desc: '攻击 +15%。仅可镶在武器上，含昼夜轮。每件武器限一颗。' };
   for (let lv = 1; lv <= 5; lv++) ITEM_DB[CR.gemId('jy', lv)] = Object.assign(ITEM_DB[CR.gemId('jy', lv)] || {}, { name: '经验宝石（' + '一二三四五'[lv - 1] + '级）', price: 0, sell: 150 * (1 << (lv - 1)), gem: 'jy', glv: lv, rare: lv >= 3 ? 1 : 0, r1219jy: 1,
-    desc: '镶进兵器的孔里：「经验加成 +' + JY_V[lv - 1] + '%」，打赢后修为按持剑之人兵器上的经验加成多得。只能镶兵器，三个孔都能镶，三颗五级共 +60%。'
-      + (lv < 5 ? '两颗一样的能合成高一级的' + (lv >= 2 ? '（还要一样珍稀料' + (lv === 4 ? '，五级要万妖塔里的料' : '') + '）' : '') + '。' : '已是最高一级。') + '头目、悬赏、万妖塔偶尔掉一级的，高级的靠合成。' });
+    desc: '镶进兵器的孔里：「经验加成 +' + JY_V[lv - 1] + '%」，只加给拿这把兵器的人（每人算自己的），三个孔都能镶。'
+      + (lv < 5 ? '两颗一样的在剑炉「宝石合成」页合成高一级（灵石 ' + 100 * lv + '）。' : '已是最高一级。') + '来源极少：绛蘅、悬赏榜大悬赏、万妖塔一层宝箱、少数藏得深的宝箱、日常小悬赏，星辰宝库可换一二级（限量）。' });   // R1220 02:17：经验宝石合成不垫料；来源卡死（r1219jy/jy.js 第三节）
   const CN5 = '一二三四五', FIX_FROM = ['王铁匠的铺子里有卖一级的', '万妖塔一、二层的妖物偶尔掉，塔里的宝箱也开得出', '万妖塔三、四层的妖物、宝箱偶尔有，那两层的首领必掉', '只有万妖塔五、六层的首领身上有'];
   const UPT = [null, { fee: 1000, mat: 'rare', n: 1 }, { fee: 2000, mat: 'tower', n: 1 }, { fee: 5000, mat: 'tower', n: 2 }];   // 升阶：三颗五级 + 料 + 灵石 → 高一阶的一级（UPT[目标阶]）
   for (const el of FIX_ORDER) for (let lv = 1; lv <= 5; lv++) { const id = CR.gemId(el, lv), q = FIXG[el], t = q[5], kn = FIX_KIND[q[6]][0]; const it = ITEM_DB[id] || (ITEM_DB[id] = {});
@@ -1038,7 +1038,7 @@
     if (have(SAND) <= 0) return { err: 'sand' }; if ((h.gold || 0) < fee) return { err: 'gold', fee };
     const id=ref.id,r=recOf(id),i=index??r?.s?.indexOf(ln);
     if(!r||!Number.isInteger(i)||i<0||r.s?.[i]!==ln||!linesOf(id).includes(ln))return {err:'line'};
-    const g0=gradeOf(id),stone=R835.special(ln)?ln:null;
+    const g0=gradeOf(id),stone=R835.special(ln)||R835.isJy(ln)?ln:null;   // R1220 02:17：经验加成剥下来返还经验符石（之前直接消失，作者说「提取不出来」）
     CR.take(SAND,1);h.gold-=fee;
     r.s.splice(i,1);
     if(stone)R835.giveStone(stone,tierOfId(id));
@@ -1414,19 +1414,19 @@
       const pad=R847.prefix(v,r.x+61,r.y+44,17);
       T(v?fitW(ITEM_DB[v].name,107-pad):'未放入',r.x+61+pad,r.y+44,16,v?window.GEAR_COL(v)||C.text:C.dim,KAI(),600);
     });
-    T('普通属性直接消失，特殊属性返还同值属性石。副装备仅以保留的属性参与合成。',x,y+160,16,C.sub);
+    T('普通属性直接消失，特殊属性返还同值属性石，经验加成返还经验符石。副装备仅以保留的属性参与合成。',x,y+160,16,C.sub);
     if(!ls.length)T('这件装备没有可剥离的属性。',640,y+300,19,C.sub,KAI(),500,'center');
     ls.forEach((ln,i)=>{
-      const r=spR(i),on=f.sxi===i&&f.sx===ln,sp=R835.special(ln),cy=r.y+22;
+      const r=spR(i),on=f.sxi===i&&f.sx===ln,jy=R835.isJy(ln),sp=R835.special(ln)||jy,cy=r.y+22;
       D(on?'card_s_9':'card_n_9',r.x,r.y,r.w,r.h);
-      T(sp?'特殊':'普通',r.x+22,cy,15,sp?'#ddc2ff':C.sub);
+      T(jy?'经验':sp?'特殊':'普通',r.x+22,cy,15,jy?'#f2c14e':sp?'#ddc2ff':C.sub);
       T(R831.lineText(ln),r.x+101,cy,18,lineCol(ln),KAI(),700);
       if(isTop(ln,tierOfId(id)))T('最大',r.x+310,cy,15,C.gold2);
-      if(sp)itemIcon(R835.stone,r.x+r.w-162,cy,15);
-      T(sp?'返还属性石 ×1':'剥离后消失',r.x+r.w-24,cy,16,sp?C.green:on?'#ffb492':C.sub,KAI(),600,'right');
+      if(sp)itemIcon(jy?R835.jyfu:R835.stone,r.x+r.w-162,cy,15);
+      T(jy?'返还经验符石 ×1':sp?'返还属性石 ×1':'剥离后消失',r.x+r.w-24,cy,16,sp?C.green:on?'#ffb492':C.sub,KAI(),600,'right');
     });
-    const ar=armed('strip'),ok=f.sx&&ns>0&&ng>=fee,sp=f.sx&&R835.special(f.sx);
-    const note=f.sx?roles[slot]+' · '+R831.lineText(f.sx)+(sp?' 将返还为属性石':' 将永久消失')+'　→　'+GRADES[qualityAt(id,recOf(id),gemsOf(id),1).grade][0]+'装':'选择要剥离的一条属性。';
+    const ar=armed('strip'),ok=f.sx&&ns>0&&ng>=fee,sjy=f.sx&&R835.isJy(f.sx),sp=f.sx&&(R835.special(f.sx)||sjy);
+    const note=f.sx?roles[slot]+' · '+R831.lineText(f.sx)+(sjy?' 将返还为经验符石':sp?' 将返还为属性石':' 将永久消失')+'　→　'+GRADES[qualityAt(id,recOf(id),gemsOf(id),1).grade][0]+'装':'选择要剥离的一条属性。';
     T(UI.say||note,x,y+455,17,f.receipt?C.green:f.sx?C.gold2:C.sub);
     btn(SP_GO,!f.sx?'选择属性':!ns?'缺少剥灵砂':ng<fee?'灵石不足':ar?(sp?'确认剥离并返石':'确认永久移除'):'剥离这一条',!ok?'d':ar?'p':'n',18);
     btn(SP_CLOSE,'返回合成','n',17);
@@ -1452,7 +1452,7 @@
     else f.subs[slot-1]=result.id;
     f.res=null;f.snap=null;f.receipt=result;
     snd('sfx_sword_ring',.55);
-    speak(roles[slot]+'「'+ITEM_DB[result.id].name+'」'+(result.stone?'已返还属性石 · '+R831.lineText(result.ln)+' ×1':'已移除'+R831.lineText(result.ln)+'，未返还属性石。'));
+    speak(roles[slot]+'「'+ITEM_DB[result.id].name+'」'+(result.stone?(R835.isJy(result.stone)?'已返还经验符石 · ':'已返还属性石 · ')+R831.lineText(result.ln)+' ×1':'已移除'+R831.lineText(result.ln)+'，未返还属性石。'));
   }
   function fuseSpeech(r) { const a = r.res, g = gradeOf(r.id);
     if (a.fail) return (a.lost.length || a.lostK ? '火候没压住——' + (a.lost.length ? '「' + CR.lineText(a.lost[0]) + '」散了' : '') + (a.lost.length && a.lostK ? '，' : '') + (a.lostK ? '还闭了一个孔' : '') + '。' : '火候没压住，白烧了一炉，好在主装备没伤着。');
@@ -1676,7 +1676,7 @@
     else if (cur && cur.mat) { ctx.font = `500 15px ${KAI()}`; T(fitW('珍稀料镶进去就带进它那一条；取下来时连那一条一起退回行囊。', GD.w - 60), GD.x + 30, GD.y + GD.h - 92, 15, C.sub, KAI(), 500); }
     if (cur) { const ng = H().gold || 0;
       if (cur.z9) { const lack = R1220GEM.merge(cur); btn(B_MERGE, lack || (armed('mg') ? '再点一次 · 合成' : '两颗合一颗 · 灵石 ' + R1220GEM.MERGE_FEE(cur.lv)), lack ? 'd' : armed('mg') ? 'p' : 'n', 16); }
-      else if (!cur.mat && cur.lv < 5) { const fee = K.mergeFee(cur.lv), nd = needFor(cur.lv), mid = nd ? rareFor(nd === 'tower') : null, lack = cur.n < 2 ? '要两颗才能合' : nd && !mid ? (nd === 'tower' ? '缺万妖塔的料' : '缺一样珍稀料') : ng < fee ? '灵石不够（要 ' + fee + '）' : '';
+      else if (!cur.mat && cur.lv < 5) { const fee = K.mergeFee(cur.lv), nd = cur.jy ? null : needFor(cur.lv), mid = nd ? rareFor(nd === 'tower') : null, lack = cur.n < 2 ? '要两颗才能合' : nd && !mid ? (nd === 'tower' ? '缺万妖塔的料' : '缺一样珍稀料') : ng < fee ? '灵石不够（要 ' + fee + '）' : '';
         btn(B_MERGE, lack || (armed('mg') ? '再点一次 · 合成' : '两颗合一颗 · 灵石 ' + fee), lack ? 'd' : armed('mg') ? 'p' : 'n', 16); }
       else if (cur.fix && cur.lv === 5 && FIXG[cur.el][5] < 3) { const lack = upLack(cur);   // r491b：三颗五级升一阶
         btn(B_MERGE, lack || (armed('up') ? '再点一次 · 升阶' : '三颗升阶 · 灵石 ' + UPT[FIXG[cur.el][5] + 1].fee), lack ? 'd' : armed('up') ? 'p' : 'n', 16); }
@@ -1700,7 +1700,7 @@
       if (UI.gsk !== page[i].tok) { UI.gsk = page[i].tok; UI.arm = null; UI.say = ''; snd('ui_click'); } return; }
     const cur = st.find(q => !q.blocked && q.tok === UI.gsk); if (!cur) return;
     if (cur.z9 && inR(tp, B_MERGE)) { const lack = R1220GEM.merge(cur); if (lack) { speak(lack + '。'); snd('ui_cancel'); return; } if (!armed('mg')) { arm('mg'); snd('ui_click'); return; } UI.arm = null; const r0 = R1220GEM.doMerge(cur); if (r0.err) { speak(r0.err); return; } UI.gsk = cur.el + (cur.lv + 1); snd('ui_confirm'); try { playSnd('jingle_levelup', .4); } catch (er) {} speak('两颗并作一颗：「' + ITEM_DB[r0.id].name + '」。'); return; }   // R1220 新宝石合成
-    if (!cur.z9 && !cur.mat && cur.lv < 5 && inR(tp, B_MERGE)) { const fee = K.mergeFee(cur.lv), nd = needFor(cur.lv), mid = nd ? rareFor(nd === 'tower') : null;
+    if (!cur.z9 && !cur.mat && cur.lv < 5 && inR(tp, B_MERGE)) { const fee = K.mergeFee(cur.lv), nd = cur.jy ? null : needFor(cur.lv), mid = nd ? rareFor(nd === 'tower') : null;
       if (cur.n < 2) { speak('要两颗一样的才能合。'); snd('ui_cancel'); return; } if (nd && !mid) { speak(nd === 'tower' ? '五级的灵珠要万妖塔里的料才压得住。' : '三级往上，要一样珍稀料（头目、妖王身上的）垫炉。'); snd('ui_cancel'); return; }
       if ((H().gold || 0) < fee) { speak('炭火钱不够，要 ' + fee + ' 灵石。'); snd('ui_cancel'); return; } if (!armed('mg')) { arm('mg'); snd('ui_click'); return; }
       UI.arm = null; CR.take(cur.gid, 2); if (mid) CR.take(mid, 1); H().gold -= fee; const up = CR.gemId(cur.el, cur.lv + 1); addItem(up, 1); UI.gsk = cur.lv + 1 > 1 ? cur.el + (cur.lv + 1) : cur.el; const r = gmR(0); K.burst(r.x + 28, r.y + 30, cur.el, .8); snd('ui_confirm'); try { playSnd('jingle_levelup', .4); } catch (er) {}

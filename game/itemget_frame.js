@@ -1,11 +1,14 @@
 // ================= 作者 11-07：获得物品框换成 Codex 定稿「素白 A·题签下落款孤星问道」（原暖绢旧金，拆件尺寸坐标完全一致，只换图和字色）=================
+// 12-20 作者定 R909b「E 乌木描金」（原版格式换色）：拆件换到 igf3/（尺寸坐标与原版完全一致），字色改成乌木底上的米金色；
+//   「收下」按钮用美术成品（字已画在图上）；物品格光晕用美术的 item_glow；图标右下角加放大镜，点这一行看详情
+//   （装备 → GEAR_TIP 整套属性；丹药 / 材料 / 任务物品 / 灵石 → REWTIP 物品详情）。
 // 拆件（2x 透明 PNG→webp）在 igf/；框顶 / 可平铺中段 / 框底 / 奖励条 / 星芒分隔 / 按钮按 layout.json 拼，1~6 行纵向拉长，
 // 图标、名称、数量、按钮字由代码画。原来的 itemGet 调用链（音效、点击关闭）不动，只换掉画面。
 (function () {
   if (typeof window.itemGet !== 'function' || !S || !S.overlay) return;
-  const K = ['frame_top', 'frame_body_tile', 'frame_bottom', 'reward_row', 'divider_star_cloud', 'button_normal', 'button_pressed'], A = {};
+  const K = ['frame_top', 'frame_body_tile', 'frame_bottom', 'reward_row', 'divider_star_cloud', 'button_normal', 'button_pressed', 'magnifier', 'item_glow'], A = {};
   let ready = 0;
-  K.forEach(k => { const im = new Image(); im.onload = () => { A[k] = im; ready++; }; im.src = 'igf2/' + k + '.webp'; });
+  K.forEach(k => { const im = new Image(); im.onload = () => { A[k] = im; ready++; }; im.src = 'igf3/' + k + '.webp?v=1'; });
 
   // 记录当前弹窗（最外层包一层，原链照走）
   let MY = null;
@@ -95,6 +98,7 @@
     const w = 928, h = 424 + 232 * n, margin = 24, cx = W / 2, cy = H / 2;
     const fit = Math.min(1, (W - 2 * margin) / (w / 2), 2 * Math.min(cy - margin, H - margin - cy) / (h / 2));
     const sc = fit / 2 * (.94 + .06 * ek), bodyH = 232 * n - 40, bottomY = 274 + bodyH;
+    MY.hits = [];
     ctx.save();
     ctx.globalAlpha = k * .55; ctx.fillStyle = '#05070d'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = k;
     ctx.translate(cx, cy + (1 - ek) * 18); ctx.scale(sc, sc); ctx.translate(-w / 2, -h / 2);
@@ -109,28 +113,41 @@
       ctx.drawImage(A.reward_row, x, y, 792, 202);
       // 图标：淡金光晕 + 弹一下
       ctx.save(); ctx.beginPath(); ctx.rect(x + 24, y + 20, 164, 164); ctx.clip();
-      const rg = ctx.createRadialGradient(x + 106, y + 102, 6, x + 106, y + 102, 96); rg.addColorStop(0, 'rgba(255,226,150,.38)'); rg.addColorStop(1, 'rgba(255,210,120,0)'); ctx.fillStyle = rg; ctx.fillRect(x + 24, y + 20, 164, 164);
+      ctx.drawImage(A.item_glow, x + 14, y + 10, 184, 184);
       const pop = 1 + .22 * Math.max(0, 1 - d / .3); drawIcon((MY.keys && MY.keys[i]) || it.icon, x + 106, y + 102, 150 * pop); ctx.restore();
-      ctx.fillStyle = '#594A35'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+      ctx.fillStyle = '#FFD48A'; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
       const c = cnt(it.count); let cf = 50; ctx.font = `${cf}px ${FONT}`; while (cf > 30 && ctx.measureText(c).width > 120) { cf -= 4; ctx.font = `${cf}px ${FONT}`; }
       ctx.fillText(c, x + 742, y + 101); const cw = ctx.measureText(c).width;
       const maxN = Math.min(344, 742 - cw - 24 - 260);
       ctx.textAlign = 'left'; let nf = 58; ctx.font = `${nf}px ${BRUSH}`; while (nf > 40 && ctx.measureText(String(it.name)).width > maxN) { nf -= 4; ctx.font = `${nf}px ${BRUSH}`; }
       // 11-28 夜（测试版 r477）：装备那一行只写一句简介（红装 · 副属性 5 条 · 灵窍 3），点这一行弹统一的装备详情框
       const gid = window.GEAR_TIP ? (it.id || (/^item:/.test(String(it.icon || '')) ? String(it.icon).slice(5) : '')) : '', gear = gid && ITEM_DB[gid] && ITEM_DB[gid].slot;
-      if (gear) GEAR_TIP.hot(gid, { x: cx + (x - w / 2) * sc, y: cy + (1 - ek) * 18 + (y - h / 2) * sc, w: 792 * sc, h: 202 * sc }, { tap: true });
+      const rowR = { x: cx + (x - w / 2) * sc, y: cy + (1 - ek) * 18 + (y - h / 2) * sc, w: 792 * sc, h: 202 * sc };
+      if (gear) GEAR_TIP.hot(gid, rowR, { tap: true });
+      const tid = gear ? gid : tipId(it);   // 有详情可看：图标右下角画放大镜
+      if (tid) { ctx.drawImage(A.magnifier, x + 141, y + 133, 68, 68); if (!gear && a >= 1) MY.hits.push({ id: tid, r: rowR, n: parseInt(String(it.count || '').replace(/[^\d]/g, '')) || 1 }); }
       const desc = gear ? GEAR_TIP.brief(gid) + '　点开看详情' : it.desc ? String(it.desc) : '';
-      ctx.fillText(ell(it.name, maxN), x + 260, y + (desc ? 82 : 101));
-      if (desc) { ctx.font = `500 28px ${FONT}`; ctx.fillStyle = 'rgba(89,74,53,.78)'; ctx.fillText(ell(desc, 742 - 260), x + 262, y + 142); }
+      ctx.fillStyle = '#FFEBBF'; ctx.fillText(ell(it.name, maxN), x + 260, y + (desc ? 82 : 101));
+      if (desc) { ctx.font = `500 28px ${FONT}`; ctx.fillStyle = 'rgba(225,203,176,.92)'; ctx.fillText(ell(desc, 742 - 260), x + 262, y + 142); }
       ctx.restore();
     });
     const bx = 236, by = bottomY + 40, pressed = t > .6 && input && input.down;
-    ctx.drawImage(pressed ? A.button_pressed : A.button_normal, bx, by, 458, 126);
-    ctx.font = `64px ${BRUSH}`; ctx.fillStyle = pressed ? '#463A2B' : '#594A35'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (t > .6) ctx.globalAlpha = k * (.82 + .18 * Math.sin(now / 220));
-    ctx.fillText('收下', bx + 229, by + 63);
+    ctx.drawImage(pressed ? A.button_pressed : A.button_normal, bx, by, 458, 126);   // 「收下」两字在美术图上
     ctx.restore();
   }
+
+  // 非装备物品点开详情：找得到 ITEM_DB 里的物品（id / item:图标 / 同名）或是灵石，就能看
+  function tipId(it) {
+    try { if (!window.REWTIP) return null;
+      const k = String(it.icon || ''), id = (it.id && ITEM_DB[it.id] ? it.id : '') || (/^item:/.test(k) && ITEM_DB[k.slice(5)] ? k.slice(5) : '') || nameId(it.name);
+      if (id) return id; if (/^灵石/.test(String(it.name || ''))) return '$gold'; } catch (e) {}
+    return null; }
+  // 先于 GEAR_TIP 收到按下：点在非装备那一行 → 弹详情，这一下不算「点击关闭」
+  window.addEventListener('pointerdown', e => { if (!MY || !MY.hits || !MY.hits.length || e.button === 2) return;
+    if (window.GEAR_TIP && GEAR_TIP.isOpen()) return; if (window.REWTIP && REWTIP.busy()) return;
+    let p; try { p = toLogical(e); } catch (er) { return; }
+    const h = MY.hits.find(q => p.x >= q.r.x && p.x <= q.r.x + q.r.w && p.y >= q.r.y && p.y <= q.r.y + q.r.h); if (!h) return;
+    e.stopImmediatePropagation(); e.preventDefault(); try { REWTIP.open(h.id, h.r, h.n); playSnd && playSnd('ui_click'); } catch (er) { console.warn('itemget tip', er); } }, true);
 
   // 换掉原来那块 overlay 的画法（资源没载完前仍用旧框兜底）
   const hook = () => {

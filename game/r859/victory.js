@@ -103,7 +103,6 @@
       progress(d.frac, 916, 388, 488, 16);
     } else {
       [['出战角色', 752], ['本场经验', 933], ['升级进度', 1090]].forEach(([s, x]) => call(s, x, 142, 22, brass));
-      if (d.jy) t('经验加成 +' + d.jy.pct + '%', 933, 118, 15, brass);
       line(917, 164, 520);
       const pitch = 264 / n, r = [0, 0, 35, 29, 23, 18.5][n], big = n <= 3;
       team.forEach((m, j) => {
@@ -117,10 +116,13 @@
           if (m.up) { call(m.name, 764, y, 23); up('up_s', 843, y, 76, 34); }
           else call(m.name, 790, y, 23);
         }
-        num('+' + m.gain, 933, y, [0, 0, 32, 28, 24, 23][n], sea);
-        if (d.text) t(d.text, 1089, y - (big ? 10 : 7), [0, 0, 18, 17, 16, 15][n], ink, fontF(), 170);
+        num('+' + m.gain, 933, m.pct > 0 ? y - 8 : y, [0, 0, 32, 28, 24, 23][n], sea);
+        if (m.pct > 0) t('经验加成 +' + m.pct + '%', 933, y + (big ? 20 : 15), big ? 14 : 12, brass);   // 各人自己的
+        const own = m.lv != null && (m.lv !== d.lv || m.cur !== d.cur);   // 队友等级跟叶孤星不一样时，进度条写他自己的
+        if (d.text && !own) t(d.text, 1089, y - (big ? 10 : 7), [0, 0, 18, 17, 16, 15][n], ink, fontF(), 170);
+        else if (own) num(m.lv + '级 ' + m.cur + ' / ' + m.need, 1089, y - (big ? 10 : 7), [0, 0, 20, 19, 18, 17][n]);
         else num(d.cur + ' / ' + d.need, 1089, y - (big ? 10 : 7), [0, 0, 24, 22, 20, 20][n]);
-        progress(d.frac, 1089, y + (big ? 17 : 13), 166, big ? 12 : 10);
+        progress(own ? m.frac : d.frac, 1089, y + (big ? 17 : 13), 166, big ? 12 : 10);
         if (j < n - 1) line(917, y + pitch / 2, 506, .58);
       });
     }
@@ -215,7 +217,9 @@
       const need = typeof expNeed === 'function' ? expNeed(lv) : 0, cur0 = Math.max(0, Math.round(S.hero.exp || 0));
       let text = '', frac = need > 0 ? cur0 / need : 1;
       try { const lab = window.R854 ? String(R854.label()) : ''; if (/暂存|圆满/.test(lab)) { text = lab; frac = 1; } } catch (e) {}
-      const roles = rolesOf(b), members = roles.map(k => ({ role: k, name: NAME[k], gain: exp, up }));
+      const roles = rolesOf(b), members = roles.map(k => { const m = { role: k, name: NAME[k], gain: exp, up };   // 12-20 02:17：每人算自己的经验加成，队友等级可能跟叶孤星不同
+        try { const J = window.R1219JY && R1219JY.member(k, b); if (J) { m.pct = J.pct; if (k !== 'hero') { m.gain = J.gain; m.up = J.lv > J.lv0; m.lv = J.lv; m.cur = J.cur; m.need = J.need; m.frac = J.need > 0 ? J.cur / J.need : 1; } } } catch (e) {}
+        return m; });
       const cnt = new Map();
       for (const l of Ls) { const m = l.match(/^!?(?:掉落|获得)[：:](.*)$/); if (!m) continue;
         for (const raw of m[1].split(/[、，,]/)) { const nm = raw.trim(); if (!nm) continue; const q = +((nm.match(/[×x]\s*(\d+)$/) || [])[1] || 1), base = nm.replace(/[×x]\s*\d+$/, '').trim(); cnt.set(base, (cnt.get(base) || 0) + q); } }

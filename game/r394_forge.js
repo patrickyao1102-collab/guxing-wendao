@@ -16,7 +16,7 @@
   const STAT_NAME = { atk: '攻击', def: '防御', maxhp: '气血', maxmp: '灵力', spd: '身法', baseHeal:'基础治疗' }, KEYS = ['atk', 'def', 'maxhp', 'maxmp', 'spd'], SLOT_CN = { weapon: '兵器', wrist: '护腕', armor: '衣甲', shoe: '鞋履', acc: '饰品' };
   const UI = { open: false, t0: 0, taps: [], tab: 0, arm: null, say: '', sayT: 0, slots: [null, null, null, null, null], mf: 0, mp: 0, res: null, fx: [], gsel: null, gp: 0, msel: null, sock: 0, mv: null, gsk: null, gmp: 0 };
   const P = { x: 20, y: 96, w: 1240, h: 604 }, BODY = { x: 40, y: 112, w: 1200, h: 572 }, CLOSE = { x: 1126, y: 34, w: 124, h: 46 };
-  const TABS = ['合成', '强化', '镶嵌', '精炼', '星纹'], TABK = ['hecheng', 'qianghua', 'xiangqian', 'jinglian', 'xingwen'], tabR = i => TABS.length > 5 ? { x: 228 + i * 93, y: 36, w: 90, h: 44 } : ({ x: 232 + i * 150, y: 36, w: 142, h: 44 });   // 11-28：r467 加了「合成」一页，六个页签挤一挤，别压到右上角的灵石数
+  const TABS = ['合成', '强化', '镶嵌', '精炼', '星纹'], TABK = ['hecheng', 'qianghua', 'xiangqian', 'jinglian', 'xingwen'], tabR = i => TABS.length > 8 ? { x: 205 + i * 86, y: 36, w: 84, h: 44 } : TABS.length > 5 ? { x: 228 + i * 93, y: 36, w: 90, h: 44 } : ({ x: 232 + i * 150, y: 36, w: 142, h: 44 });   // 11-28：r467 加了「合成」一页，六个页签挤一挤，别压到右上角的灵石数
   const snd = (n, v) => { try { playSnd(n, v || .7); } catch (e) {} };
   const speak = s => { UI.say = s; UI.sayT = performance.now(); };
   const saying = now => UI.say && now - UI.sayT < 7000;

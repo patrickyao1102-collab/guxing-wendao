@@ -123,7 +123,8 @@
   const P = { x: 124, y: 104, w: 1128, h: 596 }, LEFT = { x: 148, y: 128, w: 252, h: 548 }, BODY = { x: 418, y: 128, w: 812, h: 548 };
   const TABS_ = () => window.R384_OPEN ? ['任务', '宝库', window.R384_TAB_NAME || '试炼'] : ['任务', '宝库'], tabR = i => ({ x: 30, y: 124 + i * 114, w: 76, h: 104 }), CLOSE = { x: 1136, y: 30, w: 118, h: 46 };
   const tabOn = i => i < 2 || !!window.R384_OPEN;
-  let page = 0, cat = '全部', tier = 1, sel = null, arm = null, flash = null;
+  let page = 0, cat = '全部', tier = 1, sel = null, arm = null, flash = null, spage = 0;   // spage：宝库一层多于六件时翻页（12-20 加了经验宝石）
+  const SPG = { prev: { x: BODY.x + 418, y: BODY.y + 4, w: 92, h: 38 }, next: { x: BODY.x + 516, y: BODY.y + 4, w: 92, h: 38 } };
 
   function drawLeft(now) {
     D('panel_detail_9', LEFT.x, LEFT.y, LEFT.w, LEFT.h);
@@ -180,7 +181,8 @@
   const QUIP = { yx: '符收好。专挑克它的打，攒满四格它自己会响——到时候站稳了看。', jq: '往后低你三级的小东西，撞上直接斩了，别耽误工夫。', ct: '吃了。气血厚一分，挨揍多撑一下。', jl: '吃了。灵力多一分，招就多放一次。', ny: '打出相克就回气回血——学会了这个，药钱能省一半。', zp: '阵盘摆上。谁打你，它替你还一剑。', qk: '法宝能祭两回了。头一回救急，第二回要命——自己掂量。', hz: '……本神仙不是每回都有空。一场只拉一回，别真当自己死不了。' };
   function drawShop(now) { TIERS.forEach((t, i) => chip(chipR(i, 124), t.name, tier === t.k, !t.open())); const tr = TIERS.find(t => t.k === tier), open = tr.open(), list = shopList(), pts = S.hero.points || 0, stI = art('x_xingchen');
     if (!open) T(tr.why, BODY.x + BODY.w - 12, BODY.y + 23, 15, C.red, KAI(), 500, 'right');
-    list.slice(0, 6).forEach((it, i) => { const r = cardR(i), left = sLeft(it), sold = left <= 0, on = sel === it.id, locked = !open || it.tier === 3, dk = false;
+    const snp = Math.max(1, Math.ceil(list.length / 6)); spage = Math.min(spage, snp - 1); if (snp > 1) { btn(SPG.prev, '上一页', spage > 0 ? 'n' : 'd', 16); btn(SPG.next, '下一页', spage < snp - 1 ? 'n' : 'd', 16); }
+    list.slice(spage * 6, spage * 6 + 6).forEach((it, i) => { const r = cardR(i), left = sLeft(it), sold = left <= 0, on = sel === it.id, locked = !open || it.tier === 3, dk = false;
       ctx.save(); if (sold) ctx.globalAlpha = .5; D(on ? 'card_s_9' : 'card_n_9', r.x, r.y, r.w, r.h); icon(it, r.x + 58, r.y + 62, 84);
       if (it.id === 'zk') { T('？？？', r.x + 112, r.y + 46, 24, dk ? '#2a2114' : C.dim, BR(), 400); T('尚未开放', r.x + 114, r.y + 84, 16, dk ? '#3a301e' : C.dim); ctx.restore(); return; }
       ctx.font = `400 24px ${BR()}`; T(fit(it.name, 138), r.x + 112, r.y + 40, 24, dk ? '#2a2114' : C.gold2, BR(), 400);
@@ -198,8 +200,9 @@
       if (need) T(need, DET.x + DET.w - 24, DET.y + 44, 16, C.red, KAI(), 500, 'right'); else if (pts < it.price && left > 0) T('还差 ' + (it.price - pts) + ' 点', DET.x + DET.w - 24, DET.y + 44, 16, C.red, KAI(), 500, 'right'); return; }
     if (left <= 0) btn(BUY, '已兑换', 'd'); else if (!open) btn(BUY, '尚未开放', 'd'); else if (need) btn(BUY, need, 'd', 16); else if (pts < it.price) btn(BUY, '还差 ' + (it.price - pts) + ' 点', 'd'); else btn(BUY, armed(it.id) ? '再点一次 · 确认' : '兑换 · ' + it.price + ' 点', armed(it.id) ? 'p' : 'n'); }
   function pay(it, quip) { const now = performance.now(); S.hero.points = (S.hero.points || 0) - it.price; J().bought[it.id] = bought(it.id) + 1; flash = { t0: now, n: -it.price }; snd('ui_confirm'); speak(quip || QUIP[it.id] || '归你了。'); }
-  function tapShop(tp) { for (let i = 0; i < TIERS.length; i++) if (inR(tp, chipR(i, 124))) { tier = TIERS[i].k; sel = null; arm = null; snd('ui_click'); if (!TIERS[i].open()) speak(i === 1 ? '凝丹层？先凝了丹再说。看看也行，省得你不知道该攒多少。' : '引魂层的东西，本神仙现在给你看了也是白看。'); return; }
-    const list = shopList().slice(0, 6); for (let i = 0; i < list.length; i++) if (inR(tp, cardR(i))) { sel = list[i].id; arm = null; snd('ui_click'); return; }
+  function tapShop(tp) { for (let i = 0; i < TIERS.length; i++) if (inR(tp, chipR(i, 124))) { tier = TIERS[i].k; sel = null; arm = null; spage = 0; snd('ui_click'); if (!TIERS[i].open()) speak(i === 1 ? '凝丹层？先凝了丹再说。看看也行，省得你不知道该攒多少。' : '引魂层的东西，本神仙现在给你看了也是白看。'); return; }
+    { const snp = Math.ceil(shopList().length / 6); if (snp > 1) { if (inR(tp, SPG.prev)) { if (spage > 0) { spage--; sel = null; arm = null; snd('ui_click'); } return; } if (inR(tp, SPG.next)) { if (spage < snp - 1) { spage++; sel = null; arm = null; snd('ui_click'); } return; } } }
+    const list = shopList().slice(spage * 6, spage * 6 + 6); for (let i = 0; i < list.length; i++) if (inR(tp, cardR(i))) { sel = list[i].id; arm = null; snd('ui_click'); return; }
     const it = SHOP.find(s => s.id === sel && s.tier === tier), open = TIERS.find(t => t.k === tier).open(); if (!it || it.tier === 3 || !open) return;
     const pts = S.hero.points || 0, now = performance.now(), need = it.need ? it.need() : '';
     if (it.wx) { for (let i = 0; i < XW.length; i++) { const [el] = XW[i]; if (!inR(tp, xwR(i))) continue; if (WX5.XH().own[el]) { speak('这一道早就亮着了。'); snd('ui_click'); return; } if (need) { speak('星痕剑还没到手呢。先把剧情往下走——那把剑，本神仙给你留着。'); snd('ui_click'); return; }
