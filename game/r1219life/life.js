@@ -12,7 +12,7 @@
   'use strict';
   if (new URLSearchParams(location.search).has('life1219off')) return;
   if (typeof TMAPS === 'undefined' || typeof tileSetMap !== 'function') return;
-  const ROOT = 'r1219life/', VER = '?v=4';   // 12-20 R913c 弟子院枢纽（hub）+ R919 膳堂外院地面修缝   // R911 生活区纯地面（膳堂外院 yard、外门弟子院 court 日 / 夜）换新 — 12-20
+  const ROOT = 'r1219life/', VER = '?v=5';   // 12-20 R913d 枢纽去画死路人   // 12-20 R913c 弟子院枢纽（hub）+ R919 膳堂外院地面修缝   // R911 生活区纯地面（膳堂外院 yard、外门弟子院 court 日 / 夜）换新 — 12-20
   const F = () => (S.flags = S.flags || {});
   const CS = 32;
   let cur = null;   // 当前在哪张生活区图 { id, shi }
@@ -437,10 +437,12 @@
 
   // ---------------- 西院来访规则：白天结界留门；戌时起闭门 ----------------
   const GATE = [624 + 1848, 1262, 128, 166];   // 12-20：原院整体右移 1848（R913c 枢纽）
+  const deepNight = () => shi() === '子';   // 深夜：天剑宗五时辰里的子时（院里排班此时没人在外）
   const inWest = (x, y) => x >= 1848 && x < 1240 + 1848 && y < 1262;
   async function westGateTalk() {
-    if (isNight()) await narrate('【占位】戌时已过，西院的结界合上了。月门上的剑纹微微发亮——明早卯时再来吧。');
-    else await narrate('【占位】西院女舍的结界留着门。白日里同门往来，戌时闭门。');
+    // 12-20 作者：晚上也能进，只有深夜（院里一个人都没有、大家都睡了）才闭门 → 只在子时闭门（卯 / 午 / 酉 / 戌都开）
+    if (deepNight()) await narrate('【占位】夜深了，院里的人都睡下了。西院的结界合上了，月门上的剑纹微微发亮——明早卯时再来吧。');
+    else await narrate('【占位】西院女舍的结界留着门。同门往来不拦，夜深人静（子时）才闭门。');
   }
 
   // ---------------- 地图注册 ----------------
@@ -510,13 +512,14 @@
     }
     // 楼前名册、西院月门、甲三灯芯
     const hot = (x, y, name, fn, h = 70) => { const a = addActor('none', x, y, name, '#ffe9b0'); a.npc = { l1219: true, hot: true, name, talk: fn }; a.h = h; return a; };
+    if (id === 'tj_life_court') hubPeople();   // 12-20 枢纽活人
     if (id === 'tj_life_court') { const o = OXOF(id); hot(1840 + o, 640, '东院名册', () => roster('e')); hot(600 + o, 596, '西院名册', () => roster('w')); hot(688 + o, 1448, '西院月门', westGateTalk, 60); }
     if (id === 'tj_life_e3' && step('tj_life_lamp') === 1) { const w = hot(1196, 600, '拨亮灯芯', lampWick, 60); w.npc.mark = () => step('tj_life_lamp') === 1; }
     cur.shi = shi();
   }
   function applyGate() {
     if (!cur || cur.id !== 'tj_life_court') return;
-    const T = world.map.T, p = world.player, close = isNight() && !(p && inWest(p.x, p.y));
+    const T = world.map.T, p = world.player, close = deepNight() && !(p && inWest(p.x, p.y));
     const [x, y, w, h] = GATE;
     for (let r = Math.floor(y / CS); r < Math.ceil((y + h) / CS); r++) for (let c = Math.floor(x / CS); c < Math.ceil((x + w) / CS); c++) if (T.block[r]) {
       const base = MAPS.tj_life_court.grid[r * MAPS.tj_life_court.cols + c]; T.block[r][c] = close ? 1 : base;
@@ -583,6 +586,7 @@
   drawActorT = function (a, now) {
     const n = a && a.npc; if (!n || !n.l1219) return _da.apply(this, arguments);
     if (n.hot) return;   // 热点不画人
+    if (n.hub) return hubDraw(a, now);   // 12-20 枢纽活人
     const night = isNight();
     if (n.path && !a.talking) { const [x0, x1, secs] = n.path, U = MAPS[cur.id].U, u = (now / (secs * 2)) % 1, back = u >= .5, k = back ? 2 - u * 2 : u * 2; a.x = (x0 + (x1 - x0) * k) * U + OXOF(cur.id); n.flip = (x1 < x0) !== back ? !['serve', 'walkSoup'].includes(n.act) : ['serve', 'walkSoup'].includes(n.act); }
     shadow(ctx, a.x, a.y - 2, n.hs * .35 * .8, n.hs * .088 * .8);
@@ -614,5 +618,144 @@
     if (shi() === '酉') { ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,170,90,.38)'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   })(tileDraw);
 
-  window.LIFE1219 = { MAPS, compose, shi, hour, whereOf, rebuildPeople };
+
+  // ================= 12-20 · 弟子院枢纽活人 + 藏经阁外院 / 后山崖顶回枢纽的出口 =================
+  // 作者 12-20：「路上广场画死了十几个不会动的路人，会走动的 NPC 可以……有些人不会动很正常，但他可以对话就可以了，脸上有一点点表情就好了。」
+  // 底图换 R913d（Codex 把画死的 27 个路人去掉了，其余像素不变），这里补活人：
+  //  · 走动的：只用有行走帧的生活区动作图（送膳杂役 tray、捧碗 bowl、端汤 walkSoup；侧身四帧），只在横街上东西来回走（侧身图不往南北走）。
+  //  · 站着闲聊的两对：生活区 idleM / idleF / queueM / queueF 四帧待机（手势、口型、表情会动）。
+  //  · 三条北上路边各站一位：天剑宗弟子「中间版」站姿（r782/stand.webp，作者认可、已铺满天剑宗各图的那一版），加很轻的呼吸起伏。
+  //  身高全交给 r1219height（成年人 = 叶孤星同高）。都能点开说话。深夜（子时）一个都不在外面；戌时只留少数。
+  // 台词待 Gemini 定稿
+  const HUB = [
+    { k: 'h_tray', name: '送膳的杂役', act: 'tray', path: [1150, 1990, 2350, 1990], spd: 66, seed: .1, shi: '卯午酉',
+      lines: ['少宗主借过——这是给东院师兄们送的点心，凉了就不酥了。', '膳堂今日蒸了桂花糕，少宗主得空去尝一块？'] },   // 台词待 Gemini 定稿
+    { k: 'h_soup', name: '端汤的外门弟子', act: 'walkSoup', path: [4900, 2060, 3600, 2060], spd: 58, seed: .55, shi: '午酉',
+      lines: ['郑师傅让我把这碗汤趁热送去药圃，何伯守了一上午苗，还没顾上吃一口。'] },   // 台词待 Gemini 定稿
+    { k: 'h_bowl', name: '捧碗的师妹', act: 'bowl', path: [2500, 2090, 3500, 2090], spd: 52, seed: .3, shi: '卯午酉戌',
+      lines: ['我抢到最后一碗杏仁酪啦！少宗主可别告诉师姐们。', '嘘——走慢些，洒了可就没有第二碗了。'] },   // 台词待 Gemini 定稿
+    { k: 'h_p1a', name: '闲谈的外门师兄', act: 'idleM', at: [2880, 1560], flip: false, shi: '卯午酉戌', pair: 'h_p1b',
+      lines: ['明日早课练剑诀第三式，我昨晚比划到半夜，胳膊到现在还酸。'] },   // 台词待 Gemini 定稿
+    { k: 'h_p1b', name: '闲谈的外门师妹', act: 'queueF', at: [2975, 1560], flip: true, shi: '卯午酉戌', pair: 'h_p1a',
+      lines: ['他呀，比划着比划着就睡着了，木剑还压在枕头底下呢。'] },   // 台词待 Gemini 定稿
+    { k: 'h_p2a', name: '等人的外门师弟', act: 'queueM', at: [4300, 1960], flip: false, shi: '卯午酉', pair: 'h_p2b',
+      lines: ['同屋说去集市只买一包松子糖，这都半个时辰了，人还没回来。'] },   // 台词待 Gemini 定稿
+    { k: 'h_p2b', name: '路过的外门师姐', act: 'idleF', at: [4395, 1960], flip: true, shi: '卯午酉', pair: 'h_p2a',
+      lines: ['集市新来了个卖灵果的摊子，排队的人都排到牌坊外头去了，你那位怕是还在排呢。'] },   // 台词待 Gemini 定稿
+    { k: 'h_s2', name: '抱书的外门弟子', r782: 'E1', at: [380, 1000], shi: '卯午酉',
+      lines: ['藏经阁一层的书我快抄完了，守阁长者说抄满三本，就许我上二层看看。'] },   // 台词待 Gemini 定稿
+    { k: 'h_s3', name: '赶路的外门师姐', r782: 'B7', at: [1470, 1000], shi: '卯午酉',
+      lines: ['演武广场那边又有人比剑，我得赶去占个好位置——少宗主也去瞧瞧？'] },   // 台词待 Gemini 定稿
+    { k: 'h_s4', name: '望山的外门弟子', r782: 'D3', at: [5110, 1000], shi: '卯午酉戌',
+      lines: ['后山崖顶看日落最好。少宗主要上去就走这条路；左边那两条，一条去藏经阁，一条去演武广场。'] },   // 台词待 Gemini 定稿
+  ];
+  const HUBK = Object.fromEntries(HUB.map(h => [h.k, h]));
+  async function hubTalk(h) {
+    const L = h.lines; await say(h.name, L[(h._n = ((h._n ?? -1) + 1)) % L.length]);
+    if (h.pair) { const o = HUBK[h.pair]; if (o && o.shi.includes(shi())) await say(o.name, o.lines[0]); }
+  }
+  function hubPeople() {
+    const s = shi();
+    for (const h of HUB) {
+      if (!h.shi.includes(s)) continue;
+      const [x, y] = h.at || [h.path[0], h.path[1]];
+      const a = addActor('none', x, y, h.name, '#c9a86a');
+      a.npc = { l1219: true, hub: h, key: h.k, name: h.name, act: h.act, flip: !!h.flip, hs: 99, talk: () => hubTalk(h) };
+      a.h = 104; a.dir = h.flip ? -1 : 1; a._wt = 0; a._last = 0;
+    }
+  }
+  // 走动：自己累计时间（说话时停下、说完从原地接着走）；端点来回
+  function hubMove(a, now) {
+    const h = a.npc.hub; if (!h.path) return;
+    const dt = a._last ? Math.min(.1, now - a._last) : 0; a._last = now;
+    if (a.talking || world.locked) return;
+    a._wt += dt;
+    const [x0, y0, x1, y1] = h.path, L = Math.hypot(x1 - x0, y1 - y0), T = L / h.spd;
+    const u = (a._wt / (2 * T) + h.seed) % 1, back = u >= .5, k = back ? 2 - u * 2 : u * 2;
+    a.x = x0 + (x1 - x0) * k; a.y = y0 + (y1 - y0) * k;
+    const left = (x1 < x0) !== back, inv = ['serve', 'walkSoup'].includes(h.act);
+    a.npc.flip = inv ? !left : left;
+  }
+  function hubDraw(a, now) {
+    const n = a.npc, h = n.hub, night = isNight();
+    if (h.r782) {   // 中间版站姿：R782.render 把这一笔换成站姿格；外面套一层很轻的呼吸（以脚底为原点）
+      if (!window.R782 || !R782.ready) return;
+      const b = Math.sin(now * 1.9 + a.x * .013);
+      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(a.x, a.y, 22, 7, 0, 0, 7); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.translate(a.x, a.y); ctx.scale(1 - .004 * b, 1 + .009 * b); ctx.translate(-a.x, -a.y);
+      if (night) ctx.filter = 'brightness(.8) saturate(.88)';
+      const stub = { width: 160, height: 240 };
+      R782.render(() => { ctx.save(); ctx.translate(a.x, a.y); ctx.scale(.52, .52); ctx.drawImage(stub, 0, 0, 160, 240, -80, -232, 160, 240); ctx.restore(); }, null, [], h.r782);
+      ctx.filter = 'none'; ctx.restore();
+      return;
+    }
+    hubMove(a, now);
+    const walking = !!h.path && !a.talking && !world.locked;
+    shadow(ctx, a.x, a.y - 2, 99 * .35 * .8, 99 * .088 * .8);
+    const clock = walking ? a._wt * h.spd / 91 : (h.path ? 0 : now);
+    drawActorSprite(ctx, h.act, a.x, a.y, 98.56, clock, n.flip, h.k.length + h.k.charCodeAt(h.k.length - 1), night, 0);
+  }
+
+  // ---------------- 藏经阁外院 / 后山崖顶 → 弟子院枢纽 ----------------
+  // 落点：枢纽对应法阵前（MAPS.tj_life_court.arrive）；问询照旧走 portal_ask「是否进入」+ 目的地圆图（只要门表里有 to / at 就会问）。
+  // 枢纽 → 这两张图也改落在新出口旁边（原来落在演武广场那条路口）。剧情锁照抄同图去演武广场 / 云海大亭那个出口的 cond / msg。
+  const HUBX = {
+    tj_scripture: { mk: S0 => { const ref = (S0.exits || []).find(e => e.to === 'tj_front') || {};
+        return { x: 42, y: 56, w: 4, h: 3, to: 'tj_life_court', label: '东南 · 外门弟子院', cond: ref.cond || null, msg: ref.msg || '' }; },
+      land: [1540, 1830, 'left'] },
+    tj_houshan: { spot: [2100, 840], mk: S0 => { const ref = (S0.exits || []).find(e => e.to === 'qingzhu_upper_pavilion') || {};
+        return { x: Math.floor(2100 / 8) - 3, y: Math.floor(840 / 8) - 2, w: 7, h: 5, to: 'tj_life_court', label: '外门弟子院', cond: ref.cond || null, msg: '', noGlow: true, overOcc: true, spotAt: [2100, 840] }; },
+      land: [2125, 1035, 'up'] },   // 东侧往九曜台那段石路上（避开路中的灯柱）
+  };
+  function hubExit(name) {
+    const X = HUBX[name], M = TMAPS[name]; if (!X || !M) return;
+    const a = MAPS.tj_life_court.arrive[name], at = P(a[0], a[1]);
+    const want = Object.assign(X.mk(M), { at, face: a[2], hub1220: true });
+    M.exits = M.exits || [];
+    let e = M.exits.find(d => d && d.hub1220); if (!e) M.exits.push(e = {});
+    Object.assign(e, want);
+    const T = world.map && world.map.T;
+    if (T && world.mapName === name) { T.doors = T.doors || []; let d = T.doors.find(q => q && q.hub1220); if (!d) T.doors.push(d = {}); Object.assign(d, want); }
+  }
+  for (const n of Object.keys(HUBX)) { EXT[n] = [HUBX[n].land[0] / 64 - .5, HUBX[n].land[1] / 64 - .8, HUBX[n].land[2], 'cr']; }
+  // 枢纽北边两处法阵的出口：落点改成上面的新落点（exits 已在注册时算好，这里改实时门表和 TMAPS）
+  function hubRelanding() {
+    const L = TMAPS.tj_life_court; if (!L) return;
+    for (const list of [L.exits || [], (world.mapName === 'tj_life_court' && world.map && world.map.T && world.map.T.doors) || []])
+      for (const d of list) if (d && EXT[d.to] && HUBX[d.to]) { d.at = [EXT[d.to][0], EXT[d.to][1]]; d.face = EXT[d.to][2]; }
+  }
+  hubRelanding();
+  // 后山崖顶的新法阵：照后山自己那套法阵画法（r768hs/gates.js，手绘符印 + 光环），复制一份、把第一座改名改位置，只画这一座
+  let hsGate = null, hsGateTried = false;
+  function hsPortal() {
+    if (hsGate || hsGateTried || typeof R768Gates !== 'function') return hsGate;
+    hsGateTried = true;
+    try {
+      const src = String(R768Gates).replace("{x:114.4,y:1053,r:79,title:'下山·藏经阁外院'", "{x:" + HUBX.tj_houshan.spot[0] + ",y:" + HUBX.tj_houshan.spot[1] + ",r:79,title:'外门弟子院'");
+      if (src.indexOf("title:'外门弟子院'") < 0) return null;
+      const mk = new Function('return (' + src + ')')();
+      const im = new Image(); im.onload = () => { try { hsGate = mk(im); } catch (e) { console.warn('hub gate', e); } }; im.src = 'r768hs/spirit.png';
+    } catch (e) { console.warn('hub gate', e); }
+    return hsGate;
+  }
+  const hsOpen = () => { const e = (TMAPS.tj_houshan.exits || []).find(d => d && d.hub1220); return !!e && (!e.cond || e.cond()); };
+  for (const k of ['tileAmbientLow', 'tileAmbientHigh']) {
+    if (typeof window[k] !== 'function') continue;
+    const base = window[k], labels = k === 'tileAmbientHigh';
+    window[k] = function (T, cam) {
+      const r = base.apply(this, arguments);
+      try { if (world.mapName === 'tj_houshan' && !window.PORTALS_HIDE && hsOpen()) { const g = hsPortal(); if (g) g(ctx, cam || world.cam, performance.now(), i => i === 0, labels); } } catch (e) {}
+      return r;
+    };
+  }
+  tileSetMap = (orig => function (name) {
+    if (HUBX[name]) hubExit(name);
+    const out = orig.apply(this, arguments);
+    if (HUBX[name]) { hubExit(name); if (name === 'tj_houshan') hsPortal(); }
+    if (name === 'tj_life_court') hubRelanding();
+    return out;
+  })(tileSetMap);
+  for (const n of Object.keys(HUBX)) hubExit(n);
+
+  window.LIFE1219 = { MAPS, compose, shi, hour, whereOf, rebuildPeople, HUB, HUBX };
 })();

@@ -368,16 +368,18 @@ setInterval(()=>{try{const f=F();if(f.r858jade||!window.R386||!ST().t07&&!ST().d
   f.r858jade=1;f.r858jadeHint=1;world.locked=true;
   line('x02').finally(()=>{world.locked=false;try{toast('点「玉佩」→「宝库」→「凝丹层」，挑一件兑换',3200);}catch(e){}});}catch(e){}},1500);
 // 玉佩开着、引导还没完成：金框依次标出 宝库页签 → 凝丹层 → 流云纱 → 兑换（玩家自己点）
-const J_TAB={x:30,y:238,w:76,h:104},J_CHIP={x:558,y:132,w:124,h:38},J_BUY={x:1014,y:598,w:196,h:56};
+// 12-20 玉佩换乌木「侧栏卷轴」版：位置都问 R386.GUIDE 要（兑换要再点「确认兑换」）
+const GD=()=>window.R386&&R386.GUIDE;
+const J_TAB=()=>GD()?GD().tab():{x:30,y:238,w:76,h:104},J_CHIP=()=>GD()?GD().chip(1):{x:558,y:132,w:124,h:38},J_BUY=()=>GD()?(GD().ok()||GD().buy()):{x:1014,y:598,w:196,h:56};
 // 星痕剑升阶任务（R134 / XH843）还没做 → 指星辰砂（第 1 格）；否则指流云纱（第 2 格）
 const xhWant=()=>{try{return !!window.XH843?.pending()&&!(H().bag?.m_xcsha>0);}catch(e){return false;}};
-const jCard=()=>xhWant()?{x:422,y:182,w:262,h:134}:{x:692,y:182,w:262,h:134};
+const jCard=()=>{const r=GD()&&GD().row(xhWant()?'m_xcsha':LY_MAT);return r||(xhWant()?{x:422,y:182,w:262,h:134}:{x:692,y:182,w:262,h:134});};
 let jStep=0;
 try{window.addEventListener('pointerdown',e=>{try{if(!F().r858jadeHint||!window.R386||!R386.isOpen())return;const p=toLogical(e);
-  if(inR(p,J_TAB))jStep=Math.max(jStep,1);else if(jStep>=1&&inR(p,J_CHIP))jStep=Math.max(jStep,2);else if(jStep>=2&&inR(p,jCard()))jStep=Math.max(jStep,3);}catch(er){}},true);}catch(e){}
+  if(inR(p,J_TAB()))jStep=Math.max(jStep,1);else if(jStep>=1&&inR(p,J_CHIP()))jStep=Math.max(jStep,2);else if(jStep>=2&&inR(p,jCard()))jStep=Math.max(jStep,3);}catch(er){}},true);}catch(e){}
 const jadeOv={draw(){try{if(!F().r858jadeHint||!window.R386||!R386.isOpen()){if(!(window.R386&&R386.isOpen()))jStep=0;return;}
   if(boughtT2()){F().r858jadeHint=0;return;}
-  const R=[J_TAB,J_CHIP,jCard(),J_BUY][Math.min(3,jStep)],T=['点「宝库」','点「凝丹层」',xhWant()?'点「星辰砂」（星痕剑升阶要用）':'点「流云纱」（流云仙衣进阶要用）','点「兑换」，再点一次确认'][Math.min(3,jStep)];
+  const R=[J_TAB(),J_CHIP(),jCard(),J_BUY()][Math.min(3,jStep)],T=['点「宝库」','点「凝丹层」',xhWant()?'点「星辰砂」（星痕剑升阶要用）':'点「流云纱」（流云仙衣进阶要用）',GD()&&GD().ok()?'点「确认兑换」':'点「兑换」'][Math.min(3,jStep)];
   const t=performance.now()/1000,p=.5+.5*Math.sin(t*5);ctx.save();ctx.shadowColor='#ffc24a';ctx.shadowBlur=16+10*p;ctx.lineWidth=3+p*1.5;ctx.strokeStyle='#ffd77a';rr(R.x-7,R.y-7,R.w+14,R.h+14,12);ctx.stroke();ctx.restore();
   ctx.save();bubble(T,Math.max(180,R.x+R.w/2+(R.x<200?160:0)),R.y>300?R.y-40:R.y+R.h+34,18);ctx.restore();}catch(e){try{ctx.restore();}catch(e2){}}}};
 try{S.overlay.push(jadeOv);}catch(e){}

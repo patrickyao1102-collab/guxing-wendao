@@ -39,7 +39,7 @@
   // Codex R383 的图标（到了就用）
   const ART = {}; function art(n) { let a = ART[n]; if (!a) { a = ART[n] = { im: new Image(), ok: false }; a.im.onload = () => { a.ok = true; }; a.im.src = 'r383/' + n + '.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(a.im); } catch (e) {} } return a.ok ? a.im : null; }
   function icon(it, cx, cy, size) {
-    if (it.id === 'm_xcsha') { itemIcon(it.id, cx, cy, size * .45); return; }
+    if (it.id === 'm_xcsha' || (!it.art && !it.wx && typeof ITEM_DB !== 'undefined' && ITEM_DB[it.item || it.id])) { itemIcon(it.item || it.id, cx, cy, size * .45); return; }   // 12-20：有物品表的货一律用游戏里的物品图标
     if (it.wx) { const d = KIT.item_disc_n; if (d) ctx.drawImage(d, cx - size / 2, cy - size / 2, size, size); const r = size * .2; [['mu', -1, -1], ['shui', 1, -1], ['huo', -1, 1], ['tu', 1, 1]].forEach(([el, dx, dy]) => WX5.emblem(el, cx + dx * r * .98, cy + dy * r * .98, r * .9, WX5.XH().own[el] ? 1 : .38)); return; }
     const im = it.art && art(it.art); if (im) { ctx.drawImage(im, cx - size / 2, cy - size / 2, size, size); return; }
     try { const ic = it.item && window.R370_ICON && R370_ICON(it.item); if (ic) { ctx.drawImage(ic, cx - size / 2, cy - size / 2, size, size); return; } } catch (e) {}
@@ -116,130 +116,196 @@
   window.R386_HAS = has;
 
   // ---------- 弹出界面 ----------
+  // 12-20 作者定：整体换成 Codex R878c 乌木版 A「侧栏卷轴」（01～04_A 四张效果图）。框、页签、行、卷轴、按钮、兑换确认框都是从那四张图里裁切 / 重组的
+  //   （r1220yp/，去掉图上写死的字，字由代码写）；功能照旧：星辰点、各层开放条件、限量、已兑、经验宝石、翻页。商品图标沿用游戏里原有的。
   const UI = { open: false, t0: 0, taps: [], say: '', sayT: 0 };
   try { cv.addEventListener('pointerdown', e => { if (!UI.open) return; UI.taps.push(toLogical(e)); e.stopImmediatePropagation(); e.preventDefault(); }, true); } catch (e) {}
   const QUIPS = ['有事说事。本神仙很忙的。', '盯着本神仙看什么？任务做了吗。', '点数是拿来花的，攒着又不下崽。', '想变强？榜上的事迹挨个做，别挑三拣四。', '宝库里的东西都是好东西——就看你够不够格。'];
   const speak = s => { UI.say = s; UI.sayT = performance.now(); };
-  const P = { x: 124, y: 104, w: 1128, h: 596 }, LEFT = { x: 148, y: 128, w: 252, h: 548 }, BODY = { x: 418, y: 128, w: 812, h: 548 };
-  const TABS_ = () => window.R384_OPEN ? ['任务', '宝库', window.R384_TAB_NAME || '试炼'] : ['任务', '宝库'], tabR = i => ({ x: 30, y: 124 + i * 114, w: 76, h: 104 }), CLOSE = { x: 1136, y: 30, w: 118, h: 46 };
+  const E = { title: '#F3D99B', text: '#EADCC0', sub: '#B9A47E', dim: '#7C6E5A', price: '#F2D69C', green: '#AEDB92', red: '#E58C72', dark: '#3A2412' };
+  // —— 乌木件 ——
+  const YP = {}, YPN = ['bg_task', 'bg_shop', 'bg_trial', 'row_n', 'row_s', 'slot', 'slot_s', 'badge', 'bar_f', 'bar_e', 'btn_g', 'btn_big', 'btn_d', 'btn_c', 'tab_n', 'tab_s', 'tabline', 'pt', 'seal', 'bline', 'scroll', 'modal', 'box_n', 'box_s', 'lock'];
+  let ypT = 0;
+  function ypLoad() { const now = performance.now(); if (ypT && now - ypT < 12000) return; ypT = now; for (const n of YPN) { if (YP[n]) continue; const im = new Image(); im.onload = () => { YP[n] = im; }; im.src = 'r1220yp/' + n + '.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} } }
+  const ypReady = () => YPN.every(n => YP[n]);
+  const K15 = 1 / 1.5;   // 件是按效果图 1920×1080 切的，游戏画面 1280×720
+  function P(n, x, y, w, h) { const im = YP[n]; if (im) ctx.drawImage(im, x, y, w == null ? im.width * K15 : w, h == null ? im.height * K15 : h); }
+  const NN = { row_n: [40, 0, 40, 0], row_s: [40, 0, 40, 0], badge: [24, 0, 24, 0], bar_f: [26, 0, 26, 0], bar_e: [26, 0, 26, 0], btn_g: [42, 0, 42, 0], btn_big: [52, 0, 52, 0], btn_d: [46, 0, 46, 0], btn_c: [46, 0, 46, 0], tab_n: [38, 0, 38, 0], tab_s: [38, 0, 38, 0], box_n: [30, 30, 30, 30], box_s: [30, 30, 30, 30], tabline: [12, 0, 12, 0] };
+  function N(n, x, y, w, h) { const im = YP[n]; if (!im) return; const e = NN[n]; if (!e) { ctx.drawImage(im, x, y, w, h); return; }
+    const [l, t, r, b] = e; let dl = l * K15, dt = t * K15, dr = r * K15, db = b * K15; if (dl + dr > w) { const k = w / (dl + dr); dl *= k; dr *= k; } if (dt + db > h) { const k = h / (dt + db); dt *= k; db *= k; }
+    const sw = im.width, sh = im.height, SX = [0, l, sw - r, sw], SY = [0, t, sh - b, sh], DX = [x, x + dl, x + w - dr, x + w], DY = [y, y + dt, y + h - db, y + h];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const a = SX[i + 1] - SX[i], bb = SY[j + 1] - SY[j], c = DX[i + 1] - DX[i], d = DY[j + 1] - DY[j]; if (a > 0 && bb > 0 && c > 0 && d > 0) ctx.drawImage(im, SX[i], SY[j], a, bb, DX[i], DY[j], c, d); } }
+  // 旧版式的件名 → 乌木件（九曜试炼页 r411 还按旧件名画）
+  const MAPK = { card_n_9: 'box_n', card_s_9: 'box_s', card_d_9: 'box_n', category_n: 'tab_n', category_s: 'tab_s', button_n: 'btn_g', button_p: 'btn_g', button_d: 'btn_d' };
+  const DX_ = (n, x, y, w, h) => { if (MAPK[n] && YP[MAPK[n]]) N(MAPK[n], x, y, w, h); else D(n, x, y, w, h); };
+  function btn(r, label, state, size) {   // state：n 可点（金）/ p 再点一下（金发光）/ d 不可点（乌木暗）
+    const gold = state !== 'd'; ctx.save(); if (state === 'p') { ctx.shadowColor = 'rgba(255,214,130,.75)'; ctx.shadowBlur = 16; }
+    N(gold ? (r.w > 170 ? 'btn_big' : 'btn_g') : 'btn_d', r.x, r.y, r.w, r.h); ctx.restore();
+    T(label, r.x + r.w / 2, r.y + r.h / 2 + 1, size || 19, gold ? E.dark : E.dim, KAI(), 700, 'center'); }
+  function tab(r, label, on, dim, lock) { if (on) N('tab_s', r.x - 1, r.y - 3, r.w + 2, r.h + 3); else N('tab_n', r.x, r.y, r.w, r.h);
+    ctx.font = `600 18px ${KAI()}`; const tw = ctx.measureText(label).width, lw = lock ? 20 : 0, x0 = r.x + r.w / 2 - (tw + lw) / 2;
+    if (lock) P('lock', x0, r.y + r.h / 2 - 9, 15, 17); T(label, x0 + lw, r.y + r.h / 2 + 1, 18, on ? '#FFEBC0' : dim ? E.dim : E.text, KAI(), 600, 'left'); }
+  function badge(x, y, label, h) { ctx.font = `500 14px ${KAI()}`; const w = Math.max(54, ctx.measureText(label).width + 26); N('badge', x, y, w, h || 37); T(label, x + w / 2, y + (h || 37) / 2 + 1, 14, E.sub, KAI(), 500, 'center'); return w; }
+  function ptNum(x, y, v, size, col, align) { ctx.font = `600 ${size}px ${NUM()}`; const tw = ctx.measureText(String(v)).width, s = size * 1.05, w = s + 6 + tw; let x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+    P('pt', x0, y - s / 2, s, s); T(String(v), x0 + s + 6, y + 1, size, col, NUM(), 600, 'left'); }
+  function wrapT(s, x, y, w, size, lh, maxL, col) { ctx.font = `500 ${size}px ${KAI()}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = col || E.text; const L = []; let ln = '';
+    for (const ch of String(s || '')) { if (ctx.measureText(ln + ch).width > w && ln && !/[，。、；：！？」）…—%]/.test(ch)) { L.push(ln); ln = ch; } else ln += ch; } if (ln) L.push(ln);
+    if (L.length > maxL) { L.length = maxL; L[maxL - 1] = L[maxL - 1].slice(0, -1) + '…'; } L.forEach((l, i) => ctx.fillText(l, x, y + i * lh)); return L.length; }
+  const fitWrap = (s, w, maxL) => { for (const z of [16, 15, 14, 13]) { ctx.font = `500 ${z}px ${KAI()}`; let n = 1, ln = ''; for (const ch of String(s || '')) { if (ctx.measureText(ln + ch).width > w && ln) { n++; ln = ch; } else ln += ch; } if (n <= maxL) return z; } return 13; };
+
+  // —— 版面（效果图坐标 ÷1.5）——
+  const CLOSE = { x: 1177, y: 30, w: 83, h: 39 };
+  const SIDE = [{ x: 20, y: 143, w: 170, h: 57 }, { x: 20, y: 235, w: 170, h: 57 }, { x: 20, y: 327, w: 170, h: 57 }];
+  const BODY = { x: 237, y: 128, w: 996, h: 494 };   // 九曜试炼页交给 r411 画的区域
+  const TABS_ = () => window.R384_OPEN ? ['任务', '宝库', window.R384_TAB_NAME || '试炼'] : ['任务', '宝库'];
   const tabOn = i => i < 2 || !!window.R384_OPEN;
-  let page = 0, cat = '全部', tier = 1, sel = null, arm = null, flash = null, spage = 0;   // spage：宝库一层多于六件时翻页（12-20 加了经验宝石）
-  const SPG = { prev: { x: BODY.x + 418, y: BODY.y + 4, w: 92, h: 38 }, next: { x: BODY.x + 516, y: BODY.y + 4, w: 92, h: 38 } };
-
-  function drawLeft(now) {
-    D('panel_detail_9', LEFT.x, LEFT.y, LEFT.w, LEFT.h);
-    const cx = LEFT.x + LEFT.w / 2, cy = LEFT.y + 86, r = 54;
-    try { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = '#0c1c24'; ctx.fill(); ctx.clip(); const im = IMG[(SPEAKERS['星旋'] || {}).p || 'p_xx']; if (im) { const s = (r * 2.5) / (im.width * .5), w = im.width * s, h = im.height * s; ctx.drawImage(im, cx - w * .5, cy - h * .2, w, h); } ctx.restore(); } catch (e) { try { ctx.restore(); } catch (e2) {} }
-    if (KIT.skill_ring_s) ctx.drawImage(KIT.skill_ring_s, cx - 68, cy - 68, 136, 136);
-    T('星旋', cx, LEFT.y + 166, 30, C.gold2, BR(), 400, 'center'); T('玉佩器灵', cx, LEFT.y + 194, 15, C.sub, KAI(), 500, 'center');
-    D('panel_well_9', LEFT.x + 14, LEFT.y + 214, LEFT.w - 28, 132);
-    ctx.font = `500 16px ${KAI()}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.text; const k = Math.min(1, (now - UI.sayT) / 28 / Math.max(1, UI.say.length)); wrap('「' + [...UI.say].slice(0, Math.ceil(UI.say.length * k)).join('') + (k >= 1 ? '」' : ''), LEFT.x + 28, LEFT.y + 238, LEFT.w - 56, 23, 5);
-    // 宿主
-    const h = S.hero, y0 = LEFT.y + 368; T('宿主', LEFT.x + 24, y0, 15, C.sub); T('叶孤星', LEFT.x + 70, y0, 18, C.text, KAI(), 600); T((h.lv || 1) + ' 级', LEFT.x + LEFT.w - 24, y0, 17, C.gold, KAI(), 600, 'right');   /* 等级写数字；境界放到下面修为条的前头 */
-    const bx = LEFT.x + 100, bw = LEFT.w - 124; T(h.realm || '修为', LEFT.x + 24, y0 + 34, 15, C.sub); D('bar_track_9', bx, y0 + 25, bw, 18); const need = expNeed(h.lv), kk = Math.max(0, Math.min(1, (h.exp || 0) / need)); if (kk > .02) { ctx.save(); ctx.beginPath(); ctx.rect(bx, y0 + 25, bw * kk, 18); ctx.clip(); D('bar_exp_9', bx, y0 + 25, bw, 18); ctx.restore(); }
-    T(Math.round(kk * 100) + '%', bx + bw / 2, y0 + 34, 13, C.gold2, NUM(), 600, 'center');
-    D('divider_h_3', LEFT.x + 20, y0 + 62, LEFT.w - 40, 3);
-    T('星辰点', cx, y0 + 90, 15, C.sub, KAI(), 500, 'center'); T(String(h.points || 0), cx, y0 + 126, 44, C.blue, NUM(), 700, 'center');
-    const nc = TASKS.filter(tClaimable).length; if (nc) T('有 ' + nc + ' 桩事迹可以交了', cx, y0 + 162, 15, C.green, KAI(), 500, 'center'); }
-
-  function btn(r, label, state, size) { D(state === 'd' ? 'button_d' : state === 'p' ? 'button_p' : 'button_n', r.x, r.y, r.w, r.h); T(label, r.x + r.w / 2, r.y + r.h / 2 + 1, size || 19, state === 'd' ? C.dim : C.gold2, KAI(), 600, 'center'); }
-  const chipR = (i, w) => ({ x: BODY.x + 6 + i * (w + 10), y: BODY.y + 4, w, h: 38 });
-  function chip(r, label, on, dimmed) { D(on ? 'category_s' : 'category_n', r.x, r.y, r.w, r.h); T(label, r.x + r.w / 2, r.y + r.h / 2 + 1, 17, on ? C.gold2 : dimmed ? C.dim : C.text, KAI(), 600, 'center'); }
+  const tabR = (i, w, pitch) => ({ x: 237 + i * pitch, y: 134, w, h: 39 });
+  let page = 0, cat = '全部', tier = 1, sel = null, arm = null, flash = null, spage = 0, cfm = null;   // spage：宝库一层多于五件时翻页；cfm：兑换确认框
 
   // —— 任务页 ——
-  const CATS = ['全部', '斩妖', '探索', '修行'], PER = 4;
+  const CATS = ['全部', '斩妖', '探索', '修行'], PER = 5;
   const taskList = () => { const l = TASKS.filter(t => tShown(t) && (cat === '全部' || t.cat === cat)); const rank = t => J().claimed[t.id] ? 2 : tDone(t) ? 0 : 1; return l.map((t, i) => [t, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || (rank(a[0]) === 1 ? (tProg(b[0])[0] / tProg(b[0])[1]) - (tProg(a[0])[0] / tProg(a[0])[1]) : 0) || a[1] - b[1]).map(a => a[0]); };
-  const rowR = i => ({ x: BODY.x + 4, y: BODY.y + 54 + i * 112, w: BODY.w - 8, h: 104 }), claimR = r => ({ x: r.x + r.w - 150, y: r.y + 28, w: 130, h: 48 });
-  const PG = { prev: { x: BODY.x + BODY.w / 2 - 150, y: BODY.y + BODY.h - 40, w: 96, h: 36 }, next: { x: BODY.x + BODY.w / 2 + 54, y: BODY.y + BODY.h - 40, w: 96, h: 36 } };
+  const rowR = i => ({ x: 237, y: 186 + i * 87, w: 993, h: 78 }), claimR = r => ({ x: r.x + 833, y: r.y + 16, w: 133, h: 47 });
+  const PG = { prev: { x: 1112, y: 139, w: 36, h: 30 }, next: { x: 1194, y: 139, w: 36, h: 30 } };
+  function pager(G, p, np) { btn(G.prev, '‹', p > 0 ? 'n' : 'd', 20); btn(G.next, '›', p < np - 1 ? 'n' : 'd', 20); T((p + 1) + ' / ' + np, (G.prev.x + G.prev.w + G.next.x) / 2, G.prev.y + G.prev.h / 2 + 1, 15, E.sub, NUM(), 600, 'center'); }
   function drawTasks(now) { const list = taskList(), np = Math.max(1, Math.ceil(list.length / PER)); page = Math.min(page, np - 1);
-    CATS.forEach((c, i) => { const n = TASKS.filter(t => tClaimable(t) && (c === '全部' || t.cat === c)).length; chip(chipR(i, 108), c + (n ? ' · ' + n : ''), cat === c); });
-    const done = TASKS.filter(t => J().claimed[t.id]).length; T('已交 ' + done + ' 桩', BODY.x + BODY.w - 12, BODY.y + 23, 15, C.sub, KAI(), 500, 'right');
+    N('tabline', 237, 171, 993, 5);
+    CATS.forEach((c, i) => { const n = TASKS.filter(t => tClaimable(t) && (c === '全部' || t.cat === c)).length; tab(tabR(i, 96, 100), c + (n ? ' · ' + n : ''), cat === c); });
+    T('任务进度', 752, 153, 16, E.sub, KAI(), 500, 'center'); T('星辰点', 958, 153, 16, E.sub, KAI(), 500, 'center');
+    const done = TASKS.filter(t => J().claimed[t.id]).length; T('已领 ' + done + ' 桩', np > 1 ? 1100 : 1226, 153, 14, E.sub, KAI(), 500, 'right');
     list.slice(page * PER, page * PER + PER).forEach((t, i) => { const r = rowR(i), cl = !!J().claimed[t.id], ok = tDone(t), [a, b] = tProg(t);
-      ctx.save(); if (cl) ctx.globalAlpha = .55; D(ok && !cl ? 'card_s_9' : 'card_n_9', r.x, r.y, r.w, r.h);
-      if (KIT.stat_medallion) ctx.drawImage(KIT.stat_medallion, r.x + 22, r.y + 24, 56, 56); T(t.cat[0], r.x + 50, r.y + 54, 30, '#2a2114', BR(), 400, 'center');
-      const dark = false; T(t.name, r.x + 98, r.y + 34, 27, dark ? '#2a2114' : C.gold2, BR(), 400); T(t.desc, r.x + 100, r.y + 70, 17, dark ? '#3a301e' : C.text, KAI(), 500);
-      ctx.font = `600 16px ${NUM()}`; const nw = ctx.measureText(t.name).width; T(a + ' / ' + b, r.x + r.w - 300, r.y + 34, 17, dark ? '#3a301e' : (a >= b ? C.green : C.sub), NUM(), 600, 'right');
-      const stI = art('x_xingchen'); if (stI) ctx.drawImage(stI, r.x + r.w - 290, r.y + 55, 30, 30); T((stI ? '' : '星辰点 ') + '+' + t.pts, r.x + r.w - (stI ? 256 : 286), r.y + 70, 19, dark ? '#2a4a78' : C.blue, NUM(), 700);
+      ctx.save(); if (cl) ctx.globalAlpha *= .55; N(ok && !cl ? 'row_s' : 'row_n', r.x, r.y, r.w, r.h);
+      N('badge', r.x + 23, r.y + 20, 56, 38); T(t.cat, r.x + 51, r.y + 40, 16, E.title, KAI(), 600, 'center');
+      T(t.name, r.x + 103, r.y + 27, 22, E.title, BR(), 400); ctx.font = `500 15px ${KAI()}`; T(fit(t.desc, 300), r.x + 104, r.y + 56, 15, E.sub, KAI(), 500);
+      T(a + ' / ' + b, r.x + 515, r.y + 25, 17, a >= b ? E.green : E.text, NUM(), 600, 'center');
+      N('bar_e', r.x + 416, r.y + 41, 199, 22); const k = Math.max(0, Math.min(1, a / b)); if (k > 0) { ctx.save(); ctx.beginPath(); ctx.rect(r.x + 416, r.y + 38, 8 + 183 * k, 28); ctx.clip(); N('bar_f', r.x + 416, r.y + 41, 199, 22); ctx.restore(); }
+      ptNum(r.x + 721, r.y + 40, '+' + t.pts, 22, E.price, 'center');
       ctx.restore();
-      const cr = claimR(r); if (cl) { ctx.save(); ctx.translate(cr.x + cr.w / 2, cr.y + cr.h / 2); ctx.rotate(-.1); ctx.strokeStyle = C.seal; ctx.lineWidth = 2.5; ctx.globalAlpha = .9; ctx.strokeRect(-42, -19, 84, 38); T('已交', 0, 1, 22, C.seal, BR(), 400, 'center'); ctx.restore(); }
-      else if (ok) { const pu = .5 + .5 * Math.sin(now / 240); ctx.save(); ctx.shadowColor = `rgba(233,217,168,${.35 + pu * .4})`; ctx.shadowBlur = 14; D('button_p', cr.x, cr.y, cr.w, cr.h); ctx.restore(); T('交　付', cr.x + cr.w / 2, cr.y + cr.h / 2 + 1, 19, '#fff3cf', KAI(), 700, 'center'); }
-      else btn(cr, '未成', 'd'); });
-    if (!list.length) T('这一类眼下没有事迹。', BODY.x + BODY.w / 2, BODY.y + 220, 19, C.sub, KAI(), 500, 'center');
-    if (np > 1) { btn(PG.prev, '上一页', page > 0 ? 'n' : 'd', 16); btn(PG.next, '下一页', page < np - 1 ? 'n' : 'd', 16); T((page + 1) + ' / ' + np, BODY.x + BODY.w / 2, BODY.y + BODY.h - 21, 16, C.sub, NUM(), 600, 'center'); } }
+      const cr = claimR(r); if (cl) T('已领取', cr.x + cr.w / 2, cr.y + cr.h / 2 + 1, 18, E.dim, KAI(), 600, 'center');
+      else if (ok) { const pu = .5 + .5 * Math.sin(now / 240); ctx.save(); ctx.shadowColor = `rgba(255,214,130,${.3 + pu * .45})`; ctx.shadowBlur = 14; N('btn_g', cr.x, cr.y, cr.w, cr.h); ctx.restore(); T('领　取', cr.x + cr.w / 2, cr.y + cr.h / 2 + 1, 19, E.dark, KAI(), 700, 'center'); }
+      else T('进行中', cr.x + cr.w / 2, cr.y + cr.h / 2 + 1, 18, E.sub, KAI(), 600, 'center'); });
+    if (!list.length) T('这一类眼下没有事迹。', 733, 380, 19, E.sub, KAI(), 500, 'center');
+    if (np > 1) pager(PG, page, np); }
   function tapTasks(tp) { const list = taskList(), np = Math.max(1, Math.ceil(list.length / PER));
-    for (let i = 0; i < CATS.length; i++) if (inR(tp, chipR(i, 108))) { cat = CATS[i]; page = 0; snd('ui_click'); return; }
-    if (np > 1) { if (inR(tp, PG.prev) && page > 0) { page--; snd('ui_click'); return; } if (inR(tp, PG.next) && page < np - 1) { page++; snd('ui_click'); return; } }
+    for (let i = 0; i < CATS.length; i++) if (inR(tp, tabR(i, 96, 100))) { cat = CATS[i]; page = 0; snd('ui_click'); return; }
+    if (np > 1) { if (inR(tp, PG.prev)) { if (page > 0) { page--; snd('ui_click'); } return; } if (inR(tp, PG.next)) { if (page < np - 1) { page++; snd('ui_click'); } return; } }
     const vis = list.slice(page * PER, page * PER + PER); for (let i = 0; i < vis.length; i++) { const t = vis[i], r = rowR(i); if (!inR(tp, r)) continue;
       if (tClaimable(t)) { J().claimed[t.id] = 1; S.hero.points = (S.hero.points || 0) + t.pts; speak(t.quip); flash = { t0: performance.now(), n: t.pts }; snd('jingle_levelup', .6); }
       else if (J().claimed[t.id]) speak(t.quip); else { const [a, b] = tProg(t); speak('「' + t.name + '」还差得远——' + a + ' / ' + b + '。做成了再来。'); snd('ui_click'); }
       return; } }
 
-  // —— 宝库页 ——
-  const cardR = i => ({ x: BODY.x + 4 + (i % 3) * 270, y: BODY.y + 54 + Math.floor(i / 3) * 142, w: 262, h: 134 }), DET = { x: BODY.x + 4, y: BODY.y + 342, w: BODY.w - 8, h: 202 }, BUY = { x: BODY.x + BODY.w - 216, y: BODY.y + 470, w: 196, h: 56 };
-  const xwR = i => ({ x: DET.x + 150 + i * 158, y: DET.y + 132, w: 148, h: 54 });   // 星纹：一道一个钮
+  // —— 宝库页：分层页签 + 商品列表行 + 右侧卷轴详情 + 兑换（确认框 04_A）——
+  const SPER = 5, SROW = i => ({ x: 236, y: 186 + i * 86.5, w: 578, h: 79 });
+  const SPG = { prev: { x: 700, y: 139, w: 36, h: 30 }, next: { x: 778, y: 139, w: 36, h: 30 } };
+  const SCR = { x: 831, y: 123, w: 409, h: 499 }, BUY = { x: 935, y: 522, w: 200, h: 53 };
+  const xwR = i => ({ x: 870 + (i % 2) * 168, y: 476 + Math.floor(i / 2) * 52, w: 160, h: 44 });   // 星纹：一道一个钮
+  const MOD = { x: 341, y: 117, w: 598, h: 472 }, M_NO = { x: 421, y: 510, w: 189, h: 51 }, M_OK = { x: 673, y: 510, w: 189, h: 51 };
   const shopList = () => SHOP.filter(it => it.tier === tier && sShown(it));
+  const selFirst = () => { const l = shopList(); sel = (l[spage * SPER] || l[0] || {}).id || null; };
   const QUIP = { yx: '符收好。专挑克它的打，攒满四格它自己会响——到时候站稳了看。', jq: '往后低你三级的小东西，撞上直接斩了，别耽误工夫。', ct: '吃了。气血厚一分，挨揍多撑一下。', jl: '吃了。灵力多一分，招就多放一次。', ny: '打出相克就回气回血——学会了这个，药钱能省一半。', zp: '阵盘摆上。谁打你，它替你还一剑。', qk: '法宝能祭两回了。头一回救急，第二回要命——自己掂量。', hz: '……本神仙不是每回都有空。一场只拉一回，别真当自己死不了。' };
-  function drawShop(now) { TIERS.forEach((t, i) => chip(chipR(i, 124), t.name, tier === t.k, !t.open())); const tr = TIERS.find(t => t.k === tier), open = tr.open(), list = shopList(), pts = S.hero.points || 0, stI = art('x_xingchen');
-    if (!open) T(tr.why, BODY.x + BODY.w - 12, BODY.y + 23, 15, C.red, KAI(), 500, 'right');
-    const snp = Math.max(1, Math.ceil(list.length / 6)); spage = Math.min(spage, snp - 1); if (snp > 1) { btn(SPG.prev, '上一页', spage > 0 ? 'n' : 'd', 16); btn(SPG.next, '下一页', spage < snp - 1 ? 'n' : 'd', 16); }
-    list.slice(spage * 6, spage * 6 + 6).forEach((it, i) => { const r = cardR(i), left = sLeft(it), sold = left <= 0, on = sel === it.id, locked = !open || it.tier === 3, dk = false;
-      ctx.save(); if (sold) ctx.globalAlpha = .5; D(on ? 'card_s_9' : 'card_n_9', r.x, r.y, r.w, r.h); icon(it, r.x + 58, r.y + 62, 84);
-      if (it.id === 'zk') { T('？？？', r.x + 112, r.y + 46, 24, dk ? '#2a2114' : C.dim, BR(), 400); T('尚未开放', r.x + 114, r.y + 84, 16, dk ? '#3a301e' : C.dim); ctx.restore(); return; }
-      ctx.font = `400 24px ${BR()}`; T(fit(it.name, 138), r.x + 112, r.y + 40, 24, dk ? '#2a2114' : C.gold2, BR(), 400);
-      T(it.tag + (it.max ? '　余 ' + Math.max(0, left) : ''), r.x + 114, r.y + 70, 15, dk ? '#3a301e' : C.sub);
-      if (sold) T('已兑', r.x + 114, r.y + 102, 20, C.seal, BR(), 400); else { if (stI) ctx.drawImage(stI, r.x + 110, r.y + 88, 28, 28); T(String(it.price), r.x + (stI ? 142 : 114), r.y + 103, 22, locked ? C.dim : pts >= it.price ? (dk ? '#2a4a78' : C.blue) : (dk ? '#8a2a1c' : C.red), NUM(), 700); if (locked && KIT.icon_lock) ctx.drawImage(KIT.icon_lock, r.x + r.w - 44, r.y + 86, 24, 28); }
-      ctx.restore(); });
-    D('panel_well_9', DET.x, DET.y, DET.w, DET.h);
-    const it = SHOP.find(s => s.id === sel && s.tier === tier);
-    if (!it) { T('点一件货看看。买得起的、买不起的，都摆在这儿。', DET.x + 28, DET.y + 44, 18, C.sub); return; }
-    if (it.tier === 3) { icon(it, DET.x + 76, DET.y + 78, 112); T(it.id === 'zk' ? '？？？' : it.name, DET.x + 150, DET.y + 40, 30, C.gold2, BR(), 400); ctx.font = `500 17px ${KAI()}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.sub; wrap(it.id === 'zk' ? '封条还没揭。' : '陨铁打的胸甲，甲面像一片夜空。引魂层开了才换得到——眼下只能看看。', DET.x + 150, DET.y + 80, DET.w - 190, 25, 3); return; }
-    icon(it, DET.x + 76, DET.y + 78, 112); T(it.name, DET.x + 150, DET.y + 40, 30, C.gold2, BR(), 400); T(it.tag, DET.x + 150 + (ctx.font = `400 30px ${BR()}`, ctx.measureText(it.name).width) + 18, DET.y + 44, 16, C.sub);
-    ctx.font = `500 17px ${KAI()}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.text; wrap(it.desc, DET.x + 150, DET.y + 78, DET.w - 150 - (it.wx ? 30 : 240), 25, it.wx ? 2 : 4);
-    const left = sLeft(it), need = it.need ? it.need() : '', armed = k => arm && arm.id === k && now - arm.t < 3500;
-    if (it.wx) { XW.forEach(([el, nm], i) => { const r = xwR(i), own = !!WX5.XH().own[el], k = 'xw_' + el, st = own || need || !open || pts < it.price ? 'd' : armed(k) ? 'p' : 'n'; D('button_' + st, r.x, r.y, r.w, r.h); WX5.emblem(el, r.x + 30, r.y + r.h / 2, 16, own ? .5 : 1); T(own ? '已点亮' : armed(k) ? '再点确认' : nm.slice(0, 2) + ' · ' + it.price, r.x + 54, r.y + r.h / 2 + 1, 17, st === 'd' ? C.dim : C.gold2, KAI(), 600); });
-      if (need) T(need, DET.x + DET.w - 24, DET.y + 44, 16, C.red, KAI(), 500, 'right'); else if (pts < it.price && left > 0) T('还差 ' + (it.price - pts) + ' 点', DET.x + DET.w - 24, DET.y + 44, 16, C.red, KAI(), 500, 'right'); return; }
-    if (left <= 0) btn(BUY, '已兑换', 'd'); else if (!open) btn(BUY, '尚未开放', 'd'); else if (need) btn(BUY, need, 'd', 16); else if (pts < it.price) btn(BUY, '还差 ' + (it.price - pts) + ' 点', 'd'); else btn(BUY, armed(it.id) ? '再点一次 · 确认' : '兑换 · ' + it.price + ' 点', armed(it.id) ? 'p' : 'n'); }
+  const T3DESC = { xy: '陨铁打的胸甲，甲面像一片夜空。引魂层开了才换得到——眼下只能看看。', zk: '封条还没揭。' };
+  function drawShop(now) { const tr = TIERS.find(t => t.k === tier), open = tr.open(), list = shopList(), pts = S.hero.points || 0, np = Math.max(1, Math.ceil(list.length / SPER)); spage = Math.min(spage, np - 1);
+    N('tabline', 237, 171, 577, 5);
+    TIERS.forEach((t, i) => tab(tabR(i, 125, 129), t.name, tier === t.k, !t.open(), !t.open()));
+    T('本层 ' + list.length + ' 件', np > 1 ? 692 : 812, 153, 15, E.sub, KAI(), 500, 'right'); if (np > 1) pager(SPG, spage, np);
+    list.slice(spage * SPER, spage * SPER + SPER).forEach((it, i) => { const r = SROW(i), left = sLeft(it), sold = left <= 0, on = sel === it.id, locked = !open || it.tier === 3;
+      N(on ? 'row_s' : 'row_n', r.x, r.y, r.w, r.h); P(on ? 'slot_s' : 'slot', r.x + 17, r.y + 8, 61, 63);
+      ctx.save(); if (sold) ctx.globalAlpha *= .55; icon(it, r.x + 47.5, r.y + 39.5, 48);
+      if (it.id === 'zk') { T('？？？', r.x + 97, r.y + 40, 22, E.dim, BR(), 400); badge(r.x + 233, r.y + 21, '尚未开放'); ctx.restore(); P('lock', r.x + 540, r.y + 31, 15, 17); return; }
+      ctx.font = `400 22px ${BR()}`; T(fit(it.name, 128), r.x + 97, r.y + 40, 22, on ? '#FFEBC0' : E.title, BR(), 400);
+      badge(r.x + 233, r.y + 21, it.tag);
+      ptNum(r.x + 367, r.y + 40, it.price, 22, locked ? E.dim : pts >= it.price ? E.price : E.red, 'left');
+      if (it.max && !sold) T('余 ' + Math.max(0, left), r.x + 468, r.y + 41, 14, E.sub, KAI(), 500);
+      ctx.restore();
+      if (sold) T('已兑', r.x + 556, r.y + 40, 18, E.sub, KAI(), 600, 'right'); else if (locked) P('lock', r.x + 540, r.y + 31, 15, 17); else T('›', r.x + 548, r.y + 38, 30, on ? E.title : E.sub, KAI(), 600, 'center'); });
+    // 右：卷轴详情
+    P('scroll', SCR.x, SCR.y, SCR.w, SCR.h);
+    const it = SHOP.find(s => s.id === sel && s.tier === tier), cx = 1035;
+    if (!it) { T('点一件货看看', cx, 312, 20, E.sub, KAI(), 500, 'center'); return; }
+    icon(it, cx, 224, 66);
+    ctx.font = `400 28px ${BR()}`; T(it.id === 'zk' ? '？？？' : fit(it.name, 330), cx, 312, 28, E.title, BR(), 400, 'center');
+    const t3 = it.tier === 3, desc = t3 ? T3DESC[it.id] || '' : it.desc + (it.wx ? '（已点亮 ' + (4 - it.left()) + ' / 4 道）' : ''), lines = it.wx ? 3 : 4, z = fitWrap(desc, 336, lines);
+    wrapT(desc, 867, 372, 336, z, z + 6, lines, E.text);
+    if (t3) { btn(BUY, '尚未开放', 'd'); return; }
+    const left = sLeft(it), need = it.need ? it.need() : '';
+    if (it.wx) { XW.forEach(([el, nm], i) => { const r = xwR(i), own = !!WX5.XH().own[el], st = own || need || !open || pts < it.price ? 'd' : 'n';
+        N(st === 'd' ? 'btn_d' : 'btn_g', r.x, r.y, r.w, r.h); WX5.emblem(el, r.x + 26, r.y + r.h / 2, 14, own ? .5 : 1);
+        if (own) T('已点亮', r.x + 46, r.y + r.h / 2 + 1, 16, E.dim, KAI(), 600); else { T(nm.slice(0, 2), r.x + 44, r.y + r.h / 2 + 1, 16, st === 'd' ? E.dim : E.dark, KAI(), 700); ptNum(r.x + 84, r.y + r.h / 2, it.price, 16, st === 'd' ? E.dim : E.dark, 'left'); } });
+      if (need || pts < it.price) T(need || '还差 ' + (it.price - pts) + ' 点', cx, 462, 15, E.red, KAI(), 500, 'center'); return; }
+    T(it.max ? '限兑 ' + it.max + ' 份 · 余 ' + Math.max(0, left) : '限兑一份', 868, 487, 16, E.sub, KAI(), 500);
+    ptNum(1202, 487, it.price, 22, !open ? E.dim : pts >= it.price ? E.price : E.red, 'right');
+    if (left <= 0) btn(BUY, '已兑换', 'd'); else if (!open) btn(BUY, '尚未开放', 'd'); else if (need) btn(BUY, need, 'd', 16); else if (pts < it.price) btn(BUY, '还差 ' + (it.price - pts) + ' 点', 'd'); else btn(BUY, '兑　换', 'n', 22); }
+  function drawConfirm() { if (!cfm) return; const it = cfm.it, pts = S.hero.points || 0;
+    ctx.fillStyle = 'rgba(6,3,2,.62)'; ctx.fillRect(0, 0, W, H); P('modal', MOD.x, MOD.y, MOD.w, MOD.h);
+    icon(it, 453, 279, 72);
+    const nm = cfm.el ? WX5.WX[cfm.el].n + '纹' : it.name; ctx.font = `400 28px ${BR()}`; const nw = Math.min(200, ctx.measureText(nm).width); T(fit(nm, 200), 543, 231, 28, E.title, BR(), 400);
+    badge(543 + nw + 14, 214, cfm.el ? '星痕剑' : it.tag, 34); T('× 1', 885, 232, 20, E.text, NUM(), 600, 'right');
+    const d = cfm.el ? '给星痕剑点亮一道「' + XW.find(x => x[0] === cfm.el)[1] + '」。亮了以后，战斗里轮到叶孤星时，点剑旁那枚星纹就能换成这一性。' : it.desc, z = fitWrap(d, 342, 3);
+    wrapT(d, 543, 265, 342, z, z + 9, 3, E.text);
+    [['现有星辰点', pts, E.price], ['本次消耗', it.price, E.price], ['兑换后剩余', pts - it.price, pts >= it.price ? E.price : E.red]].forEach(([lb, v, col], i) => { const x = 462 + i * 178; T(lb, x, 401, 17, E.sub, KAI(), 500, 'center'); ptNum(x, 448, v, 26, col, 'center'); });
+    N('btn_d', M_NO.x, M_NO.y, M_NO.w, M_NO.h); T('取　消', M_NO.x + M_NO.w / 2, M_NO.y + M_NO.h / 2 + 1, 20, E.title, KAI(), 700, 'center');
+    N('btn_c', M_OK.x, M_OK.y, M_OK.w, M_OK.h); T('确认兑换', M_OK.x + M_OK.w / 2, M_OK.y + M_OK.h / 2 + 1, 20, E.dark, KAI(), 700, 'center'); }
   function pay(it, quip) { const now = performance.now(); S.hero.points = (S.hero.points || 0) - it.price; J().bought[it.id] = bought(it.id) + 1; flash = { t0: now, n: -it.price }; snd('ui_confirm'); speak(quip || QUIP[it.id] || '归你了。'); }
-  function tapShop(tp) { for (let i = 0; i < TIERS.length; i++) if (inR(tp, chipR(i, 124))) { tier = TIERS[i].k; sel = null; arm = null; spage = 0; snd('ui_click'); if (!TIERS[i].open()) speak(i === 1 ? '凝丹层？先凝了丹再说。看看也行，省得你不知道该攒多少。' : '引魂层的东西，本神仙现在给你看了也是白看。'); return; }
-    { const snp = Math.ceil(shopList().length / 6); if (snp > 1) { if (inR(tp, SPG.prev)) { if (spage > 0) { spage--; sel = null; arm = null; snd('ui_click'); } return; } if (inR(tp, SPG.next)) { if (spage < snp - 1) { spage++; sel = null; arm = null; snd('ui_click'); } return; } } }
-    const list = shopList().slice(spage * 6, spage * 6 + 6); for (let i = 0; i < list.length; i++) if (inR(tp, cardR(i))) { sel = list[i].id; arm = null; snd('ui_click'); return; }
-    const it = SHOP.find(s => s.id === sel && s.tier === tier), open = TIERS.find(t => t.k === tier).open(); if (!it || it.tier === 3 || !open) return;
-    const pts = S.hero.points || 0, now = performance.now(), need = it.need ? it.need() : '';
+  function doBuy(c) { const it = c.it, pts = S.hero.points || 0; if (pts < it.price) { speak('还差 ' + (it.price - pts) + ' 点。'); snd('ui_click'); return; }
+    if (c.el) { const o = WX5.XH(); if (o.own[c.el]) return; o.own[c.el] = 1; o.cur = c.el; pay(it, WX5.WX[c.el].n + '纹亮了。打架轮到你时，点剑旁那枚星纹就能换——一手换一回。'); return; }
+    if (sLeft(it) <= 0) return; try { it.buy(); } catch (e) { console.warn('R386 buy', e); } pay(it); }
+  function tapShop(tp) { for (let i = 0; i < TIERS.length; i++) if (inR(tp, tabR(i, 125, 129))) { tier = TIERS[i].k; spage = 0; selFirst(); snd('ui_click'); if (!TIERS[i].open()) speak(i === 1 ? '凝丹层？先凝了丹再说。看看也行，省得你不知道该攒多少。' : '引魂层的东西，本神仙现在给你看了也是白看。'); return; }
+    { const np = Math.ceil(shopList().length / SPER); if (np > 1) { if (inR(tp, SPG.prev)) { if (spage > 0) { spage--; selFirst(); snd('ui_click'); } return; } if (inR(tp, SPG.next)) { if (spage < np - 1) { spage++; selFirst(); snd('ui_click'); } return; } } }
+    const list = shopList().slice(spage * SPER, spage * SPER + SPER); for (let i = 0; i < list.length; i++) if (inR(tp, SROW(i))) { sel = list[i].id; snd('ui_click'); return; }
+    const it = SHOP.find(s => s.id === sel && s.tier === tier), open = TIERS.find(t => t.k === tier).open(); if (!it || it.tier === 3) return;
+    const pts = S.hero.points || 0, need = it.need ? it.need() : '';
     if (it.wx) { for (let i = 0; i < XW.length; i++) { const [el] = XW[i]; if (!inR(tp, xwR(i))) continue; if (WX5.XH().own[el]) { speak('这一道早就亮着了。'); snd('ui_click'); return; } if (need) { speak('星痕剑还没到手呢。先把剧情往下走——那把剑，本神仙给你留着。'); snd('ui_click'); return; }
-        if (pts < it.price) { speak('还差 ' + (it.price - pts) + ' 点。任务榜上的事迹做了吗？'); snd('ui_click'); return; } const k = 'xw_' + el; if (!(arm && arm.id === k && now - arm.t < 3500)) { arm = { id: k, t: now }; snd('ui_click'); return; }
-        arm = null; const o = WX5.XH(); o.own[el] = 1; o.cur = el; pay(it, WX5.WX[el].n + '纹亮了。打架轮到你时，点剑旁那枚星纹就能换——一手换一回。'); return; } return; }
-    if (!inR(tp, BUY) || sLeft(it) <= 0) return; if (need) { speak(need + '。'); snd('ui_click'); return; }
+        if (!open) return; if (pts < it.price) { speak('还差 ' + (it.price - pts) + ' 点。任务榜上的事迹做了吗？'); snd('ui_click'); return; } cfm = { it, el }; snd('ui_open'); return; } return; }
+    if (!inR(tp, BUY) || sLeft(it) <= 0 || !open) return; if (need) { speak(need + '。'); snd('ui_click'); return; }
     if (pts < it.price) { speak('还差 ' + (it.price - pts) + ' 点。任务榜上的事迹做了吗？'); snd('ui_click'); return; }
-    if (!(arm && arm.id === it.id && now - arm.t < 3500)) { arm = { id: it.id, t: now }; snd('ui_click'); return; }
-    arm = null; try { it.buy(); } catch (e) { console.warn('R386 buy', e); } pay(it); }
+    cfm = { it }; snd('ui_open'); }
 
   function snd(n, v) { try { playSnd(n, v || .7); } catch (e) {} }
-  function draw() { if (!UI.open) return; kitLoad(); const now = performance.now(), a = Math.min(1, (now - UI.t0) / 180); if (S.toast) { UI.heldToast = S.toast; S.toast = null; }
-    ctx.save(); ctx.fillStyle = `rgba(5,13,19,${.9 * a})`; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = a;
-    if (!kitReady()) { T('玉佩微微发烫……', W / 2, H / 2, 22, C.gold2, KAI(), 500, 'center'); ctx.restore(); return; }
-    D('curtain_9', 0, 0, W, H); if (KIT.skill_star_base) { ctx.save(); ctx.globalAlpha = a * .5; ctx.drawImage(KIT.skill_star_base, 300, 40, 900, 738); ctx.restore(); }
-    ctx.font = `400 66px ${BR()}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; textOutline('玉佩', 26, 62, C.gold2, 'rgba(6,16,24,.85)', 6);
-    TABS_().forEach((t, i) => { const r = tabR(i), on = J().tab === i, ok = tabOn(i); ctx.save(); if (!ok) ctx.globalAlpha = a * .45; ctx.drawImage(on ? KIT.tab_s : KIT.tab_n, r.x, r.y, r.w, r.h); [...t].forEach((c, k) => T(c, r.x + r.w / 2, r.y + 36 + k * 32, 26, on ? '#2a2114' : C.gold2, BR(), 400, 'center'));
-      const dot = i === 0 ? TASKS.some(tClaimable) : false; if (dot) { ctx.beginPath(); ctx.arc(r.x + r.w - 8, r.y + 10, 7, 0, 7); ctx.fillStyle = '#d9483a'; ctx.fill(); ctx.strokeStyle = '#fff2d0'; ctx.lineWidth = 1.5; ctx.stroke(); } ctx.restore(); });
-    D('close_n', CLOSE.x, CLOSE.y, CLOSE.w, CLOSE.h); T('关　闭', CLOSE.x + CLOSE.w / 2, CLOSE.y + CLOSE.h / 2 + 1, 19, C.gold2, KAI(), 600, 'center');
-    D('panel_main_9', P.x, P.y, P.w, P.h); drawLeft(now);
-    const tab = J().tab; if (tab === 0) drawTasks(now); else if (tab === 1) drawShop(now); else if (tab === 2 && window.R384_DRAW) { try { R384_DRAW(BODY, { D, T, KIT, C, BR, KAI, NUM, wrap, btn, art, speak }); } catch (e) { console.warn('R384 draw', e); } }
-    if (flash) { const k = (now - flash.t0) / 1100; if (k >= 1) flash = null; else { ctx.save(); ctx.globalAlpha = a * (k < .7 ? 1 : (1 - k) / .3); T((flash.n > 0 ? '+' : '') + flash.n, LEFT.x + LEFT.w / 2 + 70, LEFT.y + 494 - k * 34, 30, flash.n > 0 ? C.green : C.red, NUM(), 700, 'center'); ctx.restore(); } }
+  // —— 第三页：九曜试炼（r411）；镇妖图卷（r422，原来占着第三页）做成页里右上角的切换 ——
+  let trialView = 0;
+  const TB = { x: 329, y: 120, w: 812, h: 514 }, SWAPB = { x: 1140, y: 124, w: 86, h: 34 }, GS = .92, GO_ = { x: 237, y: 122 }, GB = { x: 0, y: 0, w: 996 / GS, h: 548 };
+  const hasTr = () => !!window.R411_DRAW, hasSc = () => !!window.R384_DRAW && window.R384_DRAW !== window.R411_DRAW;
+  const view = () => hasTr() && (trialView === 0 || !hasSc()) ? 0 : 1;
+  function drawTrial(K) { if (view() === 0) R411_DRAW(TB, K); else if (window.R384_DRAW) { ctx.save(); ctx.translate(GO_.x, GO_.y); ctx.scale(GS, GS); R384_DRAW(GB, K); ctx.restore(); }
+    if (hasTr() && hasSc()) btn(SWAPB, view() === 0 ? '镇妖图卷' : '九曜试炼', 'n', 15); }
+  function tapTrial(tp) { if (hasTr() && hasSc() && inR(tp, SWAPB)) { trialView = view() ? 0 : 1; snd('ui_click'); return null; }
+    if (view() === 0) return R411_TAP(tp, TB, { speak, snd }); if (window.R384_TAP) return R384_TAP({ x: (tp.x - GO_.x) / GS, y: (tp.y - GO_.y) / GS }, GB, { speak, snd }); return null; }
+  function drawSay(now) { if (!UI.say) return; const k = Math.min(1, (now - UI.sayT) / 28 / Math.max(1, UI.say.length)), s = [...UI.say].slice(0, Math.ceil(UI.say.length * k)).join('');
+    ctx.font = `500 18px ${KAI()}`; let full = ctx.measureText(UI.say).width, z = 18; if (full > 1000) { z = 15; ctx.font = `500 15px ${KAI()}`; full = ctx.measureText(UI.say).width; } full = Math.min(full, 1080);
+    const x0 = 640 - (43 + 14 + full) / 2; P('seal', x0, 661, 43, 41); ctx.font = `500 ${z}px ${KAI()}`; T(fit(s, 1080), x0 + 57, 682, z, E.text, KAI(), 500);
+    if (x0 - 60 > 40) { ctx.save(); ctx.globalAlpha *= .8; P('bline', 40, 678, x0 - 60 - 40, 6); P('bline', x0 + 57 + full + 20, 678, 1240 - (x0 + 57 + full + 20), 6); ctx.restore(); } }
+  function draw() { if (!UI.open) return; kitLoad(); ypLoad(); const now = performance.now(), a = Math.min(1, (now - UI.t0) / 180); if (S.toast) { UI.heldToast = S.toast; S.toast = null; }
+    ctx.save(); ctx.fillStyle = `rgba(8,4,3,${.92 * a})`; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = a;
+    if (!ypReady() || !kitReady()) { T('玉佩微微发烫……', W / 2, H / 2, 22, E.title, KAI(), 500, 'center'); ctx.restore(); return; }
+    const tab = J().tab; P(['bg_task', 'bg_shop', 'bg_trial'][tab] || 'bg_task', 0, 0, W, H);
+    // 顶栏：境界 · 星辰点
+    const h = S.hero; T('境界', 63, 49, 17, E.sub, KAI(), 500); T((h.realm || '') + '　' + (h.lv || 1) + ' 级', 108, 49, 20, E.title, KAI(), 700);
+    T(String(h.points || 0), 1108, 49, 25, E.price, NUM(), 600);
+    // 侧栏：可交事迹红点；试炼没开就压暗
+    if (TASKS.some(tClaimable)) { ctx.beginPath(); ctx.arc(184, 150, 7, 0, 7); ctx.fillStyle = '#d9483a'; ctx.fill(); ctx.strokeStyle = '#fff2d0'; ctx.lineWidth = 1.5; ctx.stroke(); }
+    if (!tabOn(2)) { ctx.fillStyle = 'rgba(10,6,4,.6)'; ctx.fillRect(SIDE[2].x, SIDE[2].y, SIDE[2].w, SIDE[2].h); }
+    if (tab === 0) drawTasks(now); else if (tab === 1) drawShop(now); else if (tab === 2) { try { drawTrial({ D: DX_, T, KIT, C, BR, KAI, NUM, wrap, btn, art, speak }); } catch (e) { console.warn('R384 draw', e); } }
+    drawSay(now);
+    if (flash) { const k = (now - flash.t0) / 1100; if (k >= 1) flash = null; else { ctx.save(); ctx.globalAlpha = a * (k < .7 ? 1 : (1 - k) / .3); T((flash.n > 0 ? '+' : '') + flash.n, 1130, 84 - k * 26, 26, flash.n > 0 ? E.green : E.red, NUM(), 700, 'center'); ctx.restore(); } }
+    drawConfirm();
     ctx.restore(); }
   try { S.overlay.push({ draw() { try { draw(); hud(); } catch (e) { console.warn('R386', e); try { ctx.restore(); } catch (e2) {} } } }); } catch (e) {}
 
   let closing = null;
-  async function open(tab) { if (UI.open || (typeof battle !== 'undefined' && battle)) return; kitLoad(); const lock0 = world.locked, hud0 = S.hud; S.hud = false; world.locked = true; world.path = null; if (world.player) world.player.moving = false;
-    UI.open = true; UI.t0 = performance.now(); UI.taps.length = 0; if (tab != null) J().tab = tab; if (!tabOn(J().tab)) J().tab = 0; sel = null; arm = null; page = 0; snd('ui_open');
-    const nc = TASKS.filter(tClaimable).length; speak(!F().r386_intro ? '任务榜和宝库，本神仙都给你开了。事迹做成了来交，点数拿去宝库换东西——别攒着。' : nc ? '有 ' + nc + ' 桩事迹做成了，还不快交？' : QUIPS[Math.floor(Math.random() * QUIPS.length)]); F().r386_intro = 1;
+  async function open(tab) { if (UI.open || (typeof battle !== 'undefined' && battle)) return; kitLoad(); ypLoad(); const lock0 = world.locked, hud0 = S.hud; S.hud = false; world.locked = true; world.path = null; if (world.player) world.player.moving = false;
+    UI.open = true; UI.t0 = performance.now(); UI.taps.length = 0; if (tab != null) J().tab = tab; if (!tabOn(J().tab)) J().tab = 0; cfm = null; page = 0; spage = 0; selFirst(); snd('ui_open');
+    const nc = TASKS.filter(tClaimable).length; speak(!F().r386_intro ? '任务榜和宝库，本神仙都给你开了。事迹做成了来领，点数拿去宝库换东西——别攒着。' : nc ? '有 ' + nc + ' 桩事迹做成了，还不快领？' : QUIPS[Math.floor(Math.random() * QUIPS.length)]); F().r386_intro = 1;
     // 开场那段戏的前提是「正版剑典要一百点，叶孤星只有十点，所以去藏经阁拿残本抵九成」。现在拿剑典之前也攒得到点数了，星旋把这笔账说一句，免得对不上
     try { if (!F().jiuyao_full && !F().res_fixed && !F().ch1_free && !F().ch2_roam && (S.hero.points || 0) >= 70 && !F().r386_jy) { F().r386_jy = 1; speak('点数攒起来了？别打歪主意——正版剑典一百点，拿残本来抵只收十点。省下的九十点够你在宝库换好几样。老老实实去藏经阁。'); } } catch (e) {}
-    let res; try { for (;;) { await nextFrame(); const tp = UI.taps.shift(); if (!tp) { if (closing) { res = closing; break; } continue; } if (!kitReady()) continue;
-        if (inR(tp, CLOSE)) break; let hitTab = false; for (let i = 0; i < TABS_().length; i++) if (inR(tp, tabR(i))) { hitTab = true; if (!tabOn(i)) { speak('试炼还没开。等本神仙收拾好了叫你。'); snd('ui_click'); } else if (J().tab !== i) { J().tab = i; sel = null; arm = null; page = 0; snd('ui_click'); } } if (hitTab) continue;
-        const tab2 = J().tab; if (tab2 === 0) tapTasks(tp); else if (tab2 === 1) tapShop(tp); else if (tab2 === 2 && window.R384_TAP) { const r = R384_TAP(tp, BODY, { speak, snd }); if (r) { res = r; break; } } } }
-    finally { UI.open = false; closing = null; world.locked = lock0; S.hud = hud0; try { input.tapped = null; } catch (e) {} snd('ui_click'); if (UI.heldToast) { const t = UI.heldToast; UI.heldToast = null; try { if (!/^(晌午|清晨|黄昏|入夜|午时|子时|天亮|夜深)/.test(t.text || '')) toast(t.text, t.ms); } catch (e) {} } }
+    let res; try { for (;;) { await nextFrame(); const tp = UI.taps.shift(); if (!tp) { if (closing) { res = closing; break; } continue; } if (!ypReady() || !kitReady()) continue;
+        if (cfm) { if (inR(tp, M_OK)) { const c = cfm; cfm = null; doBuy(c); } else if (inR(tp, M_NO) || !inR(tp, MOD)) { cfm = null; snd('ui_click'); } continue; }
+        if (inR(tp, CLOSE)) break; let hitTab = false; for (let i = 0; i < 3; i++) if (inR(tp, SIDE[i])) { hitTab = true; if (!tabOn(i)) { speak('试炼还没开。等本神仙收拾好了叫你。'); snd('ui_click'); } else if (J().tab !== i) { J().tab = i; page = 0; spage = 0; selFirst(); snd('ui_click'); } } if (hitTab) continue;
+        const tab2 = J().tab; if (tab2 === 0) tapTasks(tp); else if (tab2 === 1) tapShop(tp); else if (tab2 === 2) { const r = tapTrial(tp); if (r) { res = r; break; } } } }
+    finally { UI.open = false; closing = null; cfm = null; world.locked = lock0; S.hud = hud0; try { input.tapped = null; } catch (e) {} snd('ui_click'); if (UI.heldToast) { const t = UI.heldToast; UI.heldToast = null; try { if (!/^(晌午|清晨|黄昏|入夜|午时|子时|天亮|夜深)/.test(t.text || '')) toast(t.text, t.ms); } catch (e) {} } }
     return res; }
-  window.R386 = { open, has, TASKS, SHOP, J, claimable: () => TASKS.filter(tClaimable).length, close(r) { closing = r || 'close'; }, isOpen: () => !!UI.open };
+  // 星辰宝库第一次引导（r858/gift.js）按这里给的位置画金框
+  const GUIDE = { tab: () => SIDE[1], chip: i => tabR(i, 125, 129), row: id => { const l = shopList(), i = l.findIndex(x => x.id === id); if (i < 0) return null; return Math.floor(i / SPER) === spage ? SROW(i % SPER) : (Math.floor(i / SPER) > spage ? SPG.next : SPG.prev); }, buy: () => BUY, ok: () => cfm ? M_OK : null, sel: () => sel };
+  window.R386 = { open, has, TASKS, SHOP, J, claimable: () => TASKS.filter(tClaimable).length, close(r) { closing = r || 'close'; }, isOpen: () => !!UI.open, GUIDE };
 
   // ---------- 地图上的玉佩钮 ----------
   const HB = { x: 1066, y: 614, w: 88, h: 88 };

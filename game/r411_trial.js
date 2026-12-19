@@ -183,6 +183,7 @@
   let pend = null;
   window.R384_DRAW = (B, K) => draw(B, K);
   window.R384_TAP = (tp, B, K) => tap(tp, B, Object.assign({ btn: null }, K));
+  window.R411_DRAW = window.R384_DRAW; window.R411_TAP = window.R384_TAP;   // 12-20：r422 把玉佩第三页换成了镇妖图卷；乌木版玉佩第三页回到「九曜试炼」，图卷做成页里的切换（r386）
   // 玉佩关上以后再进门（玉佩那一圈循环收尾时会把锁放开，所以等它关干净）
   setInterval(() => { try { if (!pend || running || (window.R386 && R386.isOpen()) || (typeof battle !== 'undefined' && battle) || dialog || choice || sysPanel) return; const [el, L] = pend; pend = null; run(el, L); } catch (e) { pend = null; } }, 200);
   window.R411 = { TR, LAYER, run, loot, rec, sp, gearCheck, FAMED, UI, fightGuard };
