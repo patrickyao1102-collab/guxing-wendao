@@ -263,7 +263,7 @@
   function snd(n, v) { try { playSnd(n, v || .7); } catch (e) {} }
   // —— 第三页：九曜试炼（r411）；镇妖图卷（r422，原来占着第三页）做成页里右上角的切换 ——
   let trialView = 0;
-  const TB = { x: 329, y: 120, w: 812, h: 514 }, SWAPB = { x: 1140, y: 124, w: 86, h: 34 }, GS = .92, GO_ = { x: 237, y: 122 }, GB = { x: 0, y: 0, w: 996 / GS, h: 548 };
+  const TB = { x: 329, y: 120, w: 812, h: 514 }, SWAPB = { x: 896, y: 31, w: 104, h: 36 }, GS = .92, GO_ = { x: 237, y: 122 }, GB = { x: 0, y: 0, w: 996 / GS, h: 548 };
   const hasTr = () => !!window.R411_DRAW, hasSc = () => !!window.R384_DRAW && window.R384_DRAW !== window.R411_DRAW;
   const view = () => hasTr() && (trialView === 0 || !hasSc()) ? 0 : 1;
   function drawTrial(K) { if (view() === 0) R411_DRAW(TB, K); else if (window.R384_DRAW) { ctx.save(); ctx.translate(GO_.x, GO_.y); ctx.scale(GS, GS); R384_DRAW(GB, K); ctx.restore(); }

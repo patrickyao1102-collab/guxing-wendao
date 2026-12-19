@@ -463,10 +463,10 @@ const GM=(()=>{
     if(inR(tp,TG)){g.atlas=!g.atlas;if(g.atlas&&g.ap==null)g.ap=0;K.snd('ui_click');return;}
     if(g.atlas)tapAtlas(tp);else tapBag(tp);}
   K.TABS.push('宝石合成');K.TABK.push('xiangqian');K.DRAW.push(draw);K.TAP.push(tap);
-  return {stacks,why,merge1,draw,tap,LP,RP,cR,B_ONE,B_ALL,PG,idx:K.TABS.length-1,TG,atTab,atCell,atRows,ALL,seenSync};
+  return {stacks,why,merge1,draw,tap,LP,RP,cR,B_ONE,B_ALL,PG,idx:K.TABS.length-1,TG,atTab,atCell,atRows,ALL,seenSync,nameOf,lvOf,effText,upId,fee,st};   // st / nameOf…：给 r1220jl/forge_b.js 新版式读
 })();
 
-window.R1220ATTR={SPECIAL,POOL_W,POOL_A,JUNK,NORMAL,isSpecial,clean,cleanPools,plus5,learn5,p5Text,p5Preview,poolText,refModel,talentOf,talentModel,talentOn,maxLv,isXian,XIAN7,realm,stoneSlotErr,stripLearn,canUp,setLv};
+window.R1220ATTR={SPECIAL,POOL_W,POOL_A,JUNK,NORMAL,isSpecial,clean,cleanPools,plus5,learn5,p5Text,p5Preview,poolText,refModel,talentOf,talentModel,talentOn,maxLv,isXian,XIAN7,realm,stoneSlotErr,stripLearn,canUp,setLv,RATE67,COST67,SAND67};
 window.R1220GEM=GEM;
 window.R1220GM=GM;
 window.R1220JL={partyJy,robeFix,ROBE_LINES,robeLines,realm,lyHeal,dayHeal,nightPen};
