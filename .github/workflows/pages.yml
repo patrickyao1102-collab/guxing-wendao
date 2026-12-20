@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 装 numpy（加扰用）
-        run: pip install numpy
+        run: pip install numpy pillow
       - name: 组装站点 —— 根目录放加扰正式版（APK 自动更新源；素材字节加扰，防随手扒包）
         # 注意：GitHub Pages 单站点上限 1GB。明文版 + 加扰版同站会到 ~1.6GB 直接超限部署失败，
         # 所以这里只发加扰正式版。浏览器试玩走 /play/（见下一步），APK 更新器 Updater.BASE 指向本站根目录。

@@ -99,7 +99,7 @@ SIZE_CUTS = {
     # 青阳 / 玄天支线专属配乐与配音（r227 62MB）、名录 / 东厢朝南配音与新地图配乐（r359 28MB）——支线照常能做，只是没有专属配乐 / 配音
     'side_audio': {'scope': ['r227', 'r359'], 're': []},
 }
-SIZE_CUT_ON = ['side_audio']   # 12-20：纯净版到 2050MB 超了 Release 2GB 上限（12-20 07:36 起 APK 与 Pages 一直打包失败），先把支线专属配乐 / 配音（约 90MB）挪进测试版。例：['jh_long', 'side_audio']（挪进测试版、纯净版彻底不带）
+SIZE_CUT_ON = []   # 12-20：纯净版到 2050MB 超了 Release 2GB 上限（12-20 07:36 起 APK 与 Pages 一直打包失败），先把支线专属配乐 / 配音（约 90MB）挪进测试版。例：['jh_long', 'side_audio']（挪进测试版、纯净版彻底不带）
 # 12-19 定（作者选方案 1）：万妖塔第一层不进安装包，做成「分包」按需下载——纯净版第一次进塔时弹框下载，测试版照常直接有。
 #   分包里的文件对测试版（/play/、素材站）来说跟「只进测试版」的一样（test_only_files 照样列出），只是另外打成 zip 发到 Release。
 PACKS_ON = ['tower1']
@@ -268,6 +268,31 @@ def write_pack(src, name, rels, ver, out_dir):
         for fn, sz, sh, k in parts: fh.write('part %s %d %s %d\n' % (fn, sz, sh, k))
     print('  分包 %s：%d 个文件 %.0f MB → %s（%d 卷）' % (name, len(rels), total / 1048576, out_dir, len(parts)))
 
+def _png1(fp):
+    try:
+        from PIL import Image
+        import io
+        a = os.path.getsize(fp)
+        if a < 40000: return 0
+        im = Image.open(fp); im.load()
+        if im.mode not in ('RGB', 'RGBA', 'L', 'LA', 'P'): return 0
+        if im.mode == 'P': im = im.convert('RGBA')
+        b = io.BytesIO(); im.save(b, 'WEBP', lossless=True, quality=80, method=4, exact=True); d = b.getvalue()
+        if len(d) < a * 0.9:
+            open(fp, 'wb').write(d); return a - len(d)
+    except Exception as e:
+        print('  [png→webp 跳过]', fp, e)
+    return 0
+
+def png_to_webp(root):
+    fps = [os.path.join(r, f) for r, _, fs in os.walk(root) for f in fs if f.lower().endswith('.png')]
+    try:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor() as ex: saved = sum(ex.map(_png1, fps, chunksize=4))
+    except Exception as e:
+        print('  [png→webp 并行失败，改单线程]', e); saved = sum(_png1(f) for f in fps)
+    print('  PNG 转无损 WebP：%d 个文件，省 %.0f MB' % (len(fps), saved / 1048576))
+
 def main():
     if not os.path.isdir(SRC):
         raise SystemExit('在仓库根目录运行：找不到 game/')
@@ -330,6 +355,8 @@ def main():
         print('  [!] 正式版 %.0f MB 超过 %d MB：APK 传不上 GitHub Release（单文件 2GB），Pages 站点也会超限。' % (tot / 1048576, SIZE_LIMIT_MB))
         print('      在 build_release.py 的 SIZE_CUT_ON 里选几组挪进测试版，或再拆一个分包（PACKS_ON）。')
         print('  ' + '!' * 60)
+    # 12-21：PNG 转无损 WebP（像素一模一样，文件名不变——浏览器 / WebView 按内容认图，不看扩展名），约省 40%
+    if '--no-webp' not in sys.argv: png_to_webp(OUT)
     # 加扰
     n = 0; tot = 0
     if SCRAMBLE:

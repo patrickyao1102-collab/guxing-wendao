@@ -53,7 +53,7 @@ jobs:
             keytool -genkeypair -keystore ~/.guxing-ks/guxing.jks -storepass "$PASS" -keypass "$PASS" -alias guxing -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=Guxing Wendao, O=Guxing, C=AU"
           fi
       - name: 装 numpy（加扰用）
-        run: pip install numpy
+        run: pip install numpy pillow
       - name: 构建加扰正式版并打进 APK 的 assets（去测试面板 / 删废图 / 素材加扰）；万妖塔一层单独打成分包 tower1
         run: |
           python3 tools/build_release.py release --packs=packs
