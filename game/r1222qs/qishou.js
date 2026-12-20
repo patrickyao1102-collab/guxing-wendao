@@ -29,7 +29,7 @@
   } catch (e) { return true; } };
   const NAMES = ['A_qishi', 'B_xushi', 'C_jiexu', 'C_chushou', 'D_back', 'E_front'];
   let IM = null; const ok = () => !!IM && NAMES.every(n => IM[n] && IM[n].ok);
-  function load() { if (IM) return; IM = {}; for (const n of NAMES) { const im = new Image(); im.onload = () => { im.ok = true; }; im.src = 'r1222qs/r915m/' + n + '.webp?v=4'; IM[n] = im; } }
+  function load() { if (IM) return; IM = {}; for (const n of NAMES) { const im = new Image(); im.onload = () => { im.ok = true; }; im.src = 'r1222qs/r915m/' + n + '.webp?v=5'; IM[n] = im; } }
   function drop() { if (IM) { try { for (const n in IM) window.R846Memory?.drop?.(IM[n]); } catch (e) {} } IM = null; }
   try { window.R846Memory?.onBattleEnd?.(drop); } catch (e) {}
   const want = () => { try { const sk = (S.hero && S.hero.skills) || []; return sk.includes('tanlang') || sk.includes('jueying') || sk.includes('duopo'); } catch (e) { return false; } };
