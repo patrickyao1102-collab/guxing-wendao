@@ -12,14 +12,14 @@
   if (window.GX_RELEASE) return;
   // 12-20 07:30 作者：09 青岚袖、10 回澜袖也接进测试版对比 → 测试面板按钮依次切换 原版 / 06 行云 / 09 青岚袖 / 10 回澜袖（默认原版）
   const KEY = 'walk_xy_var', VARS = [['', '原版'], ['06', '06 行云', 'r1224walk/xingyun_walk.webp?v=1'], ['09', '09 青岚袖', 'r1224walk/qinglan09_walk.webp?v=1'], ['10', '10 回澜袖', 'r1224walk/huilan10_walk.webp?v=1'], ['11', '11 松肩', 'r1224walk/songjian11_walk.webp?v=1'],
-    ['22', '22 夜阙', 'r1224walk/tryon25/dress22.webp?v=1'],
-    ['23', '23 金乌', 'r1224walk/tryon25/dress23.webp?v=1'],
-    ['24', '24 流云天章', 'r1224walk/tryon25/dress24.webp?v=1'],
+    ['22', '22 夜阙', 'r1224walk/tryon25/dress22.webp?v=2'],
+    ['23', '23 金乌', 'r1224walk/tryon25/dress23.webp?v=2'],
+    ['24', '24 流云天章', 'r1224walk/tryon25/dress24.webp?v=2'],
     ['25', '25 东宫御龙', 'r1224walk/tryon25/dress25.webp?v=2'],
-    ['26', '26 天翎', 'r1224walk/tryon25/dress26.webp?v=2'],
-    ['18', '18 沙月', 'r1224walk/tryon25/dress18.webp?v=1'],
-    ['20', '20 听潮', 'r1224walk/tryon25/dress20.webp?v=1'],
-    ['21', '21 雨尽', 'r1224walk/tryon25/dress21.webp?v=1']
+    ['26', '26 天翎', 'r1224walk/tryon25/dress26.webp?v=3'],
+    ['18', '18 沙月', 'r1224walk/tryon25/dress18.webp?v=2'],
+    ['20', '20 听潮', 'r1224walk/tryon25/dress20.webp?v=2'],
+    ['21', '21 雨尽', 'r1224walk/tryon25/dress21.webp?v=2']
   ];
   // 作者 12-20 07:44：11 松肩「好很多了，接入」→ 测试版默认穿白袍正蓝时就走 11（测试面板可换回原版/别的版本）
   const KEY2 = 'walk_xy_var2'; let vk = '11'; try { const v = localStorage.getItem(KEY2); if (v !== null) vk = v; } catch (e) {}
