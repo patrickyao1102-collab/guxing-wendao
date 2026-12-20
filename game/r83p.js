@@ -136,7 +136,7 @@
     await fx.until(2.95); try { playSnd('sfx_dp_eyeclose', 1); } catch (e) {}
     await fx.until(3.6); S.shake = 10;
     await fx.until(3.85); try { playSnd('sfx_dp_growl', .85); } catch (e) {}
-    await fx.until(4.5); try { playSnd('sfx_wolf_howl', 1); playSnd('sfx_boom', .7); } catch (e) {} await hitStop(67);
+    await fx.until(4.5); try { playSnd('sfx_wolf_howl', 1.7); playSnd('sfx_boom', .3); } catch (e) {} await hitStop(67);
     const list = foes(); await fx.until(4.6); S.shake = 21;
     for (let i = 0; i < list.length; i++) { const e = list[i]; if (!e.alive) continue; await fx.until(4.72 + i * .05);
       e._nx0 = e.ox || 0; nudge(e, -22, .5); const r = dmgCalc(P, e, .6, .2); applyDamage(e, r.d, r.crit, { pierce: true });

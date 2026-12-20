@@ -582,11 +582,11 @@ window.BGM_LIB = {
 "name": "贪狼啸魂",
 "group": "壬 · 音效",
 "kind": "sfx",
-"file": "lib29/s16.mp4",
-"blob": "f35690abee6af1c0c0e745a1f2632aa5",
+"file": "lib29/s16c.mp4",
+"blob": "bfb40c89a0f4d4df4969a6745fdc69f5",
 "vol": 1,
-"desc": "即梦 SeedAudio · 巨大魔狼低沉长啸带回响（夺魄 4.5 秒狼啸）",
-"dur": 1.9
+"desc": "小云雀 Seed Audio 1.5 · 巨狼扑咬前的短促咆哮狼啸（12-20 换，夺魄 4.5 秒，作者要啸不要嚎）",
+"dur": 2.0
 },
 "lib_s00": {
 "no": "壬16",
@@ -1635,8 +1635,8 @@ window.BGM_LIB = {
 "group": "癸 · 角色配音（出招喊话）",
 "kind": "voice",
 "slot": "hero:duopo",
-"file": "lib29/n3_hero__duopo.mp4",
-"blob": "ab1bf40cf75e8814e58973ccbe6ba8f8",
+"file": "lib29/n3_hero__duopo_l.mp4",
+"blob": "f4d95fc8618c6338a5ecbe3011ccb828",
 "vol": 1,
 "desc": "即梦配音·冷厉版（照点星的音色节奏） · “贪狼剑意，夺魄！”（11-03 定稿批里没有这句，用的是同日早一轮冷厉版）",
 "dur": 2.13
@@ -1659,8 +1659,8 @@ window.BGM_LIB = {
 "group": "癸 · 角色配音（出招喊话）",
 "kind": "voice",
 "slot": "hero:jueying",
-"file": "lib29/n3_hero__jueying.mp4",
-"blob": "08b4da58726006e4a1006f8a7cede309",
+"file": "lib29/n3_hero__jueying_l.mp4",
+"blob": "c7d8f3d4d85fe4afd2c4921e3153fe6f",
 "vol": 1,
 "desc": "即梦配音·冷厉版（照点星的音色节奏） · “贪狼剑意，绝影！”（11-03 定稿·整句原样切出；11-06 核对：定稿批切片时顺序错位，按实际台词重新对应）",
 "dur": 2.18
@@ -1719,8 +1719,8 @@ window.BGM_LIB = {
 "group": "癸 · 角色配音（出招喊话）",
 "kind": "voice",
 "slot": "hero:tanlang",
-"file": "lib29/n3_hero__tanlang.mp4",
-"blob": "0a917948175d0b17251069a065a769b4",
+"file": "lib29/n3_hero__tanlang_l.mp4",
+"blob": "a8b13bbf1799dca0b8d08019793eca15",
 "vol": 1,
 "desc": "即梦配音·冷厉版（照点星的音色节奏） · “贪狼剑意，追魂！”（11-03 定稿·整句原样切出；11-06 核对：定稿批切片时顺序错位，按实际台词重新对应）",
 "dur": 2.23
@@ -2443,11 +2443,11 @@ window.BGM_LIB = {
 "name": "贪狼啸魂",
 "group": "壬 · 音效",
 "kind": "sfx",
-"file": "lib29/s16.mp4",
-"blob": "f35690abee6af1c0c0e745a1f2632aa5",
+"file": "lib29/s16c.mp4",
+"blob": "bfb40c89a0f4d4df4969a6745fdc69f5",
 "vol": 1,
-"desc": "即梦 SeedAudio · 巨大魔狼低沉长啸带回响（夺魄 4.5 秒狼啸）",
-"dur": 1.9
+"desc": "小云雀 Seed Audio 1.5 · 巨狼扑咬前的短促咆哮狼啸（12-20 换，夺魄 4.5 秒，作者要啸不要嚎）",
+"dur": 2.0
 },
 "lib_dx01": {
 "no": "壬18",
