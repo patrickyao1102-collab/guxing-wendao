@@ -28,9 +28,13 @@
     return !want || !im || String(im.src || '').endsWith(want);
   } catch (e) { return true; } };
   const NAMES = ['A_qishi', 'B_xushi', 'C_jiexu', 'C_chushou', 'D_back', 'E_front'];
-  let IM = null; const ok = () => !!IM && NAMES.every(n => IM[n] && IM[n].ok);
-  function load() { if (IM) return; IM = {}; for (const n of NAMES) { const im = new Image(); im.onload = () => { im.ok = true; }; im.src = 'r1222qs/r915m/' + n + '.webp?v=14'; IM[n] = im; } }
-  function drop() { if (IM) { try { for (const n in IM) window.R846Memory?.drop?.(IM[n]); } catch (e) {} } IM = null; }
+  // 作者 12-21：手机上「喊话半天之后才起手」——原来六张整图宽 4330（超过很多手机 GPU 的 4096 上限），每场战斗开打才现读、解码要好一会儿，
+  //   第一下点招时图还没好：喊话照常先出，图好了才从半截插进来。改成按格切开、裁掉透明边（r1222qs/f/，meta 在 R1222QS_META），开打就预读；
+  //   点招那一刻图没读完，这一招就不放起手、也不压喊话（不会再半路插进来）。
+  const META = window.R1222QS_META || {}, NEED = NAMES.reduce((a, n) => a + Object.keys(META[n] || {}).length, 0);
+  let IM = null, NOK = 0; const ok = () => !!IM && NEED > 0 && NOK >= NEED;
+  function load() { if (IM) return; IM = {}; NOK = 0; for (const n of NAMES) { IM[n] = {}; for (const i in (META[n] || {})) { const im = new Image(); im.onload = () => { NOK++; }; im.src = 'r1222qs/f/' + n + '/' + i + '.webp?v=1'; IM[n][i] = im; } } }
+  function drop() { if (IM) { try { for (const n in IM) for (const i in IM[n]) window.R846Memory?.drop?.(IM[n][i]); } catch (e) {} } IM = null; NOK = 0; }
   try { window.R846Memory?.onBattleEnd?.(drop); } catch (e) {}
   const want = () => { try { const sk = (S.hero && S.hero.skills) || []; return sk.includes('tanlang') || sk.includes('jueying') || sk.includes('duopo'); } catch (e) { return false; } };
   if (typeof startBattle === 'function') startBattle = (o => function () { const r = o.apply(this, arguments); try { if (want()) load(); } catch (e) {} return r; })(startBattle);
@@ -61,18 +65,19 @@
     rafOn = true; requestAnimationFrame(tick);
   }
   function begin(P, sk) {
+    if (!ok()) { if (HELD && !HELD.used) playHeld(HELD); HELD = null; return; }
     const vo = HELD && !HELD.used && HELD.sk === sk && performance.now() - HELD.at < 1500 ? HELD : null;
     OP = { P, sk, el: 0, t0: performance.now(), fx: null, sawAtk: false, fadeAt: null, done: false, vo }; if (!rafOn) kick(); else last = performance.now();
   }
-  const cell = (im, n, w, h) => [im, (n % COLS) * w, Math.floor(n / COLS) * h, w, h];
+  const cell = (name, n) => { const b = META[name] && META[name][n], im = IM && IM[name] && IM[name][n]; return b && im ? [im, b[0], b[1], b[2], b[3]] : null; };   // [图, 格内x, 格内y, 宽, 高]
   // 第 T 帧画什么：人物格 + 地阵格与透明度
   function frames(o, T) {
     const h = H(o); let man, a, qn = null, qf = null;
-    if (T < 12) { man = cell(IM.A_qishi, T, FW, FH); a = A_ALPHA[T]; }
-    else if (T < 12 + h) { man = cell(IM.B_xushi, (T - 12) % 12, FW, FH); a = 1; }
-    else { const j = Math.min(20, T - 12 - h); man = j < 5 ? cell(IM.C_jiexu, 5 * (h % 12) + j, FW, FH) : cell(IM.C_chushou, j, FW, FH); a = j > 10 ? 0 : C_ALPHA[j]; if (j >= 5 && j <= 17) { qn = cell(IM.C_chushou, j + 16, FW, FH); qf = cell(IM.C_chushou, j + 30, FW, FH); } }
+    if (T < 12) { man = cell('A_qishi', T); a = A_ALPHA[T]; }
+    else if (T < 12 + h) { man = cell('B_xushi', (T - 12) % 12); a = 1; }
+    else { const j = Math.min(20, T - 12 - h); man = j < 5 ? cell('C_jiexu', 5 * (h % 12) + j) : cell('C_chushou', j); a = j > 10 ? 0 : C_ALPHA[j]; if (j >= 5 && j <= 17) { qn = cell('C_chushou', j + 16); qf = cell('C_chushou', j + 30); } }
     const g = (T + 36) % 48;
-    return { man, a, qn, qf, back: cell(IM.D_back, g, FW, DH), front: cell(IM.E_front, g, FW, DH) };
+    return { man, a, qn, qf, back: cell('D_back', g), front: cell('E_front', g) };
   }
   function install() {
     const sprite = drawSprite;
@@ -83,9 +88,9 @@
         if (e >= 0) {
           const T = Math.floor(e * FPS / 1000), F = frames(o, T), k = hh / UNIT, fade = o.fadeAt != null ? Math.min(1, (o.el - o.fadeAt) / 160) : 0;
           if (fade > 0) sprite.call(this, o.P.key, cx, by, hh, false, fade);
-          const put = (c, y0, h0, al) => { if (al <= 0) return; ctx.save(); ctx.globalAlpha *= al; ctx.drawImage(c[0], c[1], c[2], c[3], c[4], cx - AX * k, by - y0 * k, FW * k, h0 * k); ctx.restore(); };
+          const put = (c, y0, h0, al) => { if (!c || al <= 0) return; ctx.save(); ctx.globalAlpha *= al; ctx.drawImage(c[0], cx - AX * k + c[1] * k, by - y0 * k + c[2] * k, c[3] * k, c[4] * k); ctx.restore(); };
           put(F.back, AYD, DH, F.a * (1 - fade));
-          if (F.qf || F.qn) { const putX = (c, dx) => { if (!c) return; ctx.save(); ctx.globalAlpha *= 1 - fade; ctx.drawImage(c[0], c[1], c[2], c[3], c[4], cx - AX * k - dx * k, by - AY * k, FW * k, FH * k); ctx.restore(); }; putX(F.qf, 2 * FW); putX(F.qn, FW); }
+          if (F.qf || F.qn) { const putX = (c, dx) => { if (!c) return; ctx.save(); ctx.globalAlpha *= 1 - fade; ctx.drawImage(c[0], cx - AX * k - dx * k + c[1] * k, by - AY * k + c[2] * k, c[3] * k, c[4] * k); ctx.restore(); }; putX(F.qf, 2 * FW); putX(F.qn, FW); }
           put(F.man, AY, FH, 1 - fade);
           put(F.front, AYD, DH, F.a * (1 - fade));
           return;
@@ -104,7 +109,7 @@
       obj[name] = (orig => async function (P, t) {
         if (!ok() || !P || P.ally || (battle && P !== battle.P) || !outfitOk()) return orig.apply(this, arguments);
         begin(P, name); const me = OP;
-        try { return await orig.apply(this, arguments); } finally { if (OP === me) me.done = true; }
+        try { return await orig.apply(this, arguments); } finally { if (me && OP === me) me.done = true; }
       })(obj[name]);
     };
     if (typeof YGX !== 'undefined') { wrapIn(YGX, 'zhuihun'); wrapIn(YGX, 'jueying'); }
