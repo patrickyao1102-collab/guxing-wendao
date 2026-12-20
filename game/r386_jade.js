@@ -103,6 +103,10 @@
     { id: 'm_xcsha', tier: 2, name: '星辰砂', ch: '砂', price: 350, tag: '炼器',
       desc: '用于剑炉「进阶」。星痕剑首次进阶需要一份。', left: () => itemCount('m_xcsha') ? 0 : 1,
       buy() { addItem('m_xcsha', 1); } },
+    // 作者 12-21：强化 +5 以后要的淬灵料难得——星辰宝库里能用星辰点换（不限量）
+    { id: 'q_sha', tier: 1, name: '淬灵砂', ch: '砂', price: 8, max: 999, tag: '强化', desc: '剑炉强化用的料（练气档装备）。强化到第几级就用几份，仙器 +5 以后照样要。', buy() { addItem('q_sha', 1); } },
+    { id: 'q_jing', tier: 2, name: '淬灵晶', ch: '晶', price: 20, max: 999, tag: '强化', desc: '剑炉强化用的料（凝丹档装备）。强化到第几级就用几份，仙器 +5 以后照样要。', buy() { addItem('q_jing', 1); } },
+    { id: 'q_yu', tier: 3, name: '淬灵玉', ch: '玉', price: 45, max: 999, tag: '强化', desc: '剑炉强化用的料（引魂档装备）。强化到第几级就用几份，仙器 +5 以后照样要。', buy() { addItem('q_yu', 1); } },
     { id: 'ny', tier: 2, name: '纳月诀', art: 'x_nayue', ch: '月', price: 150, tag: '续战', desc: '每次打出相克，出手的人回 6% 气血和 8 点灵力。赶路打怪几乎不用再嗑药。', buy() {} },
     { id: 'zp', tier: 2, name: '回锋阵盘', art: 'x_zhenpan', ch: '阵', price: 180, tag: '反击', desc: '我方挨打时，阵盘自动回敬一剑（挨打那人攻击的一半）。把挨打变成还手。', buy() {} },
     { id: 'qk', tier: 2, name: '乾坤囊', art: 'x_qiankun', ch: '囊', price: 200, tag: '法宝', desc: '带着它，法宝一场战斗能祭两回。（法宝要先去玄天城的讨伐榜上挣。）', buy() {} },
