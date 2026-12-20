@@ -11,7 +11,16 @@
   'use strict';
   if (window.GX_RELEASE) return;
   // 12-20 07:30 作者：09 青岚袖、10 回澜袖也接进测试版对比 → 测试面板按钮依次切换 原版 / 06 行云 / 09 青岚袖 / 10 回澜袖（默认原版）
-  const KEY = 'walk_xy_var', VARS = [['', '原版'], ['06', '06 行云', 'r1224walk/xingyun_walk.webp?v=1'], ['09', '09 青岚袖', 'r1224walk/qinglan09_walk.webp?v=1'], ['10', '10 回澜袖', 'r1224walk/huilan10_walk.webp?v=1'], ['11', '11 松肩', 'r1224walk/songjian11_walk.webp?v=1']];
+  const KEY = 'walk_xy_var', VARS = [['', '原版'], ['06', '06 行云', 'r1224walk/xingyun_walk.webp?v=1'], ['09', '09 青岚袖', 'r1224walk/qinglan09_walk.webp?v=1'], ['10', '10 回澜袖', 'r1224walk/huilan10_walk.webp?v=1'], ['11', '11 松肩', 'r1224walk/songjian11_walk.webp?v=1'],
+    ['22', '22 夜阙', 'r1224walk/tryon25/dress22.webp?v=1'],
+    ['23', '23 金乌', 'r1224walk/tryon25/dress23.webp?v=1'],
+    ['24', '24 流云天章', 'r1224walk/tryon25/dress24.webp?v=1'],
+    ['25', '25 东宫御龙', 'r1224walk/tryon25/dress25.webp?v=1'],
+    ['26', '26 天翎', 'r1224walk/tryon25/dress26.webp?v=2'],
+    ['18', '18 沙月', 'r1224walk/tryon25/dress18.webp?v=1'],
+    ['20', '20 听潮', 'r1224walk/tryon25/dress20.webp?v=1'],
+    ['21', '21 雨尽', 'r1224walk/tryon25/dress21.webp?v=1']
+  ];
   // 作者 12-20 07:44：11 松肩「好很多了，接入」→ 测试版默认穿白袍正蓝时就走 11（测试面板可换回原版/别的版本）
   const KEY2 = 'walk_xy_var2'; let vk = '11'; try { const v = localStorage.getItem(KEY2); if (v !== null) vk = v; } catch (e) {}
   if (!VARS.some(v => v[0] === vk)) vk = '';
@@ -89,10 +98,25 @@
     const row = document.createElement('div'); row.className = 'row';
     const b = document.createElement('button');
     const nm = () => (VARS.find(v => v[0] === vk) || VARS[0])[1];
-    const lab = () => { b.textContent = '行走：' + nm() + ' · 点一下换下一版'; };
-    b.onclick = () => { const i = VARS.findIndex(v => v[0] === vk); setVar(VARS[(i + 1) % VARS.length][0]); lab(); pan.hidden = true;
-      try { toast(on ? (white() ? '叶孤星行走 · ' + nm() : nm() + ' · 换成白袍正蓝才生效') : '叶孤星行走 · 原版', 2000); } catch (e) {} };
-    lab(); row.appendChild(b);
+    // 这组按钮只切换白袍正蓝的测试走图，保留原来的逐版切换入口。
+    const choices = [];
+    const lab = () => {
+      b.textContent = '行走：' + nm() + ' · 点一下换下一版';
+      choices.forEach(btn => btn.classList.toggle('on', btn.dataset.xyDress === vk));
+    };
+    const choose = k => {
+      setVar(k); lab(); pan.hidden = true;
+      try { toast(on ? (white() ? '叶孤星行走 · ' + nm() : nm() + ' · 换成白袍正蓝才生效') : '叶孤星行走 · 原版', 2000); } catch (e) {}
+    };
+    b.onclick = () => choose(VARS[(VARS.findIndex(v => v[0] === vk) + 1) % VARS.length][0]);
+    row.appendChild(b);
+    const strip = document.createElement('div'); strip.className = 'row'; strip.style.flexBasis = '100%';
+    VARS.slice(VARS.findIndex(v => v[0] === '11')).forEach(([k, label]) => {
+      const btn = document.createElement('button');
+      btn.textContent = label; btn.dataset.xyDress = k;
+      btn.onclick = () => choose(k); choices.push(btn); strip.appendChild(btn);
+    });
+    row.appendChild(strip); lab();
     const put = () => { if (!pan.contains(row)) { lab(); pan.prepend(h, row); } };
     put(); new MutationObserver(put).observe(pan, { childList: true });
   })();
