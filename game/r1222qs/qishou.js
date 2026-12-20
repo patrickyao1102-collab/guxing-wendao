@@ -29,7 +29,7 @@
   } catch (e) { return true; } };
   const NAMES = ['A_qishi', 'B_xushi', 'C_jiexu', 'C_chushou', 'D_back', 'E_front'];
   let IM = null; const ok = () => !!IM && NAMES.every(n => IM[n] && IM[n].ok);
-  function load() { if (IM) return; IM = {}; for (const n of NAMES) { const im = new Image(); im.onload = () => { im.ok = true; }; im.src = 'r1222qs/r915m/' + n + '.webp?v=11'; IM[n] = im; } }
+  function load() { if (IM) return; IM = {}; for (const n of NAMES) { const im = new Image(); im.onload = () => { im.ok = true; }; im.src = 'r1222qs/r915m/' + n + '.webp?v=14'; IM[n] = im; } }
   function drop() { if (IM) { try { for (const n in IM) window.R846Memory?.drop?.(IM[n]); } catch (e) {} } IM = null; }
   try { window.R846Memory?.onBattleEnd?.(drop); } catch (e) {}
   const want = () => { try { const sk = (S.hero && S.hero.skills) || []; return sk.includes('tanlang') || sk.includes('jueying') || sk.includes('duopo'); } catch (e) { return false; } };
@@ -44,7 +44,7 @@
     if (o.sk === 'duopo' && window.__R83ID === 'duopo15' && window.__R83T0 >= o.t0) { const t0 = window.__R83T0; o.fx = { get t() { return performance.now() - t0; } }; return o.fx.t; }
     return -1;
   }
-  const H = o => SK[o.sk].H, END = o => 23 + H(o);   // 播到 C010 后定住
+  const H = o => SK[o.sk].H, END = o => 33 + H(o);   // R915u：播到 C020
   function tick(now) {
     rafOn = false;
     if (HELD && !HELD.used && (!OP || OP.vo !== HELD) && now - HELD.at > 1200) { playHeld(HELD); HELD = null; }
@@ -67,12 +67,12 @@
   const cell = (im, n, w, h) => [im, (n % COLS) * w, Math.floor(n / COLS) * h, w, h];
   // 第 T 帧画什么：人物格 + 地阵格与透明度
   function frames(o, T) {
-    const h = H(o); let man, a;
+    const h = H(o); let man, a, qn = null, qf = null;
     if (T < 12) { man = cell(IM.A_qishi, T, FW, FH); a = A_ALPHA[T]; }
     else if (T < 12 + h) { man = cell(IM.B_xushi, (T - 12) % 12, FW, FH); a = 1; }
-    else { const j = Math.min(10, T - 12 - h); man = j < 5 ? cell(IM.C_jiexu, 5 * (h % 12) + j, FW, FH) : cell(IM.C_chushou, j, FW, FH); a = T - 12 - h > 10 ? 0 : C_ALPHA[j]; }
+    else { const j = Math.min(20, T - 12 - h); man = j < 5 ? cell(IM.C_jiexu, 5 * (h % 12) + j, FW, FH) : cell(IM.C_chushou, j, FW, FH); a = j > 10 ? 0 : C_ALPHA[j]; if (j >= 5 && j <= 17) { qn = cell(IM.C_chushou, j + 16, FW, FH); qf = cell(IM.C_chushou, j + 30, FW, FH); } }
     const g = (T + 36) % 48;
-    return { man, a, back: cell(IM.D_back, g, FW, DH), front: cell(IM.E_front, g, FW, DH) };
+    return { man, a, qn, qf, back: cell(IM.D_back, g, FW, DH), front: cell(IM.E_front, g, FW, DH) };
   }
   function install() {
     const sprite = drawSprite;
@@ -85,6 +85,7 @@
           if (fade > 0) sprite.call(this, o.P.key, cx, by, hh, false, fade);
           const put = (c, y0, h0, al) => { if (al <= 0) return; ctx.save(); ctx.globalAlpha *= al; ctx.drawImage(c[0], c[1], c[2], c[3], c[4], cx - AX * k, by - y0 * k, FW * k, h0 * k); ctx.restore(); };
           put(F.back, AYD, DH, F.a * (1 - fade));
+          if (F.qf || F.qn) { const putX = (c, dx) => { if (!c) return; ctx.save(); ctx.globalAlpha *= 1 - fade; ctx.drawImage(c[0], c[1], c[2], c[3], c[4], cx - AX * k - dx * k, by - AY * k, FW * k, FH * k); ctx.restore(); }; putX(F.qf, 2 * FW); putX(F.qn, FW); }
           put(F.man, AY, FH, 1 - fade);
           put(F.front, AYD, DH, F.a * (1 - fade));
           return;
