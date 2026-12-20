@@ -1635,11 +1635,11 @@ window.BGM_LIB = {
 "group": "癸 · 角色配音（出招喊话）",
 "kind": "voice",
 "slot": "hero:duopo",
-"file": "lib29/n3_hero__duopo_l.mp4",
-"blob": "f4d95fc8618c6338a5ecbe3011ccb828",
+"file": "lib29/n3_hero__duopo_v2.mp4",
+"blob": "892278094554588a46b3d882ef625d2b",
 "vol": 1,
-"desc": "即梦配音·冷厉版（照点星的音色节奏） · “贪狼剑意，夺魄！”（11-03 定稿批里没有这句，用的是同日早一轮冷厉版）",
-"dur": 2.13
+"desc": "小云雀配音 12-20 · “贪狼剑意，夺魄！”（作者定：854 前半 + 853 后半拼接）",
+"dur": 2.32
 },
 "lib_n3_hero__huti": {
 "no": "癸A03",

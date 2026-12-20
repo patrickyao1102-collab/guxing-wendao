@@ -204,7 +204,7 @@
     await say('魔族高手·坏笑', '既然看见了本座的真身——你们，一个都别想活着离开。');
   }
   // ---------- 真身技能（作者 11-11：「魔族变身以后技能也应该升级炫酷，威力大幅度提升」）----------
-  const banner = (t, col) => floatText(W / 2, 210, t, col || '#d9a0ff', 78, 1.3, BRUSH);
+  const banner = (t, col) => floatText(W / 2, 285, t, col || '#d9a0ff', 78, 1.3, BRUSH);
   async function windup(e, name, col) {
     banner(name, col); try { playSnd('sfx_charge'); } catch (er) {} await dimTo(.65, 220);
     e.pose = 'atk'; S.shake = 10;   // 双翼猛地张开

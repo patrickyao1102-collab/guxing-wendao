@@ -301,14 +301,16 @@
     }
     const i=at(m,p);
     if(i===undefined||u.res)return false;
-    if(u.slots[i])u.slots[i]=null;
-    u.target=m?i:null;u.arm=null;u.say='';
+    // 作者 12-20：任意格子可先点选，再点材料放进这一格（五行也一样）；已放料的格子：先点选中（再点材料就替换），再点一次取回。
+    if(u.slots[i]&&u.target===i){u.slots[i]=null;u.target=null;}
+    else u.target=i;
+    u.arm=null;u.say='';
     K.snd('ui_click');return true;
   }
   function position(id){
     if(u.method&&!R847.accepts(id,u.part))return -1;
     const i=u.target??u.slots.findIndex(q=>!q);
-    if(i<0)K.speak('阵盘已满，点盘中材料取回。');
+    if(i<0)K.speak('阵盘已满，点一下盘中材料选中，再点一次取回。');
     return i;
   }
   // 土系原表没有三品料。沿用石蛛壳图标和现有防具材料的词条规则。

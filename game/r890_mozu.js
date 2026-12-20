@@ -86,7 +86,7 @@
   }
 
   // ---------- 二阶段新招 ----------
-  const banner = (t, col) => floatText(W / 2, 210, t, col, 78, 1.3, typeof BRUSH !== 'undefined' ? BRUSH : undefined);
+  const banner = (t, col) => floatText(W / 2, 285, t, col, 78, 1.3, typeof BRUSH !== 'undefined' ? BRUSH : undefined);
   const hit = (e, t, pct) => { let d = Math.round(t.maxhp * pct * (.92 + Math.random() * .16)), crit = false;   /* 按最大血百分比结算（不吃首领提速的伤害折算），一下就看得出分量 */ if (t.buffs && t.buffs.def) { d = Math.round(d * .4); delete t.buffs.def; } else if (t.buffs && t.buffs.shield) d = Math.round(d * .5); applyDamage(t, d, crit); };
   async function windup(e, name, col) { banner(name, col); try { playSnd('sfx_charge'); } catch (er) {} await dimTo(.6, 220); e.pose = 'atk'; S.shake = 8; await sleep(300); }
   async function chains(e, b) {   // 锁魂魔链：伤害并「魔链锁魂」——攻击 -25%，两手
