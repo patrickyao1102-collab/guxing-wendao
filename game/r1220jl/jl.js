@@ -127,7 +127,7 @@ const talentOn=id=>{const t=talentOf(id);if(!t)return false;return id===WHEEL()?
 
 // ---------- 四、强化页：仙器 +6 / +7 ----------
 const K=window.R394&&R394.K;
-const RATE67={5:.5,6:.35},COST67={5:8,6:10},SAND67={5:6,6:8};
+const RATE67={5:1,6:.8},COST67={5:8,6:10},SAND67={5:0,6:0};   // 作者 12-21：+5→+6 必成、+6→+7 八成；不再要剥灵砂，只用淬灵料（淬灵料本身难得）
 function canUp(id){return XIAN7[id]&&G.refLv(id)>=5&&G.refLv(id)<7;}
 if(K){
   const T_REF=K.TABS.indexOf('强化'),{D,T,C,KAI,NUM,inR}=R386_KIT,UI=K.UI,GD=K.GD;
@@ -148,7 +148,7 @@ if(K){
           ctx.font='500 15px '+KAI();const words=tl.text;let s='',yy=y;for(const ch of words){if(ctx.measureText(s+ch).width>w-20){T(s,x+6,yy,15,tl.on?C.text:'#8d8576',KAI(),500);yy+=22;s=ch;}else s+=ch;}if(s)T(s,x+6,yy,15,tl.on?C.text:'#8d8576',KAI(),500);y=yy+30;}
         if(tl&&tl.func){ctx.font='500 15px '+KAI();let s2='',yy=y;for(const ch of tl.func){if(ctx.measureText(s2+ch).width>w-20){T(s2,x+6,yy,15,'#cdbb98',KAI(),500);yy+=22;s2=ch;}else s2+=ch;}if(s2)T(s2,x+6,yy,15,'#cdbb98',KAI(),500);y=yy+30;}
         if(l<7){const n=COST67[l],sd=SAND67[l],m=K.quenchOf?K.quenchOf(sel):'q_sha',hv=have(m);
-          T('要用的料　'+(ITEM_DB[m]?ITEM_DB[m].name:'淬灵')+' ×'+n+'（持有 '+hv+'）　剥灵砂 ×'+sd+'（持有 '+have(SAND)+'）',x+6,y,16,hv>=n&&have(SAND)>=sd?C.green:C.red,KAI(),600);y+=28;
+          T('要用的料　'+(ITEM_DB[m]?ITEM_DB[m].name:'淬灵')+' ×'+n+'（持有 '+hv+'）'+(sd?'　剥灵砂 ×'+sd+'（持有 '+have(SAND)+'）':''),x+6,y,16,hv>=n&&have(SAND)>=sd?C.green:C.red,KAI(),600);y+=28;
           T('成功率 '+Math.round(RATE67[l]*100)+'% · 失败只耗料，不降级',x+6,y,17,C.gold2,KAI(),700);
           const ok=hv>=n&&have(SAND)>=sd,lb=!ok?'料不够':K.armed('x67')?'再点一次 · 下锤':'强化 +'+(l+1);if(window.R1220F)R1220F.plateBtn(K.B_REF,lb,ok?'hi':'m',ok);else K.btn(K.B_REF,lb,!ok?'d':K.armed('x67')?'p':'n',18);}
         if(K.saying(now))T(K.smith()+'：'+UI.say,GD.x+30,GD.y+GD.h-100,16,C.gold2);
@@ -159,7 +159,7 @@ if(K){
       if(sel&&!UI.mv&&XIAN7[sel]&&G.refLv(sel)>=5&&(inR(tp,K.B_REF)||inR(tp,K.B_MOVE))){
         const l=G.refLv(sel);if(l>=7||!inR(tp,K.B_REF))return;
         const n=COST67[l],sd=SAND67[l],m=K.quenchOf?K.quenchOf(sel):'q_sha';
-        if(have(m)<n||have(SAND)<sd){K.speak('料不够：'+(ITEM_DB[m]?ITEM_DB[m].name:'淬灵')+' ×'+n+'、剥灵砂 ×'+sd+'。');K.snd('ui_cancel');return;}
+        if(have(m)<n||have(SAND)<sd){K.speak('料不够：'+(ITEM_DB[m]?ITEM_DB[m].name:'淬灵')+' ×'+n+(sd?'、剥灵砂 ×'+sd:'')+'。');K.snd('ui_cancel');return;}
         if(!K.armed('x67')){UI.arm={k:'x67',t:performance.now()};K.snd('ui_click');return;}
         UI.arm=null;CR.take(m,n);CR.take(SAND,sd);
         if(Math.random()<RATE67[l]){setLv(sel,l+1);K.burst(GD.x+66,GD.y+70,WX5.GEAR[sel]||'jin',1.2);try{S.flash=.22;S.flashColor='#ffe9b8';playSnd('jingle_levelup',.45);}catch(e){}

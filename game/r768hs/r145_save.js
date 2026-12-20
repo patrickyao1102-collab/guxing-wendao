@@ -124,7 +124,7 @@
       }, 250);
     }
   }
-  window.loadGame = function (s) { const d = readSlot(s); if (!d) { T()('这个存档是空的', 1600); return false; } if(window.R779Limit()&&(d.flags?.ch3_in||/^wyt_?f?[2-9]/.test(d.map)||(d.party||[]).some(k=>k==='shenle'||k==='luochen'))){T()('该存档包含后续内容，请在完整版读取。存档已保留。',2800);return false;} applyLoad(d); return true; };
+  window.loadGame = function (s) { const d = readSlot(s); if (!d) { T()('这个存档是空的', 1600); return false; } if(window.R779Limit()&&((d.flags?.fz>0)||/^wyt_?f?[2-9]/.test(d.map)||(d.party||[]).some(k=>k==='shenle'||k==='luochen'))){T()('该存档包含后续内容，请在完整版读取。存档已保留。',2800);return false;} applyLoad(d); return true; };
 
   // ---------------- 菜单里：存档 / 读档 ----------------
   async function slotMenu() {

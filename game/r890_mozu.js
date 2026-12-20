@@ -12,7 +12,7 @@
   const STAT = Object.assign({ hp: 3200,   /* R908：二阶段多了「万魂噬天」，3400→3200，13 级绿装两人跑测 9–10 回合 */ atk: 88, def: 30, tfAtk: 100, tfSpd: 22 }, window.R890_TUNE || {});   // tfAtk：变身后攻击（原脚本 ×1.7 = 161，叶孤星这时只剩一人，压到 100）
   // ---------- R908 手绘帧（作者 12-19：魔族首领特效换成 Codex R908 专门画的，不再借 r702 漩涡 / r698 暗焰 / r695 锁链）----------
   // 全部普通 Alpha 叠（R908 说明：沿用黑底加色会丢掉黑色骨刺、裂隙和链条）；24 fps；绘制左上角 = 挂点 − 图内锚点 × 缩放。
-  const M8 = window.R908_META || null, FPS = 24, DIR8 = 'r908/', V8 = '?v=1';
+  const M8 = window.R908_META || null, FPS = 24, DIR8 = 'r908/', V8 = '?v=2';
   const IM = {}; let loaded = false;
   const url8 = (s, i) => DIR8 + s + '/' + String(i).padStart(3, '0') + '.webp' + V8;
   const ok8 = im => !!(im && im.complete && im.naturalWidth);

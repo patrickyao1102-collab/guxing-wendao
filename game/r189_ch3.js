@@ -143,7 +143,7 @@
     await enterRift();
   }
   // 作者 11-12：纯净试玩版 / 安卓包到女娲秘境之前为止（打包时写入 GX_TRIAL；测试版没有这个标记，照常进秘境）。本地加 ?trial=1 可以试。
-  const TRIAL = () => window.R779Limit();
+  const TRIAL = () => false;   // 作者 12-21：纯净版停点挪到第六章末（被银翼天鹏发现、破空遁符之前），这里不再停
   async function trialEnd() {
     world.locked = true; world.path = null; if (world.player) world.player.moving = false;
     F().r779_end=1; S.quest=F().tw_clear_1?'':'演武广场 · 找守剑长老挑战万妖塔一层';
