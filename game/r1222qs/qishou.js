@@ -15,9 +15,9 @@
   const KEYS = /^b_yegx(_atk|_cast)?$/;
   // rel：技能光效里的出招点（ms）；word：配音里招名两字的起音（秒，按波形量的）；slot：配音槽
   const SK = {
-    jueying: { seq: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26], rel: 1850, word: 1.45, slot: 'hero:jueying' },
-    zhuihun: { seq: [0,1,3,5,7,8,11,14,15,16,18,21,23,25,26], rel: 1350, word: 1.40, slot: 'hero:tanlang' },
-    duopo: { seq: [0,2,4,6,8,11,14,16,18,21,23,26], rel: 1200, word: 1.35, slot: 'hero:duopo' },
+    jueying: { rel: 1850, word: 1.45, slot: 'hero:jueying' },
+    zhuihun: { rel: 1350, word: 1.40, slot: 'hero:tanlang' },
+    duopo: { rel: 1200, word: 1.35, slot: 'hero:duopo' },
   };
   for (const k in SK) SK[k].H = Math.max(0, Math.round(SK[k].rel * FPS / 1000) - 17);   // 绝影 27 / 追魂 15 / 夺魄 12
   const A_ALPHA = [0, 0, 0, .035, .115, .26, .45, .66, .83, .94, .988, 1], C_ALPHA = [1, 1, 1, 1, 1, 1, .87, .63, .36, .13, 0];
@@ -33,7 +33,7 @@
   //   点招那一刻图没读完，这一招就不放起手、也不压喊话（不会再半路插进来）。
   const META = window.R1222QS_META || {}, NEED = NAMES.reduce((a, n) => a + Object.keys(META[n] || {}).length, 0);
   let IM = null, NOK = 0; const ok = () => !!IM && NEED > 0 && NOK >= NEED;
-  function load() { if (IM) return; IM = {}; NOK = 0; for (const n of NAMES) { IM[n] = {}; for (const i in (META[n] || {})) { const im = new Image(); im.onload = () => { NOK++; }; im.src = 'r1222qs/f/' + n + '/' + i + '.webp?v=' + (n === 'B_xushi' ? 2 : 1); IM[n][i] = im; } } }
+  function load() { if (IM) return; IM = {}; NOK = 0; for (const n of NAMES) { IM[n] = {}; for (const i in (META[n] || {})) { const im = new Image(); im.onload = () => { NOK++; }; im.src = 'r1222qs/f/' + n + '/' + i + '.webp?v=3'; IM[n][i] = im; } } }
   function drop() { if (IM) { try { for (const n in IM) for (const i in IM[n]) window.R846Memory?.drop?.(IM[n][i]); } catch (e) {} } IM = null; NOK = 0; }
   try { window.R846Memory?.onBattleEnd?.(drop); } catch (e) {}
   const want = () => { try { const sk = (S.hero && S.hero.skills) || []; return sk.includes('tanlang') || sk.includes('jueying') || sk.includes('duopo'); } catch (e) { return false; } };
@@ -74,7 +74,7 @@
   function frames(o, T) {
     const h = H(o); let man, a, qn = null, qf = null;
     if (T < 12) { man = cell('A_qishi', T); a = A_ALPHA[T]; }
-    else if (T < 12 + h) { const sq = SK[o.sk].seq; man = cell('B_xushi', sq ? sq[Math.min(sq.length - 1, T - 12)] : (T - 12) % 12); a = 1; }   // R915x：单程蓄势，不再 12 帧循环
+    else if (T < 12 + h) { man = cell('B_xushi', (T - 12) % 12); a = 1; }
     else { const j = Math.min(20, T - 12 - h); man = j < 5 ? cell('C_jiexu', 5 * (h % 12) + j) : cell('C_chushou', j); a = j > 10 ? 0 : C_ALPHA[j]; if (j >= 5 && j <= 17) { qn = cell('C_chushou', j + 16); qf = cell('C_chushou', j + 30); } }
     const g = (T + 36) % 48;
     return { man, a, qn, qf, back: cell('D_back', g), front: cell('E_front', g) };
