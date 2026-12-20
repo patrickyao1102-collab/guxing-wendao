@@ -20,6 +20,13 @@
   im.onload = () => { im.ok = im.naturalWidth === 2016 && im.naturalHeight === 1200; };
   const load = () => { const v = VARS.find(v => v[0] === vk); im.ok = false; if (v && v[2]) im.src = v[2]; };
   load();
+  // R937（作者 12-20 15:03）：11 松肩拆成「身后剑 / 人物 / 身前剑」三层，以后背上的剑可按装备换（发光剑等）。
+  //   三层叠回去与原 11 逐像素一致。window.XY_SWORD.mode：'orig'（默认，画原剑两层）/ 'none'（卸剑）/ 函数 fn(c, {dir, frame, pts, mirror}) 自己画新剑。
+  //   剑点位 r1224walk/r937/sword_pts.json（grip/tip/guard/pommel，单格左上为原点）。?nosword 可临时看卸剑效果。
+  const L3 = {}; let L3ok = false;
+  ['sword_back', 'body', 'sword_front'].forEach(n => { const i = new Image(); i.onload = () => { i.ok = i.naturalWidth === 2016 && i.naturalHeight === 1200; L3ok = L3.sword_back?.ok && L3.body?.ok && L3.sword_front?.ok; }; i.src = 'r1224walk/r937/' + n + '.webp?v=1'; L3[n] = i; });
+  window.XY_SWORD = window.XY_SWORD || { mode: /[?&]nosword/.test(location.search) ? 'none' : 'orig', pts: null };
+  fetch('r1224walk/r937/sword_pts.json?v=1').then(r => r.json()).then(j => { XY_SWORD.pts = j; }).catch(() => {});
   const white = () => !window.YEGX_OUTFIT || ['orig', 'baipao'].includes(YEGX_OUTFIT.get());
   const ROW = { down: [0, 0], down_left: [1, 0], left: [2, 0], up_left: [3, 0], up: [4, 0], right: [2, 1], down_right: [1, 1], up_right: [3, 1] };
   // Codex 试走页的方向序（上=0 顺时针）与各向先迈哪只脚
@@ -49,7 +56,14 @@
     }
     st.was = !!moving;
     c.save(); c.translate(x, y); if (r[1]) c.scale(-1, 1); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-    c.drawImage(im, f * 224, r[0] * 240, 224, 240, -112 * sc, -232 * sc, 224 * sc, 240 * sc); c.restore(); hits++;
+    if (vk === '11' && L3ok) {
+      const sx = f * 224, sy = r[0] * 240, m = XY_SWORD.mode, dw = (i) => c.drawImage(i, sx, sy, 224, 240, -112 * sc, -232 * sc, 224 * sc, 240 * sc);
+      if (m === 'orig') dw(L3.sword_back);
+      dw(L3.body);
+      if (m === 'orig') dw(L3.sword_front);
+      else if (typeof m === 'function') { try { m(c, { dir, frame: f, row: r[0], mirror: !!r[1], sc, pts: XY_SWORD.pts }); } catch (e) {} }
+    } else c.drawImage(im, f * 224, r[0] * 240, 224, 240, -112 * sc, -232 * sc, 224 * sc, 240 * sc);
+    c.restore(); hits++;
     return { frame: f };
   }
   const use = kind => on && im.ok && kind === 'guxing' && white() && (!window.WALK8 || WALK8.on) &&
