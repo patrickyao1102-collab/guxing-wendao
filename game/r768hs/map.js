@@ -505,6 +505,8 @@ drawBaked=function(o,t){
  if(n.startsWith('灵晶')&&(!f.hs_impact||f['sf_'+o.uid]))return
  if(n.startsWith('灵草')&&f['hs_'+o.uid])return
  if(n.startsWith('草光')&&f['hs_herb_'+[324,1538,1285].indexOf(+n.slice(2))])return
+ // 作者 12-21：后山初遇的星旋用错了模型（这张图自带的半透明小人）→ 换成藏经阁「张长老滑倒」那段同一个星旋建模（r135 新四向，和叶孤星一样高）
+ if(n==='星旋'&&window.HS_XX_DRAW){const fx=o.x+o.w/2,fy=o.sy;ctx.save();ctx.translate(fx,fy);ctx.scale(1.12,1.12);ctx.translate(-fx,-fy);let d=false;try{d=HS_XX_DRAW(fx,fy,t)}catch(e){}ctx.restore();if(d)return}   // ×1.12：浮着的星旋和叶孤星一样高
  const im=images[n==='箱268'&&f.hs_chest?open:o.part]
  if(!im)return
  ctx.save()

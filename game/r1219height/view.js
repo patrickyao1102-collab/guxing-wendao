@@ -37,9 +37,16 @@
   const PCAM = {};
   if (q.get('hroomcam') !== '0') for (const k of ['tj_room', 'qingzhu_room_qinghe', 'qingzhu_room_xiaotao', 'qingzhu_room_afu', 'qingzhu_kitchen', 'qingzhu_steward_room', 'qingzhu_garden2_watch_room',
     'tj_life_e1', 'tj_life_e3', 'tj_life_w1', 'tj_life_w2', 'tj_life_hall', 'tj_library', 'qy_herb', 'qy_tea', 'qy_smith']) if (V.per[k] > 1) { PCAM[k] = 1 / V.per[k]; try { if (typeof WIDE_OK === 'object') WIDE_OK[k] = 1; } catch (e) {} }
-  V.pcam = PCAM;
+  // 作者 12-21：室外一律按后山（人物 ×1.0）的大小：原来靠「人物放大」对齐建筑比例的演武广场 / 藏经阁外院 / 集市，改成镜头拉远（同屋内广角的做法）——
+  //   叶孤星屏幕上和后山一样大，建筑跟着缩回到同样的比例。关掉：?hout=0
+  if (q.get('hout') !== '0') for (const k of ['tj_front', 'tj_scripture', 'tj_market']) if (V.per[k] > 1) { PCAM[k] = k === 'tj_market' ? 0.906 : 1 / V.per[k]; try { if (typeof WIDE_OK === 'object') WIDE_OK[k] = 1; } catch (e) {} }   // 集市自己的基础镜头更远（人物基础倍数 0.78），按 1.134 ÷ (0.782 × 1.6) 反推
+  // 作者 12-21：叶孤星卧室在手机上不要黑边——镜头至少铺满屏幕高度（人和屋子一起放大一点，比例不变），左右露出的地方用屋子本身的虚化底图垫上
+  const FILLH = q.get('hroomfill') === '0' ? {} : { tj_room: 1 };
+  V.pcam = PCAM; V.fillh = FILLH;
   const vz0 = VZ, cz0 = CZ;
-  const camOf = () => { let m = null; try { m = world && world.mapName; } catch (e) {} return V.cam * (PCAM[m] || 1); };
+  const camOf = () => { let m = null; try { m = world && world.mapName; } catch (e) {} let f = V.cam * (PCAM[m] || 1);
+    if (FILLH[m]) { try { const T = world.map && world.map.T, b = vz0(); if (T && T.mh && b > 0) f = Math.max(f, (H / T.mh) / b); } catch (e) {} }
+    return f; };
   VZ = function () {
     const z = vz0.apply(this, arguments), f = camOf(); if (f === 1) return z;
     try {
@@ -127,4 +134,30 @@
       if (c.y < want - .5) c.y += Math.max(.5, (want - c.y) * .25);
     } catch (e) {}
   } });
+})();
+
+// 作者 12-21：卧室（FILLH）左右露出的黑边换成屋子底图的虚化版（先缩成小图再放大，等于模糊；一张图只做一次）
+(() => {
+  const V = window.HGT_VIEW; if (!V || !V.fillh || typeof tileDraw !== 'function') return;
+  const C = {};
+  function cover(m) {
+    if (C[m]) return C[m];
+    try {
+      const r = window.R779Maps && R779Maps.get(), T = world.map && world.map.T;
+      const src = r ? r.images[r.ground] : (typeof renderGround === 'function' && T ? renderGround(T, world.map.def) : null);
+      if (!src || !(src.width || src.naturalWidth)) return null;
+      const s = document.createElement('canvas'); s.width = 48; s.height = 27; const g = s.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(src, 0, 0, 48, 27);
+      const o = document.createElement('canvas'); o.width = 480; o.height = 270; const h = o.getContext('2d'); h.imageSmoothingEnabled = true; h.imageSmoothingQuality = 'high'; h.drawImage(s, 0, 0, 480, 270);
+      h.fillStyle = 'rgba(8,6,4,.5)'; h.fillRect(0, 0, 480, 270);
+      return (C[m] = o);
+    } catch (e) { return null; }
+  }
+  const td0 = tileDraw;
+  tileDraw = function () {
+    let m = null; try { m = world.mapName; } catch (e) {}
+    if (!V.fillh[m]) return td0.apply(this, arguments);
+    const fr = ctx.fillRect; let once = true;
+    ctx.fillRect = function (x, y, w, h) { if (once && x === 0 && y === 0 && w === W && h === H) { once = false; const c = cover(m); if (c) { ctx.drawImage(c, 0, 0, W, H); return; } } return fr.apply(this, arguments); };
+    try { return td0.apply(this, arguments); } finally { ctx.fillRect = fr; }
+  };
 })();
