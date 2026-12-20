@@ -15,7 +15,7 @@
     ['22', '22 夜阙', 'r1224walk/tryon25/dress22.webp?v=1'],
     ['23', '23 金乌', 'r1224walk/tryon25/dress23.webp?v=1'],
     ['24', '24 流云天章', 'r1224walk/tryon25/dress24.webp?v=1'],
-    ['25', '25 东宫御龙', 'r1224walk/tryon25/dress25.webp?v=1'],
+    ['25', '25 东宫御龙', 'r1224walk/tryon25/dress25.webp?v=2'],
     ['26', '26 天翎', 'r1224walk/tryon25/dress26.webp?v=2'],
     ['18', '18 沙月', 'r1224walk/tryon25/dress18.webp?v=1'],
     ['20', '20 听潮', 'r1224walk/tryon25/dress20.webp?v=1'],
