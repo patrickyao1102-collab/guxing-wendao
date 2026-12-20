@@ -15,9 +15,9 @@
   const KEYS = /^b_yegx(_atk|_cast)?$/;
   // rel：技能光效里的出招点（ms）；word：配音里招名两字的起音（秒，按波形量的）；slot：配音槽
   const SK = {
-    jueying: { rel: 1850, word: 1.45, slot: 'hero:jueying' },
-    zhuihun: { rel: 1350, word: 1.40, slot: 'hero:tanlang' },
-    duopo: { rel: 1200, word: 1.35, slot: 'hero:duopo' },
+    jueying: { seq: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26], rel: 1850, word: 1.45, slot: 'hero:jueying' },
+    zhuihun: { seq: [0,1,2,3,16,17,18,19,20,21,22,23,24,25,26], rel: 1350, word: 1.40, slot: 'hero:tanlang' },
+    duopo: { seq: [0,2,4,18,19,20,21,22,23,24,25,26], rel: 1200, word: 1.35, slot: 'hero:duopo' },
   };
   for (const k in SK) SK[k].H = Math.max(0, Math.round(SK[k].rel * FPS / 1000) - 17);   // 绝影 27 / 追魂 15 / 夺魄 12
   const A_ALPHA = [0, 0, 0, .035, .115, .26, .45, .66, .83, .94, .988, 1], C_ALPHA = [1, 1, 1, 1, 1, 1, .87, .63, .36, .13, 0];
@@ -33,7 +33,7 @@
   //   点招那一刻图没读完，这一招就不放起手、也不压喊话（不会再半路插进来）。
   const META = window.R1222QS_META || {}, NEED = NAMES.reduce((a, n) => a + Object.keys(META[n] || {}).length, 0);
   let IM = null, NOK = 0; const ok = () => !!IM && NEED > 0 && NOK >= NEED;
-  function load() { if (IM) return; IM = {}; NOK = 0; for (const n of NAMES) { IM[n] = {}; for (const i in (META[n] || {})) { const im = new Image(); im.onload = () => { NOK++; }; im.src = 'r1222qs/f/' + n + '/' + i + '.webp?v=3'; IM[n][i] = im; } } }
+  function load() { if (IM) return; IM = {}; NOK = 0; for (const n of NAMES) { IM[n] = {}; for (const i in (META[n] || {})) { const im = new Image(); im.onload = () => { NOK++; }; im.src = 'r1222qs/f/' + n + '/' + i + '.webp?v=4'; IM[n][i] = im; } } }
   function drop() { if (IM) { try { for (const n in IM) for (const i in IM[n]) window.R846Memory?.drop?.(IM[n][i]); } catch (e) {} } IM = null; NOK = 0; }
   try { window.R846Memory?.onBattleEnd?.(drop); } catch (e) {}
   const want = () => { try { const sk = (S.hero && S.hero.skills) || []; return sk.includes('tanlang') || sk.includes('jueying') || sk.includes('duopo'); } catch (e) { return false; } };
@@ -71,10 +71,32 @@
   }
   const cell = (name, n) => { const b = META[name] && META[name][n], im = IM && IM[name] && IM[name][n]; return b && im ? [im, b[0], b[1], b[2], b[3]] : null; };   // [图, 格内x, 格内y, 宽, 高]
   // 第 T 帧画什么：人物格 + 地阵格与透明度
+
+  // 作者 12-21 备用方案「点星姿势血色版」：起手改用叶孤星原施法姿势（R944 血色星光 12 帧）+ 指尖血色六芒星（点星那套 R68 法阵，原样旋转、改成血色）+ 脚下血阵；蓄满直接接弓步直刺。
+  //   默认开启；?qs=sword 或 localStorage qs_mode=sword 换回立剑引诀版。
+  const CAST = (() => { try { return !(/[?&]qs=sword/.test(location.search) || localStorage.getItem('qs_mode') === 'sword'); } catch (e) { return true; } })();   // 作者 12-21 定：默认用点星姿势血色版（873）
+  window.R1222QS_CAST = CAST;
+  const CIM = []; let CN = 0; if (CAST) for (let i = 0; i < 12; i++) { const im = new Image(); im.onload = () => CN++; im.src = 'r1222qs/cast/' + String(i).padStart(2, '0') + '.webp?v=1'; CIM.push(im); }
+  let SCV = null, SBL = null, SRD = null;
+  function seal(x, y, s, t, a) {
+    const M = window.R68Material; if (!M || !M.array || a <= 0) return;
+    // 和点星一样的屏幕尺寸（rx 34 / ry 74，不随人物缩放），同样「screen + 轻 bloom」合成；颜色用 source-atop 罩一层血红，留三成原光，亮芯保持通透
+    const R = 112; if (!SCV) { SCV = document.createElement('canvas'); SCV.width = SCV.height = 2 * R; SBL = document.createElement('canvas'); SBL.width = SBL.height = R; SRD = document.createElement('canvas'); SRD.width = SRD.height = 2 * R; }
+    const g = SCV.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 2 * R, 2 * R);
+    g.save(); g.translate(R, R); g.rotate(-.08); M.array(g, t * 2.2, { x: 0, y: 0, rx: 34, ry: 74, a: 1 }); g.restore();
+    const r = SRD.getContext('2d'); r.globalCompositeOperation = 'source-over'; r.clearRect(0, 0, 2 * R, 2 * R); r.drawImage(SCV, 0, 0);
+    r.globalCompositeOperation = 'source-atop'; r.fillStyle = 'rgba(255,16,40,.82)'; r.fillRect(0, 0, 2 * R, 2 * R); r.globalCompositeOperation = 'source-over';
+    const b = SBL.getContext('2d'); b.clearRect(0, 0, R, R); b.filter = 'blur(3px)'; b.drawImage(SRD, 0, 0, R, R); b.filter = 'none';
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha *= a;
+    ctx.drawImage(SRD, x - R * s, y - R * s, 2 * R * s, 2 * R * s);
+    const a0 = ctx.globalAlpha; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0 * .6; ctx.drawImage(SRD, x - R * s, y - R * s, 2 * R * s, 2 * R * s); ctx.globalAlpha = a0 * .3; ctx.drawImage(SBL, x - R * s, y - R * s, 2 * R * s, 2 * R * s); ctx.globalAlpha = a0 * .28; ctx.drawImage(SCV, x - R * s, y - R * s, 2 * R * s, 2 * R * s);
+    ctx.restore();
+  }
   function frames(o, T) {
     const h = H(o); let man, a, qn = null, qf = null;
+    if (CAST && CN >= 12 && T < 12 + h + 5) { const g = (T + 36) % 48; return { cast: true, ci: Math.floor(T / 2) % 12, a: T < 12 ? A_ALPHA[T] : 1, back: cell('D_back', g), front: cell('E_front', g) }; }
     if (T < 12) { man = cell('A_qishi', T); a = A_ALPHA[T]; }
-    else if (T < 12 + h) { man = cell('B_xushi', (T - 12) % 12); a = 1; }
+    else if (T < 12 + h) { const sq = SK[o.sk].seq; man = cell('B_xushi', sq ? sq[Math.min(sq.length - 1, T - 12)] : (T - 12) % 12); a = 1; }
     else { const j = Math.min(20, T - 12 - h); man = j < 5 ? cell('C_jiexu', 5 * (h % 12) + j) : cell('C_chushou', j); a = j > 10 ? 0 : C_ALPHA[j]; if (j >= 5 && j <= 17) { qn = cell('C_chushou', j + 16); qf = cell('C_chushou', j + 30); } }
     const g = (T + 36) % 48;
     return { man, a, qn, qf, back: cell('D_back', g), front: cell('E_front', g) };
@@ -91,7 +113,11 @@
           const put = (c, y0, h0, al) => { if (!c || al <= 0) return; ctx.save(); ctx.globalAlpha *= al; ctx.drawImage(c[0], cx - AX * k + c[1] * k, by - y0 * k + c[2] * k, c[3] * k, c[4] * k); ctx.restore(); };
           put(F.back, AYD, DH, F.a * (1 - fade));
           if (F.qf || F.qn) { const putX = (c, dx) => { if (!c) return; ctx.save(); ctx.globalAlpha *= 1 - fade; ctx.drawImage(c[0], cx - AX * k - dx * k + c[1] * k, by - AY * k + c[2] * k, c[3] * k, c[4] * k); ctx.restore(); }; putX(F.qf, 2 * FW); putX(F.qn, FW); }
-          put(F.man, AY, FH, 1 - fade);
+          if (F.cast) { const im = CIM[F.ci], w = hh * 616 / 500, x0 = cx - w / 2, y0 = by - hh, sk = hh / 500;
+            ctx.save(); ctx.globalAlpha *= 1 - fade; ctx.drawImage(im, x0, y0, w, hh); ctx.restore();
+            const T = Math.floor(e * FPS / 1000), sa = Math.min(1, T / 8) * (1 - fade);
+            seal(x0 + 89 * sk - 30, y0 + 95 * sk - 6, 1, e / 1000, sa);
+          } else put(F.man, AY, FH, 1 - fade);
           put(F.front, AYD, DH, F.a * (1 - fade));
           return;
         }
