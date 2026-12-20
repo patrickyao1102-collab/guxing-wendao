@@ -74,14 +74,13 @@
 
   // ---------- 转阶段：魔渊开眼（首领身后，1.5 秒）----------
   async function transition(e) {
-    load(); await prep('eye', 12);
+    load();
     // 台词待 Gemini 定稿
     await say('魔族高手·坏笑', '……有意思。');
     try { playSnd('sfx_charge'); } catch (er) {} S.shake = 6; R890.cur = 'eye';
-    const [x, y] = footOf(e);
-    play(36 / FPS, 0, i => put('eye', i, x, y, 360, 600, 1));
-    await sleep(26 / FPS * 1000); S.shake = 20; try { playSnd('sfx_boom', .8); } catch (er) {}   // 027 第一张强白芯
-    await sleep(10 / FPS * 1000 + 150); drop('eye');
+    // 作者 12-20：还没变身就出一只魔眼，看不懂是干嘛的 → 魔渊开眼不放了，只留台词 + 震屏，变身交给原来的撕斗篷。
+    await sleep(26 / FPS * 1000); S.shake = 20; try { playSnd('sfx_boom', .8); } catch (er) {}
+    await sleep(10 / FPS * 1000 + 150);
     e._r890aura = performance.now() / 1000;   // 身后魔焰从这里起常驻
   }
 
