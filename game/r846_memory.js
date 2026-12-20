@@ -4,7 +4,7 @@
   const live = new Map(), end = new Set();
   let bytes = 0;
   const mobile = navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 900;
-  const limit = (mobile ? 40 : 48) * 1024 * 1024;
+  const limit = (mobile ? 128 : 192) * 1024 * 1024;   // 12-20：玄天城一屏的切片超过 48MB，LRU 每帧淘汰又重建，掉到 20 帧（卡成 PPT）→ 放大
   // R849 仅用于调用方独占的资源。移除 src 时不要走下载守卫的失败重试。
   function drop(im) {
     if (im instanceof HTMLImageElement) {
@@ -20,6 +20,7 @@
     for (const key in table) { drop(table[key]); delete table[key]; }
   }
   const draw = CanvasRenderingContext2D.prototype.drawImage;
+  window.R846_BYTES = () => [Math.round(bytes / 1048576), live.size, Math.round(limit / 1048576)];
   function discard(c) {
     const surface = live.get(c);
     bytes -= surface.width * surface.height * 4;
