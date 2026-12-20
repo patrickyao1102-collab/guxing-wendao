@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
         if (BuildConfig.TEST_URL.length() > 0) {             // 测试版壳：不带素材、不走热更新，直接开线上测试页
             web.setWebViewClient(new android.webkit.WebViewClient());
             web.setBackgroundColor(0xFF000000);
+            web.addJavascriptInterface(new Bridge(), "GuxingApp");   // 12-21：纠错反馈导出也要用（saveShare）
             setContentView(web);
             web.loadUrl(BuildConfig.TEST_URL);
             return;
@@ -89,6 +90,36 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String packInfo(String name) { return PackLoader.installed(updateDir, name); }
         @JavascriptInterface public void packStart(String name, String base) { PackLoader.start(name, base, updateDir, new File(getFilesDir(), "pack_tmp")); }
         @JavascriptInterface public String packStatus(String name) { return PackLoader.status(name); }
+        // 12-21 纠错反馈（game/r1231fb/fb.js）：把导出的 html 存进手机「下载」文件夹，再弹出系统分享（发微信 / 邮件 / 网盘都行）
+        @JavascriptInterface public String saveShare(String name, String b64) {
+            try {
+                byte[] data = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                android.net.Uri uri = null; String where;
+                if (android.os.Build.VERSION.SDK_INT >= 29) {
+                    android.content.ContentValues v = new android.content.ContentValues();
+                    v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "text/html");
+                    v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/孤星问道反馈");
+                    uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    try (java.io.OutputStream o = getContentResolver().openOutputStream(uri)) { o.write(data); }
+                    where = "下载/孤星问道反馈/" + name;
+                } else {
+                    File dir = new File(getExternalFilesDir(null), "反馈"); dir.mkdirs();
+                    File f = new File(dir, name); try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(data); }
+                    where = f.getAbsolutePath();
+                }
+                if (uri != null) {
+                    final android.net.Uri u = uri;
+                    runOnUiThread(() -> { try {
+                        android.content.Intent it = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                        it.setType("text/html"); it.putExtra(android.content.Intent.EXTRA_STREAM, u);
+                        it.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(android.content.Intent.createChooser(it, "把反馈发出去"));
+                    } catch (Exception ignored) {} });
+                }
+                return where;
+            } catch (Exception e) { return ""; }
+        }
     }
 
     private void hideBars() {
