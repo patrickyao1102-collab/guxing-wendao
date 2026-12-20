@@ -33,7 +33,7 @@
   //   点招那一刻图没读完，这一招就不放起手、也不压喊话（不会再半路插进来）。
   const META = window.R1222QS_META || {}, NEED = NAMES.reduce((a, n) => a + Object.keys(META[n] || {}).length, 0);
   let IM = null, NOK = 0; const ok = () => !!IM && NEED > 0 && NOK >= NEED;
-  function load() { if (IM) return; IM = {}; NOK = 0; for (const n of NAMES) { IM[n] = {}; for (const i in (META[n] || {})) { const im = new Image(); im.onload = () => { NOK++; }; im.src = 'r1222qs/f/' + n + '/' + i + '.webp?v=4'; IM[n][i] = im; } } }
+  function load() { if (IM) return; IM = {}; NOK = 0; for (const n of NAMES) { IM[n] = {}; for (const i in (META[n] || {})) { const im = new Image(); im.onload = () => { NOK++; }; im.src = 'r1222qs/f/' + n + '/' + i + '.webp?v=5'; IM[n][i] = im; } } }
   function drop() { if (IM) { try { for (const n in IM) for (const i in IM[n]) window.R846Memory?.drop?.(IM[n][i]); } catch (e) {} } IM = null; NOK = 0; }
   try { window.R846Memory?.onBattleEnd?.(drop); } catch (e) {}
   const want = () => { try { const sk = (S.hero && S.hero.skills) || []; return sk.includes('tanlang') || sk.includes('jueying') || sk.includes('duopo'); } catch (e) { return false; } };

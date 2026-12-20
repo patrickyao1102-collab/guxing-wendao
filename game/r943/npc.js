@@ -53,7 +53,7 @@
         if (p[2] !== m || (world.actors || []).some(a => a._r943 === p[0])) continue;
         img(p[1] + '_idle'); img(p[1] + '_walk');
         const a = addActor('n_r943_' + p[1], p[3], p[4], p[0], '#cfd8ff');
-        a._r943 = p[0]; a.face = p[5]; a.npc = { name: p[0], talk: p[6] };
+        a._r943 = p[0]; a.face = p[5]; const P = p; a.npc = { name: p[0], mark: () => !!(window.R943Q && R943Q.mark(P[0])), talk: async () => { if (window.R943Q && await R943Q.talk(P[0])) return true; for (const l of P[6]) await say(P[0], l); } };
       }
     } catch (e) { console.warn('r943', e); }
     return result;
