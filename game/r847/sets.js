@@ -11,7 +11,7 @@ const uses={
   armor:'hide shike xuantu813',
   shoe:'wing yingpi shetui silk',
   acc:'yanjing jinsi yingya',
-  common:'wx_jin wx_mu wx_shui wx_huo wx_tu neidan xcsha jiapian tengpi yugu langpi shougu gupian tiejia xingjing songxin bhpo fhyu cyling bahua fcxiang ymzhu'
+  common:'wx_jin wx_mu wx_shui wx_huo wx_tu neidan xcsha jiapian tengpi yugu langpi shougu gupian tiejia xingjing songxin bhpo fhyu cyling bahua fcxiang ymzhu hzgen bhgu lnzhu chling'
 };
 // 作者 12-21：引魂境十套，每套一种核心料，只从万妖塔一至六层首领和主线、支线头目处得到。
 const CORE=[
