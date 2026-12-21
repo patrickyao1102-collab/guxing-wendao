@@ -111,6 +111,8 @@
       const st=R847.state(suit);
       M.set847={suit,st};
     }
+    // 作者 12-22：八卦打出的装备带卦——详情最底下列出穿戴者凑到了几卦、哪几档生效
+    try { const g = window.R847 && R847.guaOf(id); if (g) { const w = R847.wearer(id) || 'hero'; M.gua = { g, who: w, have: R847.guaHave(w) }; } } catch (e) {}
     // 6 说明
     let lore = ''; try { lore = it.lore467 !== undefined ? it.lore467 : it.desc; } catch (e) {}
     lore = String(lore || '').replace(/（需要[^）]*）/g, '').replace(/^【[^】]*】/, '').replace(/^买到手随机[^。]*。/, '').trim();
@@ -181,6 +183,11 @@
     // 套装
     if (M.set) { sec(); R.push({ h: 26, draw(x, y) { txt(M.set.n, x, y + 12, F(16, 700), COL.set); } });
       for (const l of wrapLines(M.set.t, w, F(16, 500))) R.push({ h: 23, draw(x, y) { txt(l, x, y + 11, F(16, 500), COL.set); } }); }
+    if (M.gua) { sec(); const G = M.gua, n = G.have.size, nm = G.who === 'hero' ? '叶孤星' : ((window.PARTY_DB || {})[G.who] || {}).name || '';
+      R.push({ h: 30, draw(x, y) { txt('八卦', x, y + 15, F(19, 700), COL.star); txt(nm + ' 已凑 ' + n + ' / 8 卦', x + w, y + 15, F(16, 600), COL.title, 'right'); } });
+      R.push({ h: 34, draw(x, y) { const r = 12; for (let i = 0; i < 8; i++) { ctx.save(); if (!G.have.has(i)) ctx.globalAlpha = .28; R847.guaSeal(i, x + r + 2 + i * (2 * r + 9), y + 16, r); ctx.restore(); } } });
+      for (const [need, text] of R847.GUA_TIERS) { const on = n >= need;
+        R.push({ h: 25, draw(x, y) { txt(need + ' 卦   ' + text, x, y + 12, F(16, 600), on ? COL.set : COL.dim); txt(on ? '已激活' : '未激活', x + w, y + 12, F(14, 600), on ? COL.up : COL.dim, 'right'); } }); } }
     // 12-19：非装备物品的「用途 / 学会什么」几行（r1219qrew/rewtip.js 给 M.extra）
     if (M.extra && M.extra.length) { sec(); for (const e of M.extra) { const fz = e.big ? 19 : 17; for (const l of wrapLines(e.t, w, F(fz, 600))) R.push({ h: fz + 8, draw(x, y) { txt(l, x, y + 12, F(fz, 600), e.col || COL.main); } }); } }
     // 6 说明

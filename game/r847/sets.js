@@ -98,6 +98,7 @@ function state(s){
 const levels=[4,4,5];   // 作者 12-21：套装只在 4 件、5 件触发（4 件得前两条，5 件得核心特效）
 function effects(who,fx){
   for(const s of sets)if(s.who===who)effects1(s,fx);
+  try{const g=guaFx(who);for(const k of ['crit','guard','cd'])if(g[k])fx[k]=(fx[k]||0)+g[k];}catch(e){}
 }
 function effects1(s,fx){
   const eq=GEAR5.eqOf(s.who);
@@ -213,17 +214,22 @@ function cel(im,n,cx,cy,size){
 }
 // x 是图标左缘。返回给装备名预留的宽度，资源首次解码时保持排版。
 function prefix(id,x,y,size){
-  if(!isIdiom(id))return 0;
-  const frame=order[Math.floor(performance.now()/75)%order.length];
-  cel(orbit,frame,x+size/2,y,size);
-  return size+Math.max(2,Math.round(size*.11));
+  let w=0;
+  if(isIdiom(id)){
+    const frame=order[Math.floor(performance.now()/75)%order.length];
+    cel(orbit,frame,x+size/2,y,size);
+    w=size+Math.max(2,Math.round(size*.11));
+  }
+  const g=guaOf(id);
+  if(g){const r=size*.36;g.forEach((v,i)=>guaSeal(v,x+w+r+i*(2*r+3),y,r));w+=sealW(id,size);}
+  return w;
 }
 function centerPrefix(id,cx,y,size,textWidth){
-  const left=cx-textWidth/2;
-  if(!isIdiom(id))return left;
-  const half=(size+Math.max(2,Math.round(size*.11)))/2;
-  prefix(id,left-half,y,size);
-  return left+half;
+  const idW=isIdiom(id)?size+Math.max(2,Math.round(size*.11)):0,pw=idW+sealW(id,size);
+  if(!pw)return cx-textWidth/2;
+  const left=cx-(textWidth+pw)/2;
+  prefix(id,left,y,size);
+  return left+pw;
 }
 function mark(x,y,r){
   const n=Math.min(15,Math.floor(performance.now()%1840/70));
@@ -284,10 +290,10 @@ function affinity(method,index,hour,mats,needs){
       if(v>top){top=v;suit=s;}
       return v;
     });
-    fit*=best/8;
-    // 核心料决定哪一套：这个部位能出的套里，核心件数最多的那套
+    // 作者 12-22：八卦不看阴阳了——成色只看五行合了几格（fit 照旧是五行命中率）。
+    // 套装随机，但放了哪套的核心料，那一套大概率（约七成）出；核心件数最多的那套为准
     let bc=0;for(const s of eligible){const c=mats.filter(m=>m===mat[s.core]).length;if(c>bc){bc=c;suit=s;}}
-    if(bc)var byCore=suit;
+    if(bc){const n=eligible.length;weights=eligible.map(s=>s===suit?(n>1?.7*(n-1)/.3:1):1);}
   }
   // 低契合区间只到五行水平。超过一半后逐步恢复高级词条与套装机会。
   const gain=Math.max(0,fit*2-1);
@@ -301,30 +307,83 @@ function affinity(method,index,hour,mats,needs){
     extra={spoon,handle,lianzhu:spoon===4&&handle===3};
   }
   // 八卦看「对宫」——乾坤、坎离、震巽、艮兑四对，一阴一阳才算调和；调和越多越容易出套装、成色越好。
-  else if(method===2){
-    const pairs=[[0,1],[4,5],[2,3],[6,7]];
-    const bal=pairs.filter(([i,j])=>mats[i].yin&&mats[j].yin&&mats[i].yin!==mats[j].yin).length;
-    sr=setRate*(1+.15*bal)*(bal===4?1.3:1);
-    if(bal===4)H+=1;
-    extra={bal};
-  }
+  else if(method===2){ if(fit>=1)H+=1; }   // 八格五行全合，白字再高一档
   return Object.assign({suit,phase,fit,gain,H,rate,setRate:method===2?100:sr,part,slot:part,el:suit.el,eligible,weights,byCore:typeof byCore!=='undefined'?byCore:null},extra);
 }
 // 套装先按每炉绝对概率抽取。余下炉次的成语权重已按剩余份额归一化。
 function draw(a){
-  // 作者 12-21：套装只能用八卦打造法、且放了珍稀材料才可能出。
-  // 作者 12-22：八卦专打套装——开炉必出；出哪一套由放进去的核心料决定（放了几种核心，按件数多的那套）
+  // 作者 12-22（卦象版）：八卦打造——放了核心料按 setP 出套装（引魂配料越多越稳），不成或没放核心就出成语装备；件件带卦。
   if(a.method===2){
-    const tier=3;
-    if(a.byCore)a.suit=a.byCore;
-    else if(a.weights){
-      let r=Math.random()*a.weights.reduce((v,n)=>v+n,0);
-      for(let i=0;i<a.eligible.length;i++)if((r-=a.weights[i])<=0){a.suit=a.eligible[i];break;}
+    const gua={gua:guaRoll(a.mats||[])};
+    if(a.suit&&Math.random()<(a.setP??1)){
+      if(a.weights){
+        let r=Math.random()*a.weights.reduce((v,n)=>v+n,0);
+        for(let i=0;i<a.eligible.length;i++)if((r-=a.weights[i])<=0){a.suit=a.eligible[i];break;}
+      }
+      return {base:family(a.suit,a.part,3).ids[2],suit:Object.assign({set847:a.suit.id,part847:a.part},gua)};
     }
-    return {base:family(a.suit,a.part,tier).ids[2],suit:{set847:a.suit.id,part847:a.part}};
+    const base=idiomPick(a.part,a.idiomTier||3,a.el);
+    if(base)return {base,suit:gua};
+    return {base:CR.roll(a),suit:gua};
   }
   return {base:CR.roll(a),suit:null};
 }
+// ===== 卦象（作者 12-22）：卦只跟装备挂钩。名字前一个小圆章写卦字；身上凑到 4 卦起有属性，逐档叠加，和套装属性一起算。
+const GUA_N=Array.from('乾坤震巽坎离艮兑'),GUA_YANG=[1,0,1,0,1,0,1,0],GUA_EL=['jin','tu','mu','mu','shui','huo','tu','jin'];
+const GUA_COL={jin:'#e8c24a',mu:'#5fc45c',shui:'#4f9bff',huo:'#f0553f',tu:'#b98a55'};
+// 隐藏规则：基础 乾坤 5、其余 15；刚料（攻击料）多 → 阳卦 ×1.5，柔料多 → 阴卦 ×1.5；每格五行 +3 给对应的卦；乾坤最多 12。
+function guaRoll(mats){
+  const w=[5,5,15,15,15,15,15,15],cl=mats.filter(m=>m&&m.c);
+  const W=cl.filter(m=>m.c==='W').length,A=cl.length-W;
+  for(let i=0;i<8;i++){
+    if(W>A&&GUA_YANG[i])w[i]*=1.5;
+    if(A>W&&!GUA_YANG[i])w[i]*=1.5;
+    for(const m of mats)if(m&&m.wx===GUA_EL[i])w[i]+=3;
+  }
+  w[0]=Math.min(12,w[0]);w[1]=Math.min(12,w[1]);
+  const n=Math.random()<.3?2:1,out=[];
+  for(let k=0;k<n;k++){
+    let r=Math.random()*w.reduce((v,x,i)=>v+(out.includes(i)?0:x),0);
+    for(let i=0;i<8;i++){if(out.includes(i))continue;if((r-=w[i])<=0){out.push(i);break;}}
+  }
+  return out.sort((x,y)=>x-y);
+}
+function idiomPick(slot,tier,el){
+  const els=el?[el]:['jin','mu','shui','huo','tu'];
+  const cand=[];
+  for(const e of els){
+    const list=tier===3?R831Gear.soul(slot,e):(CR.POOL[slot]?.[tier]?.[e]||[]);
+    for(const id of list)if(ITEM_DB[id]&&GEAR6.rankOf(id)===3&&!GEAR5.setOfItem(id)&&!GEAR6.NO_FORGE?.[id]&&ITEM_DB[id].wtype!=='di')cand.push(id);
+  }
+  return cand.length?cand[Math.floor(Math.random()*cand.length)]:null;
+}
+const guaOf=id=>{const g=S.hero?.fg?.[id]?.gua;return Array.isArray(g)&&g.length?g:null;};
+const GUA_TIERS=[[4,'气血 +10%',{hpP:.10}],[5,'攻击、防御 +10%',{atkP:.10,defP:.10}],[6,'暴击 +10%，减伤 +5%',{crit:.10,guard:.05}],
+  [7,'全属性 +6%',{allP:.06}],[8,'八卦归一 · 暴击伤害 +20%，开场得一层护盾',{cd:.20,shield847:1}]];
+function guaHave(who){
+  const eq=GEAR5.eqOf(who)||{},have=new Set();
+  for(const sl of slots)for(const g of guaOf(eq[sl])||[])have.add(g);
+  return have;
+}
+function guaFx(who){
+  const n=guaHave(who).size,fx={};
+  for(const [need,,e] of GUA_TIERS)if(n>=need)for(const k in e)fx[k]=(fx[k]||0)+e[k];
+  return fx;
+}
+function wearer(id){
+  if(!id)return null;
+  if(Object.values(S.hero?.equip||{}).includes(id))return 'hero';
+  for(const [w,e] of Object.entries(S.allyEq||{}))if(e&&Object.values(e).includes(id))return w;
+  return null;
+}
+function guaSeal(g,cx,cy,r){
+  const c=GUA_COL[GUA_EL[g]];
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fillStyle=c;ctx.fill();
+  ctx.lineWidth=Math.max(1,r*.12);ctx.strokeStyle='rgba(255,246,220,.85)';ctx.stroke();
+  ctx.font='700 '+Math.round(r*1.3)+'px '+(window.R386_KIT?R386_KIT.KAI():'serif');ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='#fffaf0';ctx.fillText(GUA_N[g],cx,cy+r*.06);ctx.restore();
+}
+function sealW(id,size){const g=guaOf(id);if(!g)return 0;const r=size*.36;return g.length*(2*r+3)+3;}
 function lines(base,a,n,pref,t){
   const seven=a.method===1,h=Math.max(0,a.H||0),phase=a.phase||0;
   const route=G.routeOf(base,a.el),special=route.keys.filter(k=>G.FORGE_ONLY.includes(k));
@@ -444,6 +503,23 @@ setInterval(()=>{try{
   R854.clear=function(n){const r=old.apply(this,arguments);try{coreDrop(n)}catch(e){console.warn('R847 core',e)}return r;};
   R854.clear.r847=1;
 })();
+// 卦象：气血 / 攻防 / 全属性百分比在开战时加到这一场的人身上；八卦归一开场一层护盾。收场前把多给的气血上限退回去。
+if(typeof startBattle==='function')startBattle=(orig=>function(){
+  const r=orig.apply(this,arguments);
+  try{const b=battle;for(const u of (b&&b.heroes)||[]){
+    const g=guaFx(u.ally||'hero');if(!Object.keys(g).length)continue;
+    const hp=(g.hpP||0)+(g.allP||0),ad=(g.atkP||0)+(g.allP||0),all=g.allP||0;
+    if(hp){const d=Math.round(u.maxhp*hp);u.maxhp+=d;u.hp+=d;u._gua847=d;}
+    if(ad){u.atk=Math.round(u.atk*(1+ad));u.def=Math.round(u.def*(1+ad));}
+    if(all&&u.spd)u.spd=Math.round(u.spd*(1+all));
+    if(g.shield847){u.shield=u.shieldMax=Math.round(u.maxhp*.15);}
+  }}catch(e){console.warn('R847 gua',e);}
+  return r;
+})(startBattle);
+if(typeof endBattle==='function')endBattle=(orig=>function(){
+  try{for(const u of (battle&&battle.heroes)||[])if(u._gua847){u.maxhp-=u._gua847;u.hp=Math.min(u.hp,u.maxhp);u._gua847=0;}}catch(e){}
+  return orig.apply(this,arguments);
+})(endBattle);
 const coreSrc=s=>{const i=FLOOR_CORES.findIndex(c=>c&&c.includes(s.core));return i>0?'万妖塔'+'一二三四五六'[i-1]+'层':'';};
-window.R847={give,YW_MORE,coreDrop,coreSrc,CORE,xianOn,sets,byWho,parts,slots,titles,accepts,usage,affinity,levels,of,state,effects,stamp,tile,pool,draw,lines,suffix,isIdiom,prefix,centerPrefix,wheelOn,uncrown};
+window.R847={guaRoll,guaOf,guaHave,guaFx,GUA_N,GUA_EL,GUA_COL,GUA_TIERS,guaSeal,wearer,idiomPick,give,YW_MORE,coreDrop,coreSrc,CORE,xianOn,sets,byWho,parts,slots,titles,accepts,usage,affinity,levels,of,state,effects,stamp,tile,pool,draw,lines,suffix,isIdiom,prefix,centerPrefix,wheelOn,uncrown};
 })();

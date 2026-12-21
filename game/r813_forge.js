@@ -6,7 +6,7 @@
   const methods=[
     {n:5,min:3},
     {n:7,min:5,floor:1,id:'f_qixing813',desc:'七星连珠，五行相生；星位合得越多，成器越好。'},
-    {n:8,min:6,floor:4,id:'f_bagua813',desc:'八方运转，阴阳成象；放入珍稀材料，或得专属套装。'}
+    {n:8,min:6,floor:4,id:'f_bagua813',desc:'八方运转，卦象自成；最低出成语装备，放入首领核心料必出专属套装，件件带卦。'}
   ];
   const known=i=>i===0 || !!S.flags?.[methods[i]?.id];
   const scroll=id=>methods.findIndex(m=>m.id && m.id===id);
@@ -17,6 +17,7 @@
   }
   function award(n) {
     const m=methods.find(a=>a.floor===n);
+    if (m===methods[1]) return;   // 作者 12-22：七星打造先拿掉（以后改去炼丹），卷轴不再掉
     if (!m || !m.id || !S.flags['tw_clear_'+n] || S.flags[m.id] || itemCount(m.id)) return;
     addItem(m.id,1);
     return m.id;
@@ -95,9 +96,6 @@
     a.edges=m===1?edges7:[0,4,6,2,3,5,1,7].map((v,k,r)=>[v,r[(k+1)%8]]);   // 八卦按盘上相邻顺序连
     const ids=slots.filter(Boolean).map(idOf);
     if(ids.some(id=>!R847.accepts(id,index)))return fail('请使用所选部位的材料');
-    // 作者 12-22：八卦只打套装——只收珍稀料（金边发光），且至少放一件套装核心料，核心料决定出哪一套
-    if(m===2&&ids.some(id=>!(MAT[id]&&MAT[id].g>=3)))return fail('八卦只收珍稀材料（金边发光）');
-    if(m===2&&!ids.some(id=>R847.sets.some(s=>s.core===id)))return fail('至少放一件套装核心料（万妖塔首领掉）');
     // R852 · 七星最少 5 份、八卦最少 6 份即可开炉。空位按位置留空，不算相生，也不算阴阳。
     if(a.n<rule.min)return fail('至少 '+rule.min+' 份材料，还差 '+(rule.min-a.n)+' 份');
     const EMPTY={c:null,wx:null,g:0,yin:null};
@@ -108,10 +106,26 @@
     const cands=R847.pool(slot,el,p2,rare,rate*100/Math.max(1,100-plan.setRate),H,suit.who);
     const fee=rare?CR.FEE[3]:Math.round((CR.FEE[1]+(CR.FEE[2]-CR.FEE[1])*p2)/10)*10;
     const pSock=.20+.1*Math.min(1,fit*2)+gain*(m===1?.02+.04*phase:.52)+(plan.lianzhu?.35:0)+(plan.bal===4?.1:0);   // 七星连珠、八卦四宫调和多开窍
+    if(m===2){
+      // 作者 12-22（卦象版）：有核心料 → 出套装，概率看配料里引魂料占几成（全是引魂料必出，全是凝丹料约三成）；
+      //   不成 / 没核心 → 成语装备（档次看料的多数）。出哪一套：核心件数最多那套，1 份约六成、2 份约八成五。
+      const isCore=id=>R847.sets.some(s=>s.core===id);
+      const coreIds=ids.filter(isCore),others=ids.filter(id=>!isCore(id)).map(id=>MAT[id]);
+      const n3=others.filter(v=>v.g>=3).length,n2=others.filter(v=>v.g>=2).length,frac=others.length?n3/others.length:1;
+      let suit=null,bc=0;
+      for(const s of plan.eligible){const c=coreIds.filter(id=>id===s.core).length;if(c>bc){bc=c;suit=s;}}
+      const share=bc>=2?.85:.6,ne=plan.eligible.length;
+      const weights=suit?plan.eligible.map(s=>s===suit?(ne>1?share*(ne-1)/(1-share):1):1):null;
+      const cnt={};for(const v of mats)if(v.wx)cnt[v.wx]=(cnt[v.wx]||0)+1;
+      const el=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0]||plan.el;
+      const setP=suit?Math.min(1,.3+.7*frac):0,idiomTier=coreIds.length||n3*2>=others.length?3:n2*2>=others.length?2:1;
+      return Object.assign(a,plan,{ok:true,kind:'mix',cands:[],rare:idiomTier===3,p2,tier:idiomTier,mats,
+        suit,weights,setP,idiomTier,el,fee:(CR.FEE[idiomTier]||800)+600,pSub:CR.ROLL(H)[2],pSock});
+    }
     return Object.assign(a,plan,{ok:true,kind:'mix',cands,rare,p2,tier:rare?3:p2>=.5?2:1,
       fee:fee+(m===1?400:600),pSub:CR.ROLL(H)[2],pSock});
   }
-  const tab=i=>({x:444+140*i,y:119,w:136,h:40});
+  const tab=i=>({x:514+140*i,y:119,w:136,h:40}),TABS=[[0,0],[1,2]];
   const opt=i=>({x:895+i*64,y:253,w:60,h:39});
   const page=i=>({x:1051+i*81,y:143,w:77,h:36});
   const cycle=i=>({x:900+i*244,y:312,w:64,h:38});
@@ -143,9 +157,9 @@
        [1100,4,'斗柄三星（玉衡·开阳·摇光）\n放对越多，副属性越多、越好'],[1100,5],[1600,6],
        [3600,null,'七星全合 → 七星连珠：多开孔、多一条词条。\n相邻两星五行相生，会亮起绿色箭头。'],
        [3200,null,'轮到你了：先点星位，再点下方材料放进去。\n右上「？」可以再看一遍。']],
-    2:[[3600,null,'八卦打造法专门打套装：只收珍稀材料，开炉必出套装。\n放进哪一套的核心料，就出哪一套。'],
-       [1700,[0,1],'对宫（乾—坤、坎—离、震—巽、艮—兑）\n一阴一阳，金线相连 ＝ 调和'],[1700,[4,5]],[1700,[2,3]],[2000,[6,7]],
-       [3600,null,'五行对上变绿「合」，对宫一阴一阳＝调和。\n合得越多、调和越多，套装白字和词条越好。'],
+    2:[[3600,null,'八卦打造法：最低出成语装备，\n放进首领核心料必出专属套装，件件带卦。'],
+       [1700,[0,1],'右边图鉴给了每套的配方，照着放就行'],[1700,[4,5]],[1700,[2,3]],[2000,[6,7]],
+       [3600,null,'身上装备凑到的卦越多越强：四卦起有属性，八卦归一最强。\n配料换一换，出的卦也不同——自己去摸索。'],
        [3200,null,'轮到你了：先点卦位，再点下方材料放进去。\n右上「？」可以再看一遍。']]};
   function tutStart(m){
     if(TUT)tutEnd(true);
@@ -154,7 +168,7 @@
   }
   function tutEnd(restore){
     if(!TUT)return;
-    S.flags['f_tut813_'+TUT.m]=1;
+    S.flags['f_tut813_'+(TUT.m===2?'2g':TUT.m)]=1;
     if(restore!==false){u.slots=TUT.save;u.target=TUT.target;}
     TUT=null;
   }
@@ -166,8 +180,8 @@
     for(const [d,slot,c] of steps){
       if(c)cap=c;
       if(slot!=null)for(const i of [].concat(slot)){
-        const yin=TUT.m===2?(Array.isArray(slot)&&slot[1]===i?'阴':'阳'):null;
-        fill[i]={id:pickMat(needs[TUT.m][i],yin),demo:1};
+        if(TUT.m===2){const st=R847.sets[u.guide]||R847.sets[0],list=[st.core,st.core,...recipe(st,u.part)];fill[i]={id:list[i]||list[2],demo:1};}   // 作者 12-22：演示照图鉴配方放
+        else fill[i]={id:pickMat(needs[TUT.m][i],null),demo:1};
       }
       if(t<d){u.slots=fill;return cap;}
       t-=d;
@@ -190,8 +204,8 @@
   function board(now,a){
     const cap=tutTick();
     const m=u.method,hot=hover && at(m,hover);
-    for(let i=0;i<3;i++){
-      const r=tab(i),lock=!known(i);
+    for(const [k,i] of TABS){   // 作者 12-22：只剩五行、八卦两种
+      const r=tab(k),lock=!known(i);
       D(i===m?'category_s':'category_n',r.x,r.y,r.w,r.h);
       center(names[i]+'打造法',r.y+21,17,i===m?C.gold2:lock?C.sub:C.text,r.x+(lock?79:68));
       if(lock){
@@ -218,7 +232,7 @@
       const art=R948[m===1?'qixing':'bagua'];
       try{ctx.drawImage(art,652-BD/2,358-BD/2,BD,BD);}catch(e){}
       // 作者 12-21：放对要有提示。两头都合位、且五行相生的连线亮绿，并画一个流动的箭头指向「生」的一方。
-      const ok=i=>{const v=u.slots[i];return !!v&&elOf(v)===needs[m][i];};
+      const ok=i=>{const v=u.slots[i];return m!==2&&!!v&&elOf(v)===needs[m][i];};   // 作者 12-22：八卦的规则都藏起来，盘上不提示
       for(const [i,j,rel] of a.edges){
         const ei=elOf(u.slots[i]),ej=elOf(u.slots[j]);
         const sheng=ok(i)&&ok(j)&&(WX5.SHENG[ei]===ej||WX5.SHENG[ej]===ei);
@@ -235,13 +249,8 @@
       const hit=Array.from({length:methods[m].n},(_,i)=>i).filter(ok).length;
       const want=m===2?R847.sets[u.guide]:null;
       if(m===2){
-        const yy=want?'　·　阴阳 '+Array.from({length:8},(_,i)=>i).filter(i=>u.slots[i]&&MAT[idOf(u.slots[i])].yin===want.pattern[i]).length+' / 8':'';
-        const pairs=[[0,1],[4,5],[2,3],[6,7]],yinOf=i=>u.slots[i]&&MAT[idOf(u.slots[i])].yin;
-        let bal=0;
-        for(const [i,j] of pairs){const yi=yinOf(i),yj=yinOf(j);if(!yi||!yj)continue;const okp=yi!==yj;if(okp)bal++;
-          const p=seat(m,i),q=seat(m,j),lerp=t=>p.map((x,k)=>x+(q[k]-x)*t);ctx.save();ctx.setLineDash([6,7]);
-          line(lerp(.2),lerp(.8),okp?'#ffd98aaa':'#ff8a8a55',okp?2.5:1.5);ctx.restore();}   // 对宫：一阴一阳金线相连，同阴同阳红淡线
-        center('合 '+hit+' / 8'+yy+'　·　调和 '+bal+' / 4',614,16,hit?'#7dffb0':C.gold2);
+        // 作者 12-22：八卦去掉阴阳和对宫调和——只看五行合了几格（合得越多成色越好）
+        center(a.ok?'放料已足 · 开炉看卦象':'至少放 6 份材料 · 照配方放必出套装',614,16,a.ok?'#7dffb0':C.gold2);
       }else{
         const sp=[0,1,2,3].filter(ok).length,hd=[4,5,6].filter(ok).length;
         center(sp===4&&hd===3?'七星连珠！':'斗勺 '+sp+' / 4（定白字）　·　斗柄 '+hd+' / 3（定词条）',614,16,sp===4&&hd===3?'#ffe08a':hit?'#7dffb0':C.sub);
@@ -255,8 +264,7 @@
           if(good){ctx.save();ctx.shadowColor='#62f09a';ctx.shadowBlur=8;center('合',y+17,15,'#7dffb0',x+21);ctx.restore();}}
         else{
           // 空格：淡淡显示这一格要的五行；八卦再标出所选套装要的阴阳
-          ctx.save();ctx.globalAlpha=.75;WX5.emblem(needs[m][i],x,y-(m===2?6:0),13,1);ctx.restore();
-          if(want)center(want.pattern[i],y+17,14,tint(want.pattern[i]),x);
+          if(m!==2){ctx.save();ctx.globalAlpha=.75;WX5.emblem(needs[m][i],x,y,13,1);ctx.restore();}
         }
         if(v||m===1);
         else if(false)for(let j=0;j<3;j++){
@@ -264,7 +272,6 @@
           if(bits[i]&(1<<j))line([x-16,z],[x+16,z],color,4);
           else for(const s of [-1,1])line([x+s*3,z],[x+s*16,z],color,4);
         }
-        if(m===2&&v)center(MAT[v.id].yin,y-18,15,want&&MAT[v.id].yin===want.pattern[i]?'#7dffb0':tint(MAT[v.id].yin),x-20);
         ctx.fillStyle='#0b1a24ee';ctx.fillRect(x-37,y+29,74,23);
         center((m===1?stars:trigrams)[i],y+41,16,color,x);
       }
@@ -301,7 +308,7 @@
       return;
     }
     center(star?'北斗七星':'八卦定象',165,25,C.gold2,x);
-    center(star?'七星连珠，五行相生':'八方运转，阴阳成象',205,17,C.text,x);
+    center(star?'七星连珠，五行相生':'八方运转，卦象自成',205,17,C.text,x);
     center('选择锻造部位',233,15,C.sub,x);
     R847.titles.forEach((name,i)=>{
       const r=opt(i),on=u.part===i;
@@ -323,11 +330,25 @@
       const s=R847.sets[u.guide];
       for(let i=0;i<5;i++)R847.tile(s,i,932+i*61,396,25);
       // 作者 12-21：图鉴写明要放什么料。五行对上、阴阳纹样摆得越贴，越容易出这一套。
-      center('核心 '+ITEM_DB[s.core].name+'×2（'+R847.coreSrc(s)+'）',441,14,C.gold2,x);
-      center('放入核心料就出这一套 · 对宫调和越多成色越好',461,13,C.sub,x);
+      // 作者 12-22：每套只公开一张中性配方（刚柔各半、五行匀开）；别的配方玩家自己摸
+      center('配方：'+ITEM_DB[s.core].name+'×2（'+R847.coreSrc(s)+'）',441,14,C.gold2,x);
+      center(recipe(s,u.part).map(id=>ITEM_DB[id].name).join('、'),461,13,C.text,x);
       report(s,490);
-      center('珍稀料至少 6 份 · 必出套装 · 另收 600 灵石',657,14,C.sub,x);
+      center('此套亦可由他料合成，自行摸索 · 另收 600 灵石',657,14,C.sub,x);
     }
+  }
+  // 中性配方：所选部位能用的引魂料，刚三柔三，尽量五行不重样
+  const RCP={};
+  function recipe(s,part){
+    const key=s.id+'|'+part;if(RCP[key])return RCP[key];
+    const ok=Object.keys(MAT).filter(id=>ITEM_DB[id]&&MAT[id].g>=3&&MAT[id].c&&R847.accepts(id,part)&&!R847.sets.some(t=>t.core===id));
+    const out=[];
+    for(const c of ['W','A']){const used=new Set();
+      for(const id of ok)if(MAT[id].c===c&&!used.has(MAT[id].wx)&&out.filter(v=>MAT[v].c===c).length<3){out.push(id);used.add(MAT[id].wx);}
+      for(const id of ok)if(MAT[id].c===c&&!out.includes(id)&&out.filter(v=>MAT[v].c===c).length<3)out.push(id);}
+    for(const id of ok)if(out.length<6&&!out.includes(id))out.push(id);
+    while(out.length<6&&out.length)out.push(out[out.length%Math.max(1,out.length)]);
+    return RCP[key]=out.slice(0,6);
   }
   const catalog=()=>Object.keys(MAT).sort((a,b)=>WX5.ORDER.indexOf(MAT[a].wx)-WX5.ORDER.indexOf(MAT[b].wx));
   function pager(){
@@ -352,11 +373,11 @@
     const m=u.method;
     if(TUT){if(inR(p,SKIP)){tutEnd();K.snd('ui_click');}return true;}   // 演示中只认「跳过」
     if(m&&!u.res&&inR(p,HELP)){tutStart(m);K.snd('ui_click');return true;}
-    for(let i=0;i<3;i++)if(inR(p,tab(i))){
+    for(const [k,i] of TABS)if(inR(p,tab(k))){
       if(!known(i)){
         u.arm=null;
         K.speak(K.have(methods[i].id)?'行囊已有卷轴，使用后即可学习。':floorName(i)+'掉落「'+names[i]+'打造法卷轴」');
-      }else if(i!==m){reset(i);if(i&&!S.flags['f_tut813_'+i])tutStart(i);}
+      }else if(i!==m){reset(i);if(i&&!S.flags['f_tut813_'+(i===2?'2g':i)])tutStart(i);}
       K.snd('ui_click');return true;
     }
     if(!m){
@@ -387,7 +408,6 @@
   }
   function position(id){
     if(u.method&&!R847.accepts(id,u.part))return -1;
-    if(u.method===2&&!(MAT[id]&&MAT[id].g>=3)){K.speak('八卦只收珍稀材料（金边发光的那种）。');return -1;}
     const i=u.target??u.slots.findIndex(q=>!q);
     if(i<0)K.speak('阵盘已满，点一下盘中材料选中，再点一次取回。');
     return i;
