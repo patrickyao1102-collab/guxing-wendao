@@ -23,10 +23,10 @@
   ];
   // 12-22 作者：龙袍「东宫御龙」进衣柜（Codex R938 立绘 + 战斗三姿势，行走 walk8/yegx_w5_d25）。先只进测试版
   if (!window.GX_RELEASE) OUTFITS.push({ id: 'd25', name: '东宫御龙', desc: '明黄龙纹袍、金冠束发',
-    img: { b_yegx: 'r938/b_yegx_d25.webp', b_yegx_atk: 'r938/b_yegx_d25_atk.webp', b_yegx_cast: 'r938/b_yegx_d25_cast.webp' }, portrait: 'r938/p_yegx_d25.webp?v=3' });
+    img: { b_yegx: 'r938/b_yegx_d25.webp', b_yegx_atk: 'r938/b_yegx_d25_atk.webp', b_yegx_cast: 'r938/b_yegx_d25_cast.webp' }, portrait: 'r938/p_yegx_d25.webp?v=4' });
   // 12-22 作者：另外七套（Codex R952 立绘 + 战斗三姿势，行走 walk8/yegx_w5_dNN）。先只进测试版
   if (!window.GX_RELEASE) for (const [n, name, desc] of [['18', '沙月', '金沙轻纱、长袖垂地'], ['20', '听潮', '素白长衫、浪纹衣摆'], ['21', '雨尽', '墨灰叠纱、烟雨层摆'], ['22', '夜阙', '玄黑劲装、暗纹束腰'], ['23', '金乌', '明黄羽袖、金乌纹饰'], ['24', '流云天章', '月白云纹、金线天章'], ['26', '天翎', '白羽双翼、霜蓝长袍']])
-    OUTFITS.push({ id: 'd' + n, name, desc, img: { b_yegx: 'r952/b_yegx_d' + n + '.webp', b_yegx_atk: 'r952/b_yegx_d' + n + '_atk.webp', b_yegx_cast: 'r952/b_yegx_d' + n + '_cast.webp' }, portrait: 'r952/p_yegx_d' + n + '.webp?v=2' });
+    OUTFITS.push({ id: 'd' + n, name, desc, img: { b_yegx: 'r952/b_yegx_d' + n + '.webp', b_yegx_atk: 'r952/b_yegx_d' + n + '_atk.webp', b_yegx_cast: 'r952/b_yegx_d' + n + '_cast.webp' }, portrait: 'r952/p_yegx_d' + n + '.webp?v=3' });
   const ORIG = {}, LOADED = {};
   const load = (k, s) => new Promise(r => { if (LOADED[s]) return r(LOADED[s]); const im = new Image(); im.onload = () => { LOADED[s] = im; r(im); }; im.onerror = () => r(null); im.src = s; });
   let cur = 'baipao'; try { cur = localStorage.getItem('yegx_outfit') || 'baipao'; } catch (e) {}
