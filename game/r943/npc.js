@@ -59,5 +59,8 @@
     return result;
   };
   try { R846Memory.onLeave(() => { R846Memory.purge(IM); for (const k in OK) delete OK[k]; }); } catch (e) {}
+  // 对话立绘（R943e，781×900，和主角立绘同规格）：一说话就有立绘；「周砚·便服」「柳青青·便服」留给约会剧情用
+  const POR = { 李木: 'limu', 许大勺: 'xudashao', 温念: 'wennian', 周砚: 'zhouyan', 柳青青: 'liuqingqing', 唐小桃: 'tangxiaotao', 纪霜: 'jishuang', 陆沉舟: 'luchenzhou', '周砚·便服': 'zhouyan_bianfu', '柳青青·便服': 'liuqingqing_bianfu' };
+  try { for (const [n, id] of Object.entries(POR)) { const key = 'p_r943_' + id; Object.defineProperty(IMG, key, { configurable: true, get() { const im = img('p/' + id); return im || undefined; } }); SPEAKERS[n] = Object.assign({}, SPEAKERS[n] || {}, { p: key, name: n.split('·')[0] }); } } catch (e) { console.warn('r943 portraits', e); }
   window.R943NPC = { PEOPLE };
 })();
