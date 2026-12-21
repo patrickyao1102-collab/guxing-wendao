@@ -9,7 +9,7 @@
     heiyao: ['yegx_w5_heiyao', 'dd079c113bc2776825f96148be355185'],
     jiaoling: ['yegx_w5_jiaoling', '2cdfe941cf6d1ff0475e81f67a528807'], guxing: ['yegx_w5_guxing', '0b44fe1458b78416549740d708403c97'], tianjian: ['yegx_w5_tianjian', '0a1e05eb218f471964f1e0a1480f30c2'], d25: ['yegx_w5_d25', ''], d18: ['yegx_w5_d18', ''], d20: ['yegx_w5_d20', ''], d21: ['yegx_w5_d21', ''], d22: ['yegx_w5_d22', ''], d23: ['yegx_w5_d23', ''], d24: ['yegx_w5_d24', ''], d26: ['yegx_w5_d26', ''] };   // 12-22 东宫御龙（测试版）
   const PICS = {};
-  const pic = k => { if (!PICS[k]) { const m = new Image(); m.ok = false; m.onload = () => { m.ok = true; }; m.src = LOC ? 'walk8/' + SHEETS[k][0] + '.webp' : '/_blob/' + SHEETS[k][1]; PICS[k] = m; } return PICS[k]; };
+  const pic = k => { if (!PICS[k]) { const m = new Image(); m.ok = false; m.onload = () => { m.ok = true; }; m.src = LOC ? 'walk8/' + SHEETS[k][0] + '.webp?v=957' : '/_blob/' + SHEETS[k][1]; PICS[k] = m; } return PICS[k]; };
   const im0 = pic('orig'); let ok = false; im0.addEventListener('load', () => { ok = true; });
   // R771 本机试走。仅替换白袍的八向贴图，保留原八向和更早的 WalkLab 开关。
   const localMap = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || location.protocol === 'file:';
