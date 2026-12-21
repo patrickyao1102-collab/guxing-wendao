@@ -54,7 +54,7 @@
     const advanced=byLine&&UI.tab===0&&UI.method;
     const visible=id=>{
       const m=MAT[id];
-      if(advanced)return R847.accepts(id,UI.part)&&[true,m.part847!=='common',m.part847==='common',m.g===3][UI.mf];
+      if(advanced)return R847.accepts(id,UI.part)&&(UI.method!==2||m.g>=3)&&[true,m.part847!=='common',m.part847==='common',m.g===3][UI.mf];   // 12-22：八卦只列珍稀料
       return !UI.mf||(UI.mf===1&&m.c==='W')||(UI.mf===2&&m.c==='A')||(UI.mf===3&&!m.c);
     };
     const ids = Object.keys(MAT).filter(id => have(id)>0&&(!only||only(id))&&visible(id))

@@ -285,6 +285,9 @@ function affinity(method,index,hour,mats,needs){
       return v;
     });
     fit*=best/8;
+    // 核心料决定哪一套：这个部位能出的套里，核心件数最多的那套
+    let bc=0;for(const s of eligible){const c=mats.filter(m=>m===mat[s.core]).length;if(c>bc){bc=c;suit=s;}}
+    if(bc)var byCore=suit;
   }
   // 低契合区间只到五行水平。超过一半后逐步恢复高级词条与套装机会。
   const gain=Math.max(0,fit*2-1);
@@ -305,14 +308,16 @@ function affinity(method,index,hour,mats,needs){
     if(bal===4)H+=1;
     extra={bal};
   }
-  return Object.assign({suit,phase,fit,gain,H,rate,setRate:sr,part,slot:part,el:suit.el,eligible,weights},extra);
+  return Object.assign({suit,phase,fit,gain,H,rate,setRate:method===2?100:sr,part,slot:part,el:suit.el,eligible,weights,byCore:typeof byCore!=='undefined'?byCore:null},extra);
 }
 // 套装先按每炉绝对概率抽取。余下炉次的成语权重已按剩余份额归一化。
 function draw(a){
   // 作者 12-21：套装只能用八卦打造法、且放了珍稀材料才可能出。
-  if(a.method===2&&a.rare&&a.setRate>0&&Math.random()*100<a.setRate){
+  // 作者 12-22：八卦专打套装——开炉必出；出哪一套由放进去的核心料决定（放了几种核心，按件数多的那套）
+  if(a.method===2){
     const tier=3;
-    if(a.weights){   // 开炉时才按权重抽具体哪一套
+    if(a.byCore)a.suit=a.byCore;
+    else if(a.weights){
       let r=Math.random()*a.weights.reduce((v,n)=>v+n,0);
       for(let i=0;i<a.eligible.length;i++)if((r-=a.weights[i])<=0){a.suit=a.eligible[i];break;}
     }

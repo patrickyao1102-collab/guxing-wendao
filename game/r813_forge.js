@@ -95,6 +95,9 @@
     a.edges=m===1?edges7:[0,4,6,2,3,5,1,7].map((v,k,r)=>[v,r[(k+1)%8]]);   // 八卦按盘上相邻顺序连
     const ids=slots.filter(Boolean).map(idOf);
     if(ids.some(id=>!R847.accepts(id,index)))return fail('请使用所选部位的材料');
+    // 作者 12-22：八卦只打套装——只收珍稀料（金边发光），且至少放一件套装核心料，核心料决定出哪一套
+    if(m===2&&ids.some(id=>!(MAT[id]&&MAT[id].g>=3)))return fail('八卦只收珍稀材料（金边发光）');
+    if(m===2&&!ids.some(id=>R847.sets.some(s=>s.core===id)))return fail('至少放一件套装核心料（万妖塔首领掉）');
     // R852 · 七星最少 5 份、八卦最少 6 份即可开炉。空位按位置留空，不算相生，也不算阴阳。
     if(a.n<rule.min)return fail('至少 '+rule.min+' 份材料，还差 '+(rule.min-a.n)+' 份');
     const EMPTY={c:null,wx:null,g:0,yin:null};
@@ -102,7 +105,7 @@
     const plan=R847.affinity(m,index,m===1?hour():0,mats,needs[m]);
     const {slot,el,suit,rate,H,gain,fit,phase}=plan;
     const rare=mats.some(v=>v.g>=3),p2=cl.length?cl.filter(v=>v.g>=2).length/cl.length:0;
-    const cands=R847.pool(slot,el,p2,rare,rate*100/(100-plan.setRate),H,suit.who);
+    const cands=R847.pool(slot,el,p2,rare,rate*100/Math.max(1,100-plan.setRate),H,suit.who);
     const fee=rare?CR.FEE[3]:Math.round((CR.FEE[1]+(CR.FEE[2]-CR.FEE[1])*p2)/10)*10;
     const pSock=.20+.1*Math.min(1,fit*2)+gain*(m===1?.02+.04*phase:.52)+(plan.lianzhu?.35:0)+(plan.bal===4?.1:0);   // 七星连珠、八卦四宫调和多开窍
     return Object.assign(a,plan,{ok:true,kind:'mix',cands,rare,p2,tier:rare?3:p2>=.5?2:1,
@@ -140,9 +143,9 @@
        [1100,4,'斗柄三星（玉衡·开阳·摇光）\n放对越多，副属性越多、越好'],[1100,5],[1600,6],
        [3600,null,'七星全合 → 七星连珠：多开孔、多一条词条。\n相邻两星五行相生，会亮起绿色箭头。'],
        [3200,null,'轮到你了：先点星位，再点下方材料放进去。\n右上「？」可以再看一遍。']],
-    2:[[3200,null,'八卦打造法：八个卦位既看五行，也看阴阳。\n只有八卦能打出套装。'],
+    2:[[3600,null,'八卦打造法专门打套装：只收珍稀材料，开炉必出套装。\n放进哪一套的核心料，就出哪一套。'],
        [1700,[0,1],'对宫（乾—坤、坎—离、震—巽、艮—兑）\n一阴一阳，金线相连 ＝ 调和'],[1700,[4,5]],[1700,[2,3]],[2000,[6,7]],
-       [3600,null,'四宫全调和：出套装的几率和成色都大增。\n上方翻套装图鉴，可看那一套每格要阴还是阳。'],
+       [3600,null,'五行对上变绿「合」，对宫一阴一阳＝调和。\n合得越多、调和越多，套装白字和词条越好。'],
        [3200,null,'轮到你了：先点卦位，再点下方材料放进去。\n右上「？」可以再看一遍。']]};
   function tutStart(m){
     if(TUT)tutEnd(true);
@@ -321,9 +324,9 @@
       for(let i=0;i<5;i++)R847.tile(s,i,932+i*61,396,25);
       // 作者 12-21：图鉴写明要放什么料。五行对上、阴阳纹样摆得越贴，越容易出这一套。
       center('核心 '+ITEM_DB[s.core].name+'×2（'+R847.coreSrc(s)+'）',441,14,C.gold2,x);
-      center('余位'+WX[s.el].n+'行珍稀料 · '+s.pattern,461,13,C.sub,x);
+      center('放入核心料就出这一套 · 对宫调和越多成色越好',461,13,C.sub,x);
       report(s,490);
-      center('至少 6 份可开炉 · 另收 600 灵石',657,14,C.sub,x);
+      center('珍稀料至少 6 份 · 必出套装 · 另收 600 灵石',657,14,C.sub,x);
     }
   }
   const catalog=()=>Object.keys(MAT).sort((a,b)=>WX5.ORDER.indexOf(MAT[a].wx)-WX5.ORDER.indexOf(MAT[b].wx));
@@ -384,6 +387,7 @@
   }
   function position(id){
     if(u.method&&!R847.accepts(id,u.part))return -1;
+    if(u.method===2&&!(MAT[id]&&MAT[id].g>=3)){K.speak('八卦只收珍稀材料（金边发光的那种）。');return -1;}
     const i=u.target??u.slots.findIndex(q=>!q);
     if(i<0)K.speak('阵盘已满，点一下盘中材料选中，再点一次取回。');
     return i;
