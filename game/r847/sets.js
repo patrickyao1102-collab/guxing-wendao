@@ -25,6 +25,7 @@ const CORE=[
 for(const [id,name,wx,src,desc] of CORE){
   if(!ITEM_DB[id])ITEM_DB[id]={name,mat:true,wx,rare:1,price:0,sell:300,desc:desc+'珍稀——'+src+'掉落。'};
   if(!mat[id])mat[id]={c:null,wx,g:3};
+  CR.ART?.add(id);ITEM_DB[id].r400=1;   // R946 图标放在 r400i/，走 r400 的图标绘制
 }
 for(const [kind,names] of Object.entries(uses))for(const name of names.split(' ')){
   const m=mat['m_'+name];
