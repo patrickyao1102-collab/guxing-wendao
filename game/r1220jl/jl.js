@@ -70,7 +70,7 @@ const XIAN7={w_xinghen:1,w_xinghen2:1,a_liuyun:1};
 const WHEEL=()=>window.R818&&R818.ID;
 const slotOf=id=>{const it=ITEM_DB[id];if(it&&it.slot)return it.slot;try{const b=H().fg&&H().fg[id]&&H().fg[id].b;return b&&ITEM_DB[b]?ITEM_DB[b].slot:null;}catch(e){return null;}};
 const isXian=id=>!!XIAN7[id]||id===WHEEL();
-const maxLv=id=>isXian(id)?7:5;
+const maxLv=id=>isXian(id)?7:(ITEM_DB[id]&&ITEM_DB[id].set847)?6:5;   // 作者 12-21：套装可以炼到 +6；仙器 +7；其余 +5
 // +5 固定加成：武器无（作者：武器 +5 不再加暴击）；护腕 暴击 +3%；衣甲、鞋履 减伤 +3%；饰品无（饰品 / 武器靠领悟）
 function plus5(slot,id){
   if(slot==='wrist')return ['crit',3];
@@ -101,7 +101,7 @@ function p5Preview(id,saved){
 function refModel(id,lv,line,saved){
   const mx=maxLv(id),done=lv>=5;
   return {lv,max:mx,done,bonus:(p5Text(id)||'')+(lv>=7&&talentOf(id)?(p5Text(id)?' · ':'')+'仙器天赋已激活':''),special:line?CR.lineText(line):'',
-    preview:p5Preview(id,saved),line2:done?(p5Text(id)||(line?'':'未领悟特殊属性'))+(mx>5&&lv<7?'　（仙器可强化到 +7，+7 激活仙器天赋）':''):'到 +5：'+p5Preview(id,saved)};
+    preview:p5Preview(id,saved),line2:done?(p5Text(id)||(line?'':'未领悟特殊属性'))+(mx===7&&lv<7?'　（仙器可强化到 +7，+7 激活仙器天赋）':mx===6&&lv<6?'　（套装可强化到 +6）':''):'到 +5：'+p5Preview(id,saved)};
 }
 
 // ---------- 三、仙器天赋（+7 激活，随境界成长；独立于特殊属性）----------
@@ -128,7 +128,8 @@ const talentOn=id=>{const t=talentOf(id);if(!t)return false;return id===WHEEL()?
 // ---------- 四、强化页：仙器 +6 / +7 ----------
 const K=window.R394&&R394.K;
 const RATE67={5:1,6:.8},COST67={5:8,6:10},SAND67={5:0,6:0};   // 作者 12-21：+5→+6 必成、+6→+7 八成；不再要剥灵砂，只用淬灵料（淬灵料本身难得）
-function canUp(id){return XIAN7[id]&&G.refLv(id)>=5&&G.refLv(id)<7;}
+const UP67=id=>!!(XIAN7[id]||(ITEM_DB[id]&&ITEM_DB[id].set847)),CAP67=id=>XIAN7[id]?7:6;   // 作者 12-21：套装也能过 +5，最高 +6
+function canUp(id){return UP67(id)&&G.refLv(id)>=5&&G.refLv(id)<CAP67(id);}
 if(K){
   const T_REF=K.TABS.indexOf('强化'),{D,T,C,KAI,NUM,inR}=R386_KIT,UI=K.UI,GD=K.GD;
   const SAND='f_bolingsha',have=id=>((H().bag||{})[id]||0);
@@ -136,10 +137,10 @@ if(K){
   K.DRAW[T_REF]=function(now){
     const r=d0.apply(this,arguments);
     try{const sel=UI.gsel&&ITEM_DB[UI.gsel]?UI.gsel:null;
-      if(sel&&!UI.mv&&XIAN7[sel]&&G.refLv(sel)>=5){
+      if(sel&&!UI.mv&&UP67(sel)&&G.refLv(sel)>=5){
         const l=G.refLv(sel),y1=GD.y+150,x=GD.x+24,w=GD.w-48;
         ctx.save();const gr=ctx.createLinearGradient(0,GD.y+128,0,GD.y+GD.h);gr.addColorStop(0,'#211710');gr.addColorStop(1,'#17100b');ctx.fillStyle=gr;ctx.fillRect(GD.x+8,GD.y+126,GD.w-16,GD.h-132);ctx.fillStyle='rgba(190,150,92,.45)';ctx.fillRect(GD.x+20,GD.y+128,GD.w-40,1);ctx.restore();
-        T('仙器强化  +'+l+(l<7?'　→　+'+(l+1):'（已满）'),x+6,y1,24,C.gold2,KAI(),700);
+        T((XIAN7[sel]?'仙器强化':'套装强化')+'  +'+l+(l<CAP67(sel)?'　→　+'+(l+1):'（已满）'),x+6,y1,24,C.gold2,KAI(),700);
         const tl=talentModel(sel),line=G.refSpecial(sel);
         let y=y1+40;
         const pt=p5Text(sel);if(pt){T(pt,x+6,y,18,C.green,KAI(),600);y+=30;}
@@ -147,7 +148,7 @@ if(K){
         if(tl&&tl.name&&!tl.func.includes('星纹')){T('仙器天赋 · '+tl.name+(tl.on?'（已激活）':'（+7 激活）'),x+6,y,19,tl.on?'#ffd75a':'#9a8f7a',KAI(),700);y+=26;
           ctx.font='500 15px '+KAI();const words=tl.text;let s='',yy=y;for(const ch of words){if(ctx.measureText(s+ch).width>w-20){T(s,x+6,yy,15,tl.on?C.text:'#8d8576',KAI(),500);yy+=22;s=ch;}else s+=ch;}if(s)T(s,x+6,yy,15,tl.on?C.text:'#8d8576',KAI(),500);y=yy+30;}
         if(tl&&tl.func){ctx.font='500 15px '+KAI();let s2='',yy=y;for(const ch of tl.func){if(ctx.measureText(s2+ch).width>w-20){T(s2,x+6,yy,15,'#cdbb98',KAI(),500);yy+=22;s2=ch;}else s2+=ch;}if(s2)T(s2,x+6,yy,15,'#cdbb98',KAI(),500);y=yy+30;}
-        if(l<7){const n=COST67[l],sd=SAND67[l],m=K.quenchOf?K.quenchOf(sel):'q_sha',hv=have(m);
+        if(l<CAP67(sel)){const n=COST67[l],sd=SAND67[l],m=K.quenchOf?K.quenchOf(sel):'q_sha',hv=have(m);
           T('要用的料　'+(ITEM_DB[m]?ITEM_DB[m].name:'淬灵')+' ×'+n+'（持有 '+hv+'）'+(sd?'　剥灵砂 ×'+sd+'（持有 '+have(SAND)+'）':''),x+6,y,16,hv>=n&&have(SAND)>=sd?C.green:C.red,KAI(),600);y+=28;
           T('成功率 '+Math.round(RATE67[l]*100)+'% · 失败只耗料，不降级',x+6,y,17,C.gold2,KAI(),700);
           const ok=hv>=n&&have(SAND)>=sd,lb=!ok?'料不够':K.armed('x67')?'再点一次 · 下锤':'强化 +'+(l+1);if(window.R1220F)R1220F.plateBtn(K.B_REF,lb,ok?'hi':'m',ok);else K.btn(K.B_REF,lb,!ok?'d':K.armed('x67')?'p':'n',18);}
@@ -156,8 +157,8 @@ if(K){
     return r;};
   K.TAP[T_REF]=function(tp){
     try{const sel=UI.gsel&&ITEM_DB[UI.gsel]?UI.gsel:null;
-      if(sel&&!UI.mv&&XIAN7[sel]&&G.refLv(sel)>=5&&(inR(tp,K.B_REF)||inR(tp,K.B_MOVE))){
-        const l=G.refLv(sel);if(l>=7||!inR(tp,K.B_REF))return;
+      if(sel&&!UI.mv&&UP67(sel)&&G.refLv(sel)>=5&&(inR(tp,K.B_REF)||inR(tp,K.B_MOVE))){
+        const l=G.refLv(sel);if(l>=CAP67(sel)||!inR(tp,K.B_REF))return;
         const n=COST67[l],sd=SAND67[l],m=K.quenchOf?K.quenchOf(sel):'q_sha';
         if(have(m)<n||have(SAND)<sd){K.speak('料不够：'+(ITEM_DB[m]?ITEM_DB[m].name:'淬灵')+' ×'+n+(sd?'、剥灵砂 ×'+sd:'')+'。');K.snd('ui_cancel');return;}
         if(!K.armed('x67')){UI.arm={k:'x67',t:performance.now()};K.snd('ui_click');return;}
@@ -466,7 +467,7 @@ const GM=(()=>{
   return {stacks,why,merge1,draw,tap,LP,RP,cR,B_ONE,B_ALL,PG,idx:K.TABS.length-1,TG,atTab,atCell,atRows,ALL,seenSync,nameOf,lvOf,effText,upId,fee,st};   // st / nameOf…：给 r1220jl/forge_b.js 新版式读
 })();
 
-window.R1220ATTR={SPECIAL,POOL_W,POOL_A,JUNK,NORMAL,isSpecial,clean,cleanPools,plus5,learn5,p5Text,p5Preview,poolText,refModel,talentOf,talentModel,talentOn,maxLv,isXian,XIAN7,realm,stoneSlotErr,stripLearn,canUp,setLv,RATE67,COST67,SAND67};
+window.R1220ATTR={UP67,CAP67,SPECIAL,POOL_W,POOL_A,JUNK,NORMAL,isSpecial,clean,cleanPools,plus5,learn5,p5Text,p5Preview,poolText,refModel,talentOf,talentModel,talentOn,maxLv,isXian,XIAN7,realm,stoneSlotErr,stripLearn,canUp,setLv,RATE67,COST67,SAND67};
 window.R1220GEM=GEM;
 window.R1220GM=GM;
 window.R1220JL={partyJy,robeFix,ROBE_LINES,robeLines,realm,lyHeal,dayHeal,nightPen};

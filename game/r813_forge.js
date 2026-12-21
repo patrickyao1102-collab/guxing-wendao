@@ -6,7 +6,7 @@
   const methods=[
     {n:5,min:3},
     {n:7,min:5,floor:1,id:'f_qixing813',desc:'斗柄移时，同料亦不同锋。'},
-    {n:8,min:6,floor:4,id:'f_bagua813',desc:'八方运转，阴阳成象，或得专属套装。'}
+    {n:8,min:6,floor:4,id:'f_bagua813',desc:'八方运转，阴阳成象；放入珍稀材料，或得专属套装。'}
   ];
   const known=i=>i===0 || !!S.flags?.[methods[i]?.id];
   const scroll=id=>methods.findIndex(m=>m.id && m.id===id);

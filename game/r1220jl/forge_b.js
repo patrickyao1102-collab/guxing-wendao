@@ -111,7 +111,7 @@ if(T_REF>=0){
   const canMove=(src,id)=>!!src&&id!==src&&ITEM_DB[id]&&ITEM_DB[id].slot===ITEM_DB[src].slot&&id!=='a_liuyun'&&moveTo(src,G.refLv(src),id)>G.refLv(id);
   let mv0=null,rowHits=[];
   const st=()=>{const sel=UI.gsel&&ITEM_DB[UI.gsel]?UI.gsel:null,mv=UI.mv&&ITEM_DB[UI.mv]&&G.refLv(UI.mv)>0?UI.mv:null,XA=window.R1220ATTR;
-    const l=sel?G.refLv(sel):0,xian=!!(sel&&!mv&&XA&&XA.XIAN7&&XA.XIAN7[sel]&&l>=5&&XA.COST67);return {sel,mv,l,xian,XA};};
+    const l=sel?G.refLv(sel):0,xian=!!(sel&&!mv&&XA&&(XA.UP67?XA.UP67(sel):XA.XIAN7&&XA.XIAN7[sel])&&l>=5&&XA.COST67);return {sel,mv,l,xian,XA};};
   function matRows(rows){rowHits=[];tx('持有 / 所需',212,236,17,SUB,'center',KAI(),null,500);
     rows.forEach((m,i)=>{const r=MROW(i);slotIcon(r,m.id,30);rowHits.push({r:{x:66,y:r.y,w:304,h:r.h},id:m.id});
       tx(m.id&&ITEM_DB[m.id]?ITEM_DB[m.id].name:'—',200,r.y+30,23,INK,'left',BR(),170,400);
@@ -142,7 +142,7 @@ if(T_REF>=0){
       if(ok)plateBtn(B_BIG,ng<fee?'灵石不够':btnLabel('mv','再点 · 挪过来','挪到这一件'),'big',ng>=fee);}
     else if(s.xian){const XA=s.XA,n=XA.COST67[l],sd=XA.SAND67[l],m=K.quenchOf?K.quenchOf(sel):'q_sha';
       orn(212,172,250,'强化材料',24);
-      if(l<7)matRows([{id:m,hv:have(m),n},{id:SAND,hv:have(SAND),n:sd}]);else wrapT('仙器已强化到 +7，用不着再添料。',84,250,256,16,SUB,26,3);
+      const cap=XA.CAP67?XA.CAP67(sel):7;if(l<cap)matRows([{id:m,hv:have(m),n},{id:SAND,hv:have(SAND),n:sd}]);else wrapT((cap===7?'仙器':'套装')+'已强化到 +'+cap+'，用不着再添料。',84,250,256,16,SUB,26,3);
       const tl=XA.talentModel&&XA.talentModel(sel);
       if(tl&&tl.name&&!String(tl.func||'').includes('星纹')){hline(78,360,530,.4);tx('仙器天赋 · '+tl.name,212,556,17,tl.on?HI:'#9a8f7a','center',KAI(),300,700);wrapT(tl.text,84,586,256,13,tl.on?INK:'#8d8576',19,4);}
       orn(1068,172,250,'仙器强化',26);

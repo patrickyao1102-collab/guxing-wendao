@@ -108,7 +108,10 @@ function stamp(it,e,xid){
   e.b=it.base=row.ids[2];
   // 凝丹及以前竹韵笛借剑的词条底板，攻击与治疗仍按笛阶计算。
   const type=!i&&s.who==='shenle'?'di':e.part847;
-  const main=R844.main(tier,type);
+  // 作者 12-21：套装基础属性有浮动——最低与普通装备相同，最高比成语装备再高一截（×1.12）。每件在打造时定好自己的浮动值 e.k847。
+  if(typeof e.k847!=='number')e.k847=Math.random();
+  const lo=R844.main(tier,type),hi=R844.main(tier,type,true),main={};
+  for(const key of Object.keys(lo))main[key]=Math.round(lo[key]+((hi[key]||lo[key])*1.12-lo[key])*e.k847);
   for(const key of ['atk','def','maxhp','maxmp','spd','baseHeal']){
     if(main[key]||it[key])it[key]=main[key]||0;
   }
@@ -243,8 +246,9 @@ function affinity(method,index,hour,mats,needs){
 }
 // 套装先按每炉绝对概率抽取。余下炉次的成语权重已按剩余份额归一化。
 function draw(a){
-  if(a.setRate>0&&Math.random()*100<a.setRate){
-    const tier=a.rare?3:Math.random()<a.p2?2:1;
+  // 作者 12-21：套装只能用八卦打造法、且放了珍稀材料才可能出。
+  if(a.method===2&&a.rare&&a.setRate>0&&Math.random()*100<a.setRate){
+    const tier=3;
     return {base:family(a.suit,a.part,tier).ids[2],suit:{set847:a.suit.who,part847:a.part}};
   }
   return {base:CR.roll(a),suit:null};
