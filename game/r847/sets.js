@@ -20,7 +20,12 @@ const CORE=[
   ['m_cyling','沉渊龙鳞','shui','万妖塔三层首领「沉渊龙女」','龙女颈下的一片逆鳞，摸上去冰凉，映得出深渊的水光。'],
   ['m_bahua','彼岸花蕊','mu','万妖塔一层首领「彼岸花精」','彼岸花心里最红的一点蕊，凑近了能听见极轻的弦音。'],
   ['m_fcxiang','负城香烬','tu','万妖塔五层首领「负城庙祝」','负城庙里供了百年的香烬，压在掌心沉得像一块城砖。'],
-  ['m_ymzhu','幽冥帝珠','tu','万妖塔六层首领「殷无赦」','幽冥帝冠上坠下的一颗黑珠，入夜时会自己亮起来。']
+  ['m_ymzhu','幽冥帝珠','tu','万妖塔六层首领「殷无赦」','幽冥帝冠上坠下的一颗黑珠，入夜时会自己亮起来。'],
+  // 作者 12-21：套装核心料只从万妖塔首领处得。一至四层首领各出两种。
+  ['m_hzgen','花冢灵根','mu','万妖塔一层首领「彼岸花精」','花冢底下盘了千年的一截灵根，断口处还在慢慢渗出清露。'],
+  ['m_bhgu','白虎骨甲','jin','万妖塔二层首领「白虎之魂」','白虎肩胛上褪下的一片骨甲，敲上去像敲一面铜钲。'],
+  ['m_lnzhu','龙女寒珠','shui','万妖塔三层首领「沉渊龙女」','龙女泪凝的一颗寒珠，握久了掌心会结一层薄霜。'],
+  ['m_chling','赤凰惊翎','huo','万妖塔四层首领「堕凰」','堕凰振翅时迸落的一根翎羽，羽脉里窜着细碎的雷火。']
 ];
 for(const [id,name,wx,src,desc] of CORE){
   if(!ITEM_DB[id])ITEM_DB[id]={name,mat:true,wx,rare:1,price:0,sell:300,desc:desc+'珍稀——'+src+'掉落。'};
@@ -50,21 +55,21 @@ for(const [id,m] of Object.entries(mat)){
 const sets=[
   ['hero|攻|m_bhpo','叶孤星','星河','阳阴阳阴阴阳阳阴','jin','星河剑 星河腕 星河衣 星河靴 星河佩',
     [['暴击 +4%',{crit:.04}],['暴伤 +12%',{cd:.12}],['移星 · 换纹当招伤害 +30%',{rune:.30}]]],
-  ['yunting|迅捷|m_xingjing','云霆','云雷','阳阴阳阳阴阳阴阳','huo','云雷剑 云雷腕 云雷甲 云雷靴 云雷佩',
+  ['yunting|迅捷|m_chling','云霆','云雷','阳阴阳阳阴阳阴阳','huo','云雷剑 云雷腕 云雷甲 云雷靴 云雷佩',
     [['暴击 +4%',{crit:.04}],['破防 +10%',{pj:.10}],['惊雷 · 雷系技能追加一道落雷',{thunder847:1}]]],
   ['linxue|控守|m_cyling','林雪','霜华','阴阳阴阴阳阴阳阴','shui','霜华剑 霜华腕 霜华衣 霜华履 霜华佩',
     [['减伤 4%',{guard:.04}],['出手回灵 10 点',{mpRegen:10}],['冰镜 · 反震所受伤害的 22%',{fz:.22}]]],
-  ['shenle|回复|m_songxin','神乐','竹韵','阴阳阳阴阳阴阴阳','mu','竹韵笛 竹韵腕 竹韵衣 竹韵履 竹韵坠',
+  ['shenle|回复|m_hzgen','神乐','竹韵','阴阳阳阴阳阴阴阳','mu','竹韵笛 竹韵腕 竹韵衣 竹韵履 竹韵坠',
     [['出手回灵 5 点',{mpRegen:5}],['治疗强度 +12%',{heal:.12}],['回春 · 出手后回复自身 8% 气血',{regen:.08}]]],
   ['luochen|昼 · 攻|m_fcxiang','洛尘','蚀日','阳阳阴阴阴阴阳阳','tu','昼夜轮 蚀日腕 蚀日甲 蚀日靴 蚀日坠',
     [['减伤 4%',{guard:.04}],['暴伤 +12%',{cd:.12}],['轮转 · 昼夜换面首招倍率由 1.35 升至 1.5',{eclipse847:1}]]],
   // 作者 12-21：引魂境起每人两套，一套偏攻、一套偏守或回复。下面五套是新加的另一路（属性以后再细分）。
   // 阴阳纹与原套正好相反：放的料越贴哪一套的纹样，越容易出哪一套；放同样的料也可能出另一套。
-  ['hero2:hero|守|m_tiejia','叶孤星','星垣','阴阳阴阳阳阴阴阳','jin','星垣剑 星垣腕 星垣衣 星垣靴 星垣佩',
+  ['hero2:hero|守|m_bhgu','叶孤星','星垣','阴阳阴阳阳阴阴阳','jin','星垣剑 星垣腕 星垣衣 星垣靴 星垣佩',
     [['减伤 4%',{guard:.04}],['反震所受伤害的 12%',{fz:.12}],['星垣 · 出手后回复自身 6% 气血',{regen:.06}]]],
   ['yunting2:yunting|重击|m_fhyu','云霆','炎魄','阴阳阴阴阳阴阳阴','huo','炎魄剑 炎魄腕 炎魄甲 炎魄靴 炎魄佩',
     [['暴伤 +12%',{cd:.12}],['破防 +10%',{pj:.10}],['炎魄 · 暴伤再 +15%',{cd:.15}]]],
-  ['linxue2:linxue|攻|m_gupian','林雪','寒锋','阳阴阳阳阴阳阴阳','shui','寒锋剑 寒锋腕 寒锋衣 寒锋履 寒锋佩',
+  ['linxue2:linxue|攻|m_lnzhu','林雪','寒锋','阳阴阳阳阴阳阴阳','shui','寒锋剑 寒锋腕 寒锋衣 寒锋履 寒锋佩',
     [['暴击 +4%',{crit:.04}],['暴伤 +12%',{cd:.12}],['寒锋 · 破防 +12%',{pj:.12}]]],
   ['shenle2:shenle|音攻|m_bahua','神乐','清商','阳阴阴阳阴阳阳阴','mu','清商笛 清商腕 清商衣 清商履 清商坠',
     [['暴击 +4%',{crit:.04}],['破防 +10%',{pj:.10}],['清商 · 暴伤 +15%',{cd:.15}]]],
@@ -362,8 +367,8 @@ function uncrown(){
 try{uncrown()}catch(er){}
 setInterval(()=>{try{uncrown()}catch(er){}},1000);
 // 作者 12-21：首领掉多种材料；主线、支线（尤其隐藏支线）和宝箱也出珍稀料。
-const CORES=['m_bahua','m_bhpo','m_cyling','m_fhyu','m_fcxiang','m_ymzhu','m_tiejia','m_xingjing','m_gupian','m_songxin'];
-const RARES=CORES.concat(['m_yuntie','m_qnhantie','m_jinsi','m_xuantu813','m_neidan','m_xcsha']).filter(id=>ITEM_DB[id]);
+const CORES=['m_bahua','m_hzgen','m_bhpo','m_bhgu','m_cyling','m_lnzhu','m_fhyu','m_chling','m_fcxiang','m_ymzhu'];
+const RARES=['m_tiejia','m_xingjing','m_gupian','m_songxin','m_yuntie','m_qnhantie','m_jinsi','m_xuantu813','m_neidan','m_xcsha'].filter(id=>ITEM_DB[id]);   // 普通珍稀料，不含核心料
 const hash=str=>{let h=2166136261;for(const c of String(str)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0;};
 const pick=(list,seed)=>list[hash(seed)%list.length];
 function give(list,title){
@@ -372,18 +377,19 @@ function give(list,title){
   const text=Object.entries(got).map(([id,n])=>ITEM_DB[id].name+' ×'+n).join('、');
   if(text)try{toast(title+'：'+text,3000)}catch(e){}
 }
+const FLOOR_CORES=[null,['m_bahua','m_hzgen'],['m_bhpo','m_bhgu'],['m_cyling','m_lnzhu'],['m_fhyu','m_chling'],['m_fcxiang'],['m_ymzhu']];
 function coreDrop(n){
-  const id=[null,'m_bahua','m_bhpo','m_cyling','m_fhyu','m_fcxiang','m_ymzhu'][n];
-  if(!id)return;
-  // 本层核心料两份，外加一份别的核心料、一份珍稀料（每次打赢随机）
-  const other=CORES.filter(c=>c!==id),r=Math.random;
-  give([id,id,other[Math.floor(r()*other.length)],RARES[Math.floor(r()*RARES.length)]],'万妖塔首领掉落');
+  const cs=FLOOR_CORES[n];
+  if(!cs)return;
+  // 本层核心料：两种的各一份再随机多一份；只有一种的两份。另加一份普通珍稀料。
+  const r=Math.random,list=cs.length>1?cs.concat([cs[Math.floor(r()*cs.length)]]):[cs[0],cs[0]];
+  give(list.concat([RARES[Math.floor(r()*RARES.length)]]),'万妖塔首领掉落');
 }
 // 野外妖王：初次打倒时多掉两样珍稀料（按五行搭配）
-const YW_MORE={boar:['m_fcxiang','m_xuantu813'],wolf:['m_cyling','m_gupian'],leopard:['m_fhyu','m_xingjing'],spider:['m_bhpo','m_jinsi'],
-  treant:['m_bahua','m_songxin'],rhino:['m_ymzhu','m_tiejia','m_neidan'],xingwolf:['m_bhpo'],songxiao:['m_bahua'],chuanshanjia:['m_fcxiang']};
+const YW_MORE={boar:['m_xuantu813'],wolf:['m_gupian'],leopard:['m_xingjing','m_yuntie'],spider:['m_jinsi'],
+  treant:['m_songxin'],rhino:['m_tiejia','m_neidan','m_qnhantie'],xingwolf:['m_yuntie'],songxiao:['m_xcsha'],chuanshanjia:['m_xuantu813']};   // 核心料不在这里出
 setTimeout(()=>{try{for(const y of window.R370_YW||[]){const more=YW_MORE[y.id];if(!more||y.r847)continue;y.r847=1;y.extra=(y.extra||[]).concat(more.filter(id=>ITEM_DB[id]));}}catch(e){console.warn('R847 yw',e)}},0);
-// 支线：隐藏支线必给一份核心料 + 一份珍稀料；普通支线三成给一份珍稀料
+// 支线：隐藏支线必给两份珍稀料；普通支线三成给一份（核心料只在万妖塔）
 const HIDDEN_Q=new Set(['r943_sword']);
 (function sq(){
   if(typeof window.SQ_AFTER!=='function')return setTimeout(sq,800);
@@ -394,21 +400,21 @@ const HIDDEN_Q=new Set(['r943_sword']);
     try{
       const f=S.flags||(S.flags={}),key='r847_sq_'+q.id;
       if(!f[key]){f[key]=1;
-        if(q.hidden||HIDDEN_Q.has(q.id))give([pick(CORES,q.id),pick(RARES,q.id+'#')],'隐藏支线另得');
+        if(q.hidden||HIDDEN_Q.has(q.id))give([pick(RARES,q.id),pick(RARES,q.id+'#')],'隐藏支线另得');
         else if(hash(q.id)%10<3)give([pick(RARES,q.id)],'支线另得');}
     }catch(e){console.warn('R847 sq',e)}
     return r;
   };
   SQ_AFTER.r847=1;
 })();
-// 宝箱：引魂前后（15 级起）的箱子，按位置固定约三成多一份珍稀料，金箱必有
+// 宝箱：15 级起的箱子按位置固定约三成多一份珍稀料，好箱子必有（核心料不在宝箱出）
 setInterval(()=>{try{
   if(!S.hero||(S.hero.lv||1)<15)return;
   for(const ch of world.chests||[]){
     if(ch.opened||ch.r847||!Array.isArray(ch.items))continue;
     ch.r847=1;
     const seed=world.mapName+'_'+ch.c+'_'+ch.r,rich=ch.items.some(([id])=>ITEM_DB[id]?.slot||ITEM_DB[id]?.fabao);
-    if(rich||hash(seed)%10<3)ch.items=ch.items.concat([[pick(rich?CORES:RARES,seed),1]]);   // 换新数组，不改地图原始定义
+    if(rich||hash(seed)%10<3)ch.items=ch.items.concat([[pick(RARES,seed),1]]);   // 换新数组，不改地图原始定义
   }
 }catch(e){}},700);
 (function hook(){
@@ -418,6 +424,6 @@ setInterval(()=>{try{
   R854.clear=function(n){const r=old.apply(this,arguments);try{coreDrop(n)}catch(e){console.warn('R847 core',e)}return r;};
   R854.clear.r847=1;
 })();
-const coreSrc=s=>({m_bahua:'万妖塔一层',m_bhpo:'万妖塔二层',m_cyling:'万妖塔三层',m_fhyu:'万妖塔四层',m_fcxiang:'万妖塔五层',m_ymzhu:'万妖塔六层',m_tiejia:'穿山甲',m_xingjing:'赤焰狼王',m_gupian:'苍狼妖将',m_songxin:'老松魈'})[s.core]||'';
+const coreSrc=s=>{const i=FLOOR_CORES.findIndex(c=>c&&c.includes(s.core));return i>0?'万妖塔'+'一二三四五六'[i-1]+'层':'';};
 window.R847={give,YW_MORE,coreDrop,coreSrc,CORE,xianOn,sets,byWho,parts,slots,titles,accepts,usage,affinity,levels,of,state,effects,stamp,tile,pool,draw,lines,suffix,isIdiom,prefix,centerPrefix,wheelOn,uncrown};
 })();
