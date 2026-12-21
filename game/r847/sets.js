@@ -101,7 +101,7 @@ function state(s){
 const levels=[4,4,5];   // 作者 12-21：套装只在 4 件、5 件触发（4 件得前两条，5 件得核心特效）
 function effects(who,fx){
   for(const s of sets)if(s.who===who)effects1(s,fx);
-  try{const g=guaFx(who);for(const k of ['crit','guard','cd'])if(g[k])fx[k]=(fx[k]||0)+g[k];}catch(e){}
+  try{const g=guaFx(who);for(const k of ['crit','guard','cd','heal'])if(g[k])fx[k]=(fx[k]||0)+g[k];}catch(e){}
 }
 function effects1(s,fx){
   const eq=GEAR5.eqOf(s.who);
@@ -368,7 +368,7 @@ function normalPick(slot,tier,el){
 }
 const guaOf=id=>{const g=S.hero?.fg?.[id]?.gua;return Array.isArray(g)&&g.length?g:null;};
 const GUA_TIERS=[[4,'气血 +10%',{hpP:.10}],[5,'攻击、防御 +10%',{atkP:.10,defP:.10}],[6,'暴击 +10%，减伤 +5%',{crit:.10,guard:.05}],
-  [7,'全属性 +6%',{allP:.06}],[8,'八卦归一 · 暴击伤害 +20%，开场得一层护盾',{cd:.20,shield847:1}]];
+  [7,'全属性 +6%',{allP:.06}],[8,'八卦归一 · 暴击伤害 +20%，治疗效果 +20%',{cd:.20,heal:.20}]];   // 作者 12-22：八卦归一不要开场护盾，改加治疗
 function guaHave(who){
   const eq=GEAR5.eqOf(who)||{},have=new Set();
   for(const sl of slots)for(const g of guaOf(eq[sl])||[])have.add(g);
