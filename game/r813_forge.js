@@ -118,7 +118,8 @@
       const weights=suit?plan.eligible.map(s=>s===suit?(ne>1?share*(ne-1)/(1-share):1):1):null;
       const cnt={};for(const v of mats)if(v.wx)cnt[v.wx]=(cnt[v.wx]||0)+1;
       const el=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0]||plan.el;
-      const setP=suit?Math.min(1,.3+.7*frac):0,idiomTier=coreIds.length||n3*2>=others.length?3:n2*2>=others.length?2:1;
+      const val=others.length?others.reduce((t,v)=>t+(v.g>=3?1:v.g>=2?.3:.15),0)/others.length:1;   // 引魂料 1、凝丹料 .3、最差的料 .15
+      const setP=suit?Math.min(1,val):0,idiomTier=coreIds.length||n3*2>=others.length?3:n2*2>=others.length?2:1;
       return Object.assign(a,plan,{ok:true,kind:'mix',cands:[],rare:idiomTier===3,p2,tier:idiomTier,mats,
         suit,weights,setP,idiomTier,el,fee:(CR.FEE[idiomTier]||800)+600,pSub:CR.ROLL(H)[2],pSock});
     }

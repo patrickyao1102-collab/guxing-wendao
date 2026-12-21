@@ -322,6 +322,8 @@ function draw(a){
       }
       return {base:family(a.suit,a.part,3).ids[2],suit:Object.assign({set847:a.suit.id,part847:a.part},gua)};
     }
+    // 作者 12-22：没放核心料、又多半是最差的料（第一档）——成语都不出，只出普通装备（照样带卦）
+    if(!a.suit&&a.idiomTier===1){const nb=normalPick(a.part,1,a.el);if(nb)return {base:nb,suit:gua};}
     const base=idiomPick(a.part,a.idiomTier||3,a.el);
     if(base)return {base,suit:gua};
     return {base:CR.roll(a),suit:gua};
@@ -355,6 +357,11 @@ function idiomPick(slot,tier,el){
     const list=tier===3?R831Gear.soul(slot,e):(CR.POOL[slot]?.[tier]?.[e]||[]);
     for(const id of list)if(ITEM_DB[id]&&GEAR6.rankOf(id)===3&&!GEAR5.setOfItem(id)&&!GEAR6.NO_FORGE?.[id]&&ITEM_DB[id].wtype!=='di')cand.push(id);
   }
+  return cand.length?cand[Math.floor(Math.random()*cand.length)]:null;
+}
+function normalPick(slot,tier,el){
+  const els=el?[el]:['jin','mu','shui','huo','tu'],cand=[];
+  for(const e of els)for(const id of (CR.POOL[slot]?.[tier]?.[e]||[]))if(ITEM_DB[id]&&GEAR6.rankOf(id)!==3&&!GEAR5.setOfItem(id)&&!GEAR6.NO_FORGE?.[id]&&ITEM_DB[id].wtype!=='di')cand.push(id);
   return cand.length?cand[Math.floor(Math.random()*cand.length)]:null;
 }
 const guaOf=id=>{const g=S.hero?.fg?.[id]?.gua;return Array.isArray(g)&&g.length?g:null;};
