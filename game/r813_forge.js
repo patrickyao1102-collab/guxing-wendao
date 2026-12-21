@@ -73,13 +73,15 @@
   const seven=[[-114,-78],[-116,26],[-16,18],[-14,-88],[81,-79],[129,8],[99,109]];
   const edges7=[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]];
   const seat=(m,i)=>{
-    if(m===1){
-      const [x,y]=seven[i],a=(hour()-1)*2*Math.PI/5;
-      return [652+x*Math.cos(a)-y*Math.sin(a),352+x*Math.sin(a)+y*Math.cos(a)];
-    }
-    if(m===2){const a=i*Math.PI/4;return [652+152*Math.sin(a),354-149*Math.cos(a)];}
+    // R948：七星 / 八卦盘换成 Codex 手绘底图，槽位照它给的坐标（1024 图，画成 BD 宽，中心 652,358）
+    if(m===1){const [x,y]=Q7[i];return [652+(x-512)*BS,358+(y-512)*BS];}
+    if(m===2){const [x,y]=Q8[i];return [652+(x-512)*BS,358+(y-512)*BS];}
     const [x,y]=K.slotXY(i);return [652+(x-652)*.94,360+(y-356)*.94];
   };
+  const BD=430,BS=BD/1024;
+  const Q7=[[172,537],[283,766],[496,701],[395,513],[511,329],[673,210],[834,347]];
+  const Q8=[[512,154],[154,512],[765,765],[512,870],[765,259],[259,765],[870,512],[259,259]];   // 下标：乾坤震巽坎离艮兑
+  const R948={};for(const k of ['qixing','bagua']){const im=new Image();im.src='r948/'+k+'.webp?v=1';try{window.IMG_GUARD&&IMG_GUARD.bump&&IMG_GUARD.bump(im)}catch(e){}R948[k]=im;}
   const at=(m,p)=>Array.from({length:methods[m].n},(_,i)=>i).find(i=>{
     const [x,y]=seat(m,i); return Math.hypot(x-p.x,y-p.y)<40;
   });
@@ -90,7 +92,7 @@
     if(![1,2].includes(m)||!known(m))return fail('尚未学会该打造法');
     if(!Number.isInteger(index)||!R847.slots[index])return fail('请选部位');
     if(slots.length>rule.n)return fail('阵盘已满');
-    a.edges=m===1?edges7:trigrams.map((_,i)=>[i,(i+1)%8]);
+    a.edges=m===1?edges7:[0,4,6,2,3,5,1,7].map((v,k,r)=>[v,r[(k+1)%8]]);   // 八卦按盘上相邻顺序连
     const ids=slots.filter(Boolean).map(idOf);
     if(ids.some(id=>!R847.accepts(id,index)))return fail('请使用所选部位的材料');
     // R852 · 七星最少 5 份、八卦最少 6 份即可开炉。空位按位置留空，不算相生，也不算阴阳。
@@ -155,20 +157,8 @@
       if(ar){ctx.globalAlpha=.55;ctx.drawImage(ar,470,180,364,364);ctx.globalAlpha=1;}
       itemIcon(u.res.id,652,356,69);
     } else {
-      const g=ctx.createRadialGradient(652,355,10,652,355,200);
-      g.addColorStop(0,'#1d4254');g.addColorStop(1,'#09182344');
-      circle(652,360,191,'#b7945355',g);
-      circle(652,360,185,'#e4cf9640');circle(652,360,112,'#a5d8ea30');
-      for(let i=0;i<64;i++){
-        const t=i*Math.PI/32;
-        const rad=r=>[652+r*Math.sin(t),360+r*Math.cos(t)];
-        line(rad(i%8?181:175),rad(185),'#dfcb8d80',1);
-      }
-      if(m===1)for(let i=0;i<74;i++){
-        const t=i*2.4,r=22+157*((i*67)%79)/79;
-        ctx.fillStyle='rgba(191,221,255,'+(.44+.3*Math.sin(i+now/760))+')';
-        ctx.fillRect(652+r*Math.cos(t),360+r*Math.sin(t),i%4?1:2,2);
-      }
+      const art=R948[m===1?'qixing':'bagua'];
+      try{ctx.drawImage(art,652-BD/2,358-BD/2,BD,BD);}catch(e){}
       // 作者 12-21：放对要有提示。两头都合位、且五行相生的连线亮绿，并画一个流动的箭头指向「生」的一方。
       const ok=i=>{const v=u.slots[i];return !!v&&elOf(v)===needs[m][i];};
       for(const [i,j,rel] of a.edges){
@@ -176,7 +166,7 @@
         const sheng=ok(i)&&ok(j)&&(WX5.SHENG[ei]===ej||WX5.SHENG[ej]===ei);
         const color=sheng?'#62f09a':m===1&&i>=3?C.gold2:'#83bbdd';
         ctx.shadowBlur=sheng?14:8;ctx.shadowColor=color;
-        line(seat(m,i),seat(m,j),color,sheng?4:i===hot||j===hot?4:2);ctx.shadowBlur=0;
+        if(sheng)line(seat(m,i),seat(m,j),color,4);ctx.shadowBlur=0;   // 底图自带星轨，只在相生时叠一条绿光
         if(sheng){
           const [p,q]=WX5.SHENG[ei]===ej?[seat(m,i),seat(m,j)]:[seat(m,j),seat(m,i)];
           const t=(now/900)%1,x=p[0]+(q[0]-p[0])*(.3+.4*t),y=p[1]+(q[1]-p[1])*(.3+.4*t),ang=Math.atan2(q[1]-p[1],q[0]-p[0]);
@@ -187,15 +177,14 @@
       const hit=Array.from({length:methods[m].n},(_,i)=>i).filter(ok).length;
       const want=m===2?R847.sets[u.guide]:null;
       if(m===2){
-        center(want?want.name+'套 · 阴阳':'阴 阳',330,16,C.sub);
-        center('合 '+hit+' / 8',368,24,hit?'#7dffb0':C.gold2);
-        if(want)center('阴阳 '+Array.from({length:8},(_,i)=>i).filter(i=>u.slots[i]&&MAT[idOf(u.slots[i])].yin===want.pattern[i]).length+' / 8',396,16,C.text);
-      }else center('合 '+hit+' / 7',612,18,hit?'#7dffb0':C.sub);
+        const yy=want?'　·　阴阳 '+Array.from({length:8},(_,i)=>i).filter(i=>u.slots[i]&&MAT[idOf(u.slots[i])].yin===want.pattern[i]).length+' / 8':'';
+        center('合 '+hit+' / 8'+yy,614,17,hit?'#7dffb0':C.gold2);
+      }else center('合 '+hit+' / 7',614,17,hit?'#7dffb0':C.sub);
       for(let i=0;i<methods[m].n;i++){
         const [x,y]=seat(m,i),v=u.slots[i],on=u.target===i||hot===i,good=ok(i);
         const color=good?'#62f09a':on?C.gold2:m===1&&i===0?'#f1c582':v?'#99d7c2':'#7193ab';
         ctx.shadowColor=color;ctx.shadowBlur=good?18:on?15:5;
-        circle(x,y,33,color,'#0a1b28');ctx.shadowBlur=0;circle(x,y,29,'#9eb3b94a');
+        const rr=(m===1?72:81)*BS;if(good||on||v)circle(x,y,rr+1,color);ctx.shadowBlur=0;   // 槽是底图画的，这里只描一圈光
         if(v){itemIcon(v.id,x,y,23);if(elOf(v))WX5.emblem(elOf(v),x+20,y-20,11,1);
           if(good){ctx.save();ctx.shadowColor='#62f09a';ctx.shadowBlur=8;center('合',y+17,15,'#7dffb0',x+21);ctx.restore();}}
         else{
