@@ -37,9 +37,11 @@
       desc: '夜里的听泉潭无风起浪，水底有剑鸣。', goals: ['', '带着断剑去东院找陆沉舟', ''], hidden: true,
       reward: { exp: 220, points: 40, xs: 30, items: [[['r943_pearl'], 1], [['r943_fu'], 1], [['q_jing'], 2]] } },
   ];
+  // 任务栏 / 江湖传闻横幅按 [id, n] 读奖励；这里的物品写成 [[候选 id…], n]，给它们一份解析好的
+  const disp = r => Object.defineProperty(Object.assign({}, r), 'items', { enumerable: true, get() { return r.items.map(([ids, n]) => [gem(...ids) || ids[0], n]); } });
   const QS = {};
   for (const q of QDEF) {
-    const d = { id: q.id, name: q.name, giver: q.giver, where: q.where, desc: q.desc, type: 'talk', target: q.target || q.giver, n: 1, cond: open, accept: [], done: [], reward: q.reward, r943: true, hidden: !!q.hidden };
+    const d = { id: q.id, name: q.name, giver: q.giver, where: q.where, desc: q.desc, type: 'talk', target: q.target || q.giver, n: 1, cond: open, accept: [], done: [], reward: disp(q.reward), r943: true, hidden: !!q.hidden };
     Object.defineProperty(d, 'goal', { enumerable: true, get() { return q.goals[step(q.id)] || q.goals[1]; } });
     QS[q.id] = d;
   }
@@ -57,12 +59,12 @@
   }
   async function accept(id) {
     const d = QS[id];
-    const k = await choose('支线 · ' + d.name, ['接下（报酬：' + rewardText(d.reward).join('、') + '）', '下次再说']);
+    const k = await choose('支线 · ' + d.name, ['接下（报酬：' + rewardText(QDEF.find(x => x.id === id).reward).join('、') + '）', '下次再说']);
     if (k !== 0) return false;
     sq(id).s = 1; step(id, 1); try { playSnd('ui_confirm'); } catch (e) {} toast('接取支线：' + d.name + ' —— ' + d.goal, 2600); return true;
   }
   async function finish(id) {
-    items(); const d = QS[id], h = S.hero, r = d.reward, lv0 = h.lv;
+    items(); const d = QS[id], h = S.hero, r = QDEF.find(x => x.id === id).reward, lv0 = h.lv;
     sq(id).s = 3; step(id, 3);
     h.points = (h.points || 0) + r.points; h.xs = (h.xs || 0) + r.xs;
     for (const [ids, n] of r.items) { const it = gem(...ids); if (it) addItem(it, n); }
