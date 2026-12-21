@@ -459,17 +459,14 @@ function wardrobe(){
   if(!on&&!locked(o))hits.push({x,y,w,h,fn:()=>O.set(o.id)})
  });
  if(window.BP_NEW&&(!window.R134_OUTFIT_OK||R134_OUTFIT_OK())&&['orig','baipao'].includes(cur)){   // 作者 12-22：白袍正蓝新版 / 老版行走（只换地图行走）
-  text('白袍正蓝',627,560,19,gold);
+  text('白袍正蓝',627,600,19,gold);
   for(const [i,t] of ['新版','老版'].entries()){
-   const x=833+185*i;btn(x,537,172,45,t,!!BP_NEW.on()===!i);
-   hits.push({...rect(x,537,172,45),fn:()=>BP_NEW.set(!i)})
+   const x=833+185*i;btn(x,577,172,45,t,!!BP_NEW.on()===!i);
+   hits.push({...rect(x,577,172,45),fn:()=>BP_NEW.set(!i)})
   }
  }
- text('行走动作',627,620,19,gold);
- for(const [i,t] of ['新版八向','原版行走'].entries()){
-  const x=833+185*i;btn(x,597,172,45,t,!!WALK8.on===!i);
-  hits.push({...rect(x,597,172,45),fn:()=>WALK8.set(!i)})
- }
+ // 作者 12-22：「行走动作」一行取消，一律八向行走
+ try{if(window.WALK8&&!WALK8.on)WALK8.set(true)}catch(e){}
 }
 function saves(m){
  center('存档',710,142,34,gold,180,brush);
