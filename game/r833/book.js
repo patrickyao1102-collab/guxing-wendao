@@ -438,31 +438,37 @@ bagCells=function(){
  const start=(m.bagPage||0)*45;
  return contents(m).slice(start,start+45).map((id,i)=>({id,...local(...bagCell(i),56,55)}))
 };
-const outfitCard=i=>rect(619,180+i*62,578,56);   // 12-22：留出「白袍正蓝 新版/老版」一行
+// 12-22 作者：换装页改成「左边发光展示柜 + 右边两列衣柜」。点衣服先在展示柜里预览（没拿到的也能看），按「换上」才穿；每件写获取来源。展示柜 Codex R951（龙袍专用一款）。
+const outfitCard=i=>rect(619+(i%2)*292,180+Math.floor(i/2)*61,284,55);
 const outfitRect=id=>arr(outfitCard(YEGX_OUTFIT.list.findIndex(o=>o.id===id)));
 const locked=o=>o.id==='guxing'&&window.R134_OUTFIT_OK&&!R134_OUTFIT_OK();
+load('wf_jade','r951/wardrobe_jade.webp');load('wf_d25','r951/wardrobe_d25.webp');
+const OUTFIT_SRC={baipao:'初始衣装',heiyao:'获取来源待定',jiaoling:'获取来源待定',guxing:'取得九曜神器「流云仙衣」',tianjian:'获取来源待定',d25:'获取来源待定',d18:'获取来源待定',d20:'获取来源待定',d21:'获取来源待定',d22:'获取来源待定',d23:'获取来源待定',d24:'获取来源待定',d26:'获取来源待定'};
+window.R833_OUTFIT_SRC=OUTFIT_SRC;
+let wsel=null;
 function wardrobe(){
- const O=YEGX_OUTFIT,cur=O.get(),im=art[cur];
- center('叶孤星',389,157,32,gold,270,brush);
- if(im?.naturalWidth){
-  const s=Math.min(390/im.width,445/im.height);
-  image(im,389-im.width*s/2,628-im.height*s,im.width*s,im.height*s)
- }
+ const O=YEGX_OUTFIT,cur=O.get(),sel=wsel&&O.list.some(o=>o.id===wsel)?wsel:cur,so=O.list.find(o=>o.id===sel)||O.list[0];
+ // 展示柜：框在后、立绘在前；立绘等比放进内框 (74,71,263,392)，底部居中站在玉台上
+ const FX=179,FY=148,fr=art[sel==='d25'?'wf_d25':'wf_jade'],im=art[sel];
+ if(fr?.naturalWidth)image(fr,FX,FY,420,500);
+ if(im?.naturalWidth){const s=Math.min(263/im.width,392/im.height),w=im.width*s,h=im.height*s;image(im,FX+74+(263-w)/2,FY+71+392-h,w,h)}
+ center(so.name,389,140,28,gold,300,brush);
  text('换装',624,148,32,gold,'left',130,brush);
- text('仅改变外观，属性保持不变',1190,148,18,soft,'right');
+ text('点衣服可预览，按「换上」才穿；只改外观',1190,148,16,soft,'right',420);
  O.list.forEach((o,i)=>{
-  const on=cur===o.id,{x,y,w,h}=outfitCard(i);
-  if(!K8()?.nine(on?'wardrobe_selected':'wardrobe_normal',x,y,w,h))box(x,y,w,h,on?'#75421b99':'#25140d99',on?gold:line);
-  text(o.name,x+23,y+29,23,on?gold:ink,'left',144,brush);
-  text(o.desc.replace('🔒 ',''),x+168,y+29,16,soft,'left',282);
-  btn(x+w-109,y+8,92,40,on?'当前':locked(o)?'未解锁':'换上',on,!locked(o));
-  if(!on&&!locked(o))hits.push({x,y,w,h,fn:()=>O.set(o.id)})
+  const on=cur===o.id,pv=sel===o.id,{x,y,w,h}=outfitCard(i),lk=locked(o);
+  if(!K8()?.nine(on||pv?'wardrobe_selected':'wardrobe_normal',x,y,w,h))box(x,y,w,h,on?'#75421b99':pv?'#4a2d1599':'#25140d99',on||pv?gold:line);
+  text(o.name,x+16,y+24,20,on||pv?gold:ink,'left',150,brush);
+  text((OUTFIT_SRC[o.id]||'').replace('获取来源待定','来源待定'),x+16,y+45,13,soft,'left',190);
+  btn(x+w-78,y+9,66,36,on?'当前':lk?'未解锁':'换上',on,!lk);
+  if(!on&&!lk)hits.push({...rect(x+w-78,y+9,66,36),fn:()=>{O.set(o.id);wsel=o.id}});
+  hits.push({x,y,w,h,fn:()=>{wsel=o.id}});
  });
- if(window.BP_NEW&&(!window.R134_OUTFIT_OK||R134_OUTFIT_OK())&&['orig','baipao'].includes(cur)){   // 作者 12-22：白袍正蓝新版 / 老版行走（只换地图行走）
-  text('白袍正蓝',627,600,19,gold);
+ text('获取来源：'+(OUTFIT_SRC[so.id]||'待定').replace('获取来源待定','待定')+(locked(so)?'（未解锁）':''),627,628,17,gold,'left',330);
+ if(window.BP_NEW&&(!window.R134_OUTFIT_OK||R134_OUTFIT_OK())&&['orig','baipao'].includes(cur)&&sel===cur){   // 作者 12-22：白袍正蓝新版 / 老版行走（只换地图行走）
   for(const [i,t] of ['新版','老版'].entries()){
-   const x=833+185*i;btn(x,577,172,45,t,!!BP_NEW.on()===!i);
-   hits.push({...rect(x,577,172,45),fn:()=>BP_NEW.set(!i)})
+   const x=1000+100*i;btn(x,606,92,40,t,!!BP_NEW.on()===!i);
+   hits.push({...rect(x,606,92,40),fn:()=>BP_NEW.set(!i)})
   }
  }
  // 作者 12-22：「行走动作」一行取消，一律八向行走
