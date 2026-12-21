@@ -32,6 +32,9 @@ for(const [id,name,wx,src,desc] of CORE){
   if(!mat[id])mat[id]={c:null,wx,g:3};
   CR.ART?.add(id);ITEM_DB[id].r400=1;   // R946 图标放在 r400i/，走 r400 的图标绘制
 }
+// 作者 12-22：料按框分三等——金框（首领核心，只有引魂境有）、蓝框（小首领 / 支线 / 宝箱 / 精英，凝丹境起才有）、无框（小怪掉）。
+const BLUE=new Set('thorn silk tielin gupian yuntie xingjing songxin jinsi tiejia qnhantie neidan xcsha'.split(' ').map(n=>'m_'+n));
+for(const [id,m] of Object.entries(mat))m.q=CORE.some(c=>c[0]===id)?'gold':BLUE.has(id)&&m.g>=2?'blue':'plain';
 for(const [kind,names] of Object.entries(uses))for(const name of names.split(' ')){
   const m=mat['m_'+name];
   if(m)m.part847=kind;
@@ -322,9 +325,8 @@ function draw(a){
       }
       return {base:family(a.suit,a.part,3).ids[2],suit:Object.assign({set847:a.suit.id,part847:a.part},gua)};
     }
-    // 作者 12-22：没放核心料、又多半是最差的料（第一档）——成语都不出，只出普通装备（照样带卦）
-    if(!a.suit&&a.idiomTier===1){const nb=normalPick(a.part,1,a.el);if(nb)return {base:nb,suit:gua};}
-    const base=idiomPick(a.part,a.idiomTier||3,a.el);
+    // 作者 12-22：不成套 → 出 resRealm 境界的装备；好料（金框 / 蓝框 / 高一境界的料）越多越容易是成语，全是无框料只出普通装备
+    const t=a.resRealm||3,base=Math.random()<(a.idiomP??1)?idiomPick(a.part,t,a.el)||normalPick(a.part,t,a.el):normalPick(a.part,t,a.el)||idiomPick(a.part,t,a.el);
     if(base)return {base,suit:gua};
     return {base:CR.roll(a),suit:gua};
   }
@@ -361,7 +363,7 @@ function idiomPick(slot,tier,el){
 }
 function normalPick(slot,tier,el){
   const els=el?[el]:['jin','mu','shui','huo','tu'],cand=[];
-  for(const e of els)for(const id of (CR.POOL[slot]?.[tier]?.[e]||[]))if(ITEM_DB[id]&&GEAR6.rankOf(id)!==3&&!GEAR5.setOfItem(id)&&!GEAR6.NO_FORGE?.[id]&&ITEM_DB[id].wtype!=='di')cand.push(id);
+  for(const e of els)for(const id of (tier===3?R831Gear.soul(slot,e):(CR.POOL[slot]?.[tier]?.[e]||[])))if(ITEM_DB[id]&&GEAR6.rankOf(id)!==3&&!GEAR5.setOfItem(id)&&!GEAR6.NO_FORGE?.[id]&&ITEM_DB[id].wtype!=='di')cand.push(id);
   return cand.length?cand[Math.floor(Math.random()*cand.length)]:null;
 }
 const guaOf=id=>{const g=S.hero?.fg?.[id]?.gua;return Array.isArray(g)&&g.length?g:null;};

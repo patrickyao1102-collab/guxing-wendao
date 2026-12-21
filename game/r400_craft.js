@@ -269,8 +269,8 @@
     const RING = { jin: '#d8dde4', mu: '#6fc98a', shui: '#6fb6ee', huo: '#f08a4a', tu: '#d0a860' };
     if (typeof itemIcon === 'function') itemIcon = (orig => function (id, x, y, r) { const it = ITEM_DB[id], im = it && it.r400 && get(id); if (!im) return orig.apply(this, arguments);
       ctx.save(); const g = ctx.createRadialGradient(x, y - r * .2, r * .1, x, y, r); g.addColorStop(0, 'rgba(70,52,34,.9)'); g.addColorStop(1, 'rgba(18,12,8,.92)'); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = g; ctx.fill();
-      const top = it.rare || it.heroOnly, col = top ? '#f0b43a' : it.gem ? (RING[it.gem] || '#9a8a70') : it.slot ? (G6.col(id) || '#5fbf73') : (RING[it.wx] || '#9a8a70');
-      ctx.lineWidth = Math.max(1.5, r * .09); ctx.strokeStyle = col; ctx.stroke(); if (top) { ctx.globalAlpha = .35; ctx.lineWidth = r * .22; ctx.beginPath(); ctx.arc(x, y, r + r * .08, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+      const mq = (MAT[id] && MAT[id].q) || null, top = mq ? mq === 'gold' : (it.rare || it.heroOnly), col = top ? '#f0b43a' : mq === 'blue' ? '#4f9bff' : mq === 'plain' ? 'rgba(150,130,100,.35)' : it.gem ? (RING[it.gem] || '#9a8a70') : it.slot ? (G6.col(id) || '#5fbf73') : (RING[it.wx] || '#9a8a70');
+      ctx.lineWidth = Math.max(1.5, r * .09); ctx.strokeStyle = col; ctx.stroke(); if (top || mq === 'blue') { ctx.globalAlpha = .35; ctx.lineWidth = r * .22; ctx.beginPath(); ctx.arc(x, y, r + r * .08, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
       const s2 = r * (it.gem ? 1.9 : 2.1); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, x - s2 / 2, y - s2 / 2, s2, s2); ctx.restore();
       try { const gg = it.slot && WX5.GEAR[id]; if (gg && r >= 13) WX5.emblem(gg, x + r * .72, y + r * .72, Math.max(7, r * .36), 1); } catch (e) {}
       // 二级以上的灵珠：右下角挂一枚小牌写着几级（二级和三级的图长得很像，光看珠子分不出来）

@@ -118,10 +118,16 @@
       const weights=suit?plan.eligible.map(s=>s===suit?(ne>1?share*(ne-1)/(1-share):1):1):null;
       const cnt={};for(const v of mats)if(v.wx)cnt[v.wx]=(cnt[v.wx]||0)+1;
       const el=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0]||plan.el;
-      const val=others.length?others.reduce((t,v)=>t+(v.g>=3?1:v.g>=2?.3:.15),0)/others.length:1;   // 引魂料 1、凝丹料 .3、最差的料 .15
-      const setP=suit?Math.min(1,val):0,idiomTier=coreIds.length||n3*2>=others.length?3:n2*2>=others.length?2:1;
+      // 作者 12-22：出套装看配料——引魂蓝框 1、引魂无框 .5、凝丹蓝框 .35、凝丹无框 .25、炼气 0（跨境界太远，绝不出套装）
+      const SV=v=>v.g>=3?(v.q==='blue'?1:.5):v.g===2?(v.q==='blue'?.35:.25):0;
+      const val=others.length?others.reduce((t,v)=>t+SV(v),0)/others.length:1;
+      const allM=ids.map(id=>MAT[id]),RL=v=>Math.max(1,Math.min(3,v.g||1));
+      const resRealm=Math.max(1,Math.min(3,Math.round(allM.reduce((t,v)=>t+RL(v),0)/allM.length)));   // 混放往中间靠：两件引魂核心 + 六件炼气 → 凝丹
+      const good=allM.reduce((t,v)=>t+(v.q==='gold'?3:v.q==='blue'||RL(v)>resRealm?1:0),0);
+      const idiomP=Math.min(1,1.2*good/allM.length),idiomTier=resRealm;
+      const setP=suit?Math.min(1,val):0;
       return Object.assign(a,plan,{ok:true,kind:'mix',cands:[],rare:idiomTier===3,p2,tier:idiomTier,mats,
-        suit,weights,setP,idiomTier,el,fee:(CR.FEE[idiomTier]||800)+600,pSub:CR.ROLL(H)[2],pSock});
+        suit,weights,setP,idiomTier,resRealm,idiomP,el,fee:(CR.FEE[idiomTier]||800)+600,pSub:CR.ROLL(H)[2],pSock});
     }
     return Object.assign(a,plan,{ok:true,kind:'mix',cands,rare,p2,tier:rare?3:p2>=.5?2:1,
       fee:fee+(m===1?400:600),pSub:CR.ROLL(H)[2],pSock});

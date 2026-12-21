@@ -17,7 +17,8 @@
   function grade(id) {
     const it = ITEM_DB[id];
     // 作者 12-21：珍稀材料也套金光框（同金装的动态金框）。
-    if (!it?.slot) return it?.mat && window.CRAFT?.MAT?.[id]?.g >= 3 ? 6 : -1;
+    // 作者 12-22：料分三等——金框（首领核心）、蓝框（次一等）、无框（小怪掉）
+    if (!it?.slot) { const q = it?.mat && window.CRAFT?.MAT?.[id]?.q; return q === 'gold' ? 6 : q === 'blue' ? 2 : -1; }
     const g = GEARFUSE.gradeOf(id);
     return g === 4 ? 3 : g;
   }

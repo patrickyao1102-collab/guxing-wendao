@@ -54,7 +54,7 @@
     const advanced=byLine&&UI.tab===0&&UI.method;
     const visible=id=>{
       const m=MAT[id];
-      if(advanced)return R847.accepts(id,UI.part)&&(UI.method!==2||m.g>=3)&&[true,m.part847!=='common',m.part847==='common',m.g===3][UI.mf];   // 12-22：八卦只列珍稀料
+      if(advanced)return R847.accepts(id,UI.part)&&[true,m.part847!=='common',m.part847==='common',m.q==='gold'||m.q==='blue'][UI.mf];   // 12-22：八卦什么料都能放；「珍稀」页列金框、蓝框料
       return !UI.mf||(UI.mf===1&&m.c==='W')||(UI.mf===2&&m.c==='A')||(UI.mf===3&&!m.c);
     };
     const ids = Object.keys(MAT).filter(id => have(id)>0&&(!only||only(id))&&visible(id))
@@ -72,7 +72,7 @@
       D(on ? 'card_s_9' : 'card_n_9', r.x, r.y, r.w, r.h); try { itemIcon(id, r.x + r.w / 2, r.y + 34, 25); } catch (e) {}
       if (m.wx) { try { WX5.emblem(m.wx, r.x + 16, r.y + 16, 13, 1); } catch (e) {} }
       if(byLine&&m.yin)T(m.yin,r.x+r.w-14,r.y+32,14,m.yin==='阳'?'#ffd481':'#96d8ff',KAI(),700,'center');
-      if (m.g===3) T('珍',r.x+13,r.y+49,14,C.gold2,KAI(),700,'center');
+      if (m.q==='gold') T('珍',r.x+13,r.y+49,14,C.gold2,KAI(),700,'center');
       if (advanced||m.c) T(advanced?(m.part847==='common'?'通':'专'):m.c === 'W' ? '兵' : '防', r.x + r.w - 15, r.y + 15, 13, C.sub, KAI(), 600, 'center');
       T(String(Math.max(0, n)), r.x + r.w - 10, r.y + 52, 16, C.gold2, NUM(), 700, 'right');
       ctx.font = `500 13px ${KAI()}`; T(fitW(ITEM_DB[id].name, r.w - 8), r.x + r.w / 2, r.y + (byLine ? 69 : 78), 13, C.text, KAI(), 500, 'center');
