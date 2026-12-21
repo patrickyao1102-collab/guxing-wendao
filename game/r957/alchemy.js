@@ -6,7 +6,7 @@
 // 玩法（七星丹炉，借 r948/qixing.webp 那张手绘七星盘）：
 //   斗勺四星（天枢·君 / 天璇·臣 / 天玑·佐 / 天权·使）放丹方上的四味主药（顺序不论）；
 //   斗柄三星（玉衡 / 开阳 / 摇光）放「引药」：五行和丹方要的引子相合，每合一星多出一颗丹；三星全合＝七星连珠，再多一颗、必成。
-//   开炉后看三回火候（文火 / 武火 / 收丹），点在金区算「好」。成丹率 55% + 每好一回 15%（连珠必成）。不成＝一炉药渣，药材照扣。
+//   作者 12-22：不炸炉、不看火候。开炉就出丹：斗柄引药合得越多出得越多（随机少一颗），七星连珠出最多；剧情丹方一炉只出一颗。
 // 新东西都在这个文件里；不改别人的文件，全是外面包一层。
 (function () {
   if (typeof ITEM_DB === 'undefined' || typeof S === 'undefined' || typeof TMAPS === 'undefined' || !window.R386_KIT) return;
@@ -191,10 +191,10 @@
       if (v) { itemIcon(v, x, y, 23); const w = HWX[v]; if (w && window.WX5 && WX5.emblem) WX5.emblem(w, x + 21, y - 21, 11, 1); }
       else { if (i >= 4 && r && window.WX5 && WX5.emblem) { ctx.save(); ctx.globalAlpha *= .7; WX5.emblem(r.yin, x, y, 13, 1); ctx.restore(); } else center(ROLE[i], x, y + 1, 22, '#f1c58299', BR(), 400); }
       ctx.fillStyle = '#0b1a24ee'; ctx.fillRect(x - 40, y + 30, 80, 23); center(STAR[i] + '·' + ROLE[i], x, y + 42, 15, color); }
-    const a = analyze(); if (a.ok) center(a.lianzhu ? '七星连珠 · 成丹 ' + a.n + ' 颗 · 必成' : '斗柄合 ' + a.yin + ' / 3 · 预计成丹 ' + a.n + ' 颗', CX, 572, 18, a.lianzhu ? '#ffe08a' : '#7dffb0'); }
+    const a = analyze(); if (a.ok) center(ONE.has(a.r.id) ? '此方珍贵 · 一炉只出一颗' : a.lianzhu ? '七星连珠 · 出丹 ' + a.n + ' 颗' : '斗柄合 ' + a.yin + ' / 3 · 约出丹 ' + Math.max(1, a.n - 1) + '～' + a.n + ' 颗', CX, 572, 18, a.lianzhu ? '#ffe08a' : '#7dffb0'); }
   function drawRight() { const x = 1054, r = RB(U.rid); D('panel_well_9', 884, 112, 352, 576);
     if (!r) { center('七星丹炉', x, 170, 26, C.gold2, BR(), 400); ctx.font = `500 16px ${KAI()}`; ctx.fillStyle = C.text; ctx.textAlign = 'left';
-      wrap('斗勺四星放丹方上的四味主药，顺序不论。斗柄三星放引药：五行合了丹方要的引子，每合一星多一颗丹；三星全合，七星连珠，必成。开炉后看三回火候，点在金区就好。', 906, 220, 308, 28, 10); return; }
+      wrap('斗勺四星放丹方上的四味主药，顺序不论。斗柄三星放引药：五行合了丹方要的引子，每合一星多出一颗丹；三星全合，七星连珠，出得最多。珍贵的丹方一炉只出一颗。', 906, 220, 308, 28, 10); return; }
     const k = known(r), P = ITEM_DB[r.pill]; itemIcon(r.pill, 928, 160, 26); T(k ? P.name : '？？？', 966, 152, 24, C.gold2, KAI(), 700); T(k ? '有 ' + cnt(r.pill) + ' 颗' : '尚未参悟', 966, 178, 14, C.sub, KAI(), 500);
     ctx.font = `500 15px ${KAI()}`; ctx.fillStyle = C.text; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     wrap(k ? (P.desc || '') : '丹方：' + r.src, 902, 218, 316, 24, 4);
@@ -222,7 +222,7 @@
     center(f.marks.map((m, i) => FIRE[i].replace('　', '') + (m ? ' 好' : ' 偏')).join('　　') || '点一下，停在金区', bx + bw / 2, by + 140, 17, C.text);
     center('成丹率 ' + Math.round(rate() * 100) + '%', bx + bw / 2, by + 168, 15, C.sub); }
   const rate = () => { const a = U.fire && U.fire.a; if (a && a.lianzhu) return 1; return Math.min(1, .55 + .15 * (U.fire ? U.fire.marks.filter(Boolean).length : 0)); };
-  function drawResult(now) { const R = U.res; if (R.ok) { itemIcon(R.pill, CX, CY - 20, 70); center('成丹 · ' + ITEM_DB[R.pill].name + ' ×' + R.n, CX, CY + 90, 28, C.gold2, KAI(), 700); center(R.lianzhu ? '七星连珠' : '火候 ' + R.hits + ' / 3', CX, CY + 128, 18, R.lianzhu ? '#ffe08a' : C.sub); }
+  function drawResult(now) { const R = U.res; if (R.ok) { itemIcon(R.pill, CX, CY - 20, 70); center('成丹 · ' + ITEM_DB[R.pill].name + ' ×' + R.n, CX, CY + 90, 28, C.gold2, KAI(), 700); center(R.one ? '此方珍贵，一炉只得一颗' : R.lianzhu ? '七星连珠' : '引药合得越多，出丹越多', CX, CY + 128, 18, R.lianzhu ? '#ffe08a' : C.sub); }
     else { center('炸炉了……', CX, CY - 20, 40, C.red, BR(), 400); center('一炉药渣，药材都折进去了', CX, CY + 40, 19, C.sub); center('火候 ' + R.hits + ' / 3（成丹率 ' + Math.round(R.p * 100) + '%）', CX, CY + 76, 16, C.dim); } }
 
   // ---------- 点 ----------
@@ -242,7 +242,13 @@
       if (U.pick && avail(U.pick) > 0) { U.slots[i] = U.pick; if (avail(U.pick) <= 0) U.pick = null; U.say = ''; snd('ui_confirm'); }
       else if (U.slots[i]) { U.slots[i] = null; U.say = ''; snd('ui_click'); }
       else U.say = '先在下面点一味药材，再点星位'; return; } } }
-  function startFire(a) { U.phase = 'fire'; U.fire = { a, i: 0, marks: [], t0: performance.now(), stop: null, z: ZW.map(w => .08 + Math.random() * (.84 - w)) }; snd('ui_open'); }
+  // 作者 12-22：不炸炉、不看火候——摆得越对出得越多（看斗柄引药合了几星，再随机少一颗），特殊丹方（剧情丹）一炉只出一颗
+  const ONE = new Set(['huihun', 'shengling', 'cuihun', 'tongxin']);
+  function startFire(a) { const one = ONE.has(a.r.id), n = one ? 1 : Math.max(1, a.lianzhu ? a.n : a.n - (Math.random() < .5 ? 1 : 0));
+    for (const id of U.slots) if (id) take(id, 1);
+    addItem(a.r.pill, n); const m = A().made; m[a.r.id] = (m[a.r.id] || 0) + n; snd('jingle_win');
+    U.res = { ok: true, pill: a.r.pill, n, hits: 0, p: 1, lianzhu: a.lianzhu, one }; U.phase = 'result'; U.slots = Array(7).fill(null); U.pick = null; U.say = ''; U.fire = null; }
+  function startFireOld(a) { U.phase = 'fire'; U.fire = { a, i: 0, marks: [], t0: performance.now(), stop: null, z: ZW.map(w => .08 + Math.random() * (.84 - w)) }; snd('ui_open'); }
   function finish() { const f = U.fire, a = f.a, hits = f.marks.filter(Boolean).length, p = rate();
     for (const id of U.slots) if (id) take(id, 1);
     const ok = Math.random() < p; if (ok) { addItem(a.r.pill, a.n); const m = A().made; m[a.r.id] = (m[a.r.id] || 0) + a.n; snd('jingle_win'); } else snd('ui_cancel');
