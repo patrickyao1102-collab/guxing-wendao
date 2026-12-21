@@ -4,7 +4,7 @@
 // ⑤ 赵师弟的体面（赵鸿轩，竹林过三招）
 // ⑥ 西院夜半哭声（宋铃宋铛 → 后山云海台江映月 → 回西院）
 // ⑦ 不开花的月见草（温念 → 李木 → 白芷 → 子夜采露回温念）
-// 新人物（沈算盘、刘风、秦烈、陈小满、赵鸿轩、宋铃、宋铛、江映月、白芷）暂用生活区路人模型占位，等 Codex 画好八向行走再换。
+// 新人物（沈算盘、刘风、秦烈、陈小满、宋铃、宋铛、江映月、白芷）暂用生活区路人模型占位；赵鸿轩用第九章已有的 w_zhao，等 Codex 画好八向行走再换。
 // 作者 12-21 定：奖励给宝石 / 淬灵料 / 星辰点 / 悬赏点，不给吃的。存档 S.flags.sq[id].s，步骤 S.flags.r943[id]。
 (function () {
   if (window.GX_RELEASE) return;
@@ -347,7 +347,7 @@
     ['刘风', 'M', 'tj_life_court', 1560, 1060, () => true, '叶师兄！大比前能不能指点两招？'],
     ['秦烈', 'M', 'tj_life_court', 1640, 1080, () => true, '那块雷击木……我刻成剑穗了，好看吧？'],
     ['陈小满', 'M', 'tj_life_court', 980, 1180, () => step('r943_theft') >= 3, '叶师兄早！我去后山砍柴了！'],
-    ['赵鸿轩', 'M', 'tj_life_garden', 1560, 1250, () => true, '马步……还得再扎稳点。'],
+    ['赵鸿轩', 'w_zhao', 'tj_life_garden', 1560, 1250, () => true, '马步……还得再扎稳点。'],
     ['宋铃', 'F', 'tj_life_court', 1100, 1320, () => true, '叶师兄叶师兄！'],
     ['宋铛', 'F', 'tj_life_court', 1180, 1330, () => true, '我们俩可不是胆小鬼！'],
     ['白芷', 'F', 'tj_life_garden', 2140, 1300, () => true, '这一筛药材得赶在日落前收。'],
@@ -408,10 +408,12 @@
       try {
         const m = world.mapName;
         if (open()) for (const p of PEOPLE) {
-          if (p[2] !== m || !p[5]() || (world.actors || []).some(a => a._r943b === p[0])) continue;
-          img(p[1] === 'M' ? 'idleM' : 'idleF');
-          const a = addActor('n_r943b_' + p[0], p[3], p[4], p[0], '#cfd8ff');
-          a._r943b = p[0]; a.face = 'down'; const P = p;
+          if (p[2] !== m || !p[5]() || (world.actors || []).some(a => a._r943n === p[0])) continue;
+          const own = /^w_/.test(p[1]);   // 已有地图模型的（赵鸿轩 = 第九章的 w_zhao）直接用
+          if (!own) img(p[1] === 'M' ? 'idleM' : 'idleF');
+          const a = addActor(own ? p[1] : 'n_r943b_' + p[0], p[3], p[4], own ? '' : p[0], own ? '#ddd' : '#cfd8ff');
+          if (own) { a.h = 108; a.name = p[0]; } else a._r943b = p[0];
+          a._r943n = p[0]; a.face = 'down'; const P = p;
           a.npc = { name: p[0], mark: () => mark(P[0]), talk: async () => { if (await talk(P[0])) return true; await say(P[0], P[6]); } };
         }
         if (m === 'tj_houshan' && open() && step('r943_ghost') === 1 && typeof addTrigger === 'function') addTrigger(950, 750, 140, () => cliff(), true, false);
