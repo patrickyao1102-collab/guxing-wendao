@@ -160,6 +160,7 @@ function stamp(it,e,xid){
 }
 const icon=itemIcon,atlas=new Image();
 atlas.src='r847/sets.webp?v=1';
+const atlas2=new Image();atlas2.src='r847/sets2.webp?v=1';   // R945 新五套：5×5 均匀格，每格 256
 const xs=[0,265,481,778,1003,1254],ys=[0,249,499,746,991,1254];
 function tile(s,i,x,y,r){
   if(s.wheel&&!i&&window.R818){
@@ -169,10 +170,15 @@ function tile(s,i,x,y,r){
     ctx.restore();
     return;
   }
+  if(s.row>=5){
+    if(!atlas2.naturalWidth)return;
+    ctx.save();ctx.beginPath();ctx.roundRect(x-r,y-r,2*r,2*r,.27*r);ctx.clip();
+    ctx.drawImage(atlas2,i*256,(s.row-5)*256,256,256,x-r,y-r,2*r,2*r);ctx.restore();
+    return;
+  }
   if(!atlas.naturalWidth)return;
-  const j=s.row%5;
+  const j=s.row;
   ctx.save();ctx.beginPath();ctx.roundRect(x-r,y-r,2*r,2*r,.27*r);ctx.clip();
-  if(s.row>=5)ctx.filter='hue-rotate(160deg) saturate(1.2)';   // 新五套图标未画，先用同角色原套变色占位
   ctx.drawImage(atlas,xs[i],ys[j],xs[i+1]-xs[i],ys[j+1]-ys[j],x-r,y-r,2*r,2*r);ctx.restore();
 }
 // 引魂档另有四件固定五行的剧情专物，也用 rk=3。只认各部位的四字款和灵犀一点。
@@ -219,7 +225,7 @@ function mark(x,y,r){
 }
 itemIcon=function(id,x,y,r){
   const s=of(id);
-  if(!s||!atlas.naturalWidth){
+  if(!s||!(s.row>=5?atlas2:atlas).naturalWidth){
     const result=icon.apply(this,arguments);
     if(r>=11&&isIdiom(id))mark(x,y,r);
     return result;
