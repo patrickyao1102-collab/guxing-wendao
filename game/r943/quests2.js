@@ -21,16 +21,16 @@
   const QDEF = [
     { id: 'r943_theft', name: '外门库房失窃案', giver: ['tj_life_yard', '沈算盘'], where: '天剑宗 · 膳堂外院 · 库房管事沈算盘',
       desc: '库房锁没撬、封条没裂，丙字架却凭空少了五瓶凝气散。', goals: ['', '去外门弟子院问问刘风、秦烈', '去东院甲一问陆沉舟', '去外门弟子院找陈小满', '带着结果回库房找沈算盘'],
-      reward: { exp: 180, points: 25, xs: 20, items: [[['g_jy1', 'g_jy'], 1], [['q_sha'], 3]] } },
+      reward: { exp: 180, points: 30, xs: 30, gold: 800, items: [[['q_sha'], 6]] } },
     { id: 'r943_zhao', name: '赵师弟的体面', giver: ['tj_life_garden', '赵鸿轩'], where: '天剑宗 · 药圃与灵泉旁竹林 · 赵鸿轩',
       desc: '竹林里有人练一套花哨剑谱，把自己转晕了。', goals: ['', '', ''],
-      reward: { exp: 160, points: 20, xs: 15, items: [[['g_tu'], 1], [['q_sha'], 2]] } },
+      reward: { exp: 160, points: 20, xs: 20, gold: 1000, items: [[['g_jy1', 'g_jy'], 1]] } },
     { id: 'r943_ghost', name: '西院夜半哭声', giver: ['tj_life_court', '宋铃'], where: '天剑宗 · 外门弟子院 · 宋铃宋铛',
       desc: '一连三夜，西院墙外有「女鬼」呜呜咽咽地哭。', goals: ['', '去后山循着哭声找过去', '回外门弟子院告诉宋铃宋铛'],
-      reward: { exp: 180, points: 25, xs: 20, items: [[['g_shui'], 1], [['q_jing'], 1]] } },
+      reward: { exp: 180, points: 30, xs: 30, items: [[['g_shui'], 2]] } },
     { id: 'r943_moon', name: '不开花的月见草', giver: ['tj_life_w1', '温念'], where: '天剑宗 · 西院乙一 · 温念',
       desc: '温念窗台的月见草养了三年，只长叶不开花。', goals: ['', '拿叶子去药圃问李木', '去药圃找丹房学徒白芷', '采星湖寒露，回西院找温念'],
-      reward: { exp: 200, points: 30, xs: 20, items: [[['g_mu'], 1], [['q_jing'], 2]] } },
+      reward: { exp: 200, points: 30, xs: 25, items: [[['g_jy1', 'g_jy'], 1], [['g_mu'], 1]] } },
   ];
   // 任务栏 / 江湖传闻横幅按 [id, n] 读奖励；这里的物品写成 [[候选 id…], n]，给它们一份解析好的
   const disp = r => Object.defineProperty(Object.assign({}, r), 'items', { enumerable: true, get() { return r.items.map(([ids, n]) => [gem(...ids) || ids[0], n]); } });
@@ -48,7 +48,7 @@
   }
   if (!reg()) setTimeout(reg, 0); setTimeout(reg, 1500);
   function rewardText(r) {
-    const out = ['修为 +' + r.exp, '星辰点 +' + r.points, '悬赏点 +' + r.xs];
+    const out = ['修为 +' + r.exp, '星辰点 +' + r.points, '悬赏点 +' + r.xs]; if (r.gold) out.push('灵石 +' + r.gold);
     for (const [ids, n] of r.items) { const id = gem(...ids); if (id) out.push(ITEM_DB[id].name + ' ×' + n); }
     return out;
   }
@@ -62,7 +62,7 @@
   async function finish(id) {
     const d = QS[id], h = S.hero, r = QDEF.find(x => x.id === id).reward, lv0 = h.lv;
     sq(id).s = 3; step(id, 9);
-    h.points = (h.points || 0) + r.points; h.xs = (h.xs || 0) + r.xs;
+    h.points = (h.points || 0) + r.points; h.xs = (h.xs || 0) + r.xs; if (r.gold) h.gold = (h.gold || 0) + r.gold;
     for (const [ids, n] of r.items) { const it = gem(...ids); if (it) addItem(it, n); }
     const ups = typeof gainExp === 'function' ? gainExp(r.exp) : 0;
     try { playSnd('jingle_win'); } catch (e) {}

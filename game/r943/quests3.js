@@ -21,16 +21,16 @@
   const QDEF = [
     { id: 'r943_jishuang', name: '纪霜的睁一只眼闭一只眼', giver: ['tj_life_court', '纪霜'], where: '天剑宗 · 外门弟子院 · 纪霜',
       desc: '大师姐当众罚了周砚和柳青青去拔草，转头却往你手里塞了一只玉瓶。', goals: ['', '把玉瓶交给周砚（外门弟子院）', '回去找纪霜'],
-      reward: { exp: 180, points: 25, xs: 20, items: [[['g_jin'], 1], [['q_sha'], 2]] } },
+      reward: { exp: 180, points: 25, xs: 25, items: [[['g_jin'], 1], [['q_sha'], 3]] } },
     { id: 'r943_peng', name: '大鹏鸟的伙食危机', giver: ['tj_life_yard', '许大勺'], where: '天剑宗 · 膳堂外院 · 许大勺',
       desc: '银翼天鹏嫌膳堂的肉又腥又柴，踢翻食盆绝食了。', goals: ['', '去药圃找李木采云雾灵菇', '把灵菇送回膳堂许大勺'],
-      reward: { exp: 180, points: 25, xs: 20, items: [[['g_huo'], 1], [['q_jing'], 1]] } },
+      reward: { exp: 180, points: 25, xs: 25, items: [[['g_huo'], 1], [['q_jing'], 1]] } },
     { id: 'r943_zhen', name: '怪人的半张阵图', giver: ['tj_life_e1', '陆沉舟'], where: '天剑宗 · 东院甲一 · 陆沉舟', hidden: true,
       desc: '东一房门口的木屑堆里，有半块烧裂的桃木阵牌。', goals: ['', '去藏经阁外的碑廊拓「回阳化霜纹」', '把拓片带回东院甲一给陆沉舟'],
-      reward: { exp: 260, points: 40, xs: 30, items: [[['g_shui'], 1], [['q_jing'], 2]] } },
+      reward: { exp: 260, points: 50, xs: 40, items: [[['g_shui'], 1], [['q_jing'], 2]] } },
     { id: 'r943_canying', name: '演武场的残影', giver: ['tj_front', '演武广场'], where: '天剑宗 · 演武广场（夜里）', hidden: true,
       desc: '子夜的演武场，擂台东北角的陈年剑痕里有剑鸣。', goals: ['', '', ''],
-      reward: { exp: 300, points: 50, xs: 30, items: [[['g_jin'], 1], [['q_jing'], 3]] } },
+      reward: { exp: 300, points: 50, xs: 40, items: [[['g_jy1', 'g_jy'], 2]] } },
   ];
   const disp = r => Object.defineProperty(Object.assign({}, r), 'items', { enumerable: true, get() { return r.items.map(([ids, n]) => [gem(...ids) || ids[0], n]); } });
   const QS = {};
@@ -48,7 +48,7 @@
   if (!reg()) setTimeout(reg, 0); setTimeout(reg, 1500);
   const raw = id => QDEF.find(x => x.id === id).reward;
   function rewardText(r) {
-    const out = ['修为 +' + r.exp, '星辰点 +' + r.points, '悬赏点 +' + r.xs];
+    const out = ['修为 +' + r.exp, '星辰点 +' + r.points, '悬赏点 +' + r.xs]; if (r.gold) out.push('灵石 +' + r.gold);
     for (const [ids, n] of r.items) { const id = gem(...ids); if (id) out.push(ITEM_DB[id].name + ' ×' + n); }
     return out;
   }
@@ -63,7 +63,7 @@
   async function finish(id) {
     const h = S.hero, r = raw(id), lv0 = h.lv;
     sq(id).s = 3; step(id, 9);
-    h.points = (h.points || 0) + r.points; h.xs = (h.xs || 0) + r.xs;
+    h.points = (h.points || 0) + r.points; h.xs = (h.xs || 0) + r.xs; if (r.gold) h.gold = (h.gold || 0) + r.gold;
     for (const [ids, n] of r.items) { const it = gem(...ids); if (it) addItem(it, n); }
     const ups = typeof gainExp === 'function' ? gainExp(r.exp) : 0;
     try { playSnd('jingle_win'); } catch (e) {}
