@@ -246,9 +246,11 @@
       center('开炉另收 400 灵石',635,16,C.gold2,x);
     }else{
       K.btn(cycle(0),'上套','n',15);K.btn(cycle(1),'下套','n',15);
-      center('套装图鉴  '+(u.guide+1)+' / 5',332,17,C.gold2,x);
+      center('套装图鉴  '+(u.guide+1)+' / '+R847.sets.length,332,17,C.gold2,x);
       const s=R847.sets[u.guide];
       for(let i=0;i<5;i++)R847.tile(s,i,932+i*61,396,25);
+      // 作者 12-21：图鉴写明要放什么料。五行对上、阴阳纹样摆得越贴，越容易出这一套。
+      center('珍稀料 · '+WX[s.el].n+'行为主　阴阳 '+s.pattern,437,14,C.sub,x);
       report(s,460);
       center('至少 6 份可开炉 · 另收 600 灵石',637,15,C.sub,x);
     }
@@ -296,7 +298,7 @@
         K.snd('ui_click');return true;
       }
       if(m===2)for(let i=0;i<2;i++)if(inR(p,cycle(i))){
-        u.guide=(u.guide+(i?1:4))%5;K.snd('ui_click');return true;
+        u.guide=(u.guide+(i?1:R847.sets.length-1))%R847.sets.length;K.snd('ui_click');return true;
       }
     }
     const i=at(m,p);

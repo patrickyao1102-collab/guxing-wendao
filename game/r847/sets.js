@@ -43,16 +43,28 @@ const sets=[
   ['shenle','神乐','竹韵','阴阳阳阴阳阴阴阳','mu','竹韵笛 竹韵腕 竹韵衣 竹韵履 竹韵坠',
     [['出手回灵 5 点',{mpRegen:5}],['治疗强度 +12%',{heal:.12}],['回春 · 出手后回复自身 8% 气血',{regen:.08}]]],
   ['luochen','洛尘','蚀日','阳阳阴阴阴阴阳阳','tu','昼夜轮 蚀日腕 蚀日甲 蚀日靴 蚀日坠',
-    [['减伤 4%',{guard:.04}],['暴伤 +12%',{cd:.12}],['轮转 · 昼夜换面首招倍率由 1.35 升至 1.5',{eclipse847:1}]]]
-].map(([who,owner,name,pattern,el,names,fx],row)=>({
-  who,owner,name,pattern,el,row,names:names.split(' '),fx,
-  parts,wheel:who==='luochen'
-}));
+    [['减伤 4%',{guard:.04}],['暴伤 +12%',{cd:.12}],['轮转 · 昼夜换面首招倍率由 1.35 升至 1.5',{eclipse847:1}]]],
+  // 作者 12-21：引魂境起每人两套，一套偏攻、一套偏守或回复。下面五套是新加的另一路（属性以后再细分）。
+  // 阴阳纹与原套正好相反：放的料越贴哪一套的纹样，越容易出哪一套；放同样的料也可能出另一套。
+  ['hero2:hero','叶孤星','星垣','阴阳阴阳阳阴阴阳','jin','星垣剑 星垣腕 星垣衣 星垣靴 星垣佩',
+    [['减伤 4%',{guard:.04}],['反震所受伤害的 12%',{fz:.12}],['星垣 · 出手后回复自身 6% 气血',{regen:.06}]]],
+  ['yunting2:yunting','云霆','炎魄','阴阳阴阴阳阴阳阴','huo','炎魄剑 炎魄腕 炎魄甲 炎魄靴 炎魄佩',
+    [['减伤 4%',{guard:.04}],['出手回灵 6 点',{mpRegen:6}],['炎魄 · 出手后回复自身 6% 气血',{regen:.06}]]],
+  ['linxue2:linxue','林雪','寒锋','阳阴阳阳阴阳阴阳','shui','寒锋剑 寒锋腕 寒锋衣 寒锋履 寒锋佩',
+    [['暴击 +4%',{crit:.04}],['暴伤 +12%',{cd:.12}],['寒锋 · 破防 +12%',{pj:.12}]]],
+  ['shenle2:shenle','神乐','清商','阳阴阴阳阴阳阳阴','mu','清商笛 清商腕 清商衣 清商履 清商坠',
+    [['暴击 +4%',{crit:.04}],['破防 +10%',{pj:.10}],['清商 · 暴伤 +15%',{cd:.15}]]],
+  ['luochen2:luochen','洛尘','晦明','阴阴阳阳阳阳阴阴','tu','昼夜轮 晦明腕 晦明甲 晦明靴 晦明坠',
+    [['减伤 4%',{guard:.04}],['反震所受伤害的 15%',{fz:.15}],['晦明 · 出手后回复自身 8% 气血',{regen:.08}]]]
+].map(([key,owner,name,pattern,el,names,fx],row)=>{
+  const [id,who=id]=key.split(':');
+  return {id,who,owner,name,pattern,el,row,names:names.split(' '),fx,parts,wheel:who==='luochen'};
+});
 // 洛尘兵器位锁定为本命昼夜轮，穿着即算一件。
 const wheelOn=(s,eq)=>!!s.wheel&&!!eq&&!!window.R818&&eq.weapon===R818.ID;
 // 作者 12-21：仙器（星痕剑、流云仙衣、洛尘昼夜轮）穿在身上，可顶替任意套装的同部位一件。
 const xianOn=(eq,sl)=>!!eq&&!!eq[sl]&&!!window.R1220ATTR&&R1220ATTR.isXian(eq[sl]);
-const byWho=new Map(sets.map(s=>[s.who,s]));
+const byWho=new Map(sets.map(s=>[s.id,s]));   // 键是套装 id；原五套的 id 就是角色名，旧存档照旧
 const of=id=>id&&byWho.get(S.hero?.fg?.[id]?.set847);
 function state(s){
   const eq=s.who==='hero'?S.hero.equip:S.allyEq?.[s.who];
@@ -66,9 +78,10 @@ function state(s){
 }
 const levels=[4,4,5];   // 作者 12-21：套装只在 4 件、5 件触发（4 件得前两条，5 件得核心特效）
 function effects(who,fx){
-  const s=byWho.get(who);
-  if(!s)return;
-  const eq=GEAR5.eqOf(who);
+  for(const s of sets)if(s.who===who)effects1(s,fx);
+}
+function effects1(s,fx){
+  const eq=GEAR5.eqOf(s.who);
   const real=s.parts.filter(sl=>of(eq[sl])===s&&ITEM_DB[eq[sl]]?.slot===sl).length;
   const n=real?s.parts.filter(sl=>sl==='weapon'&&wheelOn(s,eq)||xianOn(eq,sl)||of(eq[sl])===s&&ITEM_DB[eq[sl]]?.slot===sl).length:0;
   s.fx.forEach((entry,i)=>{
@@ -144,8 +157,9 @@ function tile(s,i,x,y,r){
     return;
   }
   if(!atlas.naturalWidth)return;
-  const j=s.row;
+  const j=s.row%5;
   ctx.save();ctx.beginPath();ctx.roundRect(x-r,y-r,2*r,2*r,.27*r);ctx.clip();
+  if(s.row>=5)ctx.filter='hue-rotate(160deg) saturate(1.2)';   // 新五套图标未画，先用同角色原套变色占位
   ctx.drawImage(atlas,xs[i],ys[j],xs[i+1]-xs[i],ys[j+1]-ys[j],x-r,y-r,2*r,2*r);ctx.restore();
 }
 // 引魂档另有四件固定五行的剧情专物，也用 rk=3。只认各部位的四字款和灵犀一点。
@@ -229,17 +243,21 @@ function pool(slot,el,p2,rare,rate,heat,owner){
 function affinity(method,index,hour,mats,needs){
   const seven=method===1,part=slots[index],eligible=sets.filter(s=>s.parts.includes(part)&&!(s.wheel&&part==='weapon'));
   const count=mats.filter((m,i)=>m.wx===needs[i]).length;
-  let suit,phase=0,fit=count/mats.length;
+  let suit,phase=0,fit=count/mats.length,weights=null;
   if(seven){
     const seed=mats.reduce((n,m)=>n+m.g+(m.c==='W'?1:0),index)%5;
     phase=(hour+5-seed)%5;
     suit=eligible[(hour+index)%eligible.length];
   }else{
-    let best=-1;
-    for(const s of eligible){
-      const n=mats.filter((m,i)=>m.yin===s.pattern[i]).length;
-      if(n>best){suit=s;best=n;}
-    }
+    // 作者 12-21：按阴阳纹样与五行加权随机抽套。越贴越容易出，但同样的料也可能出另一套。
+    let best=-1,top=0;
+    weights=eligible.map(s=>{
+      const n=mats.filter((m,i)=>m.yin===s.pattern[i]).length,e=mats.filter(m=>m.wx===s.el).length;
+      const v=Math.pow(.35+n/8,2)*Math.pow(1+e,1.5);   // 五行定角色为主，阴阳定攻守两套；反纹也有一成上下机会
+      if(n>best)best=n;
+      if(v>top){top=v;suit=s;}
+      return v;
+    });
     fit*=best/8;
   }
   // 低契合区间只到五行水平。超过一半后逐步恢复高级词条与套装机会。
@@ -247,14 +265,18 @@ function affinity(method,index,hour,mats,needs){
   const rate=fit<=.5?2+fit*2:3+gain*(seven?3+phase:3);
   const setRate=gain*gain*(seven?.6+.2*phase:3);
   const H=fit<=.5?Math.round(fit*4)-2:Math.round(gain*(seven?phase:3));
-  return {suit,phase,fit,gain,H,rate,setRate,part,slot:part,el:suit.el};
+  return {suit,phase,fit,gain,H,rate,setRate,part,slot:part,el:suit.el,eligible,weights};
 }
 // 套装先按每炉绝对概率抽取。余下炉次的成语权重已按剩余份额归一化。
 function draw(a){
   // 作者 12-21：套装只能用八卦打造法、且放了珍稀材料才可能出。
   if(a.method===2&&a.rare&&a.setRate>0&&Math.random()*100<a.setRate){
     const tier=3;
-    return {base:family(a.suit,a.part,tier).ids[2],suit:{set847:a.suit.who,part847:a.part}};
+    if(a.weights){   // 开炉时才按权重抽具体哪一套
+      let r=Math.random()*a.weights.reduce((v,n)=>v+n,0);
+      for(let i=0;i<a.eligible.length;i++)if((r-=a.weights[i])<=0){a.suit=a.eligible[i];break;}
+    }
+    return {base:family(a.suit,a.part,tier).ids[2],suit:{set847:a.suit.id,part847:a.part}};
   }
   return {base:CR.roll(a),suit:null};
 }
