@@ -117,6 +117,7 @@
   cv.addEventListener('pointermove',e=>{if(u.open&&u.tab===0)hover=toLogical(e);});
   cv.addEventListener('pointerleave',()=>hover=null);
   function reset(method=0){
+    if(TUT)tutEnd(false);
     Object.assign(u,{method,slots:Array(methods[method].n).fill(null),part:0,guide:0,target:null,
       arm:null,say:'',res:null,mp:0,mf:0,rp:0});
     hover=null;
@@ -130,7 +131,61 @@
     if(fill){ctx.fillStyle=fill;ctx.fill();}
     ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.stroke();
   }
+  // 作者 12-22：七星/八卦第一次打开时，在真盘面上自动演示一遍；右上「？」可再看。演示期间盘上是假料，不碰库存、不能开炉。
+  let TUT=null;
+  const pickMat=(el,yin)=>Object.keys(MAT).find(k=>MAT[k].wx===el&&(!yin||MAT[k].yin===yin)&&ITEM_DB[k])||Object.keys(MAT).find(k=>MAT[k].wx===el);
+  const TUTS={
+    1:[[3000,null,'七星打造法：七个星位各要一种五行，\n空格上淡淡的五行标记就是答案。'],
+       [1100,0,'斗勺四星（天枢·天璇·天玑·天权）\n放对越多，白字（基础属性）越高'],[1100,1],[1100,2],[1500,3],
+       [1100,4,'斗柄三星（玉衡·开阳·摇光）\n放对越多，副属性越多、越好'],[1100,5],[1600,6],
+       [3600,null,'七星全合 → 七星连珠：多开孔、多一条词条。\n相邻两星五行相生，会亮起绿色箭头。'],
+       [3200,null,'轮到你了：先点星位，再点下方材料放进去。\n右上「？」可以再看一遍。']],
+    2:[[3200,null,'八卦打造法：八个卦位既看五行，也看阴阳。\n只有八卦能打出套装。'],
+       [1700,[0,1],'对宫（乾—坤、坎—离、震—巽、艮—兑）\n一阴一阳，金线相连 ＝ 调和'],[1700,[4,5]],[1700,[2,3]],[2000,[6,7]],
+       [3600,null,'四宫全调和：出套装的几率和成色都大增。\n上方翻套装图鉴，可看那一套每格要阴还是阳。'],
+       [3200,null,'轮到你了：先点卦位，再点下方材料放进去。\n右上「？」可以再看一遍。']]};
+  function tutStart(m){
+    if(TUT)tutEnd(true);
+    TUT={m,t0:performance.now(),save:u.slots,target:u.target,part:u.part};
+    u.slots=Array(methods[m].n).fill(null);u.target=null;u.res=null;
+  }
+  function tutEnd(restore){
+    if(!TUT)return;
+    S.flags['f_tut813_'+TUT.m]=1;
+    if(restore!==false){u.slots=TUT.save;u.target=TUT.target;}
+    TUT=null;
+  }
+  function tutTick(){
+    if(!TUT)return null;
+    if(u.method!==TUT.m){tutEnd();return null;}
+    const steps=TUTS[TUT.m];let t=performance.now()-TUT.t0,cap='';
+    const fill=Array(methods[TUT.m].n).fill(null);
+    for(const [d,slot,c] of steps){
+      if(c)cap=c;
+      if(slot!=null)for(const i of [].concat(slot)){
+        const yin=TUT.m===2?(Array.isArray(slot)&&slot[1]===i?'阴':'阳'):null;
+        fill[i]={id:pickMat(needs[TUT.m][i],yin),demo:1};
+      }
+      if(t<d){u.slots=fill;return cap;}
+      t-=d;
+    }
+    tutEnd();return null;
+  }
+  const HELP={x:858,y:162,w:40,h:40},SKIP={x:840,y:196,w:66,h:32};
+  function tutDraw(cap){
+    if(!u.method||u.res)return;
+    if(!cap){   // 平时只显示「？」
+      ctx.save();circle(HELP.x+20,HELP.y+20,17,C.gold2,'#0b1a24dd');center('？',HELP.y+27,19,C.gold2,HELP.x+20);ctx.restore();return;
+    }
+    ctx.save();
+    ctx.fillStyle='#08131cf0';ctx.fillRect(404,114,496,76);ctx.strokeStyle=C.gold2;ctx.lineWidth=1.5;ctx.strokeRect(404,114,496,76);   // 盖在三种打造法页签上，演示时页签用不到
+    cap.split('\n').forEach((l,i)=>center(l,140+i*28,i?16:18,i?C.text:C.gold2,652));
+    ctx.fillStyle='#0b1a24dd';ctx.fillRect(SKIP.x,SKIP.y,SKIP.w,SKIP.h);ctx.strokeStyle=C.sub;ctx.strokeRect(SKIP.x,SKIP.y,SKIP.w,SKIP.h);
+    center('跳过 ›',SKIP.y+22,15,C.text,SKIP.x+SKIP.w/2);
+    ctx.restore();
+  }
   function board(now,a){
+    const cap=tutTick();
     const m=u.method,hot=hover && at(m,hover);
     for(let i=0;i<3;i++){
       const r=tab(i),lock=!known(i);
@@ -213,6 +268,7 @@
     }
     ctx.restore();
     if(m)panel(a);
+    if(m)tutDraw(cap);
   }
   const tint=q=>q==='阳'?'#ffd481':'#96d8ff';
   function report(s,y){
@@ -291,11 +347,13 @@
   }
   function tap(p){
     const m=u.method;
+    if(TUT){if(inR(p,SKIP)){tutEnd();K.snd('ui_click');}return true;}   // 演示中只认「跳过」
+    if(m&&!u.res&&inR(p,HELP)){tutStart(m);K.snd('ui_click');return true;}
     for(let i=0;i<3;i++)if(inR(p,tab(i))){
       if(!known(i)){
         u.arm=null;
         K.speak(K.have(methods[i].id)?'行囊已有卷轴，使用后即可学习。':floorName(i)+'掉落「'+names[i]+'打造法卷轴」');
-      }else if(i!==m)reset(i);
+      }else if(i!==m){reset(i);if(i&&!S.flags['f_tut813_'+i])tutStart(i);}
       K.snd('ui_click');return true;
     }
     if(!m){
@@ -387,11 +445,12 @@
     if(!K.have(u.gsel)&&!u.gwho)u.gsel=null;
   }
   function enter(i){
+    if(TUT)tutEnd();
     if(u.gsel && !K.have(u.gsel) && !u.gwho)u.gsel=null;
     if(i!==1 && u.fu)u.fu.t0=-1;
     if(i!==0)u.res=null;
     if(i===6){u.meltId=null;u.receipt=null;}
   }
   window.R813={award,restore,analyze,needs,hour,board,reset,options,pager,tap,position,methods,
-    sockets,holes,salvage,melt,reconcile,enter,seat};
+    sockets,holes,salvage,melt,reconcile,enter,seat,tut:tutStart};
 })();
