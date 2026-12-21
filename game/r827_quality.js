@@ -16,7 +16,8 @@
   // 老存档与炼器仍按原编号计算。旧橙档沿用紫框，红、金仍为 5、6。
   function grade(id) {
     const it = ITEM_DB[id];
-    if (!it?.slot) return -1;
+    // 作者 12-21：珍稀材料也套金光框（同金装的动态金框）。
+    if (!it?.slot) return it?.mat && window.CRAFT?.MAT?.[id]?.g >= 3 ? 6 : -1;
     const g = GEARFUSE.gradeOf(id);
     return g === 4 ? 3 : g;
   }
@@ -55,7 +56,7 @@
   // 放在图标、五行徽记、灵窍和数量下面。兼容单独取图的早期装备及昼夜轮。
   const icon = itemIcon;
   itemIcon = function(id, x, y, r) {
-    if (r >= 11 && ITEM_DB[id]?.slot) slot(id, x, y, r * 2.24);
+    if (r >= 11 && (ITEM_DB[id]?.slot || grade(id) === 6)) slot(id, x, y, r * 2.24);
     return icon.apply(this, arguments);
   };
   window.R827 = {slot, detail, grade};
