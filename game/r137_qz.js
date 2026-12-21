@@ -13,7 +13,7 @@
   const loadAll = () => { if (loaded) return; loaded = true;
     for (const o of D.pav.objs.concat(D.by.objs)) if (/^r137_/.test(o.img)) ld(o.img, o.img.slice(5));
     if (!window.R175H_ON) ld('r137_by_ground', 'by_ground'); };   // R175 后庭新地面（r175h_houting.js）在的时候不再载旧地面
-  setTimeout(loadAll, 12000);
+  setTimeout(loadAll, 12000); setTimeout(() => ld('r949_met', '../r949/meteor'), 14000);
   const P = (x, y) => [x / 64 - .5, y / 64 - .8];
   const BB = D.by, YC = BB.cols;                                  // 扩建区 192 列 × 192 行（8px）
   const BOBJ = BB.objs.map(o => Object.assign({}, o, { x: o.x - OX }, o.ax != null ? { ax: o.ax - OX } : {}, /cx2_flowers_0/.test(o.img) ? { id: 'flowers_01' } : {}));   // 小花丛借原有的随风轻摆
@@ -55,7 +55,7 @@
   spot('崖边', SP.star, () => window.R137_STARGAZE && R137_STARGAZE(), 110);   // 观星仙器 Codex 设计中，到了换成仙器互动
 
   // ---------- 观星：在地图里演（作者 11-07：禁止插画）——走到崖边、天色暗下来、云海上空星星一颗颗亮起、划过一道流星 ----------
-  const SG = { a: 0, on: false, t0: 0 };
+  const SG = window.R137_SG = { a: 0, on: false, t0: 0 };
   window.R137_STARGAZE = async function () {
     if (SG.on) return; SG.on = true; world.locked = true;
     const p = world.player, seat = SP.star;
@@ -94,9 +94,9 @@
     const bon = Math.min(1, Math.max(0, (t - 2.6) / 1.2)) * a;
     if (bon > 0) { ctx.strokeStyle = `rgba(200,220,255,${.35 * bon})`; ctx.lineWidth = 1.2; ctx.beginPath(); const by = y => y * H; BEI.forEach(([x, y], i) => i ? ctx.lineTo(x * W, by(y)) : ctx.moveTo(x * W, by(y))); ctx.stroke();
       for (const [x, y0] of BEI) { const y = by(y0) / H; const gg = ctx.createRadialGradient(x * W, y * H, 0, x * W, y * H, 9); gg.addColorStop(0, `rgba(255,248,215,${bon})`); gg.addColorStop(.4, `rgba(255,220,150,${.5 * bon})`); gg.addColorStop(1, 'rgba(255,220,150,0)'); ctx.fillStyle = gg; ctx.fillRect(x * W - 9, y * H - 9, 18, 18); } }
-    const mt = (t - 4.2) % 7; if (mt > 0 && mt < .9) { const u = mt / .9, x0 = W * .82, y0 = H * .06, x = x0 - u * W * .35, y = y0 + u * H * .2;
-      const lg = ctx.createLinearGradient(x, y, x + 120, y - 60); lg.addColorStop(0, `rgba(255,255,240,${a * (1 - u)})`); lg.addColorStop(1, 'rgba(255,255,240,0)');
-      ctx.strokeStyle = lg; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 120, y - 60); ctx.stroke(); }
+    const mt = (t - 4.2) % 7;   // R949 手绘流星（24 帧，1 秒），每 7 秒划过一次
+    if (mt > 0 && mt < 1) { const im = IMG.r949_met; if (!im) ld('r949_met', '../r949/meteor');
+      else { const f = Math.min(23, mt * 24 | 0), k = W * .35 / 772; ctx.globalAlpha = a; ctx.drawImage(im, (f % 4) * 512, (f >> 2) * 256, 512, 256, W * .66 - 898 * k, H * .04 - 64 * k, 1024 * k, 512 * k); ctx.globalAlpha = 1; } }
     ctx.restore();
   })(tileDraw);
   // 路南小花丛：R136 随风轻摆 8 帧（336×224 一帧，5fps）
