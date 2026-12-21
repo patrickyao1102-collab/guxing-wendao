@@ -385,7 +385,13 @@ function wearer(id){
   for(const [w,e] of Object.entries(S.allyEq||{}))if(e&&Object.values(e).includes(id))return w;
   return null;
 }
-function guaSeal(g,cx,cy,r){
+// R955 · Codex 手绘卦符印章（亮 / 暗两套）；图没载好时退回代码画的圆章
+const GUA_KEY=['qian','kun','zhen','xun','kan','li','gen','dui'],GUA_IM={};
+function guaIm(g,off){const k=GUA_KEY[g]+(off?'_off':'');let im=GUA_IM[k];if(!im){im=GUA_IM[k]=new Image();im.src='r955/gua_'+k+'.webp?v=1';window.IMG_GUARD?.bump(im);}return im.complete&&im.naturalWidth?im:null;}
+function guaSeal(g,cx,cy,r,off){
+  const im=guaIm(g,off);
+  if(im){ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,cx-r*1.12,cy-r*1.12,r*2.24,r*2.24);ctx.restore();return;}
+  if(off){ctx.save();ctx.globalAlpha*=.3;guaSeal(g,cx,cy,r);ctx.restore();return;}
   const c=GUA_COL[GUA_EL[g]];
   ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fillStyle=c;ctx.fill();
   ctx.lineWidth=Math.max(1,r*.12);ctx.strokeStyle='rgba(255,246,220,.85)';ctx.stroke();
