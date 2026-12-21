@@ -389,7 +389,7 @@ function wearer(id){
 const GUA_KEY=['qian','kun','zhen','xun','kan','li','gen','dui'],GUA_IM={};
 function guaIm(g,off){const k=GUA_KEY[g]+(off?'_off':'');let im=GUA_IM[k];if(!im){im=GUA_IM[k]=new Image();im.src='r955/gua_'+k+'.webp?v=1';window.IMG_GUARD?.bump(im);}return im.complete&&im.naturalWidth?im:null;}
 function guaSeal(g,cx,cy,r,off){
-  const im=guaIm(g,off);
+  const im=window.GUA_ICON847?guaIm(g,off):null;   // 作者 12-22：卦符看不懂，改回写字（「坎」「离」）；图标先留着不用
   if(im){ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,cx-r*1.12,cy-r*1.12,r*2.24,r*2.24);ctx.restore();return;}
   if(off){ctx.save();ctx.globalAlpha*=.3;guaSeal(g,cx,cy,r);ctx.restore();return;}
   const c=GUA_COL[GUA_EL[g]];
