@@ -64,7 +64,7 @@ function state(s){
   for(const id in S.hero.bag)if(S.hero.bag[id]>0&&of(id)===s&&s.parts.includes(slotOf(id)))owned.add(slotOf(id));
   return {worn:worn.length,owned:owned.size};
 }
-const levels=[2,3,5];
+const levels=[4,4,5];   // 作者 12-21：套装只在 4 件、5 件触发（4 件得前两条，5 件得核心特效）
 function effects(who,fx){
   const s=byWho.get(who);
   if(!s)return;
