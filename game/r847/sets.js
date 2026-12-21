@@ -7,12 +7,25 @@ const G=GEARFUSE, CR=CRAFT, mat=CR.MAT, parts=['weapon','wrist','armor','shoe','
 const slots=parts,titles=['兵器','护腕','衣甲','鞋履','饰品'];
 const uses={
   weapon:'fang tooth horn duanren yuntie qnhantie yaomu',
-  wrist:'thorn tielin zhuao gupian',
-  armor:'tiejia hide shike xuantu813',
+  wrist:'thorn tielin zhuao',
+  armor:'hide shike xuantu813',
   shoe:'wing yingpi shetui silk',
-  acc:'xingjing songxin yanjing jinsi yingya',
-  common:'wx_jin wx_mu wx_shui wx_huo wx_tu neidan xcsha jiapian tengpi yugu langpi shougu'
+  acc:'yanjing jinsi yingya',
+  common:'wx_jin wx_mu wx_shui wx_huo wx_tu neidan xcsha jiapian tengpi yugu langpi shougu gupian tiejia xingjing songxin bhpo fhyu cyling bahua fcxiang ymzhu'
 };
+// 作者 12-21：引魂境十套，每套一种核心料，只从万妖塔一至六层首领和主线、支线头目处得到。
+const CORE=[
+  ['m_bhpo','白虎锋魄','jin','万妖塔二层首领「白虎之魂」','白虎残魂凝成的一缕锋芒，握在手里像握着一柄不肯回鞘的剑。'],
+  ['m_fhyu','堕凰焚羽','huo','万妖塔四层首领「堕凰」','堕凰褪下的一根尾羽，羽尖的火从不熄灭。'],
+  ['m_cyling','沉渊龙鳞','shui','万妖塔三层首领「沉渊龙女」','龙女颈下的一片逆鳞，摸上去冰凉，映得出深渊的水光。'],
+  ['m_bahua','彼岸花蕊','mu','万妖塔一层首领「彼岸花精」','彼岸花心里最红的一点蕊，凑近了能听见极轻的弦音。'],
+  ['m_fcxiang','负城香烬','tu','万妖塔五层首领「负城庙祝」','负城庙里供了百年的香烬，压在掌心沉得像一块城砖。'],
+  ['m_ymzhu','幽冥帝珠','tu','万妖塔六层首领「殷无赦」','幽冥帝冠上坠下的一颗黑珠，入夜时会自己亮起来。']
+];
+for(const [id,name,wx,src,desc] of CORE){
+  if(!ITEM_DB[id])ITEM_DB[id]={name,mat:true,wx,rare:1,price:0,sell:300,desc:desc+'珍稀——'+src+'掉落。'};
+  if(!mat[id])mat[id]={c:null,wx,g:3};
+}
 for(const [kind,names] of Object.entries(uses))for(const name of names.split(' ')){
   const m=mat['m_'+name];
   if(m)m.part847=kind;
@@ -34,31 +47,31 @@ for(const [id,m] of Object.entries(mat)){
     it.desc.replace(/【(兵器|衣甲|百搭)[^】]*】/,'');
 }
 const sets=[
-  ['hero','叶孤星','星河','阳阴阳阴阴阳阳阴','jin','星河剑 星河腕 星河衣 星河靴 星河佩',
+  ['hero|攻|m_bhpo','叶孤星','星河','阳阴阳阴阴阳阳阴','jin','星河剑 星河腕 星河衣 星河靴 星河佩',
     [['暴击 +4%',{crit:.04}],['暴伤 +12%',{cd:.12}],['移星 · 换纹当招伤害 +30%',{rune:.30}]]],
-  ['yunting','云霆','云雷','阳阴阳阳阴阳阴阳','huo','云雷剑 云雷腕 云雷甲 云雷靴 云雷佩',
+  ['yunting|迅捷|m_xingjing','云霆','云雷','阳阴阳阳阴阳阴阳','huo','云雷剑 云雷腕 云雷甲 云雷靴 云雷佩',
     [['暴击 +4%',{crit:.04}],['破防 +10%',{pj:.10}],['惊雷 · 雷系技能追加一道落雷',{thunder847:1}]]],
-  ['linxue','林雪','霜华','阴阳阴阴阳阴阳阴','shui','霜华剑 霜华腕 霜华衣 霜华履 霜华佩',
+  ['linxue|控守|m_cyling','林雪','霜华','阴阳阴阴阳阴阳阴','shui','霜华剑 霜华腕 霜华衣 霜华履 霜华佩',
     [['减伤 4%',{guard:.04}],['出手回灵 10 点',{mpRegen:10}],['冰镜 · 反震所受伤害的 22%',{fz:.22}]]],
-  ['shenle','神乐','竹韵','阴阳阳阴阳阴阴阳','mu','竹韵笛 竹韵腕 竹韵衣 竹韵履 竹韵坠',
+  ['shenle|回复|m_songxin','神乐','竹韵','阴阳阳阴阳阴阴阳','mu','竹韵笛 竹韵腕 竹韵衣 竹韵履 竹韵坠',
     [['出手回灵 5 点',{mpRegen:5}],['治疗强度 +12%',{heal:.12}],['回春 · 出手后回复自身 8% 气血',{regen:.08}]]],
-  ['luochen','洛尘','蚀日','阳阳阴阴阴阴阳阳','tu','昼夜轮 蚀日腕 蚀日甲 蚀日靴 蚀日坠',
+  ['luochen|昼 · 攻|m_fcxiang','洛尘','蚀日','阳阳阴阴阴阴阳阳','tu','昼夜轮 蚀日腕 蚀日甲 蚀日靴 蚀日坠',
     [['减伤 4%',{guard:.04}],['暴伤 +12%',{cd:.12}],['轮转 · 昼夜换面首招倍率由 1.35 升至 1.5',{eclipse847:1}]]],
   // 作者 12-21：引魂境起每人两套，一套偏攻、一套偏守或回复。下面五套是新加的另一路（属性以后再细分）。
   // 阴阳纹与原套正好相反：放的料越贴哪一套的纹样，越容易出哪一套；放同样的料也可能出另一套。
-  ['hero2:hero','叶孤星','星垣','阴阳阴阳阳阴阴阳','jin','星垣剑 星垣腕 星垣衣 星垣靴 星垣佩',
+  ['hero2:hero|守|m_tiejia','叶孤星','星垣','阴阳阴阳阳阴阴阳','jin','星垣剑 星垣腕 星垣衣 星垣靴 星垣佩',
     [['减伤 4%',{guard:.04}],['反震所受伤害的 12%',{fz:.12}],['星垣 · 出手后回复自身 6% 气血',{regen:.06}]]],
-  ['yunting2:yunting','云霆','炎魄','阴阳阴阴阳阴阳阴','huo','炎魄剑 炎魄腕 炎魄甲 炎魄靴 炎魄佩',
-    [['减伤 4%',{guard:.04}],['出手回灵 6 点',{mpRegen:6}],['炎魄 · 出手后回复自身 6% 气血',{regen:.06}]]],
-  ['linxue2:linxue','林雪','寒锋','阳阴阳阳阴阳阴阳','shui','寒锋剑 寒锋腕 寒锋衣 寒锋履 寒锋佩',
+  ['yunting2:yunting|重击|m_fhyu','云霆','炎魄','阴阳阴阴阳阴阳阴','huo','炎魄剑 炎魄腕 炎魄甲 炎魄靴 炎魄佩',
+    [['暴伤 +12%',{cd:.12}],['破防 +10%',{pj:.10}],['炎魄 · 暴伤再 +15%',{cd:.15}]]],
+  ['linxue2:linxue|攻|m_gupian','林雪','寒锋','阳阴阳阳阴阳阴阳','shui','寒锋剑 寒锋腕 寒锋衣 寒锋履 寒锋佩',
     [['暴击 +4%',{crit:.04}],['暴伤 +12%',{cd:.12}],['寒锋 · 破防 +12%',{pj:.12}]]],
-  ['shenle2:shenle','神乐','清商','阳阴阴阳阴阳阳阴','mu','清商笛 清商腕 清商衣 清商履 清商坠',
+  ['shenle2:shenle|音攻|m_bahua','神乐','清商','阳阴阴阳阴阳阳阴','mu','清商笛 清商腕 清商衣 清商履 清商坠',
     [['暴击 +4%',{crit:.04}],['破防 +10%',{pj:.10}],['清商 · 暴伤 +15%',{cd:.15}]]],
-  ['luochen2:luochen','洛尘','晦明','阴阴阳阳阳阳阴阴','tu','昼夜轮 晦明腕 晦明甲 晦明靴 晦明坠',
-    [['减伤 4%',{guard:.04}],['反震所受伤害的 15%',{fz:.15}],['晦明 · 出手后回复自身 8% 气血',{regen:.08}]]]
+  ['luochen2:luochen|夜 · 灵|m_ymzhu','洛尘','望舒','阴阴阳阳阳阳阴阴','tu','昼夜轮 望舒腕 望舒甲 望舒靴 望舒坠',
+    [['出手回灵 8 点',{mpRegen:8}],['减伤 4%',{guard:.04}],['望舒 · 出手后回复自身 6% 气血',{regen:.06}]]]
 ].map(([key,owner,name,pattern,el,names,fx],row)=>{
-  const [id,who=id]=key.split(':');
-  return {id,who,owner,name,pattern,el,row,names:names.split(' '),fx,parts,wheel:who==='luochen'};
+  const [head,tag,core]=key.split('|'),[id,who=id]=head.split(':');
+  return {id,who,tag,core,owner,name,pattern,el,row,names:names.split(' '),fx,parts,wheel:who==='luochen'};
 });
 // 洛尘兵器位锁定为本命昼夜轮，穿着即算一件。
 const wheelOn=(s,eq)=>!!s.wheel&&!!eq&&!!window.R818&&eq.weapon===R818.ID;
@@ -253,7 +266,8 @@ function affinity(method,index,hour,mats,needs){
     let best=-1,top=0;
     weights=eligible.map(s=>{
       const n=mats.filter((m,i)=>m.yin===s.pattern[i]).length,e=mats.filter(m=>m.wx===s.el).length;
-      const v=Math.pow(.35+n/8,2)*Math.pow(1+e,1.5);   // 五行定角色为主，阴阳定攻守两套；反纹也有一成上下机会
+      const c=mats.filter(m=>m===mat[s.core]).length;   // 放了这套的核心料，大幅偏向这一套
+      const v=Math.pow(.35+n/8,2)*Math.pow(1+e,1.5)*(1+4*c);   // 五行定角色为主，阴阳定攻守两套；反纹也有一成上下机会
       if(n>best)best=n;
       if(v>top){top=v;suit=s;}
       return v;
@@ -340,5 +354,19 @@ function uncrown(){
 }
 try{uncrown()}catch(er){}
 setInterval(()=>{try{uncrown()}catch(er){}},1000);
-window.R847={xianOn,sets,byWho,parts,slots,titles,accepts,usage,affinity,levels,of,state,effects,stamp,tile,pool,draw,lines,suffix,isIdiom,prefix,centerPrefix,wheelOn,uncrown};
+function coreDrop(n){
+  const id=[null,'m_bahua','m_bhpo','m_cyling','m_fhyu','m_fcxiang','m_ymzhu'][n];
+  if(!id)return;
+  addItem(id,2);
+  try{toast('万妖塔首领掉落：'+ITEM_DB[id].name+' ×2',2600)}catch(e){}
+}
+(function hook(){
+  if(!window.R854||!R854.clear)return setTimeout(hook,500);
+  if(R854.clear.r847)return;
+  const old=R854.clear;
+  R854.clear=function(n){const r=old.apply(this,arguments);try{coreDrop(n)}catch(e){console.warn('R847 core',e)}return r;};
+  R854.clear.r847=1;
+})();
+const coreSrc=s=>({m_bahua:'万妖塔一层',m_bhpo:'万妖塔二层',m_cyling:'万妖塔三层',m_fhyu:'万妖塔四层',m_fcxiang:'万妖塔五层',m_ymzhu:'万妖塔六层',m_tiejia:'穿山甲',m_xingjing:'赤焰狼王',m_gupian:'苍狼妖将',m_songxin:'老松魈'})[s.core]||'';
+window.R847={coreDrop,coreSrc,CORE,xianOn,sets,byWho,parts,slots,titles,accepts,usage,affinity,levels,of,state,effects,stamp,tile,pool,draw,lines,suffix,isIdiom,prefix,centerPrefix,wheelOn,uncrown};
 })();

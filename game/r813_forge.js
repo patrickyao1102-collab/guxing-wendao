@@ -203,7 +203,7 @@
   const tint=q=>q==='阳'?'#ffd481':'#96d8ff';
   function report(s,y){
     const st=R847.state(s);
-    center(s.owner+' · '+s.name+'套',y,23,C.gold2,1054);
+    center(s.owner+' · '+s.name+'套'+(s.tag?'（'+s.tag+'）':''),y,23,C.gold2,1054);
     center('集齐 '+st.owned+'/5　·　穿戴 '+st.worn+'/5',y+34,17,C.text,1054);
     s.fx.forEach(([text],i)=>{
       const n=R847.levels[i],on=st.worn>=n;
@@ -250,9 +250,10 @@
       const s=R847.sets[u.guide];
       for(let i=0;i<5;i++)R847.tile(s,i,932+i*61,396,25);
       // 作者 12-21：图鉴写明要放什么料。五行对上、阴阳纹样摆得越贴，越容易出这一套。
-      center('珍稀料 · '+WX[s.el].n+'行为主　阴阳 '+s.pattern,437,14,C.sub,x);
-      report(s,460);
-      center('至少 6 份可开炉 · 另收 600 灵石',637,15,C.sub,x);
+      center('核心 '+ITEM_DB[s.core].name+'×2（'+R847.coreSrc(s)+'）',441,14,C.gold2,x);
+      center('余位'+WX[s.el].n+'行珍稀料 · '+s.pattern,461,13,C.sub,x);
+      report(s,490);
+      center('至少 6 份可开炉 · 另收 600 灵石',657,14,C.sub,x);
     }
   }
   const catalog=()=>Object.keys(MAT).sort((a,b)=>WX5.ORDER.indexOf(MAT[a].wx)-WX5.ORDER.indexOf(MAT[b].wx));
