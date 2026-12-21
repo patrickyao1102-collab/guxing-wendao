@@ -21,8 +21,6 @@
       img: { b_yegx: src('b_yegx_tianjian', '087576d969665841077a9cae28796bfe'), b_yegx_atk: src('b_yegx_tianjian_atk', '9927aa23dad2d2422934b33c93df012c'), b_yegx_cast: src('b_yegx_tianjian_cast', '0099a42a998ab9684ca6c0fe4edfdd5e') },
       portrait: src('p_yegx_tianjian', 'f24e60bcbcec66d8b505bd030a27bd6a') },
   ];
-  // 作者 12-22：测试版的孤星白衣换成新做的行走（r1224walk 11 松肩），战斗三姿势和立绘先借白袍正蓝那套（两者很像），以后 Codex 照新版重画再换
-  if (!window.GX_RELEASE) { const B = OUTFITS.find(o => o.id === 'baipao'), G = OUTFITS.find(o => o.id === 'guxing'); G.img = B.img; G.portrait = B.portrait; }
   const ORIG = {}, LOADED = {};
   const load = (k, s) => new Promise(r => { if (LOADED[s]) return r(LOADED[s]); const im = new Image(); im.onload = () => { LOADED[s] = im; r(im); }; im.onerror = () => r(null); im.src = s; });
   let cur = 'baipao'; try { cur = localStorage.getItem('yegx_outfit') || 'baipao'; } catch (e) {}

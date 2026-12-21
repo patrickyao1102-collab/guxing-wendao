@@ -36,8 +36,9 @@
   ['sword_back', 'body', 'sword_front'].forEach(n => { const i = new Image(); i.onload = () => { i.ok = i.naturalWidth === 2016 && i.naturalHeight === 1200; L3ok = L3.sword_back?.ok && L3.body?.ok && L3.sword_front?.ok; }; i.src = 'r1224walk/r937/' + n + '.webp?v=1'; L3[n] = i; });
   window.XY_SWORD = window.XY_SWORD || { mode: /[?&]nosword/.test(location.search) ? 'none' : 'orig', pts: null };
   fetch('r1224walk/r937/sword_pts.json?v=1').then(r => r.json()).then(j => { XY_SWORD.pts = j; }).catch(() => {});
-  // 作者 12-22：新做的这版不算白袍正蓝，算「孤星白衣」（穿上流云仙衣后「换上白衣」那一套）；白袍正蓝恢复原来的行走
-  const white = () => !!window.YEGX_OUTFIT && YEGX_OUTFIT.get() === 'guxing';
+  // 作者 12-22（改定）：新做的这版仍属白袍正蓝，是它的「新版行走」。取得流云仙衣后提示一次让玩家选新版/老版，换装页也能随时切；只换地图行走，战斗模型和立绘不动。
+  window.BP_NEW = { on: () => { try { return !!(S.hero && S.hero.bpNew) && !!(window.R134_OUTFIT_OK ? R134_OUTFIT_OK() : true); } catch (e) { return false; } }, set: v => { try { S.hero.bpNew = v ? 1 : 0; } catch (e) {} } };
+  const white = () => (!window.YEGX_OUTFIT || ['orig', 'baipao'].includes(YEGX_OUTFIT.get())) && window.BP_NEW && BP_NEW.on();
   const ROW = { down: [0, 0], down_left: [1, 0], left: [2, 0], up_left: [3, 0], up: [4, 0], right: [2, 1], down_right: [1, 1], up_right: [3, 1] };
   // Codex 试走页的方向序（上=0 顺时针）与各向先迈哪只脚
   const IDX = { up: 0, up_right: 1, right: 2, down_right: 3, down: 4, down_left: 5, left: 6, up_left: 7 };

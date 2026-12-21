@@ -115,6 +115,14 @@
   const wearing = () => { try { return window.YEGX_OUTFIT ? YEGX_OUTFIT.get() : ''; } catch (e) { return ''; } };
   window.R207_OUTFIT_TUT = async function () {
     if (F().tut_outfit) return; F().tut_outfit = 1;
+    // 作者 12-22：仙衣到手后，白袍正蓝出了新外观（新版行走），让玩家选新版还是保留老版；以后在问道录「换装」里也能切
+    if(window.BP_NEW){
+      const k=await choose('白袍正蓝有新外观了 · 以后可在问道录「换装」里切换',['换上新版','保留老版']);
+      BP_NEW.set(k===0);
+      if(k===0&&window.YEGX_OUTFIT&&!['orig','baipao'].includes(YEGX_OUTFIT.get()))YEGX_OUTFIT.set('baipao');
+      try{toast(k===0?'已换上新版白袍正蓝':'保留老版白袍正蓝',1600);}catch(e){}
+      return;
+    }
     const dress=await choose('仙衣已装备 · 外观可在问道录切换',['换上白衣','保留当前外观','教我换装']);
     if(dress!==2){
       if(dress===0&&window.YEGX_OUTFIT)YEGX_OUTFIT.set('guxing');return;

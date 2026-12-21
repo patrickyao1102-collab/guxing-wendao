@@ -438,7 +438,7 @@ bagCells=function(){
  const start=(m.bagPage||0)*45;
  return contents(m).slice(start,start+45).map((id,i)=>({id,...local(...bagCell(i),56,55)}))
 };
-const outfitCard=i=>rect(619,186+i*79,578,68);
+const outfitCard=i=>rect(619,180+i*67,578,60);   // 12-22：留出「白袍正蓝 新版/老版」一行
 const outfitRect=id=>arr(outfitCard(YEGX_OUTFIT.list.findIndex(o=>o.id===id)));
 const locked=o=>o.id==='guxing'&&window.R134_OUTFIT_OK&&!R134_OUTFIT_OK();
 function wardrobe(){
@@ -453,11 +453,18 @@ function wardrobe(){
  O.list.forEach((o,i)=>{
   const on=cur===o.id,{x,y,w,h}=outfitCard(i);
   if(!K8()?.nine(on?'wardrobe_selected':'wardrobe_normal',x,y,w,h))box(x,y,w,h,on?'#75421b99':'#25140d99',on?gold:line);
-  text(o.name,x+23,y+34,23,on?gold:ink,'left',144,brush);
-  text(o.desc.replace('🔒 ',''),x+168,y+34,16,soft,'left',282);
-  btn(x+w-109,y+14,92,40,on?'当前':locked(o)?'未解锁':'换上',on,!locked(o));
+  text(o.name,x+23,y+31,23,on?gold:ink,'left',144,brush);
+  text(o.desc.replace('🔒 ',''),x+168,y+31,16,soft,'left',282);
+  btn(x+w-109,y+10,92,40,on?'当前':locked(o)?'未解锁':'换上',on,!locked(o));
   if(!on&&!locked(o))hits.push({x,y,w,h,fn:()=>O.set(o.id)})
  });
+ if(window.BP_NEW&&(!window.R134_OUTFIT_OK||R134_OUTFIT_OK())&&['orig','baipao'].includes(cur)){   // 作者 12-22：白袍正蓝新版 / 老版行走（只换地图行走）
+  text('白袍正蓝',627,560,19,gold);
+  for(const [i,t] of ['新版','老版'].entries()){
+   const x=833+185*i;btn(x,537,172,45,t,!!BP_NEW.on()===!i);
+   hits.push({...rect(x,537,172,45),fn:()=>BP_NEW.set(!i)})
+  }
+ }
  text('行走动作',627,620,19,gold);
  for(const [i,t] of ['新版八向','原版行走'].entries()){
   const x=833+185*i;btn(x,597,172,45,t,!!WALK8.on===!i);
