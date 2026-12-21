@@ -171,28 +171,47 @@
         ctx.fillStyle='rgba(191,221,255,'+(.44+.3*Math.sin(i+now/760))+')';
         ctx.fillRect(652+r*Math.cos(t),360+r*Math.sin(t),i%4?1:2,2);
       }
+      // 作者 12-21：放对要有提示。两头都合位、且五行相生的连线亮绿，并画一个流动的箭头指向「生」的一方。
+      const ok=i=>{const v=u.slots[i];return !!v&&elOf(v)===needs[m][i];};
       for(const [i,j,rel] of a.edges){
-        const color=m===1&&i>=3?C.gold2:'#83bbdd';
-        ctx.shadowBlur=8;ctx.shadowColor=color;
-        line(seat(m,i),seat(m,j),color,i===hot||j===hot?4:2);ctx.shadowBlur=0;
+        const ei=elOf(u.slots[i]),ej=elOf(u.slots[j]);
+        const sheng=ok(i)&&ok(j)&&(WX5.SHENG[ei]===ej||WX5.SHENG[ej]===ei);
+        const color=sheng?'#62f09a':m===1&&i>=3?C.gold2:'#83bbdd';
+        ctx.shadowBlur=sheng?14:8;ctx.shadowColor=color;
+        line(seat(m,i),seat(m,j),color,sheng?4:i===hot||j===hot?4:2);ctx.shadowBlur=0;
+        if(sheng){
+          const [p,q]=WX5.SHENG[ei]===ej?[seat(m,i),seat(m,j)]:[seat(m,j),seat(m,i)];
+          const t=(now/900)%1,x=p[0]+(q[0]-p[0])*(.3+.4*t),y=p[1]+(q[1]-p[1])*(.3+.4*t),ang=Math.atan2(q[1]-p[1],q[0]-p[0]);
+          ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.fillStyle='#b6ffd0';ctx.shadowColor='#62f09a';ctx.shadowBlur=10;
+          ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-6,-6);ctx.lineTo(-3,0);ctx.lineTo(-6,6);ctx.closePath();ctx.fill();ctx.restore();
+        }
       }
+      const hit=Array.from({length:methods[m].n},(_,i)=>i).filter(ok).length;
+      const want=m===2?R847.sets[u.guide]:null;
       if(m===2){
-        center('阴 阳',336,17,C.sub);
-        center(a.n+' / 8',377,24,C.gold2);
-      }
+        center(want?want.name+'套 · 阴阳':'阴 阳',330,16,C.sub);
+        center('合 '+hit+' / 8',368,24,hit?'#7dffb0':C.gold2);
+        if(want)center('阴阳 '+Array.from({length:8},(_,i)=>i).filter(i=>u.slots[i]&&MAT[idOf(u.slots[i])].yin===want.pattern[i]).length+' / 8',396,16,C.text);
+      }else center('合 '+hit+' / 7',612,18,hit?'#7dffb0':C.sub);
       for(let i=0;i<methods[m].n;i++){
-        const [x,y]=seat(m,i),v=u.slots[i],on=u.target===i||hot===i;
-        const color=on?C.gold2:m===1&&i===0?'#f1c582':v?'#99d7c2':'#7193ab';
-        ctx.shadowColor=color;ctx.shadowBlur=on?15:5;
+        const [x,y]=seat(m,i),v=u.slots[i],on=u.target===i||hot===i,good=ok(i);
+        const color=good?'#62f09a':on?C.gold2:m===1&&i===0?'#f1c582':v?'#99d7c2':'#7193ab';
+        ctx.shadowColor=color;ctx.shadowBlur=good?18:on?15:5;
         circle(x,y,33,color,'#0a1b28');ctx.shadowBlur=0;circle(x,y,29,'#9eb3b94a');
-        if(v){itemIcon(v.id,x,y,23);if(elOf(v))WX5.emblem(elOf(v),x+20,y-20,11,1);}
-        else if(m===1)center('✦',y,21,color,x);
-        else for(let j=0;j<3;j++){
+        if(v){itemIcon(v.id,x,y,23);if(elOf(v))WX5.emblem(elOf(v),x+20,y-20,11,1);
+          if(good){ctx.save();ctx.shadowColor='#62f09a';ctx.shadowBlur=8;center('合',y+17,15,'#7dffb0',x+21);ctx.restore();}}
+        else{
+          // 空格：淡淡显示这一格要的五行；八卦再标出所选套装要的阴阳
+          ctx.save();ctx.globalAlpha=.75;WX5.emblem(needs[m][i],x,y-(m===2?6:0),13,1);ctx.restore();
+          if(want)center(want.pattern[i],y+17,14,tint(want.pattern[i]),x);
+        }
+        if(v||m===1);
+        else if(false)for(let j=0;j<3;j++){
           const z=y+9-j*9;
           if(bits[i]&(1<<j))line([x-16,z],[x+16,z],color,4);
           else for(const s of [-1,1])line([x+s*3,z],[x+s*16,z],color,4);
         }
-        if(m===2&&v)center(MAT[v.id].yin,y-18,15,tint(MAT[v.id].yin),x-20);
+        if(m===2&&v)center(MAT[v.id].yin,y-18,15,want&&MAT[v.id].yin===want.pattern[i]?'#7dffb0':tint(MAT[v.id].yin),x-20);
         ctx.fillStyle='#0b1a24ee';ctx.fillRect(x-37,y+29,74,23);
         center((m===1?stars:trigrams)[i],y+41,16,color,x);
       }
