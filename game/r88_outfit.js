@@ -21,6 +21,9 @@
       img: { b_yegx: src('b_yegx_tianjian', '087576d969665841077a9cae28796bfe'), b_yegx_atk: src('b_yegx_tianjian_atk', '9927aa23dad2d2422934b33c93df012c'), b_yegx_cast: src('b_yegx_tianjian_cast', '0099a42a998ab9684ca6c0fe4edfdd5e') },
       portrait: src('p_yegx_tianjian', 'f24e60bcbcec66d8b505bd030a27bd6a') },
   ];
+  // 12-22 作者：龙袍「东宫御龙」进衣柜（Codex R938 立绘 + 战斗三姿势，行走 walk8/yegx_w5_d25）。先只进测试版
+  if (!window.GX_RELEASE) OUTFITS.push({ id: 'd25', name: '东宫御龙', desc: '明黄龙纹袍、金冠束发',
+    img: { b_yegx: 'r938/b_yegx_d25.webp', b_yegx_atk: 'r938/b_yegx_d25_atk.webp', b_yegx_cast: 'r938/b_yegx_d25_cast.webp' }, portrait: 'r938/p_yegx_d25.webp' });
   const ORIG = {}, LOADED = {};
   const load = (k, s) => new Promise(r => { if (LOADED[s]) return r(LOADED[s]); const im = new Image(); im.onload = () => { LOADED[s] = im; r(im); }; im.onerror = () => r(null); im.src = s; });
   let cur = 'baipao'; try { cur = localStorage.getItem('yegx_outfit') || 'baipao'; } catch (e) {}
