@@ -5,7 +5,7 @@
   const {D,T,C,BR,KAI,inR}=R386_KIT, u=K.UI, MAT=CR.MAT, WX=WX5.WX, names=['五行','七星','八卦'];
   const methods=[
     {n:5,min:3},
-    {n:7,min:5,floor:1,id:'f_qixing813',desc:'斗柄移时，同料亦不同锋。'},
+    {n:7,min:5,floor:1,id:'f_qixing813',desc:'七星连珠，五行相生；星位合得越多，成器越好。'},
     {n:8,min:6,floor:4,id:'f_bagua813',desc:'八方运转，阴阳成象；放入珍稀材料，或得专属套装。'}
   ];
   const known=i=>i===0 || !!S.flags?.[methods[i]?.id];
@@ -66,10 +66,8 @@
   const trigrams=Array.from('乾坤震巽坎离艮兑'),bits=[7,0,1,6,2,5,4,3];
   const needs=[[],['jin','shui','mu','huo','tu','jin','shui'],['jin','tu','mu','mu','shui','huo','tu','jin']];
   const hours='卯午酉戌子';
-  function hour(){
-    const h=QZ_SHI()||({dawn:'卯',dusk:'酉',night:'戌'}[TOD()])||S.flags?.clk?.shi;
-    return h&&hours.includes(h)?hours.indexOf(h):1;
-  }
+  // 作者 12-21：七星打造与时辰无关。盘面固定不转，结果只看材料。
+  function hour(){ return 1; }
   const idOf=q=>typeof q==='string'?q:q?.id;
   const elOf=q=>MAT[idOf(q)]?.wx;
   const seven=[[-114,-78],[-116,26],[-16,18],[-14,-88],[81,-79],[129,8],[99,109]];
@@ -246,8 +244,8 @@
       center('点炉中成品查看词条',622,16,C.sub,x);
       return;
     }
-    center(star?'北斗七星   ·   '+hours[hour()]+'时':'八卦定象',165,25,C.gold2,x);
-    center(star?'七星流转，斗柄指时':'八方运转，阴阳成象',205,17,C.text,x);
+    center(star?'北斗七星':'八卦定象',165,25,C.gold2,x);
+    center(star?'七星连珠，五行相生':'八方运转，阴阳成象',205,17,C.text,x);
     center('选择锻造部位',233,15,C.sub,x);
     R847.titles.forEach((name,i)=>{
       const r=opt(i),on=u.part===i;

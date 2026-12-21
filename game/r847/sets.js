@@ -271,7 +271,7 @@ function affinity(method,index,hour,mats,needs){
   let suit,phase=0,fit=count/mats.length,weights=null;
   if(seven){
     const seed=mats.reduce((n,m)=>n+m.g+(m.c==='W'?1:0),index)%5;
-    phase=(hour+5-seed)%5;
+    phase=2;   // 作者 12-21：七星与时辰无关，固定取中档
     suit=eligible[(hour+index)%eligible.length];
   }else{
     // 作者 12-21：按阴阳纹样与五行加权随机抽套。越贴越容易出，但同样的料也可能出另一套。
