@@ -360,12 +360,56 @@ function uncrown(){
 }
 try{uncrown()}catch(er){}
 setInterval(()=>{try{uncrown()}catch(er){}},1000);
+// 作者 12-21：首领掉多种材料；主线、支线（尤其隐藏支线）和宝箱也出珍稀料。
+const CORES=['m_bahua','m_bhpo','m_cyling','m_fhyu','m_fcxiang','m_ymzhu','m_tiejia','m_xingjing','m_gupian','m_songxin'];
+const RARES=CORES.concat(['m_yuntie','m_qnhantie','m_jinsi','m_xuantu813','m_neidan','m_xcsha']).filter(id=>ITEM_DB[id]);
+const hash=str=>{let h=2166136261;for(const c of String(str)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0;};
+const pick=(list,seed)=>list[hash(seed)%list.length];
+function give(list,title){
+  const got={};
+  for(const id of list)if(ITEM_DB[id]){addItem(id,1);got[id]=(got[id]||0)+1;}
+  const text=Object.entries(got).map(([id,n])=>ITEM_DB[id].name+' ×'+n).join('、');
+  if(text)try{toast(title+'：'+text,3000)}catch(e){}
+}
 function coreDrop(n){
   const id=[null,'m_bahua','m_bhpo','m_cyling','m_fhyu','m_fcxiang','m_ymzhu'][n];
   if(!id)return;
-  addItem(id,2);
-  try{toast('万妖塔首领掉落：'+ITEM_DB[id].name+' ×2',2600)}catch(e){}
+  // 本层核心料两份，外加一份别的核心料、一份珍稀料（每次打赢随机）
+  const other=CORES.filter(c=>c!==id),r=Math.random;
+  give([id,id,other[Math.floor(r()*other.length)],RARES[Math.floor(r()*RARES.length)]],'万妖塔首领掉落');
 }
+// 野外妖王：初次打倒时多掉两样珍稀料（按五行搭配）
+const YW_MORE={boar:['m_fcxiang','m_xuantu813'],wolf:['m_cyling','m_gupian'],leopard:['m_fhyu','m_xingjing'],spider:['m_bhpo','m_jinsi'],
+  treant:['m_bahua','m_songxin'],rhino:['m_ymzhu','m_tiejia','m_neidan'],xingwolf:['m_bhpo'],songxiao:['m_bahua'],chuanshanjia:['m_fcxiang']};
+setTimeout(()=>{try{for(const y of window.R370_YW||[]){const more=YW_MORE[y.id];if(!more||y.r847)continue;y.r847=1;y.extra=(y.extra||[]).concat(more.filter(id=>ITEM_DB[id]));}}catch(e){console.warn('R847 yw',e)}},0);
+// 支线：隐藏支线必给一份核心料 + 一份珍稀料；普通支线三成给一份珍稀料
+const HIDDEN_Q=new Set(['r943_sword']);
+(function sq(){
+  if(typeof window.SQ_AFTER!=='function')return setTimeout(sq,800);
+  if(SQ_AFTER.r847)return;
+  const old=SQ_AFTER;
+  window.SQ_AFTER=async function(q){
+    const r=await old.apply(this,arguments);
+    try{
+      const f=S.flags||(S.flags={}),key='r847_sq_'+q.id;
+      if(!f[key]){f[key]=1;
+        if(q.hidden||HIDDEN_Q.has(q.id))give([pick(CORES,q.id),pick(RARES,q.id+'#')],'隐藏支线另得');
+        else if(hash(q.id)%10<3)give([pick(RARES,q.id)],'支线另得');}
+    }catch(e){console.warn('R847 sq',e)}
+    return r;
+  };
+  SQ_AFTER.r847=1;
+})();
+// 宝箱：引魂前后（15 级起）的箱子，按位置固定约三成多一份珍稀料，金箱必有
+setInterval(()=>{try{
+  if(!S.hero||(S.hero.lv||1)<15)return;
+  for(const ch of world.chests||[]){
+    if(ch.opened||ch.r847||!Array.isArray(ch.items))continue;
+    ch.r847=1;
+    const seed=world.mapName+'_'+ch.c+'_'+ch.r,rich=ch.items.some(([id])=>ITEM_DB[id]?.slot||ITEM_DB[id]?.fabao);
+    if(rich||hash(seed)%10<3)ch.items=ch.items.concat([[pick(rich?CORES:RARES,seed),1]]);   // 换新数组，不改地图原始定义
+  }
+}catch(e){}},700);
 (function hook(){
   if(!window.R854||!R854.clear)return setTimeout(hook,500);
   if(R854.clear.r847)return;
@@ -374,5 +418,5 @@ function coreDrop(n){
   R854.clear.r847=1;
 })();
 const coreSrc=s=>({m_bahua:'万妖塔一层',m_bhpo:'万妖塔二层',m_cyling:'万妖塔三层',m_fhyu:'万妖塔四层',m_fcxiang:'万妖塔五层',m_ymzhu:'万妖塔六层',m_tiejia:'穿山甲',m_xingjing:'赤焰狼王',m_gupian:'苍狼妖将',m_songxin:'老松魈'})[s.core]||'';
-window.R847={coreDrop,coreSrc,CORE,xianOn,sets,byWho,parts,slots,titles,accepts,usage,affinity,levels,of,state,effects,stamp,tile,pool,draw,lines,suffix,isIdiom,prefix,centerPrefix,wheelOn,uncrown};
+window.R847={give,YW_MORE,coreDrop,coreSrc,CORE,xianOn,sets,byWho,parts,slots,titles,accepts,usage,affinity,levels,of,state,effects,stamp,tile,pool,draw,lines,suffix,isIdiom,prefix,centerPrefix,wheelOn,uncrown};
 })();
