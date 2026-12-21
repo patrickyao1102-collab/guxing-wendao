@@ -50,12 +50,16 @@ const sets=[
 }));
 // 洛尘兵器位锁定为本命昼夜轮，穿着即算一件。
 const wheelOn=(s,eq)=>!!s.wheel&&!!eq&&!!window.R818&&eq.weapon===R818.ID;
+// 作者 12-21：仙器（星痕剑、流云仙衣、洛尘昼夜轮）穿在身上，可顶替任意套装的同部位一件。
+const xianOn=(eq,sl)=>!!eq&&!!eq[sl]&&!!window.R1220ATTR&&R1220ATTR.isXian(eq[sl]);
 const byWho=new Map(sets.map(s=>[s.who,s]));
 const of=id=>id&&byWho.get(S.hero?.fg?.[id]?.set847);
 function state(s){
   const eq=s.who==='hero'?S.hero.equip:S.allyEq?.[s.who];
   const slotOf=id=>S.hero.fg?.[id]?.part847;
-  const worn=s.parts.filter(sl=>sl==='weapon'&&wheelOn(s,eq)||of(eq?.[sl])===s&&slotOf(eq[sl])===sl);
+  const real=s.parts.filter(sl=>of(eq?.[sl])===s&&slotOf(eq[sl])===sl).length;
+  // 仙器只在至少穿着一件真套装时才顶替，否则不算套装。
+  const worn=real?s.parts.filter(sl=>sl==='weapon'&&wheelOn(s,eq)||xianOn(eq,sl)||of(eq?.[sl])===s&&slotOf(eq[sl])===sl):[];
   const owned=new Set(worn);
   for(const id in S.hero.bag)if(S.hero.bag[id]>0&&of(id)===s&&s.parts.includes(slotOf(id)))owned.add(slotOf(id));
   return {worn:worn.length,owned:owned.size};
@@ -65,7 +69,8 @@ function effects(who,fx){
   const s=byWho.get(who);
   if(!s)return;
   const eq=GEAR5.eqOf(who);
-  const n=s.parts.filter(sl=>sl==='weapon'&&wheelOn(s,eq)||of(eq[sl])===s&&ITEM_DB[eq[sl]]?.slot===sl).length;
+  const real=s.parts.filter(sl=>of(eq[sl])===s&&ITEM_DB[eq[sl]]?.slot===sl).length;
+  const n=real?s.parts.filter(sl=>sl==='weapon'&&wheelOn(s,eq)||xianOn(eq,sl)||of(eq[sl])===s&&ITEM_DB[eq[sl]]?.slot===sl).length:0;
   s.fx.forEach((entry,i)=>{
     if(n>=levels[i])for(const [k,v] of Object.entries(entry[1]))fx[k]=(fx[k]||0)+v;
   });
@@ -313,5 +318,5 @@ function uncrown(){
 }
 try{uncrown()}catch(er){}
 setInterval(()=>{try{uncrown()}catch(er){}},1000);
-window.R847={sets,byWho,parts,slots,titles,accepts,usage,affinity,levels,of,state,effects,stamp,tile,pool,draw,lines,suffix,isIdiom,prefix,centerPrefix,wheelOn,uncrown};
+window.R847={xianOn,sets,byWho,parts,slots,titles,accepts,usage,affinity,levels,of,state,effects,stamp,tile,pool,draw,lines,suffix,isIdiom,prefix,centerPrefix,wheelOn,uncrown};
 })();
