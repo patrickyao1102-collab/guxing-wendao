@@ -9,8 +9,9 @@
 (function () {
   if (typeof drawActorT !== 'function' || typeof say !== 'function' || typeof IMG === 'undefined') return;
   const IM = {}, OK = {};
-  for (const k of ['xingxuan_walk', 'xingxuan_cast', 'zhang_slip', 'starlight', 'puddle']) { const im = new Image(); im.onload = () => { OK[k] = 1; if (k === 'xingxuan_walk') IMG.r135_xx_walk = im; }; im.src = 'r135a/' + k + '.webp'; IM[k] = im; }
+  for (const k of ['xingxuan_walk', 'xingxuan_cast', 'zhang_slip', 'starlight', 'puddle']) { const im = new Image(); im.onload = () => { OK[k] = 1; if (k === 'xingxuan_walk') IMG.r135_xx_walk = im; }; im.src = 'r135a/' + k + '.webp'; IM[k] = im; try { window.IMG_GUARD && IMG_GUARD.bump && IMG_GUARD.bump(im); } catch (e) {} }   // 12-22：不插队的话后山星旋永远等不到新建模图（只有画了才插队，而这里没载好就不画）
   let on = true; try { on = localStorage.getItem('r135xx') !== '0'; } catch (e) {}
+  window.R135_DBG = { IM, OK, on: () => on };
   const XS = .46;                // 星旋（以及同一演出里的张长老、特效）的人物倍率
   const XO = 85;                 // 星旋现身时站在叶孤星旁边多远（人物像素）：叶孤星取书时贴着转轮经藏，离远一点免得和经藏叠在一起
   const GAP = 165;               // 星旋到张长老多远（人物像素；manifest 里 390px × 0.46 ≈ 180，二层地方小，略收一点）
@@ -26,6 +27,7 @@
   // 后山观星崖第一次见面时那个漂在半空的星旋（地图物件，不是 actor）：换成新建模的正面待机帧，轻轻上下浮；按人物倍率补回地图缩放，和叶孤星一样大
   const HS0 = window.HS_XX_DRAW;
   window.HS_XX_DRAW = function (x, y, now) {
+    if (on && !OK.xingxuan_walk) { try { ctx.drawImage(IM.xingxuan_walk, -99, -99, 1, 1); } catch (e) {} }   // 12-22：载图守卫只给「要画的图」插队，先空画一下让马尾新建模开始下载
     if (!(on && OK.xingxuan_walk)) return HS0 ? HS0(x, y, now) : false;
     const s = XS * az(), lift = Math.sin(now * 2.4) * 2 - 6;
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= .3 + Math.sin(now * 3) * .08;
