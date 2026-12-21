@@ -290,8 +290,22 @@ function affinity(method,index,hour,mats,needs){
   const gain=Math.max(0,fit*2-1);
   const rate=fit<=.5?2+fit*2:3+gain*(seven?3+phase:3);
   const setRate=gain*gain*(seven?.6+.2*phase:3);
-  const H=fit<=.5?Math.round(fit*4)-2:Math.round(gain*(seven?phase:3));
-  return {suit,phase,fit,gain,H,rate,setRate,part,slot:part,el:suit.el,eligible,weights};
+  let H=fit<=.5?Math.round(fit*4)-2:Math.round(gain*(seven?phase:3)),sr=setRate,extra={};
+  // 作者 12-22：七星看「星位」——斗勺四星（天枢～天权）定白字，斗柄三星（玉衡～摇光）定词条；七星全合＝七星连珠。
+  if(seven){
+    const spoon=[0,1,2,3].filter(i=>mats[i].wx===needs[i]).length,handle=[4,5,6].filter(i=>mats[i].wx===needs[i]).length;
+    if(spoon>=3)H+=spoon-2;
+    extra={spoon,handle,lianzhu:spoon===4&&handle===3};
+  }
+  // 八卦看「对宫」——乾坤、坎离、震巽、艮兑四对，一阴一阳才算调和；调和越多越容易出套装、成色越好。
+  else if(method===2){
+    const pairs=[[0,1],[4,5],[2,3],[6,7]];
+    const bal=pairs.filter(([i,j])=>mats[i].yin&&mats[j].yin&&mats[i].yin!==mats[j].yin).length;
+    sr=setRate*(1+.15*bal)*(bal===4?1.3:1);
+    if(bal===4)H+=1;
+    extra={bal};
+  }
+  return Object.assign({suit,phase,fit,gain,H,rate,setRate:sr,part,slot:part,el:suit.el,eligible,weights},extra);
 }
 // 套装先按每炉绝对概率抽取。余下炉次的成语权重已按剩余份额归一化。
 function draw(a){
@@ -319,6 +333,7 @@ function lines(base,a,n,pref,t){
     vr=[gain*(seven?.52+.08*phase:.5),mix(.58+.1*low,1)];
     top=mix(.14+.07*low,seven?1.5+.25*phase:1.3);
     if(gain>0&&Math.random()<gain)n=Math.max(n,Math.random()<.45?2:1);
+    if(seven){n+=a.handle===3?1:0;top*=1+.1*(a.handle||0);if(a.lianzhu)n+=1;}   // 斗柄合得多，词条多且好；七星连珠再多一条
   }
   if(n&&special.length&&Math.random()<chance){
     const key=special[Math.floor(Math.random()*special.length)];

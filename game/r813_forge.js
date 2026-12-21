@@ -104,7 +104,7 @@
     const rare=mats.some(v=>v.g>=3),p2=cl.length?cl.filter(v=>v.g>=2).length/cl.length:0;
     const cands=R847.pool(slot,el,p2,rare,rate*100/(100-plan.setRate),H,suit.who);
     const fee=rare?CR.FEE[3]:Math.round((CR.FEE[1]+(CR.FEE[2]-CR.FEE[1])*p2)/10)*10;
-    const pSock=.20+.1*Math.min(1,fit*2)+gain*(m===1?.02+.04*phase:.52);
+    const pSock=.20+.1*Math.min(1,fit*2)+gain*(m===1?.02+.04*phase:.52)+(plan.lianzhu?.35:0)+(plan.bal===4?.1:0);   // 七星连珠、八卦四宫调和多开窍
     return Object.assign(a,plan,{ok:true,kind:'mix',cands,rare,p2,tier:rare?3:p2>=.5?2:1,
       fee:fee+(m===1?400:600),pSub:CR.ROLL(H)[2],pSock});
   }
@@ -178,8 +178,16 @@
       const want=m===2?R847.sets[u.guide]:null;
       if(m===2){
         const yy=want?'　·　阴阳 '+Array.from({length:8},(_,i)=>i).filter(i=>u.slots[i]&&MAT[idOf(u.slots[i])].yin===want.pattern[i]).length+' / 8':'';
-        center('合 '+hit+' / 8'+yy,614,17,hit?'#7dffb0':C.gold2);
-      }else center('合 '+hit+' / 7',614,17,hit?'#7dffb0':C.sub);
+        const pairs=[[0,1],[4,5],[2,3],[6,7]],yinOf=i=>u.slots[i]&&MAT[idOf(u.slots[i])].yin;
+        let bal=0;
+        for(const [i,j] of pairs){const yi=yinOf(i),yj=yinOf(j);if(!yi||!yj)continue;const okp=yi!==yj;if(okp)bal++;
+          const p=seat(m,i),q=seat(m,j),lerp=t=>p.map((x,k)=>x+(q[k]-x)*t);ctx.save();ctx.setLineDash([6,7]);
+          line(lerp(.2),lerp(.8),okp?'#ffd98aaa':'#ff8a8a55',okp?2.5:1.5);ctx.restore();}   // 对宫：一阴一阳金线相连，同阴同阳红淡线
+        center('合 '+hit+' / 8'+yy+'　·　调和 '+bal+' / 4',614,16,hit?'#7dffb0':C.gold2);
+      }else{
+        const sp=[0,1,2,3].filter(ok).length,hd=[4,5,6].filter(ok).length;
+        center(sp===4&&hd===3?'七星连珠！':'斗勺 '+sp+' / 4（定白字）　·　斗柄 '+hd+' / 3（定词条）',614,16,sp===4&&hd===3?'#ffe08a':hit?'#7dffb0':C.sub);
+      }
       for(let i=0;i<methods[m].n;i++){
         const [x,y]=seat(m,i),v=u.slots[i],on=u.target===i||hot===i,good=ok(i);
         const color=good?'#62f09a':on?C.gold2:m===1&&i===0?'#f1c582':v?'#99d7c2':'#7193ab';
