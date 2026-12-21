@@ -441,9 +441,15 @@ bagCells=function(){
 // 12-22 作者：换装页改成「左边发光展示柜 + 右边两列衣柜」。点衣服先在展示柜里预览（没拿到的也能看），按「换上」才穿；每件写获取来源。展示柜 Codex R951（龙袍专用一款）。
 const outfitCard=i=>rect(619+(i%2)*292,180+Math.floor(i/2)*61,284,55);
 const outfitRect=id=>arr(outfitCard(YEGX_OUTFIT.list.findIndex(o=>o.id===id)));
-const locked=o=>o.id==='guxing'&&window.R134_OUTFIT_OK&&!R134_OUTFIT_OK();
+// 作者 12-22：开局送两套（白袍正蓝、白衣黑腰封），其余要拿到才能穿；没拿到的照样能在展示柜里预览。只在测试版上锁
+const SQD=id=>((S.flags||{}).sq||{})[id]?.s>=3,TW=n=>!!(S.flags||{})['tw_clear_'+n];
+const OUTFIT_GET={guxing:()=>!window.R134_OUTFIT_OK||R134_OUTFIT_OK(),jiaoling:()=>SQD('r943_theft'),tianjian:()=>((S.flags||{}).c9||0)>=7,
+ d25:()=>TW(6),d18:()=>TW(2),d20:()=>TW(3),d21:()=>SQD('r943_ghost'),d22:()=>SQD('r943_canying'),d23:()=>TW(4),d24:()=>TW(5),d26:()=>SQD('r943_peng')};
+const locked=o=>{if(o.id==='guxing')return !OUTFIT_GET.guxing();if(window.GX_RELEASE)return false;const f=OUTFIT_GET[o.id];return !!f&&!f()};
 load('wf_jade','r951/wardrobe_jade.webp');load('wf_d25','r951/wardrobe_d25.webp');
-const OUTFIT_SRC={baipao:'初始衣装',heiyao:'获取来源待定',jiaoling:'获取来源待定',guxing:'取得九曜神器「流云仙衣」',tianjian:'获取来源待定',d25:'获取来源待定',d18:'获取来源待定',d20:'获取来源待定',d21:'获取来源待定',d22:'获取来源待定',d23:'获取来源待定',d24:'获取来源待定',d26:'获取来源待定'};
+const OUTFIT_SRC={baipao:'开局赠送',heiyao:'开局赠送',jiaoling:'外门支线「外门库房失窃案」',guxing:'取得九曜神器「流云仙衣」',tianjian:'第九章「万宝谷」完成',
+ d25:'万妖塔第六层首领首杀',d18:'万妖塔第二层首领首杀',d20:'万妖塔第三层「沉渊龙宫」首领首杀',d21:'外门支线「西院夜半哭声」',d22:'隐藏支线「演武场的残影」',
+ d23:'万妖塔第四层首领首杀',d24:'万妖塔第五层首领首杀',d26:'外门支线「大鹏鸟的伙食危机」'};
 window.R833_OUTFIT_SRC=OUTFIT_SRC;
 let wsel=null;
 function wardrobe(){
