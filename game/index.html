@@ -6960,11 +6960,24 @@ window.HS12 = {"cols":160,"rows":120,"cs":16,"blocked":"111111111111111111111111
 
   // 世界坐标的演出层（地图会滚动）
   const wx = x => (x - (world.cam ? world.cam.x : 0)) * VZ(), wy = y => (y - (world.cam ? world.cam.y : 0)) * VZ();   // 后山缩放 .9：转屏幕坐标要乘缩放
+  // 作者 12-22：开场十八岁生辰夜的流星改用 Codex R949 手绘逐帧图集（r949/meteor.webp，4×6 格 512×256，24 帧；光核第 0 帧 (449,32) → 第 16 帧 (63,224) 落地，后 8 帧拖尾散去）。图没载到时退回原来的代码流星。
+  const R949M = new Image(); R949M.src = 'r949/meteor.webp';
   async function meteorWorld(tx, ty) {
     sfx('magic');
-    await new Promise(res => { const o = { t0: performance.now() }; o.draw = () => {
+    const hand = R949M.complete && R949M.naturalWidth > 0;
+    await new Promise(res => { const o = { t0: performance.now() }; let hit = false; o.draw = () => {
+      const sx = tx + 900, sy = ty - 900;
+      if (hand) {
+        const DUR = 1500, t = performance.now() - o.t0, fr = Math.min(23, Math.floor(t / DUR * 24));
+        const X0 = wx(sx), Y0 = wy(sy), X1 = wx(tx), Y1 = wy(ty), rot = Math.atan2(Y1 - Y0, X1 - X0) - Math.atan2(192, -386), sc = Math.hypot(X1 - X0, Y1 - Y0) / Math.hypot(192, -386);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(X0, Y0); ctx.rotate(rot); ctx.scale(sc, sc);
+        ctx.drawImage(R949M, (fr % 4) * 512, (fr >> 2) * 256, 512, 256, -449, -32, 512, 256); ctx.restore();
+        if (!hit && fr >= 16) { hit = true; res(); }
+        if (t >= DUR) (S.overlay.indexOf(o) >= 0 && S.overlay.splice(S.overlay.indexOf(o), 1));
+        return;
+      }
       const k = Math.min(1, (performance.now() - o.t0) / 1500), e = k * k;
-      const sx = tx + 900, sy = ty - 900, x = wx(sx + (tx - sx) * e), y = wy(sy + (ty - sy) * e);
+      const x = wx(sx + (tx - sx) * e), y = wy(sy + (ty - sy) * e);
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(200,230,255,.6)'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 240 * (1 - e * .3), y - 240 * (1 - e * .3)); ctx.stroke();
       const g = ctx.createRadialGradient(x, y, 0, x, y, 44); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(150,200,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 44, 0, 7); ctx.fill(); ctx.restore();
       if (k >= 1) { (S.overlay.indexOf(o) >= 0 && S.overlay.splice(S.overlay.indexOf(o), 1)); res(); } }; S.overlay.push(o); });
