@@ -4,7 +4,7 @@
 // ⑤ 赵师弟的体面（赵鸿轩，竹林过三招）
 // ⑥ 西院夜半哭声（宋铃宋铛 → 后山云海台江映月 → 回西院）
 // ⑦ 不开花的月见草（温念 → 李木 → 白芷 → 子夜采露回温念）
-// 新人物（沈算盘、刘风、秦烈、陈小满、宋铃、宋铛、江映月、白芷）暂用生活区路人模型占位；赵鸿轩用第九章已有的 w_zhao，等 Codex 画好八向行走再换。
+// 新人物（沈算盘、刘风、秦烈、陈小满、宋铃、宋铛、江映月、白芷）用 Codex R950 的八向行走、待机和对话立绘；赵鸿轩用第九章已有的 w_zhao，等 Codex 画好八向行走再换。
 // 作者 12-21 定：奖励给宝石 / 淬灵料 / 星辰点 / 悬赏点，不给吃的。存档 S.flags.sq[id].s，步骤 S.flags.r943[id]。
 (function () {
   if (window.GX_RELEASE) return;
@@ -340,31 +340,50 @@
     return true;
   }
 
-  // ---------------- 新人物（占位模型：生活区路人 idleM / idleF，8 帧 152×264） ----------------
-  // [名字, 男/女, 地图, x, y, 什么时候出现, 闲聊]
+  // ---------------- 新人物（R950 模型；赵鸿轩用第九章的 w_zhao） ----------------
+  // [名字, 图集 id, 地图, x, y, 什么时候出现, 闲聊]
   const PEOPLE = [
-    ['沈算盘', 'M', 'tj_life_yard', 1760, 1250, () => true, '库房的账，一笔一笔都得对得上。'],
-    ['刘风', 'M', 'tj_life_court', 1560, 1060, () => true, '叶师兄！大比前能不能指点两招？'],
-    ['秦烈', 'M', 'tj_life_court', 1640, 1080, () => true, '那块雷击木……我刻成剑穗了，好看吧？'],
-    ['陈小满', 'M', 'tj_life_court', 980, 1180, () => step('r943_theft') >= 3, '叶师兄早！我去后山砍柴了！'],
+    ['沈算盘', 'shensuanpan', 'tj_life_yard', 1760, 1250, () => true, '库房的账，一笔一笔都得对得上。'],
+    ['刘风', 'liufeng', 'tj_life_court', 1560, 1060, () => true, '叶师兄！大比前能不能指点两招？'],
+    ['秦烈', 'qinlie', 'tj_life_court', 1640, 1080, () => true, '那块雷击木……我刻成剑穗了，好看吧？'],
+    ['陈小满', 'chenxiaoman', 'tj_life_court', 980, 1180, () => step('r943_theft') >= 3, '叶师兄早！我去后山砍柴了！'],
     ['赵鸿轩', 'w_zhao', 'tj_life_garden', 1560, 1250, () => true, '马步……还得再扎稳点。'],
-    ['宋铃', 'F', 'tj_life_court', 1100, 1320, () => true, '叶师兄叶师兄！'],
-    ['宋铛', 'F', 'tj_life_court', 1180, 1330, () => true, '我们俩可不是胆小鬼！'],
-    ['白芷', 'F', 'tj_life_garden', 2140, 1300, () => true, '这一筛药材得赶在日落前收。'],
-    ['江映月', 'F', 'tj_life_court', 1260, 1250, () => !!F().r943_jiang, '笛子修好了，谢谢叶师兄。'],
+    ['宋铃', 'songling', 'tj_life_court', 1100, 1320, () => true, '叶师兄叶师兄！'],
+    ['宋铛', 'songdang', 'tj_life_court', 1180, 1330, () => true, '我们俩可不是胆小鬼！'],
+    ['白芷', 'baizhi', 'tj_life_garden', 2140, 1300, () => true, '这一筛药材得赶在日落前收。'],
+    ['江映月', 'jiangyingyue', 'tj_life_court', 1260, 1250, () => !!F().r943_jiang, '笛子修好了，谢谢叶师兄。'],
   ];
   const BY = {}; for (const p of PEOPLE) BY[p[0]] = p;
-  const IM = {}, OK = {};
-  const img = k => { if (!IM[k]) { const im = IM[k] = new Image(); im.onload = () => { OK[k] = 1; }; im.src = 'r1219life/actors/' + k + '.webp'; } return OK[k] ? IM[k] : null; };
+  // R950（Codex 12-22）：八向行走 2016×1200（格 224×240，脚点 112,232，五行 下/左下/左/左上/上，右侧镜像）+ 正面呼吸待机 1280×480（16 帧，格 160×240）+ 对话立绘 781×900，接法同 r943/npc.js
+  const IM = {}, OK = {}, V = '?v=1';
+  const img = k => { if (!IM[k]) { const im = IM[k] = new Image(); im.onload = () => { OK[k] = 1; }; im.src = 'r950/' + k + '.webp' + V; } return OK[k] ? IM[k] : null; };
+  const ROW = { down: [0, 0], downleft: [1, 0], left: [2, 0], upleft: [3, 0], up: [4, 0], downright: [1, 1], right: [2, 1], upright: [3, 1] };
+  const DIRS = ['right', 'downright', 'down', 'downleft', 'left', 'upleft', 'up', 'upright'];
   if (typeof drawActorT === 'function') drawActorT = (orig => function (a, now) {
     const p = a && !a.hidden && a._r943b && BY[a._r943b];
     if (!p) return orig.apply(this, arguments);
-    const im = img(p[1] === 'M' ? 'idleM' : 'idleF'); if (!im) return;
-    const f = Math.floor(performance.now() / 160 + (a.x | 0)) % 8, sc = 104 / 264;
-    ctx.save(); ctx.globalAlpha *= a.alpha ?? 1; ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(a.x, a.y, 22, 7, 0, 0, 7); ctx.fill();
-    ctx.imageSmoothingEnabled = true; ctx.drawImage(im, f * 152, 0, 152, 264, a.x - 76 * sc, a.y - 256 * sc, 152 * sc, 264 * sc);
+    const s = a._r950s || (a._r950s = { dir: a.face || 'down', px: a.x, py: a.y, t0: 0, mv: false, mt: 0, face: a.face });
+    const dx = a.x - s.px, dy = a.y - s.py, ms = performance.now(); s.px = a.x; s.py = a.y;
+    if (Math.hypot(dx, dy) > .05) { s.dir = DIRS[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8]; s.mt = ms; }
+    else if (a.face && a.face !== s.face) s.dir = a.face;
+    s.face = a.face;
+    const mv = ms - s.mt < 140; if (mv && !s.mv) s.t0 = ms; s.mv = mv;
+    const sc = 95 / 224 * ((a.h || 112) / 112);
+    ctx.save(); ctx.globalAlpha *= a.alpha ?? 1; ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(a.x, a.y, 24, 7, 0, 0, 7); ctx.fill();
+    ctx.translate(a.x, a.y); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    const idle = img(p[1] + '_idle'), walk = img(p[1] + '_walk');
+    if (!mv && s.dir === 'down' && idle) {
+      const f = Math.floor(ms / 125) % 16;
+      ctx.drawImage(idle, (f % 8) * 160, Math.floor(f / 8) * 240, 160, 240, -80 * sc, -232 * sc, 160 * sc, 240 * sc);
+    } else if (walk) {
+      const f = mv ? 1 + Math.floor((ms - s.t0) / 160) % 8 : 0, r = ROW[s.dir] || ROW.down;
+      if (r[1]) ctx.scale(-1, 1);
+      ctx.drawImage(walk, f * 224, r[0] * 240, 224, 240, -112 * sc, -232 * sc, 224 * sc, 240 * sc);
+    }
     ctx.restore();
   })(drawActorT);
+  try { for (const p of PEOPLE) { if (/^w_/.test(p[1])) continue; const key = 'p_r950_' + p[1], id = p[1]; Object.defineProperty(IMG, key, { configurable: true, get() { return img('p/' + id) || undefined; } }); SPEAKERS[p[0]] = Object.assign({}, SPEAKERS[p[0]] || {}, { p: key, name: p[0] }); } } catch (e) { console.warn('r950 portraits', e); }
+  try { R846Memory.onLeave(() => { R846Memory.purge(IM); for (const k in OK) delete OK[k]; }); } catch (e) {}
   async function talk(name) {
     if (!open()) return false;
     if (name === '沈算盘') return await shen();
@@ -410,7 +429,7 @@
         if (open()) for (const p of PEOPLE) {
           if (p[2] !== m || !p[5]() || (world.actors || []).some(a => a._r943n === p[0])) continue;
           const own = /^w_/.test(p[1]);   // 已有地图模型的（赵鸿轩 = 第九章的 w_zhao）直接用
-          if (!own) img(p[1] === 'M' ? 'idleM' : 'idleF');
+          if (!own) { img(p[1] + '_idle'); img(p[1] + '_walk'); }
           const a = addActor(own ? p[1] : 'n_r943b_' + p[0], p[3], p[4], own ? '' : p[0], own ? '#ddd' : '#cfd8ff');
           if (own) { a.h = 108; a.name = p[0]; } else a._r943b = p[0];
           a._r943n = p[0]; a.face = 'down'; const P = p;
