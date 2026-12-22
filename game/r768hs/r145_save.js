@@ -128,6 +128,7 @@
     try { if (!(S.started && world.map && world.player)) return; if (calmN >= 3 && autoSafe()) autoWrite(); else pending = true; } catch (e) {}
   };
 
+  window.GX_SNAP = { snapshot, autoSafe, applyLoad: d => applyLoad(d) };   // fix1222c：主线战输了回到开打前用（r1222c/retry.js）
   window.saveGame.ckpt = () => { try { if (S.started && world.map && world.player) autoWrite(); } catch (e) {} };
 
   const META = s => {

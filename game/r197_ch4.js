@@ -46,6 +46,7 @@
   }
 
   // ---------- 第四章 ----------
+  const Q0 = '第四章 · 苍月炼魂：东街深处，传来兵刃相击的声音';   // fix1222c：没打过东街那场、退出来准备时的任务（字取自原旁白）
   const Q1 = '第四章 · 苍月炼魂：去城主府（正街尽头的传送法阵）', Q2 = '第四章 · 苍月炼魂：出北门，去北郊荒林找地底的入口',
     Q3 = '第四章 · 苍月炼魂：顺着石阶下到地底', Q4 = '第四章 · 苍月炼魂：救下被关的人，往深处的符锁石门走', Q5 = '第四章 · 苍月炼魂：下到炼魂密室';
   async function start() {
@@ -61,7 +62,12 @@
     await narrate('苍月城。比青阳镇还小的一座城，街上空荡荡的，一半的门窗都钉上了木板。'); await w;
     await narrate('墙上贴满了寻人启事——「寻夫」「寻子」「寻兄」，纸已经被雨水泡得发白。');
     await say('云霆·思', '这城里……失踪的人太多了。');
-    // 2. 东街：林雪被围
+    // fix1222c：东街这场前面没有能自由走动的地方，先记一个落脚点（没打过、选「先去准备准备」时回到这里，走去东街再打）
+    { const q0 = S.quest; S.quest = Q0; try { window.R1222C && R1222C.mark(); } catch (e) {} S.quest = q0; }
+    await alley();
+  }
+  // 2. 东街：林雪被围
+  async function alley() {
     const lx = addActor('w_linxue', ALLEY.lx, ALLEY.ly, '林雪', '#bff0ff'); lx.face = 'right';
     const ms = [addActor(masked()[0], ALLEY.lx + 150, ALLEY.ly - 10, '蒙面人', '#9a8aa8'), addActor(masked()[1], ALLEY.lx - 160, ALLEY.ly + 10, '蒙面人', '#9a8aa8'), addActor(masked()[2], ALLEY.lx + 170, ALLEY.ly + 40, '蒙面人', '#9a8aa8')];
     ms.forEach(m => { m.h = 118; lookAt(m, lx); });
@@ -102,6 +108,10 @@
     await say('林雪', '城主府在正街尽头，门前那道传送法阵直通府里。城主说抓了个探子，先去问问。');
     setS(1); S.quest = Q1; world.locked = false;
   }
+
+  // fix1222c：退出来准备以后，走到东街口接着打
+  setInterval(() => { try { if (world.mapName !== 'm_cy_gate' || !on() || stg() !== 0 || S.quest !== Q0 || world.locked || (typeof battle !== 'undefined' && battle) || (world.triggers || []).some(t => t._ch4a && !t.done)) return;
+    addTrigger(ALLEY.lx - 330, ALLEY.ly, 150, async () => { world.path = null; P().moving = false; S.quest = ''; await alley(); }, true, true); world.triggers[world.triggers.length - 1]._ch4a = 1; } catch (e) {} }, 700);
 
   // 城主府正堂：见城主
   const council = TMAPS.m_cy_council, c0 = council.onEnter;

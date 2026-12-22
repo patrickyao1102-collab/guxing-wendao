@@ -13,9 +13,9 @@
   const open = () => (F().c9 || 0) >= 1;
   const night = () => { try { return F().qz_shi === '戌' || F().qz_shi === '子' || (window.TOD && TOD() === 'night'); } catch (e) { return false; } };
   const X = '星旋', Y = '叶孤星';
-  async function lines(L) { for (const [n, t] of L) await say(n, t); }
+  const lines = L => R943S.lines(L);
   async function pick(title, opts) { const k = await choose(title, opts); return k < 0 ? 0 : k; }
-  async function cut(text, shi) { try { await fadeOut(450); } catch (e) {} if (shi) try { R943T.set(shi); } catch (e) {} await say('', text); try { await fadeIn(450); } catch (e) {} }
+  const cut = (text, shi, scene) => R943S.cut(text, shi, scene);   // 12-22：换场的旁白在新画面上念（见 quests.js 的 R943S）
   const gem = (...ids) => { for (const id of ids) if (typeof ITEM_DB !== 'undefined' && ITEM_DB[id]) return id; return null; };
 
   const QDEF = [
@@ -266,33 +266,82 @@
   }
 
   // ---------------- ⑪ 隐藏·演武场的残影 ----------------
+  // 残影 = 叶孤星现成的剑招帧调青、半透明（R943S.shade）。两人隔空对剑意：人基本不动，来去的是剑气、星点和灵光。叶孤星站测灵碑前 900，残影在擂台东北角 1135
+  const U = k => 900 + 235 * k, MY = 1352;   // 两人之间的落点
+  async function bout(n) {
+    const R = R943S, a = R.kit; if (!a || !a._stgDraw) return;
+    if (n === 1) {   // 一记直刺：剑意凝在剑尖，化一线青光破风而来
+      await R.frames(a, [2, 4], 260); R.burst(a.x, a.y, { s: .2, ms: 900, up: 70 }); await R.nap(520); a.f = 6; R.snd('sfx_sword_ring', .6);
+      R.thrust(U(.56), MY, { flip: true, s: .22, ms: 700 }); await R.nap(260); a.f = 7;
+    }
+    if (n === 2) {   // 半式点星：星点断断续续，连不成一线
+      await R.frames(a, [5, 4], 240); R.snd('sfx_sword_ring', .5);
+      for (const [f, x, y, s] of [[3, U(.81), 96, .13], [4, U(.65), 60, .11], [3, U(.53), 88, .15], [5, U(.39), 52, .1]]) { a.f = f; R.burst(x, MY, { s, ms: 760, up: y }); await R.nap(230); } a.f = 6;
+    }
+    if (n === 3) {   // 百年执念压在剑尖：身影淡下去，灵光往剑上聚
+      await R.frames(a, [2, 3, 4], 260); const lit = tween(1500, t => { a.alpha = 1 - .4 * t; }); R.snd('sfx_charge', .5);
+      for (let i = 0; i < 6; i++) { R.burst(a.x + 6, a.y, { s: .1 + i * .035, ms: 520, up: 116 }); await R.nap(230); } await lit;
+    }
+  }
+  async function clash(n, k) {
+    const R = R943S, a = R.kit, p = world.player; if (!a || !a._stgDraw) return;
+    if (n === 1) {
+      R.pose('cast'); R.snd('slash', .5);
+      if (k === 0) { R.thrust(U(.3), MY, { s: .2, ms: 620 }); await R.nap(150); R.burst(U(.49), MY, { s: .34, ms: 720 }); S.shake = 5; await tween(300, t => { p.x = lerp(900, 882, t); }); }
+      else { R.slash(U(.22), MY, { s: .3, rot: .5, ms: 700 }); R.thrust(U(.48), MY, { flip: true, s: .18, ms: 620, rot: .2 }); }
+      await R.nap(620);
+    }
+    if (n === 2) {
+      R.pose('cast');
+      if (k === 0) { R.burst(U(.41), MY, { s: .4, ms: 900 }); S.shake = 4; await tween(600, t => { a.alpha = 1 - .15 * Math.sin(t * Math.PI); }); }
+      else {         // 天璇星力托上去，断断续续的星点连成一线
+        for (const [x, y] of [[U(.22), 60], [U(.41), 74], [U(.6), 90], [U(.79), 106]]) { R.burst(x, MY, { s: .13, ms: 900, up: y }); await R.nap(130); }
+        R.thrust(U(.61), MY, { s: .3, ms: 900, up: 84, rot: -.16 }); a.f = 7;
+      }
+      R.snd('sfx_sword_ring', .6); await R.nap(760);
+    }
+    if (n === 3) {   // 青影一剑如流星，星辉迎上去，在半空交融
+      a.f = 5; R.snd('sfx_sword_ring', .8); R.thrust(U(.65), MY, { flip: true, s: .34, ms: 760, up: 66 }); await R.nap(120); a.f = 6; R.pose('cast'); R.thrust(U(.26), MY, { s: .28, ms: 760, up: 66 });
+      await R.nap(200); R.burst(U(.47), MY, { s: .62, ms: 1100, up: 66 }); R.slash(U(.47), MY, { s: .5, ms: 760, up: 66 }); S.shake = 8; S.flash = .3; S.flashColor = '#dffcf6';
+      await R.nap(1000); R.fade(a, .9, 900); await R.frames(a, [2, 1, 0], 380); R.pose(); R.turn(p, 'right'); return;
+    }
+    R.pose('idle'); a.f = 1; await tween(320, t => { p.x = lerp(p.x, 900, t); }); a.f = 6; await R.nap(150);
+  }
   async function canying() {
     if (busy || step('r943_canying') !== 0) return;
     busy = true;
     try {
       found('r943_canying');
-      await cut('子夜，白日喧闹的演武广场万籁俱寂。月光洒在青石板上，测灵碑与战力碑拉出长长的影子。叶孤星路过擂台，腰间的星痕剑忽然发出一声极清越的共鸣。', '子');
+      await cut('子夜，白日喧闹的演武广场万籁俱寂。月光洒在青石板上，测灵碑与战力碑拉出长长的影子。叶孤星路过擂台，腰间的星痕剑忽然发出一声极清越的共鸣。', '子', { at: [735, 1392, 'right'], cam: [1000, 1240], play: () => R943S.walk(Y, 900, 1362, { spd: 90, face: 'right' }).then(() => R943S.snd('sfx_sword_ring', .7)) });
       await lines([
         [X, '看擂台东北角那块泛白的青石板！……别紧张，不是鬼。那是一缕极纯粹、百余年都没散掉的残留剑意！你的剑气太锐、神识又干净，正好把它从石头灵脉里勾出来了！'],
+        async () => { const R = R943S; await Promise.all([R.sword(), R.load(R.F.YE)]); const a = R.kit = R.shade(1135, 1338, -1); a.alpha = 0; R.burst(1135, 1338, { s: .34, ms: 900, up: 20 }); a._z = -26; await tween(1500, t => { a.alpha = t; a._z = -26 * (1 - t); }); a._z = 0; await R.nap(500); await R.frames(a, [1, 2, 3, 4, 5, 6], 130); },
         ['', '刻着一道深深剑痕的青石上升起一缕淡青微光，凝成一道半透明的消瘦身影：百年前老式样的粗布外门弟子服，袖口磨得发白，手握一柄最普通的制式青铁剑。它郑重地行了一个外门切磋起手礼，横剑胸前。'],
         [Y, '前辈想问剑？好，晚辈叶孤星，接前辈三招。'],
         [X, '这缕残影只有练气九重巅峰的影子，可剑招纯熟到骨子里去了！你要拿引魂境的修为把它震碎，这百年的剑意就白散了。收着点，好好陪它打完三回合！'],
         [Y, '我知道。对一位真正的剑修，最体面的敬意，就是好好接他的剑。'],
+        [() => { R943S.pose('idle'); return R943S.nap(300); }],
+        () => bout(1),
         ['', '【第一回合】青衣剑影脚下微沉，只是一记入门弟子人人都会的「基础直刺」——却快到撕裂夜风，稳到毫无半分多余颤动。'],
       ]);
       const a = await pick('第一回合', ['压到练气九重，同样一记直刺迎上去', '以破军剑意轻贴剑脊，卸开这一剑']);
+      await clash(1, a);
       if (a === 0) await lines([['', '「叮——！」双剑相交，叶孤星手腕一麻，竟被逼退了半步。'], [Y, '好快、好稳的一剑！']]);
       else await lines([[Y, '一招直刺能练到这份上，前辈不知挥了多少万剑……']]);
       await lines([
+        () => bout(2),
         ['', '【第二回合】剑影欺近三步，手腕急转——形似《天剑诀》里的「点星」，却因没有内门心法，灵力流转生涩勉强，是日复一日偷看演武、自己拼凑出来的半残剑招。'],
         [X, '……这人没进过内门，压根没学过完整的《天剑诀》，全靠自己硬生生悟出这么半式残缺的点星……'],
       ]);
       const b = await pick('第二回合', ['不揭短，稳稳横剑硬接', '顺着他滞涩的半寸空隙，以星辰剑气轻托，补齐那半段轨迹']);
+      await clash(2, b);
       if (b === 0) await lines([['', '青色剑气在月下炸开一圈涟漪。剑影微微一颤，似是感到了对手毫无保留的认真，周身淡青光芒亮了一分。']]);
       else await lines([['', '那缕残缺剑势骤然贯通，化作一道完整的星芒划破夜空。剑影动作一滞——仿佛隔着百年，终于看清了自己苦求半生、只差一线的风景。']]);
       await lines([
+        () => bout(3),
         ['', '【第三回合】剑影已淡得几乎随风要散。它把石缝里残留百年的所有执念压在剑尖，倾尽所有，斩出最后一剑——亮得像一颗明知会坠落、仍要划破黑夜的流星。'],
         [Y, '前辈，接住了！'],
+        () => clash(3),
         ['', '「锵——！」星辉与青影在半空交融，剑鸣悠长。三息之后，剑风平息，青衣剑影缓缓垂下了手中的铁剑。'],
         ['青衣剑影', '……练气九重……还是差半步，进不了内门……长老说我筋骨太钝，注定走不远……可我在外门这三十年，每天三千剑，一剑也没偷过懒……'],
         ['青衣剑影', '后来的师弟，你说……我刚才那一剑，算不算快？'],
@@ -301,6 +350,7 @@
       if (c === 0) await lines([[Y, '快，而且稳得可怕！进不进内门，那是资质和机缘的事；可三十载寒暑不辍，把一招直刺练到这份上——你手里握的，就是堂堂正正的真剑修之剑！']]);
       else await lines([[Y, '（收剑入鞘，深深一礼）三十年每日三千剑，这份心志，比多少仗着天赋沾沾自喜的天才都重！师兄，你的剑不仅快，而且重若千钧——今天，我叶孤星替天剑宗记住了。']]);
       await lines([
+        async () => { const R = R943S, a = R.kit; a.f = 1; await R.nap(700); a.f = 0; await R.nap(700); for (let i = 0; i < 5; i++) { R.burst(a.x + (i - 2) * 26, a.y - (i % 2) * 30, { s: .16 + .03 * i, ms: 1300 }); await R.nap(170); } await tween(1500, t => { a.alpha = 1 - t; a._z = 46 * t; }); R.drop(a); },
         ['', '青衣残影像是终于卸下了背负百年的包袱，深深回了一礼，化作漫天温暖的淡青剑光，如星尘般洒满演武场，消散在月色里。'],
         ['', '擂台东北角那块青石「咔哒」一声松动。石下有个油布层层包着的小石匣，里面是一本边角翻得起毛的线装册子——《外门无名剑理手札》。末页一行淡墨小字：「愿后世资质平庸之同门，少走些弯路。」'],
         [X, '……小子，我见过太多飞天遁地的剑仙、惊才绝艳的大能。可今晚头一回觉得——有些走不到山顶的人，光是站在这半山腰挥了一辈子剑，也挺了不起的。'],

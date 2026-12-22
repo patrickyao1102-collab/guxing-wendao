@@ -164,18 +164,19 @@
     // ① 主线新目标
     const mq = String(S.quest || '');
     if (mq && mq !== g.q) { g.q = mq; let dest = ''; try { const R = window.QUEST_ROUTE && QUEST_ROUTE.RULES, r = R && R.find(([re]) => re.test(mq)), x = r && r[1](); if (x && x.map && x.map !== world.mapName) dest = '前往：' + shortT(x.map); } catch (e) {}
-      const i = mq.search(/[：:]/), body = (i > 0 && i <= 12 ? mq.slice(i + 1) : mq).trim(); const nh = qs.filter(q => q.giver[0] === world.mapName).length; if (nh) dest = (dest ? dest + '　·　' : '') + '临走前，这里还有 ' + nh + ' 件支线可做';
+      const i = mq.search(/[：:]/), body = (i > 0 && i <= 12 ? mq.slice(i + 1) : mq).trim(); const nh = qs.filter(q => q.giver[0] === world.mapName && !q.hidden).length; if (nh) dest = (dest ? dest + '　·　' : '') + '临走前，这里还有 ' + nh + ' 件支线可做';
       push('main', '主线 · 新目标', body.length > 28 ? body.slice(0, 27) + '…' : body, dest); }
     // ④ 副本开启
     if (!g.tower && towerOpen()) { g.tower = 1; push('tower', '副本开启 · 万妖塔', '天剑宗演武广场，悬剑旁找守剑长老', '点这里看看还有哪些事可做'); }
     // ③ 别处新解锁的支线
     for (const q of qs) if (!g.seen[q.id]) { g.seen[q.id] = 1;
+      if (q.hidden) continue;                         // 12-22：隐藏支线靠自己撞见，不往外报（原来会报成「演武广场的演武广场，好像遇上了点麻烦」）
       if (q.giver[0] === world.mapName) continue;     // 就在这张图里的，交给 ②
       if (!visited(q.giver[0])) continue;               // 没去过的地方先不提，去了自然看到「！」
       push('side', '九州见闻', shortT(q.giver[0]) + '的' + q.giver[1] + '，好像遇上了点麻烦', '点这里看看'); }
     // ② 进图时：这里有几件事
     if (world.mapName !== lastMap) { lastMap = world.mapName;
-      const here = qs.filter(q => q.giver[0] === world.mapName), key = here.map(q => q.id).sort().join(',');
+      const here = qs.filter(q => q.giver[0] === world.mapName && !q.hidden), key = here.map(q => q.id).sort().join(',');
       if (here.length && g.here[world.mapName] !== key) { g.here[world.mapName] = key; const r = rewardOf(here[0]);
         push('side', '九州见闻 · ' + shortT(world.mapName), '这里有 ' + here.length + ' 件事等人帮手 —— 找头顶「！」的人', r ? '比如「' + here[0].name + '」：' + r.split('、').slice(0, 2).join('、') + (r.split('、').length > 2 ? ' 等' : '') : ''); } }
   }

@@ -13,9 +13,9 @@
   const step = (id, v) => { const L = F().r943 = F().r943 || {}; if (v !== undefined) L[id] = v; return L[id] || 0; };
   const open = () => (F().c9 || 0) >= 1;
   const X = '星旋', Y = '叶孤星';
-  async function lines(L) { for (const [n, t] of L) await say(n, t); }
+  const lines = L => R943S.lines(L);
   async function pick(title, opts) { const k = await choose(title, opts); return k < 0 ? 0 : k; }
-  async function cut(text, shi) { try { await fadeOut(450); } catch (e) {} if (shi) try { R943T.set(shi); } catch (e) {} await say('', text); try { await fadeIn(450); } catch (e) {} }
+  const cut = (text, shi, scene) => R943S.cut(text, shi, scene);   // 12-22：换场的旁白在新画面上念（见 quests.js 的 R943S）
   const gem = (...ids) => { for (const id of ids) if (typeof ITEM_DB !== 'undefined' && ITEM_DB[id]) return id; return null; };
 
   const QDEF = [
@@ -82,7 +82,7 @@
         [X, '哟呵，大宗门库房遭贼？才丢五瓶凝气散？这贼胃口也太小了点。'],
         ['沈算盘', '邪门就邪门在这儿！昨儿傍晚我亲手锁的门、贴的封条，今早锁没撬、封条没裂，门槛上的报警铜铃都没响，可丙字架最下层偏偏少了五瓶！'],
       ]);
-      await cut('库房后墙的小气窗下，叶孤星从窗台木缝里拈起一截稻草屑，又敲了敲插销。');
+      await cut('库房后墙的小气窗下，叶孤星从窗台木缝里拈起一截稻草屑，又敲了敲插销。', null, { at: [642, 742, 'up'], only: false, cast: { 沈算盘: [742, 752, 'left'] }, cam: [760, 780] });
       await lines([
         [Y, '气窗太窄，寻常成年弟子钻不进来。可这木插销上有道极细的竹片刮痕——是从外头拿薄竹片一点点拨开的。'],
         [X, '没破禁制、没撬锁，专挑最便宜的下品凝气散拿，拿完还顺手把窗合上。问问这老抠门，库房外头平时谁来得最勤？'],
@@ -95,14 +95,14 @@
     if (s === 4) {
       const b = F().r943_theft_b || 0;
       if (b === 0) {
-        await cut('叶孤星把五十块下品灵石码在长案上，又把黄皮账本翻到最后一页——底下压着一张歪歪扭扭、按着红指印的借条。');
+        await cut('叶孤星把五十块下品灵石码在长案上，又把黄皮账本翻到最后一页——底下压着一张歪歪扭扭、按着红指印的借条。', null, { map: 'xt_wanbao_store', prep() { const T = world.map.T; T.objs = T.objs.filter(o => !/sword_case|fake_sword|bone_die/.test([o.uid, o.id, o.img].join())); }, at: [938, 806, 'left'], cast: { 沈算盘: [772, 802, 'right'] } });
         await lines([
           ['沈算盘', '哎哟喂，原来是陈小满那皮猴儿！少宗主，您这是替他把账平了？……行，灵石齐了，我也就不上报执事堂了。'],
           ['沈算盘', '您替我捎句话给那小子：下回真缺药，过来帮我抄三天账本，我按半价赊给他，省得他糟蹋我库房的窗栓！'],
           [X, '嘿，这老抠门算盘打得精，心肠倒还算热乎。'],
         ]);
       } else {
-        await cut('库房里，陈小满捧着五瓶没拆封的凝气散站得笔直。沈算盘翻出最后一页的红指印借条，举起算盘作势要敲，终究没落下去。');
+        await cut('库房里，陈小满捧着五瓶没拆封的凝气散站得笔直。沈算盘翻出最后一页的红指印借条，举起算盘作势要敲，终究没落下去。', null, { map: 'xt_wanbao_store', prep() { const T = world.map.T; T.objs = T.objs.filter(o => !/sword_case|fake_sword|bone_die/.test([o.uid, o.id, o.img].join())); }, at: [952, 814, 'left'], cast: { 沈算盘: [736, 802, 'right'], 陈小满: [848, 806, 'left'] } });
         await lines([
           ['沈算盘', '好你个陈小满！留张破纸就敢撬我的窗户，你当外门库房是你家后院米缸呢？！要不是看你知恩图报、又敢自己站出来认错，今天非送你去执事堂领板子不可！'],
           ['陈小满', '弟子知错！任凭沈师叔责罚！'],

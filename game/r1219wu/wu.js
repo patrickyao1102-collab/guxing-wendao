@@ -165,7 +165,7 @@
 
   // fix1222g（12-22）：同一招只弹一次；剑典教学那一夜（连升三级会把天璇、追魂一起塞进 learnQ）由剧情教到哪招弹哪招；
   //   补技能（跳级 / 老档 / 前置练成）最多一张窗，60 秒内再补的、超过 4 招的改成一行提示；战斗里不弹，回到地图再说。
-  const SEEN = () => { const f = (S.flags = S.flags || {}); return f.wuSeen || (f.wuSeen = {}); };
+  const SEEN = () => { const f = (S.flags = S.flags || {}); if (!f.wuSeen) { f.wuSeen = {}; if (f.res_fixed || f.res_trained) f.wuSeen['叶孤星:天璇'] = 1; if (f.res_trained) f.wuSeen['叶孤星:追魂'] = 1; } return f.wuSeen; };   // 老存档没有这份记录：按剧情进度补上，已经教过的不再弹
   const sk = (name, who) => (who || '叶孤星') + ':' + spaced(name).split('·').pop();
   let lastPop = -1e9;
 

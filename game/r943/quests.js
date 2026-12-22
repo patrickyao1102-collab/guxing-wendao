@@ -12,7 +12,7 @@
   const open = () => { const f = F(); return !!(f.ch1_free || f.ch1_after || f.ch2_roam || f.ch2_night || f.ch2_hall || f.ch2_liuyun) && !f.ch3; };
   const night = () => { try { return F().qz_shi === '戌' || F().qz_shi === '子' || (window.TOD && TOD() === 'night'); } catch (e) { return false; } };
   const X = '星旋';
-  async function lines(L) { for (const [n, t] of L) await say(n, t); }
+  const lines = L => R943S.lines(L), V = '叶孤星';
   async function pick(title, opts) { const k = await choose(title, opts); return k < 0 ? 0 : k; }
   // 12-22：剧情里写着黄昏、子夜、清晨时，画面临时切到那个时辰，这一段演完再切回来（只借用天剑宗五时辰的画面，时钟不往前走）。
   // 原来的时辰记在存档里：万一演到一半存了档，下次读进来自动还原。
@@ -33,9 +33,10 @@
       depth++;
       try { return await fn(); }
       finally {
-        if (--depth === 0 && F().r943_tod) {
-          try { await fadeOut(450); } catch (e) {}
-          back(); await new Promise(r => setTimeout(r, 900));   // 底图每 0.8 秒认一次时辰，换好再亮
+        if (--depth === 0 && (F().r943_tod || R943S.on())) {
+          const tod = !!F().r943_tod; try { await fadeOut(450); } catch (e) {}
+          back(); const moved = R943S.back(); if (tod) await new Promise(r => setTimeout(r, 900));   // 底图每 0.8 秒认一次时辰，换好再亮
+          if (moved) await moved();
           try { await fadeIn(450); } catch (e) {}
           if (lock !== null) { world.locked = lock; lock = null; }
         }
@@ -44,7 +45,176 @@
     setInterval(() => { try { if (!depth && S.flags && S.flags.r943_tod) back(); } catch (e) {} }, 1000);
     return { set, back, run };
   })();
-  async function cut(text, shi) { try { await fadeOut(450); } catch (e) {} if (shi) try { R943T.set(shi); } catch (e) {} await say('', text); try { await fadeIn(450); } catch (e) {} }
+    // 12-22 画面调度（舞台）：剧情写「换了地方、来了人、动了手」时，地图、站位真的跟着换，整段演完回到原来的地图和位置。
+  // 只用现成素材，台词一句不动。演到一半不自动存档，免得下次读档落在戏里的地方。
+  window.R943S = (() => {
+    const HERO = '叶孤星', nap = ms => new Promise(r => setTimeout(r, ms)), now = () => performance.now();
+    let st = null, guard = 0;
+    // ---- 图 ----
+    const IM = {};
+    const pic = f => { let o = IM[f]; if (!o) { o = IM[f] = { im: new Image(), ok: false }; o.im.onload = () => { o.ok = true; }; o.im.src = f; } return o.ok ? o.im : null; };
+    async function load(...fs) { const t0 = now(); fs.forEach(pic); while (fs.some(f => !pic(f)) && now() - t0 < 6000) await nap(60); }
+    const F_ROC = 'r718_funiu/s/r718_forest_roc.webp', F_YE = 'r210/ye_A_cast.webp', F_SLASH = 'fx/fx3_slash_blue.webp', F_THRUST = 'fx/fx4_thrust.webp', F_BURST = 'fx/fx3_burst_blue.webp',
+      F_POT = 'r1219life/props/kettle.webp', F_MEAT = 'r1219life/props/prep.webp', F_WOOD = 'r1229life/yard/D/007_wood.webp', F_FEATHER = 'nayue/feather.webp';
+    // ---- 人 ----
+    const find = n => n === HERO ? world.player : (world.actors || []).find(a => a._stg === n) || (world.actors || []).find(a => a._r943 === n || a._r943n === n) || (world.actors || []).find(a => a.npc && !a.npc.hidden && a.npc.name === n);
+    // 没有行走图的配角，借 R782 已审的站姿：[站姿格, 头顶名字]
+    const STAND = { 巡夜弟子: ['D4', '巡夜弟子'], 巡夜弟子乙: ['D3', '巡夜弟子'], 路过弟子: ['H2', '路过弟子'], 张长老: ['C2', '张长老'] };
+    const STUB = { width: 160, height: 240 };
+    function shadow(x, y, w = 22, k = .28) { ctx.fillStyle = 'rgba(0,0,0,' + k + ')'; ctx.beginPath(); ctx.ellipse(x, y, w, w * .3, 0, 0, 7); ctx.fill(); }
+    function drawStand(a) { if (!window.R782 || !R782.ready) return;
+      R782.render(() => { shadow(a.x, a.y); ctx.translate(a.x, a.y); if (a.dir < 0) ctx.scale(-1, 1); ctx.scale(.457, .457); ctx.drawImage(STUB, 0, 0, 160, 240, -80, -232, 160, 240); }, null, [a], STAND[a._stg][0]); }
+    function make(n, x, y, face = 'down') {
+      const p1 = window.R943NPC && R943NPC.PEOPLE.find(p => p[0] === n), p2 = window.R943Q2 && R943Q2.PEOPLE.find(p => p[0] === n);
+      let a, label = n;
+      if (p1) { a = addActor('n_r943_' + p1[1], x, y, n, '#cfd8ff'); a._r943 = n; }
+      else if (p2 && !/^w_/.test(p2[1])) { a = addActor('n_r943b_' + n, x, y, n, '#cfd8ff'); a._r943b = n; a._r943n = n; }
+      else if (p2) { a = addActor(p2[1], x, y, '', '#ddd'); a.h = 108; a.name = n; }
+      else if (STAND[n]) { a = addActor('none', x, y, '', '#ddd'); label = STAND[n][1]; a._stgDraw = drawStand; }
+      else return null;
+      a._stg = n; a.npc = { name: label, scripted: true, noLabel: !!st, mark: () => false, talk: async () => {} }; turn(a, face); if (st) st.extra.push(a); return a;
+    }
+    function turn(a, d) { if (typeof a === 'string') a = find(a); if (!a) return;
+      if (d && !/^(up|down|left|right)$/.test(d)) { const b = find(d); if (!b) return; const dx = b.x - a.x, dy = b.y - a.y; d = Math.abs(dx) > Math.abs(dy) * .8 ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up'; }
+      a.face = d; a.face8 = d; if (d === 'left') a.dir = -1; if (d === 'right') a.dir = 1; a.moving = false; a._r943s = a._r950s = null; }
+    const drop = a => { if (typeof a === 'string') a = find(a); if (a) world.actors = world.actors.filter(b => b !== a); };
+    // ---- 进出 ----
+    function begin() {
+      if (st) return;
+      const p = world.player;
+      st = { map: world.mapName, x: p.x, y: p.y, face: p.face || 'down', hud: S.hud, lock: !!world.locked, extra: [], hid: [], gone: [], moved: [], def: null };
+      world.locked = true; world.path = null; world.walkTarget = null; S.hud = false; st.ph = window.PORTALS_HIDE; window.PORTALS_HIDE = 1; hook();
+      clearInterval(guard); guard = setInterval(() => { if (!st) { clearInterval(guard); return; } world.locked = true; world.banner = null; for (const m of world.mobs || []) if (!m.hidden) { m.hidden = true; st.hid.push(m); } }, 200);
+    }
+    // 后山崖顶的底图自己不分昼夜（只换天色），外门几张图的黄昏、清晨也很淡：戏里借 tileDraw 现成的夜色 / 压色画法，演完还原
+    function sky() {
+      const d = world.map && world.map.def, m = world.mapName, hs = m === 'tj_houshan'; if (!st || !d || !(hs || /^tj_life_/.test(m))) return;
+      const t = window.TOD ? TOD() : ''; if (!st.def) st.def = [d, d.night, d.nightCol, d.tint];
+      if (hs) { d.night = t === 'night'; d.nightCol = 'rgb(138,152,212)'; }
+      d.tint = t === 'dusk' ? (hs ? 'rgb(255,216,176)' : 'rgb(238,208,200)') : t === 'dawn' ? 'rgb(255,240,224)' : st.def[3];
+    }
+    const unsky = () => { if (st && st.def) { const [d, a, b, c] = st.def; d.night = a; d.nightCol = b; d.tint = c; st.def = null; } };
+    async function ready() { const t0 = now(); await nap(80); while (now() - t0 < 25000) { let b = false; try { b = !!((window.MAP_LOADING && MAP_LOADING()) || (window.LOADING_SHOWN && LOADING_SHOWN() > 0)); } catch (e) {} if (!b) break; await nap(80); } }
+    // 黑着的时候摆台：map 换图、at 叶孤星 [x,y,朝向]、cast 其他人、only 只留戏里的人（默认是）、cam 镜头对准哪里、prep 额外摆设
+    async function set(o) {
+      begin();
+      const swap = o.map && o.map !== world.mapName, at = o.at;
+      if (swap || (o.map && o.again)) {
+        unsky(); st.extra = []; st.hid = []; st.gone = []; st.moved = [];
+        const T = TMAPS[o.map], s = at ? [at[0] / 64 - .5, at[1] / 64 - .8] : T.start || [5, 5];
+        const mb = Object.getOwnPropertyDescriptor(T, 'mobs');   // 戏里进野外图：不出妖兽、不弹等级横幅
+        if (mb) Object.defineProperty(T, 'mobs', { configurable: true, enumerable: true, writable: true, value: undefined });
+        try { tileSetMap(o.map, s[0], s[1], (at && at[2]) || 'down'); } finally { if (mb) Object.defineProperty(T, 'mobs', mb); } S.scene = drawMap; world.locked = true; S.hud = false;
+      } else for (const a of st.extra.splice(0)) drop(a);
+      const p = world.player; world.banner = null; world.mobT = 1e9; p.moving = false; p._stgDraw = null; p.alpha = 1; p._z = p._tilt = 0;
+      if (at) { p.x = at[0]; p.y = at[1]; turn(p, at[2] || 'down'); }
+      const hide = a => { if (!a.hidden) { a.hidden = true; st.hid.push(a); } };
+      for (const f of world.followers || []) hide(f);
+      if (o.only !== false) { const g = world.actors.filter(a => a !== p && a.npc && a.follower == null); st.gone.push(...g); world.actors = world.actors.filter(a => !g.includes(a)); }
+      for (const n in o.cast || {}) { const [x, y, d, al] = o.cast[n]; let a = find(n), g = st.gone.find(b => b._r943 === n || b._r943n === n || (b.npc && b.npc.name === n)); if (!a && g && !g._stg) { a = g; st.gone = st.gone.filter(b => b !== g); world.actors.push(g); }
+        if (a && !a._stg) { if (!st.moved.some(m => m[0] === a)) st.moved.push([a, a.x, a.y, a.face, a.home, a.wait, a.npc]); a.npc = Object.assign({}, a.npc, { mark: () => false, noLabel: true }); a.home = null; a.tx = null; a.hidden = false; st.hid = st.hid.filter(b => b !== a); a.x = x; a.y = y; turn(a, d || 'down'); }
+        else a = make(n, x, y, d);
+        if (a) a.alpha = al == null ? 1 : al; }
+      if (o.prep) o.prep();
+      sky(); world.camFocus = o.cam || null;
+      { const T = world.map.T, vw = W / VZ(), vh = H / VZ(), [cx, cy] = o.cam || [p.x, p.y - vh * .05];   // 镜头一次摆到位：对话开着时地图不更新，不能等它自己跟过来
+        world.cam = { x: T.mw <= vw ? (T.mw - vw) / 2 : clamp(cx - vw / 2, T.x0 || 0, T.mw - vw), y: T.mh <= vh ? (T.mh - vh) / 2 : clamp(cy - vh / 2, 0, T.mh - vh) }; }
+      if (swap) await ready(); if (st) world.locked = true;
+    }
+    function back() {
+      const s = st; if (!s) return null; unsky(); st = null; clearInterval(guard); window.PORTALS_HIDE = s.ph; const swap = world.mapName !== s.map;
+      const p0 = world.player; p0._stgDraw = null; p0.alpha = 1; p0._z = p0._tilt = 0; world.camFocus = null;
+      if (swap) { tileSetMap(s.map, s.x / 64 - .5, s.y / 64 - .8, s.face); S.scene = drawMap; world.banner = null; }
+      else {
+        for (const a of s.extra) drop(a); for (const a of s.hid) a.hidden = false; for (const a of s.gone) if (!world.actors.includes(a)) world.actors.push(a);
+        for (const [a, x, y, d, h, w, n] of s.moved) { a.npc = n; a.x = x; a.y = y; a.home = h; a.wait = w; a.alpha = 1; turn(a, d || 'down'); }
+        turn(p0, s.face); for (const f of world.followers || []) { f.x = s.x; f.y = s.y; }
+        world.trail = [[s.x, s.y, s.face]];
+      }
+      world.player.x = s.x; world.player.y = s.y; world.cam = null; world.mobT = 3; S.hud = s.hud; world.locked = s.lock;
+      for (const k in IM) delete IM[k]; CY = null; api.kit = null;
+      return swap ? ready : null;
+    }
+    async function close() { if (!st) return; try { await fadeOut(450); } catch (e) {} const f = back(); if (f) await f(); try { await fadeIn(450); } catch (e) {} }
+    async function go(o) { try { await fadeOut(400); } catch (e) {} if (o.shi) R943T.set(o.shi); await set(o); if (o.shi) await nap(900); try { await fadeIn(400); } catch (e) {} }
+    // 旁白换场：先黑、摆好台、亮起来，旁白在新画面上念。没给 o 的照老样子：黑底念旁白
+    async function cut(text, shi, o) {
+      try { await fadeOut(450); } catch (e) {}
+      if (shi) try { R943T.set(shi); } catch (e) {}
+      if (!o) { await say('', text); try { await fadeIn(450); } catch (e) {} return; }
+      try { await set(o); } catch (e) { console.warn('r943s', e); }
+      if (shi) await nap(900);   // 底图每 0.8 秒认一次时辰，换好再亮
+      try { await fadeIn(450); } catch (e) {}
+      const p = o.play ? Promise.resolve().then(o.play).catch(e => console.warn('r943s', e)) : null;
+      await say('', text); if (p) await p;
+    }
+    // 台词表：[谁, 说什么] 照念；夹着的函数 = 边念下一句边演，[函数] = 演完再往下
+    async function lines(L) { let p = null; const run = f => Promise.resolve().then(f).catch(e => console.warn('r943s', e));
+      for (const l of L) { if (typeof l === 'function') { p = run(l); continue; } if (typeof l[0] === 'function') { await run(l[0]); continue; }
+        await say(l[0], l[1]); if (p) { await p; p = null; } }
+      if (p) await p; }
+    // ---- 走位 ----
+    async function walk(n, x, y, o = {}) {
+      const a = typeof n === 'string' ? find(n) : n; if (!a || !st) return;
+      let pts = [[x, y]];
+      if (!o.straight) try { const T = world.map.T, [c0, r0] = cellOf(a.x, a.y), [c1, r1] = cellOf(x, y), q = findPath(T, c0, r0, c1, r1); if (q && q.length > 1) { pts = smoothPath(T, a.x, a.y, q.slice(1)); pts[pts.length - 1] = [x, y]; } } catch (e) {}
+      const v = (o.spd || 125) * (typeof AZ === 'function' ? AZ() : 1);
+      for (const q of pts) { if (!st) return; if (a.face8 !== undefined) a.face8 = face8Of(q[0] - a.x, q[1] - a.y); await moveActor(a, q[0], q[1], v); }
+      if (o.face) turn(a, o.face);
+    }
+    async function fade(n, v, ms = 500) { const a = typeof n === 'string' ? find(n) : n; if (!a) return; const v0 = a.alpha ?? 1; await tween(ms, t => { a.alpha = lerp(v0, v, t); }); }
+    // ---- 画：离地 / 歪身子 / 自己画的角色。装在最外层，免得身高统一那一层把天鹏、剑影当成人去缩 ----
+    function hook() {
+      if (drawActorT._stg) return;
+      const o = drawActorT;
+      drawActorT = function (a, t) {
+        if (!a || a.hidden) return o.apply(this, arguments);
+        if (a._stgDraw) { ctx.save(); ctx.globalAlpha *= a.alpha ?? 1; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; let ok; try { ok = a._stgDraw(a, t); } catch (e) {} ctx.restore(); if (ok !== false) return; }
+        if (a._z || a._tilt) { ctx.save(); ctx.translate(a.x, a.y - (a._z || 0)); ctx.rotate(a._tilt || 0); ctx.translate(-a.x, -a.y); try { return o.apply(this, arguments); } finally { ctx.restore(); } }
+        return o.apply(this, arguments);
+      };
+      drawActorT._stg = 1;
+    }
+    const thing = (x, y, draw) => { const a = addActor('none', x, y, '', '#fff'); a._stg = 'fx'; a._stgDraw = draw; if (st) st.extra.push(a); return a; };
+    const prop = (f, x, y, h) => { pic(f); return thing(x, y, a => { const im = pic(f); if (!im) return; const w = h * im.width / im.height; shadow(a.x, a.y - 2, w * .42, .2); ctx.translate(a.x, a.y - (a._z || 0)); ctx.rotate(a._tilt || 0); ctx.drawImage(im, -w / 2, -h, w, h); }); };
+    // 一盘肉：膳堂备菜桌那张图上的一只浅盘（只取那一圈）
+    const dish = (x, y, w = 60) => { pic(F_MEAT); return thing(x, y, a => { const im = pic(F_MEAT); if (!im) return; const h = w * 57 / 86; shadow(a.x, a.y, w * .45, .22); ctx.translate(a.x, a.y - (a._z || 0) - h / 2); ctx.rotate(a._tilt || 0); ctx.beginPath(); ctx.ellipse(0, 0, w / 2, h / 2, 0, 0, 7); ctx.clip(); ctx.drawImage(im, 39, 160, 172, 114, -w / 2, -h / 2, w, h); }); };
+    // 一段剑光 / 光爆：现成的特效条，放完自己收
+    function flash(f, cw, n, x, y, o = {}) { pic(f); const t0 = now(), ms = o.ms || 420;
+      const a = thing(x, y + (o.sort ?? 30), () => { const k = (now() - t0) / ms, im = pic(f); if (k >= 1) { drop(a); return; } if (!im) return; const s = o.s || .25, h = im.height;
+        ctx.translate(x, y - (o.up ?? 48)); ctx.rotate(o.rot || 0); ctx.scale(o.flip ? -s : s, s); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im, Math.min(n - 1, Math.floor(k * n)) * cw, 0, cw, h, -cw / 2, -h / 2, cw, h); }); return a; }
+    const slash = (x, y, o) => flash(F_SLASH, 512, 12, x, y, o), burst = (x, y, o) => flash(F_BURST, 384, 10, x, y, o), thrust = (x, y, o) => flash(F_THRUST, 1100, 8, x, y, Object.assign({ s: .2 }, o));
+    const snd = (n, v = .6) => { try { playSnd(n, v); } catch (e) {} };
+    // 叶孤星出剑：用他当前这身衣服的战斗站姿（idle / atk / cast），按地图身高缩
+    async function sword() { try { const L = YEGX_OUTFIT.list, o = L.find(x => x.id === YEGX_OUTFIT.get()), i = (o && o.img) || L[0].img; if (st) st.sw = i; await load(i.b_yegx, i.b_yegx_atk, i.b_yegx_cast, F_SLASH, F_THRUST, F_BURST); } catch (e) {} }
+    function pose(k) { const p = world.player; if (!k) { p._stgDraw = null; return; } p._pose = k;
+      p._stgDraw = a => { const i = st && st.sw, im = i && pic(i[{ idle: 'b_yegx', atk: 'b_yegx_atk', cast: 'b_yegx_cast' }[a._pose]]); if (!im) return false;
+        const s = 99 / 496, fx = im.width * (a._pose === 'atk' ? .565 : .52); shadow(a.x, a.y); ctx.translate(a.x, a.y - (a._z || 0)); if (a.dir > 0) ctx.scale(-1, 1); ctx.scale(s, s); ctx.drawImage(im, -fx, -im.height + 4); }; }
+    // 残影：叶孤星现成的剑招帧（r210 ye_A_cast，8 帧），只调成青色、半透明
+    let CY = null;
+    function cyan() { if (CY) return CY; const im = pic(F_YE); if (!im) return null; const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(30,205,190,.5)'; x.fillRect(0, 0, c.width, c.height); return CY = c; }
+    function shade(x, y, dir) { pic(F_YE); const tr = [];
+      const a = thing(x, y, b => { const im = cyan(); if (!im) return; const t = now(), s = .46, f = Math.max(0, Math.min(7, b.f | 0));
+        tr.unshift([b.x, b.y - (b._z || 0), f, b.dir, t]); while (tr.length && t - tr[tr.length - 1][4] > 260) tr.pop();
+        const one = (px, py, g, d, al, op) => { ctx.save(); ctx.globalAlpha *= al; if (op) ctx.globalCompositeOperation = op; ctx.translate(px, py); if (d < 0) ctx.scale(-1, 1); ctx.scale(s, s); ctx.drawImage(im, g * 240, 0, 240, 320, -120, -312, 240, 320); ctx.restore(); };
+        for (const q of tr) if (Math.hypot(q[0] - b.x, q[1] - b.y) > 14) one(q[0], q[1], q[2], q[3], .14 * (1 - (t - q[4]) / 260), 'lighter');
+        const g = ctx.createRadialGradient(b.x, b.y - 46, 6, b.x, b.y - 46, 78), k = .2 + .05 * Math.sin(t / 420); g.addColorStop(0, `rgba(120,255,235,${k})`); g.addColorStop(1, 'rgba(120,255,235,0)'); ctx.fillStyle = g; ctx.fillRect(b.x - 80, b.y - 126, 160, 160);
+        one(b.x, b.y - (b._z || 0), f, b.dir, .82); one(b.x, b.y - (b._z || 0), f, b.dir, .3 + .06 * Math.sin(t / 300), 'lighter'); });
+      a.dir = dir; a.f = 0; return a; }
+    async function frames(a, L, ms = 90) { for (const f of L) { a.f = f; await nap(ms); } }
+    // 天鹏：收翅站着用伏牛镇林子里那张，张翅 / 飞起来用小院里那张
+    function roc(x, y, z = 0) { pic(F_ROC); try { FZ_KIT.imgs(); } catch (e) {}
+      const a = thing(x, y, b => { const t = now(), open = b.open && IMG.e_ly_roc, im = open || pic(F_ROC); if (!im) return; const h = open ? 196 : 184, w = h * im.width / im.height, k = Math.max(.35, 1 - (b._z || 0) / 260);
+        shadow(b.x, b.y, w * .3 * k, .26 * k); ctx.translate(b.x, b.y - (b._z || 0) + (b.eat ? 0 : Math.sin(t / 500) * 1.6)); if (b.dir < 0) ctx.scale(-1, 1);
+        if (b.eat) { const e = Math.abs(Math.sin(t / 110)); ctx.transform(1, 0, -.22 * e, 1 - .07 * e, 0, 0); }
+        ctx.drawImage(im, -w / 2, -h, w, h); });
+      a.dir = 1; a._z = z; return a; }
+    async function fly(a, x, y, z, ms = 1100) { const x0 = a.x, y0 = a.y, z0 = a._z || 0; if (Math.abs(x - x0) > 8) a.dir = x > x0 ? 1 : -1; a.open = 1; await tween(ms, t => { const e = ease(t); a.x = lerp(x0, x, e); a.y = lerp(y0, y, e); a._z = lerp(z0, z, e) + Math.sin(t * Math.PI) * 46; }); a._z = z; a.open = 0; }
+    { const sv = window.saveGame; if (typeof sv === 'function') window.saveGame = function (slot) { if (st && (!slot || slot === 'auto')) return; return sv.apply(this, arguments); }; }
+    const api = { on: () => !!st, set, back, close, go, cut, lines, walk, turn, make, drop, find, fade, nap, load, prop, thing, dish, slash, burst, thrust, sword, pose, shade, frames, roc, fly, snd, pic, F: { ROC: F_ROC, YE: F_YE, POT: F_POT, WOOD: F_WOOD, FEATHER: F_FEATHER }, kit: null };
+    return api;
+  })();
+  const cut = (text, shi, scene) => R943S.cut(text, shi, scene);   // 12-22：换场的旁白在新画面上念（见 quests.js 的 R943S）
 
   // 道具（只做任务物和奖励里没有的）
   function items() {
@@ -132,22 +302,25 @@
       return true;
     }
     if (s === 1) {
-      await cut('黄昏。药园外的灌木丛后，叶孤星叼着一根狗尾巴草，李木攥着锄头大气不敢出。', '酉');
+      await cut('黄昏。药园外的灌木丛后，叶孤星叼着一根狗尾巴草，李木攥着锄头大气不敢出。', '酉', { map: 'tj_life_garden', at: [1722, 612, 'left'], cast: { 李木: [1790, 600, 'left'] }, cam: [1480, 760] });
       await lines([
         ['李木', '叶、叶师兄，天都快黑透了，不会不来了吧？'],
         [X, '你堂堂少宗主，刚在演武场威风了一把，转头蹲泥巴地里抓偷萝卜的，传出去本神仙的脸往哪搁？'],
         ['叶孤星', '（心里）少废话，你昨天偷吃我桌上的灵果怎么不嫌丢人？——嘘，来了。'],
+        async () => { R943S.make('许大勺', 900, 915, 'right'); await R943S.walk('许大勺', 1396, 900, { spd: 95, face: 'up' }); },
         ['', '小径上，一个系着发白围裙的大块头猫着腰摸了过来，努力把自己缩成一团，像头想藏进草丛的大黑熊。'],
         ['李木', '那、那不是膳堂的许大勺许师兄吗？！他管着外门百十号人的大锅，怎么跑我这儿拔萝卜？！'],
         ['', '许大勺只挑了两根长得最歪的萝卜，把土填平拍实，又从围裙兜里掏出一个小布包，塞进篱笆脚下的扁石头底下。'],
+        [() => R943S.turn('许大勺', 'down')],
         ['许大勺', '对不住了李木师弟……这两根歪的，长老明日挑菜看不上。俺把这月攒的两块灵石压石头底下了，等那小家伙好了，俺再来赔罪……'],
         [X, '哟呵，偷菜还留钱？这大块头倒是个实心眼。小子，别急着一剑劈过去，这里头有意思了。'],
       ]);
       const k = await pick('如何现身拦住许大勺', ['亮出星痕剑吓唬他一下', '咳嗽一声，指指石头底下的灵石', '按住李木，悄悄跟上去看看']);
-      if (k === 0) await lines([['叶孤星', '许师兄，天都黑了，还不回膳堂刷锅，跑这儿拔萝卜干嘛呢？'], ['许大勺', '叶、叶少宗主！俺……俺不是偷！俺给钱了！你们要罚就罚俺，别、别去后山找……'], ['叶孤星', '我还没问呢，你倒自己把「后山」抖出来了。走吧，带我们去瞧瞧。']]);
-      if (k === 1) await lines([['叶孤星', '许师兄，两块下品灵石买两根歪萝卜，你这买卖做得可太亏了。'], ['许大勺', '俺知道这事办得不地道……俺不是贪嘴！你们要是信得过俺，跟俺来一趟成不？这事儿在人前实在没法说……'], ['李木', '许师兄你都把灵石放那儿了，我还能真拿锄头敲你啊？行吧，去看看！']]);
-      if (k === 2) await lines([['叶孤星', '先别惊动他。连歪萝卜都挑着拔，还留了灵石，八成有难言之隐。咱们跟上去看看，省得冤枉好人。'], ['李木', '叶师兄想得周到！']]);
-      await cut('后山，废弃柴房背风的石窝里垫着干草和一件旧棉袄，小泥炉上温着一罐萝卜米糊。棉袄里缩着一只巴掌大的小狐狸，通体雪白，只有尾巴尖一抹橘红，后腿缠着歪歪扭扭的布条。');
+      const near = [() => Promise.all([R943S.walk(V, 1480, 908, { spd: 190, face: 'left' }), R943S.walk('李木', 1552, 922, { spd: 190, face: 'left' })]).then(() => R943S.turn('许大勺', 'right'))];
+      if (k === 0) await lines([near, ['叶孤星', '许师兄，天都黑了，还不回膳堂刷锅，跑这儿拔萝卜干嘛呢？'], ['许大勺', '叶、叶少宗主！俺……俺不是偷！俺给钱了！你们要罚就罚俺，别、别去后山找……'], ['叶孤星', '我还没问呢，你倒自己把「后山」抖出来了。走吧，带我们去瞧瞧。']]);
+      if (k === 1) await lines([near, ['叶孤星', '许师兄，两块下品灵石买两根歪萝卜，你这买卖做得可太亏了。'], ['许大勺', '俺知道这事办得不地道……俺不是贪嘴！你们要是信得过俺，跟俺来一趟成不？这事儿在人前实在没法说……'], ['李木', '许师兄你都把灵石放那儿了，我还能真拿锄头敲你啊？行吧，去看看！']]);
+      if (k === 2) await lines([() => R943S.walk('许大勺', 900, 915, { spd: 95 }), ['叶孤星', '先别惊动他。连歪萝卜都挑着拔，还留了灵石，八成有难言之隐。咱们跟上去看看，省得冤枉好人。'], ['李木', '叶师兄想得周到！']]);
+      await cut('后山，废弃柴房背风的石窝里垫着干草和一件旧棉袄，小泥炉上温着一罐萝卜米糊。棉袄里缩着一只巴掌大的小狐狸，通体雪白，只有尾巴尖一抹橘红，后腿缠着歪歪扭扭的布条。', null, { map: 'tj_houshan', at: [2092, 700, 'right'], cast: { 许大勺: [2166, 668, 'down'], 李木: [2246, 704, 'left'] }, cam: [2160, 690], prep() { R943S.prop(R943S.F.WOOD, 2262, 640, 86); R943S.prop(R943S.F.POT, 2112, 640, 52); } });
       await lines([
         ['许大勺', '乖啊，不烫了，慢点吃……'],
         ['李木', '这……这是赤尾灵狐的幼崽？！许师兄，你从哪儿捡的？'],
@@ -163,7 +336,7 @@
       if (c === 0) await lines([['叶孤星', '膳堂不让养活物，药园可没这条规矩！药园最烦钻地的灵田鼠和噬叶虫，赤尾灵狐天生爱抓虫子。李木，你明日报备一声，说新收了只护园灵兽。'], ['李木', '对呀！有只灵狐帮我守园子，我夜里都能睡踏实觉了！'], ['许大勺', '叶师兄、李木师弟……俺嘴笨，明儿起你们来膳堂打饭，俺给你们多盛两勺肉！']]);
       if (c === 1) await lines([['叶孤星', '药园正好缺个捉虫的小帮手。而且——李木，你忘了温念师妹？她是天生寒脉，赤尾灵狐身上自带温火，一人一狐互相取暖，说不定对她经脉也有好处。'], ['李木', '哎呀！叶师兄你这脑子怎么长的！'], ['许大勺', '那敢情好！俺以后熬萝卜糊，顺手也给温师妹多熬一碗红枣赤阳羹！'], [X, '哟，一箭双雕啊小子，看不出来你还挺细心。']]);
       if (c === 2) await lines([['叶孤星', '要不干脆挂我名下？就说这是少宗主养的看门神兽，谁敢说半个不字？'], ['许大勺', '使不得使不得！叶师兄过两天不是要下山历练吗？'], ['李木', '这小狐狸放我药园就行，我明日报个「捉虫灵兽」的名头，再拉温师妹一起照看，稳妥得很！'], ['叶孤星', '行吧，这「少宗主特权」今天就先省下来了。']]);
-      await cut('次日清晨，药园篱笆旁多了一个编得结结实实的竹窝。小灵狐蜷在温念膝头晒太阳，红尾巴尖一翘一翘。', '卯');
+      await cut('次日清晨，药园篱笆旁多了一个编得结结实实的竹窝。小灵狐蜷在温念膝头晒太阳，红尾巴尖一翘一翘。', '卯', { map: 'tj_life_garden', at: [1492, 936, 'left'], cast: { 温念: [1356, 906, 'down'], 李木: [1430, 900, 'left'], 许大勺: [1282, 910, 'right'] }, cam: [1400, 760] });
       await lines([
         ['温念', '叶师兄，它身上好暖和……抱着它坐了一刻钟，我指尖竟然一点也不凉了。'],
         ['李木', '执事长老今早来看了一眼，不仅没罚我，还夸我懂变通呢！叶师兄，这是我和许师兄的一点心意，你下山路上用得着。'],
@@ -342,6 +515,7 @@
       const r = enter.apply(this, arguments);
       // 只在夜里进后山时埋一次触发点（白天过桥不受影响）
       try { if (world.mapName === 'tj_houshan' && step('r943_sword') === 0 && open() && night() && typeof addTrigger === 'function') addTrigger(1250, 960, 90, () => bridge(), true, false); /* 12-22：原来写在 (950,750)，那是潭水里，走不到 */ } catch (e) { console.warn('r943q', e); }
+      try { if (world.mapName === 'tj_life_garden' && step('r943_crop') === 0 && open()) { const a = R943S.make('温念', 1418, 1206, 'left'); a.npc.talk = () => R943Q.talk('李木'); } } catch (e) { console.warn('r943q', e); }
       return r;
     };
   }
