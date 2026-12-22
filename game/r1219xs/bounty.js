@@ -132,7 +132,7 @@
   const KAI = () => (window.R882 && R882.KAI) || ('"GuxingWKB","R201WK",' + FONT);
   function text(t, x, y, z, col, o = {}) { ctx.save(); ctx.font = (o.w || '600') + ' ' + z + 'px ' + (o.brush ? '"GuxingDF","R201MS",' + BRUSH : KAI()); ctx.textAlign = o.al || 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = col; if (!o.flat) { ctx.shadowColor = '#0a0300'; ctx.shadowOffsetY = 1; ctx.shadowBlur = 2; } ctx.fillText(String(t), x, y, o.max); ctx.restore(); }
-  function para(t, x, y, w, z, col, lh, maxL = 9) { ctx.save(); ctx.font = '600 ' + z + 'px ' + KAI(); const ls = wrapText(String(t || ''), w).slice(0, maxL); ctx.restore(); ls.forEach((l, i) => text(l, x, y + i * lh, z, col)); return ls.length; }
+  function para(t, x, y, w, z, col, lh, maxL = 9) { ctx.save(); ctx.font = '600 ' + z + 'px ' + KAI(); const al = wrapText(String(t || ''), w), ls = al.slice(0, maxL); if (al.length > maxL) ls[maxL - 1] = ls[maxL - 1].slice(0, -1) + '…'; ctx.restore(); ls.forEach((l, i) => text(l, x, y + i * lh, z, col)); return ls.length; }
   function fitPic(im, x, y, w, h, alpha = 1) { const s = Math.min(w / im.width, h / im.height), dw = im.width * s, dh = im.height * s; ctx.save(); ctx.globalAlpha *= alpha; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); ctx.restore(); }
   function rewIcon(k, x, y, r) {   // k: $gold / $xs / 物品 id
     if (k[0] === '$') { try { const m = GEAR_TIP_ITEM(k, {}); if (m && m.iconFn) { m.iconFn(x, y, r); return; } } catch (e) {} text(k === '$gold' ? '石' : '赏', x, y, r, COL.gold, { al: 'center', brush: true }); return; }
@@ -172,9 +172,9 @@
       ctx.restore();
       const nm = (secret(y) && lock) ? kind(y) + ' · ？？？' : y.ep + ' · ' + y.name;
       text(nm, r.x + 100, r.y + 19, 20, lock ? COL.dim : on ? COL.gold : COL.ink, { max: 260 });
-      text(((secret(y) && lock) ? '某处' : mapTitle(y.map)) + '　推荐 ' + y.lv + ' 级', r.x + 100, r.y + 41, 14, lock ? COL.dim : COL.soft, { max: 270 });
-      const rw = REW[y.id]; text('赏 ' + rw.gold + ' 灵石', r.x + 384, r.y + r.h / 2, 15, lock ? COL.dim : COL.soft, { max: 90 });
-      draw('badge', r.x + r.w - 86, r.y + r.h / 2 - 13, 74, 26); text(ST_TXT[st], r.x + r.w - 49, r.y + r.h / 2, 15, ST_COL[st], { al: 'center' });
+      text(((secret(y) && lock) ? '某处' : mapTitle(y.map)) + '　推荐 ' + y.lv + ' 级', r.x + 100, r.y + 41, 14, lock ? COL.dim : COL.soft, { max: 256 });
+      const rw = REW[y.id]; text('赏 ' + rw.gold + ' 灵石', r.x + 364, r.y + r.h / 2, 15, lock ? COL.dim : COL.soft, { max: 92 });
+      draw('badge', r.x + r.w - 98, r.y + r.h / 2 - 14, 88, 28); text(ST_TXT[st], r.x + r.w - 54, r.y + r.h / 2, 15, ST_COL[st], { al: 'center' });
       UI.hits.push({ r, a: 'row', i }); });
     // 右：详情
     const y = list[UI.sel], D = L.detail; draw('detail', D.x, D.y, D.w, D.h);
@@ -187,10 +187,10 @@
       const dv = img('divider'); if (dv) three2(dv, 120, 120, x, D.y + 182, wd, 11);
       let yy = D.y + 206;
       if (lock) { text('尚未开放', x, yy, 17, COL.red); yy += 26 + 24 * para(opened(y).why, x, yy + 26, wd, 16, COL.ink, 24, 2); }
-      else if (st === 'doing') { text('已接 · 去' + mapTitle(y.map) + '找到它', x, yy, 17, COL.jade); yy += 26 + 24 * para(y.tip || '', x, yy + 26, wd, 16, COL.ink, 24, 3); }
+      else if (st === 'doing') { text('已接 · 去' + mapTitle(y.map) + '找到它', x, yy, 17, COL.jade); yy += 26 + 24 * para(y.tip || '', x, yy + 24, wd, 16, COL.ink, 21, 4); }
       else if (st === 'ready') { text('已经打倒 · 交付领赏', x, yy, 17, COL.gold); yy += 50; }
       else if (st === 'done') { text('悬赏已兑付', x, yy, 17, COL.soft); yy += 50; }
-      else { text('打法', x, yy, 17, COL.gold); yy += 26 + 24 * para(y.tip || '', x, yy + 26, wd, 16, COL.ink, 24, 3); }
+      else { text('打法', x, yy, 17, COL.gold); yy += 26 + 24 * para(y.tip || '', x, yy + 24, wd, 16, COL.ink, 21, 4); }
       // 报酬格子（点一下看详情）
       const ry = D.y + 334; text('报酬', x, ry - 22, 16, COL.soft);
       const rw = REW[y.id], cells = [['$gold', rw.gold], ['$xs', rw.xs]].concat(rw.items.filter(([k]) => ITEM_DB[k]));

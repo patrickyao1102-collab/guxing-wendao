@@ -95,7 +95,7 @@
 
   // ---------- 页面最下方的按钮和选层面板 ----------
   const css = document.createElement('style');
-  css.textContent = '#r640b{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:10000;padding:5px 14px;border-radius:14px;border:1px solid #c9a35a;background:rgba(40,26,10,.88);color:#ffd98a;font:13px sans-serif;cursor:pointer}' +
+  css.textContent = '#r640b{position:fixed;left:8px;bottom:92px;z-index:10000;padding:5px 7px;border-radius:14px;border:1px solid #c9a35a;background:rgba(40,26,10,.88);color:#ffd98a;font:13px sans-serif;cursor:pointer}' +
     '#r640p{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:10001;background:rgba(22,15,8,.96);border:1px solid #c9a35a;border-radius:10px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:min(560px,94vw);justify-content:center}' +
     '#r640p[hidden],#r640bar[hidden]{display:none}#r640p button,#r640bar button{padding:6px 10px;border-radius:6px;border:1px solid #7a5a2a;background:#3a2812;color:#f5e6c4;font:13px sans-serif;cursor:pointer}' +
     '#r640bar{position:fixed;right:8px;bottom:4px;z-index:10000;display:flex;gap:6px}';

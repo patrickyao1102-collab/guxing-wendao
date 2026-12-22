@@ -326,11 +326,12 @@
   // =====================================================================================================
   function inline(id, x, y, w, h, o) { o = o || {}; const M = model(id, o); if (!M) return 0; const key = o.key || 'inline', R = rows(M, w - 14);
     if (o.extra) { R.push({ h: 15, draw(xx, yy) { ctx.fillStyle = COL.line; ctx.fillRect(xx, yy + 7, w - 14, 1); } }); R.push({ h: o.extra.h, draw: o.extra.draw }); }
-    const ch = R.reduce((a, r) => a + r.h, 0), hv = ch > h ? h - 20 : h, max = Math.max(0, ch - hv);   // R1219ADV：滑动提示占底下 20px，不压字 if (SC[key + '#id'] !== id) { SC[key + '#id'] = id; SC[key] = 0; } const sc = SC[key] = Math.max(0, Math.min(max, SC[key] || 0));
+    const ch = R.reduce((a, r) => a + r.h, 0), hv = ch > h ? h - 28 : h, max = Math.max(0, ch - hv);   // R1219ADV：滑动提示占底下 20px，不压字
+    if (SC[key + '#id'] !== id) { SC[key + '#id'] = id; SC[key] = 0; } const sc = SC[key] = Math.max(0, Math.min(max, SC[key] || 0));
     REG.push({ key, r: { x, y, w, h }, max });
     ctx.save(); ctx.beginPath(); ctx.rect(x - 4, y, w + 8, hv); ctx.clip(); let yy = y - sc; for (const r of R) { if (yy + r.h > y - 2 && yy < y + hv + 2) r.draw(x, yy); yy += r.h; }
     if (max > 0) { if (sc < max - 2) { const g = ctx.createLinearGradient(0, y + hv - 26, 0, y + hv); g.addColorStop(0, 'rgba(10,22,28,0)'); g.addColorStop(1, 'rgba(10,22,28,.92)'); ctx.fillStyle = g; ctx.fillRect(x - 4, y + hv - 26, w + 8, 26); } }
-    ctx.restore(); if (max > 0 && sc < max - 2) txt('▼ 往上滑看更多', x + w / 2, y + hv + 10, F(13, 600), 'rgba(233,217,168,.7)', 'center'); scrollBar(x + w - 4, y + 2, h - 4, sc, max, ch);
+    ctx.restore(); if (max > 0 && sc < max - 2) txt('▼ 往上滑看更多', x + w / 2, y + hv + 11, F(13, 600), 'rgba(233,217,168,.7)', 'center'); scrollBar(x + w - 4, y + 2, h - 4, sc, max, ch);
     if (o.glow !== false) { const g = o.glow || { x: x - 14, y: y - 6, w: w + 28, h: h + 12 }; GLOW(0, g.x, g.y, g.w, g.h, id, { r: 10, k: .8 }); GLOW(1, g.x, g.y, g.w, g.h, id, { r: 10, k: .8 }); }   // 嵌在面板里时没有外框：围着这一栏发一圈稍弱的光（r489）
     return Math.min(ch, h); }
 

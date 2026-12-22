@@ -168,7 +168,7 @@
     const sel = m.saveSel; if (sel == null) return; const s = String(sel + 1), d = sread(s);
     if (inR(t, SBTN)) { btnDown = 'save'; setTimeout(() => { btnDown = null; }, 160);
       if (d) { const c = await choose('覆盖「存档' + CN3[sel] + '」？', ['覆盖', '取消']); if (c !== 0) return; }
-      const ok = window.saveGame && window.saveGame(s); if (ok) { playSnd('ui_confirm'); toast('已存入 存档' + CN3[sel]); } else toast('这里暂时不能存档', 1600); return; }
+      const ok = window.saveGame && window.saveGame(s); if (ok) { playSnd('ui_confirm'); toast('已存入 存档' + CN3[sel]); } else if (!window.saveGame) toast('这里暂时不能存档', 1600); return; }   /* 没存上的原因 r145 自己会说，别再盖掉 */
     if (inR(t, LBTN) && d) { btnDown = 'load'; setTimeout(() => { btnDown = null; }, 160);
       const c = await choose('读取「存档' + CN3[sel] + '」？当前没存的进度会丢失', ['读取', '取消']); if (c !== 0) return;
       playSnd('ui_confirm'); try { await fadeOut(400); } catch (e) {} const ok = window.loadGame && window.loadGame(s); try { await fadeIn(400); } catch (e) {} return; }

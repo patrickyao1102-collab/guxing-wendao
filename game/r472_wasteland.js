@@ -428,7 +428,7 @@
           if (first) await R855.trial();
         } finally { world.locked = false; }
       } return; }
-    const [x, y] = R.ctr(...R.land(n, R.M(n, 'a').entry)); await goMap(R.MAPN(n, 'a'), ...MZ.P(x, y - 20), 'up');
+    const [x, y] = R.ctrAt(n, 'a', R.land(n, R.M(n, 'a').entry)); await goMap(R.MAPN(n, 'a'), ...MZ.P(x, y - 20), 'up');
     const st = R.ST(n); if (!st.seen) { st.seen = 1; world.locked = true; try { await MZ.lines(n === 2 ? MZ.TXT[2].intro : R.CFG[n].intro); } finally { world.locked = false; } }
   }
   const goWasteland = () => goMap(ID, ...P(PAD[0], PAD[1]), 'up');

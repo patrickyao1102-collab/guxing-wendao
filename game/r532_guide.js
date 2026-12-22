@@ -1,3 +1,4 @@
+// 12-22 作者：江湖传闻改名「九州见闻」（修仙世界，不要武侠味）
 // ================= R532 · 江湖传闻：让玩家知道「下一步去哪、哪儿有事做、哪儿有副本」（只进测试版）=================
 // 作者 12-01：「这个游戏有点像无头苍蝇，就是跟着主线去走……玩家要知道要去哪里，哪里有副本；
 //   在这个阶段要设置一些主线的插曲，让玩家去做支线、主线；支线不是必须的，但要鼓励，也不能特别繁琐。」
@@ -26,12 +27,15 @@
   // ---------- 横幅 ----------
   let tick = 0, lastMap = '';
   const queue = []; let cur = null;
-  const push = (kind, head, body, sub) => { if (queue.length < 6) queue.push({ kind, head, body, sub: sub || '', t: 0 }); };
+  // fix1222g：主线横幅跟着当前目标走——目标又换了，排队里和正在放的旧目标都撤掉（原来剧情一锁人就往后拖，人进了藏经阁还在说「去外院」）
+  const stale = b => b.kind === 'main' && b.q !== String(S.quest || '');
+  const push = (kind, head, body, sub) => { for (let i = queue.length - 1; i >= 0; i--) if (stale(queue[i])) queue.splice(i, 1); if (queue.length < 6) queue.push({ kind, head, body, sub: sub || '', t: 0, q: String(S.quest || '') }); };
   const DUR = 4.6;
   const busy = () => S.hud === false || !world.map || S.menu || dialog || choice || world.locked || (typeof sysPanel !== 'undefined' && sysPanel) || (typeof battle !== 'undefined' && battle);
   let rect = null, last = performance.now();
   function drawBanner() {
     const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; rect = null;
+    if (cur && stale(cur)) cur = null; while (queue.length && stale(queue[0])) queue.shift();
     if (!cur) { if (busy() || !queue.length) return; cur = queue.shift(); }
     if (busy()) return;   // 被打断就停在原地，回来接着放
     cur.t += dt; if (cur.t > DUR) { cur = null; return; }
@@ -48,7 +52,7 @@
       ctx.strokeStyle = 'rgba(255,235,220,.6)'; ctx.lineWidth = 1; ctx.strokeRect(sx + 2.5, y + 10.5, 23, 23);
       ctx.font = '19px ' + FT.brush; ctx.fillStyle = '#fff4ea'; ctx.fillText(cur.kind === 'main' ? '主' : cur.kind === 'tower' ? '塔' : '闻', sx + 14, y + 23); }
     ctx.font = 'bold 18px ' + FT.bold; ctx.fillStyle = '#f4f0e6'; ctx.fillText(cur.body, W / 2, y + 47);
-    if (cur.sub) { ctx.font = '15px ' + FT.kai; ctx.fillStyle = 'rgba(236,226,200,.8)'; ctx.fillText(cur.sub, W / 2, y + 69); }
+    if (cur.sub) { ctx.font = '15px ' + FT.kai; ctx.fillStyle = 'rgba(236,226,200,.8)'; ctx.fillText(cur.sub, W / 2, y + 69, 430); }
     ctx.restore(); rect = [x + 40, y, w - 80, h];
   }
   // 常驻小按钮：小地图下面一枚朱印「闻」，右上角数字 = 现在能接的委托数（没有就不显示）
@@ -61,7 +65,7 @@
     ctx.font = '28px ' + FT.brush; ctx.fillStyle = '#fff4ea'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('闻', x + w / 2, y + h / 2 + 1);
     const bx = x + w - 2, by = y + 2, rr2 = 11; ctx.fillStyle = '#f3d58a'; ctx.beginPath(); ctx.arc(bx, by, rr2 + Math.sin(t * 3) * .8, 0, 7); ctx.fill();
     ctx.font = 'bold 14px ' + FT.bold; ctx.fillStyle = '#5a2a10'; ctx.fillText(String(nOpen), bx, by + 1);
-    ctx.font = '13px ' + FT.kai; ctx.fillStyle = 'rgba(255,248,230,.92)'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.strokeText('江湖传闻', x + w / 2, y + h + 12); ctx.fillText('江湖传闻', x + w / 2, y + h + 12);
+    ctx.font = '13px ' + FT.kai; ctx.fillStyle = 'rgba(255,248,230,.92)'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.strokeText('九州见闻', x + w / 2, y + h + 12); ctx.fillText('九州见闻', x + w / 2, y + h + 12);
     ctx.restore(); btn = [x - 4, y - 8, w + 16, h + 26]; }
   drawMapHud = (o => function () { const r = o.apply(this, arguments); try { watch(); drawBtn(); drawBanner(); } catch (e) { console.warn('R532', e); } return r; })(drawMapHud);
   try { cv.addEventListener('pointerdown', e => { if (B.open || !btn || busy()) return; let p; try { p = toLogical(e); } catch (er) { return; }
@@ -101,7 +105,7 @@
     const w = 1040, h = 640, x = (W - w) / 2, y = (H - h) / 2 + (1 - k) * 16; ctx.globalAlpha = k;
     if (!(window.R169 && R169.ok('paper_scroll') && R169.part('paper_scroll', x, y, w, h))) { ctx.fillStyle = '#efe4cc'; rr(x, y, w, h, 18); ctx.fill(); }
     // 题头：大楷标题 + 朱印 + 一句小引
-    txt('江湖传闻', W / 2, y + 74, '46px ' + FT.head, '#3a2616', 'center');
+    txt('九州见闻', W / 2, y + 74, '46px ' + FT.head, '#3a2616', 'center');
     seal(W / 2 + 112, y + 52, 40, 44, '闻', '26px ' + FT.brush);
     txt('四方有事，不做也无妨；做了，自有好处', W / 2, y + 116, '17px ' + FT.kai, '#8a6c52', 'center');
     const cx0 = x + 120, cx1 = x + w - 120, top = y + 142, bot = y + h - 110; let cy = top - B.scroll;
@@ -168,11 +172,11 @@
     for (const q of qs) if (!g.seen[q.id]) { g.seen[q.id] = 1;
       if (q.giver[0] === world.mapName) continue;     // 就在这张图里的，交给 ②
       if (!visited(q.giver[0])) continue;               // 没去过的地方先不提，去了自然看到「！」
-      push('side', '江湖传闻', shortT(q.giver[0]) + '的' + q.giver[1] + '，好像遇上了点麻烦', '点这里看看'); }
+      push('side', '九州见闻', shortT(q.giver[0]) + '的' + q.giver[1] + '，好像遇上了点麻烦', '点这里看看'); }
     // ② 进图时：这里有几件事
     if (world.mapName !== lastMap) { lastMap = world.mapName;
       const here = qs.filter(q => q.giver[0] === world.mapName), key = here.map(q => q.id).sort().join(',');
       if (here.length && g.here[world.mapName] !== key) { g.here[world.mapName] = key; const r = rewardOf(here[0]);
-        push('side', '江湖传闻 · ' + shortT(world.mapName), '这里有 ' + here.length + ' 件事等人帮手 —— 找头顶「！」的人', r ? '比如「' + here[0].name + '」：' + r : ''); } }
+        push('side', '九州见闻 · ' + shortT(world.mapName), '这里有 ' + here.length + ' 件事等人帮手 —— 找头顶「！」的人', r ? '比如「' + here[0].name + '」：' + r.split('、').slice(0, 2).join('、') + (r.split('、').length > 2 ? ' 等' : '') : ''); } }
   }
 })();

@@ -46,7 +46,7 @@
   function wantsInner(n, E, map) {
     if (E.busy && E.busy()) return true;
     { const s = STORY[map + '/' + n.name]; if (s && s(F())) return true; }
-    if (typeof n.mark === 'function') { try { if (n.mark()) return true; } catch (e) {} }
+    { try { const mk = n.mark; if (typeof mk === 'function' ? mk.call(n) : mk === true) return true; } catch (e) {} }   // fix1222c：玄天城、落云岭、第七章那几张图把 mark 改成了取值属性（直接就是 true/false），原来只认函数，主线对白会被闲话抢先
     const sq = F().sq || {}; let offer = false;
     for (const q of window.SQ_DEFS || []) {
       const st = sq[q.id] || { s: 0 };

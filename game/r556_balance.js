@@ -272,9 +272,14 @@
     try {
       // ===== 作者 12-03 03:25 新打法 =====
       // 一阶段（花中人）：六手一轮——花缚 / 唤妖（召两只花下小妖：花魇、花缚石狻猊、血蝶魂，场上最多四只）/ 原招 / 迷惑（操控我方一人用他的招打队友）/ 原招 / 原招
+      // 12-22：「入梦」原来按四手一轮蓄力、又按六手一轮排别的招，蓄好了轮到放的那一手常被唤妖、迷惑抢走，提示就一直挂着。
+      //   现在统一六手一轮：花缚 / 唤妖 / 花刃 / 迷惑 / 入梦·蓄力 / 入梦。蓄了力，下一手一定放（被撼山、缚打断的除外）。原招仍由 r421 出，这里只告诉它出哪一手（n 对应它的四手表）。
+      const as = async n => { const t0 = e.turn; e.turn = n; try { return await orig.call(this, e, b); } finally { if (e.turn === n) e.turn = t0; } };
+      if (!e._p3 && !e._p3go && !e._turnNow && e._charge) return await as(4);   // 形态一放「入梦」、形态二放「花葬」
       if (!e._ph2 && !e._turnNow) { const t = e.turn % 6, hs = alive(b);
         if (t === 2 && H.addsAlive(b, e).length < 3) { H.big('唤妖', '#ff7a8a', 64); VO('jiangheng_huanyao'); try { playSnd('sfx_ult', .5); } catch (er) {} await sleep(700); const pool = ['tw_huayan', 'tw_shini', 'tw_xuedie'].filter(k => typeof MOB_DB !== 'undefined' && MOB_DB[k]); H.summon(b, e, [pick(pool), pick(pool)].slice(0, 4 - H.addsAlive(b, e).length)); await sleep(500); return true; }
-        if (t === 4 && hs.length >= 2 && !DUO(b)) { const A = pick(hs), V = pick(hs.filter(x => x !== A)); await mihuo(e, b, A, V); return true; } }   /* R712：两人队这一手照常出招，不空过 */
+        if (t === 4 && hs.length >= 2 && !DUO(b)) { const A = pick(hs), V = pick(hs.filter(x => x !== A)); await mihuo(e, b, A, V); return true; } 
+        if (t === 5) return await as(3); if (t !== 1) return await as(2); }   /* R712：两人队这一手照常出招，不空过 */
       // 二阶段（花冢）：一进来就召梦傀 + 梦仆；之后每三手补两只（场上最多四只），第二波必定是梦傀首领 + 梦仆首领
       /* 二阶段（花冢），作者 12-03 04:56～04:59 定的规矩：
          ① 转阶段先吞掉一阶段没打死的小怪：每只回一成血、攻击 +10%（五回合）
@@ -302,7 +307,7 @@
         if (!e._cap && e.alive && !e._weak) { await sleep(500); await sanzhu(e, b); if (e.alive) await weaken(e, b); }   // 最后一个人的血撑完这一手，她才垮
         return true; }
       // 形态一：t===1 那手换成花缚
-      if (!e._ph2 && !e._turnNow && e.turn % 4 === 1) { const hs = alive(b); if (hs.length) { const P = pick(hs);
+      if (!e._ph2 && !e._turnNow && e.turn % 6 === 1) { const hs = alive(b); if (hs.length) { const P = pick(hs);
           VO('jiangheng_huafu'); SFX('jh_huafu'); await H.strike(e, b, P, '花缚', .8, 'fx3_slash_gold');
           if (P.alive) { P.gauge = Math.min(P.gauge, -100); floatText(P.x, P.y - P.h - 30, '花缚', '#ff8aa0', 38); } return true; } }
       // 形态二第二次花开（血剩四成）：召出两只精英——梦傀首，和梦仆首（R562 美术到了才出，没到先出梦仆）

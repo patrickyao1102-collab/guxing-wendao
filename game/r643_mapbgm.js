@@ -26,7 +26,8 @@
     try {
       const m = (typeof world !== 'undefined' && world.mapName) || '';
       const f = towerFloor(m);
-      if (f && !isFight(n) && window.BGM29 && window.BGM_LIB && BGM_LIB.tracks['lib_r643_f' + f]) { const k = 'lib_r643_f' + f; if (AUD.bgmName === k && AUD.bgm && !force) return; BGM29.play(k); return; }
+      if (f && !isFight(n) && window.BGM29 && window.BGM_LIB && BGM_LIB.tracks['lib_r643_f' + f]) { const k = f === 2 && BGM_LIB.tracks.lib_r428_f2b ? 'lib_r428_f2b' : 'lib_r643_f' + f;   /* 12-22 作者挑定二层用「孤关雪刃」（1025） */
+        if (AUD.bgmName === k && AUD.bgm && !force) return; BGM29.play(k); return; }
       if (IN_SET && n === 'bgm_shanmen') return;   // 12-10：换图前那一下按旧图选曲（进后山 / 演武广场先响几秒枫林），改成换完图再按新图选
       if (n === FALL || n === 'bgm_shanmen') { const k = pick(m); if (k && (/^bgm29_/.test(k) || (window.BGM_LIB && BGM_LIB.tracks[k]))) n = k; }
       if (LINFU_SIDE.test(m) && !isFight(n) && n !== 'lib_xp1' && /^(bgm_town_jiyue|bgm_town_xiyue|bgm_shanmen|bgm_sect_fenglin)$/.test(n) && window.BGM_LIB && BGM_LIB.tracks.lib_xp1) n = 'lib_xp1';

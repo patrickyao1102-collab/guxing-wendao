@@ -426,7 +426,7 @@
   function checkpoint(id) {
     F().r850_next=id;
     S.quest=gates[id]?.[1]||(id==='done'?'第一卷 · 完':id.startsWith('10-')?'第十章 · 青云问茶':'第十一章 · 伏牛镇');
-    saveGame();
+    (saveGame.ckpt||saveGame)();
   }
   async function restore(id) {
     await fadeOut(240);world.camFocus=null;SET_TOD('');

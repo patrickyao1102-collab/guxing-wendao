@@ -221,7 +221,7 @@ try{window.addEventListener('pointerdown',e=>{try{
   if(inR(p,K.CLOSE)||tab){e.stopImmediatePropagation();e.preventDefault();K.speak('先把这一炉的超级轮回做完，结果才算数。');K.snd('ui_cancel');}
 }catch(er){}},true);}catch(e){}
 // 每个页签第一次点开：一条小提示（可点 × 关掉，不挡按钮）。界面文字。
-const TIPS={'打造':'打造：五样材料在阵盘上围一圈开炉，相生出好东西。左上角「五行」可随时看相生相克。',
+const TIPS={'打造':'打造：五样材料在阵盘上围一圈开炉，相生出好东西。右上角「五行」可随时看相生相克。',
   '合成':'合成：一主三副，副装备的属性有机会传进主装备，最多五属三孔。合成前勾上轮回石，合完才能轮回。',
   '强化':'强化：前三级必成。+5 护腕加暴击、衣鞋加减伤；兵器饰品有机会领悟特殊属性。仙器可到 +7。',
   '镶嵌':'镶嵌：把宝石镶进装备的孔里。三个孔都镶满，就是红装。',
@@ -229,7 +229,7 @@ const TIPS={'打造':'打造：五样材料在阵盘上围一圈开炉，相生�
   '星纹':'星纹：给星痕剑点亮五行星纹，亮了几道，战斗里就能在几种五行之间切换。',
   '回炉':'回炉：拆掉用不上的装备，换回材料或属性石。',
   '进阶':'进阶：星痕剑、昼夜轮、流云仙衣随境界进阶，提升基础属性。'};
-const TIP_R={x:228,y:84,w:760,h:40},TIP_X={x:948,y:84,w:40,h:40};
+const TIP_R={x:205,y:84,w:1020,h:40},TIP_X={x:1165,y:78,w:74,h:52};
 const tipsSeen=()=>(F().r858tips||(F().r858tips={}));
 function tipTick(){
   if(!UI.open){COACH.lastTab=-1;COACH.tip=null;return;}
@@ -278,7 +278,7 @@ const coachOv={draw(){try{
   tipTick();if(!UI.open)return;
   const t=performance.now()/1000;ctx.save();
   if(COACH.tip){const R=TIP_R;rr(R.x,R.y,R.w,R.h,10);ctx.fillStyle='rgba(10,20,26,.94)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(194,173,120,.85)';ctx.stroke();
-    ctx.font=`600 17px ${FONT}`;ctx.fillStyle='#f1e6cc';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(COACH.tip,R.x+16,R.y+R.h/2+1);
+    ctx.font=`600 17px ${FONT}`;ctx.fillStyle='#f1e6cc';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(COACH.tip,R.x+16,R.y+R.h/2+1,R.w-90);
     ctx.font=`700 22px ${FONT}`;ctx.fillStyle='#e8c27a';ctx.textAlign='center';ctx.fillText('×',TIP_X.x+TIP_X.w/2,TIP_X.y+TIP_X.h/2);}
   const sy=COACH.say&&performance.now()-COACH.sayT<6500;
   if(sy)bubble(COACH.say,640,COACH.tip?146:104,18,'#ffd98a');

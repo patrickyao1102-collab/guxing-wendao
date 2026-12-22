@@ -202,7 +202,7 @@
     { const bw = 188, bh = 76, by = y + h - 62; ctx.drawImage(EB.confirm_yes, W / 2 - bw / 2, by - bh / 2, bw, bh); out('确　定', W / 2 + 2, by + 1, `600 28px ${BODY}`, EBC.btn); }
     ctx.restore(); return true;
   }
-  const noteFor = p => !!p && !p.eqp && on('note') && (ebReady() || has(...NOTE)) && !/江湖传闻/.test(String(p.title || '')) && !R208WANT(p);
+  const noteFor = p => !!p && !p.eqp && on('note') && (ebReady() || has(...NOTE)) && !/江湖传闻|九州见闻/.test(String(p.title || '')) && !R208WANT(p);
   function drawNote(p, k) {
     if (ebReady()) return drawEbony(p, k);
     const lines = p.lines || [], lh = 42, n = lines.length, bt = /突破|境界/.test(String(p.title || ''));

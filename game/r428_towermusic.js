@@ -20,14 +20,15 @@
     // 都做成了无缝循环版：原曲里挑首尾两处相像的拍点，2 秒等功率交叉淡化接成一圈（06 取原曲 5.7–119.4 秒，05 取 4.7–112.4 秒），再整体提了 3～5 dB 跟别的塔曲一样响
     base06: ['塔下荒原 · 魔气漫野', '第四轮 06：魔气从塔身裂缝渗出、漫过荒原（塔下荒原平时的配乐）'],
     base05: ['塔下荒原 · 锁链将断', '第四轮 05：十八道铁链绷到极限的前一刻（第一次到荒原的演出用，高潮从 43.7 秒那一下重击开始）'] };
-  const HAVE = Object.assign({ linhai: 35, f1: 120, x1: 120, x2: 120, x3: 120, x4: 120, x5: 120, x6: 120, x7: 120, x8: 120, base06: 113.7, base05: 107.6 }, window.R428_HAVE || {});   // 实际放进 r428m/ 的（秒数）
+  TR.f2b = ['孤关雪刃 · 二胡大提琴箫', '二层北关雪城（作者 12-22 从 1024～1031 里挑中 1025：「一零二五特别好，放进去吧」）：二胡、大提琴、箫'];
+  const HAVE = Object.assign({ f2b: 119, linhai: 35, f1: 120, x1: 120, x2: 120, x3: 120, x4: 120, x5: 120, x6: 120, x7: 120, x8: 120, base06: 113.7, base05: 107.6 }, window.R428_HAVE || {});   // 实际放进 r428m/ 的（秒数）
   // 个别曲子的音量 / 无缝循环（seam：[一圈长, 文件尾巴多接的和开头一样的秒数]，见 bgm_music.js）
   const EXTRA = { base06: { vol: .85, seam: [113.711, 1.5] }, base05: { vol: .9, seam: [107.636, 1.5] } };
   const lib = BGM_LIB.tracks; let i = 0;
   if (BGM_LIB.groups && !BGM_LIB.groups.includes(G)) BGM_LIB.groups.splice(Math.max(0, BGM_LIB.groups.indexOf('戊 · 战斗')), 0, G);
   for (const k in TR) { if (!HAVE[k]) continue; const [name, desc] = TR[k]; lib['lib_r428_' + k] = { no: '塔' + String(++i).padStart(2, '0'), name, group: G, kind: 'bgm', file: 'r428m/' + k + '.mp3', vol: .7, desc: '小云雀 Seed Audio 1.0 · ' + desc, dur: HAVE[k], ...(EXTRA[k] || {}) }; }
   // 每层默认放哪首（作者挑过以后改这里）
-  const PICK = { 1: 'linhai' };   // 作者 07:46：一层直接放 QQ华夏林海地图原曲；x1~x8 在配乐库里能试听   // 二、三层还在挑
+  const PICK = { 1: 'linhai', 2: 'f2b' };   // 作者 07:46：一层直接放 QQ华夏林海地图原曲；x1~x8 在配乐库里能试听   // 二、三层还在挑
   const want = () => { try { const mm = /^wyt_f(\d)[abc]?$/.exec((world && world.mapName) || ''); if (!mm) return null; let k = PICK[+mm[1]]; if (!k || !lib['lib_r428_' + k]) return null; return k ? 'lib_r428_' + k : null; } catch (e) { return null; } };
   function apply() { try { if (typeof battle !== 'undefined' && battle) return; if (window.R428_HOLD && R428_HOLD()) return;   /* 首领出场曲在放（r481），别把地图曲换回来 */ if (!AUD.mode || AUD.muted) return; const k = want(); if (!k) return; if (AUD.bgmName !== k || !AUD.bgm) BGM29.audition(k); } catch (e) {} }
   // 底层进图时按地图类型放通用曲——塔里的图有自己的曲子，直接换成它（不先放一下通用曲再换）

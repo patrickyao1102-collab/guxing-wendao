@@ -195,7 +195,7 @@
       const xo = !sell && !pr && it.xs > 0;   // R705：只收悬赏点的货（万宝谷宝库）——单价直接写悬赏点，不写「0 灵石」
       const ps = String(xo ? it.xs : pr); T(ps, r.x + 92, r.y + 66, 20, poor ? C.red : xo ? C.blue : C.gold2, NUM(), 700); ctx.font = `700 20px ${NUM()}`; const pw = ctx.measureText(ps).width; T(xo ? '悬赏点' : '灵石', r.x + 97 + pw, r.y + 68, 13, C.sub, KAI(), 500);
       if (!sell && it.xs && !xo) T('悬赏 ' + it.xs, r.x + r.w - 12, r.y + 68, 13, (it.xs || 0) > (S.hero.xs || 0) ? C.red : C.blue, KAI(), 600, 'right');
-      if (sell) T('×' + n, r.x + r.w - 12, r.y + 68, 17, C.text, NUM(), 700, 'right'); else if (n) T('已有 ' + n, r.x + r.w - 12, r.y + 68, 14, C.sub, KAI(), 500, 'right');
+      if (sell) T('×' + n, r.x + r.w - 12, r.y + 68, 17, C.text, NUM(), 700, 'right'); else if (n) T('已有 ' + n, r.x + r.w - 12, r.y + 87, 14, C.sub, KAI(), 500, 'right');
       if (!sell) { const b = better(id); if (b) T(b > 0 ? '▲' : '▼', r.x + r.w - 20, r.y + 20, 15, b > 0 ? C.green : C.red, KAI(), 700, 'center'); } });
     if (np > 1) { btn(PG.prev, '上一页', UI.page > 0 ? 'n' : 'd', 16); btn(PG.next, '下一页', UI.page < np - 1 ? 'n' : 'd', 16); T((UI.page + 1) + ' / ' + np, GL.x + GL.w / 2, PG.prev.y + 19, 16, C.sub, NUM(), 600, 'center'); } }
 
@@ -350,7 +350,7 @@
         if (UI.skin) { if (await R778.tap(UI,api,tp)) break; continue; }
         if (!kitReady()) continue; if (inR(tp, CLOSE)) break; await tap(tp); } }
     finally { UI.open = false; UI.hide = false; UI.under = false; const i = S.overlay.indexOf(layer); if (i >= 0) S.overlay.splice(i, 1); world.locked = lock0; if (S.hud === false) S.hud = hud0; try { input.tapped = null; } catch (e) {} snd('ui_click'); } }
-  try { cv.addEventListener('pointerdown', e => { if (!UI.open || UI.hide) return; e.stopImmediatePropagation(); e.preventDefault(); UI.taps.push(toLogical(e)); try { input.tapped = null; } catch (e2) {} }, true); } catch (e) {}
+  try { cv.addEventListener('pointerdown', e => { if (!UI.open || UI.hide) return; e.stopImmediatePropagation(); e.preventDefault(); UI.taps.push(R386_KIT.hit ? R386_KIT.hit.snap(toLogical(e)) : toLogical(e)); try { input.tapped = null; } catch (e2) {} }, true); } catch (e) {}
 
   // on()：测试面板里可以切回旧的青瓷窗柜，比着看
   window.R402_SHOP = { open, on: () => !F().r402_old && kitReady(), isOpen: () => UI.open, UI, titleOf, initArmory };

@@ -38,6 +38,7 @@
   const CE = TMAPS.ml_cellar;
   if (CE && CE.baked) {
     const R = mk('cellar', CE); CE.start = P(600, 605);
+    try { const no = document.createElement('canvas'); no.width = no.height = 2; IMG.r303_none = no; } catch (e) {}   // fix1222c：鱼七那一幕之前草席用的占位图从来没有过，载入判断一直差一张，地窖会卡在载入画面 → 给一张透明小图
     for (const o of CE.baked.objs) if (o.story) { const k = o.img; try { Object.defineProperty(o, 'img', { configurable: true, enumerable: true, get: () => F().ml_yuqi ? k : 'r303_none', set: () => {} }); } catch (e) {} }
     for (const n of CE.npcs || []) if (n.name === '晃动的人影') { const [c, r] = P(480, 470); n.c = c; n.r = r; }
     (CE.npcs = CE.npcs || []).push({ key: 'none', name: '盖着草席的人', hidden: true, h: 60, cond: () => !!F().ml_yuqi, ...(([c, r]) => ({ c, r }))(P(480, 470)), talk: async () => { await say('', '草席底下露出一双黑色水靠的靴尖。'); } });

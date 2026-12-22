@@ -21,6 +21,65 @@
         && !(typeof battle !== 'undefined' && battle) && !dialog && !choice && !window.CINE_PAUSE);
     } catch (e) { return false; }
   }
+  // 12-22：自动存档比手动更严。剧情锁着地图、过场、换图、弹窗时剧情脚本存不下来，存了接档就断；要连着平静 1.5 秒才写。
+  function autoSafe() {
+    try {
+      return safeNow() && !(world.locked && !S.menu) && !world.hold && S.scene === drawMap && !((S.fade || 0) > .05)
+        && !(typeof sysPanel !== 'undefined' && sysPanel) && !(window.MAP_LOADING && MAP_LOADING()) && !(window.IG_OPEN && IG_OPEN())
+        && !(window.ITEMGET_ACTIVE && ITEMGET_ACTIVE()) && !REPAIR.on && !brokenAt(S.flags || {}, world.mapName, S.quest || '');
+    } catch (e) { return false; }
+  }
+  let calmN = 0, pending = false, fullSaid = false;
+  function autoWrite() {
+    pending = false;
+    const snap = snapshot(); if (!snap.hero) return false;
+    const ok = ls.set(KEYS.auto, JSON.stringify(snap));
+    if (ok) fullSaid = false;
+    else if (!fullSaid) { fullSaid = true; T()('手机存储满了，进度存不进去！请清出一些空间', 4200); }   // 写不进去时说一次，能写了再重新计
+    return ok;
+  }
+  setInterval(() => { calmN = autoSafe() ? calmN + 1 : 0; if (pending && calmN >= 3) autoWrite(); }, 500);
+  // 切到后台、锁屏前顺手存一次（手机杀后台前最后的机会）
+  document.addEventListener('visibilitychange', () => { try { if (document.hidden && calmN >= 1 && autoSafe()) autoWrite(); } catch (e) {} });
+
+  // 12-22：老版本会在过场里写下自动存档，接档后剧情断掉（没任务、没触发点）。认出是断在哪一段，读档后从那一段开头接着演。
+  const REPAIR = { on: false };
+  function brokenAt(f, map, q) {
+    const early = !f.ch1_free && !f.ch1_after && !f.ch2_roam && !f.ch2_night && !f.ch2_hall && !f.ch2_liuyun && !f.ch2_depart && !f.ch3;
+    if (early && !f.res_ch1 && !f.lib_taken) {
+      if (map === 'tj_houshan') {
+        if (!f.hs_meet && !q) return 'part1';                                    // 开场流星
+        if (f.hs_left && !f.hs_explored) return 'part2';                         // 西阶借力一战
+        if (f.hs_explored && !f.lib_ch1 && !q) return 'hsq';                     // 只缺任务提示
+        if (f.hs_meet && !f.hs_left && !f.hs_explored && !q) return 'hsq0';
+      }
+      if (map === 'tj_scripture' && f.lib_ch1 && !q) return f.lib_fire === 3 ? 'libout' : 'lib';   // 藏经阁外院：进去之前 / 拿到残本出来以后
+    }
+    if (early && f.lib_taken && !f.res_ch1 && !q) return 'res4';                 // 残本到手、还没回到居室
+    if (f.ch1_after && !f.ch2_roam && !f.ch2_night && !f.ch2_hall && !f.ch2_liuyun && !f.ch2_depart && !f.ch3 && !q) {   // 测灵碑到父亲夜访
+      if (map === 'r634_study') return 'part6';
+      if (map === 'tj_room') return f.r134_gift ? 'night' : 'reshome';
+      return ((f.xs || {}).kills || {}).b_zhao ? 'ch2' : 'part5';
+    }
+    if (f.ch2_done && !f.ch3_night && !f.ch3_city && /^黑风寨：/.test(q)) return f.ch3 ? 'ch3' : 'ch2after';   // 第二章末 / 第三章序幕
+    return '';
+  }
+  function repair() {
+    const k = brokenAt(S.flags || {}, world.mapName, S.quest || ''); if (!k) return '';
+    const done = () => { REPAIR.on = false; };
+    if (k === 'hsq' || k === 'hsq0') { S.quest = k === 'hsq0' ? '沿西阶下山，去藏经阁' : S.flags.hs_chest ? '从水亭左侧法阵去藏经阁外院（可先在后山打兽火历练）' : '去溪边岩隙取剑（看左上角小地图的金圈）'; return k; }
+    const hero = S.hero, run = { part1: () => part1(), part2: () => { world.hold = true; return part2(); }, lib: () => LIB_PART3(), libout: () => LIB_OUT(), res4: () => RES_PART4(),
+      part5: () => part5(), part6: () => part6(), ch2: () => ch2Start(), reshome: () => RES_CH2_HOME(), night: () => CH2_NIGHT_FREE(), ch2after: () => ch2After(), ch3: () => ch3Start() }[k];
+    REPAIR.on = true; world.locked = true; world.path = null; if (world.player) world.player.moving = false; if (k !== 'part2' && k !== 'night') S.fade = 1;
+    (async () => { try {   // 等地图下好、读档提示说完再开演
+      for (let i = 0; i < 300 && ((window.MAP_LOADING && MAP_LOADING()) || (window.LOADING_SHOWN && LOADING_SHOWN() > 0)); i++) await new Promise(r => setTimeout(r, 100));
+      await new Promise(r => setTimeout(r, 900)); if (S.hero !== hero) return;
+      world.locked = true; await run();
+    } catch (e) { console.error('R145 接剧情', k, e); S.fade = 0; world.locked = false; world.hold = false; S.hud = true; } finally { done(); } })();
+    return k;
+  }
+  window.GX_BROKEN = brokenAt;
+
   const clone = o => { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return null; } };
   function snapshot() {
     const p = world.player;
@@ -58,15 +117,18 @@
   function writeSlot(s) {
     if (!safeNow()) { T()('打斗或剧情里不能存档，回到地图上走动时再存', 2200); return false; }
     const snap = snapshot(); if (!snap.hero) { T()('这一刻不能存档', 1800); return false; }
-    const ok = ls.set(KEYS[s], JSON.stringify(snap));
-    T()(ok ? (s === 'auto' ? '已自动存档' : '已存到存档 ' + s) : '存档失败（手机存储空间可能不足）', 1800);
+    const ok = ls.set(KEYS[s], JSON.stringify(snap)); window.GX_SAVE_FULL = !ok;
+    T()(ok ? (s === 'auto' ? '已自动存档' : '已存到存档 ' + s) : '没存上：手机存储空间不足，清出一些再存', ok ? 1800 : 3600);
     return ok;
   }
   // 自动存档：原来各处 saveGame() 的调用现在生效；只在有世界时写、安全点才覆盖
   window.saveGame = function (slot) {
     if (slot && slot !== 'auto') return writeSlot(slot);
-    try { if (!(S.started && world.map && world.player)) return; const snap = snapshot(); if (snap.hero) ls.set(KEYS.auto, JSON.stringify(snap)); } catch (e) {}
+    // saveGame.ckpt()：自己会接着演的剧情（r850 每场一个断点）用，锁着地图也写；其余的先记下，等平静了再写
+    try { if (!(S.started && world.map && world.player)) return; if (calmN >= 3 && autoSafe()) autoWrite(); else pending = true; } catch (e) {}
   };
+
+  window.saveGame.ckpt = () => { try { if (S.started && world.map && world.player) autoWrite(); } catch (e) {} };
 
   const META = s => {
     const d = readSlot(s); const head = s === 'auto' ? '自动存档' : '存档 ' + s;
@@ -110,7 +172,10 @@
     const pl = world.player; if (pl) { pl.x = d.x; pl.y = d.y; pl.moving = false; pl.face = d.face || 'down'; }
     world.cam = null;
     setTimeout(() => { try { const p = world.player; if (world.mapName===name && p) { p.x = d.x; p.y = d.y; } world.cam = null; } catch (e) {} }, 60);
+    for (const o of [window.RES_ONCE, window.LIB_SAID]) if (o) for (const k in o) delete o[k];   // 同一次开着游戏读回旧档：「演过没有」跟着重新算
+    calmN = 0; pending = false; REPAIR.on = false;
     T()('读取存档：' + (d.title || name), 1800);
+    try { repair(); } catch (e) { console.warn('R145 repair', e); }
     if (returned) {
       // 载入插画和自动接档提示结束后仅提示一次。切到另一份存档就取消。
       const hero = S.hero;
@@ -206,5 +271,5 @@
     setTimeout(() => T()('刚才画面意外中断了，已从最近的进度接着玩', 2600), 900); return true;
   };
   // 自由走动时每 20 秒滚动自动存档（最近进度），外加原有的升级 / 领悟后 saveGame()
-  setInterval(() => { try { if (safeNow()) window.saveGame(); } catch (e) {} }, 20000);
+  setInterval(() => { try { if (calmN >= 3 && autoSafe()) autoWrite(); else pending = true; } catch (e) {} }, 20000);
 })();

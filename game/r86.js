@@ -24,7 +24,7 @@
   window.R86_SCALE = { K, AX, AY, U };
   const D = (k, x, y, w, h) => { const im = IM[k]; if (im) ctx.drawImage(im, x, y, w, h); };
   function txt(s, x, y, w, h, size, align = 'left', col = INK) { if (s == null || s === '') return;
-    ctx.save(); let f = size; const TT = size >= 26, FN = (TT && window.R86_FONT_T) || window.R86_FONT || (TT ? FONT_T : FONT_B), FW = (TT && window.R86_FWT) || window.R86_FW || 400; if (col === INK && window.R86_INK) col = TT && window.R86_INKT ? window.R86_INKT : window.R86_INK; ctx.font = `${FW} ${f}px ${FN}`; while (f > 10 && ctx.measureText(s).width > w) { f -= 1; ctx.font = `${FW} ${f}px ${FN}`; }
+    ctx.save(); if (GX_TOUCH && SCALE < .75) size = Math.max(size, 10.05 / SCALE / K); let f = size; const TT = size >= 26, FN = (TT && window.R86_FONT_T) || window.R86_FONT || (TT ? FONT_T : FONT_B), FW = (TT && window.R86_FWT) || window.R86_FW || 400; if (col === INK && window.R86_INK) col = TT && window.R86_INKT ? window.R86_INKT : window.R86_INK; ctx.font = `${FW} ${f}px ${FN}`; while (f > 10 && ctx.measureText(s).width > w) { f -= 1; ctx.font = `${FW} ${f}px ${FN}`; }
     ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = col; const tx = align === 'center' ? x + w / 2 : align === 'right' ? x + w : x;
     ctx.fillText(s, tx, y + h / 2 + 1); const sw = window.R86_SW || 0; if (sw > 0) { ctx.lineWidth = sw; ctx.lineJoin = "round"; ctx.strokeStyle = col; ctx.strokeText(s, tx, y + h / 2 + 1); } ctx.restore(); }
   function wrap(s, w, size) { ctx.save(); ctx.font = `${window.R86_FW || 400} ${size}px ${window.R86_FONT || FONT_B}`; const out = []; let ln = '';
@@ -107,7 +107,7 @@
     D('sword_axis', 200, 140, 78, 500); D('list_header', 258, 150, 400, 70);
     txt(secret ? '秘传' : '仙术', 377, 159, 140, 46, 39, 'center');
     if(!secret&&P.ally==='luochen'&&window.R762)txt(R762.label(P),520,169,111,29,23,'center','#623d84');
-    else {txt(secret ? '怒气' : '灵力', 548, 172, 44, 23, 20, 'left'); txt(String(Math.floor(secret ? (P.rage || 0) : (P.mp || 0))), 590, 168, 52, 30, 25, 'right', secret ? '#a8321e' : '#1f5fd0');}
+    else {txt(secret ? '怒气' : '灵力', 540, 172, 50, 23, 20, 'left'); txt(String(Math.floor(secret ? (P.rage || 0) : (P.mp || 0))), 590, 168, 52, 30, 25, 'right', secret ? '#a8321e' : '#1f5fd0');}
     ctx.save(); ctx.beginPath(); ctx.rect(VX - 6, VY, VW + 12, VH); ctx.clip();
     L.forEach((s, i) => { const y = rY(i); if (y + 78 < VY || y > VY + VH) return; const en = !s.disabled, col = en ? INK : DIS2;
       D(!en ? 'list_row_disabled' : i === SC.sel ? 'list_row_selected' : 'list_row_normal', VX, y, 400, 78);
@@ -115,7 +115,7 @@
       txt((s.name || '').replace(/^(破军剑意|贪狼剑意|破军剑阵)·/, ''), 353, y + 6, 218, 32, 26, 'left', col);
       { const d = (s.desc || ''), p = d.split(/[：:]/), sh = s.short || ((p.length > 1 && p[1].length >= 4 ? p[1] : p[0]).split(/[，。；]/)[0]); txt(sh ? sh + '。' : '', 353, y + 39, 216, 25, 18, 'left', col); }
       const cost = s.costLabel ? s.costLabel.replace('怒气 ', '怒') : s.cost != null ? s.cost + '灵' : '';
-      if (cost) { D('cost_plate', 576, y + 8, 58, 24); txt(cost, 579, y + 9, 52, 22, 19, 'center', col); }
+      if (cost) { D('cost_plate', 576, y + 8, 58, 24); txt(cost, 574, y + 9, 62, 22, 19, 'center', col); }
       if (s.tag) { D(TAGIMG(s.tag), 574, y + 43, 62, 24); txt(s.tag, 578, y + 44, 54, 22, 17, 'center', col); } });
     ctx.restore();
     // 滚动条
@@ -129,7 +129,7 @@
     if (cur) { const f = info(cur); D('detail_card', 700, 150, 310, 490); icon(cur, 744, 196, !cur.disabled);
       const nm = cur.name || '', parts = nm.length > 5 && nm.includes('·') ? [nm.slice(0, nm.indexOf('·')), nm.slice(nm.indexOf('·'))] : [nm];
       if (parts.length > 1) { txt(parts[0], 836, 196, 153, 33, 27); txt(parts[1], 836, 225, 153, 33, 27); } else txt(nm, 836, 212, 153, 33, 27);
-      txt('类型', 721, 270, 40, 24, 18, 'left', '#8a3a22'); txt(f.type, 761, 270, 72, 24, 18); txt('目标', 844, 270, 40, 24, 18, 'left', '#8a3a22'); txt(f.target, 884, 270, 103, 24, 18);
+      txt('类型', 719, 270, 49, 24, 18, 'left', '#8a3a22'); txt(f.type, 771, 270, 62, 24, 18); txt('目标', 838, 270, 49, 24, 18, 'left', '#8a3a22'); txt(f.target, 890, 270, 103, 24, 18);
       txt(f.enemy ? '威力' : '效果', 733, 324, 100, 22, 19, 'center'); txt(f.power, 721, 347, 125, 35, 29, 'center');
       txt(P.ally==='luochen'&&/^(昼|夜)/.test(f.cost)?'轮转':'消耗', 871, 324, 100, 22, 19, 'center'); txt(f.cost, 860, 347, 126, 35, 28, 'center');
       txt('招式说明', 725, 414, 240, 25, 23);

@@ -7,7 +7,7 @@
   if (!TOUCH) return;
   const C = { x: 150, y: H - 160 }, R = 92, KR = 40;   // 逻辑坐标（1280×720）
   let pid = null, kx = 0, ky = 0, shown = 0, act = 0;
-  const free = () => typeof S !== 'undefined' && S.hud && S.scene === drawMap && !battle && !dialog && !choice && !sysPanel && world && world.map && !world.locked && !window.CINE_PAUSE;
+  const free = () => typeof S !== 'undefined' && S.hud && S.scene === drawMap && !battle && !dialog && !choice && !sysPanel && world && world.map && !world.locked && !window.CINE_PAUSE && !(window.MM_API && MM_API.MM.big);
   const toL = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
   const C0 = { x: C.x, y: C.y }; let sec = -1;   // R535（测试版）：浮动圆心 + 八向吸附用
   const FEEL = () => !!(window.R535 && R535.on);

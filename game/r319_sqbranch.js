@@ -18,7 +18,7 @@
     const c = await choose('关键抉择 —— ' + (why || '这一步选错，案子可能就办砸了'), ['先存个档再选', '我想好了，直接选']);
     if (c !== 0) return true;
     const k = await choose('存到哪个档？（存档会覆盖原来的）', [slotInfo(1), slotInfo(2), slotInfo(3), '不存了']);
-    if (k <= 2) { let ok = false; try { ok = window.saveGame && saveGame(String(k + 1)); } catch (e) {} if (!ok) { try { toast('这一刻存不了档——先回地图上存，再来找我', 2400); } catch (e) {} return false; } }
+    if (k <= 2) { let ok = false; try { ok = window.saveGame && saveGame(String(k + 1)); } catch (e) {} if (!ok) { try { if (!window.GX_SAVE_FULL) toast('这一刻存不了档——先回地图上存，再来找我', 2400); } catch (e) {} return false; } }
     return true; }
 
   // lines：失败时演的收尾；title：「xx结局」；redo：重做找谁；clear(f)：清这条支线自己的记号

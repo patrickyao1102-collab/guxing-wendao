@@ -267,7 +267,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
     const RZ = R2.on(); window.R202_TREE = RZ;
     // 星图剑谱底
     if (RZ) { R2.D('panel_star_fixed', TA.x, TA.y, TA.w, TA.h); if (T.title === '功法双修') R2.D('title_gfsx', TA.x + 14, TA.y + 8, 142, 42); else { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `30px ${BRUSH}`; textOutline(T.title, TA.x + 18, TA.y + 28, '#FFF2D0', 'rgba(20,40,42,.8)', 4); }
-      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `600 13px ${FONT}`; ctx.fillStyle = '#FFF2D0'; ctx.fillText(memberInfo(who).name + ' · ' + (window.GX_LV10 ? memberInfo(who).lv + ' 级 · ' : '') + (memberInfo(who).realm || ''), TA.x + 20, TA.y + 56); } else { const k8bg = !!K8_ST()?.draw('skill_wood', TA.x, TA.y, TA.w, TA.h); if (!k8bg) {
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `600 13px ${FONT}`; ctx.fillStyle = '#FFF2D0'; ctx.fillText(window.GX_LV10 ? memberInfo(who).lv + ' 级' : '', TA.x + 20, TA.y + 58); ctx.fillText(memberInfo(who).realm || '', TA.x + 20, TA.y + 82); } else { const k8bg = !!K8_ST()?.draw('skill_wood', TA.x, TA.y, TA.w, TA.h); if (!k8bg) {
     ctx.save(); roundRect(TA.x, TA.y, TA.w, TA.h, 12); const bg = ctx.createLinearGradient(0, TA.y, 0, TA.y + TA.h); bg.addColorStop(0, J('#18213a')); bg.addColorStop(1, J('#0b0f1d')); ctx.fillStyle = bg; ctx.fill(); ctx.clip();
     if (!stars) { stars = []; let s = 7; const R = () => (s = (s * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < 90; i++) stars.push([R(), R(), R()]); }
     for (const [u, v, w] of stars) { ctx.globalAlpha = .25 + .5 * w * (.6 + .4 * Math.sin(t * 1.5 + w * 20)); ctx.fillStyle = J('#cfe0ff'); ctx.fillRect(TA.x + u * TA.w, TA.y + v * TA.h, 1 + w * 1.6, 1 + w * 1.6); }
@@ -275,7 +275,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
     ctx.restore();
     roundRect(TA.x, TA.y, TA.w, TA.h, 12); ctx.lineWidth = 1.5; ctx.strokeStyle = J('rgba(232,194,122,.55)'); ctx.stroke(); }
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `30px ${BRUSH}`; textOutline(T.title, TA.x + 18, TA.y + 28, J('#f6dfa6'), J('#120a04'), 4);
-    ctx.font = `600 13px ${FONT}`; ctx.fillStyle = J('rgba(214,196,150,.8)'); ctx.fillText(memberInfo(who).name + ' · ' + (window.GX_LV10 ? memberInfo(who).lv + ' 级 · ' : '') + (memberInfo(who).realm || ''), TA.x + 20, TA.y + 56); }
+    ctx.font = `600 13px ${FONT}`; ctx.fillStyle = J('rgba(214,196,150,.8)'); ctx.fillText(window.GX_LV10 ? memberInfo(who).lv + ' 级' : '', TA.x + 20, TA.y + 58); ctx.fillText(memberInfo(who).realm || '', TA.x + 20, TA.y + 82); }
     // 连线
     const ult = G.nodes.find(o => o.col < 0), byCol = {};
     for (const o of G.nodes) if (o.col >= 0) (byCol[o.col] = byCol[o.col] || []).push(o);

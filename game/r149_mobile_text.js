@@ -10,10 +10,11 @@
   upd(); window.addEventListener('resize', () => setTimeout(upd, 0));
   // 作者 11-07：手机上看功法栏（技能页）字太小 → 技能页里小字再放大一档（最多 1.55 倍、上限 21 号）
   const skillTab = () => { try { return k > 1 && S.menu && typeof MTABS !== 'undefined' && MTABS[S.menu.tab] === '技能'; } catch (e) { return false; } };
+  const FLOOR = () => Math.min(20, Math.ceil(10.05 / SCALE * 10) / 10);   // fix1222f：手机上最小也有 10 像素
   const boost = f => {
     if (k === 1) return f; const st = skillTab(), C = st ? cache2 : cache; let r = C.get(f); if (r !== undefined) return r;
     const kk = st ? Math.min(1.55, k * 1.22) : k, cap = st ? 21 : 20;
-    r = f.replace(/(\d+(?:\.\d+)?)px/, (m, n) => { n = +n; return n >= 10 && n <= 18 ? Math.min(cap, Math.round(n * kk * 10) / 10) + 'px' : m; });
+    r = f.replace(/(\d+(?:\.\d+)?)px/, (m, n) => { n = +n; return n >= 10 && n <= 18 ? Math.max(FLOOR(), Math.min(cap, Math.round(n * kk * 10) / 10)) + 'px' : m; });
     if (C.size > 800) C.clear(); C.set(f, r); return r;
   };
   Object.defineProperty(C, 'font', { configurable: true, enumerable: d.enumerable, get: d.get,

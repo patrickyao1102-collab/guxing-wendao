@@ -128,7 +128,7 @@
       if (tid) { ctx.drawImage(A.magnifier, x + 141, y + 133, 68, 68); if (!gear && a >= 1) MY.hits.push({ id: tid, r: rowR, n: parseInt(String(it.count || '').replace(/[^\d]/g, '')) || 1 }); }
       const desc = gear ? GEAR_TIP.brief(gid) + '　点开看详情' : it.desc ? String(it.desc) : '';
       ctx.fillStyle = '#FFEBBF'; ctx.fillText(ell(it.name, maxN), x + 260, y + (desc ? 82 : 101));
-      if (desc) { ctx.font = `500 28px ${FONT}`; ctx.fillStyle = 'rgba(225,203,176,.92)'; ctx.fillText(ell(desc, 742 - 260), x + 262, y + 142); }
+      if (desc) { ctx.font = `500 ${GX_TOUCH && SCALE < .75 ? Math.max(28, Math.min(38, 10.05 / SCALE / sc)) : 28}px ${FONT}`; ctx.fillStyle = 'rgba(225,203,176,.92)'; ctx.fillText(ell(desc, 742 - 260), x + 262, y + 142); }
       ctx.restore();
     });
     const bx = 236, by = bottomY + 40, pressed = t > .6 && input && input.down;

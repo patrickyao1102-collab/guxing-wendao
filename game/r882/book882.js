@@ -51,7 +51,7 @@ function hline(k,x,y,w){
 const KAI='"GuxingWKB","R201WK",'+(typeof FONT==='string'?FONT:'serif');
 const TEXT={primary:'#2c1907',normal:'#f2d391',pressed:'#e8c47c',disabled:'#9a8a72'};
 function label(t,x,y,z,col,w){
- const c=C();c.save();c.font='600 '+z+'px '+KAI;c.textAlign='center';c.textBaseline='middle';
+ const c=C();if(c===ctx&&GX_TOUCH&&SCALE<.75)z=Math.max(z,10.05/SCALE/(c.getTransform().a*W/cv.width));c.save();c.font='600 '+z+'px '+KAI;c.textAlign='center';c.textBaseline='middle';
  c.fillStyle=col;if(col!==TEXT.primary){c.shadowColor='#0a0300';c.shadowOffsetY=1;c.shadowBlur=2}
  c.fillText(String(t),x,y+1,w);c.restore()
 }

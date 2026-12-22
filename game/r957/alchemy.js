@@ -249,14 +249,14 @@
   function drawList() { D('panel_well_9', 40, 112, 360, 576); T('丹　方', 60, 138, 22, C.gold2, BR(), 400);
     T('已参悟 ' + RECIPES.filter(known).length + ' / ' + RECIPES.length, 384, 138, 15, C.sub, KAI(), 600, 'right');
     U.lp = Math.max(0, Math.min(U.lp || 0, lpages() - 1));
-    if (lpages() > 1) { center('‹ 上页', LPREV.x + LPREV.w / 2, LPREV.y + LPREV.h / 2, 18, U.lp > 0 ? C.gold2 : C.dim); center('下页 ›', LNEXT.x + LNEXT.w / 2, LNEXT.y + LNEXT.h / 2, 18, U.lp < lpages() - 1 ? C.gold2 : C.dim); center((U.lp + 1) + ' / ' + lpages(), 220, LPREV.y + LPREV.h / 2, 16, C.sub, NUM()); }
+    if (lpages() > 1) { if (R386_KIT.hit) { R386_KIT.hit.reg(LPREV); R386_KIT.hit.reg(LNEXT); } center('‹ 上页', LPREV.x + LPREV.w / 2, LPREV.y + LPREV.h / 2, 18, U.lp > 0 ? C.gold2 : C.dim); center('下页 ›', LNEXT.x + LNEXT.w / 2, LNEXT.y + LNEXT.h / 2, 18, U.lp < lpages() - 1 ? C.gold2 : C.dim); center((U.lp + 1) + ' / ' + lpages(), 220, LPREV.y + LPREV.h / 2, 16, C.sub, NUM()); }
     pageRecipes().forEach((r, i) => { const c = cardR(i), k = known(r), sel = U.rid === r.id; D(sel ? 'card_s_9' : k ? 'card_n_9' : 'card_d_9', c.x, c.y, c.w, c.h);
       if (k) { itemIcon(r.pill, c.x + 32, c.y + c.h / 2, 21); T(ITEM_DB[r.pill].name, c.x + 64, c.y + 20, 19, sel ? C.gold2 : C.text, KAI(), 700);
         const can = r.main.every(id => cnt(id) >= r.main.filter(x => x === id).length);
         T(can ? '药材齐了' : '缺药', c.x + c.w - 14, c.y + 20, 14, can ? C.green : C.red, KAI(), 600, 'right');
         T('引子 · ' + WXN[r.yin] + '　　有 ' + cnt(r.pill) + ' 颗', c.x + 64, c.y + 42, 14, C.sub, KAI(), 500); }
       else { ctx.save(); ctx.globalAlpha *= .5; itemIcon(r.fang, c.x + 32, c.y + c.h / 2, 21); ctx.restore(); T('？？？', c.x + 64, c.y + 20, 19, C.dim, KAI(), 700);
-        T(cnt(r.fang) ? '行囊里有这张丹方，点「使用」参悟' : '丹方：' + r.src, c.x + 64, c.y + 42, 13, C.dim, KAI(), 500); } }); }
+        ctx.font = `500 13px ${KAI()}`; T(R386_KIT.fit(cnt(r.fang) ? '行囊里有，点「使用」参悟' : r.src, c.w - 74), c.x + 64, c.y + 42, 13, C.sub, KAI(), 500); } }); }
   function drawBoard(now) { const r = RB(U.rid);
     if (U.phase === 'result' && U.res) { drawResult(now); return; }
     try { if (art.complete && art.naturalWidth) ctx.drawImage(art, CX - BD / 2, CY - BD / 2, BD, BD); } catch (e) {}
@@ -286,7 +286,7 @@
     if (!list.length) { center('行囊里没有药材', STRIP.x + STRIP.w / 2, STRIP.y + STRIP.h / 2, 16, C.sub); return; }
     list.slice(U.hp * PER, U.hp * PER + PER).forEach((id, i) => { const c = stripR(i), on = U.pick === id; D(on ? 'item_slot_s' : 'item_slot_n', c.x, c.y, c.w, c.h); itemIcon(id, c.x + c.w / 2, c.y + 22, 15);
       T(String(avail(id)), c.x + c.w - 4, c.y + c.h - 10, 13, avail(id) > 0 ? C.text : C.red, NUM(), 600, 'right'); T(WXN[HWX[id]], c.x + 6, c.y + 9, 12, WXC[HWX[id]], KAI(), 700); });
-    if (pages > 1) { center('‹', SPREV.x + SPREV.w / 2, SPREV.y + SPREV.h / 2, 30, U.hp > 0 ? C.gold2 : C.dim); center('›', SNEXT.x + SNEXT.w / 2, SNEXT.y + SNEXT.h / 2, 30, U.hp < pages - 1 ? C.gold2 : C.dim); }
+    if (pages > 1) { if (R386_KIT.hit) { R386_KIT.hit.reg(SPREV); R386_KIT.hit.reg(SNEXT); } center('‹', SPREV.x + SPREV.w / 2, SPREV.y + SPREV.h / 2, 30, U.hp > 0 ? C.gold2 : C.dim); center('›', SNEXT.x + SNEXT.w / 2, SNEXT.y + SNEXT.h / 2, 30, U.hp < pages - 1 ? C.gold2 : C.dim); }
     if (U.pick) center('已拿起「' + ITEM_DB[U.pick].name + '」，点星位放下', STRIP.x + STRIP.w / 2, STRIP.y - 8, 14, C.gold2); }
   // 火候：三回，指针来回走，点在金区＝好。（UI 条，不是技能特效）
   const FIRE = ['文　火', '武　火', '收　丹'], ZW = [.30, .24, .18];
@@ -333,7 +333,7 @@
     U.res = { ok, pill: a.r.pill, n: a.n, hits, p, lianzhu: a.lianzhu }; U.phase = 'result'; U.slots = Array(7).fill(null); U.pick = null; U.say = ''; U.fire = null; }
 
   try { S.overlay.push({ draw() { try { draw(); } catch (e) { console.warn('R957', e); try { ctx.restore(); } catch (e2) {} } } }); } catch (e) {}
-  try { cv.addEventListener('pointerdown', e => { if (!U.open) return; e.stopImmediatePropagation(); e.preventDefault(); U.taps.push(toLogical(e)); try { input.tapped = null; } catch (e2) {} }, true); } catch (e) {}
+  try { cv.addEventListener('pointerdown', e => { if (!U.open) return; e.stopImmediatePropagation(); e.preventDefault(); U.taps.push(R386_KIT.hit ? R386_KIT.hit.snap(toLogical(e)) : toLogical(e)); try { input.tapped = null; } catch (e2) {} }, true); } catch (e) {}
   async function open() { if (U.open || (typeof battle !== 'undefined' && battle)) return; kitLoad(); artLoad();
     const got = autoLearn(); const lock0 = world.locked, hud0 = S.hud; S.hud = false; world.locked = true; world.path = null; if (world.player) world.player.moving = false;
     Object.assign(U, { open: true, taps: [], phase: 'board', fire: null, res: null, pick: null, say: got.length ? '参悟了行囊里的丹方：' + got.join('、') : '', t0: performance.now(), slots: Array(7).fill(null) });

@@ -257,7 +257,7 @@
       const want=m===2?R847.sets[u.guide]:null;
       if(m===2){
         // 作者 12-22：八卦去掉阴阳和对宫调和——只看五行合了几格（合得越多成色越好）
-        center(a.ok?'放料已足 · 开炉看卦象':'至少放 6 份材料 · 放核心料有机会出套装，配料越好越稳',614,16,a.ok?'#7dffb0':C.gold2);
+        center(a.ok?'放料已足 · 开炉看卦象':'至少 6 份料 · 放核心料可出套装，配料越好越稳',614,16,a.ok?'#7dffb0':C.gold2);
       }else{
         const sp=[0,1,2,3].filter(ok).length,hd=[4,5,6].filter(ok).length;
         center(sp===4&&hd===3?'七星连珠！':'斗勺 '+sp+' / 4（定白字）　·　斗柄 '+hd+' / 3（定词条）',614,16,sp===4&&hd===3?'#ffe08a':hit?'#7dffb0':C.sub);
@@ -265,7 +265,7 @@
       for(let i=0;i<methods[m].n;i++){
         const [x,y]=seat(m,i),v=u.slots[i],on=u.target===i||hot===i,good=ok(i);
         const color=good?'#62f09a':on?C.gold2:m===1&&i===0?'#f1c582':v?'#99d7c2':'#7193ab';
-        ctx.shadowColor=color;ctx.shadowBlur=good?18:on?15:5;
+        R386_KIT.hit&&R386_KIT.hit.reg({x:x-36,y:y-36,w:72,h:72},1);ctx.shadowColor=color;ctx.shadowBlur=good?18:on?15:5;
         const rr=(m===1?72:81)*BS;if(good||on||v)circle(x,y,rr+1,color);ctx.shadowBlur=0;   // 槽是底图画的，这里只描一圈光
         if(v){itemIcon(v.id,x,y,23);if(elOf(v))WX5.emblem(elOf(v),x+20,y-20,11,1);
           if(good){ctx.save();ctx.shadowColor='#62f09a';ctx.shadowBlur=8;center('合',y+17,15,'#7dffb0',x+21);ctx.restore();}}
@@ -288,14 +288,14 @@
     if(m)tutDraw(cap);
   }
   const tint=q=>q==='阳'?'#ffd481':'#96d8ff';
-  function report(s,y){
+  function report(s,y,dy=35){
     const st=R847.state(s);
     center(s.owner+' · '+s.name+'套'+(s.tag?'（'+s.tag+'）':''),y,23,C.gold2,1054);
     center('集齐 '+st.owned+'/5　·　穿戴 '+st.worn+'/5',y+34,17,C.text,1054);
     s.fx.forEach(([text],i)=>{
       const n=R847.levels[i],on=st.worn>=n;
-      T(n+'件',905,y+75+35*i,16,on?C.green:C.gold2,KAI(),700);
-      T(text,950,y+75+35*i,15,on?C.green:C.sub,KAI(),600);
+      T(n+'件',905,y+(dy<35?68:75)+dy*i,16,on?C.green:C.gold2,KAI(),700);
+      T(text,950,y+(dy<35?68:75)+dy*i,15,on?C.green:C.sub,KAI(),600);
     });
   }
   function panel(a){
@@ -338,9 +338,9 @@
       for(let i=0;i<5;i++)R847.tile(s,i,932+i*61,396,25);
       // 作者 12-21：图鉴写明要放什么料。五行对上、阴阳纹样摆得越贴，越容易出这一套。
       // 作者 12-22：每套只公开一张中性配方（刚柔各半、五行匀开）；别的配方玩家自己摸
-      center('配方：'+ITEM_DB[s.core].name+'×2（'+R847.coreSrc(s)+'）',441,14,C.gold2,x);
-      center(recipe(s,u.part).map(id=>ITEM_DB[id].name).join('、'),461,13,C.text,x);
-      report(s,490);
+      center('配方：'+ITEM_DB[s.core].name+'×2（'+R847.coreSrc(s)+'）',437,14,C.gold2,x);
+      {const nm=recipe(s,u.part).map(id=>ITEM_DB[id].name);center(nm.slice(0,3).join('、')+(nm.length>3?'、':''),457,13,C.text,x);center(nm.slice(3).join('、'),476,13,C.text,x);}   // fix1222f：配方折两行
+      report(s,500,29);
       center('他料亦可合成 · '+(a.ok?'本炉共收 '+a.fee:'每炉收 '+((CR.FEE[1]||800)+600)+'～'+((CR.FEE[3]||800)+600))+' 灵石',657,14,C.sub,x);
     }
   }

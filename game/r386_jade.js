@@ -31,11 +31,20 @@
   let kitStarted = 0, kitOk = 0;
   function kitLoad() { const now = performance.now(); if (kitStarted && now - kitStarted < 12000) return; kitStarted = now; for (const n of NEED) { if (KIT[n]) continue; const im = new Image(); im.onload = () => { if (!KIT[n]) { KIT[n] = im; kitOk++; } }; im.src = 'r209/' + n + '.webp'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} } }
   const kitReady = () => kitOk >= NEED.length;
-  function D(n, x, y, w, h) { const im = KIT[n]; if (!im) return; const e = NINE[n]; if (!e) { ctx.drawImage(im, x, y, w, h); return; }
+  // ---------- fix1222f：小按钮的可点范围放大到手机上约 40 像素见方，画面不变 ----------
+  // 每一帧画按钮时登记位置；手指点在空处、离某个小按钮很近时，算点中最近的那个。直接点在别的按钮 / 卡片上的照旧。
+  const HIT = { L: [], clear() { HIT.L.length = 0; },
+    reg(r, solid) { const M = ctx.getTransform(), k = cv.width / W; HIT.L.push({ x: (M.a * r.x + M.e) / k, y: (M.d * r.y + M.f) / k, w: r.w * M.a / k, h: r.h * M.d / k, solid }); },
+    snap(p) { try { if (!GX_TOUCH || !HIT.L.length) return p; const Z = Math.min(90, 40 / SCALE); if (HIT.L.some(b => inR(p, b))) return p;
+        let best = null, bd = 1e9; for (const b of HIT.L) { if (b.solid) continue; const dx = Math.max(b.x - p.x, 0, p.x - b.x - b.w), dy = Math.max(b.y - p.y, 0, p.y - b.y - b.h); if (dx > Math.max(0, (Z - b.w) / 2) || dy > Math.max(0, (Z - b.h) / 2)) continue; const d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = b; } }
+        return best ? Object.assign({}, p, { x: Math.max(best.x + 2, Math.min(best.x + best.w - 2, p.x)), y: Math.max(best.y + 2, Math.min(best.y + best.h - 2, p.y)) }) : p; } catch (e) { return p; } } };
+  if (typeof frameInner === 'function') frameInner = (o => function () { HIT.clear(); return o.apply(this, arguments); })(frameInner);
+  function D(n, x, y, w, h) { if (/^(button_|category_|close_|tab_)/.test(n)) HIT.reg({ x, y, w, h }); else if (/^(card_|item_slot_)/.test(n)) HIT.reg({ x, y, w, h }, 1);
+    const im = KIT[n]; if (!im) return; const e = NINE[n]; if (!e) { ctx.drawImage(im, x, y, w, h); return; }
     let [l, t, r, b] = e; const sw = im.width, sh = im.height, sl = l * 2, st2 = t * 2, sr = r * 2, sb = b * 2; if (l + r > w) { const k = w / (l + r); l *= k; r *= k; } if (t + b > h) { const k = h / (t + b); t *= k; b *= k; }
     const SX = [0, sl, sw - sr, sw], SY = [0, st2, sh - sb, sh], DX = [x, x + l, x + w - r, x + w], DY = [y, y + t, y + h - b, y + h];
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const a = SX[i + 1] - SX[i], bb = SY[j + 1] - SY[j], c = DX[i + 1] - DX[i], d = DY[j + 1] - DY[j]; if (a > 0 && bb > 0 && c > 0 && d > 0) ctx.drawImage(im, SX[i], SY[j], a, bb, DX[i], DY[j], c, d); } }
-  window.R386_KIT = { KIT, D, T, C, BR, KAI, NUM, fit, wrap, kitLoad, kitReady, inR };   // 今天别的面板（装备、剑炉）也用这一套件
+  window.R386_KIT = { hit: HIT, KIT, D, T, C, BR, KAI, NUM, fit, wrap, kitLoad, kitReady, inR };   // 今天别的面板（装备、剑炉）也用这一套件
   // Codex R383 的图标（到了就用）
   const ART = {}; function art(n) { let a = ART[n]; if (!a) { a = ART[n] = { im: new Image(), ok: false }; a.im.onload = () => { a.ok = true; }; a.im.src = 'r383/' + n + '.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(a.im); } catch (e) {} } return a.ok ? a.im : null; }
   function icon(it, cx, cy, size) {
@@ -123,7 +132,7 @@
   // 12-20 作者定：整体换成 Codex R878c 乌木版 A「侧栏卷轴」（01～04_A 四张效果图）。框、页签、行、卷轴、按钮、兑换确认框都是从那四张图里裁切 / 重组的
   //   （r1220yp/，去掉图上写死的字，字由代码写）；功能照旧：星辰点、各层开放条件、限量、已兑、经验宝石、翻页。商品图标沿用游戏里原有的。
   const UI = { open: false, t0: 0, taps: [], say: '', sayT: 0 };
-  try { cv.addEventListener('pointerdown', e => { if (!UI.open) return; UI.taps.push(toLogical(e)); e.stopImmediatePropagation(); e.preventDefault(); }, true); } catch (e) {}
+  try { cv.addEventListener('pointerdown', e => { if (!UI.open) return; UI.taps.push(HIT.snap(toLogical(e))); e.stopImmediatePropagation(); e.preventDefault(); }, true); } catch (e) {}
   const QUIPS = ['有事说事。本神仙很忙的。', '盯着本神仙看什么？任务做了吗。', '点数是拿来花的，攒着又不下崽。', '想变强？榜上的事迹挨个做，别挑三拣四。', '宝库里的东西都是好东西——就看你够不够格。'];
   const speak = s => { UI.say = s; UI.sayT = performance.now(); };
   const E = { title: '#F3D99B', text: '#EADCC0', sub: '#B9A47E', dim: '#7C6E5A', price: '#F2D69C', green: '#AEDB92', red: '#E58C72', dark: '#3A2412' };
@@ -135,7 +144,7 @@
   const K15 = 1 / 1.5;   // 件是按效果图 1920×1080 切的，游戏画面 1280×720
   function P(n, x, y, w, h) { const im = YP[n]; if (im) ctx.drawImage(im, x, y, w == null ? im.width * K15 : w, h == null ? im.height * K15 : h); }
   const NN = { row_n: [40, 0, 40, 0], row_s: [40, 0, 40, 0], badge: [24, 0, 24, 0], bar_f: [26, 0, 26, 0], bar_e: [26, 0, 26, 0], btn_g: [42, 0, 42, 0], btn_big: [52, 0, 52, 0], btn_d: [46, 0, 46, 0], btn_c: [46, 0, 46, 0], tab_n: [38, 0, 38, 0], tab_s: [38, 0, 38, 0], box_n: [30, 30, 30, 30], box_s: [30, 30, 30, 30], tabline: [12, 0, 12, 0] };
-  function N(n, x, y, w, h) { const im = YP[n]; if (!im) return; const e = NN[n]; if (!e) { ctx.drawImage(im, x, y, w, h); return; }
+  function N(n, x, y, w, h) { if (/^(btn_|tab_[ns])/.test(n)) HIT.reg({ x, y, w, h }); else if (/^(row_|box_)/.test(n)) HIT.reg({ x, y, w, h }, 1); const im = YP[n]; if (!im) return; const e = NN[n]; if (!e) { ctx.drawImage(im, x, y, w, h); return; }
     const [l, t, r, b] = e; let dl = l * K15, dt = t * K15, dr = r * K15, db = b * K15; if (dl + dr > w) { const k = w / (dl + dr); dl *= k; dr *= k; } if (dt + db > h) { const k = h / (dt + db); dt *= k; db *= k; }
     const sw = im.width, sh = im.height, SX = [0, l, sw - r, sw], SY = [0, t, sh - b, sh], DX = [x, x + dl, x + w - dr, x + w], DY = [y, y + dt, y + h - db, y + h];
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const a = SX[i + 1] - SX[i], bb = SY[j + 1] - SY[j], c = DX[i + 1] - DX[i], d = DY[j + 1] - DY[j]; if (a > 0 && bb > 0 && c > 0 && d > 0) ctx.drawImage(im, SX[i], SY[j], a, bb, DX[i], DY[j], c, d); } }
@@ -242,7 +251,7 @@
   function drawConfirm() { if (!cfm) return; const it = cfm.it, pts = S.hero.points || 0;
     ctx.fillStyle = 'rgba(6,3,2,.62)'; ctx.fillRect(0, 0, W, H); P('modal', MOD.x, MOD.y, MOD.w, MOD.h);
     icon(it, 453, 279, 72);
-    const nm = cfm.el ? WX5.WX[cfm.el].n + '纹' : it.name; ctx.font = `400 28px ${BR()}`; const nw = Math.min(200, ctx.measureText(nm).width); T(fit(nm, 200), 543, 231, 28, E.title, BR(), 400);
+    HIT.clear(); HIT.reg(M_NO); HIT.reg(M_OK); const nm = cfm.el ? WX5.WX[cfm.el].n + '纹' : it.name; ctx.font = `400 28px ${BR()}`; const nw = Math.min(200, ctx.measureText(nm).width); T(fit(nm, 200), 543, 231, 28, E.title, BR(), 400);
     badge(543 + nw + 14, 214, cfm.el ? '星痕剑' : it.tag, 34); T('× 1', 885, 232, 20, E.text, NUM(), 600, 'right');
     const d = cfm.el ? '给星痕剑点亮一道「' + XW.find(x => x[0] === cfm.el)[1] + '」。亮了以后，战斗里轮到叶孤星时，点剑旁那枚星纹就能换成这一性。' : it.desc, z = fitWrap(d, 342, 3);
     wrapT(d, 543, 265, 342, z, z + 9, 3, E.text);
@@ -289,7 +298,7 @@
     if (TASKS.some(tClaimable)) { ctx.beginPath(); ctx.arc(184, 150, 7, 0, 7); ctx.fillStyle = '#d9483a'; ctx.fill(); ctx.strokeStyle = '#fff2d0'; ctx.lineWidth = 1.5; ctx.stroke(); }
     if (!tabOn(2)) { ctx.fillStyle = 'rgba(10,6,4,.6)'; ctx.fillRect(SIDE[2].x, SIDE[2].y, SIDE[2].w, SIDE[2].h); }
     if (tab === 0) drawTasks(now); else if (tab === 1) drawShop(now); else if (tab === 2) { try { drawTrial({ D: DX_, T, KIT, C, BR, KAI, NUM, wrap, btn, art, speak }); } catch (e) { console.warn('R384 draw', e); } }
-    drawSay(now);
+    HIT.reg(CLOSE); SIDE.forEach(r => HIT.reg(r)); drawSay(now);
     if (flash) { const k = (now - flash.t0) / 1100; if (k >= 1) flash = null; else { ctx.save(); ctx.globalAlpha = a * (k < .7 ? 1 : (1 - k) / .3); T((flash.n > 0 ? '+' : '') + flash.n, 1130, 84 - k * 26, 26, flash.n > 0 ? E.green : E.red, NUM(), 700, 'center'); ctx.restore(); } }
     drawConfirm();
     ctx.restore(); }

@@ -163,15 +163,29 @@
     return true;
   }
 
+  // fix1222g（12-22）：同一招只弹一次；剑典教学那一夜（连升三级会把天璇、追魂一起塞进 learnQ）由剧情教到哪招弹哪招；
+  //   补技能（跳级 / 老档 / 前置练成）最多一张窗，60 秒内再补的、超过 4 招的改成一行提示；战斗里不弹，回到地图再说。
+  const SEEN = () => { const f = (S.flags = S.flags || {}); return f.wuSeen || (f.wuSeen = {}); };
+  const sk = (name, who) => (who || '叶孤星') + ':' + spaced(name).split('·').pop();
+  let lastPop = -1e9;
+
   // 单招领悟（剧情面板、技能栏参悟等都走 SKWIN.learn）——包在最外层；图没下完就照旧走 F875
   if (window.SKWIN) { const L0 = SKWIN.learn;
-    SKWIN.learn = function (o = {}) { const self = this, a = arguments; if (!ready()) return L0.apply(self, a);
+    SKWIN.learn = function (o = {}) { const self = this, a = arguments; const id = o.name ? sk(o.name, whoOf(o.note)) : ''; if (id && SEEN()[id]) return Promise.resolve(true); if (id) SEEN()[id] = 1; if (!ready()) return L0.apply(self, a);
       return learnMany([{ k: o.k, name: o.name, desc: o.desc, meta: o.meta }], whoOf(o.note)).then(ok => ok ? true : L0.apply(self, a)); }; }
   // 升级后领悟剑诀（learnQ）：一次领悟几招就一张窗里排几招
   if (typeof showLearns === 'function') showLearns = (orig => async function () {
-    const h = S.hero; if (!h || !h.learnQ || !h.learnQ.length || !(await waitReady())) return orig.apply(this, arguments);
-    const list = []; while (h.learnQ.length) { const k = h.learnQ.shift(), s = SKILL_DB[k]; if (s) list.push({ k, name: s.name, desc: s.desc }); }
-    await learnMany(list, '叶孤星');
+    const h = S.hero; if (!h || !h.learnQ || !h.learnQ.length) return orig.apply(this, arguments);
+    const f = S.flags || {}, teach = !!(f.res_ch1 && !f.res_trained), Q = h.learnQ;
+    for (let i = Q.length - 1; i >= 0; i--) { const s = SKILL_DB[Q[i]]; if (!s || SEEN()[sk(s.name)] || Q.indexOf(Q[i]) !== i || (teach && (Q[i] === 'pojun' || Q[i] === 'tanlang'))) Q.splice(i, 1); }
+    if (!Q.length) return;
+    if (!(await waitReady())) return orig.apply(this, arguments);
+    if (typeof battle !== 'undefined' && battle) return;   // 等的这一会儿开打了：留在 learnQ 里，回到地图再弹
+    const list = []; while (h.learnQ.length) { const k = h.learnQ.shift(), s = SKILL_DB[k]; if (s) { list.push({ k, name: s.name, desc: s.desc }); SEEN()[sk(s.name)] = 1; } }
+    if (!list.length) return;
+    if (performance.now() - lastPop < 60000) { toast(list.length === 1 ? '领悟：' + spaced(list[0].name) : '又领悟 ' + list.length + ' 招 · 见问道录', 2600); return; }
+    const more = list.length - 4; await learnMany(list.slice(-4), '叶孤星'); lastPop = performance.now();
+    if (more > 0) toast('另有 ' + more + ' 招已学会 · 见问道录', 2600);
   })(showLearns);
 
   window.WU1219 = {

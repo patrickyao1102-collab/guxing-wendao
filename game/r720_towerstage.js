@@ -243,13 +243,13 @@
   // 旧图层：演出接管期间不画（旧静图）；塔梯在镇光之前压住；断戟在「已镇」以后一直插在台前
   drawBaked = (orig => function (o) { try { if (o && typeof o.uid === 'string') { const [n, C] = cfgByMap(world.mapName);
         if (C && C.post6 && /_emperor$/.test(o.uid)) { if (STG.on && STG.n === n && STG.yvan != null) { const a = 1 - sm(seg(STG.t, STG.yvan, STG.yvan + 2.4)); if (a <= .01) return; ctx.save(); ctx.globalAlpha *= a; try { orig.apply(this, arguments); } finally { ctx.restore(); } return; }
-          if (!STG.on && FS(C)._postSeen) return; }   // 12-12：六层战后他化光散去，御座空了
+          if (!STG.on && FS(C)._postSeen && !(window.R968 && R968.back(n))) return; }   // 12-12：六层战后他化光散去，御座空了
         if (C) { if (C.hide && C.hide.test(o.uid)) return;   // 首领站像一律由本文件画（演出外也是：见下面 idleLayer）
           if (C.reveal && C.reveal.uid.test(o.uid) && STG.on && STG.n === n) return; } } } catch (e) {} return orig.apply(this, arguments); })(drawBaked);
   // 演出外：地图上照常站着的首领（没见过 = 背身覆霜；见过 = 正面）、已镇以后台前的断戟
   const idleLayer = { draw() { try { if (STG.on) return; const [n, C] = cfgByMap(world && world.mapName); if (!C || !C.look || !world.cam || (typeof battle !== 'undefined' && battle)) return; const F = FS(C), zm = VZ(), cam = world.cam;
       ctx.save(); ctx.translate(-cam.x * zm, -cam.y * zm); ctx.scale(zm, zm);
-      if (F.bossWon || F._postSeen) { if (C.relic) drawHalberd(ctx, C.relic.at[0], C.relic.at[1], 1); }
+      if ((F.bossWon || F._postSeen) && !(window.R968 && R968.back(n))) { /* R968：四小时后归来，照旧站在台上 */ if (C.relic) drawHalberd(ctx, C.relic.at[0], C.relic.at[1], 1); }
       else { const [fx, fy] = C.foot, t = now(); frLoad(n); ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(fx, fy - 2, 34, 9, 0, 0, 7); ctx.fill(); ctx.restore();
         const real = FR[n] && FR[n].ok;
         if (!F._stageSeen) { if (real && frReady(n, 'back_idle')) frDraw(n, 'back_idle', Math.floor(t * 24) % FR[n].j.clips.back_idle.n, C); else phDraw(n, 'back', 1, { frost: 1 }); }

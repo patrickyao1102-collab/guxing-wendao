@@ -54,6 +54,9 @@
     const id = g.__r718, m = D.maps[id]; if (!m) return o.apply(this, arguments);
     const vw = W / VZ(), vh = H / VZ(), x0 = cam.x, y0 = cam.y, x1 = x0 + vw, y1 = y0 + vh;
     let miss = false;
+    // fix1222d：镜头缩放后块边落在半像素上，两块之间会透出底下的黑，看着是一条细线 → 先垫一层同图的小预览，再画高清块
+    { const k = g.width / m.baked.w, l = Math.max(0, x0 - 2), t = Math.max(0, y0 - 2), r = Math.min(m.baked.w, x1 + 2), b = Math.min(m.baked.h, y1 + 2);
+      if (r > l && b > t) ctx.drawImage(g, l * k, t * k, (r - l) * k, (b - t) * k, l, t, r - l, b - t); }
     for (const t of m.ground.tiles) {
       const [, tx, ty, tw, th] = t, k = tKey(id, t);
       const inView = tx < x1 + 2 && tx + tw > x0 - 2 && ty < y1 + 2 && ty + th > y0 - 2;
@@ -62,7 +65,7 @@
       if (!inView) continue;
       const im = IMG[k];
       if (im) ctx.drawImage(im, tx, ty, tw, th);
-      else { miss = true; const sx = g.width / m.baked.w; ctx.drawImage(g, tx * sx, ty * sx, tw * sx, th * sx, tx, ty, tw, th); }
+      else miss = true;
     }
     if (miss) window.__R718_MISS = (window.__R718_MISS || 0) + 1;
   })(drawGroundVis);

@@ -144,8 +144,9 @@
     if (boss && s.n === 2 && +s.g.k >= 6) { const sealed = !!FS(ns).sealed;
       const c = await choose('潭灯', [sealed ? '迎战（第四链已紧，寒蛟受制）' : '直接迎战完整翻池的寒蛟', '再看看']); if (c !== 0) { world.locked = false; const p = world.player; p.y += 120; return; }
       await line(2, sealed ? 'Jiao_08' : 'Jiao_07');
+      try { if (window.R969 && R969.burst) await R969.burst(); } catch (er) {}   // 12-22 作者：对完话，潭底红眼睁大，寒蛟轰地扑出水面，再进战斗
       await fadeOut(240); const b = makeEnemy('tw_jiaowei', 8), mul = sealed ? 3 : 4.6; Object.assign(b, { name: '寒蛟·潜鳞' + (sealed ? '（受制）' : ''), boss: true, hp: Math.round(b.hp * mul), maxhp: Math.round(b.maxhp * mul), atk: Math.round(b.atk * (sealed ? 1.1 : 1.35)), h: (b.h || 260) * 1.25 }); if (window.R631) { b.ai = R631.jiaoAI(sealed); b._r631entry = 1; }   // 寒蛟模型（R631）到之前先用蛟卫放大顶着   // 蛟窟深潭首领：寒蛟模型接好前先用蛟卫放大顶着
-      const pr = startBattle({ title: '镇链 · 深潭', bg: 'bg_tw2', boss: true, enemies: [b], exp: 600, gold: 500 }); await fadeIn(240); const win = await pr; S.scene = drawMap;
+      const pr = startBattle({ title: '镇链 · 深潭', bg: IMG.bg_hantan ? 'bg_hantan' : 'bg_tw2', boss: true, enemies: [b], exp: 600, gold: 500 }); await fadeIn(240); const win = await pr; S.scene = drawMap;
       if (win !== false) { setF(e.set, ns); FS(ns).jiaoOutcome = sealed ? 'seal' : 'fight'; applyDyn(); await line(2, sealed ? 'Jiao_13' : 'Jiao_12'); toast(sealed ? '获得 第四声·虎纹铜扣' : '获得 潭底遗蜕', 2600); }
       else { partyRevive(.3); const p = world.player; p.x = 1400; p.y = 680; toast('败下阵来……养好伤再来' + (sealed ? '' : '，也可以先去东南补封'), 2600); }
       world.locked = false; return; }

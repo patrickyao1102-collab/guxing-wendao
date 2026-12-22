@@ -1690,15 +1690,17 @@
     const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
     S.overlay.push({ draw() { try {
       const s = shi(); if (!s || !S.hud || S.scene !== drawMap || !world.map || !TJZ(world.mapName) || S.menu || (typeof battle !== 'undefined' && battle) || (typeof sysPanel !== 'undefined' && sysPanel)) return;
-      const x = 176, y = 72, w = 214, h = 30, nightS = s === '戌' || s === '子', run = CLOCK_OK(), C = F().clk, tot = (window.QZ_CLOCK_MIN || 6) * 60, u = run && C ? Math.min(1, C.t / tot) : 0;
-      ctx.save(); rr(x, y, w, h, 15); ctx.fillStyle = 'rgba(14,16,26,.78)'; ctx.fill(); ctx.strokeStyle = 'rgba(214,178,104,.9)'; ctx.lineWidth = 1.5; ctx.stroke();
+      const x = 176, y = 72, h = 30, nightS = s === '戌' || s === '子', run = CLOCK_OK(), C = F().clk, tot = (window.QZ_CLOCK_MIN || 6) * 60, u = run && C ? Math.min(1, C.t / tot) : 0;
+      const rt = run && C ? Math.max(1, Math.ceil((tot - C.t) / 60)) + ' 分后' + NAME[SHI[(SHI.indexOf(s) + 1) % SHI.length]] : '剧情中 · 时辰暂停';   // fix1222f：框宽跟着字走，左右两段不再叠
+      ctx.save(); ctx.font = `600 16px ${FONT}`; let w = 36 + ctx.measureText(NAME[s] + ' · ' + LAB[s]).width; ctx.font = `13px ${FONT}`; w = Math.max(214, w + 14 + ctx.measureText(rt).width + 12);
+      rr(x, y, w, h, 15); ctx.fillStyle = 'rgba(14,16,26,.78)'; ctx.fill(); ctx.strokeStyle = 'rgba(214,178,104,.9)'; ctx.lineWidth = 1.5; ctx.stroke();
       const cx = x + 17, cy = y + h / 2, [c1, c2] = COL[s]; const g = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, 10); g.addColorStop(0, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 7); ctx.fill();
       if (nightS) { ctx.fillStyle = 'rgba(14,16,26,.92)'; ctx.beginPath(); ctx.arc(cx + 4.5, cy - 2.5, 7.5, 0, 7); ctx.fill(); }   // 夜里画成月牙
       ctx.strokeStyle = 'rgba(214,178,104,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 12, 0, 7); ctx.stroke();
       if (u > 0) { ctx.strokeStyle = '#f2d48a'; ctx.beginPath(); ctx.arc(cx, cy, 12, -Math.PI / 2, -Math.PI / 2 + u * Math.PI * 2); ctx.stroke(); }
       ctx.textAlign = 'left'; ctx.font = `600 16px ${FONT}`; ctx.fillStyle = '#f6e7c1'; ctx.fillText(NAME[s] + ' · ' + LAB[s], x + 36, y + 21);
-      const nx = NAME[SHI[(SHI.indexOf(s) + 1) % SHI.length]]; ctx.font = `13px ${FONT}`; ctx.fillStyle = 'rgba(232,220,190,.78)'; ctx.textAlign = 'right';
-      ctx.fillText(run && C ? Math.max(1, Math.ceil((tot - C.t) / 60)) + ' 分后' + nx : '剧情中 · 时辰暂停', x + w - 12, y + 20.5);
+      ctx.font = `13px ${FONT}`; ctx.fillStyle = 'rgba(232,220,190,.78)'; ctx.textAlign = 'right';
+      ctx.fillText(rt, x + w - 12, y + 20.5);
       ctx.restore(); } catch (e) {} } }); }
   window.R162 = { get LOST() { return LOST; }, LOST_AT, guideStart, guideStep, setWest(m, a) { WEST_NM = m; WEST_NA = a; }, EVS, schedule, bond, QUESTS, qStart, qRun, questTalk, PLAN, OUT, EV, LINES, DAY, restTo, shi, propsFor, IM, restPanel, IDX };
 })();

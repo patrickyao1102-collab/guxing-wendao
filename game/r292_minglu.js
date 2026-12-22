@@ -498,6 +498,10 @@
       if (on(0)) return { side: false, map: 'xt_city', pt: DOOR_YL };
       return R284S.goal(ID) || undefined;
     } }); return true; };
+  // fix1222c：案子没结之前南门出不去，点主线卡片（出南城门，去幽影林）原来只回一句「目的地太远」→ 直接带去办案的下一步
+  const mainToCase = () => { const Q = window.R140Q; if (!Q || !Q.goMain || Q.goMain._ml) return !!Q; const g0 = Q.goMain;
+    Q.goMain = function () { if (on() && /幽影林/.test(S.quest || '')) return Q.goSide(ID); return g0.apply(this, arguments); }; Q.goMain._ml = 1; return true; };
+  if (!mainToCase()) setTimeout(mainToCase, 0);
   applyHooks(); if (!install()) setTimeout(install, 0); setTimeout(applyHooks, 0); setTimeout(applyHooks, 3000);
   window.R292 = { st, next, GOALS, scene1, blocked, gateMsg,  maps: ['ml_yamen', 'ml_morgue', 'ml_jail', 'ml_archive', 'ml_secret', 'ml_cellar'] };
 })();

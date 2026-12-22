@@ -129,7 +129,7 @@
     // 作者 11-15 23:29：「全部」不是开新界面——就在这个任务栏里原地展开，所有任务都列出来，长了按住往下拉；再点收回
     const ALL = !!F().qt_all; if (ALL) rows = A.doing.concat(A.avail);
     ctx.font = fnt(14.5); const EXT = rows.map(it => { if (it.id === 'xh843') return { a: [it.step.slice(0, 12), it.step.slice(12)], b: [it.where], h: 106 };
-      if (HUD.full !== cardKey(it)) return null; const a = lines(it.step, 240, 8); ctx.font = fnt(12.5); const R3 = rw(it), lw = 142 + (R3.xs > 0 ? 0 : 82) + (R3.books[0] ? 0 : 28), b = it.where ? lines(it.where, lw, 3) : []; ctx.font = fnt(14.5); return { a, b, h: 84 + (a.length - 1) * 20 + (b.length > 1 ? (b.length - 1) * 17 : 0) + 6 }; });
+      if (HUD.full !== cardKey(it)) { if (ALL || ctx.measureText(String(it.step || '')).width <= 272) return null; const L9 = lines(it.step, 240, 99), n9 = Math.min(3, L9.length); return { auto: 1, cut: L9.length > 3, a: lines(it.step, 240, n9), b: [], h: 84 + (n9 - 1) * 20 }; }   /* fix1222g：一行写不下就自动排两三行，进度数字不再被「…」吃掉；三行还不够才留小箭头 */ const a = lines(it.step, 240, 8); ctx.font = fnt(12.5); const R3 = rw(it), lw = 142 + (R3.xs > 0 ? 0 : 82) + (R3.books[0] ? 0 : 28), b = it.where ? lines(it.where, lw, 3) : []; ctx.font = fnt(14.5); return { a, b, h: 84 + (a.length - 1) * 20 + (b.length > 1 ? (b.length - 1) * 17 : 0) + 6 }; });
     const HH = EXT.map(e => e ? e.h : 84), YY = []; { let y = 0; for (const h of HH) { YY.push(y); y += h + 8; } }
     const N = rows.length, C = HH.reduce((a, b) => a + b, 0) + 8 * (N - 1), maxH = Math.max(176, (H - 12 - 118) / k), H0 = Math.min(92 + C, ALL ? maxH : 1e9), x0 = W - 12 - 340 * k, y0 = 12;
     HUD.maxS = Math.max(0, 92 + C - H0); HUD.scroll = ALL ? Math.max(0, Math.min(HUD.maxS, HUD.scroll || 0)) : 0;
@@ -147,10 +147,10 @@
       img('strip_' + sealK(it), 12, cy + 10, 3, ch - 20); seal(it, 18, cy + 8, 24);
       txt(ell(it.name, 272 - (on ? 52 : 0)), 50, cy + 18, 17, '#ffe3a3', 700); if (on) txt('带路中', 322, cy + 18, 12.5, '#ffd36a', 700, 'right');
       const bk0 = R2.books[0], locW0 = 142 + (R2.xs > 0 ? 0 : 82) + (bk0 ? 0 : 28); ctx.font = fnt(14.5); const cutA = ctx.measureText(String(it.step || '')).width > 272; ctx.font = fnt(12.5); const cutB = !!it.where && ctx.measureText(String(it.where)).width > locW0;
-      const EXB = it.id !== 'xh843' && (!!X || cutA || cutB), SW = EXB ? 240 : 272;   // 写不全才有小箭头；有箭头时这一行让出右边
+      const EXB = it.id !== 'xh843' && (X && X.auto ? X.cut || cutB : (!!X || cutA || cutB)), SW = EXB ? 240 : 272;   // 写不全才有小箭头；有箭头时这一行让出右边
       ctx.font = fnt(14.5); if (X) X.a.forEach((l, j) => txt(l, 50, cy + 43 + j * 20, 14.5, '#f2ead8')); else txt(ell(it.step, SW), 50, cy + 43, 14.5, '#f2ead8');
       if (EXB) { const bx = 310, by = cy + 40, pr = press.k === 'full' && performance.now() - press.t < 160; ctx.save(); ctx.fillStyle = pr ? 'rgba(90,70,36,.95)' : 'rgba(20,22,28,.85)'; ctx.beginPath(); ctx.arc(bx, by, 12, 0, 7); ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(232,201,138,.9)'; ctx.stroke();
-        ctx.strokeStyle = '#ffe3a3'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); const d = X ? -1 : 1; ctx.moveTo(bx - 5, by - 2.5 * d); ctx.lineTo(bx, by + 2.5 * d); ctx.lineTo(bx + 5, by - 2.5 * d); ctx.stroke(); ctx.restore();
+        ctx.strokeStyle = '#ffe3a3'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); const d = X && !X.auto ? -1 : 1; ctx.moveTo(bx - 5, by - 2.5 * d); ctx.lineTo(bx, by + 2.5 * d); ctx.lineTo(bx + 5, by - 2.5 * d); ctx.stroke(); ctx.restore();
         const fy1 = Math.max(top, cy + 22), fy2 = Math.min(bot, cy + 62); if (fy2 > fy1) HUD.hits.unshift({ a: 'full', it, r: S2(282, fy1, 52, fy2 - fy1) }); }   // 点击范围比箭头大一圈（52×40），手机上好点、不会碰到带路
       const bk = R2.books[0], hasXs = R2.xs > 0, locW = 142 + (hasXs ? 0 : 82) + (bk ? 0 : 28), ly = cy + dy - (X && X.b.length > 1 ? (X.b.length - 1) * 17 : 0);
       if (it.where) { img('ic_loc', 50, ly + 59, 16, 16); ctx.font = fnt(12.5); if (X && X.b.length) X.b.forEach((l, j) => txt(l, 68, ly + 68 + j * 17, 12.5, '#a9b9c8')); else txt(ell(it.where, locW), 68, ly + 68, 12.5, '#a9b9c8'); }
@@ -276,7 +276,7 @@
   function drawHud() {
     HUD.hits = []; HUD.rect = null;
     if (!R() || S.hud === false || S.menu || !world.map || S.scene !== drawMap) return;
-    const A = all(), M = A.doing.find(x => x.kind === 'main'), rows = (M ? [M] : []).concat(hudSides(A));
+    const A = all(), M = A.doing.find(x => x.id === '__main') || A.doing.find(x => x.kind === 'main'), rows = (M ? [M] : []).concat(hudSides(M ? Object.assign({}, A, { doing: A.doing.filter(x => x !== M) }) : A));   // fix1222d：主线认准 __main；原来「落星坡火狼」会顶掉真主线，再被支线那格又列一遍
     const k = PHONE ? 1.2 : 1, W0 = 318, now = performance.now(), nav = !!(window.QUEST_NAV && QUEST_NAV.on), navId = R().navId && R().navId();
     window.R287_HUD = 1;
     if (artOn()) { drawHudArt(A, rows, k, nav, navId); try { if (window.R165Q && R165Q.UI) R165Q.UI.panel = HUD.rect; } catch (e) {} return; }

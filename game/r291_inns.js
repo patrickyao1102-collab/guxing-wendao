@@ -33,7 +33,7 @@
     TMAPS[id] = M; copyView(old, id);   // 新旧两个名字指着同一间屋（旧存档能读）
     if (spot) spot.cond = () => false;   // 原来「门推不开」的那句不要了
     const cx = Math.round(x / 8) - 5;
-    (CORR.exits = CORR.exits || []).push({ x: cx, y: 39, w: 10, h: 7, to: id, at: M.start, face: 'up', label, arrow: -Math.PI / 2 });
+    (CORR.exits = CORR.exits || []).push({ x: cx, y: 39, w: 10, h: 10, spotAt: [x, 384], to: id, at: M.start, face: 'up', label, arrow: -Math.PI / 2 });
   }
   // 云来回廊已有出口：大堂下楼、天字三号；天字一号由 R232 的「房门」互动点进出，保持不动
 })();

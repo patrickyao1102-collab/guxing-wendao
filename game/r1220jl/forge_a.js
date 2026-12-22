@@ -20,13 +20,14 @@ function art(n,dir){const k=(dir||'r1220jl/')+n;let o=ART[k];if(!o){o=ART[k]={ok
 const img=(n,r,a,dir)=>{const im=art(n,dir);if(!im)return false;ctx.save();if(a!=null)ctx.globalAlpha*=a;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,r.x,r.y,r.w,r.h);ctx.restore();return true;};
 function nine(im,x,y,w,h,c,d){const W0=im.naturalWidth,H0=im.naturalHeight;d=Math.min(d,w/2,h/2);const sx=[0,c,W0-c,W0],sy=[0,c,H0-c,H0],dx=[x,x+d,x+w-d,x+w],dy=[y,y+d,y+h-d,y+h];
   for(let i=0;i<3;i++)for(let j=0;j<3;j++){const sw=sx[i+1]-sx[i],sh=sy[j+1]-sy[j],dw=dx[i+1]-dx[i],dh=dy[j+1]-dy[j];if(sw>0&&sh>0&&dw>0&&dh>0)ctx.drawImage(im,sx[i],sy[j],sw,sh,dx[i],dy[j],dw,dh);}}
-function panel(x,y,w,h){const im=art('panel','r505ui/');ctx.save();ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=18;ctx.shadowOffsetY=6;if(im)nine(im,x,y,w,h,92,46);else{ctx.fillStyle='#1b120b';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#b8925a';ctx.strokeRect(x+2,y+2,w-4,h-4);}ctx.restore();}
+function panel(x,y,w,h){R386_KIT.hit&&R386_KIT.hit.clear();const im=art('panel','r505ui/');ctx.save();ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=18;ctx.shadowOffsetY=6;if(im)nine(im,x,y,w,h,92,46);else{ctx.fillStyle='#1b120b';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#b8925a';ctx.strokeRect(x+2,y+2,w-4,h-4);}ctx.restore();}
 // ---------- 字 ----------
 const INK='#f3e2c0',GOLD='#f0c97a',DIM='#8f8270',GREEN='#9fe0a0',RED='#ff8a72',DARK='#3a2410';
 function tx(s,x,y,z,col,al,font,w,bold){ctx.save();ctx.font=(bold||600)+' '+z+'px '+(font||KAI());ctx.textAlign=al||'left';ctx.textBaseline='middle';ctx.fillStyle=col||INK;ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=3;ctx.shadowOffsetY=1;
   let t=String(s);if(w){while(t.length>1&&ctx.measureText(t).width>w)t=t.slice(0,-1);if(t!==String(s))t=t.slice(0,-1)+'…';}ctx.fillText(t,x,y);ctx.restore();}
 function plateBtn(r,label,kind,on){   // kind: 'big' 金底大钮 / 'hi' 金底 / 'm' 乌木 / 's' 乌木小
   const n=kind==='big'?'btn_big':kind==='hi'?'btn_hi':kind==='s'?'btn_s':'btn_m',dis=on===false;
+  R386_KIT.hit&&R386_KIT.hit.reg(r);
   ctx.save();if(dis)ctx.filter='grayscale(70%) brightness(.65)';img(n,r);ctx.restore();
   const gold=kind==='big'||kind==='hi';
   let z=kind==='big'?32:Math.min(19,r.h*.42);const fam=KAI(),wt=gold?900:700,room=r.w-(kind==='big'?70:36);
@@ -53,7 +54,9 @@ function frame(kind){
     if(on)img('tab_on',{x:r.x-6,y:r.y-4,w:r.w+12,h:r.h+10});
     if(i&&!on&&UI.tab!==i-1){ctx.save();ctx.fillStyle='rgba(170,130,80,.45)';ctx.fillRect(r.x-3,r.y+10,1,r.h-18);ctx.restore();}
     tx(t,r.x+r.w/2,r.y+r.h/2+1,t.length>2?18:22,on?'#ffe7b0':'#e6d3ad','center',KAI(),null,on?800:600);});
-  tx('灵石 '+(H().gold||0),1104,58,K.TABS.length>8?14:15,GOLD,'right',NUM(),null,600);
+  if(K.TABS.length>8){tx('灵石',1106,46,14,GOLD,'right',KAI(),null,600);tx(H().gold||0,1106,68,14,GOLD,'right',NUM(),null,600);}   // fix1222f：分两行，不再被「五行」圆钮盖住
+  else tx('灵石 '+(H().gold||0),1104,58,15,GOLD,'right',NUM(),null,600);
+  {const X=R386_KIT.hit;if(X){X.clear();K.TABS.forEach((t,i)=>X.reg(tabR(i)));X.reg(K.CLOSE);if(K.TIPB)X.reg({x:K.TIPB.x-K.TIPB.r,y:K.TIPB.y-K.TIPB.r,w:K.TIPB.r*2,h:K.TIPB.r*2});}}
 }
 // 其他页签：换 A 方案外框 + 原来的内容；原来那套青黑面板件（r209）在剑炉里临时换成乌木描金件（r1220jl/kit/，画完换回）
 const KITS=['panel_well_9','panel_detail_9','panel_main_9','card_n_9','card_s_9','card_d_9','button_n','button_p','button_d'];
@@ -94,7 +97,7 @@ function drawFuse(now){
   // 属性石页 / 挑装备单子 / 剥离单子：沿用原来的，外面换底
   if(window.R831&&R831.pageOpen&&R831.pageOpen()){frame('plain');return dOld(now);}
   frame('fuse');
-  if(f.pick!=null||f.strip){drawMain(now,f,main);ctx.save();ctx.fillStyle='rgba(6,3,1,.72)';ctx.fillRect(0,98,1280,622);const R0=f.pick!=null?G.FUSE_UI.PK:(G.SP||{x:235,y:113,w:810,h:574});ctx.beginPath();ctx.rect(R0.x,R0.y,R0.w,R0.h);ctx.clip();dOld(now);ctx.restore();return;}
+  if(f.pick!=null||f.strip){drawMain(now,f,main);ctx.save();R386_KIT.hit&&R386_KIT.hit.clear();ctx.fillStyle='rgba(6,3,1,.72)';ctx.fillRect(0,98,1280,622);const R0=f.pick!=null?G.FUSE_UI.PK:(G.SP||{x:235,y:113,w:810,h:574});ctx.beginPath();ctx.rect(R0.x,R0.y,R0.w,R0.h);ctx.clip();dOld(now);ctx.restore();return;}
   drawMain(now,f,main);
   if(f.confirm)drawConfirm(f);
   if(f.confirm2)drawS2(f);

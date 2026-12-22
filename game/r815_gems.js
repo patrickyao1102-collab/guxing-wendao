@@ -40,7 +40,7 @@
     c.drawImage(atlas, gem.cut*unit, rows.indexOf(gem.kind)*unit, unit, unit,
       x-size/2, y-size/2, size, size);
     if (badge && gem.level) {
-      const r = Math.max(5.5,size*.165), offset = size/2-r;
+      const r = c===ctx && GX_TOUCH && SCALE<.75 ? Math.max(9.2,size*.165) : Math.max(5.5,size*.165), offset = size/2-r;
       // 数量标在右下角。商店的窄孔没有数量，等级靠外放，留出宝石中心。
       const bx = size <= 24 ? x+offset+2 : x-offset, by = size <= 24 ? y+offset : y-offset;
       c.beginPath(); c.arc(bx,by,r,0,2*Math.PI);

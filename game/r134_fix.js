@@ -116,13 +116,21 @@
 
   // ---- 第 10 条（提示）：顶上那条长提示看不全 → 改成星旋在屏幕下方说一句（对话框样式，点击关闭）----
   const LONG = t => { const s = String(t || ''); return s.length >= 20 || /→|；/.test(s); };
-  let TIP = null;
+  // fix1222g（12-22 作者点头）：长提示不再变成要点掉的星旋对话框 → 屏幕下方墨绸带排两行（r169_ui.js），自己消失；
+  //   和刚换的主线目标说同一件事的提示不再出（目标已经写在横幅和任务栏上，同屏三份）。
+  const bi = s => { const c = String(s || '').replace(/[^\u4e00-\u9fff]/g, ''), o = new Set(); for (let i = 0; i < c.length - 1; i++) o.add(c.slice(i, i + 2)); return o; };
+  const sameAs = (a, b) => { const A = bi(a), B = bi(b); if (A.size < 4 || !B.size) return false; let n = 0; for (const x of A) if (B.has(x)) n++; return n / A.size >= .5; };
+  window.FIX1222G_SAME = sameAs;
+  let lastQ = null, lastQT = -1e9;
+  const qTick = () => { if (S.quest !== lastQ) { lastQ = S.quest; lastQT = performance.now(); } return performance.now() - lastQT < 3000; };
+  if (typeof toast === 'function') toast = (o => function (text) { if (qTick() && /^自动寻路/.test(String(text || ''))) return; return o.apply(this, arguments); })(toast);   // 刚换目标自己带路：任务栏上已经写着「带路中」，不再盖掉前一句说明
   if (typeof drawToast === 'function') drawToast = (orig => function (dt) {
-    const t = S.toast; if (!t || !LONG(t.text) || (typeof battle !== 'undefined' && battle) || S.scene !== drawMap) { TIP = null; return orig.apply(this, arguments); }
-    // 作者 11-07：星旋提示放到屏幕下方（和平常人物对话同一个位置、同一个框），点一下就关
+    const fresh = qTick(), t = S.toast, onMap = S.scene === drawMap && !(typeof battle !== 'undefined' && battle);   // qTick 每帧都要走，换目标的时刻才记得准
+    if (t && onMap && !t._g) { t._g = 1; if (fresh && S.quest && sameAs(String(t.text).replace(/（[^）]*）/g, ''), S.quest)) { S.toast = null; return; } }
+    if (!t || !LONG(t.text) || !onMap) return orig.apply(this, arguments);
     if (dialog || choice || sysPanel || world.locked) return;   // 有对话 / 弹窗 / 剧情时先等着
-    const txt = String(t.text).replace(/^自由行动：/, ''); S.toast = null;
-    try { void say('星旋', txt); } catch (e) {}
+    if (!t._long) { t._long = 1; t.text = String(t.text).replace(/^自由行动：/, ''); t.ms = Math.max(t.ms || 0, 1500 + t.text.length * 100); }
+    return orig.apply(this, arguments);
   })(drawToast);
 
   // ---- 第 13 条：后山首胜即可去测灵碑，领悟「凝神」 ----

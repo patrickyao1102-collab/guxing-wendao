@@ -75,8 +75,8 @@
       if (m.q==='gold') T('珍',r.x+13,r.y+49,14,C.gold2,KAI(),700,'center');
       if (advanced||m.c) T(advanced?(m.part847==='common'?'通':'专'):m.c === 'W' ? '兵' : '防', r.x + r.w - 15, r.y + 15, 13, C.sub, KAI(), 600, 'center');
       T(String(Math.max(0, n)), r.x + r.w - 10, r.y + 52, 16, C.gold2, NUM(), 700, 'right');
-      ctx.font = `500 13px ${KAI()}`; T(fitW(ITEM_DB[id].name, r.w - 8), r.x + r.w / 2, r.y + (byLine ? 69 : 78), 13, C.text, KAI(), 500, 'center');
-      if (byLine && c.ln) { const k = CR.parse(c.ln)[0]; T(CR.lineText(c.ln, true), r.x + r.w / 2, r.y + 85, 12.5, LINE_COL(k), KAI(), 700, 'center'); }
+      ctx.font = `500 13px ${KAI()}`; T(fitW(ITEM_DB[id].name, r.w - 8), r.x + r.w / 2, r.y + (byLine ? 68 : 78), 13, C.text, KAI(), 500, 'center');
+      if (byLine && c.ln) { const k = CR.parse(c.ln)[0]; ctx.font = `700 12.5px ${KAI()}`; ctx.textAlign = 'center'; ctx.fillStyle = LINE_COL(k); ctx.fillText(CR.lineText(c.ln, true), r.x + r.w / 2, r.y + 86, r.w - 4); }
       ctx.restore(); });
     if (np > 1) { btn(MPG.prev, '上一页', UI.mp > 0 ? 'n' : 'd', 15); btn(MPG.next, '下一页', UI.mp < np - 1 ? 'n' : 'd', 15); T((UI.mp + 1) + ' / ' + np, ML.x + ML.w / 2, MPG.prev.y + 18, 15, C.sub, NUM(), 600, 'center'); } }
   // 点材料栏：返回那一格 { id, ln, n } / true（点了别的控件）/ null
@@ -127,7 +127,7 @@
         ctx.lineWidth = 2; ctx.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},.95)`; ctx.stroke(); T(rl === 'sheng' ? '生' : '克', mx, my + 1, 15, `rgb(${c[0]},${c[1]},${c[2]})`, KAI(), 700, 'center'); } } ctx.restore();
     const on = art('slot_on'), os = SEAT * 2 * 1.13, NUMS = '一二三四五';
     UI.slots.forEach((u, i) => { const [x, y] = slotXY(i), ox = (x - CX) / SR, oy = (y - CY) / SR;
-      T(NUMS[i], x + ox * (SEAT + 13), y + oy * (SEAT + 13) + 1, 13, i === 0 ? 'rgba(233,217,168,.9)' : 'rgba(194,173,120,.5)', KAI(), 700, 'center');   // 第几格（头一格颜色亮些）
+      T(NUMS[i], x + ox * (SEAT + 13), y + oy * (SEAT + 13) + 1, GX_TOUCH && SCALE < .75 ? 20 : 13, i === 0 ? 'rgba(233,217,168,.9)' : 'rgba(194,173,120,.5)', KAI(), 700, 'center');   // 第几格（头一格颜色亮些）
       if (!u) return; if (on) ctx.drawImage(on, x - os / 2, y - os / 2, os, os); try { itemIcon(u.id, x, y, SLOT_R); } catch (e) {}
       const m = MAT[u.id]; if (m && m.wx) { try { WX5.emblem(m.wx, x + SLOT_R * .95, y - SLOT_R * .95, 15, 1); } catch (e) {} }
       if (u.ln) { const k = CR.parse(u.ln)[0]; ctx.font = `700 12.5px ${KAI()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; textOutline(CR.lineText(u.ln, true), x, y + SLOT_R - 3, LINE_COL(k), 'rgba(6,14,19,.95)', 4); } });
@@ -516,7 +516,7 @@
         if (TAP[UI.tab](tp) === 'forged') forged++; } }
     finally { window.R831?.reset(); UI.open = false; world.locked = lock0; S.hud = hud0; try { input.tapped = null; } catch (e) {} snd('ui_click'); }
     if (forged && !F().forge_tip && window.SAY_LATER) { F().forge_tip = 1; SAY_LATER(async () => { await say('星旋', '新打的东西在行囊里。点左上角的头像，看看穿在谁身上合适——各人灵根不同，合的十成，不合的八折。'); }); } }
-  try { cv.addEventListener('pointerdown', e => { if (!UI.open) return; e.stopImmediatePropagation(); e.preventDefault(); UI.taps.push(toLogical(e)); try { input.tapped = null; } catch (e2) {} }, true); } catch (e) {}
+  try { cv.addEventListener('pointerdown', e => { if (!UI.open) return; e.stopImmediatePropagation(); e.preventDefault(); UI.taps.push(K.hit ? K.hit.snap(toLogical(e)) : toLogical(e)); try { input.tapped = null; } catch (e2) {} }, true); } catch (e) {}
 
   // 和铸剑师说话：头一回交代炉子的规矩（只说大路数，不说出什么），之后直接开炉
   async function talk() { const f = F();

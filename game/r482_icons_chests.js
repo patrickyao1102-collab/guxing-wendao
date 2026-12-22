@@ -57,14 +57,16 @@
   // ---------- 三、万妖塔首领血条 ----------
   // twbar_frame 1040×120：血槽 (136,52) 起 858×34；左端纹章圆心 (75,60)、圆半径约 48。画到屏幕上缩成 .58（约 600 宽）。
   // 最左边那枚会换表情的首领头像是 r473 画的（圆心 396,186、半径 50），血条整条挪到它右边、和它一样高，纹章紧挨着头像，不叠。
-  const FX = 60, FY = 56, SC = .58   /* 作者 11-29：头像去掉，整条往左上挪，别挡人物（原 452,151） */, TX = 136, TY = 52, TW = 858, TH = 34;
+  // 12-22：原来 60,56 缩 .58，右头伸到 663，三人队时压住叶孤星的状态卡（左缘约 488）。改成和五、六层名牌（r687 place）同一个位置：贴左上，右边让到状态卡外；装了法宝时让开左上角的法宝钮。
+  const barAt = () => { let x = 8; try { const id = S.hero.fabao && S.hero.fabao.on; if (id && ITEM_DB[id]) x = 142; } catch (e) {} const right = W - 3 * 264 - 8 - 8; return { x, y: 54, s: Math.min(.58, (right - x) / 1040) }; };
+  const TX = 136, TY = 52, TW = 858, TH = 34;
   const EMB = { 1: 'emblem_1', 2: 'emblem_2' };
   let brkC = null;   // 力竭（破绽）时血条染成紫色，染一次存着
   const fillBreak = f => { if (brkC) return brkC; const c = document.createElement('canvas'); c.width = f.width; c.height = f.height; const g = c.getContext('2d'); g.drawImage(f, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(150,80,240,.62)'; g.fillRect(0, 0, c.width, c.height); return brkC = c; };
   window.R482_TWBAR = function (e, k, brk) {
     const fr = get('twbar_frame'), f = get('twbar_fill'); if (!fr || !f || !e || !e._tw) return false;
     const B = e._tw, n = B.n, now = performance.now() / 1000; k = Math.max(0, Math.min(1, k)); const show = Math.max(k, e._hpShow == null ? k : e._hpShow);
-    ctx.save(); ctx.translate(FX, FY); ctx.scale(SC, SC);
+    const at = barAt(); ctx.save(); ctx.translate(at.x, at.y); ctx.scale(at.s, at.s);
     ctx.drawImage(fr, 0, 0);
     ctx.fillStyle = 'rgba(255,230,160,.5)'; ctx.fillRect(TX, TY, TW * show, TH);   // 刚掉的那截先留一道浅色，慢慢收
     const fi = brk ? fillBreak(f) : f; if (k > 0) ctx.drawImage(fi, 0, 0, f.width * k, f.height, TX, TY, TW * k, TH);
@@ -76,9 +78,9 @@
     else { const g = ctx.createRadialGradient(75, 52, 6, 75, 60, 46); g.addColorStop(0, 'rgba(40,58,54,1)'); g.addColorStop(1, 'rgba(8,16,15,1)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(75, 60, 45, 0, 7); ctx.fill();
       try { if (window.WX5 && WX5.emblem && B.wx) WX5.emblem(B.wx, 75, 60, 34); else throw 0; } catch (er) { ctx.font = `700 48px ${typeof BRUSH !== 'undefined' ? BRUSH : 'serif'}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; textOutline('一二三四五六七八九'[n - 1] || '塔', 75, 62, '#f0dca0', '#0a0604', 5); } }
     // 名字写在血槽里（框上没有留写字的地方）：左边名号，右边等级
-    ctx.textBaseline = 'middle'; ctx.font = `700 25px ${FONT}`; ctx.textAlign = 'left';
+    const fk = Math.min(1.42, .58 / at.s);   /* 条缩小了，字不跟着缩那么多 */ ctx.textBaseline = 'middle'; ctx.font = `700 ${Math.round(25 * fk)}px ${FONT}`; ctx.textAlign = 'left';
     textOutline(B.ep + ' · ' + B.name + (e._ph2 && B.f2name ? '「' + B.f2name + '」' : ''), TX + 18, TY + TH / 2 + 1, '#ffeccc', '#1a0402', 6);
-    ctx.textAlign = 'right'; ctx.font = `600 22px ${FONT}`; textOutline('Lv' + (e.lv || B.lv), TX + TW - 16, TY + TH / 2 + 1, '#ffd9a0', '#1a0402', 5);
+    ctx.textAlign = 'right'; ctx.font = `600 ${Math.round(22 * fk)}px ${FONT}`; textOutline('Lv' + (e.lv || B.lv), TX + TW - 16, TY + TH / 2 + 1, '#ffd9a0', '#1a0402', 5);
     ctx.restore(); return true; };
   setTimeout(() => { try { for (const n of ['twbar_frame', 'twbar_fill', 'twbar_notch', 'emblem_1', 'emblem_2']) get(n); } catch (e) {} }, 7000);
 })();

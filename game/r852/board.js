@@ -50,12 +50,16 @@ function makeBounty(kind, t, m, i) {
   if (kind === 'chap') { b.name = '章悬赏 · ' + where + '的悬赏头目'; b.goal = '到「' + where + '」，会遇上悬赏头目，将它擒下。'; }
   return b;
 }
+// 现实日。用 r968 那只钟（记着见过的最晚时间）：手机日期往回调不算数，同一天只换一次榜。
+const clockNow = () => window.GX_NOW ? GX_NOW() : Date.now();
+const dayNo = ms => { const x = new Date(ms); return x.getFullYear() * 10000 + (x.getMonth() + 1) * 100 + x.getDate(); };
 function data() {
   const f = F(), d = (f.r852bty ||= {cap:{}, chap:{}, day:null});
-  const today = new Date().toDateString(), t = tierNow(), ch = chapter();
-  if (!d.day || d.day.date !== today) {
-    const l = maps(t), kinds = ['taofa', 'jingying', pick(['xunwu', 'husong'])];
-    d.day = {date:today, list:kinds.map((k, i) => makeBounty(k, t, l[(Math.floor(rnd() * l.length) + i) % l.length], i))};
+  const today = dayNo(clockNow()), t = tierNow(), ch = chapter();
+  if (d.day && d.day.n == null) d.day.n = dayNo(Date.parse(d.day.date) || clockNow());   // 老存档记的是日期文字
+  if (!d.day || today > d.day.n) {   // 12-22：日子只往后走才换榜；接了没办完、办妥没交的留着，只换其余的
+    const l = maps(t), kinds = ['taofa', 'jingying', pick(['xunwu', 'husong'])], old = d.day?.list || [];
+    d.day = {n:today, date:new Date(clockNow()).toDateString(), list:kinds.map((k, i) => old[i] && (old[i].st === 1 || old[i].st === 2) ? old[i] : makeBounty(k, t, l[(Math.floor(rnd() * l.length) + i) % l.length], i))};
   }
   if (!d.chap[ch]) { const l = maps(t); d.chap[ch] = makeBounty('chap', t, pick(l), 9); }
   d.cap[ch] ||= {gold:0, gear:0};

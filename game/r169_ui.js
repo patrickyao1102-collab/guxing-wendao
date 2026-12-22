@@ -130,6 +130,12 @@
   window.R169_DRAWTOAST = function (t, a, off) {
     ctx.save(); ctx.globalAlpha = a; const f = '600 24px ' + BODY; ctx.font = f;
     const busy = (typeof dialog !== 'undefined' && dialog) || (typeof choice !== 'undefined' && choice);
+    // fix1222g：太长的一句排两三行（每行最宽 720，不压右下角按钮），在标点后断开
+    if (ctx.measureText(t.text).width > 760) { const s = String(t.text), n = Math.ceil(ctx.measureText(s).width / 680), L = []; let r = s;
+      for (let i = n; i > 1; i--) { const mid = r.length / i; let c = 0, bd = 11; for (let j = 1; j < r.length; j++) if (/[，。；：！？　·）]/.test(r[j - 1]) && !/[，。；：！？）」、]/.test(r[j]) && Math.abs(j - mid) < bd && ctx.measureText(r.slice(0, j)).width <= 730 && ctx.measureText(r.slice(j)).width <= 730 * (i - 1)) { bd = Math.abs(j - mid); c = j; } if (!c) { c = Math.round(mid); while (c > 1 && /[\d\s]/.test(r[c - 1])) c--; } L.push(r.slice(0, c).trim()); r = r.slice(c); }
+      L.push(r.trim()); const lh = 34, w2 = Math.min(820, Math.max(...L.map(l => ctx.measureText(l).width)) + 96), h2 = 32 + L.length * lh, x2 = W / 2 - w2 / 2, y2 = busy ? 96 : H - 88 - h2;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4; roundRect(x2, y2, w2, h2, 12); ctx.fillStyle = 'rgba(26,16,9,.96)'; ctx.fill(); ctx.restore();
+      panel(x2, y2, w2, h2); L.forEach((l, i) => midText(l, W / 2, y2 + 16 + lh * (i + .5), f, '#fbefd5')); ctx.restore(); return true; }
     const w = Math.max(320, Math.min(980, ctx.measureText(t.text).width + 110)), h = 62, x = W / 2 - w / 2, y = busy ? 96 : H - 150;
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4; roundRect(x, y, w, h, 12); ctx.fillStyle = 'rgba(26,16,9,.96)'; ctx.fill(); ctx.restore();
     panel(x, y, w, h);

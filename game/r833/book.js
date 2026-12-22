@@ -24,7 +24,7 @@ const local=(x,y,w,h)=>rect((x+160)*scale,(y+46)*scale,w*scale,h*scale);
 const arr=r=>r&&[r.x,r.y,r.w,r.h];
 const center=(t,x,y,z=18,col=ink,w=600,f=kai)=>text(t,x,y,z,col,'center',w,f);
 function text(t,x,y,z=18,col=ink,align='left',w=600,f=kai){
- C.save();C.font=(f===brush?'400 ':'600 ')+z+'px '+f;
+ C.save();if(GX_TOUCH&&SCALE<.75)z=Math.max(z,10.05/SCALE/scale);C.font=(f===brush?'400 ':'600 ')+z+'px '+f; // fix1222f：手机上最小 10 像素
  C.textAlign=align;C.textBaseline='middle';C.fillStyle=col;
  C.shadowColor='#080200';C.shadowOffsetY=1;C.shadowBlur=2;
  C.fillText(String(t),x,y,w);C.restore()
@@ -464,8 +464,8 @@ function wardrobe(){
  O.list.forEach((o,i)=>{
   const on=cur===o.id,pv=sel===o.id,{x,y,w,h}=outfitCard(i),lk=locked(o);
   if(!K8()?.nine(on||pv?'wardrobe_selected':'wardrobe_normal',x,y,w,h))box(x,y,w,h,on?'#75421b99':pv?'#4a2d1599':'#25140d99',on||pv?gold:line);
-  text(o.name,x+16,y+24,20,on||pv?gold:ink,'left',150,brush);
-  text((OUTFIT_SRC[o.id]||'').replace('获取来源待定','来源待定'),x+16,y+45,13,soft,'left',190);
+  text(o.name,x+16,y+18,20,on||pv?gold:ink,'left',150,brush);
+  text((OUTFIT_SRC[o.id]||'').replace('获取来源待定','来源待定'),x+16,y+39,13,soft,'left',182);
   btn(x+w-78,y+9,66,36,on?'当前':lk?'未解锁':'换上',on,!lk);
   if(!on&&!lk)hits.push({...rect(x+w-78,y+9,66,36),fn:()=>{O.set(o.id);wsel=o.id}});
   hits.push({x,y,w,h,fn:()=>{wsel=o.id}});
