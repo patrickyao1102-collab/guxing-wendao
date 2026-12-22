@@ -28,13 +28,17 @@
   // ---------- 东西：照雪剑、霜纹护腕、千年寒铁 ----------
   const REALM = lv => (typeof window.REALM_NAME === 'function' ? REALM_NAME(lv) : '凝丹');
   if (typeof ITEM_DB === 'object') {
-    if (!ITEM_DB.w_zhaoxue) ITEM_DB.w_zhaoxue = { name: '照雪', slot: 'weapon', price: 0, sell: 900, lvReq: 11, wx: 'shui', r427: 1, atk: 31, maxmp: 25, spd: 2, desc: '天剑宗温行舟的佩剑。细长直剑，剑鞘素白，剑格一片小小的雪花纹。出鞘时剑身像映着一层雪光。三十年后，他把它送给了你。' };
+    if (!ITEM_DB.w_zhaoxue) ITEM_DB.w_zhaoxue = { name: '照雪', slot: 'weapon', price: 0, sell: 900, lvReq: 11, wx: 'shui', r427: 1, anyRoot: 1, atk: 31, maxmp: 25, spd: 2, desc: '天剑宗温行舟的佩剑。细长直剑，剑鞘素白，剑格一片小小的雪花纹。出鞘时剑身像映着一层雪光。剑随人心，不挑灵根。三十年后，他把它送给了你。' };
     if (!ITEM_DB.r_shuangwen) ITEM_DB.r_shuangwen = { name: '霜纹护腕', slot: 'wrist', price: 0, sell: 600, lvReq: 11, wx: 'jin', r427: 1, atk: 14, def: 3, spd: 1, desc: '北关虎卫的护腕，钢面上结着洗不掉的霜纹，腕口刻一个小小的「十九」。' };
     if (!ITEM_DB.m_qnhantie) ITEM_DB.m_qnhantie = { name: '千年寒铁', price: 0, sell: 300, cat: '材料', r427: 1, desc: '一块冻得发蓝的铁，握久了手心发麻。北关城墙砖缝里抠出来的，打兵器的上好料。' };
     try { if (window.WX5 && WX5.GEAR) { WX5.GEAR.w_zhaoxue = 'shui'; WX5.GEAR.r_shuangwen = 'jin'; } } catch (e) {}
     try { if (window.CRAFT && CRAFT.MAT) CRAFT.MAT.m_qnhantie = { c: 'W', wx: 'shui', g: 3, sig: 'cd' }; } catch (e) {}
   }
-  const give = async (title, list) => { const got = []; for (const [id, c] of list) if (ITEM_DB[id]) { addItem(id, c); got.push(ITEM_DB[id].name + (c > 1 ? ' ×' + c : '')); } try { playSnd('jingle_win', .6); } catch (e) {} if (got.length) await showPanel(title, ['!获得：' + got.join('、')]); };
+  const give = async (title, list) => { const got = []; for (const [id, c] of list) if (ITEM_DB[id]) { addItem(id, c); got.push(ITEM_DB[id].name + (c > 1 ? ' ×' + c : '')); }
+    // 1223：剧情剑、护腕当场升成剧情极品，获得框里直接写清攻击、三条属性和孔（原来弹的是升之前的白装，过一秒才悄悄升）
+    try { const jp = window.R852Gear && list.length === 1 && ITEM_DB[list[0][0]] && ITEM_DB[list[0][0]].slot; if (jp && window.itemGet) { R852Gear.upgradeStory(); const x = ((S.flags || {}).r852jp || {})[list[0][0]], it = ITEM_DB[x]; if (it && S.hero.fg[x]) { try { playSnd('jingle_win', .6); } catch (e) {}
+      const main = ['atk', 'def', 'maxhp'].filter(k => it[k] > 0).map(k => ({ atk: '攻击', def: '防御', maxhp: '气血' })[k] + ' +' + it[k]).join('，');
+      await itemGet([{ icon: 'item:' + x, id: x, name: ITEM_DB[list[0][0]].name, count: '×1', desc: GEAR6.label(x) + '　' + main + '　' + (it.subs || []).join('，') + '　镶嵌孔 ' + (S.hero.fg[x].k || 0) + ' 个　' + (it.lore467 || '') }], '获得物品'); return; } } } catch (e) { console.warn('R427 give', e); } try { playSnd('jingle_win', .6); } catch (e) {} if (got.length) await showPanel(title, ['!获得：' + got.join('、')]); };
   const L = MZ.lines, nar = t => narrate(t);
   // ---------- 剧本（定稿：/tmp 里的 一二层支线_定稿.md） ----------
   const TXT = {

@@ -99,8 +99,9 @@
   const eqOf = who => { try { return who === 'hero' ? (S.hero.equip || {}) : (window.allyEqOf ? allyEqOf(who) : {}); } catch (e) { return {}; } };
   const rootOf = who => who === 'hero' ? null : (ROOT[who] || null);
   // 这件装备穿在这个人身上发挥几成：1 / .9 / .8
-  function fit(who, id) { const g = WX5.GEAR[id]; if (!g || who === 'hero') return 1; const r = ROOT[who]; if (!r || g === r) return 1; return ROOT2[who] === g ? .9 : .8; }
-  const fitText = (who, id) => { const g = WX5.GEAR[id]; if (!g) return ['不分五行', 0]; if (who === 'hero') return ['十成', 1]; const k = fit(who, id); return k >= 1 ? ['合灵根 · 十成', 1] : k >= .9 ? ['次合 · 九折', -1] : ['不合灵根 · 八折', -2]; };
+  const anyRoot = id => { const it = ITEM_DB[id]; return !!it && !!(it.anyRoot || (it.base && ITEM_DB[it.base] && ITEM_DB[it.base].anyRoot)); };   // 1223：照雪不挑灵根，谁拿都是十成
+  function fit(who, id) { const g = WX5.GEAR[id]; if (!g || who === 'hero' || anyRoot(id)) return 1; const r = ROOT[who]; if (!r || g === r) return 1; return ROOT2[who] === g ? .9 : .8; }
+  const fitText = (who, id) => { const g = WX5.GEAR[id]; if (!g) return ['不分五行', 0]; if (who === 'hero') return ['十成', 1]; if (anyRoot(id)) return ['不挑灵根 · 十成', 1]; const k = fit(who, id); return k >= 1 ? ['合灵根 · 十成', 1] : k >= .9 ? ['次合 · 九折', -1] : ['不合灵根 · 八折', -2]; };
   // 套装：凑了几件、激不激得活
   function setState(who, s) { const eq = eqOf(who), have = s.parts.map(p => typeof p === 'string' && p[0] === '@' ? !!F()[p.slice(1)] && who === s.owner : (Array.isArray(p) ? p : [p]).some(id => SLOTS.some(sl => eq[sl] === id || (s.id==='ningshuang' && ITEM_DB[eq[sl]]?.base === id))));
     // R860：洛尘的昼夜轮适配任何套装，已穿其他部位时按兵器件计一件。

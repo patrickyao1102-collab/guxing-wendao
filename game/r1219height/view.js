@@ -45,11 +45,15 @@
   // 12-23：苍月城府里几间屋走的是老表（屋内 ×1.2），叶孤星进门就大一圈 → 同样改成镜头拉远，屏幕上和别处一样大
   if (q.get('hroomcam') !== '0') for (const k of ['m_cy_council', 'm_cy_study', 'm_cy_bedroom', 'm_cy_kitchen', 'm_cy_guest', 'm_cy_guiying']) { PCAM[k] = .986 / 1.2; try { if (typeof WIDE_OK === 'object') WIDE_OK[k] = 1; } catch (e) {} }
   // 作者 12-21：叶孤星卧室在手机上不要黑边——镜头至少铺满屏幕高度（人和屋子一起放大一点，比例不变），左右露出的地方用屋子本身的虚化底图垫上
+  //   12-23 作者（女弟子房）：「缩的太小，两边都是黑的，适当扩大一点」；同天又问「厨房放大的话人也会变大，是不是不太好」→ 小屋最多放到铺满屏幕高度，
+  //   而且人不许比外面大过两成（值 2 = 带这个上限）；还露出来的地方一律用屋子自己的虚化底图垫，不留死黑
   const FILLH = q.get('hroomfill') === '0' ? {} : { tj_room: 1 };
+  if (q.get('hroomfill') !== '0') for (const k of ['tj_life_e1', 'tj_life_e3', 'tj_life_w1', 'tj_life_w2', 'qingzhu_room_qinghe', 'qingzhu_room_xiaotao', 'qingzhu_room_afu', 'qingzhu_kitchen', 'qingzhu_steward_room', 'qingzhu_garden2_watch_room', 'qy_herb', 'qy_tea', 'qy_smith', 'tj_library',
+    'm_cy_council', 'm_cy_study', 'm_cy_bedroom', 'm_cy_kitchen', 'm_cy_guest', 'm_cy_guiying']) if (PCAM[k]) FILLH[k] = 2;
   V.pcam = PCAM; V.fillh = FILLH;
   const vz0 = VZ, cz0 = CZ;
   const camOf = () => { let m = null; try { m = world && world.mapName; } catch (e) {} let f = V.cam * (PCAM[m] || 1);
-    if (FILLH[m]) { try { const T = world.map && world.map.T, b = vz0(); if (T && T.mh && b > 0) f = Math.max(f, (H / T.mh) / b); } catch (e) {} }
+    if (FILLH[m]) { try { const T = world.map && world.map.T, b = vz0(); if (T && T.mh && b > 0) f = Math.max(f, Math.min((H / T.mh) / b, FILLH[m] === 2 ? 1.2 * PCAM[m] : 9)); } catch (e) {} }
     return f; };
   VZ = function () {
     const z = vz0.apply(this, arguments), f = camOf(); if (f === 1) return z;
@@ -149,17 +153,20 @@
     try {
       const r = window.R779Maps && R779Maps.get(), T = world.map && world.map.T;
       const src = r ? r.images[r.ground] : (typeof renderGround === 'function' && T ? renderGround(T, world.map.def) : null);
-      if (!src || !(src.width || src.naturalWidth)) return null;
+      if (!src || !((src.naturalWidth || src.width) > 8)) return null;   // 1 像素的绿色占位图不算（12-23：先糊了占位图，两边一直是绿的）
       const s = document.createElement('canvas'); s.width = 48; s.height = 27; const g = s.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(src, 0, 0, 48, 27);
       const o = document.createElement('canvas'); o.width = 480; o.height = 270; const h = o.getContext('2d'); h.imageSmoothingEnabled = true; h.imageSmoothingQuality = 'high'; h.drawImage(s, 0, 0, 480, 270);
       h.fillStyle = 'rgba(8,6,4,.5)'; h.fillRect(0, 0, 480, 270);
+      if (src.__pv) return o;   // 小预览顶着时先用、不存，等真图到了再糊
       return (C[m] = o);
     } catch (e) { return null; }
   }
   const td0 = tileDraw;
   tileDraw = function () {
     let m = null; try { m = world.mapName; } catch (e) {}
-    if (!V.fillh[m]) return td0.apply(this, arguments);
+    // 12-23 作者：「其余那种黑框多的都用这种做法」→ 凡是地图铺不满屏幕的图，都垫虚化底图
+    let gap = !!V.fillh[m]; if (!gap) { try { const T = world.map && world.map.T, z = VZ(); gap = !!(T && T.mw && (T.mw * z < W - 2 || T.mh * z < H - 2)); } catch (e) {} }
+    if (!gap) return td0.apply(this, arguments);
     const fr = ctx.fillRect; let once = true;
     ctx.fillRect = function (x, y, w, h) { if (once && x === 0 && y === 0 && w === W && h === H) { once = false; const c = cover(m); if (c) { ctx.drawImage(c, 0, 0, W, H); return; } } return fr.apply(this, arguments); };
     try { return td0.apply(this, arguments); } finally { ctx.fillRect = fr; }

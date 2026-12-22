@@ -172,6 +172,9 @@
     if (B.spawn) open(B.spawn[0], B.spawn[1], Math.ceil(24 / cs));
     B.blocked = b.join(''); done[id] = changed;
     // 当前就在这张图上：直接改碰撞表
+    // 走查 12-23：这里算的是最早那份旧格子；地图后来换过挡格（R283 重排 / R646 拼接 / R777 新底图 / R1223 走查补丁）的，TMAPS 里已是另一份，
+    //   再写回去就把新挡格整张盖掉（只在头一次进图、图片到齐那一刻发生：空气墙、能穿柜子，第二次进又好了）。只有两边是同一份数据时才写。
+    if (TMAPS[id] && TMAPS[id].baked !== B) return true;
     if (world.mapName === id && world.map && world.map.T && world.map.T.block) { const T = world.map.T; for (let r = 0; r < rows && r < T.block.length; r++) for (let c = 0; c < cols; c++) T.block[r][c - (T.c0 || 0)] = b[r * cols + c] === '1' ? 1 : 0; T._stand = null; }
     return true;
   }

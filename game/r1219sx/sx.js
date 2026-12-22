@@ -77,6 +77,7 @@
   async function wake(story) {
     if (gone() || P || awake()) return;
     const f = F(), p = world.player; world.locked = true; if (p) p.moving = false; world.path = null;
+    if (story) { try { playSnd('sfx_wind', .5); } catch (e) {} await say('？？？', '嘿嘿嘿……小娃娃，树根底下坐得可还舒坦？'); }   // 还没现身，不露名字和脸
     const cf = world.camFocus, FOC = [760, 1690]; world.camFocus = FOC;
     // 歇脚那段 S.hud 关着、镜头不走 updateMap：这里自己把镜头推到树上并按住
     const camAt = () => { const z = (typeof VZ === 'function' ? VZ() : 1) || 1, T = world.map && world.map.T; if (!T) return null; const vw = W / z, vh = H / z;
@@ -94,9 +95,25 @@
       f.sx_awake = 1;
     } finally { P = null; for (const j in IM) if (+j !== 1 && +j !== N) delete IM[j]; }
     await sleep(450);
-    if (story) { await say('云霆·惊', '……身后那棵松——它在睁眼！'); await say('叶孤星·惊', '这树……成精了？！'); }   // 台词待 Gemini 定稿
+    // 作者 12-23 06:02：老树妖要先开口（阴笑、叫小娃娃），来回呛几句再打 → 台词 Gemini 12-23 定稿；第一声笑在 wake 开头，人还坐在树下时先听见
+    if (story) {
+      await narrate('树皮裂开，一张挂着松脂的枯瘦老脸钻了出来。');
+      await say('叶孤星·惊', '哎哟！老松树成精了，还偷听人唠嗑？');
+      await say('老松魈', '睡了几百年，硬被你这吵嘴的小娃娃震醒了。');
+      await say('云霆', '既然醒了，就把路让开。');
+      await say('老松魈', '让路？这么鲜嫩的修士灵气，老夫哪舍得放！');
+      await say('星旋', '小子，这老松魈五百年道行，留神地底的树根！');
+      await say('叶孤星·坏笑', '刚睡醒就想啃人，也不怕崩了你这口老牙？');
+      await say('老松魈', '牙口好着呢！最爱嚼天剑宗脆生生的小娃娃！');
+      await say('云霆', '聒噪。拆了它当柴烧。');
+      await say('老松魈', '好狂的小娃娃！看老夫把你们捆进树洞吸干！');
+      S.shake = 10; try { playSnd('sfx_boom', .4); } catch (e) {}
+      await narrate('无数粗黑松根破土窜出，带起腥风直扑脚踝！');
+      await say('叶孤星', '云霆，砍了这老家伙，今晚正好烤干粮！');
+    }
     f.r399_seen_songxiao = 1;
-    try { const jin = !window.WX5 || WX5.heroWx() === 'jin'; await say('星旋', '几百年的老松成了精，叫松魈——你俩在它脚底下又吃又聊，把它吵醒了。木头最怕金铁，' + (jin ? '你手里那把剑正合适。' : '把星纹拨回金纹再砍。')); } catch (e) {}   // 台词待 Gemini 定稿
+    if (!story) try { const jin = !window.WX5 || WX5.heroWx() === 'jin'; await say('星旋', '几百年的老松成了精，叫松魈。木头最怕金铁，' + (jin ? '你手里那把剑正合适。' : '把星纹拨回金纹再砍。')); } catch (e) {}
+    else if (window.WX5 && WX5.heroWx() !== 'jin') toast('木头最怕金铁：把星纹拨回金纹再砍', 2600);
     world.camFocus = cf || null;
     if (!story) world.locked = false;
   }
@@ -105,9 +122,21 @@
     let win = false;
     try { win = await R370_FIGHT('songxiao'); } catch (e) { console.warn('SX1219 fight', e); world.locked = false; }
     setBlock();
-    if (win) { S.quest = '松风林道：往东继续下山（山外树林）'; toast('往东走，继续下山', 2200); }
+    if (win) {
+      if (!F().sx_after) { F().sx_after = 1; world.locked = true; const duo = (S.party || []).includes('yunting');
+        try { await sleep(300);
+          await narrate('剑气斩断满地黑根，老松魈惨嚎着缩回焦黑树干里。');
+          await say('老松魈', '哎哟……如今的小娃娃，怎么都这么硬邦邦的……');
+          await say('叶孤星·坏笑', '都说崩牙了吧？老实睡你的觉，别再出来吓人。');
+          if (duo) await say('云霆', '干粮落灰了。走吧。');
+        } catch (e) { console.warn('SX after', e); } finally { world.locked = false; } }
+      S.quest = '松风林道：往东继续下山（山外树林）'; toast('往东走，继续下山', 2200); }
+    else { world.locked = true; try { await sleep(300); await say('老松魈', '嘿嘿嘿，天剑宗的小娃娃，怎么比松子还脆呀？'); await say('老松魈', '别急着晕，老夫先吸干灵气，再埋土里当花肥！'); } catch (e) {} finally { world.locked = false; } }
     return win;
   }
+  // 对话立绘：用战斗定稿「杖倚千峰」那张半身图
+  try { let o = null; Object.defineProperty(IMG, 'sx_songxiao', { configurable: true, enumerable: true, get() { if (!o) { o = new Image(); o.src = 'r1225ls/songxiao_pic.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(o); } catch (e) {} } return o.complete && o.naturalWidth ? o : undefined; } });
+    if (typeof SPEAKERS === 'object') SPEAKERS['老松魈'] = { p: 'sx_songxiao', color: '#a9d79a' }; } catch (e) {}
   window.SX1219 = { wake, fight, pending: () => awake() && !gone(), frameNow, prep, N };
   // ---------- R399 原来的老松魈：本图不再冒出来；悬赏寻路点改到这棵树前 ----------
   try { const y = window.R399 && R399.BY && R399.BY.songxiao;

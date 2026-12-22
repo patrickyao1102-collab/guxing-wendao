@@ -177,7 +177,9 @@ const STORY = [
   {id:'r_yunlei', t:3, when:() => F().c9 >= 4},
   {id:'s_yunlei', t:3, when:() => F().c9 >= 4},
   {id:'w_tianshuang', t:3, when:() => F().c9 >= 4},
-  {id:'w_zhaoxue', t:3}, {id:'r_shuangwen', t:3}          // 塔二支线
+  // 作者 12-23：照雪是凝丹境的极品剑——基础攻击比同阶成语剑（38）高一截、三属三孔、三条全是攻击类满值、不挑灵根（云霆拿着不打折）。
+  {id:'w_zhaoxue', t:2, main:48, lines:['atkP','crit','cd'], k:3, rev:1223},
+  {id:'r_shuangwen', t:3}          // 塔二支线
 ];
 // 新给的剧情装（第七章返宗论功、第八章突破引魂）。图借同部位引魂件。
 const NEWJP = [
@@ -207,7 +209,16 @@ function storyLines(base, t) {
   while (out.length < 4 && pool.length) { const k = pool.splice(Math.floor(rnd() * pool.length), 1)[0]; const v = G.valOf(k, t); if (v) out.push(k + ':' + v[1]); }
   return out;
 }
+// 写明了主属性、词条、孔位的剧情剑（照雪）：照表给，不再随机。老存档里已经升过的只升不降：主属性取高的，玩家自己合成、开孔多出来的都留着。
+function promoteSpec(xid, d) {
+  const r = H().fg[xid], key = MAIN[ITEM_DB[d.id].slot], raw = CR.rawOf ? CR.rawOf(d.id)[key] : ITEM_DB[d.id][key];
+  if (raw > 0) r.m = Math.max(+r.m || 1, Math.round(d.main / raw * 1000) / 1000);
+  const best = d.lines.map(k => k + ':' + G.valOf(k, d.t)[2]), old = (r.s || []).filter(l => !d.lines.includes(String(l).split(':')[0]));
+  r.s = (r.s || []).length > 4 ? best.concat(old).slice(0, 5) : best;
+  r.k = Math.max(r.k || 0, d.k); r.jp852 = d.t; r.rev = d.rev;
+}
 function promote(xid, base, t) {
+  const spec = STORY.find(d => d.id === base && d.main); if (spec) return promoteSpec(xid, spec);
   const r = H().fg[xid], it = ITEM_DB[base], key = MAIN[it.slot], want = idiomMain(t, it.slot)[key];
   const raw = CR.rawOf ? CR.rawOf(base)[key] : it[key];
   if (raw > 0 && want > 0) r.m = Math.max(+r.m || 1, Math.round(want / raw * 100) / 100);
@@ -230,6 +241,15 @@ function swap(loc, from, to) {
 }
 function upgradeStory() {
   const f = F(), done = (f.r852jp ||= {}), h = H(); let n = 0;
+  // 老存档：以前按旧表升过的照雪，补成新表（穿着的先卸读数再装回去，人物面板跟着变）。
+  for (const d of STORY) if (d.rev && done[d.id]) for (const x of Object.keys(h.fg || {})) {
+    const r = h.fg[x]; if (r.b !== d.id || !r.jp852 || r.rev === d.rev) continue;
+    const loc = locate(x), worn = loc?.who === 'hero';
+    if (worn) applyItemStats(x, -1);
+    promoteSpec(x, d); CR.reg(x, true);
+    if (worn) applyItemStats(x, 1);
+    n++;
+  }
   for (const d of STORY) {
     if (done[d.id] || !ITEM_DB[d.id] || (d.when && !d.when())) continue;
     // 先找已经分出来的独立件，再找原型件。

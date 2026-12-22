@@ -528,7 +528,7 @@
     const opts = keys.map(k => { const r = RES[k]; return (side === 'e' ? '东院 · ' : '西院 · ') + r[0] + '　' + r[1] + '　' + r[2].map(p => CHAT[p][0] + '（' + state(p) + '）').join('、'); });
     const i = await choose(side === 'e' ? '东院男舍 · 名册' : '西院女舍 · 名册', opts.concat(['返回']));
     if (i < 0 || i >= keys.length) return;
-    const id = ROOMS[keys[i]], a = MAPS[id].arrive.tj_life_court; const [c, r] = P(a[0], a[1]);
+    const id = ROOMS[keys[i]], L = window.L933 && L933.META && L933.META[id], a = (L && L.arrive.tj_life_court) || MAPS[id].arrive.tj_life_court; /* 12-23 作者：进女弟子房卡死——名册进门还在用旧大图的落点，落到了新图外面 */ const [c, r] = P(a[0], a[1]);
     await goMap(id, c, r, a[2]);
   }
 
@@ -862,5 +862,5 @@
   })(tileSetMap);
   for (const n of Object.keys(HUBX)) hubExit(n);
 
-  window.LIFE1219 = { MAPS, compose, shi, hour, whereOf, rebuildPeople, HUB, HUBX };
+  window.LIFE1219 = { MAPS, compose, shi, hour, whereOf, rebuildPeople, HUB, HUBX, roster };
 })();

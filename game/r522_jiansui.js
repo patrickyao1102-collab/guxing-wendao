@@ -29,7 +29,7 @@
   // =====================================================================================
   // 图
   // =====================================================================================
-  const IM = {}; function pic(rel) { let o = IM[rel]; if (!o) { o = IM[rel] = new Image(); o.src = 'r522/' + rel + '.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(o); } catch (e) {} } return o.complete && o.naturalWidth ? o : null; }
+  const IM = {}; function pic(rel) { let o = IM[rel]; if (!o) { o = IM[rel] = new Image(); o.src = 'r522/' + rel + '.webp?v=' + (rel.startsWith('wen/') ? 3 : 1);   /* 1223：温行舟换成和立绘一样的年轻人（v3 = Codex R1041 手绘全套） */ try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(o); } catch (e) {} } return o.complete && o.naturalWidth ? o : null; }
   // 某角色某姿势这一刻的那一张：单张（a）或动画（n）
   function frame(who, pose, t) { const M = MT[who]; if (!M) return null;
     if (M.n[pose]) { const A = M.n[pose], i = A.loop ? Math.floor(t * A.fps) % A.n : Math.min(A.n - 1, Math.floor(t * A.fps)); return { im: pic(who + '/' + pose + '/' + String(i + 1).padStart(2, '0')), w: A.sz[0], h: A.sz[1], done: !A.loop && t * A.fps >= A.n }; }
@@ -53,7 +53,7 @@
   function tickActor(A, now) { const t = (now - A.t0) / 1000, f = frame(A.who, A.pose, t);
     if (f && f.done && A.q.length) { const nx = A.q.shift(); if (typeof nx === 'function') { try { nx(); } catch (e) {} return tickActor(A, now); } A.pose = nx; A.t0 = now; return frame(A.who, A.pose, 0); }
     return f; }
-  // 1223：裴昭、沈知微、温行舟站直都是 224 像素（图高 240）→ 站着和叶孤星一样高；坐着的温行舟仍按作者说的放大到 .8
+  // 1223：裴昭、沈知微、温行舟站直都是 224 像素（图高 240）→ 站着和叶孤星一样高
   const manSc = () => (window.HGT && HGT.sc && HGT.sc(224)) || .65;
   function drawActor(A, x, y, now) { if (A && A.id !== 'wen') A.sc = manSc(); if (!A || A.hide || A.a <= 0.01) return; const f = tickActor(A, now); if (!f || !f.im) return;
     const w = f.w * A.sc, h = f.h * A.sc; ctx.save(); ctx.globalAlpha *= A.a;
@@ -162,11 +162,13 @@
   //   院前石坪上两人练剑（和叶孤星一般高）；雾单独一层压在人前面。梦散：仙府和雾 1.6 秒淡去，旧的散雾帧放大叠在上面。
   const AB = { x: 1690, y: 1776, w: 1188, h: 693 }, AM = { x: 1344, y: 2339, w: 1995, h: 637 };
   const dreamA = now => { if (!DREAM.dissolve) return 1; return Math.max(0, 1 - (now - DREAM.dissolve) / 1600); };
+  // 1223（作者：仙府门口的人和叶孤星、云霆大小不匹配）：练剑这一组图里，人站直只占 172 像素（别的图是 224），原来按 .6 画出来只有叶孤星七成高 → 按 172 算，和叶孤星一样高
+  const pairSc = () => (window.HGT && HGT.sc && HGT.sc(172)) || .85;
   function drawAbode(now) { const r = R(); if (r.s3 && !DREAM.dissolve) return; const t = now / 1000, a = dreamA(now);
     const im = pic('abode/r521_abode');
     if (a > 0) { ctx.save(); ctx.globalAlpha *= a * (.94 + .06 * Math.sin(t * 1.3)); if (im) ctx.drawImage(im, AB.x, AB.y, AB.w, AB.h);
       const [fx, fy] = POS.court, fr = frame('shizun', DREAM.lesson === 'focus' ? 'practice_1_to_practice_3' : 'sword_lesson', DREAM.lesson === 'focus' ? Math.min(.4, t % 3) : t);
-      if (fr && fr.im) { const w = fr.w * SC, h = fr.h * SC; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(fx, fy - 3, w * .3, 8, 0, 0, 7); ctx.fill(); ctx.drawImage(fr.im, fx - w / 2, fy - h, w, h);
+      if (fr && fr.im) { const SC = pairSc(), w = fr.w * SC, h = fr.h * SC; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(fx, fy - 3, w * .3, 8, 0, 0, 7); ctx.fill(); ctx.drawImage(fr.im, fx - w / 2, fy - h, w, h);
         const cl = frame('shizun', 'cloud_idle', t); if (cl && cl.im) ctx.drawImage(cl.im, fx - w / 2, fy - h, w, h); }
       ctx.restore(); }
     if (DREAM.dissolve) { const f = frame('abode', 'mist_dissolve', (now - DREAM.dissolve) / 1000); if (f && f.im && !f.done) ctx.drawImage(f.im, AB.x - 60, AB.y - 40, AB.w + 120, AB.h + 80); return; }
@@ -238,6 +240,7 @@
     try { const z = curZ(), p = world.player; if (!z || !p || busy) return res; const now = performance.now(), free = !world.locked && !dialog && !choice && !battle;
       const near = (x, y, d) => Math.hypot(p.x - x, p.y - y) < d;
       if (z === 'a' && st().s === 0 && near(POS.guA[0], POS.guA[1], 520) && now - lastBub > 6000) { lastBub = now; bubble(POS.guA[0], POS.guA[1] - 150, '……知微。', 2600); }
+      if (z === 'b' && free && WPOS.x && window.R427 && !R427.T7().wen && near(WPOS.x, WPOS.y, 560) && now - lastBub > 7000) { lastBub = now; bubble(WPOS.x, WPOS.y - 112, '……师兄。', 2600, true); }   // 1223：他是坐着的，按真人大小容易走过头——走近了头顶冒梦话
       if (z === 'c' && free && st().s === 1 && !R().s2 && !cleared() && near(POS.shen[0], POS.shen[1], 360)) { busy = true; scene2().finally(() => { busy = false; }); }
       if (z === 'c' && st().s === 0 && !cleared() && near(POS.shen[0], POS.shen[1], 520) && now - lastBub > 7000) { lastBub = now; bubble(POS.abode[0] + 20, POS.abode[1] - 300, '弟子练成了……', 2600, true); }
     } catch (e) {} return res; })(updateMap);
@@ -257,9 +260,9 @@
   // =====================================================================================
   // 温行舟（中苑，r427）：换成 R516 的关键姿势
   // =====================================================================================
-  const WEN = { silk: 0 }, WPOS = { x: 0, y: 0 }; actor('wen', 'wen', 'idle', { sc: .8 });
+  const WEN = { silk: 0 }, WPOS = { x: 0, y: 0 }; actor('wen', 'wen', 'idle', { sc: SC });
   let WALK = 0;
-  CUES.push(['（花林深处豁然开出一片空地', () => { preload('wen'); if (WPOS.x) bubble(WPOS.x, WPOS.y - 170, '……师兄。', 2400, true); }]);
+  CUES.push(['（花林深处豁然开出一片空地', () => { preload('wen'); if (WPOS.x) bubble(WPOS.x, WPOS.y - 112, '……师兄。', 2400, true); }]);
   // 入梦：整屏换成 R516 的两张梦境图（雪中山门 · 少年跪碑 / 心魔提剑走来）
   const DR = { on: 0, im: 'dream_1', t: 0 };
   const DO = { draw() { if (!DR.on || (typeof battle !== 'undefined' && battle)) return; const im = pic('wen/' + DR.im); if (!im) return; const k = Math.min(1, (performance.now() - DR.t) / 500); ctx.save(); ctx.globalAlpha = k; ctx.drawImage(im, 0, 0, W, H); ctx.restore(); } };
@@ -267,21 +270,22 @@
   const dreamOff = () => { DR.on = 0; const i = S.overlay.indexOf(DO); if (i >= 0) S.overlay.splice(i, 1); };
   CUES.push(['（眼前骤然一暗', () => { DR.t = performance.now(); dreamOn('dream_1'); }]);
   CUES.push(['（风雪里缓步走来', () => dreamOn('dream_2')]);
-  CUES.push(['（梦境如琉璃般碎裂', () => { dreamOff(); pose('wen', 'bound_to_wake', 'wake'); WEN.silk = performance.now(); }]);
+  CUES.push(['（梦境如琉璃般碎裂', () => { dreamOff(); WEN.silk = performance.now(); setTimeout(() => { if (ACT.wen.pose === 'idle') pose('wen', 'bound_to_wake', 'wake'); }, 700); }]);   // 先断丝（0.75 秒），丝弹开了人再醒
   CUES.push(['醒醒，小子！心魔借了他的执念', dreamOff]);
   CUES.push(['这柄「照雪」', () => pose('wen', 'wake_to_stand_sword', 'stand_sword')]);
+  CUES.push(['这花海的主人是株彼岸花精', () => pose('wen', 'stand_free')]);   // 1223：剑已经送出去了，后面都不带剑
   CUES.push(['（他朝泉水深深一揖', () => pose('wen', 'stand_sword_to_bow', 'bow')]);
   setInterval(() => { try { if (DR.on && !dialog && !choice) { /* 对话间隙（切进战斗前）保持；战斗里不画 */ } if (DR.on && window.R427 && R427.T7().wen >= 1) dreamOff(); } catch (e) {} }, 500);
   drawBaked = (orig => function (o, now) { if (!o || o.id !== 'r427_obj' || !o.r427 || o.r427.name !== 'wen' || !window.R427) return orig.apply(this, arguments);
     try { const T = R427.T7(), x = o.x + 80, y = o.y + 240 - 8, ms = performance.now(), A = ACT.wen;
       if (T.wen === 2) { const k = T.wenFade ? (ms - T.wenFade) / 1000 : 99; if (k > 5) return;
-        if (WALK !== T.wenFade) { WALK = T.wenFade; pose('wen', 'bow_to_walk_away', 'walk_away', 'walk'); }
-        const wk = Math.max(0, k - .45); A.dx = wk * 46; A.dy = -wk * 12; A.a = Math.max(0, 1 - Math.max(0, k - 3.2) / 1.8); A.sc = manSc(); }
-      else { A.dx = 0; A.dy = 0; A.a = 1; { const u = A.pose === 'wake_to_stand_sword' ? Math.min(1, (ms - A.t0) / 900) : /stand_sword|bow|walk/.test(A.pose) ? 1 : 0; A.sc = .8 + (manSc() - .8) * u; } if (!T.wen && A.pose !== 'idle') pose('wen', 'idle'); }
+        if (WALK !== T.wenFade) { WALK = T.wenFade; pose('wen', 'bow_to_walk_away', 'walk_away', () => { A.pose = 'walk'; A.t0 = performance.now() - 130; }); }   /* 走路从第 2 帧接第一步 */
+        const wk = Math.max(0, k - .45); A.dx = wk * 140; A.dy = -wk * 34; A.a = Math.max(0, 1 - Math.max(0, k - 2.2) / 1);   /* 1223：行完礼朝右转身走远；略往上走，从叶孤星他们身后过；步子和脚下的路对得上 */ A.sc = manSc(); }
+      else { A.dx = 0; A.dy = 0; A.a = 1; A.sc = manSc();   /* 1223：年轻版坐着站着是同一个比例画的，一把尺，和叶孤星一样大，起身时不再忽大忽小 */ if (!T.wen && A.pose !== 'idle') pose('wen', 'idle'); }
       drawActor(A, x, y, ms);
       // 梦丝：缠着（轻轻飘）/ 醒来那一下崩断
       if (!T.wen) { const f = frame('wen', 'dream_silk_idle', ms / 1000); if (f && f.im) { const w = f.w * A.sc, h = f.h * A.sc; ctx.drawImage(f.im, x - w / 2, y - h, w, h); } }
-      else if (WEN.silk && ms - WEN.silk < 1200) { const f = frame('wen', 'silk_break', (ms - WEN.silk) / 1000); if (f && f.im && !f.done) { const w = f.w * .8, h = f.h * .8; ctx.drawImage(f.im, x - w / 2, y - h, w, h); } }
+      else if (WEN.silk && ms - WEN.silk < 1200) { const f = frame('wen', 'silk_break', (ms - WEN.silk) / 1000); if (f && f.im && !f.done) { const w = f.w * A.sc, h = f.h * A.sc; ctx.drawImage(f.im, x - w / 2, y - h, w, h); } }
       WPOS.x = x; WPOS.y = y;
     } catch (e) { return orig.apply(this, arguments); } })(drawBaked);
 
