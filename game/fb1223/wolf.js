@@ -6,7 +6,8 @@
 //       一段 扑咬：三手一嚎，嚎完那一扑（赤焰扑）要防御，扑空喘息。
 //       二段（七成血起）鬃火：爪子带火，没防住的人会被点着（每轮掉血，那人防御一次或祭回春就灭）；隔两手来一次「赤焰燎野」，全队防御。
 //       三段（三成血起）衔星：仰天长嚎召陨星，嚎的那一回合全队防御，砸完趴下喘，趁机猛打。
-//   · 二段、三段的本体和变身等 Codex 画（下单文案在 t1222/反馈0107/给Codex_下单文案.md），眼下先用现成的蓄力 / 出手 / 喘息帧和手绘火焰、陨星特效。
+//   · 三段的本体、变身、招式全是 Codex R1043 手绘帧（r1224wolf/，WOLFART 负责画和播）；那边没载到时退回老图老特效（下面 plain）。
+//   · 首领提速（r684）给它加的那几手，只出当前阶段的普通扑击，不碰蓄力 → 大招这个来回；亮招名以后等我方每人都动过一手再落。
 // 老存档已经打赢过狼王的不受影响。关掉：网址加 ?wolf1223off
 (() => {
   'use strict';
@@ -15,7 +16,7 @@
   const open = () => { const f = F(); return !!(f.yw_xingwolf || (f.met && f.met.linxue) || (S.party || []).some(k => /linxue/.test(k)) || f.ch4 || (f.ly || 0) >= 1); };
   // ---------- 狼王 ----------
   { const c0 = y.cond; y.cond = () => open() && (!c0 || c0()); }
-  Object.assign(y, { lv: 17, hp: 9000, atk: 153, def: 30, spd: 17, exp: 620, gold: 480,
+  Object.assign(y, { lv: 17, hp: 9500, atk: 205, def: 30, spd: 17, exp: 620, gold: 480,
     tip: '它仰头长嚎的那一回合，全队防御。鬃毛烧起来以后，被点着的人防御一次就能把火压灭。砸完、扑完它会趴下喘，那是下重手的时候。' });
   const PACK = (y.extra || []).slice();   // 原来打赢狼王给的那一份 → 现在由妖狼群给
   y.extra = PACK.filter(id => id !== 'q_sha' && id !== 'p_small').concat(['q_jing', 'q_jing', 'q_jing', 'p_big', 'p_big']);
@@ -26,7 +27,7 @@
   function meteor(P, i) { const sx = P.x - 300 - i * 30, sy = -140, tx = P.x, ty = P.y - P.h * .35, rot = Math.atan2(ty - sy, tx - sx) - Math.PI / 2;
     try { fx('fx4_meteor', { loop: true, life: .34, layer: 2, ax: .5, ay: .86, x: k => sx + (tx - sx) * k * k, y: k => sy + (ty - sy) * k * k, rot, scale: .72, alpha: 1.5 }); } catch (e) {}
     setTimeout(() => { try { fx('fx3_burst_red', { x: tx, y: P.y - P.h * .3, scale: 1.25, alpha: 1.4 }); S.shake = 20; playSnd('sfx_boom', .7); } catch (e) {} }, 330); }
-  AI.xingwolf = async (e, b) => {
+  const plain = async (e, b) => {
     // 身上还烧着的先掉一口血；那一轮选了防御的，火就灭了
     for (const P of H.heroes(b)) if (P._burn > 0) { if (P.buffs && P.buffs.def) { put(P); continue; } P._burn--; const d = Math.max(1, Math.round(P.maxhp * .05)); P.hp = Math.max(1, P.hp - d); floatText(P.x, P.y - P.h * .8, '灼烧 −' + d, '#ff8a3a', 34); }
     const k = e.hp / e.maxhp; e._ph = e._ph || 1;
@@ -48,6 +49,61 @@
     if (t % 4 === 3) return H.charge(e, '它仰头长嚎，浑身的火往上窜——这一扑要防御！');
     return false;
   };
+
+  // ---------- 新画的打法（WOLFART）----------
+  Object.assign(y, { bpos: [332, 632] });
+  const T = Object.assign({ bite: 1, leap: 3.2, strike: 1.05, wave: 3.2, meteor: 3.8 }, window.WOLF1223_TUNE || {});
+  const snd = (n, v = 1) => { try { playSnd(n, v); } catch (e) {} };
+  const hit = (e, P, m, cr = .05) => { if (!P || !P.alive) return 0; const { d, crit } = dmgCalc(e, P, m, cr), g = H.guard(P); applyDamage(P, Math.round(d * g), crit); return g; };
+  const rndOf = L => L[Math.floor(Math.random() * L.length)], extra = () => { try { return !!(window.R684 && R684.dbg().INFREE > 0); } catch (e) { return false; } };
+  // 亮出招名，等我方每人（刚被控住的也算）都能动一手，大招再落
+  function warn(e, name) {
+    e._told = 1; e._charge = '「' + name + '」，' + (e._ph === 1 ? '' : '全队') + '防御！'; const hs = H.heroes(battle), R = e._r684, sp = e.spd || 17;
+    const t = Math.max(...hs.map(u => (100 - Math.min(100, u.gauge || 0)) / Math.max(1, u.spd || 1))) * 1.1;
+    e.gauge = Math.min(e.gauge || 0, 100 - t * sp); if (R) { R.xg = Math.min(R.xg || 0, 99 - t * sp * Math.max(0, (R.k || 1) - 1)); R.sinceBig = 9; } }
+  async function rise(e, A) { const p = e._wPant; if (!p) return; e._wPant = null; await A.play(e, p.a, { to: p.to }); A.rest(e); }   // 趴着喘完先站起来
+  const pant = (e, A, a, up, to) => { A.loop(e, a, to); e._wPant = { a: up, to }; e._break = 2; snd('sfx_boom', .35); };
+  async function swipe(e, b, A) {   // 普通一下：一段扑咬，二段起带火扑击
+    const P = rndOf(H.heroes(b)); if (!P) return; e._sw = (e._sw || 0) + 1; const f2 = e._ph > 1, to = [P.x, P.y];
+    await A.play(e, f2 ? '09_strike' : '02_bite', { to, ev: { [f2 ? 6 : 7]: () => snd('sfx_wind', .7), 12: () => { snd('sfx_claw', .9); S.shake = 9; const g = hit(e, P, f2 ? T.strike : T.bite); if (g === 1 && P.alive && (e._ph === 2 || e._ph === 3 && Math.random() < .5)) light(P, 2); } } }); A.rest(e); }
+  // 变身各占它一个回合：先站起来，画面压暗，播完再停一拍让人看清
+  async function turn2(e, b, A) { e._ph = 2; e._sw = 0; e._charge = null; await rise(e, A); await A.prep('07_ignite'); A.want('08_idle'); await dimTo(.35, 260);
+    await A.play(e, '07_ignite', { ev: { 3: () => snd('sfx_charge'), 11: () => { snd('sfx_wolf_howl', .9); quake('鬃火焚身', '#ff7a3a', 74); }, 15: () => { snd('sfx_boom', .7); S.shake = 16; } } });
+    A.phase(e, 2); A.rest(e); e.atk = Math.round(e.atk * 1.1); e.spd += 2; await sleep(800); await dimTo(0, 300); }
+  async function howl(e, A) {   // 长嚎：起势 → 循环，嚎到它下一回合
+    await A.play(e, '14_lift', { ev: { 13: () => { snd('sfx_wolf_howl', 1); S.shake = 10; } } }); A.loop(e, '15_summon'); warn(e, '陨星坠'); }
+  async function turn3(e, b, A) { e._ph = 3; e._sw = 0; e._charge = null; await rise(e, A); await A.prep('12_split'); A.want('13_idle'); await dimTo(.45, 260);
+    await A.play(e, '12_split', { ev: { 3: () => snd('sfx_charge'), 10: () => { snd('sfx_crit', .8); quake('衔星', '#ffd27a', 80); }, 14: () => { snd('sfx_boom', .8); S.shake = 18; } } });
+    A.phase(e, 3); A.rest(e); e.atk = Math.round(e.atk * 1.08); await sleep(800); await dimTo(0, 300); await howl(e, A); }
+  async function act(e, b) {
+    const A = window.WOLFART, free = extra(), k = e.hp / e.maxhp; e._ph = e._ph || 1;
+    if (!free) for (const P of H.heroes(b)) if (P._burn > 0) { if (P.buffs && P.buffs.def) { put(P); continue; } P._burn--; const d = Math.max(1, Math.round(P.maxhp * .05)); P.hp = Math.max(1, P.hp - d); floatText(P.x, P.y - P.h * .8, '灼烧 −' + d, '#ff8a3a', 34); }
+    if (e._ph === 1 && k < .7) { await turn2(e, b, A); return true; }
+    if (e._ph === 2 && k < .3) { await turn3(e, b, A); return true; }
+    if (free) { if (e._charge || e._break > 0 || e._wPant) return true; await swipe(e, b, A); return true; }
+    if (e._break > 0) { e._break--; if (e._break > 0) { await sleep(500); return true; } }
+    await rise(e, A);
+    const hs = H.heroes(b), told = e._told; e._told = 0;
+    if (told && !e._charge) { A.rest(e); e._sw = 0; await swipe(e, b, A); return true; }   // 蓄着的招被打断：这一手只剩普通扑击
+    if (e._charge) { e._charge = null; e._sw = 0; const L = b.heroes || [b.P];
+      if (e._ph === 1) { const P = hs.slice().sort((a, c) => c.hp - a.hp)[0], to = [P.x, P.y]; H.big('赤焰扑', '#ffb04a', 66);
+        await A.play(e, '04_leap', { to, ev: { 9: () => { snd('sfx_wind'); S.shake = 8; }, 16: () => { snd('sfx_hit_heavy'); snd('sfx_boom', .5); S.shake = 18; hit(e, P, T.leap, 0); } } }); pant(e, A, '05_pant', '06_recover', to); await sleep(400); return true; }
+      const all = (m, n) => i => { const P = L[i]; if (!P || !P.alive) return; b._aoe = 1; try { const g = hit(e, P, m, 0); if (g === 1 && P.alive) light(P, n); } finally { b._aoe = 0; } };
+      if (e._ph === 2) { const h = all(T.wave, 3); H.big('赤焰燎野', '#ff7a3a', 74);
+        await A.play(e, '11_wave', { ev: { 7: () => { snd('sfx_beam', .8); S.shake = 10; }, 13: () => { snd('sfx_boom', .6); S.shake = 14; h(0); }, 16: () => { S.shake = 12; h(1); }, 18: () => { S.shake = 14; h(2); } } }); A.rest(e); e._break = 2; await sleep(300); return true; }
+      const h = all(T.meteor, 2), fall = i => () => { snd('sfx_rock', 1); snd('sfx_boom', .6); S.shake = 20; h(i); }; H.big('陨星坠', '#ffcf6a', 78); await dimTo(.4, 200);
+      await A.play(e, '16_meteors', { ev: { 1: () => snd('sfx_beam', .7), 8: fall(1), 13: fall(0), 18: fall(2) } }); await dimTo(0, 240); pant(e, A, '17_pant', '18_rise'); await sleep(400); return true; }
+    // 扑够几手就蓄大招（提速多出来的那几手也算）：一段三手，二段两手，三段一手
+    if ((e._sw || 0) >= (e._ph === 1 ? 3 : e._ph === 2 ? 2 : 1)) {
+      if (e._ph === 3) { await howl(e, A); return true; }
+      const a = e._ph === 1 ? '03_charge' : '10_flare'; await A.play(e, a, { mode: 'hold', ev: { 9: () => { snd(e._ph === 1 ? 'sfx_wolf_howl' : 'sfx_charge', .9); S.shake = 8; } } }); warn(e, e._ph === 1 ? '赤焰扑' : '赤焰燎野'); return true; }
+    await swipe(e, b, A); return true;
+  }
+  AI.xingwolf = plain;
+  if (typeof startBattle === 'function') startBattle = (o => function (cfg) { const r = o.apply(this, arguments);
+    try { if (cfg && cfg.yw === 'xingwolf' && battle && window.WOLFART) for (const u of battle.enemies) if (WOLFART.on(u)) {
+      const mine = async (e, b) => { if (!extra()) e.turn = (e.turn || 0) + 1; try { return await act(e, b); } catch (er) { console.warn('WOLF act', er); e._wPant = null; WOLFART.rest(e); return true; } };
+      Object.defineProperty(u, 'ai', { configurable: true, get: () => mine, set() {} }); } } catch (e) { console.warn('WOLF1223 battle', e); } return r; })(startBattle);
 
   // ---------- 林雪入队之前：坑边一群普通妖狼 ----------
   const here = () => world && world.mapName === ID && !open() && !F().fb1_pack;
@@ -79,5 +135,5 @@
         if (d > 250) ask = 0; if (free && !world.locked && !dialog && !choice && d < 140 && !ask) { ask = 1; world.locked = true; world.path = null; p.moving = false; (async () => { try { const c = await choose('落星坡 · 三只妖狼守着陨星坑', ['打', '先不打']); if (c === 0) await pack(); } finally { world.locked = false; } })(); } } } catch (e) { console.warn('WOLF1223', e); }
     return r; })(tileMobs);
 
-  window.WOLF1223 = { open, pack, PACK, y, here };
+  window.WOLF1223 = { open, pack, PACK, y, here, T };
 })();
