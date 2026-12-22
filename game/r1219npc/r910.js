@@ -33,6 +33,7 @@
       }
     }
     if (!im) { im = img(k + '_idle'); S = IDLE; const f = Math.floor(t * S.fps) % S.n; col = f % S.cols; row = Math.floor(f / S.cols); }
+    if (!im && k === 'chaojing') return;   // 12-22：坐着抄经的图没载到时，原来会先画成站着的旧小人又被缩到 0.72，矮一大截。没载到就先不画
     if (!im) return o.apply(this, arguments);
     ctx.save(); shadow(a, k === 'chaojing' ? 30 : 22);
     ctx.globalAlpha *= a.alpha ?? 1; ctx.translate(a.x, a.y); if (flip) ctx.scale(-1, 1); ctx.scale(SC, SC);

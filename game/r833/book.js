@@ -470,12 +470,11 @@ function wardrobe(){
   if(!on&&!lk)hits.push({...rect(x+w-78,y+9,66,36),fn:()=>{O.set(o.id);wsel=o.id}});
   hits.push({x,y,w,h,fn:()=>{wsel=o.id}});
  });
- text('获取来源：'+(OUTFIT_SRC[so.id]||'待定').replace('获取来源待定','待定')+(locked(so)?'（未解锁）':''),627,628,17,gold,'left',330);
- if(window.BP_NEW&&(!window.R134_OUTFIT_OK||R134_OUTFIT_OK())&&['orig','baipao'].includes(cur)&&sel===cur){   // 作者 12-22：白袍正蓝新版 / 老版行走（只换地图行走）
-  for(const [i,t] of ['新版','老版'].entries()){
-   const x=1000+100*i;btn(x,606,92,40,t,!!BP_NEW.on()===!i);
-   hits.push({...rect(x,606,92,40),fn:()=>BP_NEW.set(!i)})
-  }
+ const five=window.BP_WALKS&&['orig','baipao'].includes(cur)&&sel===cur;
+ if(!five)text('获取来源：'+(OUTFIT_SRC[so.id]||'待定').replace('获取来源待定','待定')+(locked(so)?'（未解锁）':''),627,628,17,gold,'left',330);
+ else{   // 作者 12-22：白袍正蓝五套行走都放进来自己挑（只换地图行走，战斗和立绘不动）
+  text('走路',622,628,17,gold,'left',60);const c5=BP_WALKS.cur();
+  BP_WALKS.list.forEach(([,t],i)=>{const x=668+106*i;btn(x,606,100,40,t,i===c5);hits.push({...rect(x,606,100,40),fn:()=>BP_WALKS.pick(i)})});
  }
  // 作者 12-22：「行走动作」一行取消，一律八向行走
  try{if(window.WALK8&&!WALK8.on)WALK8.set(true)}catch(e){}

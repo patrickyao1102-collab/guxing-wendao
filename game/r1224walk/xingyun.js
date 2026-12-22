@@ -37,7 +37,7 @@
   window.XY_SWORD = window.XY_SWORD || { mode: /[?&]nosword/.test(location.search) ? 'none' : 'orig', pts: null };
   fetch('r1224walk/r937/sword_pts.json?v=1').then(r => r.json()).then(j => { XY_SWORD.pts = j; }).catch(() => {});
   // 作者 12-22（改定）：新做的这版仍属白袍正蓝，是它的「新版行走」。取得流云仙衣后提示一次让玩家选新版/老版，换装页也能随时切；只换地图行走，战斗模型和立绘不动。
-  window.BP_NEW = { on: () => { try { return !!(S.hero && S.hero.bpNew) && !!(window.R134_OUTFIT_OK ? R134_OUTFIT_OK() : true); } catch (e) { return false; } }, set: v => { try { S.hero.bpNew = v ? 1 : 0; } catch (e) {} } };
+  window.BP_NEW = { on: () => { try { return !!(S.hero && S.hero.bpNew); } catch (e) { return false; } }, set: v => { try { S.hero.bpNew = v ? 1 : 0; } catch (e) {} } };
   const white = () => (!window.YEGX_OUTFIT || ['orig', 'baipao'].includes(YEGX_OUTFIT.get())) && window.BP_NEW && BP_NEW.on();
   const ROW = { down: [0, 0], down_left: [1, 0], left: [2, 0], up_left: [3, 0], up: [4, 0], right: [2, 1], down_right: [1, 1], up_right: [3, 1] };
   // Codex 试走页的方向序（上=0 顺时针）与各向先迈哪只脚
@@ -93,7 +93,9 @@
   let tries = 0; const keep = setInterval(() => { tries++; try { if (typeof WalkLab !== 'undefined' && WalkLab.draw && !WalkLab.draw.__xy && window.WALK8) wrap(); } catch (e) {} if (tries > 90) clearInterval(keep); }, 1000);
   const setVar = k => { vk = k; on = !!vk; try { localStorage.setItem(KEY2, vk); } catch (e) {} load(); };
   const set = v => setVar(v ? (vk || '11') : '');
-  window.XINGYUN_WALK = { get on() { return on; }, get ready() { return im.ok; }, get hits() { return hits; }, get active() { return use('guxing'); }, set, img: im };
+  window.XINGYUN_WALK = { get on() { return on; }, get ready() { return im.ok; }, get hits() { return hits; }, get active() { return use('guxing'); }, set, setVar, get key() { return vk; }, img: im };
+  // 作者 12-22：白袍正蓝五套行走都放进测试版，换装页直接点。0 = 最初原版（r97 八向，一直没动过）
+  window.BP_WALKS = { list: [['', '1 原版'], ['06', '2 行云'], ['09', '3 青岚袖'], ['10', '4 回澜袖'], ['11', '5 松肩']], cur() { return BP_NEW.on() ? Math.max(1, this.list.findIndex(x => x[0] === vk)) : 0; }, pick(i) { if (!i) BP_NEW.set(false); else { BP_NEW.set(true); setVar(this.list[i][0]); } } };
   (function addBtn(n) {
     const pan = document.getElementById('dbgPanel'); if (!pan) { if ((n || 0) < 40) setTimeout(() => addBtn((n || 0) + 1), 500); return; }
     const h = document.createElement('h4'); h.textContent = '叶孤星 · 新造型行走（测试）';
