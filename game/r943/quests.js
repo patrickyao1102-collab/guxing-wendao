@@ -60,21 +60,27 @@
     const F_ROC = 'r718_funiu/s/r718_forest_roc.webp', F_YE = 'r210/ye_A_cast.webp', F_SLASH = 'fx/fx3_slash_blue.webp', F_THRUST = 'fx/fx4_thrust.webp', F_BURST = 'fx/fx3_burst_blue.webp',
       F_POT = 'r1219life/props/kettle.webp', F_MEAT = 'r1219life/props/prep.webp', F_WOOD = 'r1229life/yard/D/007_wood.webp', F_FEATHER = 'nayue/feather.webp',
       F_REED = 'r871/tj_yj_b/定稿2/02_山石草木/023_岩岸芦苇.png', F_SWORD = 'r424/f1/broken_sword_1.webp', F_PEARL = 'r400i/g_shui.webp', F_PLANT = 'r293/o_broadplant_2.webp', F_STONE = 'r155/spirit_stone.webp', F_NOTE = 'r297/s/old_prop_document_30x42.webp',
-      F_TEA = 'r365/teapot.webp', F_MUSH = 'cx2/forest_mushrooms.webp', F_BASKET = 'r344/s/02A_herb_basket.webp', F_LAMP = 'r239/r_healing_lantern.webp', F_BOWL = 'r297/s/jail_chipped_bowl_24x13.webp', F_TRAY = 'r1229life/garden/D/003_trays.webp', F_CUB = 'r107/n_cub.webp', F_PILLS = 'r704/pills.webp', F_BUNS = 'r1219life/props/buns.webp', F_HE = 'r943/zhihe.webp?v=1', F_JIAN = 'r943/zhijian.webp?v=1', F_TOOLS = 'r1229life/garden/D/005_tools.webp', F_TABLE = 'r239/court/o_garden_stone_tea_table.webp';
+      F_TEA = 'r365/teapot.webp', F_MUSH = 'cx2/forest_mushrooms.webp', F_BASKET = 'r344/s/02A_herb_basket.webp', F_LAMP = 'r239/r_healing_lantern.webp', F_BOWL = 'r297/s/jail_chipped_bowl_24x13.webp', F_TRAY = 'r1229life/garden/D/003_trays.webp', F_CUB = 'r107/n_cub.webp', F_PILLS = 'r704/pills.webp', F_BUNS = 'r1219life/props/buns.webp', F_HE = 'r943/zhihe.webp?v=1', F_TOOLS = 'r1229life/garden/D/005_tools.webp', F_TABLE = 'r1219life/props/teadesk.webp';
     // ---- 人 ----
     const find = n => n === HERO ? world.player : (world.actors || []).find(a => a._stg === n) || (world.actors || []).find(a => a._r943 === n || a._r943n === n) || (world.actors || []).find(a => a.npc && !a.npc.hidden && a.npc.name === n);
     // 没有行走图的配角，借 R782 已审的站姿：[站姿格, 头顶名字]
-    const STAND = { 巡夜弟子: ['D4', '巡夜弟子'], 巡夜弟子乙: ['D3', '巡夜弟子'], 路过弟子: ['H2', '路过弟子'], 张长老: ['C2', '张长老'], 内门执事: ['B2', '内门执事'], 内门执事乙: ['D8', '内门执事'] };
+    const STAND = { 巡夜弟子: ['D4', '巡夜弟子'], 巡夜弟子乙: ['D3', '巡夜弟子'], 路过弟子: ['H2', '路过弟子'], 张长老: ['C2', '张长老'] };
+    // 会走路的内门执事：借天剑宗弟子那套行走图（r107/wk_r118_m：正 / 背 / 侧三行，每行站 1 格 + 走 6 格，侧面朝左）
+    const WALKER = { 内门执事: 1, 内门执事乙: 1 }, F_WK = 'r107/wk_r118_m.webp';
+    function drawWalker(a) { const im = pic(F_WK); if (!im) return; const t = now(), s = a._wk || (a._wk = { x: a.x, y: a.y, t: -1e9 }); if (Math.hypot(a.x - s.x, a.y - s.y) > .05) s.t = t; s.x = a.x; s.y = a.y;
+      const mv = t - s.t < 140, r = a.face === 'up' ? 1 : a.face === 'down' ? 0 : 2, f = mv ? 1 + Math.floor(t / 125) % 6 : 0; shadow(a.x, a.y); ctx.translate(a.x, a.y); if (r === 2 && a.face === 'right') ctx.scale(-1, 1); ctx.scale(.44, .44); ctx.drawImage(im, f * 160, r * 240, 160, 240, -80, -232, 160, 240); }
     const STUB = { width: 160, height: 240 };
     function shadow(x, y, w = 22, k = .28) { ctx.fillStyle = 'rgba(0,0,0,' + k + ')'; ctx.beginPath(); ctx.ellipse(x, y, w, w * .3, 0, 0, 7); ctx.fill(); }
     function drawStand(a) { if (!window.R782 || !R782.ready) return;
       R782.render(() => { shadow(a.x, a.y); ctx.translate(a.x, a.y); if (a.dir < 0) ctx.scale(-1, 1); ctx.scale(.457, .457); ctx.drawImage(STUB, 0, 0, 160, 240, -80, -232, 160, 240); }, null, [a], STAND[a._stg][0]); }
     function make(n, x, y, face = 'down') {
+      hook();
       const p1 = window.R943NPC && R943NPC.PEOPLE.find(p => p[0] === n), p2 = window.R943Q2 && R943Q2.PEOPLE.find(p => p[0] === n);
       let a, label = n;
       if (p1) { a = addActor('n_r943_' + p1[1], x, y, n, '#cfd8ff'); a._r943 = n; }
       else if (p2 && !/^w_/.test(p2[1])) { a = addActor('n_r943b_' + n, x, y, n, '#cfd8ff'); a._r943b = n; a._r943n = n; }
       else if (p2) { a = addActor(p2[1], x, y, '', '#ddd'); a.h = 108; a.name = n; }
+      else if (WALKER[n]) { a = addActor('none', x, y, '', '#ddd'); label = '内门执事'; a._stgDraw = drawWalker; }
       else if (STAND[n]) { a = addActor('none', x, y, '', '#ddd'); label = STAND[n][1]; a._stgDraw = drawStand; }
       else return null;
       a._stg = n; a.npc = { name: label, scripted: true, noLabel: !!st, mark: () => false, talk: async () => {} }; turn(a, face); if (st) st.extra.push(a); return a;
@@ -89,7 +95,7 @@
       const p = world.player;
       st = { map: world.mapName, x: p.x, y: p.y, face: p.face || 'down', hud: S.hud, lock: !!world.locked, extra: [], hid: [], gone: [], moved: [], def: null };
       world.locked = true; world.path = null; world.walkTarget = null; S.hud = false; st.ph = window.PORTALS_HIDE; window.PORTALS_HIDE = 1; hook();
-      clearInterval(guard); guard = setInterval(() => { if (!st) { clearInterval(guard); return; } world.locked = true; world.banner = null; for (const m of world.mobs || []) if (!m.hidden) { m.hidden = true; st.hid.push(m); } }, 200);
+      clearInterval(guard); guard = setInterval(() => { if (!st) { clearInterval(guard); return; } world.locked = true; world.banner = null; if (S.toast && /^此地有/.test(S.toast.text)) S.toast = null; for (const m of world.mobs || []) if (!m.hidden) { m.hidden = true; st.hid.push(m); } }, 200);
     }
     // 后山崖顶的底图自己不分昼夜（只换天色），外门几张图的黄昏、清晨也很淡：戏里借 tileDraw 现成的夜色 / 压色画法，演完还原
     function sky() {
@@ -104,6 +110,13 @@
     function zoom(z) { if (!st) return; if (st.zm) { const [m, a, b] = st.zm; if (a == null) delete ZOOM_TEST[m]; else ZOOM_TEST[m] = a; if (b == null) delete CHAR_SCALE_TEST[m]; else CHAR_SCALE_TEST[m] = b; st.zm = null; }
       if (z && z !== 1) { const m = world.mapName, A = window.ZOOM_TEST = window.ZOOM_TEST || {}, B = window.CHAR_SCALE_TEST = window.CHAR_SCALE_TEST || {}, q = A[m] || (typeof MAP_ZOOM === 'object' && MAP_ZOOM[m]) || 1, k = Math.min(z, 1 / q), c = B[m] || (typeof CHAR_SCALE === 'object' && CHAR_SCALE[m]) || 1; st.zm = [m, A[m], B[m]]; A[m] = q * k; B[m] = c * k; } }
     // 黑着的时候摆台：map 换图、at 叶孤星 [x,y,朝向]、cast 其他人、only 只留戏里的人（默认是）、cam 镜头对准哪里、prep 额外摆设
+    // 镜头慢慢移：移到 [x, y]、远近 z（平时 = 1，最多轻推一点），边说话也照样移（说话时地图不更新，这里自己摆镜头）
+    let panN = 0;
+    async function pan(x, y, z, ms = 3000) {
+      if (!st) return; const n = ++panN, z0 = st.z || 1, V0 = VZ(), c = world.cam || { x: 0, y: 0 }, x0 = c.x + W / V0 / 2, y0 = c.y + H / V0 / 2;
+      await tween(ms, t => { if (!st || n !== panN) return; const e = t * t * (3 - 2 * t); aim(lerp(x0, x, e), lerp(y0, y, e), lerp(z0, z, e)); });
+    }
+    function aim(x, y, z) { if (!st) return; st.z = z; zoom(z); const T = world.map.T, vw = W / VZ(), vh = H / VZ(); world.camFocus = [x, y]; world.cam = { x: T.mw <= vw ? (T.mw - vw) / 2 : clamp(x - vw / 2, T.x0 || 0, T.mw - vw), y: T.mh <= vh ? (T.mh - vh) / 2 : clamp(y - vh / 2, 0, T.mh - vh) }; }
     async function set(o) {
       begin();
       const swap = o.map && o.map !== world.mapName, at = o.at;
@@ -120,11 +133,11 @@
       for (const f of world.followers || []) hide(f);
       if (o.only !== false) { const g = world.actors.filter(a => a !== p && a.npc && a.follower == null); st.gone.push(...g); world.actors = world.actors.filter(a => !g.includes(a)); }
       for (const n in o.cast || {}) { const [x, y, d, al] = o.cast[n]; let a = find(n), g = st.gone.find(b => b._r943 === n || b._r943n === n || (b.npc && b.npc.name === n)); if (!a && g && !g._stg) { a = g; st.gone = st.gone.filter(b => b !== g); world.actors.push(g); }
-        if (a && !a._stg) { if (!st.moved.some(m => m[0] === a)) st.moved.push([a, a.x, a.y, a.face, a.home, a.wait, a.npc]); a.npc = Object.assign({}, a.npc, { mark: () => false, noLabel: true }); a.home = null; a.tx = null; a.hidden = false; st.hid = st.hid.filter(b => b !== a); a.x = x; a.y = y; turn(a, d || 'down'); }
+        if (a && !a._stg) { if (!st.moved.some(m => m[0] === a)) st.moved.push([a, a.x, a.y, a.face, a.home, a.wait, a.npc]); a.npc = Object.assign({}, a.npc, { mark: () => false, noLabel: true }); a.home = null; a.tx = null; a.hidden = false; a._stgDraw = null; a._stgAct = 0; a._tilt = 0; st.hid = st.hid.filter(b => b !== a); a.x = x; a.y = y; turn(a, d || 'down'); }
         else a = make(n, x, y, d);
         if (a) a.alpha = al == null ? 1 : al; }
-      if (o.prep) o.prep();
-      sky(); zoom(o.zoom); world.camFocus = o.cam || null;
+      if (o.prep) o.prep(); if (o.need) await need(...o.need);
+      sky(); zoom(o.zoom); st.z = o.zoom || 1; panN++; world.camFocus = o.cam || null;
       { const T = world.map.T, vw = W / VZ(), vh = H / VZ(), [cx, cy] = o.cam || [p.x, p.y - vh * .05];   // 镜头一次摆到位：对话开着时地图不更新，不能等它自己跟过来
         world.cam = { x: T.mw <= vw ? (T.mw - vw) / 2 : clamp(cx - vw / 2, T.x0 || 0, T.mw - vw), y: T.mh <= vh ? (T.mh - vh) / 2 : clamp(cy - vh / 2, 0, T.mh - vh) }; }
       if (swap) await ready(); if (st) world.locked = true;
@@ -135,12 +148,12 @@
       if (swap) { swapMap(s.map, s.x / 64 - .5, s.y / 64 - .8, s.face); S.scene = drawMap; world.banner = null; }
       else {
         for (const a of s.extra) drop(a); for (const a of s.hid) a.hidden = false; for (const a of s.gone) if (!world.actors.includes(a)) world.actors.push(a);
-        for (const [a, x, y, d, h, w, n] of s.moved) { a.npc = n; a.x = x; a.y = y; a.home = h; a.wait = w; a.alpha = 1; turn(a, d || 'down'); }
+        for (const [a, x, y, d, h, w, n] of s.moved) { a._stgDraw = null; a._stgAct = 0; a._tilt = 0; a.npc = n; a.x = x; a.y = y; a.home = h; a.wait = w; a.alpha = 1; turn(a, d || 'down'); }
         turn(p0, s.face); for (const f of world.followers || []) { f.x = s.x; f.y = s.y; }
         world.trail = [[s.x, s.y, s.face]];
       }
       world.player.x = s.x; world.player.y = s.y; world.cam = null; world.mobT = 3; S.hud = s.hud; world.locked = s.lock;
-      for (const k in IM) if (IM[k].ok) delete IM[k]; CY = CUB = null; api.kit = api.he = api.jian = null;
+      for (const k in IM) if (IM[k].ok) delete IM[k]; CY = null; api.kit = api.he = api.jian = null;
       for (const f of s.after || []) try { f(); } catch (e) { console.warn('r943s', e); }
       return swap ? ready : null;
     }
@@ -172,6 +185,8 @@
       if (o.face) turn(a, o.face);
     }
     async function fade(n, v, ms = 500) { const a = typeof n === 'string' ? find(n) : n; if (!a) return; const v0 = a.alpha ?? 1; await tween(ms, t => { a.alpha = lerp(v0, v, t); }); }
+    // 拱手：上身朝面对的方向一欠
+    async function bow(n) { const a = typeof n === 'string' ? find(n) : n; if (!a) return; const s = a.face === 'left' ? -1 : 1; await tween(280, t => { a._tilt = .15 * s * t; }); await nap(320); await tween(300, t => { a._tilt = .15 * s * (1 - t); }); a._tilt = 0; }
     // ---- 画：离地 / 歪身子 / 自己画的角色。装在最外层，免得身高统一那一层把天鹏、剑影当成人去缩 ----
     function hook() {
       if (drawActorT._stg) return;
@@ -195,30 +210,44 @@
     // 大图里只取一块：蒸笼（两个热包子）、砂锅（灶台以上那只锅）
     const cut1 = (f, sx, sy, sw, sh) => (x, y, h, o = {}) => { pic(f); const a = thing(x, y, a => { const im = pic(f); if (!im) return; const w = h * sw / sh; if (o.sh !== 0) shadow(a.x, a.y - 2, w * .46, .26); ctx.translate(a.x, a.y - (a._z || 0)); ctx.rotate(a._tilt || 0); ctx.drawImage(im, sx, sy, sw, sh, -w / 2, -h, w, h); if (a.empty) { const k = w / sw, g = ctx.createRadialGradient(-20 * k, -h + 104 * k, 4, 0, -h + 88 * k, 140 * k); g.addColorStop(0, '#a98a5e'); g.addColorStop(.45, '#6d5236'); g.addColorStop(1, '#33241a'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(3 * k, -h + 80 * k, 141 * k, 57 * k, 0, 0, 7); ctx.fill(); } }); a._z = o.up || 0; return a; };   // empty：锅吃空了，露出锅底
     const buns = cut1(F_BUNS, 57, 28, 122, 146), casserole = cut1(F_POT, 6, 0, 404, 234), stand = cut1('r255/bing1/o_plant.webp', 14, 91, 92, 208);
+    // 茶壶上的热气：热肉包那张逐帧图里只取上面的白气
+    const steam = (x, y, up, s = .22) => { aimg('baozi'); return thing(x, y, a => { ctx.translate(a.x, a.y - up); ctx.beginPath(); ctx.rect(-60 * s, -64 * s, 130 * s, 62 * s); ctx.clip(); cell('baozi', Math.floor(now() / 1000 * 9) % 12, 100, 84, s); }); };
     // 微光一闪一闪：现成的星光条循环放
     const glint = (x, y, o = {}) => { pic(F_BURST); return thing(x, y, a => { const im = pic(F_BURST); if (!im) return; const ms = o.ms || 1500, k = (now() % ms) / ms, s = o.s || .1; ctx.globalCompositeOperation = 'lighter'; ctx.translate(a.x, a.y - (o.up || 0)); ctx.scale(s, s); ctx.drawImage(im, (o.f ?? Math.min(9, Math.floor(k * 10))) * 384, 0, 384, im.height, -192, -im.height / 2, 384, im.height); }); };
-    const bud = () => glint(301, 264.5, { up: 146, s: .075, f: 0 });   // 月见草的花苞还没有图：先用一点银光顶着
-    // 赤尾小灵狐：现成的白狐幼崽原地小动画（10 帧），只把尾巴染红
-    let CUB = null;
-    function cubPic() { if (CUB) return CUB; const im = pic(F_CUB); if (!im) return null; const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'multiply';
-      for (let i = 0; i * 48 < im.width; i++) { const g = x.createLinearGradient(i * 48 + 28, 0, i * 48 + 32, 0); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgb(220,92,54)'); x.fillStyle = g; x.fillRect(i * 48 + 28, 12, 20, 36); }
-      x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0); return CUB = c; }
-    const fox = (x, y, dir = -1, h = 46) => { pic(F_CUB); const a = thing(x, y, a => { const im = cubPic(); if (!im) return; const f = Math.floor(now() / 130) % 10; shadow(a.x, a.y - 1, 13, .24); ctx.translate(a.x, a.y - (a._z || 0)); if (a.dir > 0) ctx.scale(-1, 1); ctx.drawImage(im, f * 48, 0, 48, 48, -h / 2, -h * .92, h, h); }); a.dir = dir; return a; };
-    async function hop(a, x, y, spd = 90) { const x0 = a.x, y0 = a.y, d = Math.hypot(x - x0, y - y0); if (Math.abs(x - x0) > 4) a.dir = x > x0 ? 1 : -1; await tween(d / spd * 1000, t => { a.x = lerp(x0, x, t); a.y = lerp(y0, y, t); a._z = Math.abs(Math.sin(t * d / 26 * Math.PI)) * 7; }); a._z = 0; }
+    // ---- Codex 12-23 逐帧图（r943/a/*.webp，按格排好）：[帧数, 每行几格, 格宽, 格高] ----
+    const ANI = { jian: [12, 6, 220, 220], baozi: [12, 6, 200, 200], zhou_pull: [12, 6, 240, 240], liu_bundle: [10, 5, 240, 240], pair: [16, 4, 420, 300], gui_up: [12, 6, 240, 240], gui_pearl: [12, 6, 240, 240], gui_down: [10, 5, 240, 240], gui_splash: [34, 7, 240, 240], moon_a: [8, 4, 192, 240], moon_b: [16, 8, 192, 240], moon_c: [8, 4, 192, 240], water_in: [12, 4, 512, 384], water_cut: [20, 4, 512, 384], roc_eat: [12, 4, 416, 416], roc_back: [8, 4, 416, 416], roc_preen: [10, 4, 416, 416], fox_sit: [12, 6, 128, 128], fox_run: [12, 6, 128, 128], fox_sleep: [12, 6, 128, 128], fox_hurt: [12, 6, 128, 128], roc_fly: [16, 4, 398, 258] };
+    const apath = k => 'r943/a/' + k + '.webp?v=1', aimg = k => pic(apath(k)), need = (...ks) => load(...ks.map(apath));
+    function cell(k, f, ax, ay, s, flip) { const im = aimg(k); if (!im) return false; const [n, c, w, h] = ANI[k]; f = Math.max(0, Math.min(n - 1, Math.floor(f))); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, (f % c) * w, Math.floor(f / c) * h, w, h, -ax * s, -ay * s, w * s, h * s); return true; }
+    // 放一段逐帧：seq 放哪几格、loop false = 放完停在最后一格
+    function clip(k, x, y, o = {}) { aimg(k); const a = thing(x, y, b => { const n = ANI[b.k][0], q = b.seq, m = q ? q.length : n, i = Math.floor((now() - b.t0) / 1000 * b.fps), j = b.loop === false ? Math.min(m - 1, i) : i % m; if (b.sh) shadow(b.x, b.y - 1, b.sh, .24); ctx.translate(b.x, b.y - (b._z || 0)); ctx.rotate(b._tilt || 0); cell(b.k, q ? q[j] : j, b.ax, b.ay, b.s, b.flip); });
+      Object.assign(a, { k, s: .4, ax: ANI[k][2] / 2, ay: ANI[k][3], fps: 8, t0: now() }, o); a._z = o.up || 0; return a; }
+    const playC = (a, o) => Object.assign(a, { seq: null, loop: true }, o, { t0: now() });
+    // 人物换成专门画的动作（拔草、捆草）；unact 换回平时的样子
+    function act(n, k, o = {}) { const a = typeof n === 'string' ? find(n) : n; if (!a) return; hook(); aimg(k); const t0 = now(); a._stgAct = 1; a._stgDraw = b => { if (!aimg(k)) return false; shadow(b.x, b.y, 24, .26); ctx.translate(b.x, b.y - (b._z || 0)); return cell(k, Math.floor((now() - t0) / 1000 * (o.fps || 8)) % ANI[k][0], o.ax ?? 120, o.ay ?? 232, o.s || .424, o.flip); }; }
+    const unact = n => { const a = typeof n === 'string' ? find(n) : n; if (a) { a._stgDraw = null; a._stgAct = 0; a._hgt = null; } };
+    // 赤尾小灵狐：sit 坐 · run 跑 · sleep 蜷着睡 · hurt 趴着、腿上缠布条
+    const fox = (x, y, dir = -1, m = 'sit') => { aimg('fox_' + m); const a = thing(x, y, b => { shadow(b.x, b.y - 1, 15, .24); ctx.translate(b.x, b.y - (b._z || 0)); cell('fox_' + b.m, Math.floor(now() / 1000 * (b.m === 'run' ? 16 : 7)) % 12, 64, 119, .46, b.dir > 0); }); a.dir = dir; a.m = m; return a; };
+    async function hop(a, x, y, spd = 90) { const x0 = a.x, y0 = a.y, d = Math.hypot(x - x0, y - y0); if (Math.abs(x - x0) > 4) a.dir = x > x0 ? 1 : -1; a.m = 'run'; await tween(d / spd * 1000, t => { a.x = lerp(x0, x, t); a.y = lerp(y0, y, t); }); a.m = 'sit'; }
+    // 听泉潭的老灵龟：up 浮上来 · pearl 吐珠、舒展四肢 · down 潜回去；水花和三段一格对一格
+    function gui(x, y) { ['gui_up', 'gui_pearl', 'gui_down', 'gui_splash'].forEach(aimg); const G = { up: ['gui_up', 12, 0], pearl: ['gui_pearl', 12, 12], down: ['gui_down', 10, 24] };
+      const a = thing(x, y, b => { const [k, n, o] = G[b.p], f = Math.min(n - 1, Math.floor((now() - b.t0) / 1000 * b.fps)), bob = f === n - 1 && b.p !== 'down' ? Math.sin(now() / 620) * 1.5 : 0; if (b.p === 'down' && f === n - 1) return; ctx.translate(b.x, b.y - bob); cell(k, f, 120, 182, .52); cell('gui_splash', o + f, 120, 182, .52); }); Object.assign(a, { p: 'up', t0: now(), fps: 9 }); return a; }
+    // 温念窗台的月见草：a 没开 · b 星力缠上去、抽苞 · c 带着花苞
+    function moonpot(x, y, up) { aimg('moon_a'); const a = thing(x, y, b => { const t = now(); if (b.m === 'b' && t - b.t0 > 16 / 7 * 1000) b.m = 'c'; ctx.translate(b.x, b.y - up); cell('moon_' + b.m, b.m === 'b' ? (t - b.t0) / 1000 * 7 : Math.floor(t / 210) % 8, 94, 232, .4); }); a.m = 'a'; return a; }
+    const moon = m => { const a = (world.actors || []).find(b => b._keep === 'moonpot'); if (a) { a.m = m; a.t0 = now(); } };
     // 折纸鹤（r943/zhihe.webp：从「折纸传心」原画里那只纸鹤裁出来、拆开两翅分段弯折的逐帧图；格 190×170，身子在 95,100；0–15 扇翅一轮、16 歇着、17 两翅合拢）
     // mode：stuck 卡在芦苇里扑腾 · orbit 绕着人飞 · hover 停在人旁边飞 · read 念信（泛光、翅膀一张一合）· sleeve 藏在袖口露个头 · hand 落在手心
-    function zhihe(x, y, up, o = {}) { pic(F_HE); let pt = now(), ph = 0, cx = x, cy = y, cz = up, md = '', mt = pt, sc = .42, gl = 0, face = 1;
+    function zhihe(x, y, up, o = {}) { pic(F_HE); let pt = now(), ph = 0, cx = x, cy = y, cz = up, md = '', mt = pt, sc = .3, gl = 0, face = 1;
       const a = thing(x, y, b => { const im = pic(F_HE), t = now(), dt = Math.min(90, t - pt), k = api.az(); pt = t; if (o.when && !o.when()) return; if (b.mode !== md) { md = b.mode; mt = t; }
-        const p = typeof b.host === 'string' ? find(b.host) : b.host, age = t - mt; let tx = x, ty = y, tz = up, f = 16, tilt = 0, s = .42, glow = .14, fol = 170, side = b.side || (p && p.dir < 0 ? 1 : -1), want = 0;
+        const p = typeof b.host === 'string' ? find(b.host) : b.host, age = t - mt; let tx = x, ty = y, tz = up, f = 16, tilt = 0, s = .3, glow = .14, fol = 170, side = b.side || (p && p.dir < 0 ? 1 : -1), want = 0;
         const flap = fps => { ph = (ph + dt / 1000 * fps) % 16; return Math.floor(ph); };
         if (md === 'stuck' || !p) { const c = t % 2700; fol = 40;   // 扑腾一阵、歇一口气、再扑腾
           if (c < 1650) { f = flap(30); tilt = Math.sin(t / 78) * .17 + Math.sin(t / 230) * .13; tx += Math.sin(t / 97) * 3; tz += Math.abs(Math.sin(t / 165)) * 9; glow = .34; } else { f = flap(9); tilt = -.2 + Math.sin(t / 260) * .06; glow = .12; } }
         else if (md === 'orbit') { const g = Math.PI + age / 1000 * 4.3; f = flap(24); fol = 70; tx = p.x + Math.cos(g) * 47 * k; ty = p.y + (Math.sin(g) > 0 ? 3 : -3); tz = 52 + 26 * Math.min(1, age / 1500) + Math.sin(g) * -9; tilt = Math.sin(g) * .16; glow = .3; }
         else if (md === 'hover') { f = flap(17); tx = p.x + side * (b.off || 40) * k; ty = p.y + 2; tz = (b.up || 76) + Math.sin(t / 380) * 5; want = -side; tilt = Math.sin(t / 540) * .05; }
-        else if (md === 'read') { tx = p.x + side * (b.off || 42) * k; ty = p.y + 2; tz = (b.up || 80) + Math.sin(t / 620) * 3; want = -side; s = .54; f = Math.round((.5 - .5 * Math.cos(age / 1250 * 2 * Math.PI)) * 8); glow = .62 + .24 * Math.sin(t / 230); }
-        else if (md === 'sleeve') { const d = p.face === 'left' || (p.dir < 0 && p.face !== 'right') ? -1 : 1; tx = p.x + d * 11 * k; ty = p.y + 2; tz = 36 + Math.sin(t / 310) * 1.5; want = d; s = .3; f = 17; fol = 110; tilt = Math.sin(t / 105) * .1; glow = .3 + .26 * Math.abs(Math.sin(t / 260));
-          if (b.jolt) { f = [17, 0, 1, 2, 1, 0][Math.floor(t / 55) % 6]; tilt = Math.sin(t / 48) * .3; tz += 6 + Math.abs(Math.sin(t / 95)) * 9; s = .36; glow = .75; } }
-        else if (md === 'hand') { const d = p.face === 'left' || (p.dir < 0 && p.face !== 'right') ? -1 : 1; tx = p.x + d * 13 * k; ty = p.y + 2; tz = 46; want = d; s = .31; f = age < 700 ? flap(12) : 16; fol = 260; glow = .2; }
+        else if (md === 'read') { tx = p.x + side * (b.off || 42) * k; ty = p.y + 2; tz = (b.up || 80) + Math.sin(t / 620) * 3; want = -side; s = .36; f = Math.round((.5 - .5 * Math.cos(age / 1250 * 2 * Math.PI)) * 8); glow = .62 + .24 * Math.sin(t / 230); }
+        else if (md === 'sleeve') { const d = p.face === 'left' || (p.dir < 0 && p.face !== 'right') ? -1 : 1; tx = p.x + d * 11 * k; ty = p.y + 2; tz = 36 + Math.sin(t / 310) * 1.5; want = d; s = .24; f = 17; fol = 110; tilt = Math.sin(t / 105) * .1; glow = .3 + .26 * Math.abs(Math.sin(t / 260));
+          if (b.jolt) { f = [17, 0, 1, 2, 1, 0][Math.floor(t / 55) % 6]; tilt = Math.sin(t / 48) * .3; tz += 6 + Math.abs(Math.sin(t / 95)) * 9; s = .28; glow = .75; } }
+        else if (md === 'hand') { const d = p.face === 'left' || (p.dir < 0 && p.face !== 'right') ? -1 : 1; tx = p.x + d * 13 * k; ty = p.y + 2; tz = 46; want = d; s = .24; f = age < 700 ? flap(12) : 16; fol = 260; glow = .2; }
         const e = 1 - Math.exp(-dt / fol), vx = (tx - cx) * e; const bx = b.x, by = b.y;
         if (im) { sc += (s - sc) * Math.min(1, dt / 220); gl += (glow - gl) * Math.min(1, dt / 160); face = want || (Math.abs(vx) > .5 ? (vx > 0 ? 1 : -1) : face);
           ctx.translate(bx + (cx - bx) / k, by - cz); 
@@ -227,8 +256,8 @@
           const q = [(f % 9) * 190, Math.floor(f / 9) * 170, 190, 170, -95, -100, 190, 170]; ctx.drawImage(im, ...q); if (gl > .25) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= Math.min(.24, gl * .3); ctx.drawImage(im, ...q); } }
         cx += vx; cy += (ty - cy) * e; cz += (tz - cz) * e; b.x = cx; b.y = cy; });
       Object.assign(a, { mode: o.mode || 'stuck', host: o.host, side: o.side }); return a; }
-    // 小纸剑（和纸鹤同一张纸裁的）：悬着轻轻浮，lit = 念信时泛光，lift = 再抬高多少
-    function zhijian(x, y, up) { pic(F_JIAN); let gl = 0; const a = thing(x, y, b => { const im = pic(F_JIAN), t = now(); if (!im) return; gl += ((b.lit ? .7 + .2 * Math.sin(t / 230) : .16) - gl) * .12; ctx.translate(b.x, b.y - up - (b.lift || 0) - Math.sin(t / 420) * 3); const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 44); g.addColorStop(0, `rgba(190,250,255,${gl * .9})`); g.addColorStop(.5, `rgba(140,232,240,${gl * .35})`); g.addColorStop(1, 'rgba(130,225,235,0)'); ctx.fillStyle = g; ctx.fillRect(-44, -44, 88, 88); ctx.rotate(-.5 + Math.sin(t / 640) * .1); const s = .3 + (b.lit ? .05 : 0); ctx.scale(s, s); ctx.drawImage(im, -90, -33); }); return a; }
+    // 小纸剑（Codex 12-23，12 帧轻飞）：lit = 念信时泛光，lift = 再抬高多少，flip = 剑尖朝左
+    function zhijian(x, y, up) { aimg('jian'); let gl = 0; const a = thing(x, y, b => { const t = now(); gl += ((b.lit ? .7 + .2 * Math.sin(t / 230) : .12) - gl) * .12; ctx.translate(b.x, b.y - up - (b.lift || 0)); const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 44); g.addColorStop(0, `rgba(190,250,255,${gl * .8})`); g.addColorStop(.5, `rgba(140,232,240,${gl * .3})`); g.addColorStop(1, 'rgba(130,225,235,0)'); ctx.fillStyle = g; ctx.fillRect(-44, -44, 88, 88); cell('jian', Math.floor(t / 90) % 12, 99, 123, b.lit ? .36 : .32, b.flip); }); return a; }
     // 换个动作，等它演一会儿
     async function heDo(mode, o = {}, ms = 0) { const a = api.he; if (!a) return; Object.assign(a, o, { mode }); if (ms) await nap(ms); }
     const after = fn => { if (st) (st.after = st.after || []).push(fn); else fn(); };   // 演完、回到原地以后再做
@@ -261,16 +290,19 @@
         one(b.x, b.y - (b._z || 0), f, b.dir, .82); one(b.x, b.y - (b._z || 0), f, b.dir, .3 + .06 * Math.sin(t / 300), 'lighter'); });
       a.dir = dir; a.f = 0; return a; }
     async function frames(a, L, ms = 90) { for (const f of L) { a.f = f; await nap(ms); } }
-    // 天鹏：收翅站着用伏牛镇林子里那张，张翅 / 飞起来用小院里那张
-    function roc(x, y, z = 0) { pic(F_ROC); try { FZ_KIT.imgs(); } catch (e) {}
-      const a = thing(x, y, b => { const t = now(), open = b.open && IMG.e_ly_roc, im = open || pic(F_ROC); if (!im) return; const h = open ? 196 : 184, w = h * im.width / im.height, k = Math.max(.35, 1 - (b._z || 0) / 260);
-        shadow(b.x, b.y, w * .3 * k, .26 * k); ctx.translate(b.x, b.y - (b._z || 0) + (b.eat ? 0 : Math.sin(t / 500) * 1.6)); if (b.dir < 0) ctx.scale(-1, 1);
-        if (b.eat) { const e = Math.abs(Math.sin(t / 110)); ctx.transform(1, 0, -.22 * e, 1 - .07 * e, 0, 0); }
-        ctx.drawImage(im, -w / 2, -h, w, h); });
+    // 银翼天鹏（Codex 12-23，和洛尘那只同一只）：站着 / 低头吃 eat / 转身背对 back / 理羽 preen / 点头 nod；open = 展翅（R750 悬浮帧）
+    function roc(x, y, z = 0) { ['roc_back', 'roc_fly', 'roc_eat', 'roc_preen'].forEach(aimg);
+      const a = thing(x, y, b => { const t = now(), m = b.open ? 'fly' : b.eat ? 'eat' : b.m || 'idle'; if (m !== b._m) { b._m = m; b.t0 = t; } const e = (t - b.t0) / 1000, k = Math.max(.35, 1 - (b._z || 0) / 260), L = b.dir > 0; shadow(b.x, b.y, 50 * k, .26 * k); ctx.translate(b.x, b.y - (b._z || 0));
+        if (m === 'fly') return cell('roc_fly', Math.floor(e * 15) % 16, 171, 150, .87, L);
+        if (m === 'eat') return cell('roc_eat', Math.floor(e * 11) % 12, 185, 383, .607, L);
+        if (m === 'back') return cell('roc_back', e * 9, 185, 383, .607, L);
+        if (m === 'preen') return cell('roc_preen', Math.floor(e * 8) % 10, 185, 383, .607, L);
+        if (m === 'nod') return cell('roc_eat', [11, 0, 1, 0, 11, 0, 1, 0, 11][Math.min(8, Math.floor(e * 7))], 185, 383, .607, L);
+        cell('roc_back', [0, 0, 1, 2, 2, 1][Math.floor(e * 2.4) % 6], 185, 383, .607, L); });
       a.dir = 1; a._z = z; return a; }
     async function fly(a, x, y, z, ms = 1100) { const x0 = a.x, y0 = a.y, z0 = a._z || 0; if (Math.abs(x - x0) > 8) a.dir = x > x0 ? 1 : -1; a.open = 1; await tween(ms, t => { const e = ease(t); a.x = lerp(x0, x, e); a.y = lerp(y0, y, e); a._z = lerp(z0, z, e) + Math.sin(t * Math.PI) * 46; }); a._z = z; a.open = 0; }
     { const sv = window.saveGame; if (typeof sv === 'function') window.saveGame = function (slot) { if (st && (!slot || slot === 'auto')) return; return sv.apply(this, arguments); }; }
-    const api = { az: () => typeof AZ === 'function' ? AZ() : 1, on: () => !!st, set, back, close, go, cut, lines, walk, turn, make, drop, find, fade, nap, load, prop, thing, dish, carry, bottle, glint, fox, hop, keep, hideKeep, forget, after, buns, casserole, stand, bud, zhihe, heDo, he: null, zhijian, jian: null, slash, burst, thrust, sword, pose, shade, frames, roc, fly, snd, pic, F: { ROC: F_ROC, YE: F_YE, POT: F_POT, WOOD: F_WOOD, FEATHER: F_FEATHER, REED: F_REED, SWORD: F_SWORD, PEARL: F_PEARL, PLANT: F_PLANT, STONE: F_STONE, NOTE: F_NOTE, TEA: F_TEA, MUSH: F_MUSH, BASKET: F_BASKET, LAMP: F_LAMP, BOWL: F_BOWL, TRAY: F_TRAY, BUNS: F_BUNS, HE: F_HE, JIAN: F_JIAN, TOOLS: F_TOOLS, TABLE: F_TABLE }, kit: null };
+    const api = { ANI, cell, pan, aim, az: () => typeof AZ === 'function' ? AZ() : 1, on: () => !!st, set, back, close, go, cut, lines, walk, turn, bow, steam, make, drop, find, fade, nap, load, prop, thing, dish, carry, bottle, glint, fox, hop, keep, hideKeep, forget, after, buns, casserole, stand, need, clip, playC, act, unact, moonpot, moon, zhihe, heDo, he: null, gui0: gui, zhijian, jian: null, slash, burst, thrust, sword, pose, shade, frames, roc, fly, snd, pic, F: { ROC: F_ROC, YE: F_YE, POT: F_POT, WOOD: F_WOOD, FEATHER: F_FEATHER, REED: F_REED, SWORD: F_SWORD, PEARL: F_PEARL, PLANT: F_PLANT, STONE: F_STONE, NOTE: F_NOTE, TEA: F_TEA, MUSH: F_MUSH, BASKET: F_BASKET, LAMP: F_LAMP, BOWL: F_BOWL, TRAY: F_TRAY, BUNS: F_BUNS, HE: F_HE, TOOLS: F_TOOLS, TABLE: F_TABLE }, kit: null };
     return api;
   })();
   const cut = (text, shi, scene) => R943S.cut(text, shi, scene);   // 12-22：换场的旁白在新画面上念（见 quests.js 的 R943S）
@@ -292,20 +324,20 @@
       d._nav = () => (q.nav && q.nav[st()]) || q.giver;
       Object.defineProperty(d, 'target', { enumerable: true, get() { const n = d._nav(); return [n[0], n[1] || q.giver[1]]; } });
     }
-    const LAMP = q => { const n = LIFE1219_Q.step(q.id); return n === 1 ? ['tj_life_e3', '拨亮灯芯'] : n === 2 ? ['tj_life_e3', '周照'] : q.giver; };
+    const LAMP = q => { const n = LIFE1219_Q.step(q.id); return n === 1 ? ['tj_life_e3', '桌上的油灯'] : n === 2 ? ['tj_life_yard', '周照'] : q.giver; };
     const mine = q => !!(q && (q.r943 || q.life1219));
-    const now = (q, s) => s === 0 ? q.giver : q._nav ? q._nav() : q.id === 'tj_life_lamp' ? LAMP(q) : q.target;
+    const now = (q, s) => s === 0 ? q.giver : q._nav ? q._nav() : q.id === 'tj_life_lamp' ? LAMP(q) : q.id === 'tj_life_ribbon' && LIFE1219_Q.step(q.id) === 2 ? q.giver : q.target;
     // 给 r140 的自动寻路：现在该去哪
     function goal(q, s, here) {
       if (!mine(q)) return null;
       const n = now(q, s); let map = n[0], pick = n[1];
-      if (pick && pick !== '拨亮灯芯') { const w = whereIs(map, pick); if (!w) return { side: true, map: here, msg: '夜深了，' + pick + '已经歇下，天亮再来' }; map = w[0]; }
+      if (pick && pick !== '桌上的油灯') { const w = whereIs(map, pick); if (!w) return { side: true, map: here, msg: '夜深了，' + pick + '已经歇下，天亮再来' }; map = w[0]; }
       if (ROOM[map] && here !== map) return { side: true, map: 'tj_life_court', pick: ROOM[map], enter: map };
       if (n[2] != null) return { map, pt: [n[2], n[3]] };
       return { side: true, map, pick, msg: q.goal };
     }
     // 给 r287 的任务栏：这一步写什么、地点写哪
-    function hud(q, s) { if (!mine(q) || s !== 1) return null; const n = now(q, s), w = n[1] && n[1] !== '拨亮灯芯' ? whereIs(n[0], n[1]) : null; return { step: q.goal, map: (w && w[0]) || n[0] }; }
+    function hud(q, s) { if (!mine(q) || s !== 1) return null; const n = now(q, s), w = n[1] && n[1] !== '桌上的油灯' ? whereIs(n[0], n[1]) : null; return { step: q.goal, map: (w && w[0]) || n[0] }; }
     // 走到名册前：直接进房，寻路不断
     function enter(room) {
       const m = (TMAPS.tj_life_court || {}), M = TMAPS[room]; if (!M || world.mapName !== 'tj_life_court') return false;
@@ -337,12 +369,15 @@
     { id: 'r943_sword', name: '听泉桥下的无名剑', giver: ['tj_houshan', '听泉桥'], target: ['tj_life_e1', '陆沉舟'], where: '天剑宗 · 后山听泉桥（夜里）',
       desc: '夜里的听泉潭无风起浪，水底有剑鸣。', goals: ['', '带着断剑去东院甲一找陆沉舟', ''], nav: [null, ['tj_life_e1', '陆沉舟']], hidden: true,
       reward: { exp: 220, points: 40, xs: 30, items: [[['r943_pearl'], 1], [['r943_fu'], 1], [['q_jing'], 2]] } },
+    { id: 'r943_yuexia', name: '星湖月下', giver: ['tj_yj_b', '湖心断碑'], where: '天剑宗 · 星湖（月圆夜）',   // 画面在 r943/yx.js
+      desc: '月圆的晚上，星湖水缓缓地流，月亮落在水里，轻轻晃着。', goals: ['', '', ''], hidden: true,
+      reward: { exp: 150, points: 20, xs: 15, items: [[['g_mu'], 1]] } },
   ];
   // 任务栏 / 江湖传闻横幅按 [id, n] 读奖励；这里的物品写成 [[候选 id…], n]，给它们一份解析好的
   const disp = r => Object.defineProperty(Object.assign({}, r), 'items', { enumerable: true, get() { return r.items.map(([ids, n]) => [gem(...ids) || ids[0], n]); } });
   const QS = {};
   for (const q of QDEF) {
-    const d = { id: q.id, name: q.name, giver: q.giver, where: q.where, desc: q.desc, type: 'talk', n: 1, cond: open, accept: [], done: [], reward: disp(q.reward), r943: true, hidden: !!q.hidden };
+    const d = { id: q.id, name: q.name, giver: q.giver, where: q.where, desc: q.desc, type: 'talk', n: 1, cond: q.id === 'r943_crane' ? () => openC() : open, accept: [], done: [], reward: disp(q.reward), r943: true, hidden: !!q.hidden };
     Object.defineProperty(d, 'goal', { enumerable: true, get() { return q.goals[q.id === 'r943_crane' ? cs() : step(q.id)] || q.goals[1]; } });
     R943NAV.bind(d, q, () => q.id === 'r943_crane' ? cs() : step(q.id));
     QS[q.id] = d;
@@ -404,25 +439,25 @@
       return true;
     }
     if (s === 1) {
-      await cut('黄昏。药园外的灌木丛后，叶孤星叼着一根狗尾巴草，李木攥着锄头大气不敢出。', '酉', { map: 'tj_life_garden', at: [1722, 612, 'left'], cast: { 李木: [1790, 600, 'left'] }, cam: [1480, 760] });
+      await cut('黄昏。药园外的灌木丛后，叶孤星叼着一根狗尾巴草，李木攥着锄头大气不敢出。', '酉', { map: 'tj_life_garden', at: [1680, 1120, 'left'], cast: { 李木: [1752, 1104, 'left'] }, cam: [1400, 1030] });
       await lines([
         ['李木', '叶、叶师兄，天都快黑透了，不会不来了吧？'],
         [X, '你堂堂少宗主，刚在演武场威风了一把，转头蹲泥巴地里抓偷萝卜的，传出去本神仙的脸往哪搁？'],
         ['叶孤星', '（心里）少废话，你昨天偷吃我桌上的灵果怎么不嫌丢人？——嘘，来了。'],
-        async () => { R943S.make('许大勺', 900, 915, 'right'); await R943S.walk('许大勺', 1396, 900, { spd: 95, face: 'up' }); },
+        async () => { R943S.make('许大勺', 860, 1178, 'right'); await R943S.walk('许大勺', 1376, 1180, { straight: true, spd: 100, face: 'down' }); },
         ['', '小径上，一个系着发白围裙的大块头猫着腰摸了过来，努力把自己缩成一团，像头想藏进草丛的大黑熊。'],
         ['李木', '那、那不是膳堂的许大勺许师兄吗？！他管着外门百十号人的大锅，怎么跑我这儿拔萝卜？！'],
         ['', '许大勺只挑了两根长得最歪的萝卜，把土填平拍实，又从围裙兜里掏出一个小布包，塞进篱笆脚下的扁石头底下。'],
-        [() => R943S.turn('许大勺', 'down')],
+        [() => R943S.turn('许大勺', 'left')],
         ['许大勺', '对不住了李木师弟……这两根歪的，长老明日挑菜看不上。俺把这月攒的两块灵石压石头底下了，等那小家伙好了，俺再来赔罪……'],
         [X, '哟呵，偷菜还留钱？这大块头倒是个实心眼。小子，别急着一剑劈过去，这里头有意思了。'],
       ]);
       const k = await pick('如何现身拦住许大勺', ['亮出星痕剑吓唬他一下', '咳嗽一声，指指石头底下的灵石', '按住李木，悄悄跟上去看看']);
-      const near = [() => Promise.all([R943S.walk(V, 1480, 908, { spd: 190, face: 'left' }), R943S.walk('李木', 1552, 922, { spd: 190, face: 'left' })]).then(() => R943S.turn('许大勺', 'right'))];
-      if (k === 0) await lines([near, ['叶孤星', '许师兄，天都黑了，还不回膳堂刷锅，跑这儿拔萝卜干嘛呢？'], ['许大勺', '叶、叶少宗主！俺……俺不是偷！俺给钱了！你们要罚就罚俺，别、别去后山找……'], ['叶孤星', '我还没问呢，你倒自己把「后山」抖出来了。走吧，带我们去瞧瞧。']]);
-      if (k === 1) await lines([near, ['叶孤星', '许师兄，两块下品灵石买两根歪萝卜，你这买卖做得可太亏了。'], ['许大勺', '俺知道这事办得不地道……俺不是贪嘴！你们要是信得过俺，跟俺来一趟成不？这事儿在人前实在没法说……'], ['李木', '许师兄你都把灵石放那儿了，我还能真拿锄头敲你啊？行吧，去看看！']]);
-      if (k === 2) await lines([() => R943S.walk('许大勺', 900, 915, { spd: 95 }), ['叶孤星', '先别惊动他。连歪萝卜都挑着拔，还留了灵石，八成有难言之隐。咱们跟上去看看，省得冤枉好人。'], ['李木', '叶师兄想得周到！']]);
-      await cut('后山，废弃柴房背风的石窝里垫着干草和一件旧棉袄，小泥炉上温着一罐萝卜米糊。棉袄里缩着一只巴掌大的小狐狸，通体雪白，只有尾巴尖一抹橘红，后腿缠着歪歪扭扭的布条。', null, { map: 'tj_houshan', at: [2092, 700, 'right'], cast: { 许大勺: [2166, 668, 'down'], 李木: [2246, 704, 'left'] }, cam: [2160, 690], prep() { R943S.prop(R943S.F.WOOD, 2262, 640, 86); R943S.prop(R943S.F.POT, 2112, 640, 52); R943S.fox(2196, 694, -1); } });
+      const near = [() => Promise.all([R943S.walk(V, 1470, 1184, { spd: 190, face: 'left' }), R943S.walk('李木', 1556, 1180, { spd: 190, face: 'left' })]).then(() => R943S.turn('许大勺', 'right'))];
+      if (k === 0) await lines([near, ['叶孤星', '许大勺，天都黑了，还不回膳堂刷锅，跑这儿拔萝卜干嘛呢？'], ['许大勺', '叶、叶师兄！俺……俺不是偷！俺给钱了！你们要罚就罚俺，别、别去后山找……'], ['叶孤星', '我还没问呢，你倒自己把「后山」抖出来了。走吧，带我们去瞧瞧。']]);
+      if (k === 1) await lines([near, ['叶孤星', '许大勺，两块下品灵石买两根歪萝卜，你这买卖做得可太亏了。'], ['许大勺', '俺知道这事办得不地道……俺不是贪嘴！你们要是信得过俺，跟俺来一趟成不？这事儿在人前实在没法说……'], ['李木', '许师兄你都把灵石放那儿了，我还能真拿锄头敲你啊？行吧，去看看！']]);
+      if (k === 2) await lines([() => R943S.walk('许大勺', 860, 1178, { straight: true, spd: 95 }), ['叶孤星', '先别惊动他。连歪萝卜都挑着拔，还留了灵石，八成有难言之隐。咱们跟上去看看，省得冤枉好人。'], ['李木', '叶师兄想得周到！']]);
+      await cut('后山，废弃柴房背风的石窝里垫着干草和一件旧棉袄，小泥炉上温着一罐萝卜米糊。棉袄里缩着一只巴掌大的小狐狸，通体雪白，只有尾巴尖一抹橘红，后腿缠着歪歪扭扭的布条。', null, { map: 'tj_houshan', at: [2092, 700, 'right'], cast: { 许大勺: [2166, 668, 'down'], 李木: [2246, 704, 'left'] }, cam: [2160, 690], prep() { R943S.prop(R943S.F.WOOD, 2262, 640, 86); R943S.prop(R943S.F.POT, 2112, 640, 52); R943S.fox(2196, 694, -1, 'hurt'); } });
       await lines([
         ['许大勺', '乖啊，不烫了，慢点吃……'],
         ['李木', '这……这是赤尾灵狐的幼崽？！许师兄，你从哪儿捡的？'],
@@ -438,7 +473,7 @@
       if (c === 0) await lines([['叶孤星', '膳堂不让养活物，药园可没这条规矩！药园最烦钻地的灵田鼠和噬叶虫，赤尾灵狐天生爱抓虫子。李木，你明日报备一声，说新收了只护园灵兽。'], ['李木', '对呀！有只灵狐帮我守园子，我夜里都能睡踏实觉了！'], ['许大勺', '叶师兄、李木师弟……俺嘴笨，明儿起你们来膳堂打饭，俺给你们多盛两勺肉！']]);
       if (c === 1) await lines([['叶孤星', '药园正好缺个捉虫的小帮手。而且——李木，你忘了温念师妹？她是天生寒脉，赤尾灵狐身上自带温火，一人一狐互相取暖，说不定对她经脉也有好处。'], ['李木', '哎呀！叶师兄你这脑子怎么长的！'], ['许大勺', '那敢情好！俺以后熬萝卜糊，顺手也给温师妹多熬一碗红枣赤阳羹！'], [X, '哟，一箭双雕啊小子，看不出来你还挺细心。']]);
       if (c === 2) await lines([['叶孤星', '要不干脆挂我名下？就说这是少宗主养的看门神兽，谁敢说半个不字？'], ['许大勺', '使不得使不得！叶师兄过两天不是要下山历练吗？'], ['李木', '这小狐狸放我药园就行，我明日报个「捉虫灵兽」的名头，再拉温师妹一起照看，稳妥得很！'], ['叶孤星', '行吧，这「少宗主特权」今天就先省下来了。']]);
-      await cut('次日清晨，药园篱笆旁多了一个编得结结实实的竹窝。小灵狐蜷在温念膝头晒太阳，红尾巴尖一翘一翘。', '卯', { map: 'tj_life_garden', at: [1452, 1196, 'left'], cast: { 温念: [1306, 1180, 'down'], 李木: [1382, 1176, 'left'], 许大勺: [1226, 1184, 'right'] }, cam: [1340, 1060], prep() { R943S.fox(1334, 1196, -1); } });
+      await cut('次日清晨，药园篱笆旁多了一个编得结结实实的竹窝。小灵狐蜷在温念膝头晒太阳，红尾巴尖一翘一翘。', '卯', { map: 'tj_life_garden', at: [1452, 1196, 'left'], cast: { 温念: [1306, 1180, 'down'], 李木: [1382, 1176, 'left'], 许大勺: [1226, 1184, 'right'] }, cam: [1340, 1060], prep() { R943S.fox(1334, 1196, -1, 'sleep'); } });
       await lines([
         ['温念', '叶师兄，它身上好暖和……抱着它坐了一刻钟，我指尖竟然一点也不凉了。'],
         ['李木', '执事长老今早来看了一眼，不仅没罚我，还夸我懂变通呢！叶师兄，这是我和许师兄的一点心意，你下山路上用得着。'],
@@ -459,6 +494,7 @@
     if (q.s === 1 && !f.r943_cv) { f.r943_cv = 1; if (step('r943_crane') === 2) step('r943_crane', 3); }
     return step('r943_crane');
   }
+  const openC = () => open() && sq('r943_jishuang').s !== 1;   // 纪霜那条做到一半时先不冒出来，免得两条抢周砚
   const goC = n => { step('r943_crane', n); toast('支线 · 星湖边的折纸鹤 —— ' + QS.r943_crane.goal, 2600); };
   // 送信路上：纸鹤一直跟在叶孤星身后飞
   function follow() { R943S.keep('he', () => R943S.zhihe(world.player.x - 60, world.player.y, 76, { mode: 'hover', host: V, when: () => (cs() === 1 || cs() === 2) && !R943S.on() })); }
@@ -473,7 +509,7 @@
     } catch (e) { clearInterval(waitC); } }, 250);
   }
   async function heSee() {   // 走近芦苇丛，先看见它；点它才往下演
-    if (cs() !== 0 || !open() || F().r943_he) return; F().r943_he = 1;
+    if (cs() !== 0 || !openC() || F().r943_he) return; F().r943_he = 1;
     await lines([
       ['', '星湖边微风拂过，一只白纸折成的纸鹤卡在芦苇丛里扑腾。'],
       ['叶孤星', '咦，哪儿来的纸鹤？翅膀都沾上水了。'],
@@ -483,7 +519,7 @@
     if (cs() !== 0) return false;
     await heSee();
     const R = R943S;
-    await R.go({ shi: '午', map: 'tj_yj_b', zoom: 1.4, cam: [800, 660], at: [852, 712, 'left'], prep() { R.he = R.zhihe(694, 696, 48, { mode: 'stuck' }); } });
+    await R.go({ shi: '午', map: 'tj_yj_b', zoom: 1.15, cam: [800, 660], at: [852, 712, 'left'], prep() { R.he = R.zhihe(694, 696, 48, { mode: 'stuck' }); } });
     await lines([
       [async () => { await R.walk(V, 748, 719, { spd: 120, face: 'left' }); await R.nap(260); R.snd('sfx_ice', .35); R.burst(694, 696, { s: .16, up: 50, sort: 0, ms: 520 }); await R.heDo('orbit', { host: V }, 2300); await R.heDo('read', { side: -1 }, 500); }],   // 一碰，它亮起来，绕着他飞一圈
       ['', '叶孤星伸手一碰，纸鹤亮起微光，传出一个生硬的男声。'],
@@ -514,40 +550,45 @@
   async function meet() {   // 去药圃的路上：石阶边，纪霜迎面走来
     if (cs() !== 1) return false;
     const R = R943S;
-    await R.go({ shi: '午', map: 'tj_life_garden', zoom: 1.35, cam: [1790, 1040], at: [1640, 1150, 'right'], cast: { 纪霜: [2030, 1150, 'left'] }, prep() { R.hideKeep('he'); R.he = R.zhihe(1570, 1152, 76, { mode: 'hover', host: V, side: -1 }); } });
+    await R.go({ shi: '午', map: 'tj_life_garden', zoom: 1.15, cam: [1730, 1080], at: [1500, 1176, 'right'], cast: { 纪霜: [2010, 1200, 'left'] }, prep() { R.hideKeep('he'); R.he = R.zhihe(1430, 1178, 76, { mode: 'hover', host: V, side: -1 }); } });
+    const A = '纪霜';
     await lines([
-      async () => { R.nap(700).then(() => R.heDo('sleeve')); R.walk(V, 1716, 1148, { straight: true, spd: 60, face: 'right' }); await R.walk('纪霜', 1850, 1146, { straight: true, spd: 95, face: 'left' }); },
-      ['', '通往药圃的石阶上，一身玄衣的纪霜迎面走来，腰间挂着执法木牌。'],
-      ['叶孤星', '怕什么来什么……外门大师姐纪霜。'],
-      ['纪霜', '叶孤星，大白天不去练剑，往药圃跑做什么？'],
-      ['叶孤星', '呃，纪师姐，我就是随便逛逛，散散心。'],
+      async () => { R.nap(700).then(() => R.heDo('sleeve')); R.walk(V, 1648, 1150, { straight: true, spd: 60, face: 'right' }); for (const [x, y] of [[1836, 1207], [1742, 1212], [1738, 1146]]) await R.walk(A, x, y, { straight: true, spd: 125 }); R.turn(A, 'left'); },   // 从石阶那头上来，迎面撞见
+      ['', '通往药圃的石阶上，纪霜迎面走来，腰间挂着外门执法牌。'],
+      () => R.bow(A),
+      ['纪霜', '见过叶师兄。外门药圃重地，师兄今日怎么有空过来？'],
+      ['叶孤星', '哦，纪师妹在巡查呢，我随便走走，这就过去。'],
+      () => R.walk(V, 1694, 1178, { straight: true, spd: 145, face: 'right' }).then(() => R.walk(V, 1716, 1210, { straight: true, spd: 145, face: 'right' })),   // 脚下加快，从她身边过去
+      ['', '叶孤星心里暗暗叫苦，生怕连累周砚被罚抄门规，脚下加快了步子。'],
       () => R.heDo('sleeve', { jolt: 1 }),   // 袖口里猛地扑腾
-      ['', '叶孤星抬手拱礼，袖口一挤，里头的纸鹤猛地扑腾起来。'],
+      ['', '不料袖口一蹭，里头替周砚捎的纸鹤猛地扑腾起来，亮起微光。'],
       [HE, '柳师妹，你的眼睛像精铁，心性像磨剑石，我都十分佩服。'],
-      () => R.heDo('sleeve', { jolt: 0 }),
-      ['', '石阶上一片安静，纪霜的目光缓缓落在了叶孤星袖口上。'],
-      [X, '噗嗤！小子，这回看你怎么圆！'],
-      ['纪霜', '袖子里藏的什么？拿出来我看看。'],
+      [async () => { R.heDo('sleeve', { jolt: 0 }); await R.walk(V, 1850, 1206, { straight: true, spd: 120, face: 'left' }); R.turn(A, 'right'); }],
+      ['', '石阶上一片寂静，纪霜的目光缓缓落在了叶孤星袖口上。'],
+      [X, '哈哈哈！小子，这纸鹤真会挑时候，看你怎么替人家圆！'],
+      ['纪霜', '叶师兄，方才那声音……莫非是有外门弟子托您往药圃带东西？'],
     ]);
-    const k = await pick('应对纪霜的盘查', ['老实交代', '硬着头皮说是自己在练字']);
-    await lines([[() => R.heDo('hover', { side: 1, off: 40, up: 84 }, 700)]]);   // 从袖子里拿出来
+    const k = await pick('应对纪霜的盘查', ['老实交代', '硬着头皮说是自己练字折的']);
+    await lines([[() => R.heDo('hover', { side: -1, off: 38, up: 82 }, 700)]]);   // 从袖子里拿出来
     if (k === 0) await lines([
-      ['叶孤星', '纪师姐明鉴，真不是我的！是替外门一位师兄给药圃捎的话。'],
-      ['纪霜', '……周砚？外门除了他，没人会拿磨剑石夸姑娘。'],
-      ['叶孤星', '师姐好眼力，一猜就中！'],
+      ['叶孤星', '瞒不过纪师妹，是替外门一位师弟捎句话，他嘴笨，别罚他了。'],
+      ['纪霜', '外门除了周砚，没人会拿磨剑石夸姑娘。'],
+      ['纪霜', '念在他平时练剑刻苦，这回便算了。'],
     ]);
     else await lines([
-      ['叶孤星', '咳，我最近在符纸上练字，顺手折了只鹤，没料到它自己响了！'],
-      ['纪霜', '练字能练出周砚的声音？少宗主这手艺倒稀奇。'],
-      ['叶孤星', '……师姐，要不您当我刚才没说？'],
+      ['叶孤星', '咳，我在符纸上练字，顺手折着玩的，哪料到它自己响了！'],
+      ['纪霜', '叶师兄练字，竟能练出外门周砚的声音？'],
+      ['叶孤星', '呃……可能是我学人说话比较像？'],
     ]);
     await lines([
-      () => R.nap(900).then(() => R.walk('纪霜', 1872, 1108, { straight: true, spd: 70 })).then(() => R.turn('纪霜', 'left')),
-      ['', '纪霜板着脸沉默片刻，往旁边让开了半步。'],
-      ['纪霜', '快去快回，别在药圃逗留。'],
-      ['纪霜', '顺便替我带句话给写信的人——下回再拿铁块夸人，罚抄门规十遍。'],
-      () => R.heDo('hover', { side: -1, off: 40, up: 76 }),
-      ['叶孤星', '哈哈，放心，话一定带到！'],
+      () => R.nap(700).then(() => R.bow(A)).then(() => R.walk(A, 1716, 1118, { straight: true, spd: 70 })).then(() => R.turn(A, 'right')),
+      ['', '纪霜板着脸顿了顿，微微欠身，往旁边让开了半步。'],
+      ['纪霜', '叶师兄请便吧，只是药圃灵草娇贵，别在里头耽搁太久。'],
+      ['纪霜', '也烦请师兄替我带句话给写信的人。'],
+      ['纪霜', '下回再拿铁块夸姑娘，罚他抄门规十遍。'],
+      () => R.heDo('hover', { side: 1, off: 40, up: 76 }),
+      ['叶孤星', '哈哈，纪师妹放心，话一定原封不动带到！'],
+      [X, '哟，这外门大师姐看着一板一眼，心肠倒挺软嘛。'],
     ]);
     goC(2);
     return true;
@@ -556,12 +597,12 @@
     if (cs() === 1) await meet();
     if (cs() !== 2) return false;
     const R = R943S, A = '柳青青';
-    await R.go({ shi: '午', map: 'tj_life_garden', zoom: 1.35, cam: [1920, 1090], at: [1770, 1226, 'right'], cast: { 柳青青: [2010, 1206, 'up'] }, prep() { R.hideKeep('he'); R.prop(R.F.TOOLS, 2092, 1200, 46, { sh: 0 }); R.he = R.zhihe(1700, 1228, 76, { mode: 'hover', host: V, side: -1 }); } });
+    await R.go({ shi: '午', map: 'tj_life_garden', zoom: 1.15, cam: [1930, 1080], at: [1830, 1204, 'right'], cast: { 柳青青: [2020, 1178, 'left'] }, need: ['liu_bundle', 'jian'], prep() { R.hideKeep('he'); R.act('柳青青', 'liu_bundle', { fps: 7 }); R.prop(R.F.TOOLS, 2110, 1184, 46, { sh: 0 }); R.he = R.zhihe(1770, 1206, 76, { mode: 'hover', host: V, side: -1 }); } });
     await lines([
-      () => R.walk(V, 1886, 1222, { straight: true, spd: 80, face: 'right' }),
-      ['', '药圃里药香阵阵，一名青衣少女蹲在花畦边，细心给灵草浇水。'],
+      () => R.walk(V, 1898, 1192, { straight: true, spd: 60, face: 'right' }),
+      ['', '药圃里药香阵阵，一名白衣少女蹲在花畦边，细心给灵草打捆。'],
       ['叶孤星', '请问，是药圃的柳青青师妹吗？'],
-      [() => R.turn(A, 'left')],
+      [() => { R.unact(A); R.turn(A, 'left'); }],   // 放下手里的草，站起来
       ['柳青青', '是我。叶师兄，你怎么到药圃来了？'],
       ['叶孤星', '我替人捎了样东西，不过……话有点怪，师妹你别笑。'],
       async () => { await R.heDo('hover', { host: A, side: -1, off: 38, up: 78 }, 1100); const a = R.find(A); R.burst(a.x - 38 * R.az(), a.y, { s: .14, up: 78, sort: 0, ms: 520 }); await R.heDo('read', {}, 500); },   // 递过去，她轻轻一碰
@@ -578,7 +619,7 @@
       ['柳青青', '前阵子下雨，药圃门口总多出一把旧油纸伞。'],
       ['柳青青', '上个月我着凉咳嗽，桌上莫名其妙多了罐熬好的梨膏。'],
       ['柳青青', '是谁放的，我其实早就知道了。'],
-      async () => { const a = R.find(A), d = 34 * R.az(); R.burst(a.x - d, a.y, { s: .16, up: 66, sort: 0, ms: 700 }); await R.nap(420); const j = R.jian = R.zhijian(a.x - d, a.y + 2, 66); j.alpha = 0; await R.fade(j, 1, 500); },
+      async () => { const a = R.find(A), d = 34 * R.az(); R.burst(a.x - d, a.y, { s: .16, up: 66, sort: 0, ms: 700 }); await R.nap(420); const j = R.jian = R.zhijian(a.x - d, a.y + 2, 66); j.flip = true; j.alpha = 0; await R.fade(j, 1, 500); },
       ['', '柳青青从袖中取出淡青符纸，低语几句，灵巧地折成一柄小纸剑。'],
       async () => { const j = R.jian, p = world.player, x0 = j.x; await tween(1300, t => { const e = ease(t); j.x = lerp(x0, p.x + 22 * R.az(), e); j.y = lerp(j.y, p.y + 2, e); j.lift = Math.sin(t * Math.PI) * 22 - 18 * e; }); },   // 飘到叶孤星手边
       ['柳青青', '叶师兄，劳烦把这个带给周师兄吧。'],
@@ -590,19 +631,19 @@
   async function zhou() {
     if (cs() !== 3) return false;
     const R = R943S, A = '周砚'; let on = true;
-    await R.go({ shi: '午', map: 'tj_life_court', zoom: 1.3, cam: [4180, 990], at: [3960, 1100, 'right'], cast: { 周砚: [4236, 1066, 'right'] } });   // 东院练剑场，兵器架和木桩跟前
+    await R.go({ shi: '午', map: 'tj_life_court', zoom: 1.15, cam: [4180, 990], at: [3960, 1100, 'right'], cast: { 周砚: [4236, 1066, 'right'] }, need: ['jian'] });   // 东院练剑场，兵器架和木桩跟前
     const chop = (async () => { const a = R.find(A); while (on && a) { await tween(300, t => { a._tilt = -.13 * Math.sin(t * Math.PI / 2); }); R.slash(4296, 1044, { s: .17, up: 46, ms: 380, sort: 0 }); R.snd('slash', .22); await tween(130, t => { a._tilt = -.13 + .3 * t; }); await tween(320, t => { a._tilt = .17 * (1 - t); }); await R.nap(300); } if (a) a._tilt = 0; })();   // 一下一下劈木桩
     await lines([
       () => R.walk(V, 4122, 1086, { straight: true, spd: 80, face: 'right' }),
       ['', '练剑场角落，外门弟子周砚正反复劈着基础剑招，满头大汗。'],
-      ['叶孤星', '周砚师兄？别劈了，木桩都快被你砍成柴火了。'],
+      ['叶孤星', '周砚？别劈了，木桩都快被你砍成柴火了。'],
       [async () => { on = false; await chop; R.turn(A, 'left'); }],
       ['', '周砚猛地收剑，脸涨得通红，结结巴巴看向叶孤星。'],
       ['周砚', '叶、叶师兄！你找我有事？'],
       ['叶孤星', '你的纸鹤掉星湖里了，我顺手帮你送到了药圃。'],
       ['周砚', '啊？！你……你都听见了？！'],
       ['', '周砚脸色一白，差点连手里的铁剑都没握住。'],
-      ['叶孤星', '不止我听见了，纪霜师姐也听见了。'],
+      ['叶孤星', '不止我听见了，你们纪霜师姐也听见了。'],
       ['叶孤星', '她让我给你带句话——下回再拿铁块夸姑娘，罚抄门规十遍。'],
       ['周砚', '完了……柳师妹肯定气坏了，以后再也不理我了……'],
       ['叶孤星', '先别急着绝望，人家有回信给你。'],
@@ -623,23 +664,27 @@
   async function dawn() {   // 第二天清晨，星湖边
     if (cs() !== 4) return false;
     const R = R943S;
-    await R.go({ shi: '卯', map: 'tj_yj_b', zoom: 1.4, cam: [830, 660], at: [1330, 562, 'left'], cast: { 周砚: [806, 716, 'right'], 柳青青: [894, 712, 'left'] }, prep() { R.kit = R.buns(850, 717, 24, { up: 38, sh: 0 }); R.he = R.zhihe(960, 700, 96, { mode: 'hover', host: '柳青青', side: 1 }); } });
+    let two = null;   // 两人并排坐着分包子的背影（16 格：0–1 拿着 · 2–7 递过去 · 8–9 吃 · 10–13 挠头、笑 · 14–15 歇着）
+    await R.go({ shi: '卯', map: 'tj_yj_b', zoom: 1.15, cam: [850, 660], at: [1330, 562, 'left'], only: true, need: ['pair', 'baozi'], prep() { two = R.clip('pair', 850, 716, { s: .27, ax: 210, ay: 288, seq: [0, 1], fps: 1.6, sh: 48 }); two.dir = 1; R.kit = R.clip('baozi', 850, 726, { s: .17, ax: 100, ay: 184, fps: 9 }); R.he = R.zhihe(930, 712, 78, { mode: 'hover', host: two, side: 1, off: 74 }); } });
     await lines([
       ['', '次日清晨，星湖波光粼粼，岸边青石上并排坐着一高一矮两道身影。'],
       ['', '两人中间摊着油纸包，几个白胖的热肉包子正冒着白气。'],
+      () => { R.playC(two, { seq: [2, 3, 4, 5, 6, 7], fps: 4, loop: false }); },
       ['周砚', '柳师妹，这包子皮薄馅大，趁热吃。'],
+      () => { R.playC(two, { seq: [8, 9], fps: 1.8 }); },
       ['柳青青', '嗯，很香。周师兄你自己也吃，别坐得像根木桩。'],
       ['周砚', '我……我平时练剑站习惯了。'],
       ['柳青青', '对了，昨晚纪霜师姐也去药圃找过我。'],
       ['周砚', '啊？大师姐罚你了？'],
       ['柳青青', '没有，她给了我两张新符纸，说你的字太丑，让我教教你。'],
-      () => R.heDo('orbit', { host: '柳青青' }, 2600).then(() => R.heDo('hover', { side: 1 })),
+      () => { R.playC(two, { seq: [10, 11, 12, 11, 12, 13, 9, 9], fps: 4 }); return R.heDo('orbit', {}, 2600).then(() => R.heDo('hover')); },
       ['', '周砚挠着头傻笑起来，柳青青也跟着弯起了眼角。'],
+      () => { R.playC(two, { seq: [8, 9], fps: 1.8 }); },
       ['', '远处树荫下，叶孤星抱着胳膊看着湖边，嘴角微微扬起。'],
       [X, '哟，看人家分包子看得这么入迷，你这天煞孤星也眼馋了？'],
       ['叶孤星', '滚一边去，我只是饿了，也想去买两个热包子吃！'],
     ]);
-    await finish('r943_crane');
+    F().r943_cday = F().qz_day || 1; await finish('r943_crane');
     return true;
   }
 
@@ -649,7 +694,7 @@
     if (busy || step('r943_sword') !== 0) return;
     busy = true;
     try {
-      await R943S.go({ shi: '子', at: [1330, 962, 'left'], cast: { 巡夜弟子: [1232, 950, 'right'], 巡夜弟子乙: [1158, 984, 'right'] }, cam: [1250, 890], prep() { const R = R943S; R.carry('巡夜弟子', R.F.LAMP, 21, 24, 24); R.carry('巡夜弟子乙', R.F.LAMP, 21, 24, 24); R.kit = [R.glint(1240, 800, { s: .22, ms: 1100 }), R.glint(1290, 776, { s: .16, ms: 1500 })]; } });
+      await R943S.go({ shi: '子', at: [1330, 962, 'left'], cast: { 巡夜弟子: [1232, 950, 'right'], 巡夜弟子乙: [1158, 984, 'right'] }, cam: [1250, 890], need: ['gui_up', 'gui_pearl', 'gui_down', 'gui_splash', 'water_cut', 'water_in'], prep() { const R = R943S; R.carry('巡夜弟子', R.F.LAMP, 21, 24, 24); R.carry('巡夜弟子乙', R.F.LAMP, 21, 24, 24); R.kit = [R.glint(1240, 800, { s: .22, ms: 1100 }), R.glint(1290, 776, { s: .16, ms: 1500 })]; } });
       await lines([
         ['', '今夜全无半点山风，听泉潭面却泛起一圈圈急促的涟漪，水底深处传来「嗡——嗡——」的沉闷剑鸣。两名提灯的巡夜弟子脸色发白，从桥上退下来。'],
         ['巡夜弟子', '叶、叶师兄！别往桥上走了！莫不是万妖塔里逃出了什么妖物鬼物？'],
@@ -661,15 +706,15 @@
         [X, '约莫四五丈，对你现在的体魄不算啥。底下那老家伙没什么攻击性，就是灵力快被那截破铁疙瘩吸干了。'],
       ]);
       const k = await pick('如何探查潭底', ['运转破军剑意护体，跃入潭中', '以剑气分水，把水底那截东西挑上来']);
-      if (k === 0) await lines([['叶孤星', '正好闷得慌，下去凉快凉快。破军剑意，凝！'], async () => { await R943S.walk(V, 1262, 918, { straight: true, spd: 170, face: 'up' }); const p = world.player; await tween(380, k => { p._z = Math.sin(k * Math.PI * .8) * 60; p.y = 918 - 90 * k; p.alpha = 1 - k; }); p._z = 0; R943S.burst(1262, 800, { s: .42, up: 0 }); R943S.snd('sfx_ice', .5); }, ['', '星辉化作护体水幕，叶孤星纵身入水，潜至潭底青石处——']]);
-      else await lines([['叶孤星', '大半夜湿了衣裳可麻烦。星旋，帮我盯着阵眼的位置——分水！'], [X, '嚯，还学会偷懒了？往左偏三寸，别劈着底下那老乌龟的脑袋！'], async () => { await R943S.sword(); R943S.turn(V, 'left'); R943S.pose('cast'); await R943S.nap(260); R943S.pose('atk'); R943S.slash(1262, 850, { s: .5, rot: -1.2 }); R943S.thrust(1262, 800, { s: .22, rot: -1.57, up: 0, ms: 620 }); R943S.snd('sfx_sword_ring', .6); await R943S.nap(700); R943S.pose(); R943S.turn(V, 'up'); }, ['', '一道星辰剑气贴着水面斩落，潭水被劈开半人宽的水隙，直透潭底。']]);
-      if (k === 0) { const p = world.player; p.x = 1262; p.y = 930; R943S.burst(1262, 810, { s: .3, up: 0 }); await R943S.fade(V, 1, 400); R943S.turn(V, 'up'); }
+      if (k === 0) await lines([['叶孤星', '正好闷得慌，下去凉快凉快。破军剑意，凝！'], async () => { await R943S.walk(V, 1262, 918, { straight: true, spd: 170, face: 'up' }); const p = world.player; await tween(380, k => { p._z = Math.sin(k * Math.PI * .8) * 60; p.y = 918 - 90 * k; p.alpha = 1 - k; }); p._z = 0; R943S.kit2 = R943S.clip('water_in', 1262, 836, { s: .6, ax: 256, ay: 190, fps: 11, loop: false }); R943S.snd('sfx_ice', .5); }, ['', '星辉化作护体水幕，叶孤星纵身入水，潜至潭底青石处——']]);
+      else await lines([['叶孤星', '大半夜湿了衣裳可麻烦。星旋，帮我盯着阵眼的位置——分水！'], [X, '嚯，还学会偷懒了？往左偏三寸，别劈着底下那老乌龟的脑袋！'], async () => { await R943S.sword(); R943S.turn(V, 'left'); R943S.pose('cast'); await R943S.nap(260); R943S.pose('atk'); const w = R943S.kit2 = R943S.clip('water_cut', 1262, 836, { s: .68, ax: 256, ay: 200, fps: 11, loop: false }); w.alpha = 0; R943S.fade(w, 1, 160); R943S.snd('sfx_sword_ring', .6); await R943S.nap(700); R943S.pose(); R943S.turn(V, 'up'); }, ['', '一道星辰剑气贴着水面斩落，潭水被劈开半人宽的水隙，直透潭底。']]);
+      if (k === 0) { const p = world.player; p.x = 1262; p.y = 930; R943S.fade(R943S.kit2, 0, 500).then(() => R943S.drop(R943S.kit2)); await R943S.fade(V, 1, 400); R943S.turn(V, 'up'); }
       await lines([
-        [async () => { const R = R943S; if (Array.isArray(R.kit)) R.kit.forEach(R.drop); const s = R.kit = R.prop(R.F.SWORD, 1262, 850, 74, { sh: 0 }); s.alpha = 0; R.burst(1262, 830, { s: .34, up: 0 }); R.snd('sfx_sword_ring', .5); await tween(1100, t => { s.alpha = Math.min(1, t * 2); s._z = 44 * t; s.y = 850 + 40 * t; }); }],
+        [async () => { const R = R943S; if (Array.isArray(R.kit)) R.kit.forEach(R.drop); const s = R.kit = R.prop(R.F.SWORD, 1262, 858, 74, { sh: 0 }); if (R.kit2) R.fade(R.kit2, 0, 900).then(() => R.drop(R.kit2)); R.gui = R.gui0(1160, 838); s.alpha = 0; R.burst(1262, 830, { s: .34, up: 0 }); R.snd('sfx_sword_ring', .5); await tween(1100, t => { s.alpha = Math.min(1, t * 2); s._z = 44 * t; s.y = 850 + 40 * t; }); }],
         ['', '水底青石缝里，一只磨盘大小、背甲长满青苔的老灵龟，正被一截生锈的断剑死死压着。断剑一离水，剑身哀鸣一声，表面的灰色光纹寸寸碎裂，潭面立刻恢复了镜子般的平静。'],
         [X, '这老家伙至少三四百岁了。它说——三十多年前，夜里天上掉下这么一截断剑，插在它睡觉的石缝边，剑上刻着一座「锁灵残阵」，遇水自启，锁死了它背上的水灵气，困了它整整三十多年。'],
         [X, '它还说，之前也弄出过动静，上面路过的小弟子全喊有妖物，跑得比兔子还快，只有你这小子真下来捞了它。'],
-        [async () => { const R = R943S, s = R.kit, p = world.player; R.burst(1262, 850, { s: .24, up: 0 }); const q = R.pearl = R.prop(R.F.PEARL, 1262, 852, 19); await tween(900, t => { q.x = lerp(1262, p.x + 34, t); q.y = lerp(852, p.y + 8, t); q._z = Math.sin(t * Math.PI) * 40; }); R.kit2 = R.glint(q.x, q.y + 1, { up: 10, s: .1, ms: 1700 }); }],
+        [async () => { const R = R943S, s = R.kit, p = world.player, g = R.gui, z = R.az(); if (g) { g.p = 'pearl'; g.t0 = performance.now(); } await R.nap(1350); const q = R.pearl = R.prop(R.F.PEARL, 1160 + 54 * z, 840, 19); await tween(1000, t => { q.x = lerp(1160 + 54 * z, p.x + 34, t); q.y = lerp(840, p.y + 8, t); q._z = 78 * (1 - t) + Math.sin(t * Math.PI) * 34; }); R.nap(1500).then(() => { if (g) { g.p = 'down'; g.t0 = performance.now(); } }); R.kit2 = R.glint(q.x, q.y + 1, { up: 10, s: .1, ms: 1700 }); }],
         ['', '老灵龟从舌底吐出一颗温润的淡青色灵珠，推到叶孤星脚边，仰头朝月亮舒展了一下四肢，慢悠悠潜回了深潭。'],
         ['叶孤星', '谢礼我收下了。以后好好晒月亮吧，老前辈。'],
         () => { R943S.drop(R943S.pearl); R943S.drop(R943S.kit2); },
@@ -685,26 +730,26 @@
   }
   async function lu() {
     if (step('r943_sword') !== 1) return false;
-    await R943S.go({ shi: '午', map: 'tj_life_court', at: [3900, 790, 'left'], zoom: 1.3, cam: [3720, 640], prep() { R943S.prop(R943S.F.BOWL, 3606, 616, 9); } });   // 东院最里头那扇旧木门：站在门外演
+    await R943S.go({ shi: '午', map: 'tj_life_court', at: [3900, 790, 'left'], zoom: 1.15, cam: [3720, 640], prep() { R943S.prop(R943S.F.BOWL, 3606, 616, 9); } });   // 东院最里头那扇旧木门：站在门外演
     R943S.walk(V, 3800, 742, { straight: true, spd: 80, face: 'left' });
     await lines([
       ['', '东院最里头那间小院，门环落了薄灰，门槛边整整齐齐放着一个干净的空碗。叶孤星刚走近三步，怀里布包中的断剑忽然剧烈震颤，发出一声跨越了数十年的金铁共鸣。'],
       ['', '院里传来撞翻木凳的闷响。那扇半年没开过的旧木门，「吱呀」一声从里面拉开了。'],
       [async () => { const R = R943S, a = R.make('陆沉舟', 3662, 612, 'down'); a.alpha = 0; await R.fade(a, 1, 350); await R.walk(a, 3682, 716, { straight: true, spd: 80, face: 'right' }); R.kit = R.carry(V, R.F.SWORD, 17, 22, 44); }],
       ['陆沉舟', '……你怀里拿的，是什么？'],
-      ['叶孤星', '昨夜从听泉潭底捞上来的一截断剑。陆师兄……你认得这阵纹？'],
+      ['叶孤星', '昨夜从听泉潭底捞上来的一截断剑。陆师弟……你认得这阵纹？'],
       ['陆沉舟', '九转锁灵纹……剑脊第三转处，少了一笔回锋。这是我陆家嫡脉才有的暗记。'],
-      ['叶孤星', '这剑在潭底压了一只老灵龟三十多年，昨晚我才把它捞起来。陆师兄，这是你家长辈的遗物？'],
+      ['叶孤星', '这剑在潭底压了一只老灵龟三十多年，昨晚我才把它捞起来。陆师弟，这是你家长辈的遗物？'],
       ['陆沉舟', '……是我祖父当年游历时失落的阵剑，「听澜」。那时陆家还没出事。后来灭门那夜，歹人抢走了陆家半部阵图，族里的遗物都没剩下几件。我以为，世上再也见不到这枚印记了。'],
       [X, '三十年前掉在天剑宗后山……这小子的祖父当年怕是和什么人有过交集。他这会儿心里乱着呢，别说虚头巴脑的安慰话，怎么处理这把剑，你拿主意。'],
     ]);
     const k = await pick('如何面对陆沉舟', ['「物归原主。」', '「我下山以后，替你留心这阵纹。」', '「剑还你，算你欠我一顿茶。」']);
-    if (k === 0) await lines([['叶孤星', '本来就是从水底顺手捞的，我一个练剑的也看不懂阵法。陆师兄，物归原主。'], ['陆沉舟', '……外门里，旁人避我都来不及。你不问我陆家得罪了什么仇家，不怕沾上麻烦？'], ['叶孤星', '我顶了十八年「天煞孤星」的名头，还怕沾麻烦？倒是麻烦该怕我才对。'], ['陆沉舟', '……多谢。这份情，陆沉舟记下了。']]);
+    if (k === 0) await lines([['叶孤星', '本来就是从水底顺手捞的，我一个练剑的也看不懂阵法。陆师弟，物归原主。'], ['陆沉舟', '……外门里，旁人避我都来不及。你不问我陆家得罪了什么仇家，不怕沾上麻烦？'], ['叶孤星', '我顶了十八年「天煞孤星」的名头，还怕沾麻烦？倒是麻烦该怕我才对。'], ['陆沉舟', '……多谢。这份情，陆沉舟记下了。']]);
     if (k === 1) await lines([['叶孤星', '剑你收好。我过两天就要下山历练，以后还会走更远。这九转锁灵纹我记住了，若在外头撞见相似的阵法，或者打听到陆家的消息，回来告诉你。'], ['陆沉舟', '你我素昧平生……为何帮我？'], ['叶孤星', '都是外门同门，哪来那么多为何？再说，西院的温师妹天天给你送粥，也不想看你一辈子把自己锁屋里吧。'], ['陆沉舟', '……大恩不言谢。你等我半刻。']]);
-    if (k === 2) await lines([['叶孤星', '行了陆师兄，再不开门，你这门槛上的青苔都快比药园的草高了。剑还你，不过我也不是白捞的——等我历练回来，你得泡壶好茶请我，顺便教我认认这上面画的是啥天书。'], ['陆沉舟', '……屋里只有陈茶，你不嫌弃，随时来。'], ['叶孤星', '不嫌弃，我这人不挑。']]);
+    if (k === 2) await lines([['叶孤星', '行了陆师弟，再不开门，你这门槛上的青苔都快比药园的草高了。剑还你，不过我也不是白捞的——等我历练回来，你得泡壶好茶请我，顺便教我认认这上面画的是啥天书。'], ['陆沉舟', '……屋里只有陈茶，你不嫌弃，随时来。'], ['叶孤星', '不嫌弃，我这人不挑。']]);
     await lines([
       ['陆沉舟', '我如今修为低微，没什么拿得出手的。这枚小破禁符是照着陆家残阵画的，只够破一次凝丹境以下的小阵，或在紧要关头搅乱敌人的阵眼。你下山带上。'],
-      ['叶孤星', '陆师兄这手阵法造诣，可一点也不低微。那我就不客气了。'],
+      ['叶孤星', '陆师弟这手阵法造诣，可一点也不低微。那我就不客气了。'],
       [X, '啧，原以为你下山前就顾着显摆剑意，没想到还顺手帮了一只老乌龟、一个闷葫芦。不过那阵纹，我总觉得在哪儿见过类似的影子……以后可别忘了回来找这姓陆的小子聊聊。'],
     ]);
     try { if (S.hero.bag.r943_sword) { S.hero.bag.r943_sword--; if (S.hero.bag.r943_sword <= 0) delete S.hero.bag.r943_sword; } } catch (e) {}
@@ -714,11 +759,11 @@
 
   // 和 r943/npc.js 的人对话时先问这里
   window.R943Q = {
-    QS, step, sq,
+    QS, step, sq, finish,
     async talk(name) {
       const op = open();
       if (name === '李木' && (op || doing('r943_crop'))) return await crop();
-      if (name === '折纸鹤' && op) return await crane();
+      if (name === '折纸鹤' && openC()) return await crane();
       if (name === '柳青青') return await liu();
       if (name === '周砚') return await zhou();
       if (name === '陆沉舟') return await lu();
@@ -727,7 +772,7 @@
     mark(name) {   // 头顶感叹号
       const op = open();
       if (name === '李木') return op ? step('r943_crop') < 3 : doing('r943_crop');
-      if (name === '折纸鹤') return op && cs() === 0;
+      if (name === '折纸鹤') return openC() && cs() === 0;
       if (name === '柳青青') return cs() === 1 || cs() === 2;
       if (name === '周砚') return cs() === 3;
       if (name === '陆沉舟') return step('r943_sword') === 1;
@@ -746,7 +791,7 @@
         const m = world.mapName, q = cs(), R = R943S;
         if (m === 'tj_yj_b') {   // 图上原有的芦苇（185,551）离能走的地方两百多像素、隔着水，伸手够不着：栏杆外另有一丛
           for (const [i, x, y, h] of [[1, 640, 700, 62], [2, 676, 694, 84], [3, 712, 690, 72]]) R.keep('reed' + i, () => R.prop(R.F.REED, x, y, h, { sh: 0 }));
-          if (open() && q === 0) {
+          if (openC() && q === 0) {
             R.keep('he0', () => R.zhihe(694, 696, 48, { mode: 'stuck', when: () => cs() === 0 })); const a = world.actors.find(b => b._keep === 'he0');
             if (a && !a.npc) a.npc = { name: '折纸鹤', noLabel: true, mark: () => R943Q.mark('折纸鹤'), talk: async () => { if (cs() === 0) await R943Q.talk('折纸鹤'); } };
             if (!F().r943_he) addTrigger(748, 740, 170, () => R943T.run(heSee), true, false);
@@ -757,7 +802,7 @@
         if (m === 'tj_life_garden' && q === 1) arriveC('tj_life_garden', () => cs() === 1, () => R943T.run(meet));
         const z = m === 'tj_life_court' && q >= 1 && q <= 3 && world.actors.find(b => b._r943 === '周砚'); if (z) { z.x = 4236; z.y = 1066; z.home = null; R.turn(z, 'right'); }   // 送信这阵子，周砚在东院练剑场对着木桩
       } catch (e) { console.warn('r943q', e); }
-      try { if (world.mapName === 'tj_life_garden' && (sq('r943_crop').s >= 3 || ((F().c9 || 0) >= 1 && !open()))) R943S.keep('fox', () => R943S.fox(1284, 1222, 1)); } catch (e) { console.warn('r943q', e); }   // 小灵狐留在药园，跟着李木
+      try { if (world.mapName === 'tj_life_garden' && (sq('r943_crop').s >= 3 || ((F().c9 || 0) >= 1 && !open()))) R943S.keep('fox', () => R943S.fox(1276, 1206, 1)); } catch (e) { console.warn('r943q', e); }   // 小灵狐留在药园，跟着李木
       try { if (world.mapName === 'tj_life_garden' && step('r943_crop') === 0 && open()) { const a = R943S.make('温念', 1418, 1206, 'left'); a.npc.talk = () => R943Q.talk('李木'); } } catch (e) { console.warn('r943q', e); }
       return r;
     };

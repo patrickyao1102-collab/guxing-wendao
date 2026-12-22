@@ -146,6 +146,7 @@
   const separateMarket = id => id === 'tj_market' && !!window.R779Maps?.get(id)?.market;
   function refine(id) {
     if (separateMarket(id)) { PEND.delete(id); return false; }
+    if (id === 'tj_houshan') { PEND.delete(id); return false; }   // 12-23 作者：练剑弟子甲往左走不过去——石灯的灯杆被当成一条竖墙，和石剑底座连起来封了路；后山的阻挡格自带、已经画准，不再补
     const B = CXB2[id]; if (!B || done[id] != null) return false;
     const cs = B.cs, cols = B.cols, rows = B.rows, b = B.blocked.split(''); let changed = 0, missing = 0;
     for (const o of B.objs || []) {

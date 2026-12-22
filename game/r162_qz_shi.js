@@ -1122,7 +1122,7 @@
     { id: 'steward:market', who: 'steward', shi: '酉', type: 'talk', p: 1, need: () => marketDay(), b: 1, title: '赶集回来', hint: '每五日 · 松伯清早下山赶集', run: async () => {
       await say('松伯·笑', '少爷，老头子今儿下山赶了趟集，给厨房添了些东西——少爷拿去做菜吧。');
       const got = {}; for (let i = 0; i < 3; i++) { const id = pick(ING_IDS); got[id] = (got[id] || 0) + 1; }
-      const list = Object.entries(got).map(([id, n]) => { addItem(id, n); return ITEM_DB[id].name + '×' + n; }); toast('松伯带回来的：' + list.join('、'), 2600); } },
+      const list = Object.entries(got).map(([id, n]) => { addItem(id, n); return { icon: 'item:' + id, id, name: ITEM_DB[id].name, count: '×' + n, desc: ITEM_DB[id].desc || '' }; }); if (window.itemGet) await itemGet(list, '松伯赶集带回来的'); } },
     { id: 'servant:marketsay', who: 'servant', shi: '卯', type: 'talk', p: 1, need: () => marketDay(), b: 1, title: '松伯去赶集了', hint: '每五日 · 一大早院里少了一个人', run: async () => {
       await say('小厮阿福·笑', '少爷找松伯？松伯天不亮就下山赶集去了，说黄昏回来。……他不在，阿福能偷个懒！'); } },
     { id: 'maid1:bdayhint', who: 'maid1', shi: '午', type: 'talk', once: 1, p: 1, need: () => qday() >= 10 && !hidSeen('maid2:bday'), b: 1, title: '青禾透的口风', hint: '第十日以后 · 有人的生辰快到了', run: async () => {
@@ -1245,7 +1245,7 @@
   }
   // 赶集日黄昏：阿福捎回来的食材
   const errandDue = () => { const J = JOBS(); return J.servant && marketDay() && shi() === '酉'; };
-  async function errandBack() { const J = JOBS(), j = J.servant; delete J.servant; await say('小厮阿福·大笑', '少爷！您托的' + ITEM_DB[j.id].name + '，阿福背回来啦！'); addItem(j.id, j.n); toast('获得：' + ITEM_DB[j.id].name + ' ×' + j.n, 1800); }
+  async function errandBack() { const J = JOBS(), j = J.servant; delete J.servant; await say('小厮阿福·大笑', '少爷！您托的' + ITEM_DB[j.id].name + '，阿福背回来啦！'); addItem(j.id, j.n); if (window.itemGet) await itemGet([{ icon: 'item:' + j.id, id: j.id, name: ITEM_DB[j.id].name, count: '×' + j.n, desc: ITEM_DB[j.id].desc || '' }], '阿福捎回来的'); }
   if (typeof tileUpdate === 'function') tileUpdate = (o => function (dt) { o.apply(this, arguments);
     try { if (!ON() || DELIV || world.locked || (typeof dialog !== 'undefined' && dialog) || (typeof choice !== 'undefined' && choice) || (window.MAP_READY && !MAP_READY())) return;
       const J = JOBS(), d = qday();

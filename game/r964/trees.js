@@ -83,7 +83,7 @@
     if (v < P_MOB) { const D = (world.map || {}).def || {}, mt = D.mobs && (D.mobs.types || []).includes('spider') ? 'spider' : 'monkey'; try { toast('枝叶里窜下来一只' + (mt === 'monkey' ? '山魈' : '妖蛛') + '！', 1600); } catch (e) {} await wait(800); setTimeout(() => ambush(mt), 60); return; }
     if (v < P_MOB + P_NONE) { await wait(500); try { toast('落了一身叶子，什么也没有', 1800); } catch (e) {} return; }
     const [id, n] = roll(c), dx = (Math.random() < .5 ? -1 : 1) * (26 + Math.random() * 30); FALL.push({ id, x: c.x + dx, y0: c.o.y + c.o.h * .4, y1: c.y + 26, t0: now() }); await wait(760); snd('ui_confirm', .5); await wait(420);
-    addItem(id, n); try { toast('摇下来 ' + NM(id) + ' ×' + n, 2200); } catch (e) {} }
+    addItem(id, n); if (window.itemGet) await itemGet([{ icon: 'item:' + id, id, name: NM(id), count: '×' + n, desc: (ITEM_DB[id] || {}).desc || '' }], '树上摇下来的'); else try { toast('摇下来 ' + NM(id) + ' ×' + n, 2200); } catch (e) {} }   // 作者 12-23：摸到东西一律弹「获得物品」
   async function dig(c) { const s = ST(); if (s.hid[c.id]) return; s.hid[c.id] = 1; const show = []; for (const [id, n] of c.hide.item) { if (id === 'gold') { S.hero.gold += n; show.push({ icon: 'gold', id: 'gold', name: '灵石', count: '×' + n, desc: '' }); } else { addItem(id, n); show.push({ icon: 'item:' + id, id, name: NM(id), count: '×' + n, desc: (ITEM_DB[id] || {}).desc || '' }); } }
     snd('jingle_levelup', .5); if (window.itemGet) await itemGet(show, c.hide.word); else toast(c.hide.word, 2400); }
 

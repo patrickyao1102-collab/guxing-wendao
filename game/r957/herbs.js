@@ -150,13 +150,16 @@
     tw4: { fang: 'f957_jiuzhuan', g: [['h957_dansha', 2], ['h957_lingzhi', 1]] }, tw5: { g: [['h957_shiru', 2], ['h957_xuanshen', 1]] }, tw6: { g: [['h957_youlan', 2], ['h957_xuanshen', 1]] } };
   function bossOf(b) { const out = []; try { for (const e of b.enemies || []) { if (e._tw && e._tw.n) out.push('tw' + e._tw.n); else if (BOSS[e.key]) out.push(e.key); }
       const mm = /^wyt(\d)_5$/.exec(world.mapName || ''); if (mm && (b.enemies || []).some(e => (e.maxhp || 0) >= 3000)) out.push('tw' + mm[1]); } catch (e) {} return [...new Set(out)]; }
+  // 首领身上搜出的东西：等战斗收完、没有对话的空当再弹「获得物品」（作者 12-23）；一分钟都没空就只在底下提示一行
+  function bossLoot(got) { const t0 = Date.now(), id = setInterval(() => { try { if (world.locked || (typeof battle !== 'undefined' && battle) || (typeof dialog !== 'undefined' && dialog) || (typeof choice !== 'undefined' && choice) || (typeof sysPanel !== 'undefined' && sysPanel)) { if (Date.now() - t0 > 60000) { clearInterval(id); toastT('首领身上搜出：' + got.map(([i, n]) => NM(i) + '×' + n).join('、'), 4200); } return; }
+      clearInterval(id); snd('jingle_levelup', .6); if (window.itemGet) itemGet(got.map(([i, n]) => ({ icon: 'item:' + i, id: i, name: NM(i), count: '×' + n, desc: (ITEM_DB[i] || {}).desc || '' })), '首领身上搜出'); } catch (e) { clearInterval(id); } }, 300); }
   if (typeof endBattle === 'function') endBattle = (o => async function (win) { const b = typeof battle !== 'undefined' ? battle : null, bosses = win && b ? bossOf(b) : [];
     const r = await o.apply(this, arguments);
     try { if (win) { H().wins++; const f = F(), got = [];
         for (const k of bosses) { const d = BOSS[k]; if (!d) continue; const first = !(f.r960boss = f.r960boss || {})[k]; f.r960boss[k] = 1;
-          if (d.fang && first) { const rc = R957.RECIPES.find(r => r.fang === d.fang); if (!(rc && R957.known(rc))) { addItem(d.fang, 1); got.push(NM(d.fang)); } }
-          for (const [id, n] of (first && d.g0) || d.g) { addItem(id, n); got.push(NM(id) + '×' + n); } }
-        if (got.length) { snd('jingle_levelup', .6); toastT('首领身上搜出：' + got.join('、'), 4200); if (A().learned) R957.autoLearn(); } } } catch (e) { console.warn('R960 boss', e); }
+          if (d.fang && first) { const rc = R957.RECIPES.find(r => r.fang === d.fang); if (!(rc && R957.known(rc))) { addItem(d.fang, 1); got.push([d.fang, 1]); } }
+          for (const [id, n] of (first && d.g0) || d.g) { addItem(id, n); got.push([id, n]); } }
+        if (got.length) { if (A().learned) R957.autoLearn(); bossLoot(got); } } } catch (e) { console.warn('R960 boss', e); }
     return r; })(endBattle);
 
   // ---------- 测试面板：玄天城一组里加「炼丹·采药点」----------

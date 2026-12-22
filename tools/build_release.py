@@ -66,6 +66,7 @@ TEST_ONLY_SCOPE = {
 TEST_ONLY_RE = [
     r'^r872/tj_library/',   # 12-22：听瀑玉阁备选图（21MB），只有网址带 ?lib872 才用，只进测试版
     r'^r943/',   # 外门支线新人物（测试版先试）
+    r'^r1003vo/',   # 12-23 外门支线配音（跟着 r943 走，测试版先试）
     r'^r577/(body|front|fx)/', r'^r577/meta\.json$', r'^r577/vo\.mp3$',   # 绛蘅新版一转二的帧（台词 jh_pre / jh_post 留着）
     r'^r614/[ABCD]/', r'^r614/stream/',                                    # 绛蘅吸小怪插段旧版（R615 在就用 R615；jh_absorb.mp3 留着）
     r'^r415/(baihu|longnv|fenyu)',                                         # 二～四层首领本体（一层 bianhua = 绛蘅 留着）

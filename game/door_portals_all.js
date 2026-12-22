@@ -42,9 +42,10 @@
     x = Math.max(X0 + 40, Math.min(T.mw - 40, x)); y = Math.max(40, Math.min(T.mh - 24, y));
     d._spot = [x, y]; d._spotT = T; return d._spot;
   };
-  const sizeOf0 = d => d.edge ? 1 : .8;     // 门口的阵小一点
+  const sizeOf0 = d => d.pScale || (d.edge ? 1 : .8);     // 门口的阵小一点；pScale：镜头拉得远的图（天剑集市）按倍数放大
   // 门口两边有花坛、石狮、柱子挨得很近时：量一下左右能放多宽，放不下就缩小并换成简化法阵（只留柔光 + 一圈细环）
   function fit(T, d, x, y) {
+    if (d.pScale) { d._fitT = T; d._fitXY = x + ',' + y; return d._fit = { s: d.pScale, simple: false }; }
     if (d._fitT === T && d._fitXY === x + ',' + y) return d._fit;
     let clr = 999; const want = 110 * sizeOf0(d);
     const blocked = (px, py) => { const [c, r] = cellOf(px, py); return !walkable(T, c, r); };
@@ -82,15 +83,20 @@
   lfxDoor = function (x, y, now, d) { if (!d) return prevDoor(x, y, now, d); if (skipMap(d) || !usable(d) || !inView(x, y)) return; const f = fit(world.map.T, d, x, y); circle(x, y, now, f.s, f.simple); };
   // 地图边缘出口：地面层画法阵
   const prevLow = typeof tileAmbientLow === 'function' ? tileAmbientLow : null;
-  tileAmbientLow = function (T, cam, now) { if (prevLow) prevLow(T, cam, now);
+  const lowDoors = (T, now) => {
     for (const d of T.doors) { if (!d.edge || !usable(d) || skipMap(d) || d.overOcc) continue; const [x, y] = spot(T, d); if (inView(x, y)) { const f = fit(T, d, x, y); if (window.R277_EDGE) window.R277_EDGE(circle, T, d, x, y, now, f); else circle(x, y, now, f.s, f.simple); } } };
+  tileAmbientLow = function (T, cam, now) { if (prevLow) prevLow(T, cam, now); lowDoors(T, now); };
   // 上层：光柱、光粒、地名
   const prevHigh = tileAmbientHigh;
   tileAmbientHigh = function (T, cam, now) {
     const town = world.map && world.map.def === TMAPS.qy_town;
     if (town && preHigh) preHigh(T, cam, now); else prevHigh(T, cam, now);
+    highDoors(T, now); };
+  const highDoors = (T, now) => {
     for (const d of T.doors) { if (!usable(d) || skipMap(d)) continue; const [x, y] = spot(T, d); if (!inView(x, y)) continue;
       if (d.overOcc) circle(x, y, now, .8, false);   // 法阵落在桥面这类物件图上：地面层会被桥盖住，改在上层画
       const near = world.player && Math.hypot(world.player.x - x, world.player.y - y) < 190;
       pillar(x, y, now, sizeOf(d), (d.edge || Math.hypot(world.player.x - x, world.player.y - y) < 280) ? label(d) : '', near); } };
+  // 1223：天剑集市换新图以后，引擎在那张图跳过整套旧环境层（tileAmbientLow / High），出口法阵跟着没了 → 单独留个入口给它画（index.html tileDraw）
+  window.PORTALS_DRAW = { low: lowDoors, high: highDoors };
 })();

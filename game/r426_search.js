@@ -51,11 +51,12 @@
   const WORD = { tree: ['拨开树根下的落叶', '在树洞里摸了摸'], bush: ['拨开草丛', '在草根底下翻了翻'], rock: ['翻开石头底下', '在石缝里掏了掏'], furn: ['拉开柜门翻了翻', '在箱笼里翻了翻'] };
   async function search(m, p) {
     if (!ready(m, p)) { toast(p.kind === 'furn' ? '刚翻过，空的' : '刚找过了，过一阵再来看看', 1600); return; }
-    F()[fk(m, p)] = Date.now(); const got = [];
-    for (const [id, n] of reward(m, p)) { if (id === 'gold') { S.hero.gold += n; got.push('灵石 ' + n); } else if (ITEM_DB[id]) { addItem(id, n); got.push(ITEM_DB[id].name + (n > 1 ? ' ×' + n : '')); } }
+    F()[fk(m, p)] = Date.now(); const got = [], show = [];
+    for (const [id, n] of reward(m, p)) { if (id === 'gold') { S.hero.gold += n; got.push('灵石 ' + n); show.push({ icon: 'gold', id: 'gold', name: '灵石', count: '×' + n, desc: '' }); } else if (ITEM_DB[id]) { addItem(id, n); got.push(ITEM_DB[id].name + (n > 1 ? ' ×' + n : '')); show.push({ icon: 'item:' + id, id, name: ITEM_DB[id].name, count: '×' + n, desc: ITEM_DB[id].desc || '' }); } }
     try { playSnd(p.hidden ? 'jingle_win' : 'ui_confirm', p.hidden ? .45 : .7); } catch (e) {}
-    const w = WORD[p.kind] || WORD.bush; toast((p.hidden ? '暗处藏着东西！' : '') + w[p.i % w.length] + '，找到：' + got.join('、'), 2600);
-    try { for (let k = 0; k < 14; k++) BURST.push({ x: p.x, y: p.y - Math.min(p.h, 160) * .4, a: Math.random() * 7, v: 40 + Math.random() * 60, t0: performance.now() / 1000, c: p.hidden ? [255, 220, 120] : [200, 255, 220] }); } catch (e) {} }
+    const w = WORD[p.kind] || WORD.bush, say1 = (p.hidden ? '暗处藏着东西！' : '') + w[p.i % w.length]; if (!(window.itemGet && show.length)) toast(say1 + (got.length ? '，找到：' + got.join('、') : '，什么也没有'), 2600);
+    try { for (let k = 0; k < 14; k++) BURST.push({ x: p.x, y: p.y - Math.min(p.h, 160) * .4, a: Math.random() * 7, v: 40 + Math.random() * 60, t0: performance.now() / 1000, c: p.hidden ? [255, 220, 120] : [200, 255, 220] }); } catch (e) {}
+    if (window.itemGet && show.length) await itemGet(show, say1); }   // 作者 12-23：翻到东西弹「获得物品」，不再只是底下一行字
   // 地图上加一个看不见的「人」站在物件脚下：点物件、走过去、翻找（和点 NPC 一样走引擎原来那一套）
   tileSetMap = (orig => function (m) { try { const M = TMAPS[m]; if (M && !M._r426) { M._r426 = 1; const ps = gen(m); M.npcs = M.npcs || [];
           for (const p of ps) M.npcs.push({ key: 'none', c: p.x / 64 - .5, r: p.y / 64 - .8, name: p.kind === 'furn' ? '翻找' : '摸索', hidden: true, noLabel: true, h: Math.max(70, Math.min(170, p.h * .7)), wander: false, r426: p, talk: () => search(m, p) }); } } catch (e) { console.warn('R426', e); }

@@ -161,7 +161,7 @@
     return rec;
   }
   // 每一帧都盯着「这个人这一笔到底画的是哪张贴图」（只记编号，不读像素，很便宜）：一换图立刻换到那张图自己的系数，不等下一次抽查
-  let WATCH = null;
+  let WATCH = null, LSH = false;   // LSH：载入画面还盖着
   const WD = function (im, a, b, c, d, e, f, g, h) {
     if (WATCH) { const n = arguments.length, H = n === 9 ? h : n === 5 ? d : im && im.height || 0; if (H > WATCH.H) { WATCH.H = H; WATCH.im = im; if (n === 9) { WATCH.w = c; WATCH.h = d; WATCH.y = b; } else WATCH.w = WATCH.h = WATCH.y = 0; } }
     return CanvasRenderingContext2D.prototype.drawImage.apply(this, arguments);
@@ -177,6 +177,9 @@
       e.ob_s.push(f === 1 ? (b.bottom - M0.f) / d0 - footY : (st.ob || 0));
       if (e.hloc == null) e.hloc = b.h / f / d0;
       factor(st, e, x, baked);
+    } else if (!LSH) {   // 1223 自己纠错：集市柳娘偶尔一进图就小一圈——头几帧量到了别的东西，之后再也不复量，一直小着。现在每次抽查都对一下，连着三次都差 6% 以上、而且三次量得一致，就按新的重算（每张图最多纠 3 次，动作幅度大的不会来回变）
+      const hv = b.h / f / czNow(), o = e.off || (e.off = []);
+      if (Math.abs(hv / med(e.s) - 1) > .06) { o.push(hv); if (o.length >= 3) { const c = o.slice(-3); if (Math.max(...c) / Math.min(...c) < 1.03 && (e.fix = (e.fix || 0) + 1) <= 3) { e.s = c; e.ob_s = c.map(() => f === 1 ? (b.bottom - M0.f) / d0 - footY : (st.ob || 0)); e.hloc = b.h / f / d0; factor(st, e, x, baked); } e.off = []; } } else o.length = 0;
     }
     st.k[key] = e; use(st, e, x, baked); return b;
   }
@@ -228,7 +231,7 @@
   function person(a) {
     if (a.r957g || a.r964 || a.r968 || a.r965) return false;                 // 药草、可摇的树、再战的旗、塔里的魂火
     if (a._r135 === 'pud' || a._r135 === 'star' || a.r2) return false;       // 水渍、星光；黑风寨过场（自带统一倍率的动作帧）
-    if (a._stgDraw && !(a.npc && a.npc.name)) return false;                  // 支线小戏里的道具、剑光
+    if (a._stgDraw && (a._stgAct || !(a.npc && a.npc.name))) return false;                  // 支线小戏里的道具、剑光
     if (a.npc && (a.npc.hot || a.npc.cub || a.npc.r142vat || a.npc.r139cat)) return false;   // 热点、幼兽、水缸、小猫
     if ((a.npc && a.npc.name) || a.label || a.name || a._r943 || a._r943b || a._r341) return true;
     if (KEYNAME[a.key]) return true;
@@ -302,6 +305,7 @@
   const DK = 'hgt_diff_log'; let DIFF = []; try { DIFF = JSON.parse(localStorage.getItem(DK) || '[]'); } catch (e) {}
   let ckT = 0, ckOn = 0;
   if (typeof frameInner === 'function') frameInner = (o => function () {
+    try { const l = !!(window.LOADING_SHOWN && LOADING_SHOWN() > 0); if (LSH && !l) { for (const a of world.actors || []) delete a._hgt; for (const o of (world.map && world.map.T && world.map.T.objs) || []) delete o._hgt; } LSH = l; } catch (e) {}   // 1223：载入画面底下镜头、贴图还没定，那时量的都不算；画面一露出来就重新量（量完再画，看不出跳）
     install();                                                     // 支线小戏开演时会在最外面再包一层，当帧就包回来，别让人先按原大小闪一下
     const t = performance.now(); let on = false;
     try { on = t - ckT > 2500 && !battle && S.scene === drawMap && world.map && world.map.tile && !(window.LOADING_SHOWN && LOADING_SHOWN() > 0) && HERO.k > 40; } catch (e) {}

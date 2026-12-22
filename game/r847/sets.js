@@ -468,8 +468,22 @@ const pick=(list,seed)=>list[hash(seed)%list.length];
 function give(list,title){
   const got={};
   for(const id of list)if(ITEM_DB[id]){addItem(id,1);got[id]=(got[id]||0)+1;}
-  const text=Object.entries(got).map(([id,n])=>ITEM_DB[id].name+' ×'+n).join('、');
-  if(text)try{toast(title+'：'+text,3000)}catch(e){}
+  if(Object.keys(got).length)box847(got,title);
+}
+// 走查 12-23：支线、首领另给的珍稀料原来只在底下闪一行字 → 等没有对话、没有战斗的空当弹「获得物品」；一分钟都没空才退回一行字
+function box847(got,title){
+  const line=()=>{try{toast(title+'：'+Object.entries(got).map(([id,n])=>ITEM_DB[id].name+' ×'+n).join('、'),3000)}catch(e){}};
+  if(!window.itemGet)return line();
+  const t0=Date.now();let calm=0;
+  const iv=setInterval(()=>{
+    let free=false;
+    try{free=S.scene===drawMap&&!!world.map&&!world.locked&&!battle&&!dialog&&!choice&&!sysPanel&&!S.menu&&!(S.fade>.05)&&!window.IG_OPEN?.()&&!window.ITEMGET_ACTIVE?.()&&!(window.LOADING_SHOWN?.()>0)}catch(e){}
+    calm=free?calm+1:0;
+    if(calm<2){if(Date.now()-t0>60000){clearInterval(iv);line();}return;}
+    clearInterval(iv);world.locked=true;if(world.player)world.player.moving=false;
+    const un=()=>{world.locked=false};
+    Promise.resolve(itemGet(Object.entries(got).map(([id,n])=>({icon:'item:'+id,id,name:ITEM_DB[id].name,count:'×'+n,desc:ITEM_DB[id].desc||''})),title)).then(un,un);
+  },300);
 }
 const FLOOR_CORES=[null,['m_bahua','m_hzgen'],['m_bhpo','m_bhgu'],['m_cyling','m_lnzhu'],['m_fhyu','m_chling'],['m_fcxiang'],['m_ymzhu']];
 function coreDrop(n){

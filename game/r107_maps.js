@@ -282,7 +282,7 @@
           const L = PRISONER[i % PRISONER.length]; await say('', '铁栅后蜷着一个衣衫破烂的修士，手脚都锁着铁链。叶孤星一剑斩断了锁。');
           S.flags[rk] = 1; S.flash = .35; S.flashColor = '#ffe0a0';
           await say('被囚的修士', L[0]); await say('被囚的修士', L[1]);
-          S.hero.gold += 60; addItem('p_big', 1); toast('获救的修士相赠：灵石 ×60、' + ((typeof ITEM_DB === 'object' && ITEM_DB.p_big && ITEM_DB.p_big.name) || '丹药') + ' ×1', 2600);
+          S.hero.gold += 60; addItem('p_big', 1); if (window.itemGet) await itemGet([{ icon: 'gold', id: 'gold', name: '灵石', count: '×60', desc: '' }, { icon: 'item:p_big', id: 'p_big', name: ITEM_DB.p_big.name, count: '×1', desc: ITEM_DB.p_big.desc || '' }], '获救的修士相赠');
           const done = d.meta.prisons.filter(q => F('xxb1_r_' + q.id)).length;
           if (done === d.meta.prisons.length) toast('地下一层被关的修士已经全部救出', 3200); else toast('已救出 ' + done + ' / ' + d.meta.prisons.length + ' 人', 2200); } });
       }); }
@@ -386,7 +386,7 @@
           if (kid) await say('', '小白狐趴在她肩上，回头望了叶孤星一眼，尾巴尖轻轻晃了晃。');
           await say('胡娘子·笑', '恩公，这个你收着。'); await say('', '她从尾上拈下一缕狐毛，指尖一绕，编成一枚小小的坠子，放进叶孤星手里。');
           await say('胡娘子', '日后在幽影林，但有所需，白氏一族绝不推辞。');
-          addItem('c_foxtail', 1); S.hero.gold += 200; f.gy_help = 1; toast('获得 雪狐尾坠 ×1、灵石 ×200', 2600);
+          addItem('c_foxtail', 1); S.hero.gold += 200; f.gy_help = 1; if (window.itemGet) await itemGet([{ icon: 'item:c_foxtail', id: 'c_foxtail', name: ITEM_DB.c_foxtail.name, count: '×1', desc: ITEM_DB.c_foxtail.desc || '' }, { icon: 'gold', id: 'gold', name: '灵石', count: '×200', desc: '' }], '胡娘子相赠');
           await say('星旋', '你小子，走到哪儿都能捡个人情。……妖族的人情，以后说不定用得上。'); }
         else { await say('胡娘子·哀', '……也好。是妾身唐突了。'); await say('', '第二天再来，桂影院已经人去屋空。院里那棵桂花，一夜之间落了满地。'); }
         gySet(4); await fadeOut(260); world.actors = world.actors.filter(a => !(a.npc && (a.npc.name === '胡娘子' || a.npc.cub))); world.camFocus = null; await fadeIn(260);
@@ -461,7 +461,9 @@
     const snap = k => { try { const m = memberInfo(k); return { atk: m.atk, def: m.def, maxhp: m.maxhp, maxmp: m.maxmp, spd: m.spd, name: m.name }; } catch (e) { return null; } };
     const Q = []; let held = [];
     const open = (who, id, a, b) => { if (!a || !b || !EQ[who] || !ITEM_DB[id]) return; const cfg = { title: '', lines: [], t: 0, res: () => {}, wrapped: true, eqp: { who, id, a, b } }; if (sysPanel) Q.push(cfg); else sysPanel = cfg; };
-    equipItem = (o => function (id) { const it = ITEM_DB[id], a = snap('hero'), r = o.apply(this, arguments); try { if (it && S.hero.equip[it.slot] === id) open('hero', id, a, snap('hero')); } catch (e) {} return r; })(equipItem);
+    // 走查 12-23：副词条的加成（如寒星剑攻击 +6%）平时半秒后才对齐，面板拍早了就少算；拍前拍后各对齐一次
+    const eqSync = () => { try { GEARFUSE.heroSync(); } catch (e) {} };
+    equipItem = (o => function (id) { eqSync(); const it = ITEM_DB[id], a = snap('hero'), r = o.apply(this, arguments); eqSync(); try { if (it && S.hero.equip[it.slot] === id) open('hero', id, a, snap('hero')); } catch (e) {} return r; })(equipItem);
     if (typeof window.equipAlly === 'function') window.equipAlly = (o => function (k, id) { const a = snap(k), ok = o.apply(this, arguments); try { if (ok) open(k, id, a, snap(k)); } catch (e) {} return ok; })(window.equipAlly);
     // 换装的那一行小字提示不要了；带了额外说明的（比如剧情里拿到寒星剑）等面板关了再弹
     toast = (o => function (t, ms) { if (sysPanel && sysPanel.eqp) { const s = String(t || ''); if (/^已装备 \S+$|换上了 \S+$/.test(s)) return; held.push([t, ms]); return; } return o.apply(this, arguments); })(toast);

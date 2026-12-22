@@ -84,7 +84,8 @@ function templates(){
   REFINE_WRAP();
   for(const id of Object.keys(db)){
     const it=db[id];
-    if(!it.slot||it.base||id==='a_liuyun'||it.bound818)continue;
+    // 走查 12-23：桃木剑是练功用的木剑，留在 4 攻，不跟同阶兵器一起拉到 24——不然第一把好剑「寒星剑」换上去等于没加攻击
+    if(!it.slot||it.base||id==='a_liuyun'||id==='w_wood'||it.bound818)continue;
     const old=REFINE_WRAP.raw844(id);
     previous.set(id,old);
     if(WX5.isXH(id))continue;
@@ -110,6 +111,12 @@ function templates(){
   for(const id of Object.keys(S.hero?.fg||{}))CRAFT.reg(id,true);
 }
 function migrate(h){
+  // 走查 12-23：老存档手上还拿着桃木剑的，当初按 24 加进了面板，现在底数回到 4，把多算的 20 扣掉（只做一次）。
+  // 已经换上寒星剑等别的兵器的不用补：换剑那一刻桃木剑的 24 已经整个减掉，新剑的攻击是足额加的。
+  if(!h.wood1223){
+    h.wood1223=1;
+    if(h.equip?.weapon==='w_wood'&&(h.gear851||h.gear844||(h.lv||1)<=9&&h.atk>=60))h.atk-=20;
+  }
   if(h.gear851)return;
   const from844=!!h.gear844;
   h.gear851=1;

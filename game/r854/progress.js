@@ -82,7 +82,25 @@ window.R854=(()=>{
    const f=flags(),total=ledger();
    const goals=f.c9>=7?[8,8,4,1]:f.r854_c4||f.auc?[6,5,2,0]:f.ch2_done?[4,2,0,0]:f.jiuyao_full?[1,0,0,0]:[0,0,0,0];
    const plus=f.tw_clear_5?[2,2,2,1]:f.tw_clear_4?[2,1,1,0]:f.tw_clear_2?[1,1,0,0]:[0,0,0,0];
-   goals.forEach((g,i)=>{const d=g+plus[i]-total[i];if(d>0)addItem('juan'+(2+i),d)});
+   goals.forEach((g,i)=>{const d=g+plus[i]-total[i];if(d>0){const id='juan'+(2+i);addItem(id,d);tell(id,d)}});
+ }
+ // 走查 12-23：剧情补发的剑诀原来直接进包，玩家不知道拿到了 → 记下来，等没有对话、没有战斗、没有别的窗口的空当再弹「获得物品」
+ const got={};let timer=0,calm=0;
+ const free=()=>{try{return !!(S.started&&S.scene===drawMap&&world.map&&world.player&&!world.locked&&!world.hold&&!battle&&!dialog&&!choice&&!sysPanel&&!S.menu&&S.hud!==false&&!(S.fade>.05)
+   &&!(window.IG_OPEN&&IG_OPEN())&&!(window.ITEMGET_ACTIVE&&ITEMGET_ACTIVE())&&!(window.LOADING_SHOWN&&LOADING_SHOWN()>0)&&!(window.MAP_LOADING&&MAP_LOADING()))}catch(e){return false}};
+ function tell(id,n){
+   if(!window.itemGet||!ITEM_DB[id])return;
+   got[id]=(got[id]||0)+n;
+   if(!timer)timer=setInterval(show,300);
+ }
+ async function show(){
+   calm=free()?calm+1:0;if(calm<3)return;
+   clearInterval(timer);timer=calm=0;
+   const L=Object.entries(got).map(([id,n])=>({icon:'item:'+id,id,name:ITEM_DB[id].name,count:'×'+n,desc:ITEM_DB[id].desc||''}));
+   for(const k of Object.keys(got))delete got[k];
+   if(!L.length)return;
+   world.locked=true;if(world.player)world.player.moving=false;
+   try{await itemGet(L)}finally{world.locked=false}
  }
  function clear(n){flags()['tw_clear_'+n]=1;supply();floor()}
  function quota(){return Math.max(0,2-(flags()['r854Shop'+chapter()]||0))}

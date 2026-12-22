@@ -28,6 +28,7 @@
     'tj_library/抄经弟子': '坐姿含案',
     'tj_life_hall/江沅': '坐着',     // 坐着喝汤
     '何伯': '弯腰', '余婶': '弯腰',
+    'lincang_injured': '坐着',       // 1223：落云岭山洞里靠坐在地上的林苍，原来坐着就和叶孤星站着一样高
     'wyt4_A/shu': '特殊',           // 捧露水的小兽
     '王丫丫': '孩童', '冯小满': '孩童', '听曲的小姑娘': '孩童',   // 都是小孩的画，原来被拉到大人高
   };
@@ -59,9 +60,10 @@
   // 烘焙在地图里的立件，哪些是「站着的人」（名字是人才缩；坐着 / 画进家具里的人不算）
   const SEAT = /(坐|卧|躺|跪|蹲|桌|席|对弈|抚琴|饮茶|喝茶|宴|榻|床|sleeping|seat|desk|injured|robe|rack|景物)/;
   // 英文编号的站立人像（衙门差役、守谷弟子、阿紫村镇民、路边的云霆 / 林雪……）
-  const EN = /(^|_)(guard|disciple|dizi)(_|\d|$)|^cyc_npc_|^(moon_)?yunting$|^linxue$|^luochen$|^jianchen$|^su-changxuan$|^fang-tianheng$|^black-robed-elder$|^(folk)_?\d*$|^rain_swordsman$/i;
+  const EN = /(^|_)(guard|disciple|dizi)(_|\d|$)|^cyc_npc_|^(moon_)?yunting$|^linxue$|^luochen$|^jianchen$|^su-changxuan$|^fang-tianheng$|^black-robed-elder$|^(folk)_?\d*$|^rain_swordsman$|^r634_father$|^r635_fig$/i;   // 1223：密室里的黑袍人原来高一成、书房背影矮一点，一起对齐
   window.HEIGHT_BAKED_PERSON = (name, map, o) => {
     const n = String(name || '');
+    if (n === 'lincang_injured') return true;
     if (EN.test(n) && !SEAT.test(n)) return true;
     if (SEAT.test(n) || BEAST.test(n) || THING.test(n) || !/[\u4e00-\u9fff]/.test(n)) return false;
     return /(弟子|长老|执事|杂役|守卫|门房|掌柜|伙计|客|商|侍|婢|丫鬟|仆|道人|老人|妇|娘|姑娘|汉|郎|翁|婆|师兄|师姐|师弟|师妹|少年|童)(?:[_·\-].*)?$/.test(n);   // 必须以「人」结尾：迎客松、会客长几这类不算

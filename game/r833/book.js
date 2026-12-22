@@ -14,7 +14,8 @@ if(!MTABS.includes('存档')) MTABS.push('存档');
 function load(k,path='r833/'+k+'.webp'){
  const im=art[k]=new Image();im.src=(k==='hero'||k==='yunting')?path+'?v=838':path;window.IMG_GUARD?.bump(im);
 }
-for(const k of ['book','split','wide','selected',...Object.keys(R.book.portraits)])load(k);
+const NW=!!window.GX_NO_OUTFIT,rowOf=i=>NW&&i===9?8:i;   // 12-23 换装先关：左栏去掉「换装」，「存档」上移一格
+for(const k of ['book','split','wide','selected',...Object.keys(R.book.portraits)])load(k,NW&&(k==='split'||k==='wide')?'r833/'+k+'_nw.webp':undefined);
 for(const o of YEGX_OUTFIT.list)load(o.id,o.portrait);
 load('stone','r155/spirit_stone.webp');load('star','r201/a059.webp');load('merit','r366i/k_xs.webp');
 const rect=(x,y,w,h)=>({x,y,w,h});
@@ -72,7 +73,8 @@ const page=m=>m.savePage?9:m.tab;
 const oldLayout=menuLayout;
 menuLayout=function(){
  const m=S.menu;if(!m)return oldLayout();
- const tabs=MTABS.map((t,i)=>rect(14*scale,(123+i*62)*scale,150*scale,62*scale));
+ if(NW&&m.tab===8)m.tab=0;
+ const tabs=MTABS.map((t,i)=>NW&&i===8?rect(-900,-900,1,1):rect(14*scale,(123+rowOf(i)*62)*scale,150*scale,62*scale));
  // R1219 物品详情点击（作者 12-19）：人物 / 装备 / 乾坤袋三页的换人按钮挪到左栏最上面的标题栏里（「装备」字样右边），不再压在装备、属性那一块
  const n=party().length,hw=Math.min(120,330/Math.max(1,n));
  const members=party().map((k,i)=>({...split(m)?rect(301+hw*i,99,hw,56):rect(427+i*106,112,103,54),k,top:split(m)}));
@@ -529,7 +531,7 @@ function draw(){
   }
   image(base,0,0,W,H);
   const i=page(m);
-  if(art.selected.naturalWidth)C.drawImage(art.selected,0,124*i,300,124,16*scale,(123+62*i)*scale,150*scale,62*scale);
+  if(art.selected.naturalWidth)C.drawImage(art.selected,0,124*i,300,124,16*scale,(123+62*rowOf(i))*scale,150*scale,62*scale);
   if(split(m)){
    const mi=memberInfo(m.who),fx=gear.activeFx(m.who);
    C.save();C.scale(scale,scale);C.translate(160,46);

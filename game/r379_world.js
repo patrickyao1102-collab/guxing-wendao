@@ -105,11 +105,14 @@
     const r = R2(); return r < .22 ? [['p_small', 1]] : r < .34 ? [['p_mp', 1]] : mats.length && r < .86 ? [[mats[Math.floor(R2() * mats.length)], 1]] : [['x_xingshen', 1]]; }   // 11-27 夜：灵草丛里多半摸得到料（原来四成丹药、两成多料）
   function mapMats(name) { const mats = []; try { for (const t of TMAPS[name].mobs.types) for (const [id] of (typeof DROPS !== 'undefined' && DROPS[(MOB_DB[t] || {}).key]) || []) if (ITEM_DB[id] && ITEM_DB[id].mat && !mats.includes(id)) mats.push(id); } catch (e) {} return mats; }
   const POP = [];
-  function pick(name, p) { F()['pk_' + name + '_' + p.i] = p.kind === 'relic' ? 1 : Date.now(); const got = [];
-    for (const [id, n] of rewardOf(name, p)) { if (id === 'gold') { S.hero.gold += n; got.push('灵石 ' + n); } else if (ITEM_DB[id]) { addItem(id, n); got.push(ITEM_DB[id].name + (n > 1 ? ' ×' + n : '')); } }
+  function pick(name, p) { F()['pk_' + name + '_' + p.i] = p.kind === 'relic' ? 1 : Date.now(); const got = [], show = []; let real = false;
+    for (const [id, n] of rewardOf(name, p)) { if (id === 'gold') { S.hero.gold += n; got.push('灵石 ' + n); show.push({ icon: 'gold', id: 'gold', name: '灵石', count: '×' + n, desc: '' }); } else if (ITEM_DB[id]) { real = true; addItem(id, n); got.push(ITEM_DB[id].name + (n > 1 ? ' ×' + n : '')); show.push({ icon: 'item:' + id, id, name: ITEM_DB[id].name, count: '×' + n, desc: ITEM_DB[id].desc || '' }); } }
+    // 走查 12-23：捡到丹药、材料、装备弹「获得物品」；只捡到一点灵石的照旧飘字，免得走几步就停一下
+    const box = real && !!window.itemGet;
+    if (box) { world.locked = true; if (world.player) world.player.moving = false; const un = () => { world.locked = false; }; Promise.resolve(itemGet(show, KINDS[p.kind].name)).then(un, un); }
     try { playSnd(p.kind === 'relic' ? 'jingle_win' : 'ui_confirm', p.kind === 'relic' ? .5 : .8); } catch (e) {}
     POP.push({ x: p.x, y: p.y, t0: performance.now() / 1000, text: got.join('、'), c: KINDS[p.kind].c, big: p.kind === 'relic' });
-    if (p.kind === 'relic') { const [a, b] = R379_COUNT(name); setTimeout(() => toast('拾得遗落之物：' + got.join('、').slice(0, 9), 2200), 200); } }
+    if (p.kind === 'relic' && !box) { const [a, b] = R379_COUNT(name); setTimeout(() => toast('拾得遗落之物：' + got.join('、').slice(0, 9), 2200), 200); } }
   function drawPick(p, now) { const K = KINDS[p.kind], c = K.c, im = p.kind === 'coin' ? null : art('pick_' + p.kind), t = now + p.i * 1.7, x = p.x, y = p.y; ctx.save();
     // 新版山门剑徽左侧的拾取点。保留判定和奖励，日间白玉上仅画小金芒。
     if (p.kind==='coin' && x===1452 && y===1588 && world.mapName==='tj_shanmen' &&

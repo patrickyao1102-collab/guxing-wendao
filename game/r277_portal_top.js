@@ -17,7 +17,7 @@
       if (x > o.x - 30 && x < o.x + o.w + 30 && y > o.y + o.h * .35 && y < sy + 14) return o; }
     return false; };
   // 一旦判成小号就不再改回去；地图边上的出口如果落在门楼台阶上，把法阵挪到台阶前面的路上（不被门楼盖住）
-  const small = (T, d, x, y) => { if (!d) return;
+  const small = (T, d, x, y) => { if (!d || d.pScale) return;
     if (d._r277T !== T) { d._r277T = T; const t = tight(T, d, x, y); d._r277 = !!t;
       if (t && t !== true && d.edge && !d.spotAt) { const sy = t.sy != null ? t.sy : t.y + t.h; const ny = Math.min((T.mh || 1e9) - 18, sy + 18); if (ny > y) d.spotAt = [x, ny]; } }
     if (d._r277) { d._fit = { s: SMALL, simple: true }; d._fitT = T; d._fitXY = x + ',' + y; } };

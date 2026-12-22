@@ -14,7 +14,7 @@
     ['许大勺', 'xudashao', 'tj_life_yard', 1320, 985, 'down', ['叶师兄！今儿的汤我多放了两把灵菇，你尝尝，鲜不鲜？']],
     ['周砚', 'zhouyan', 'tj_life_court', 1420, 1010, 'down', ['……没、没什么，我就是在这儿站一会儿。叶师兄你别多问。']],
     ['唐小桃', 'tangxiaotao', 'tj_life_court', 760, 1290, 'down', ['叶师兄叶师兄，你听说没有？东院有人半夜偷偷出门，你猜是谁？']],
-    ['纪霜', 'jishuang', 'tj_life_court', 550, 850, 'down', ['外门的规矩，入夜不得乱走。叶师弟，你也一样。']],
+    ['纪霜', 'jishuang', 'tj_life_court', 550, 850, 'down', ['外门的规矩，入夜不得乱走。叶师兄，你也一样。']],
     ['温念', 'wennian', 'tj_life_w1', 760, 560, 'down', ['咳……叶师兄。药还温着，不碍事的，你别担心。']],
     ['陆沉舟', 'luchenzhou', 'tj_life_e1', 505, 455, 'down', ['……门上写着「闲人免进」。有事？']],
   ];
@@ -33,12 +33,12 @@
     const sc = 95 / 224 * ((a.h || 112) / 112);
     ctx.save(); ctx.globalAlpha *= a.alpha ?? 1; ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(a.x, a.y, 24, 7, 0, 0, 7); ctx.fill();
     ctx.translate(a.x, a.y); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    const idle = img(p[1] + '_idle'), walk = img(p[1] + '_walk');
+    const idle = a._skin ? null : img(p[1] + '_idle'), walk = img(a._skin || p[1] + '_walk');   // _skin：换一身衣服（《星湖月下》便服）
     if (!mv && s.dir === 'down' && idle) {   // 正面停着：呼吸待机 16 帧
       const f = Math.floor(ms / 125) % 16;
       ctx.drawImage(idle, (f % 8) * 160, Math.floor(f / 8) * 240, 160, 240, -80 * sc, -232 * sc, 160 * sc, 240 * sc);
     } else if (walk) {
-      const f = mv ? 1 + Math.floor((ms - s.t0) / 160) % 8 : 0, r = ROW[s.dir] || ROW.down;
+      const f = mv ? 1 + Math.floor((ms - s.t0) / (160 * (a._slow || 1))) % 8 : 0, r = ROW[s.dir] || ROW.down;
       if (r[1]) ctx.scale(-1, 1);
       ctx.drawImage(walk, f * 224, r[0] * 240, 224, 240, -112 * sc, -232 * sc, 224 * sc, 240 * sc);
     }

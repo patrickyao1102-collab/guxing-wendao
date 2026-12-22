@@ -682,7 +682,7 @@
   // 列表和开炉共用。只看材料自身，不因主件归谁、放在哪个副格而改变。
   function canFuseSub(main, id) {
     const m = ITEM_DB[main], it = ITEM_DB[id];
-    if (!m?.slot || !it || m.slot !== it.slot || m.bound818 || it.bound818 || it.heroOnly) return false;
+    if (!m?.slot || !it || m.slot !== it.slot || m.bound818 || it.bound818 || it.heroOnly || m.noForge || it.noForge) return false;
     const base = fuseBase(id);
     if (XIAN[id] || XIAN[base] || ITEM_DB[base]?.bound818 || ITEM_DB[base]?.heroOnly) return false;
     if (id === main && isInst(id)) return false;

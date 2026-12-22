@@ -73,7 +73,7 @@
         if (window.itemGet) await itemGet(items, '打开宝箱'); else await showPanel('打开宝箱', ['!寒星剑 ×1', '灵石 ×80', '回春丹 ×2']);
         await say('星旋', '哟，好东西！这剑里的寒气凝而不散——用它催星落、天璇这类群攻剑招，剑光能密上一半。');
         const c = await choose('寒星剑', ['立刻换上', '先收进行囊']);
-        if (c === 0) { equipItem('w_hanxing'); toast('已装备寒星剑：攻击 +24，群攻剑招威力 +50%', 2600); }
+        if (c === 0) { const sync = () => { try { GEARFUSE.heroSync(); } catch (e) {} }; sync(); const a0 = S.hero.atk; equipItem('w_hanxing'); sync(); const up = S.hero.atk - a0; toast('已装备寒星剑：' + (up > 0 ? '攻击 +' + up + '，' : '') + '群攻剑招威力 +50%', 2600); }   // 走查 12-23：照实际涨的写，和换装面板同一个数
         if (/取剑/.test(S.quest || '')) {   // 作者 11-05：剧情战之后先引导来拿剑，拿到了再指去藏经阁
           await say('星旋', '有了剑，后山那些兽火就不够看了。想练手就在山里转转；练够了，从水亭左边的法阵下山，去藏经阁外院。');
           S.quest = '从水亭左侧法阵去藏经阁外院（可先在后山打兽火历练）'; toast('碰到发光的兽火就会开打。走到水亭左边的法阵就能下山去藏经阁外院', 3200); }

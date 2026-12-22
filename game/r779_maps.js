@@ -378,7 +378,7 @@
     b.valid=valid;
     const s=a.shops,w=a.waypoints,place={典籍阁:s.skills,兵甲坊:s.armory,丹药铺:s.medicine,符阵坊:s.talismans,灵兽苑:s.beasts,天剑商阁:s.special,五曜商阁:s.special,宗门贡献榜:w.notice,松风茶歇:s.tea,灶膳摊大娘:[1760,2270]};
     const visitors=[...w.teaGuests,[2060,1570],[3040,1740],[1700,1250],[2440,1920],[2670,2270],b.clouds18?[3897,1722]:[3960,1510],w.porter,[1890,3010],[2540,3480],[3340,3130],
-      [2030,2670],[1250,2240],[2190,3240],[2460,1410],[4110,3130],[2080,2170],[3740,2300],[2370,3000],[4200,3140],[4520,3190]];
+      [2030,2670],[1250,2240],[2040,3200],[2460,1410],[4110,3130],[2080,2170],[3740,2300],[2370,3000],[4200,3140],[4520,3190]];
     const poses={},owners=[s.medicine,s.skills,s.armory,s.talismans,s.beasts,[s.special[0],s.special[1]+20]]/* 集市排查1219：宗务值事是天剑商阁（旧五曜商阁）的掌柜，老版站在商阁门口，R777 误挪去告示牌，挪回 */;
     const npcs=D.npcs.map(n=>{
       let p=place[n.name];
@@ -396,7 +396,7 @@
     station(s.herb,'百草轩','kitchen_helper',()=>openShop(['moon_dew'],'百草轩'));
     station(s.forge,'铸剑师','spirit_swordsmith',()=>R394.talk(),true);   // 12-19 作者：集市剑炉要放人——铸剑师的分身（与云海大亭同一人、同一剑炉），形象同用 R782 D7（r1219npc/swap.js）
     const [x,y,width,height]=a.exit;
-    const gate={...D.exits.find(e=>e.to===a.exitTarget),x:x/cs,y:y/cs,w:width/cs,h:height/cs};
+    const gate={...D.exits.find(e=>e.to===a.exitTarget),x:x/cs,y:y/cs,w:width/cs,h:height/cs,spotAt:[x+width/2,y+height/2],pScale:1.5};   // 1223：南口补上全游戏统一的传送光阵，落在地上那圈花纹正中
     const blocked=lines.map(row=>row.join('')).join('');
     Object.assign(D,{start:P(a.spawn),npcs,exits:[gate],open:[],block:[],doors:[]});
     Object.assign(D.baked,{cols,rows,cs,blocked});
@@ -434,7 +434,7 @@
   "tj_shanmen/night.webp": "0307ae4cd6db",
   "tj_market/glow.webp": "2dd1ea92253a",
   "tj_market/ground.webp": "fk1223r990",
-  "tj_market/map.json": "fk1223a",
+  "tj_market/map.json": "sz1223b",
   "tj_market/mist18.png": "f904536066c7",
   "tj_market/night.webp": "1f394b78217f",
   "tj_market/spring18.webp": "026d1751ed62",

@@ -5,6 +5,8 @@
   const reg = (k, p) => { img(p); const im = IMR[p]; if (im.complete && im.naturalWidth) IMG[k] = im; else im.addEventListener('load', () => { IMG[k] = im; }); };
   const img = p => { let im = IMR[p]; if (!im) { im = IMR[p] = new Image(); im.src = 'r634/' + p + V; } return im.complete && im.naturalWidth ? im : null; };
   fetch('r634/meta.json' + V).then(r => r.json()).then(j => { M = j;
+    // 作者 12-23「书房里叶孤星可以穿到衣柜后面去」：圆博古架、屏风后面整片挡住，不再只挡柜脚那一条
+    { const m = j.mask.split(''), box = (c0, r0, c1, r1) => { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) m[r * j.cols + c] = '1'; }; box(33, 16, 37, 20); box(26, 19, 31, 23); j.mask = m.join(''); }
     const objs = j.objs.map(([x, y, w, h, fy, f, id]) => { const k = 'r634_' + f; reg(k, f + '.webp'); return { id: 'r634_ov', uid: k, img: k, x, y, w, h, sy: fy, flat: false, flip: false, noBlock: true, noPre: true }; });
     const [fx, fy] = j.feet; objs.push({ id: 'r634_father', uid: 'r634_father', img: 'r634_father', x: fx - 96, y: fy - 162, w: 192, h: 192, sy: fy, flat: false, flip: false, noBlock: true, noPre: true });
     IMG.r634_father = IMG.r634_father || new Image(1, 1);
