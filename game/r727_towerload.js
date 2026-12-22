@@ -26,12 +26,13 @@
   // 进塔就把这几张在后台下好
   function preload(n) { for (const f of [n, n + 1]) if (FLOOR[f]) art(FLOOR[f], 'r727_f' + f); for (const m in BOSS) if (floorOf(m) === n || (n === 5 && m === 'wyt6_5')) art(BOSS[m].src(), 'r727_' + m); }
 
+  const SEEN = {};   // 头一次进首领那间，插画停四秒半，让人读完来历；再进就不停
   let base = null, last = null, bossOn = null;
   function pick(to, from) {
     if (window.R727_OFF) return null;
     const ft = floorOf(to); if (!ft) return null;
     const ff = floorOf(from);
-    if (BOSS[to] && from !== to) { const a = art(BOSS[to].src(), 'r727_' + to); if (!a.bad) { bossOn = to; return a; } }
+    if (BOSS[to] && from !== to) { const a = art(BOSS[to].src(), 'r727_' + to); if (!a.bad) { bossOn = to; a.min = SEEN[to] ? 0 : 4500; SEEN[to] = 1; return a; } }
     if (!ff) return null;   // 从塔外进来：交给 R656（万妖塔通用图）
     const fs = FLOOR[ft]; if (!fs) return null;
     const a = art(fs, 'r727_f' + ft); return a.bad ? null : a;
@@ -80,7 +81,7 @@
       y += 42;
       const lg = ctx.createLinearGradient(x, 0, x + 160, 0); lg.addColorStop(0, 'rgba(232,194,122,.75)'); lg.addColorStop(1, 'rgba(232,194,122,0)'); ctx.fillStyle = lg; ctx.fillRect(x, y - 8, 160, 1.5);
       ctx.font = `20px ${FN}`; const L = []; let s = '';
-      for (const ch of B.lore) { if (ctx.measureText(s + ch).width > maxW && s) { L.push(s); s = ''; } s += ch; } if (s) L.push(s);
+      for (const ch of B.lore) { if (ctx.measureText(s + ch).width > maxW && s && !/[，。、；：！？]/.test(ch)) { L.push(s); s = ''; } s += ch; } if (s) L.push(s);
       const lh = 31, ph = L.length * lh + 16;
       ctx.fillStyle = 'rgba(6,5,4,.42)'; if (typeof ctx.filter === 'string') { ctx.filter = 'blur(14px)'; ctx.fillRect(x - 16, y - 8, maxW + 28, ph); ctx.filter = 'none'; } else ctx.fillRect(x - 16, y - 8, maxW + 28, ph);
       ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = 6; ctx.fillStyle = '#f3e8cf'; ctx.lineWidth = 3;
