@@ -21,7 +21,7 @@
   const TIM = {}, TIT = {};
   const titleLoad = m => { if (!m || TIM[m]) return; TIM[m] = {}; TIT[m] = performance.now();
     // R478：题名图换新样式（Codex A 行草横题 / B 宋刻横题 / C 隶书双行，作者还没挑）时，设 window.LOADING_TITLE_SRC = (地图id, 'light'|'dark') => 图片地址 就行，返回空就算这张图没有题名
-    for (const v of ['light', 'dark']) { const im = new Image(); im.onload = () => { TIM[m][v] = im; }; im.onerror = () => { TIM[m][v] = null; }; let src = 'r163/' + m + '_' + v + '.webp'; try { if (window.LOADING_TITLE_SRC) src = LOADING_TITLE_SRC(m, v); } catch (e) {} if (src) im.src = src; else TIM[m][v] = null; } };
+    for (const v of ['light', 'dark']) { const im = new Image(); im.onload = () => { TIM[m][v] = im; }; im.onerror = () => { TIM[m][v] = null; }; let src = 'r163/' + m + '_' + v + '.webp'; try { if (window.LOADING_TITLE_SRC) src = LOADING_TITLE_SRC(m, v); } catch (e) {} if (src && m !== 'wyt6_5') im.src = src; else TIM[m][v] = null;   /* 永夜殿的书法题名图还写着「不散朝」，新字没来之前用题名字体 */ } };
   const TITLE_IM = (m, v) => { titleLoad(m); return TIM[m] && TIM[m][v] || null; };
   // R479：测试面板换题字样式（A 行草 / B 宋刻 / 旧版）后，把已经下好的题名清掉，下一帧按新样式重新要
   window.LOADING_TITLE_RESET = () => { for (const k in TIM) delete TIM[k]; for (const k in TIT) delete TIT[k]; };

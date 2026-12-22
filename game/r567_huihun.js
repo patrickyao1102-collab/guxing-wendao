@@ -8,7 +8,7 @@
   if (typeof ITEM_DB === 'undefined') return;
   const NEW = {
     p_huihun: { name: '回魂续命丹', use: 'revive', cat: '丹药', price: 0, sell: 80, desc: '还魂草作君、彼岸花蕊作臣炼成的救命丹。战斗中有同伴倒下时点「道具」，先把人救回来（恢复三成气血）。' },
-    f_huihun: { name: '丹方·回魂续命丹', cat: '丹方', price: 0, sell: 0, desc: '丹霞堂掌柜阿焰压箱底的方子：还魂草、彼岸花蕊、梦昙露同炉，文火七日。救命的丹，比什么都金贵。炼丹炉将在丹霞堂开放。' } };
+    f_huihun: { name: '丹方·回魂续命丹', cat: '丹方', price: 0, sell: 0, desc: '丹霞堂掌柜阿焰压箱底的方子：还魂草、彼岸花蕊、梦昙露同炉，文火七日。救命的丹，比什么都金贵。在丹霞堂学会炼丹后用得上。' } };
   for (const [k, v] of Object.entries(NEW)) if (!ITEM_DB[k]) ITEM_DB[k] = v;
   // ② 一层两处：外苑右上角那箱（72.6,5.4）、中苑左下角那箱（5.1,42.9）
   const put = (mid, c, r) => { try { const ch = (TMAPS[mid].chests || []).find(x => Math.abs(x.c - c) < 1 && Math.abs(x.r - r) < 1); if (ch && !ch.items.some(i => i[0] === 'p_huihun')) ch.items.push(['p_huihun', 1]); } catch (e) {} };

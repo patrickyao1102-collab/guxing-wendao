@@ -159,6 +159,9 @@ const COACH={on:false,ref:false,say:'',sayT:0,tip:null,tipTab:-1,lastTab:-1};
 const midFuse=()=>{const st=ST();return COACH.on&&st.fused&&!st.redo2;};   // 合成之后、第二次轮回之前
 function sayIn(k){const [w,t]=LINES[k];COACH.say=w+'：'+t;COACH.sayT=performance.now();voPlay(k);}
 const sigOf=id=>JSON.stringify([{s:G.linesOf(id),k:G.socksOf(id),quality:G.gradeOf(id),lv:G.refLv(id)},G.gemsOf(id)]);
+let SKR=null;   // 「跳过」钮的位置，贴在提示条旁边
+function skipTeach(){const st=ST();if(midFuse())return;if(!st.redo2){st.fused=st.redo1=st.redo2=1;st.skipFuse=1;}COACH.on=false;COACH.ref=false;SKR=null;voStop();K.snd('ui_click');K.speak('教学先跳过。往后想合、想强化，随时来炉边。');}
+try{window.addEventListener('pointerdown',e=>{try{if(!COACH.on||!UI.open||!SKR)return;const p=toLogical(e);if(!inR(p,{x:SKR.x-6,y:SKR.y-6,w:SKR.w+12,h:SKR.h+12}))return;e.stopImmediatePropagation();e.preventDefault();skipTeach();}catch(er){}},true);}catch(e){}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const EXTRA=SUB_KEYS.slice(2);
 // R1220：教学拿新剑练合成（主：余烬未冷；副：三把旧剑）。结果只在规则里保证：合成四条不满 → 第一次轮回不满 → 第二次五属三孔满值
@@ -291,7 +294,8 @@ const coachOv={draw(){try{
     const R=h.r&&h.r[0]?(Array.isArray(h.r[0])?{x:h.r[0][0],y:h.r[0][1],w:h.r[0][2],h:h.r[0][3]}:h.r[0]):null;
     let by=R?(R.y>300?R.y-66:R.y+R.h+62):690;if(h.r&&h.r.length>1)by=R.y-66;
     if(sy&&Math.abs(by-(COACH.tip?146:104))<40)by+=48;
-    bubble(h.t,R?R.x+R.w/2+(h.r.length>1?(h.r[h.r.length-1].x-R.x)/2:0):640,by,18);}
+    const bb=bubble(h.t,R?R.x+R.w/2+(h.r.length>1?(h.r[h.r.length-1].x-R.x)/2:0):640,by,18);
+    SKR=midFuse()?null:bubble('跳过 ›',bb.x+bb.w+110>1270?bb.x-54:bb.x+bb.w+54,by,18,'#ffe9b8');}else SKR=null;
   ctx.restore();}catch(e){try{ctx.restore();}catch(e2){}}}};
 try{S.overlay.push(coachOv);}catch(e){}
 // 剑炉里点装备格：弹详情（名称品质、五行、主副属性、孔位宝石、强化），带「更换」「卸下」

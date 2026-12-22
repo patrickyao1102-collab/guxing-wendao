@@ -95,6 +95,7 @@
     for (const [id, n] of items.reverse()) { const S2 = 58; x -= S2;
       if (!(window.R169 && R169.ok('item_normal') && R169.part('item_normal', x, cy - S2 / 2, S2, S2))) { ctx.fillStyle = 'rgba(60,40,24,.12)'; rr(x, cy - S2 / 2, S2, S2, 8); ctx.fill(); }
       try { ctx.save(); itemIcon(id, x + S2 / 2, cy, 21); ctx.restore(); } catch (e) {}
+      B.hits.push({ r: [x, cy - S2 / 2, S2, S2], id, n });
       if (n > 1) { ctx.font = 'bold 15px ' + FT.bold; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(40,24,12,.9)'; ctx.strokeText('×' + n, x + S2 - 5, cy + S2 / 2 - 10); ctx.fillStyle = '#fff6dc'; ctx.fillText('×' + n, x + S2 - 5, cy + S2 / 2 - 10); }
       x -= 8; }
     return x;
@@ -148,11 +149,12 @@
   drawMapHud = (o => function () { const r = o.apply(this, arguments); try { drawBook(); } catch (e) { console.warn('R532 book', e); } return r; })(drawMapHud);
   const inR = (p, r) => r && p.x >= r[0] && p.x <= r[0] + r[2] && p.y >= r[1] && p.y <= r[1] + r[3];
   try {
-    cv.addEventListener('pointerdown', e => { if (!B.open) return; e.stopImmediatePropagation(); e.preventDefault(); let p; try { p = toLogical(e); } catch (er) { return; } B.drag = { y0: p.y, s0: B.scroll, moved: false, p }; }, true);
+    cv.addEventListener('pointerdown', e => { if (!B.open || (window.GEAR_TIP && GEAR_TIP.isOpen())) return; e.stopImmediatePropagation(); e.preventDefault(); let p; try { p = toLogical(e); } catch (er) { return; } B.drag = { y0: p.y, s0: B.scroll, moved: false, p }; }, true);
     cv.addEventListener('pointermove', e => { if (!B.open || !B.drag) return; let p; try { p = toLogical(e); } catch (er) { return; } const dy = p.y - B.drag.y0; if (Math.abs(dy) > 6) B.drag.moved = true; B.scroll = Math.max(0, Math.min(B.max, B.drag.s0 - dy)); }, true);
     window.addEventListener('pointerup', e => { if (!B.open || !B.drag) return; const D = B.drag; B.drag = null; if (D.moved || B.t < .25) return; const p = D.p;
       if (inR(p, B.close)) return closeBook();
-      const h = B.hits.find(h => inR(p, h.r)); if (h) return closeBook(() => { try { R140Q.goSide(h.q.id); } catch (er) {} });
+      const h = B.hits.find(h => inR(p, h.r)); if (h && h.id) { if (window.REWTIP) try { REWTIP.open(h.id, { x: h.r[0], y: h.r[1], w: h.r[2], h: h.r[3] }, h.n); playSnd('ui_click'); } catch (er) {} return; }
+      if (h) return closeBook(() => { try { R140Q.goSide(h.q.id); } catch (er) {} });
       closeBook(); }, true);
     cv.addEventListener('wheel', e => { if (!B.open) return; B.scroll = Math.max(0, Math.min(B.max, B.scroll + e.deltaY * .6)); e.preventDefault(); e.stopImmediatePropagation(); }, { passive: false, capture: true });
     window.addEventListener('keydown', e => { if (B.open && (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter')) { e.stopImmediatePropagation(); closeBook(); } }, true);

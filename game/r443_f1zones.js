@@ -18,11 +18,11 @@
     c: [[19, 1, [['q_jing', 4], ['h_mengtan', 2]]], [17, 13, [['f_dinghun', 1], ['h_huanhun', 1]]], [13, 5, [['m_thorn', 3], ['m_yanjing', 1], ['h_huanhun', 1]]], [3, 7, [['m_wx_jin', 2], ['m_wx_huo', 2], ['m_tooth', 2]]]] };
   // 药材（炼丹用，炼丹炉开了以后才用得上）和丹方
   try { const NEW = {
-      h_bahua: { name: '彼岸花蕊', cat: '药材', price: 0, sell: 40, desc: '彼岸花心里一缕金丝，捻碎了有一股冷香，能安神定魄。万妖塔一层才有。【炼丹的药材】炼丹炉将在丹霞堂开放。' },
-      h_wangyou: { name: '忘忧草', cat: '药材', price: 0, sell: 30, desc: '长在花圃阴处的细叶草，揉一揉，心里的事就淡了几分。【炼丹的药材】炼丹炉将在丹霞堂开放。' },
-      h_mengtan: { name: '梦昙露', cat: '药材', price: 0, sell: 60, desc: '梦昙一夜只开一回，花谢时留下一滴露，清冷透亮。【炼丹的药材】炼丹炉将在丹霞堂开放。' },
-      h_huanhun: { name: '还魂草', cat: '药材', price: 0, sell: 120, desc: '叶背泛着淡淡的银光，传说能把将散的魂拉回来。珍稀。【炼丹的药材】炼丹炉将在丹霞堂开放。' },
-      f_dinghun: { name: '丹方·定魂安魄丹', cat: '丹方', price: 0, sell: 0, desc: '一页墨迹发红的丹方：彼岸花蕊、还魂草同炉，炼成的丹能解入梦、定心神。炼丹炉将在丹霞堂开放。' } };
+      h_bahua: { name: '彼岸花蕊', cat: '药材', price: 0, sell: 40, desc: '彼岸花心里一缕金丝，捻碎了有一股冷香，能安神定魄。万妖塔一层才有。【炼丹的药材】在丹霞堂学会炼丹后用得上。' },
+      h_wangyou: { name: '忘忧草', cat: '药材', price: 0, sell: 30, desc: '长在花圃阴处的细叶草，揉一揉，心里的事就淡了几分。【炼丹的药材】在丹霞堂学会炼丹后用得上。' },
+      h_mengtan: { name: '梦昙露', cat: '药材', price: 0, sell: 60, desc: '梦昙一夜只开一回，花谢时留下一滴露，清冷透亮。【炼丹的药材】在丹霞堂学会炼丹后用得上。' },
+      h_huanhun: { name: '还魂草', cat: '药材', price: 0, sell: 120, desc: '叶背泛着淡淡的银光，传说能把将散的魂拉回来。珍稀。【炼丹的药材】在丹霞堂学会炼丹后用得上。' },
+      f_dinghun: { name: '丹方·定魂安魄丹', cat: '丹方', price: 0, sell: 0, desc: '一页墨迹发红的丹方：彼岸花蕊、还魂草同炉，炼成的丹能解入梦、定心神。在丹霞堂学会炼丹后用得上。' } };
     for (const [k, v] of Object.entries(NEW)) if (!ITEM_DB[k]) ITEM_DB[k] = v; } catch (e) {}
   const CS = 40, TSZ = 240, ZS = ['a', 'b', 'c'], ZNAME = { a: '外苑', b: '中苑', c: '内苑' }, MAPN = z => 'wyt_f1' + z;
   const zoneOf = m => { const mm = /^wyt_f1([abc])$/.exec(m || ''); return mm ? mm[1] : null; };

@@ -12,7 +12,7 @@
   const root = k => String(k || '').replace(/^(w_|b_)/, ''), party = () => { const p = (S.party || []).map(root); return WHO.filter(k => p.some(x => x.startsWith(k))); };
   const ST = () => { const f = F(); if (!f.fb1_yard) { f.fb1_yard = { first: {}, seen: {}, n: 0 }; if ((f.c9 || 0) >= 1) for (const k of [...WHO.slice(0, 3), 'full']) f.fb1_yard.first[k] = 1; } return f.fb1_yard; };   // 走到第九章的老存档：他们早在院里住过，不再当头一回见面
   const story = () => { const f = F(); return !!((f.c9 || 0) > 0 && (f.c9 || 0) < 7) || world.scripted || (window.R943S && R943S.on && R943S.on()); };   // 第九章小院出事那阵子不闲聊
-  const free = () => typeof battle !== 'undefined' && !battle && S.scene === drawMap && !world.locked && !dialog && !choice && !sysPanel && !S.menu && S.hud !== false && !(S.fade > .02) && !(window.MAP_LOADING && MAP_LOADING()) && !(window.LOADING_SHOWN && LOADING_SHOWN());
+  const free = () => typeof battle !== 'undefined' && !battle && S.scene === drawMap && !world.locked && !dialog && !choice && !sysPanel && !S.menu && S.hud !== false && !(window.IG_OPEN && IG_OPEN()) && !(window.ITEMGET_ACTIVE && ITEMGET_ACTIVE()) && !(S.fade > .02) && !(window.MAP_LOADING && MAP_LOADING()) && !(window.LOADING_SHOWN && LOADING_SHOWN());
   const live = n => (world.actors || []).find(a => a.npc && !a.hidden && a.npc.name === n);
 
   // ---------- 第一次带谁回来：杂役站到跟前说 ----------
