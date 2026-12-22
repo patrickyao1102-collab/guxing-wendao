@@ -29,8 +29,22 @@
     h957_jinxian: ['金线莲', 'jin', 40, '叶面上一道道金线，像是绣上去的。【炼丹的药材 · 金】丹霞堂、百草轩有卖；蛛妖洞里也长。'],
     h957_huangjing: ['黄精', 'tu', 30, '土里挖出来的根块，蒸过九回，甜得发黏。【炼丹的药材 · 土】丹霞堂、百草轩有卖。'],
     h957_lingzhi: ['千年灵芝', 'mu', 0, '伞面一圈圈年轮似的纹，少说长了上千年。【炼丹的药材 · 木 · 珍稀】万妖塔第三、四层的宝箱里才找得到。'],
-    h957_xuanshen: ['九叶玄参', 'jin', 0, '九片叶子一片不缺的玄参，根须泛着冷光。【炼丹的药材 · 金 · 珍稀】万妖塔第五、六层的宝箱里才找得到。'] };
-  for (const [k, [name, wx, price, desc]] of Object.entries(HERB_NEW)) if (!ITEM_DB[k]) ITEM_DB[k] = { name, cat: '药材', price, sell: price ? Math.round(price / 3) : 80, desc };
+    h957_xuanshen: ['九叶玄参', 'jin', 0, '九片叶子一片不缺的玄参，根须泛着冷光。【炼丹的药材 · 金 · 珍稀】万妖塔第五、六层的宝箱里，五六层的石缝、草丛里偶尔也采得到。'],
+    // R960 扩充（作者 12-22：药材要多，树上捡、宝箱、采集点、小怪、首领都能得）
+    h957_zhuguo: ['朱果', 'huo', 0, '矮枝上结的小红果，咬开一股热气。【炼丹的药材 · 火】黑风谷、幽影林、落云岭的药草丛里采；山魈也爱偷。'],
+    h957_songsui: ['松髓', 'tu', 0, '老松树皮下凝的松脂，年头越久越像琥珀。【炼丹的药材 · 土】黑风谷、落云岭、青玄近道的石缝里采。'],
+    h957_yingcao: ['萤火草', 'mu', 0, '夜里叶尖一点点发亮的草，幽影林里成片地长。【炼丹的药材 · 木】幽影林、落云岭的药草丛里采；荆棘妖姬身上也缠着。'],
+    h957_bilian: ['碧水莲', 'shui', 0, '只在活水边开的小莲，花瓣薄得透光。【炼丹的药材 · 水】青玄近道听瀑亭、落云谷的水边采；万妖塔三层的水灵身上也有。'],
+    h957_yinshuang: ['银霜草', 'jin', 0, '石缝里长的细草，叶背一层银霜，摸着扎手。【炼丹的药材 · 金】邪修地下的石缝、万妖塔二层的雪地里采；洞穴石蛛、霜鬃狼会掉。'],
+    h957_xuejie: ['血竭', 'huo', 0, '暗红的树脂块，邪修拿它养蛊，正道拿它止血。【炼丹的药材 · 火】邪修地下的血纹蝙蝠、邪修身上掉；石缝里偶尔也抠得出来。'],
+    h957_xuelian: ['天山雪莲', 'shui', 0, '冰雪里开的白莲，捧在手里也不化。【炼丹的药材 · 水 · 珍稀】万妖塔二层首领身上必得；二层雪地药丛里偶尔采到。'],
+    h957_dansha: ['丹砂', 'huo', 0, '焚羽丹房炉底积下的赤砂，丹家最看重的一味。【炼丹的药材 · 火 · 珍稀】万妖塔四层露瓮药圃里采；丹童傀儡、烬羽会掉；四层首领必得。'],
+    h957_longxian: ['龙涎', 'shui', 0, '沉渊龙宫里凝成的香珠，放在枕边能听见潮声。【炼丹的药材 · 水 · 珍稀】万妖塔三层守殿蛟卫、泪水灵会掉；三层首领必得。'],
+    h957_shiru: ['石钟乳', 'tu', 0, '山神古城地下溶洞里一滴一滴凝出来的石乳。【炼丹的药材 · 土 · 珍稀】万妖塔五层的石缝里采；瓦甲鳖、穿岩甲会掉。'],
+    h957_youlan: ['幽冥兰', 'mu', 0, '阴兵宫城里不见天日也照开的兰，花心一点幽蓝。【炼丹的药材 · 木 · 珍稀】万妖塔六层的草丛里采；执戈阴兵、铜灯俑会掉。'],
+    h957_bianhuaxin: ['彼岸花心', 'huo', 0, '彼岸花精绛蘅留下的一颗花心，还在微微地跳。【炼丹的药材 · 火 · 极珍稀】万妖塔一层首领身上得；一层花魇、梦傀偶尔也会落下。'] };
+  const RARE = new Set(['h957_lingzhi', 'h957_xuanshen', 'h957_xuelian', 'h957_dansha', 'h957_longxian', 'h957_shiru', 'h957_youlan', 'h957_bianhuaxin']);
+  for (const [k, [name, wx, price, desc]] of Object.entries(HERB_NEW)) if (!ITEM_DB[k]) ITEM_DB[k] = { name, cat: '药材', price, sell: price ? Math.round(price / 3) : RARE.has(k) ? 80 : 12, desc };
   // 一层那四味：给它们定五行
   const HWX = { h_bahua: 'huo', h_wangyou: 'mu', h_mengtan: 'shui', h_huanhun: 'tu' };
   for (const k of Object.keys(HERB_NEW)) HWX[k] = HERB_NEW[k][1];
@@ -42,8 +56,24 @@
     p_dinghun: { name: '定魂安魄丹', cat: '丹药', price: 0, sell: 60, buf: 'ding', desc: '彼岸花蕊作君炼成的安神丹。服下后，接下来三场战斗全队心神安定：不会被「入梦」之类的招式睡过去、定住。（在行囊里点「使用」）' },
     p_chiyang: { name: '赤阳丹', cat: '丹药', price: 0, sell: 50, buf: 'atk', desc: '入口像吞了一团火。服下后，接下来三场战斗全队攻击 +12%。（在行囊里点「使用」）' },
     p_xuangui: { name: '玄龟丹', cat: '丹药', price: 0, sell: 50, buf: 'def', desc: '丹身沉甸甸的，龟甲纹一圈圈。服下后，接下来三场战斗全队防御 +15%。（在行囊里点「使用」）' } };
+  // R960 新丹（都是「战前服」：在行囊里点「使用」，接下来几场战斗有效；同一种再服一颗是重新算起，不叠加）
+  const USE = '（在行囊里点「使用」）';
+  Object.assign(PILL_NEW, {
+    p957_peiyuan: { name: '培元丹', cat: '丹药', price: 0, sell: 60, buf: 'hp', desc: '松髓作君，血竭为引，固本培元。服下后，接下来三场战斗全队气血上限 +15%。' + USE },
+    p957_jifeng: { name: '疾风丹', cat: '丹药', price: 0, sell: 60, buf: 'spd', desc: '萤火草两味作君，服下浑身轻得像要飘起来。接下来三场战斗全队速度 +15%。' + USE },
+    p957_qingxin: { name: '清心丹', cat: '丹药', price: 0, sell: 60, buf: 'qx', desc: '忘忧草、碧水莲炼成，一股凉意直透顶门。接下来三场战斗，全队被晕住、冻住时立刻醒转。' + USE },
+    p957_juling: { name: '聚灵丹', cat: '丹药', price: 0, sell: 60, buf: 'mp', desc: '碧水莲两味作君，灵气在经脉里打转。接下来三场战斗全队灵力上限 +20%，开场灵力全满。' + USE },
+    p957_xunzhen: { name: '寻珍丹', cat: '丹药', price: 0, sell: 50, buf: 'xz', desc: '朱果作君的小丹，服了眼睛格外尖。接下来五场战斗，打赢后掉落的几率提高五成。' + USE },
+    p957_bingxin: { name: '冰心护体丹', cat: '丹药', price: 0, sell: 120, buf: 'sh', desc: '天山雪莲炼成，丹身一层薄霜。接下来三场战斗，全队开场就带「护体」：前三下受到的伤害减半。' + USE },
+    p957_jingang: { name: '金刚丹', cat: '丹药', price: 0, sell: 150, buf: 'jg', desc: '石钟乳、九叶玄参炼成，服下皮肉硬得像铁。接下来三场战斗全队受到的伤害 -20%。' + USE },
+    p957_tianyuan: { name: '天元丹', cat: '丹药', price: 0, sell: 200, buf: 'ty', desc: '四味引魂境的珍稀药材同炉，一颗顶十颗。接下来五场战斗全队攻击、防御、速度 +10%。' + USE },
+    p957_jiuzhuan: { name: '九转还魂丹', cat: '丹药', price: 0, sell: 0, buf: 'jz', desc: '丹霞一脉最珍贵的方子，一炉只成一颗。服下后，接下来五场战斗里，每场第一个倒下的同伴会当场还魂，气血回满。' + USE } });
   for (const [k, v] of Object.entries(PILL_NEW)) if (!ITEM_DB[k]) ITEM_DB[k] = v;
-  const BUF = { atk: ['赤阳', .12, '攻击'], def: ['玄龟', .15, '防御'], ding: ['定魂', 0, '安神'] };
+  // [名字, 数值, 说明, 管几场]
+  const BUF = { atk: ['赤阳', .12, '攻击 +12%', 3], def: ['玄龟', .15, '防御 +15%', 3], ding: ['定魂', 0, '不会被睡、被定住', 3],
+    hp: ['培元', .15, '气血上限 +15%', 3], spd: ['疾风', .15, '速度 +15%', 3], qx: ['清心', 0, '被晕住、冻住立刻醒转', 3], mp: ['聚灵', .2, '灵力上限 +20%、开场灵力全满', 3],
+    xz: ['寻珍', .5, '打赢后掉落几率 +50%', 5], sh: ['护体', 0, '开场带护体（前三下伤害减半）', 3], jg: ['金刚', .2, '受到的伤害 -20%', 3],
+    ty: ['天元', .1, '攻击、防御、速度 +10%', 5], jz: ['九转', 0, '每场第一个倒下的同伴当场还魂', 5] };
 
   // ---------- 丹方 ----------
   // main：斗勺四星的四味主药；yin：斗柄引药要的五行；fang：丹方物品；src：丹方哪来（没学会时盘上提示）
@@ -53,16 +83,37 @@
     { id: 'huihun', pill: 'p_huihun', fang: 'f_huihun', main: ['h_huanhun', 'h_huanhun', 'h_bahua', 'h_mengtan'], yin: 'tu', src: '一层救下丹霞堂学徒，阿焰的谢礼' },
     { id: 'chiyang', pill: 'p_chiyang', fang: 'f957_chiyang', main: ['h957_chiyang', 'h957_chiyang', 'h_bahua', 'h957_jinxian'], yin: 'huo', src: '玄天城丹霞堂 · 伙计那儿买' },
     { id: 'xuangui', pill: 'p_xuangui', fang: 'f957_xuangui', main: ['h957_huangjing', 'h957_huangjing', 'h957_hanquan', 'h_huanhun'], yin: 'tu', src: '青阳镇百草轩 · 掌柜那儿买' },
-    { id: 'shengling', pill: 'p_shengling', fang: 'f957_shengling', main: ['h957_lingzhi', 'h957_qingling', 'h957_qingling', 'h957_huangjing'], yin: 'mu', src: '万妖塔第三层的宝箱' },
+    { id: 'shengling', pill: 'p_shengling', fang: 'f957_shengling', main: ['h957_lingzhi', 'h957_qingling', 'h957_qingling', 'h957_huangjing'], yin: 'mu', src: '万妖塔第三层 · 藏珠中苑的宝箱' },
     { id: 'cuihun', pill: 'p_cuihun', fang: 'f957_cuihun', main: ['h957_xuanshen', 'h_mengtan', 'h_mengtan', 'h957_jinxian'], yin: 'jin', src: '万妖塔第五层的宝箱' },
-    { id: 'tongxin', pill: 'p_tongxin', fang: 'f957_tongxin', main: ['h957_qingling', 'h957_chiyang', 'h957_hanquan', 'h957_jinxian'], yin: 'tu', src: '「东厢朝南」好结局：阿焰、阿澈一起传' } ];
+    { id: 'tongxin', pill: 'p_tongxin', fang: 'f957_tongxin', main: ['h957_qingling', 'h957_chiyang', 'h957_hanquan', 'h957_jinxian'], yin: 'tu', src: '「东厢朝南」好结局：阿焰、阿澈一起传' },
+    // R960 扩充到 18 张（凝丹：野外 / 邪修地下 / 玄天城一带；引魂：万妖塔三层起）
+    { id: 'dahuan', pill: 'p_big', fang: 'f957_dahuan', main: ['h957_qingling', 'h957_qingling', 'h957_huangjing', 'h957_zhuguo'], yin: 'mu', src: '玄天城丹霞堂 · 伙计那儿买' },
+    { id: 'peiyuan', pill: 'p957_peiyuan', fang: 'f957_peiyuan', main: ['h957_songsui', 'h957_songsui', 'h957_huangjing', 'h957_xuejie'], yin: 'tu', src: '幽影林 · 苍狼妖将身上' },
+    { id: 'jifeng', pill: 'p957_jifeng', fang: 'f957_jifeng', main: ['h957_yingcao', 'h957_yingcao', 'h957_qingling', 'h957_jinxian'], yin: 'mu', src: '幽影林 · 金丝蛛后身上' },
+    { id: 'qingxin', pill: 'p957_qingxin', fang: 'f957_qingxin', main: ['h_wangyou', 'h_wangyou', 'h957_bilian', 'h957_hanquan'], yin: 'shui', src: '邪修地下 · 炼魂谷头目身上' },
+    { id: 'juling', pill: 'p957_juling', fang: 'f957_juling', main: ['h957_bilian', 'h957_bilian', 'h957_hanquan', 'h957_yingcao'], yin: 'shui', src: '青玄近道 · 听瀑亭水边头一回采药时' },
+    { id: 'xunzhen', pill: 'p957_xunzhen', fang: 'f957_xunzhen', main: ['h957_zhuguo', 'h957_zhuguo', 'h957_chiyang', 'h957_huangjing'], yin: 'huo', src: '落云岭 · 松溪外岭头一回采药时' },
+    { id: 'jingang', pill: 'p957_jingang', fang: 'f957_jingang', main: ['h957_yinshuang', 'h957_yinshuang', 'h957_shiru', 'h957_xuanshen'], yin: 'jin', src: '落云岭 · 半步引魂的妖鹏身上' },
+    { id: 'bingxin', pill: 'p957_bingxin', fang: 'f957_bingxin', main: ['h957_xuelian', 'h957_yinshuang', 'h957_yinshuang', 'h957_hanquan'], yin: 'shui', src: '万妖塔第二层 · 首领身上' },
+    { id: 'tianyuan', pill: 'p957_tianyuan', fang: 'f957_tianyuan', main: ['h957_youlan', 'h957_shiru', 'h957_dansha', 'h957_longxian'], yin: 'jin', src: '万妖塔第六层 · 中苑的宝箱' },
+    { id: 'jiuzhuan', pill: 'p957_jiuzhuan', fang: 'f957_jiuzhuan', main: ['h957_lingzhi', 'h957_xuanshen', 'h957_longxian', 'h957_bianhuaxin'], yin: 'tu', src: '万妖塔第四层 · 焚羽丹房首领身上' } ];
   const FANG_NEW = {
     f957_huiling: ['回魂丹', 0, '寒泉苔作君，青灵叶、金线莲为辅，引子用水。炼成的丹回满灵力。'],
     f957_chiyang: ['赤阳丹', 800, '赤阳花两味作君，彼岸花蕊作臣，引子用火。'],
     f957_xuangui: ['玄龟丹', 800, '黄精两味作君，寒泉苔、还魂草为辅，引子用土。'],
     f957_shengling: ['生灵造化丹', 0, '千年灵芝作君，青灵叶、黄精为辅，引子用木。一颗回满气血。'],
     f957_cuihun: ['淬魂丹', 0, '九叶玄参作君，梦昙露两味作臣，引子用金。增长修为。'],
-    f957_tongxin: ['同心丹', 0, '四味药五行各一，引子用土。方子最后一行小字：「一人看火，一人下药。」'] };
+    f957_tongxin: ['同心丹', 0, '四味药五行各一，引子用土。方子最后一行小字：「一人看火，一人下药。」'],
+    f957_dahuan: ['大还丹', 600, '青灵叶两味作君，黄精、朱果为辅，引子用木。药铺里卖的大还丹，自己也炼得出来。'],
+    f957_peiyuan: ['培元丹', 0, '松髓两味作君，黄精、血竭为辅，引子用土。'],
+    f957_jifeng: ['疾风丹', 0, '萤火草两味作君，青灵叶、金线莲为辅，引子用木。'],
+    f957_qingxin: ['清心丹', 0, '忘忧草两味作君，碧水莲、寒泉苔为辅，引子用水。邪修拿它解自己下的迷魂术。'],
+    f957_juling: ['聚灵丹', 0, '碧水莲两味作君，寒泉苔、萤火草为辅，引子用水。纸被水泡过，字还认得。'],
+    f957_xunzhen: ['寻珍丹', 0, '朱果两味作君，赤阳花、黄精为辅，引子用火。不知哪个采药人埋在树根下的。'],
+    f957_jingang: ['金刚丹', 0, '银霜草两味作君，石钟乳、九叶玄参为辅，引子用金。'],
+    f957_bingxin: ['冰心护体丹', 0, '天山雪莲作君，银霜草两味作臣，引子用水。'],
+    f957_tianyuan: ['天元丹', 0, '幽冥兰、石钟乳、丹砂、龙涎四味同炉，引子用金。'],
+    f957_jiuzhuan: ['九转还魂丹', 0, '千年灵芝、九叶玄参、龙涎、彼岸花心，引子用土。焚羽丹房炉底压了八百年的方子，一炉只成一颗。'] };
   for (const [k, [n, price, d]] of Object.entries(FANG_NEW)) if (!ITEM_DB[k]) ITEM_DB[k] = { name: '丹方·' + n, cat: '丹方', price, sell: 0, desc: d + '学会炼丹以后，在行囊里点「使用」参悟。' };
   ITEM_DB.bk957_xinjing = ITEM_DB.bk957_xinjing || { name: '《' + XJ + '》', cat: '秘传', price: 0, sell: 0, desc: '丹霞堂一脉的炼丹心经。学会以后，阿焰家院子里的三足铜丹炉随你用。' };
   const RB = id => RECIPES.find(r => r.id === id), RF = fang => RECIPES.find(r => r.fang === fang);
@@ -92,14 +143,15 @@
 
   // ---------- 商店：学会以后，丹霞堂伙计、百草轩掌柜卖药材和丹方 ----------
   if (typeof openShop === 'function') openShop = (o => function (ids, who) { try { if (A().learned && Array.isArray(ids)) {
-      const add = /丹霞堂伙计/.test(who || '') ? [...COMMON, 'f957_chiyang'] : /百草轩掌柜/.test(who || '') ? [...COMMON, 'f957_xuangui'] : [];
+      const add = /丹霞堂伙计/.test(who || '') ? [...COMMON, 'f957_chiyang', 'f957_dahuan'] : /百草轩掌柜/.test(who || '') ? [...COMMON, 'f957_xuangui'] : [];
       const extra = add.filter(id => !ids.includes(id) && !(ITEM_DB[id].cat === '丹方' && (cnt(id) || known(RF(id)))));
       if (extra.length) ids = ids.concat(extra); } } catch (e) {} return o.call(this, ids, who); })(openShop);
 
   // ---------- 万妖塔宝箱 / 野怪掉落 ----------
   const addChest = (re, items) => { for (const k of Object.keys(TMAPS).filter(k => re.test(k))) { const ch = (TMAPS[k].chests || [])[0]; if (ch && ch.items && !ch.items.some(i => i[0] === items[0][0])) ch.items.push(...items); } };
-  try { addChest(/^(wyt_f3a|wyt3_1)$/, [['f957_shengling', 1], ['h957_lingzhi', 1]]); addChest(/^(wyt_f3b|wyt3_2|wyt_f4[abc]|wyt4_[12])$/, [['h957_lingzhi', 1]]);
-    addChest(/^(wyt_f5a|wyt5_1)$/, [['f957_cuihun', 1], ['h957_xuanshen', 1]]); addChest(/^(wyt_f5b|wyt5_2|wyt_f6[abc])$/, [['h957_xuanshen', 1]]); } catch (e) {}
+  try { addChest(/^(wyt_f3b)$/, [['f957_shengling', 1], ['h957_lingzhi', 1]]); addChest(/^(wyt_f3c|wyt3_2|wyt_f4[bc]|wyt4_[12])$/, [['h957_lingzhi', 1]]);   // R960：wyt_f3a 进去会转到 wyt3_1（没宝箱），生灵造化丹方挪到 wyt_f3b
+    addChest(/^(wyt_f5a|wyt5_1)$/, [['f957_cuihun', 1], ['h957_xuanshen', 1]]); addChest(/^(wyt_f5b|wyt5_2|wyt_f6[abc])$/, [['h957_xuanshen', 1]]);
+    addChest(/^(wyt_f6b)$/, [['f957_tianyuan', 1]]); addChest(/^(wyt_f4[abc]|wyt4_[123])$/, [['h957_dansha', 1]]); addChest(/^(wyt_f3[abc])$/, [['h957_bilian', 2]]); addChest(/^(wyt_f1[bc])$/, [['h957_bianhuaxin', 1]]); } catch (e) {}
   try { if (typeof DROPS === 'object') { const dr = (m, id, p) => { if (DROPS[m] && !DROPS[m].some(x => x[0] === id)) DROPS[m].push([id, p]); };
     for (const m of ['m_tree', 'e_treant', 'yw_treant', 'yw_songxiao']) dr(m, 'h957_qingling', .15);
     for (const m of ['e_leopard', 'yw_leopard', 'm_wolf']) dr(m, 'h957_chiyang', .12);
@@ -114,27 +166,49 @@
   if (typeof useItemOn === 'function') useItemOn = (o => function (id) { if (!mine(id)) return o.apply(this, arguments); if (!cnt(id)) return;
     const d = ITEM_DB[id], r = RF(id);
     if (r) { if (!A().learned) { toastT('还看不懂这张丹方——得先学会炼丹（玄天城丹霞堂）', 3000); return; } if (known(r)) { toastT('这张丹方已经参悟过了'); return; } learnFang(r); }
-    else { const b = A().buf, k = d.buf, had = b[k] > 0; take(id, 1); b[k] = 3; snd('sfx_heal'); toastT('服下' + d.name + (had ? '（重新算起）' : '') + '：接下来三场战斗' + (k === 'ding' ? '全队不会被睡、被定住' : '全队' + BUF[k][2] + ' +' + Math.round(BUF[k][1] * 100) + '%'), 3200); }
+    else { const b = A().buf, k = d.buf, had = b[k] > 0, n = BUF[k][3]; take(id, 1); b[k] = n; snd('sfx_heal'); toastT('服下' + d.name + (had ? '（重新算起）' : '') + '：接下来' + (n === 5 ? '五' : '三') + '场战斗' + (k === 'jz' || k === 'qx' || k === 'xz' ? '' : '全队') + BUF[k][2], 3200); }
     if (S.menu && !cnt(id)) S.menu.sel = null; })(useItemOn);
 
   // ---------- 战斗里生效 ----------
   if (typeof updateBattle === 'function') updateBattle = (o => function () { try { const b = battle; if (b && !b._al957 && b.heroes && b.heroes.length) { b._al957 = 1; const buf = A().buf, on = [];
-      for (const k of ['atk', 'def']) if (buf[k] > 0) { buf[k]--; on.push(BUF[k][0]); for (const u of b.heroes) u[k] = Math.round(u[k] * (1 + BUF[k][1])); }
-      if (buf.ding > 0) { buf.ding--; b._al957ding = 1; on.push('定魂'); }
-      if (on.length && b.P) floatText(b.P.x, b.P.y - b.P.h - 40, on.join(' · '), '#ffd86a', 30); } } catch (e) {} return o.apply(this, arguments); })(updateBattle);
+      const mul = (st, k) => { for (const u of b.heroes) if (u[st] > 0) u[st] = Math.round(u[st] * (1 + k)); };
+      for (const k of ['atk', 'def', 'spd']) if (buf[k] > 0) { buf[k]--; on.push(BUF[k][0]); mul(k, BUF[k][1]); }
+      if (buf.ty > 0) { buf.ty--; on.push('天元'); for (const st of ['atk', 'def', 'spd']) mul(st, BUF.ty[1]); }
+      if (buf.hp > 0) { buf.hp--; on.push('培元'); for (const u of b.heroes) if (u.maxhp > 0) { const r = u.hp / u.maxhp; u.maxhp = Math.round(u.maxhp * 1.15); u.hp = Math.round(u.maxhp * r); } }
+      if (buf.mp > 0) { buf.mp--; on.push('聚灵'); for (const u of b.heroes) if (u.maxmp > 0) { u.maxmp = Math.round(u.maxmp * 1.2); u.mp = u.maxmp; } }
+      if (buf.sh > 0) { buf.sh--; on.push('护体'); for (const u of b.heroes) { u.buffs = u.buffs || {}; u.buffs.shield = Math.max(3, u.buffs.shield || 0); } }
+      for (const k of ['ding', 'qx', 'jg', 'jz', 'xz']) if (buf[k] > 0) { buf[k]--; b['_al957' + k] = 1; on.push(BUF[k][0]); }
+      if (on.length && b.P) floatText(b.P.x, b.P.y - b.P.h - 40, on.join(' · '), '#ffd86a', 30); }
+      if (b && b._al957qx) for (const u of b.heroes || []) { const f = u.buffs; if (u.alive && f && (f.stun > 0 || f.frozen > 0)) { f.stun = 0; f.frozen = 0; floatText(u.x, u.y - u.h - 60, '清心', '#bfe8ff', 34); } } } catch (e) {} return o.apply(this, arguments); })(updateBattle);
+  // 金刚：受伤 -20%；九转：每场第一个倒下的同伴当场还魂（照 r391「星旋护主」的做法）
+  if (typeof applyDamage === 'function') applyDamage = (o => function (t, d, crit, opts) { const b = typeof battle !== 'undefined' ? battle : null;
+    try { if (b && b._al957jg && t && t.side === 'hero' && d > 0) d = Math.max(1, Math.round(d * (1 - BUF.jg[1]))); } catch (e) {}
+    const r = o.apply(this, [t, d, crit, opts].concat([].slice.call(arguments, 4)));
+    try { if (b && b._al957jz && !b._al957jzUsed && t && t.side === 'hero' && !t.alive) { b._al957jzUsed = 1; t.alive = true; t.hp = t.maxhp; if (t.buffs) { t.buffs.stun = 0; t.buffs.frozen = 0; }
+      floatText(t.x, t.y - t.h - 36, '九转还魂', '#ffe9a0', 44); try { fx('fx3_burst_gold', { x: t.x, y: t.y - t.h * .5, scale: 1.1 }); } catch (e) {} snd('sfx_heal'); } } catch (e) {}
+    return r; })(applyDamage);
+  // 寻珍：打赢时掉落几率 ×1.5（临时改 DROPS，打完放回去，和 r389 一个做法）；培元 / 聚灵：打完把气血灵力压回原来的上限
+  if (typeof endBattle === 'function') endBattle = (o => async function (win) { const b = typeof battle !== 'undefined' ? battle : null, keep = {};
+    try { if (win && b && b._al957xz && typeof DROPS !== 'undefined') for (const e of b.enemies || []) if (DROPS[e.key] && !keep[e.key]) { keep[e.key] = DROPS[e.key]; DROPS[e.key] = DROPS[e.key].map(([id, p]) => [id, p >= 1 ? p : Math.min(1, p * (1 + BUF.xz[1]))]); } } catch (e) {}
+    try { return await o.apply(this, arguments); }
+    finally { for (const k in keep) DROPS[k] = keep[k];
+      try { const h = S.hero; if (h) { h.hp = Math.min(h.hp, h.maxhp); h.mp = Math.min(h.mp, h.maxmp); }
+        if (typeof allyStats === 'function') for (const k of S.party || []) { const st = allyStats(k), a = allyState(k); if (st && a) { if (a.hp > st.maxhp) a.hp = st.maxhp; if (a.mp > st.maxmp) a.mp = st.maxmp; } } } catch (e) {} } })(endBattle);
   if (typeof enemyAct === 'function') enemyAct = (o => async function () { const b = battle; if (!b || !b._al957ding) return o.apply(this, arguments);
     const g0 = new Map((b.heroes || []).map(u => [u, u.gauge])); const r = await o.apply(this, arguments);
     try { for (const [u, g] of g0) if (u.alive && g > -50 && u.gauge <= -50) { u.gauge = g; floatText(u.x, u.y - u.h - 60, '定魂', '#ffe08a', 34); } } catch (e) {} return r; })(enemyAct);
 
   // ================= 丹炉界面 =================
-  const U = { open: false, taps: [], rid: null, slots: Array(7).fill(null), pick: null, hp: 0, phase: 'board', fire: null, res: null, say: '', t0: 0 };
+  const U = { lp: 0, open: false, taps: [], rid: null, slots: Array(7).fill(null), pick: null, hp: 0, phase: 'board', fire: null, res: null, say: '', t0: 0 };
   const CLOSE = { x: 1126, y: 34, w: 124, h: 46 };
   const BD = 430, BS = BD / 1024, CX = 652, CY = 350;
   const Q7 = [[172, 537], [283, 766], [496, 701], [395, 513], [511, 329], [673, 210], [834, 347]];   // 和剑炉七星盘同一张底图（r948/qixing.webp）的槽位
   const seat = i => [CX + (Q7[i][0] - 512) * BS, CY + (Q7[i][1] - 512) * BS];
   const STAR = ['天枢', '天璇', '天玑', '天权', '玉衡', '开阳', '摇光'], ROLE = ['君', '臣', '佐', '使', '引', '引', '引'];
   const art = new Image(); let artReq = 0; const artLoad = () => { if (artReq) return; artReq = 1; art.src = 'r957i/qixing.webp?v=1'; /* R959 丹炉专用七星盘（星位同 r948） */ try { window.IMG_GUARD && IMG_GUARD.bump && IMG_GUARD.bump(art); } catch (e) {} };
-  const cardR = i => ({ x: 52, y: 162 + i * 63, w: 336, h: 58 });
+  const LPER = 7, cardR = i => ({ x: 52, y: 162 + i * 63, w: 336, h: 58 });   // R960：丹方 18 张，一页 7 张，底下翻页
+  const LPREV = { x: 60, y: 618, w: 96, h: 50 }, LNEXT = { x: 284, y: 618, w: 96, h: 50 }, lpages = () => Math.ceil(RECIPES.length / LPER);
+  const pageRecipes = () => RECIPES.slice(U.lp * LPER, U.lp * LPER + LPER);
   const STRIP = { x: 420, y: 596, w: 464, h: 92 }, stripR = i => ({ x: STRIP.x + 44 + i * 47, y: STRIP.y + 18, w: 44, h: 56 }), PER = 8;
   const SPREV = { x: STRIP.x + 6, y: STRIP.y + 26, w: 34, h: 40 }, SNEXT = { x: STRIP.x + STRIP.w - 40, y: STRIP.y + 26, w: 34, h: 40 };
   const B_FILL = { x: 902, y: 520, w: 150, h: 50 }, B_CLR = { x: 1062, y: 520, w: 150, h: 50 }, B_GO = { x: 902, y: 590, w: 310, h: 64 };
@@ -173,7 +247,9 @@
     ctx.restore(); }
   function drawList() { D('panel_well_9', 40, 112, 360, 576); T('丹　方', 60, 138, 22, C.gold2, BR(), 400);
     T('已参悟 ' + RECIPES.filter(known).length + ' / ' + RECIPES.length, 384, 138, 15, C.sub, KAI(), 600, 'right');
-    RECIPES.forEach((r, i) => { const c = cardR(i), k = known(r), sel = U.rid === r.id; D(sel ? 'card_s_9' : k ? 'card_n_9' : 'card_d_9', c.x, c.y, c.w, c.h);
+    U.lp = Math.max(0, Math.min(U.lp || 0, lpages() - 1));
+    if (lpages() > 1) { center('‹ 上页', LPREV.x + LPREV.w / 2, LPREV.y + LPREV.h / 2, 18, U.lp > 0 ? C.gold2 : C.dim); center('下页 ›', LNEXT.x + LNEXT.w / 2, LNEXT.y + LNEXT.h / 2, 18, U.lp < lpages() - 1 ? C.gold2 : C.dim); center((U.lp + 1) + ' / ' + lpages(), 220, LPREV.y + LPREV.h / 2, 16, C.sub, NUM()); }
+    pageRecipes().forEach((r, i) => { const c = cardR(i), k = known(r), sel = U.rid === r.id; D(sel ? 'card_s_9' : k ? 'card_n_9' : 'card_d_9', c.x, c.y, c.w, c.h);
       if (k) { itemIcon(r.pill, c.x + 32, c.y + c.h / 2, 21); T(ITEM_DB[r.pill].name, c.x + 64, c.y + 20, 19, sel ? C.gold2 : C.text, KAI(), 700);
         const can = r.main.every(id => cnt(id) >= r.main.filter(x => x === id).length);
         T(can ? '药材齐了' : '缺药', c.x + c.w - 14, c.y + 20, 14, can ? C.green : C.red, KAI(), 600, 'right');
@@ -230,7 +306,8 @@
     if (U.phase === 'fire') { const f = U.fire; if (f.i >= 3 || f.lock) return; const p = needle(f, performance.now()), z = f.z[f.i]; f.stop = p; f.lock = 1;
       const good = p >= z && p <= z + ZW[f.i]; f.marks.push(good); snd(good ? 'ui_confirm' : 'ui_cancel');
       setTimeout(() => { f.i++; f.stop = null; f.lock = 0; f.t0 = performance.now() - Math.random() * 1300; if (f.i >= 3) setTimeout(finish, 450); }, 520); return; }
-    for (let i = 0; i < RECIPES.length; i++) if (inR(tp, cardR(i))) { const r = RECIPES[i]; if (U.rid !== r.id) { U.rid = r.id; U.slots = Array(7).fill(null); U.phase = 'board'; U.res = null; } U.say = known(r) ? '' : (cnt(r.fang) ? '行囊里有这张丹方：去行囊点「使用」参悟' : '丹方：' + r.src); snd('ui_click'); return; }
+    if (inR(tp, LPREV) && U.lp > 0) { U.lp--; snd('ui_click'); return; } if (inR(tp, LNEXT) && U.lp < lpages() - 1) { U.lp++; snd('ui_click'); return; }
+    { const pr = pageRecipes(); for (let i = 0; i < pr.length; i++) if (inR(tp, cardR(i))) { const r = pr[i]; if (U.rid !== r.id) { U.rid = r.id; U.slots = Array(7).fill(null); U.phase = 'board'; U.res = null; } U.say = known(r) ? '' : (cnt(r.fang) ? '行囊里有这张丹方：去行囊点「使用」参悟' : '丹方：' + r.src); snd('ui_click'); return; } }
     if (U.phase === 'result') { if (inR(tp, B_AGAIN)) { U.phase = 'board'; U.res = null; fill(); } return; }
     if (inR(tp, B_FILL)) { fill(); return; }
     if (inR(tp, B_CLR)) { U.slots = Array(7).fill(null); U.pick = null; U.say = ''; snd('ui_click'); return; }
@@ -243,7 +320,7 @@
       else if (U.slots[i]) { U.slots[i] = null; U.say = ''; snd('ui_click'); }
       else U.say = '先在下面点一味药材，再点星位'; return; } } }
   // 作者 12-22：不炸炉、不看火候——摆得越对出得越多（看斗柄引药合了几星，再随机少一颗），特殊丹方（剧情丹）一炉只出一颗
-  const ONE = new Set(['huihun', 'shengling', 'cuihun', 'tongxin']);
+  const ONE = new Set(['huihun', 'shengling', 'cuihun', 'tongxin', 'jiuzhuan']);
   function startFire(a) { const one = ONE.has(a.r.id), n = one ? 1 : Math.max(1, a.lianzhu ? a.n : a.n - (Math.random() < .5 ? 1 : 0));
     for (const id of U.slots) if (id) take(id, 1);
     addItem(a.r.pill, n); const m = A().made; m[a.r.id] = (m[a.r.id] || 0) + n; snd('jingle_win');
@@ -259,7 +336,7 @@
   async function open() { if (U.open || (typeof battle !== 'undefined' && battle)) return; kitLoad(); artLoad();
     const got = autoLearn(); const lock0 = world.locked, hud0 = S.hud; S.hud = false; world.locked = true; world.path = null; if (world.player) world.player.moving = false;
     Object.assign(U, { open: true, taps: [], phase: 'board', fire: null, res: null, pick: null, say: got.length ? '参悟了行囊里的丹方：' + got.join('、') : '', t0: performance.now(), slots: Array(7).fill(null) });
-    if (!U.rid) U.rid = (RECIPES.find(known) || RECIPES[0]).id; snd('ui_open');
+    if (!U.rid) U.rid = (RECIPES.find(known) || RECIPES[0]).id; U.lp = Math.floor(RECIPES.findIndex(r => r.id === U.rid) / LPER); snd('ui_open');
     try { for (;;) { await nextFrame(); const tp = U.taps.shift(); if (!tp || !kitReady()) continue; if (inR(tp, CLOSE) && U.phase !== 'fire') break; tap(tp); } }
     finally { U.open = false; world.locked = lock0; S.hud = hud0; try { input.tapped = null; } catch (e) {} snd('ui_click'); } }
 
@@ -269,14 +346,15 @@
     window.SQ_GO = id => { if (id === F1.id) { G0('dx_east'); try { const f = F(); f.sq.dx_east = { s: 3, n: 6 }; f.dx_end = 'east'; delete f.al957; } catch (e) {} setTimeout(() => toastT('东厢朝南已了结（好结局）—— 跟丹霞堂掌柜说话，看传心经', 4000), 300); return; }
       if (id === F2.id) { test(); return; } return G0(id); }; }
   function test(all) { const a = A(); a.learned = 1; for (const r of RECIPES) a.known[r.id] = 1; for (const id of HERBS) addItem(id, 10); setTimeout(() => open(), 200); }
-  window.R957 = { open, U, RECIPES, HERBS, HWX, analyze, fill, tap, scene, test, A, seat, B_GO, B_FILL, B_AGAIN, cardR, stripR };
+  window.R957 = { open, U, RECIPES, HERBS, HWX, BUF, analyze, fill, tap, scene, test, A, seat, B_GO, B_FILL, B_AGAIN, cardR, stripR, LPREV, LNEXT, autoLearn, known, learnFang };
 })();
 
 // ---------- R959 图标：r957i/<id>.webp（Codex 画）；新丹方共用一张纸页；图没到退回原画法 ----------
 (function () {
-  const IM = {}, OWN = /^(p_dinghun|p_chiyang|p_xuangui|h957_[a-z]+|bk957_[a-z]+|f957_[a-z]+)$/;
-  const file = id => id.startsWith('f957_') ? 'f957_huiling' : id;
-  const get = id => { const f = file(id); let o = IM[f]; if (!o) { o = IM[f] = { ok: false, im: new Image() }; o.im.onload = () => { o.ok = true; }; o.im.src = 'r957i/' + f + '.webp?v=1'; try { window.IMG_GUARD && IMG_GUARD.bump && IMG_GUARD.bump(o.im); } catch (e) {} } return o.ok ? o.im : null; };
+  const IM = {}, OWN = /^(p_dinghun|p_chiyang|p_xuangui|p957_[a-z]+|h957_[a-z]+|bk957_[a-z]+|f957_[a-z]+)$/;
+  // R960：九转还魂丹的丹方单独一张金边纸页（f957_jiuzhuan.webp），没到就用共用的那张
+  const file = id => id === 'f957_jiuzhuan' && !(IM[id] && IM[id].bad) ? id : id.startsWith('f957_') ? 'f957_huiling' : id;
+  const get = id => { const f = file(id); let o = IM[f]; if (!o) { o = IM[f] = { ok: false, im: new Image() }; o.im.onload = () => { o.ok = true; }; o.im.onerror = () => { o.bad = true; }; o.im.src = 'r957i/' + f + '.webp?v=1'; try { window.IMG_GUARD && IMG_GUARD.bump && IMG_GUARD.bump(o.im); } catch (e) {} } return o.ok ? o.im : null; };
   if (typeof itemIcon === 'function') itemIcon = (orig => function (id, x, y, r) {
     const im = OWN.test(id) && get(id); if (!im) return orig.apply(this, arguments);
     try { ctx.save(); const g = ctx.createRadialGradient(x, y - r * .2, r * .1, x, y, r); g.addColorStop(0, 'rgba(70,52,34,.9)'); g.addColorStop(1, 'rgba(18,12,8,.92)'); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = g; ctx.fill();

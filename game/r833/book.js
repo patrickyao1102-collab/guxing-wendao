@@ -380,9 +380,9 @@ function inlay(m){
 function category(id){
  const it=ITEM_DB[id];
  if(it.slot)return 'gear';
- if(it.book||/^bk_/.test(id))return 'book';
+ if(it.book||/^bk_/.test(id)||it.cat==='丹方')return 'book';
  if(it.quest||it.task||it.keyItem||/^k_/.test(id)||it.cat==='任务')return 'quest';
- if(it.use||/^p_|^n_ningyuan$/.test(id))return 'use';
+ if(it.use||it.buf||/^p_|^n_ningyuan$/.test(id))return 'use';
  return 'mat'
 }
 const bagTab=k=>local(633+Object.keys(cats).indexOf(k)*122.4,123,122,51);
