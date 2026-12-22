@@ -44,13 +44,13 @@
     wyt_f2a: [G('cao', [['h957_yinshuang', 1, 2, 1], ['h957_xuelian', 1, 1, .08]])], wyt_f2b: [G('shi', [['h957_yinshuang', 1, 2, 1], ['h957_xuelian', 1, 1, .08]])],
     wyt_f2c: [G('cao', [['h957_yinshuang', 1, 2, 1], ['h957_xuelian', 1, 1, .08]])],
     // —— 万妖塔三层起（引魂）——
-    wyt3_1: [G('lian', [['h957_bilian', 1, 2, 1], ['h957_longxian', 1, 1, .1]])], wyt_f3b: [G('lian', [['h957_bilian', 1, 2, 1], ['h957_longxian', 1, 1, .1]])],
-    wyt4_1: [G('cao', [['h957_dansha', 1, 1, 1], ['h957_chiyang', 1, 1, .5]])], wyt_f4b: [G('cao', [['h957_qingling', 1, 2, 1], ['h957_lingzhi', 1, 1, .15]])],
+    wyt3_1: [G('lian', [['h957_bilian', 1, 2, 1], ['h957_longxian', 1, 1, .1]])], wyt3_2: [G('lian', [['h957_bilian', 1, 2, 1], ['h957_longxian', 1, 1, .1]])],
+    wyt4_1: [G('cao', [['h957_dansha', 1, 1, 1], ['h957_chiyang', 1, 1, .5]])],
     wyt4_A: [G('cao', [['h957_qingling', 1, 2, 1], ['h957_lingzhi', 1, 1, .2]]), G('cao', [['h957_dansha', 1, 2, 1], ['h957_huangjing', 1, 1, .5]])],
-    wyt4_2: [G('cao', [['h957_dansha', 1, 1, 1], ['h957_huangjing', 1, 1, .5]])],
-    wyt_f5b: [G('shi', [['h957_shiru', 1, 1, 1], ['h957_xuanshen', 1, 1, .1]])],
+    wyt4_2: [G('cao', [['h957_dansha', 1, 1, 1], ['h957_huangjing', 1, 1, .5]]), G('cao', [['h957_qingling', 1, 2, 1], ['h957_lingzhi', 1, 1, .15]])],   // 12-22：wyt_f3b / f4b / f5b / f6b 是旧图，玩家走不到，挪到对应的新图
+    wyt5_2: [G('shi', [['h957_shiru', 1, 1, 1], ['h957_xuanshen', 1, 1, .1]])],
     wyt5_1: [G('shi', [['h957_shiru', 1, 1, 1], ['h957_xuanshen', 1, 1, .1]])], wyt5_3: [G('shi', [['h957_shiru', 1, 1, 1], ['h957_xuanshen', 1, 1, .1]])],
-    wyt6_1: [G('cao', [['h957_youlan', 1, 1, 1], ['h957_xuanshen', 1, 1, .1]])], wyt_f6b: [G('cao', [['h957_youlan', 1, 1, 1], ['h957_xuanshen', 1, 1, .1]])],
+    wyt6_1: [G('cao', [['h957_youlan', 1, 1, 1], ['h957_xuanshen', 1, 1, .1]])], wyt6_3: [G('cao', [['h957_youlan', 1, 1, 1], ['h957_xuanshen', 1, 1, .1]])],
     wyt6_2: [G('cao', [['h957_youlan', 1, 1, 1], ['h957_xuanshen', 1, 1, .1]])] };
   const REGROW_WINS = 4, REGROW_MS = 30 * 60 * 1000;
   const H = () => { const a = A(); return a.herb960 || (a.herb960 = { wins: 0, t: {}, w: {}, first: {} }); };

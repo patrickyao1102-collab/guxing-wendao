@@ -15,7 +15,7 @@
   const X = '星旋', Y = '叶孤星';
   async function lines(L) { for (const [n, t] of L) await say(n, t); }
   async function pick(title, opts) { const k = await choose(title, opts); return k < 0 ? 0 : k; }
-  async function cut(text) { try { await fadeOut(450); } catch (e) {} await say('', text); try { await fadeIn(450); } catch (e) {} }
+  async function cut(text, shi) { try { await fadeOut(450); } catch (e) {} if (shi) try { R943T.set(shi); } catch (e) {} await say('', text); try { await fadeIn(450); } catch (e) {} }
   const gem = (...ids) => { for (const id of ids) if (typeof ITEM_DB !== 'undefined' && ITEM_DB[id]) return id; return null; };
 
   const QDEF = [
@@ -77,7 +77,7 @@
   async function ji() {
     const s = step('r943_jishuang');
     if (s === 0) {
-      await cut('清晨，星湖西岸的垂柳下。周砚笨手笨脚地把两个热素菜包递给柳青青——远处青石小径上，纪霜一身深青执事服走来，脸沉了下去。');
+      await cut('清晨，星湖西岸的垂柳下。周砚笨手笨脚地把两个热素菜包递给柳青青——远处青石小径上，纪霜一身深青执事服走来，脸沉了下去。', '卯');
       await lines([
         ['纪霜', '周砚！柳青青！卯时三刻的晨练钟早敲过了，你们两个躲在柳树底下做什么？！'],
         ['周砚', '纪、纪师姐！是我不好，我买包子耽搁了柳师妹的工夫……'],
@@ -105,7 +105,7 @@
       return true;
     }
     if (s === 2) {
-      await cut('傍晚，霞光满天。纪霜巡完最后一遍演武场，回到巡夜岗亭——石桌上多了一壶温热的清心灵茶，压着一张没署名的字条：「草已拔净，绝不懈怠，大比必进前十。」');
+      await cut('傍晚，霞光满天。纪霜巡完最后一遍演武场，回到巡夜岗亭——石桌上多了一壶温热的清心灵茶，压着一张没署名的字条：「草已拔净，绝不懈怠，大比必进前十。」', '酉');
       await lines([
         ['纪霜', '（嘴角极快地牵起一抹笑，又板起脸）叶孤星！不是让你把嘴闭严实了吗？！'],
         [Y, '我可一个字没提你名字啊！是人家眼睛尖、心里亮堂！纪师姐慢慢喝茶，我先撤了！'],
@@ -161,7 +161,7 @@
       return true;
     }
     if (s === 2) {
-      await cut('傍晚，后山老松崖下。许大勺和李木抬着一只滚烫的大砂锅，躲在巨石后探头张望。叶孤星把砂锅放在青石上，掀开了锅盖——醇厚清鲜的肉香顺着晚风直往松枝上飘。');
+      await cut('傍晚，后山老松崖下。许大勺和李木抬着一只滚烫的大砂锅，躲在巨石后探头张望。叶孤星把砂锅放在青石上，掀开了锅盖——醇厚清鲜的肉香顺着晚风直往松枝上飘。', '酉');
       await lines([
         [Y, '晚饭来了。许大勺亲手炖的云雾灵菇灵兽肉，不吃的话，我就端回去分了啊。'],
         ['', '松枝上，银翼天鹏睁开淡金的眼，喉咙极隐蔽地滚了一下，仍端着架子慢悠悠落到青石边，傲娇地轻鸣一声。'],
@@ -226,7 +226,7 @@
       return true;
     }
     if (s === 2) {
-      await cut('东一房油灯初上。陆沉舟展开墨拓，目光钉在那几笔婉转回环的纹路上，眉头骤然舒展。');
+      await cut('东一房油灯初上。陆沉舟展开墨拓，目光钉在那几笔婉转回环的纹路上，眉头骤然舒展。', '戌');
       await lines([
         ['陆沉舟', '原来如此……不该硬引纯阳直冲寒脉，而是借寒化水，再以三转回阳之纹温水润冰……好精妙的手法！'],
         ['', '他以指为刀，在一块暖玉坯上一笔刻成。玉盘「嗡」地轻震，泛起一层淡金微光，不烫不燥，像晒透了冬日阳光的棉絮。'],
@@ -237,7 +237,7 @@
       if (k === 0) await lines([['陆沉舟', '嗯。白芷说寒玉月见虽能疏通寒脉，终究性寒，久了怕伤元气。有这阵盘垫在盆底，日积月累，她卡了三年的瓶颈便有望松动。']]);
       else await lines([['陆沉舟', '她性子太善，知道了定要想法子还我人情。半年前我最落魄、连门都不愿出的时候，她每天把热粥放在我门槛上，从没敲门讨过一句谢。如今……换我放一回，挺好的。']]);
       await lines([['陆沉舟', '叶师兄，上次替我寻回祖父断剑，这次又帮我拓回古纹，陆沉舟铭记在心。']]);
-      await cut('入夜，月色清凉。叶孤星远远站在西院竹巷口，看见一道青衣身影悄无声息地走到西一房门前，蹲下身，把那枚泛着暖光的阵盘压在门口洗净的青瓷空碗底下，望了一眼窗台上月下微颤的淡银花苞，转身离去。');
+      await cut('入夜，月色清凉。叶孤星远远站在西院竹巷口，看见一道青衣身影悄无声息地走到西一房门前，蹲下身，把那枚泛着暖光的阵盘压在门口洗净的青瓷空碗底下，望了一眼窗台上月下微颤的淡银花苞，转身离去。', '戌');
       await lines([[X, '啧，两个闷葫芦，一个偷偷送粥，一个偷偷送阵。不过说真的，看着还挺让人心里暖和的。']]);
       await finish('r943_zhen');
       return true;
@@ -271,7 +271,7 @@
     busy = true;
     try {
       found('r943_canying');
-      await cut('子夜，白日喧闹的演武广场万籁俱寂。月光洒在青石板上，测灵碑与战力碑拉出长长的影子。叶孤星路过擂台，腰间的星痕剑忽然发出一声极清越的共鸣。');
+      await cut('子夜，白日喧闹的演武广场万籁俱寂。月光洒在青石板上，测灵碑与战力碑拉出长长的影子。叶孤星路过擂台，腰间的星痕剑忽然发出一声极清越的共鸣。', '子');
       await lines([
         [X, '看擂台东北角那块泛白的青石板！……别紧张，不是鬼。那是一缕极纯粹、百余年都没散掉的残留剑意！你的剑气太锐、神识又干净，正好把它从石头灵脉里勾出来了！'],
         ['', '刻着一道深深剑痕的青石上升起一缕淡青微光，凝成一道半透明的消瘦身影：百年前老式样的粗布外门弟子服，袖口磨得发白，手握一柄最普通的制式青铁剑。它郑重地行了一个外门切磋起手礼，横剑胸前。'],
@@ -311,7 +311,8 @@
   }
 
   // ---------------- 接线 ----------------
-  async function talk(name) {
+  const talk = name => R943T.run(() => talkIn(name));   // 演完把时辰切回来
+  async function talkIn(name) {
     if (!open()) return false;
     if (name === '纪霜') return await ji();
     if (name === '周砚') return await zhou();
@@ -346,7 +347,7 @@
       try {
         const m = world.mapName;
         if (open() && m === 'tj_scripture' && step('r943_zhen') === 1) setTimeout(() => { if (world.mapName === 'tj_scripture' && !window.dialog) stele(); }, 1200);
-        if (m === 'tj_front' && (F().c9 || 0) >= 7 && night() && step('r943_canying') === 0) setTimeout(() => { if (world.mapName === 'tj_front' && !window.dialog && !world.locked) canying(); }, 1500);
+        if (m === 'tj_front' && (F().c9 || 0) >= 7 && night() && step('r943_canying') === 0) setTimeout(() => { if (world.mapName === 'tj_front' && !window.dialog && !world.locked) R943T.run(canying); }, 1500);
       } catch (e) { console.warn('r943c', e); }
       return result;
     };

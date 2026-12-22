@@ -699,7 +699,7 @@
     try { const wx = F().wx || (F().wx = { own: { jin: 1 }, cur: 'jin' }); if (!wx.pick) { wx.pick = 1; wx.own = wx.own || { jin: 1 }; wx.own.shui = 1; } } catch (e) {}   // 跳转测试：星痕剑的星纹当作早就挑过了（不然一落地就弹「点亮哪一道星纹」）
     ['yunting', 'linxue', 'luochen'].forEach(joinParty); S.started = true; S.hud = true; try { K.imgs && K.imgs(); } catch (e) {} };
   const JUMP = {
-    ch9: async () => { F().c9 = 0; S.party = ['yunting', 'linxue', 'luochen']; quest('一个月后 · 宗门大比（后续剧情制作中）'); await goMapPx('qingzhu_court', 1088, 700, 'down'); },
+    ch9: async () => { F().c9 = 0; S.party = ['yunting', 'linxue', 'luochen']; quest('第九章 · 万宝谷：回青竹小院'); await goMapPx('qingzhu_court', 1088, 700, 'down'); },
     ch9hall: async () => { F().c9 = 1; S.party = ['yunting', 'linxue']; quest('万宝谷：随林雪、云霆去天剑大殿见剑尘长老'); await goMapPx('tj_front', 1792, 1440, 'up'); },
     ch9gate: async () => { F().c9 = 2; S.party = ['yunting', 'linxue']; give('k_wbg_token'); if (!S.hero.xs || S.hero.xs < 300) S.hero.xs = 300; quest('万宝谷：从演武广场西侧山道去万宝谷'); await goMapPx('tj_front', 760, 1380, 'left'); },
     ch9vault: async () => { Object.assign(F(), { c9: 3, c9_stele: 1, c9_guard: 1, wbg_gate: 1 }); S.party = ['yunting', 'linxue']; if (!S.hero.xs || S.hero.xs < 300) S.hero.xs = 300; quest('万宝谷：进石门，入宝库'); await goMapPx('wbg_gate', 1200, 860, 'up'); },

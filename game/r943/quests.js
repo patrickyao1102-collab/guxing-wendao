@@ -14,7 +14,37 @@
   const X = '星旋';
   async function lines(L) { for (const [n, t] of L) await say(n, t); }
   async function pick(title, opts) { const k = await choose(title, opts); return k < 0 ? 0 : k; }
-  async function cut(text) { try { await fadeOut(450); } catch (e) {} await say('', text); try { await fadeIn(450); } catch (e) {} }
+  // 12-22：剧情里写着黄昏、子夜、清晨时，画面临时切到那个时辰，这一段演完再切回来（只借用天剑宗五时辰的画面，时钟不往前走）。
+  // 原来的时辰记在存档里：万一演到一半存了档，下次读进来自动还原。
+  window.R943T = (() => {
+    const TODS = { '卯': 'dawn', '酉': 'dusk', '戌': 'night', '子': 'night' };
+    let depth = 0, lock = null;
+    function set(s) {
+      const f = F();
+      if (!f.r943_tod) f.r943_tod = { shi: f.qz_shi || '', tod: f.res_tod || '', clk: f.clk ? Object.assign({}, f.clk) : null };
+      if (lock === null) { lock = !!world.locked; world.locked = true; }   // 演的时候不让别的自动事件插进来
+      f.qz_shi = s; f.res_tod = TODS[s] || '';
+    }
+    function back() {
+      const f = F(), k = f.r943_tod; if (!k) return;
+      f.qz_shi = k.shi; f.res_tod = k.tod; if (k.clk) f.clk = k.clk; delete f.r943_tod;
+    }
+    async function run(fn) {
+      depth++;
+      try { return await fn(); }
+      finally {
+        if (--depth === 0 && F().r943_tod) {
+          try { await fadeOut(450); } catch (e) {}
+          back(); await new Promise(r => setTimeout(r, 900));   // 底图每 0.8 秒认一次时辰，换好再亮
+          try { await fadeIn(450); } catch (e) {}
+          if (lock !== null) { world.locked = lock; lock = null; }
+        }
+      }
+    }
+    setInterval(() => { try { if (!depth && S.flags && S.flags.r943_tod) back(); } catch (e) {} }, 1000);
+    return { set, back, run };
+  })();
+  async function cut(text, shi) { try { await fadeOut(450); } catch (e) {} if (shi) try { R943T.set(shi); } catch (e) {} await say('', text); try { await fadeIn(450); } catch (e) {} }
 
   // 道具（只做任务物和奖励里没有的）
   function items() {
@@ -102,7 +132,7 @@
       return true;
     }
     if (s === 1) {
-      await cut('黄昏。药园外的灌木丛后，叶孤星叼着一根狗尾巴草，李木攥着锄头大气不敢出。');
+      await cut('黄昏。药园外的灌木丛后，叶孤星叼着一根狗尾巴草，李木攥着锄头大气不敢出。', '酉');
       await lines([
         ['李木', '叶、叶师兄，天都快黑透了，不会不来了吧？'],
         [X, '你堂堂少宗主，刚在演武场威风了一把，转头蹲泥巴地里抓偷萝卜的，传出去本神仙的脸往哪搁？'],
@@ -133,7 +163,7 @@
       if (c === 0) await lines([['叶孤星', '膳堂不让养活物，药园可没这条规矩！药园最烦钻地的灵田鼠和噬叶虫，赤尾灵狐天生爱抓虫子。李木，你明日报备一声，说新收了只护园灵兽。'], ['李木', '对呀！有只灵狐帮我守园子，我夜里都能睡踏实觉了！'], ['许大勺', '叶师兄、李木师弟……俺嘴笨，明儿起你们来膳堂打饭，俺给你们多盛两勺肉！']]);
       if (c === 1) await lines([['叶孤星', '药园正好缺个捉虫的小帮手。而且——李木，你忘了温念师妹？她是天生寒脉，赤尾灵狐身上自带温火，一人一狐互相取暖，说不定对她经脉也有好处。'], ['李木', '哎呀！叶师兄你这脑子怎么长的！'], ['许大勺', '那敢情好！俺以后熬萝卜糊，顺手也给温师妹多熬一碗红枣赤阳羹！'], [X, '哟，一箭双雕啊小子，看不出来你还挺细心。']]);
       if (c === 2) await lines([['叶孤星', '要不干脆挂我名下？就说这是少宗主养的看门神兽，谁敢说半个不字？'], ['许大勺', '使不得使不得！叶师兄过两天不是要下山历练吗？'], ['李木', '这小狐狸放我药园就行，我明日报个「捉虫灵兽」的名头，再拉温师妹一起照看，稳妥得很！'], ['叶孤星', '行吧，这「少宗主特权」今天就先省下来了。']]);
-      await cut('次日清晨，药园篱笆旁多了一个编得结结实实的竹窝。小灵狐蜷在温念膝头晒太阳，红尾巴尖一翘一翘。');
+      await cut('次日清晨，药园篱笆旁多了一个编得结结实实的竹窝。小灵狐蜷在温念膝头晒太阳，红尾巴尖一翘一翘。', '卯');
       await lines([
         ['温念', '叶师兄，它身上好暖和……抱着它坐了一刻钟，我指尖竟然一点也不凉了。'],
         ['李木', '执事长老今早来看了一眼，不仅没罚我，还夸我懂变通呢！叶师兄，这是我和许师兄的一点心意，你下山路上用得着。'],
@@ -304,13 +334,14 @@
       return false;
     },
   };
+  { const t0 = R943Q.talk; R943Q.talk = n => R943T.run(() => t0.call(R943Q, n)); }
   // 后山听泉桥：夜里走上桥面触发隐藏支线
   if (typeof tileSetMap === 'function') {
     const enter = tileSetMap;
     tileSetMap = function () {
       const r = enter.apply(this, arguments);
       // 只在夜里进后山时埋一次触发点（白天过桥不受影响）
-      try { if (world.mapName === 'tj_houshan' && step('r943_sword') === 0 && open() && night() && typeof addTrigger === 'function') addTrigger(950, 750, 90, () => bridge(), true, false);; } catch (e) { console.warn('r943q', e); }
+      try { if (world.mapName === 'tj_houshan' && step('r943_sword') === 0 && open() && night() && typeof addTrigger === 'function') addTrigger(1250, 960, 90, () => bridge(), true, false); /* 12-22：原来写在 (950,750)，那是潭水里，走不到 */ } catch (e) { console.warn('r943q', e); }
       return r;
     };
   }

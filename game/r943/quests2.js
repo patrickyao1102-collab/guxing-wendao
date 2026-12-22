@@ -15,7 +15,7 @@
   const X = '星旋', Y = '叶孤星';
   async function lines(L) { for (const [n, t] of L) await say(n, t); }
   async function pick(title, opts) { const k = await choose(title, opts); return k < 0 ? 0 : k; }
-  async function cut(text) { try { await fadeOut(450); } catch (e) {} await say('', text); try { await fadeIn(450); } catch (e) {} }
+  async function cut(text, shi) { try { await fadeOut(450); } catch (e) {} if (shi) try { R943T.set(shi); } catch (e) {} await say('', text); try { await fadeIn(450); } catch (e) {} }
   const gem = (...ids) => { for (const id of ids) if (typeof ITEM_DB !== 'undefined' && ITEM_DB[id]) return id; return null; };
 
   const QDEF = [
@@ -204,7 +204,7 @@
       [Y, '我当年卡在练气六重两年，最笨的桩天天扎，被人叫了十几年废柴，现在还有谁敢笑我？体面不是花架子撑出来的，是脚底板踩实了，风吹不动，别人自然就不笑了。'],
       ['赵鸿轩', '……知道了。叶师兄，谢了。'],
     ]);
-    await cut('次日清晨，演武场角落的老松下，换了一身灰色短打的赵鸿轩老老实实扎着四平马步，汗珠滚滚，一声不吭。');
+    await cut('次日清晨，演武场角落的老松下，换了一身灰色短打的赵鸿轩老老实实扎着四平马步，汗珠滚滚，一声不吭。', '卯');
     await lines([
       ['路过弟子', '哟，赵师兄，今儿怎么改练入门桩功了？不舞你那套「叠浪剑」啦？'],
       ['赵鸿轩', '根基不稳，从头练起，丢什么人！'],
@@ -234,7 +234,7 @@
     }
     if (s === 1) { await say(who, '叶师兄，那哭声好像是从后山那边飘过来的……'); return true; }
     if (s === 2) {
-      await cut('次日傍晚。江映月拿着修好的竹笛来到西院，亲口说明原委，向宋铃宋铛赔礼。');
+      await cut('次日傍晚。江映月拿着修好的竹笛来到西院，亲口说明原委，向宋铃宋铛赔礼。', '酉');
       await lines([
         ['宋铃', '哎呀！江师姐你干嘛跟我们道歉呀，是我们俩胆子太小、胡思乱想！'],
         ['宋铛', '师姐你哥哥魂灯还亮着，肯定吉人天相！以后想吹笛子就在院里吹，或者喊我们陪你去云海台，我们给你打灯笼！'],
@@ -251,7 +251,7 @@
     if (busy || step('r943_ghost') !== 1) return;
     busy = true;
     try {
-      await cut('亥时，山风从后山吹下来。风里飘着一阵尖细拉长的呜咽，尾音劈开一道沙哑的破风声——乍一听，活像孤女在荒野里掩面痛哭。');
+      await cut('亥时，山风从后山吹下来。风里飘着一阵尖细拉长的呜咽，尾音劈开一道沙哑的破风声——乍一听，活像孤女在荒野里掩面痛哭。', '戌');
       await lines([[X, '半点阴煞鬼气都没有！倒有一缕清冽的木灵气顺着风往崖边飘——听这漏风的调子，八成是件破了口的乐器！']]);
       await cut('崖边青石上坐着一名素白弟子服的女子，唇边一支泛黄的旧竹笛，尾端裂了一道寸许长的缝，用青丝线密密缠着。吹到高处，气息便从裂缝里漏出去。');
       await lines([
@@ -290,7 +290,7 @@
       return true;
     }
     if (s === 3) {
-      await cut('子夜，星湖西岸的芦苇丛——当年捡到周砚纸鹤的地方。叶孤星拂过沾满夜气的芦苇叶尖，接了三滴晶莹冰凉的寒露，回到西院叩窗。');
+      await cut('子夜，星湖西岸的芦苇丛——当年捡到周砚纸鹤的地方。叶孤星拂过沾满夜气的芦苇叶尖，接了三滴晶莹冰凉的寒露，回到西院叩窗。', '子');
       await lines([
         ['温念', '叶师兄？这么晚了，怎么还过来？'],
         [Y, '刚从星湖采来的子夜寒露。白芷师妹查了古籍——你这盆不是冻坏的凡草，是被你寒脉养了三年的稀罕货，「寒玉月见」。'],
@@ -300,7 +300,7 @@
       const k = await pick('此时对温念说的话', ['「它攒了三年的根底，寻常光叫不醒它。你的寒脉也一样。」', '「明早要真开花了，可得看好窗户，别叫唐小桃传出去。」']);
       if (k === 0) await lines([['温念', '……嗯。叶师兄说得对。只要根基还在，总有破壳的那一天。']]);
       else await lines([['温念', '（噗嗤一笑）唐小桃要是听说了，明天一早就捧着瓜子蹲在西院门口了。谢谢你，叶师兄，我心里敞亮多了。']]);
-      await cut('次日清晨。窗台白陶盆的枝头，抽出了一枚拇指大小的淡银色花苞，边缘笼着一层细碎星辉。');
+      await cut('次日清晨。窗台白陶盆的枝头，抽出了一枚拇指大小的淡银色花苞，边缘笼着一层细碎星辉。', '卯');
       await lines([
         ['温念', '叶师兄，快看！它真的抽出花苞了！今早我对着它打坐了一会儿，经脉里滞涩了三年的寒气……竟然轻轻流动了一圈！'],
         [X, '那是自然，寒玉月见受了天璇星力点化，反哺的清辉最擅疏通寒脉。这小姑娘好好修，未必迈不过练气五重那道坎儿。'],
@@ -384,7 +384,8 @@
   })(drawActorT);
   try { for (const p of PEOPLE) { if (/^w_/.test(p[1])) continue; const key = 'p_r950_' + p[1], id = p[1]; Object.defineProperty(IMG, key, { configurable: true, get() { return img('p/' + id) || undefined; } }); SPEAKERS[p[0]] = Object.assign({}, SPEAKERS[p[0]] || {}, { p: key, name: p[0] }); } } catch (e) { console.warn('r950 portraits', e); }
   try { R846Memory.onLeave(() => { R846Memory.purge(IM); for (const k in OK) delete OK[k]; }); } catch (e) {}
-  async function talk(name) {
+  const talk = name => R943T.run(() => talkIn(name));   // 演完把时辰切回来
+  async function talkIn(name) {
     if (!open()) return false;
     if (name === '沈算盘') return await shen();
     if (name === '刘风' || name === '秦烈') return await liufeng();
@@ -435,7 +436,7 @@
           a._r943n = p[0]; a.face = 'down'; const P = p;
           a.npc = { name: p[0], mark: () => mark(P[0]), talk: async () => { if (await talk(P[0])) return true; await say(P[0], P[6]); } };
         }
-        if (m === 'tj_houshan' && open() && step('r943_ghost') === 1 && typeof addTrigger === 'function') addTrigger(950, 750, 140, () => cliff(), true, false);
+        if (m === 'tj_houshan' && open() && step('r943_ghost') === 1 && typeof addTrigger === 'function') addTrigger(1250, 960, 140, () => R943T.run(cliff), true, false);   // 12-22：原来写在 (950,750)，那是潭水里，走不到
       } catch (e) { console.warn('r943b', e); }
       return result;
     };

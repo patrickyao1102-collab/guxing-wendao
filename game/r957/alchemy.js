@@ -95,7 +95,7 @@
     { id: 'xunzhen', pill: 'p957_xunzhen', fang: 'f957_xunzhen', main: ['h957_zhuguo', 'h957_zhuguo', 'h957_chiyang', 'h957_huangjing'], yin: 'huo', src: '落云岭 · 松溪外岭头一回采药时' },
     { id: 'jingang', pill: 'p957_jingang', fang: 'f957_jingang', main: ['h957_yinshuang', 'h957_yinshuang', 'h957_shiru', 'h957_xuanshen'], yin: 'jin', src: '落云岭 · 半步引魂的妖鹏身上' },
     { id: 'bingxin', pill: 'p957_bingxin', fang: 'f957_bingxin', main: ['h957_xuelian', 'h957_yinshuang', 'h957_yinshuang', 'h957_hanquan'], yin: 'shui', src: '万妖塔第二层 · 首领身上' },
-    { id: 'tianyuan', pill: 'p957_tianyuan', fang: 'f957_tianyuan', main: ['h957_youlan', 'h957_shiru', 'h957_dansha', 'h957_longxian'], yin: 'jin', src: '万妖塔第六层 · 中苑的宝箱' },
+    { id: 'tianyuan', pill: 'p957_tianyuan', fang: 'f957_tianyuan', main: ['h957_youlan', 'h957_shiru', 'h957_dansha', 'h957_longxian'], yin: 'jin', src: '万妖塔第六层 · 无名廊的宝箱' },
     { id: 'jiuzhuan', pill: 'p957_jiuzhuan', fang: 'f957_jiuzhuan', main: ['h957_lingzhi', 'h957_xuanshen', 'h957_longxian', 'h957_bianhuaxin'], yin: 'tu', src: '万妖塔第四层 · 焚羽丹房首领身上' } ];
   const FANG_NEW = {
     f957_huiling: ['回魂丹', 0, '寒泉苔作君，青灵叶、金线莲为辅，引子用水。炼成的丹回满灵力。'],
@@ -150,8 +150,8 @@
   // ---------- 万妖塔宝箱 / 野怪掉落 ----------
   const addChest = (re, items) => { for (const k of Object.keys(TMAPS).filter(k => re.test(k))) { const ch = (TMAPS[k].chests || [])[0]; if (ch && ch.items && !ch.items.some(i => i[0] === items[0][0])) ch.items.push(...items); } };
   try { addChest(/^(wyt_f3b)$/, [['f957_shengling', 1], ['h957_lingzhi', 1]]); addChest(/^(wyt_f3c|wyt3_2|wyt_f4[bc]|wyt4_[12])$/, [['h957_lingzhi', 1]]);   // R960：wyt_f3a 进去会转到 wyt3_1（没宝箱），生灵造化丹方挪到 wyt_f3b
-    addChest(/^(wyt_f5a|wyt5_1)$/, [['f957_cuihun', 1], ['h957_xuanshen', 1]]); addChest(/^(wyt_f5b|wyt5_2|wyt_f6[abc])$/, [['h957_xuanshen', 1]]);
-    addChest(/^(wyt_f6b)$/, [['f957_tianyuan', 1]]); addChest(/^(wyt_f4[abc]|wyt4_[123])$/, [['h957_dansha', 1]]); addChest(/^(wyt_f3[abc])$/, [['h957_bilian', 2]]); addChest(/^(wyt_f1[bc])$/, [['h957_bianhuaxin', 1]]); } catch (e) {}
+    addChest(/^(wyt_f5a|wyt5_1)$/, [['f957_cuihun', 1], ['h957_xuanshen', 1]]); addChest(/^(wyt_f5b|wyt5_2|wyt_f6[abc]|wyt6_2)$/, [['h957_xuanshen', 1]]);
+    addChest(/^(wyt_f6b|wyt6_2)$/, [['f957_tianyuan', 1]]); addChest(/^(wyt_f4[abc]|wyt4_[123])$/, [['h957_dansha', 1]]); addChest(/^(wyt_f3[abc])$/, [['h957_bilian', 2]]); addChest(/^(wyt_f1[bc])$/, [['h957_bianhuaxin', 1]]); } catch (e) {}
   try { if (typeof DROPS === 'object') { const dr = (m, id, p) => { if (DROPS[m] && !DROPS[m].some(x => x[0] === id)) DROPS[m].push([id, p]); };
     for (const m of ['m_tree', 'e_treant', 'yw_treant', 'yw_songxiao']) dr(m, 'h957_qingling', .15);
     for (const m of ['e_leopard', 'yw_leopard', 'm_wolf']) dr(m, 'h957_chiyang', .12);
@@ -230,6 +230,7 @@
     for (let i = 0; i < 4; i++) { const id = r.main[i]; if (avail(id) > 0) U.slots[i] = id; else lack.push(ITEM_DB[id].name); }
     if (lack.length) { U.slots = Array(7).fill(null); U.say = '药不够：缺 ' + [...new Set(lack)].join('、'); snd('ui_cancel'); return; }
     const yins = HERBS.filter(id => HWX[id] === r.yin).sort((x, y) => (COMMON.includes(y) ? 1 : 0) - (COMMON.includes(x) ? 1 : 0));
+    if (ONE.has(r.id)) { U.say = '照方摆好了 · 此方一炉只出一颗，引药省下了'; snd('ui_confirm'); return; }   // 12-22：一炉一颗的方子放引药也不多出，不自动放
     for (let i = 4; i < 7; i++) { const id = yins.find(id => avail(id) > 0); if (id) U.slots[i] = id; }
     const n = U.slots.slice(4).filter(Boolean).length; U.say = n === 3 ? '照方摆好了 · 斗柄三星全是' + WXN[r.yin] + '行，七星连珠！' : '照方摆好了 · 斗柄还差 ' + (3 - n) + ' 味' + WXN[r.yin] + '行引药'; snd('ui_confirm'); }
 

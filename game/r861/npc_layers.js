@@ -35,9 +35,17 @@
     const t = typeof window.TOD === 'function' ? window.TOD() : ''; return t === 'night' ? '夜' : null;
   };
   const ST = key => { const f = F(); f.npcl = f.npcl || {}; return f.npcl[key] || (f.npcl[key] = { n: {}, a: {} }); };
+  // 12-22：没进支线表的隐藏剧情（r212 陨星护腕、还长命锁）：轮到谁说，就让谁先说剧情，不被闲话挡住
+  const STORY = {
+    'qy_tea/说书先生': f => !f.qe && !!(f.ch3_night || f.ch3_city || f.ch3 || f.ch3_report),
+    'qy_town/河边洗衣的姑娘': f => f.qe === 1,
+    'qy_smith/王铁匠': f => f.qe === 3 && itemCount('m_yuntie') > 0,
+    'qy_treasure/聚宝斋掌柜': f => !!f.qa_caught && f.qa_lock === 1,
+    'qy_town/王婆婆': f => f.qa_lock === 2 };
   // 这个人身上有没走完的支线 / 主线要说话
   function wantsInner(n, E, map) {
     if (E.busy && E.busy()) return true;
+    { const s = STORY[map + '/' + n.name]; if (s && s(F())) return true; }
     if (typeof n.mark === 'function') { try { if (n.mark()) return true; } catch (e) {} }
     const sq = F().sq || {}; let offer = false;
     for (const q of window.SQ_DEFS || []) {

@@ -67,7 +67,9 @@
   // 四、五层新加的箱子：[脚底 x, 脚底 y, 老箱子]。位置用碰撞格算过：走得到、离主路（入口 → 机关 → 出口的最短路）至少 800 像素、离机关 / 明雷 / 出入口 340 像素以上、四周两格空地、前面没有物件挡。
   const NEWCHEST = {
     wyt4_1: [[300, 1790, [['a', 0]]], [4700, 2830, [['a', 1], ['a', 2]]]], wyt4_2: [[1030, 310, [['b', 0], ['b', 2]]], [2700, 3150, [['b', 1]]]], wyt4_3: [[820, 300, [['c', 1], ['c', 2]]], [4690, 3110, [['c', 0], ['c', 3]]]],
-    wyt5_1: [[4700, 2350, [['a', 0]]], [300, 310, [['a', 1], ['a', 2]]]], wyt5_2: [[1060, 430, [['b', 0], ['b', 2]]], [4700, 1150, [['b', 1]]]], wyt5_3: [[300, 310, [['c', 1], ['c', 2]]], [4700, 750, [['c', 0], ['c', 3]]]] };
+    wyt5_1: [[4700, 2350, [['a', 0]]], [300, 310, [['a', 1], ['a', 2]]]], wyt5_2: [[1060, 430, [['b', 0], ['b', 2]]], [4700, 1150, [['b', 1]]]], wyt5_3: [[300, 310, [['c', 1], ['c', 2]]], [4700, 750, [['c', 0], ['c', 3]]]],
+    // 12-22：六层老箱子原来只发出 6 份（s4_chest、s5_chest），剩下 6 份放进前三段；wyt6_2 第一只是老中苑第一只（天元丹丹方由 r957/alchemy.js 补）
+    wyt6_1: [[500, 1900, [['a', 1]]], [4700, 700, [['a', 2], ['a', 3]]]], wyt6_2: [[4700, 1900, [['b', 0]]], [300, 900, [['b', 2]]]], wyt6_3: [[4700, 1100, [['c', 1]]]] };
   const newChests = (name, n) => (NEWCHEST[name] || []).map(([x, y, refs]) => ({ c: x / 64 - .5, r: y / 64 - 1, items: oldLoot(n, refs) })).filter(ch => ch.items.length);
   const gem = n => { try { const id = window.GEARFUSE && GEARFUSE.towerGem && GEARFUSE.towerGem(n, 'chest'); return id && ITEM_DB[id] ? id : null; } catch (e) { return null; } };   // 塔里开箱子有机会带一颗灵晶（r467 的规矩，老图认 wyt_fN，新图在这里补）
   async function openLoot(items, n) { items = items.slice(); const g = gem(n); if (g) items.push([g, 1]);
@@ -153,7 +155,7 @@
       if (six) b._mkP = ['yinwushe_f1', 'yinwushe_f2', 'yinwushe_f3']; else b._mk = 'tw_miaozhu';
       if (six) await say('殷无赦', '跪下。'); await fadeOut(240);
       try { window.R511 && R511.noteTry && R511.noteTry(s.n); } catch (er) {}
-      const pr = startBattle({ title: s.g.name, bg: 'bg_tw' + s.n, enemies: [b], ...R854.tower(s.n), gold: 600 * s.n }); await fadeIn(240); const win = await pr; S.scene = drawMap;
+      const pr = startBattle({ title: s.g.name, bg: 'bg_tw' + s.n, enemies: [b], ...R854.tower(s.n), gold: 600 * s.n, boss: true, flee: false, tower: s.n }); /* 12-22：补上塔首领标记（和一到四层 TOWER.fightBoss 一样），原来漏了，首领奖励按普通精英给、六层自选紫坯不出 */ await fadeIn(240); const win = await pr; S.scene = drawMap;
       if (win !== false) { setF(e.set, ns);
         if (win === true) { R854.clear(s.n); await bossPrize(s.n); try { window.R511 && R511.noteWin && R511.noteWin(s.n); } catch (er) {} } }   // 五、六层入档：塔亮一层、镇妖碑能选下一层、守剑长老发赏、闯塔录、镇妖图卷；「回塔下荒原」由 r472 接着问
       else { partyRevive(.3); backOff(s); toast(LOST, 3000); }
