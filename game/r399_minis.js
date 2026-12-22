@@ -18,7 +18,7 @@
 
   // ---------- 两只头目 ----------
   const LIST = [
-    { id: 'songxiao', mini: true, hidden: true, ep: '盘根', name: '老松魈', type: 'tree', map: 'tj_xiashan', pos: [2292, 812], lv: 10, hp: 2900, atk: 150, def: 12, spd: 9, exp: 520, gold: 300, fabao: null, bg: 'bg_mountain', scale: 1, fxColor: '#8fe07a',
+    { id: 'songxiao', mini: true, hidden: true, ep: '盘根', name: '老松魈', type: 'tree', map: 'tj_xiashan', pos: [2292, 812], lv: 10, hp: 3400, atk: 92, def: 12, spd: 9, exp: 520, gold: 300, fabao: null, bg: 'bg_mountain', scale: 1, fxColor: '#8fe07a',
       where: '天剑山下 · 松风林道 · 石阶下的岔口', tip: '它把根扎进土里，就是要横着抽过来了——那一下防御。抽完它的根会松脱，那是出手的时候。', extra: ['m_wx_mu', 'm_wx_mu', 'm_wx_mu', 'm_wx_mu', 'p_small', 'p_small', 'p_big'],
       wx: 'mu', col: [130, 230, 140], halo: 'treant', mapBody: 200, bpos: [300, 640],
       cond: () => { const f = F(); return !!(f.ch2_depart || f.ch2_forest || f.ch2_roam || f.ch3) && S.hero.lv >= 9; },

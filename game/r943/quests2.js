@@ -296,7 +296,7 @@
       return true;
     }
     if (s === 3) {
-      await cut('子夜，星湖西岸的芦苇丛——当年捡到周砚纸鹤的地方。叶孤星拂过沾满夜气的芦苇叶尖，接了三滴晶莹冰凉的寒露，回到西院叩窗。', '子', { map: 'tj_yj_b', zoom: 1.15, cam: [780, 640], at: [880, 716, 'left'], prep() { const R = R943S; R.glint(652, 700, { up: 50, s: .08 }); R.glint(686, 694, { up: 72, s: .07, ms: 1900 }); R.glint(716, 690, { up: 56, s: .08, ms: 2300 }); }, play: () => R943S.walk(Y, 742, 718, { spd: 70, face: 'left' }) });
+      await cut('子夜，星湖西岸的芦苇丛。叶孤星拂过沾满夜气的芦苇叶尖，接了三滴晶莹冰凉的寒露，回到西院叩窗。', '子', { map: 'tj_yj_b', zoom: 1.15, cam: [780, 640], at: [880, 716, 'left'], prep() { const R = R943S; R.glint(652, 700, { up: 50, s: .08 }); R.glint(686, 694, { up: 72, s: .07, ms: 1900 }); R.glint(716, 690, { up: 56, s: .08, ms: 2300 }); }, play: () => R943S.walk(Y, 742, 718, { spd: 70, face: 'left' }) });
       await R943S.go({ map: 'tj_life_w1', at: [384, 334, 'left'], cast: { 温念: [306, 328, 'right'] }, need: ['moon_a', 'moon_b', 'moon_c'] });
       await lines([
         ['温念', '叶师兄？这么晚了，怎么还过来？'],

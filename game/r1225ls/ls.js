@@ -4,9 +4,9 @@
 //   · 体型照 R931 战斗实拼，整体缩到 0.8（约叶孤星两倍高），脚点 (280,662)：不出画、不压头顶名牌、不挡右边我方和中间菜单。
 //   · 地面 / 半空特效（_fx）是按实拼阵型画的：靠老松魈那头跟着本体缩放，靠我方那头对准真实目标脚下，中间平滑过渡（竖条分段画，不变形人物）。
 //   · 伤害按动作表命中帧结算：叩地惊根 011；盘根缚 018（未防住 → 定身一回合，缠根停在 021，轮到他时松开播 022–032）；松针暴雨 018 前排 / 021 右上 / 024 右下。
-//   · 轮转：叩地惊根 → 盘根缚 → 叩地惊根 → 松针暴雨。没有半血锁血、二阶段和回血。
-//   · 12-23 调强（作者 06:02「老树妖也太好打了」）：盘根缚、松针暴雨加重；放之前屏幕下方先亮招式名（和别的首领同一条提示）；
-//     松针暴雨亮名后会等我方每人都动过一手再落，来得及防御。只改这一只，血和攻在 r399_minis.js。
+//   · 轮转：叩地惊根 → 松针暴雨 → 叩地惊根 → 盘根缚。没有半血锁血、二阶段和回血。
+//   · 12-23 调强（作者 06:02「老树妖也太好打了」）：盘根缚、松针暴雨加重；松针暴雨放之前屏幕下方先亮招式名（和别的首领同一条提示），
+//     等我方每人都动过一手再落，来得及防御。只改这一只，血和攻在 r399_minis.js。
 // 不改原文件：外挂 R370_AI.songxiao / drawUnit / applyDamage / endBattle / startBattle。帧图用到才解码，招式演完放掉（手机内存）。
 (function () {
   const M = window.R931_META;
@@ -16,9 +16,9 @@
   const S0 = .8, FOOT = [280, 662], O = [332, 665];           // 本体缩放 / 战场脚点 / R931 原脚点
   const SLOT = [[930, 615], [1090, 470], [1180, 650]];          // R931 实拼阵型：前排 / 右上 / 右下
   const X1 = 520, X2 = 860;                                     // _fx 从「跟本体」过渡到「对准目标」的区间（R931 坐标）
-  const STAT = Object.assign({ atk: 1.0, bind: 1.5, rain: 2.3 }, window.R1225LS_TUNE || {});
-  // 首领提速（r684）按我方身法加出手、同时把每一下压轻：装备越好它反而越软。这一只每下最少保留 DK，出手次数按 RATIO
-  try { if (window.R684) { const C = R684.CFG; (C.DMGK_MIN = C.DMGK_MIN || {}).songxiao = [STAT.dk || .55]; (C.RATIO_BY = C.RATIO_BY || {}).songxiao = [STAT.ratio || 1.6]; } } catch (e) {}
+  const STAT = Object.assign({ atk: 1.0, bind: 1.5, rain: 5.6 }, window.R1225LS_TUNE || {});
+  // 老树动得慢、打得重：出手约是我方平均每人的七成半（别的首领是 1.6 倍），每一下就不用被提速补偿（r684）压得太轻
+  try { if (window.R684) { const C = R684.CFG; (C.DMGK_MIN = C.DMGK_MIN || {}).songxiao = [STAT.dk || .55]; (C.RATIO_BY = C.RATIO_BY || {}).songxiao = [STAT.ratio || .75]; } } catch (e) {}
   Object.assign(y, { vh: 480, bpos: FOOT.slice() });
   y.tip = '它杖头往地上一顿，就是要打人了。「盘根缚」会从脚下钻出鳞根把人缠住、歇一手——提前防御能挣开。「松针暴雨」一个接一个落到每人头上，血薄的先防御。';
   try { const q = typeof SQ_DEFS !== 'undefined' && SQ_DEFS.find(q => q.id === 'xs_songxiao'); if (q && /打法：/.test(q.desc)) q.desc = q.desc.replace(/打法：[\s\S]*$/, '打法：' + y.tip); } catch (e) {}
@@ -100,7 +100,9 @@
   const heroes = b => (b.heroes || [b.P]).filter(u => u && u.alive);
   const front = b => heroes(b).slice().sort((p, q) => p.x - q.x)[0];   // 前排 = 离老松魈最近的那个（b.P 是当前出手的人，不一定站前排）
   const snd = (n, v = 1) => { try { playSnd(n, v); } catch (e) {} };
-  function hitOne(e, P, mult) { if (!P || !P.alive) return false; let { d, crit } = dmgCalc(e, P, mult, .05); const g = H.guard(P); d = Math.round(d * g); applyDamage(P, d, crit); return g < 1; }
+  // 提速补偿（r684）按我方身法变：身法慢的队伍（没穿鞋）挨的是全额，快的打折 → 换算成固定 KEEP 折，穿什么都公平
+  const even = e => { try { const k = window.R684 && !R684.OFF && e._r684 && e._r684.k; return k ? (STAT.keep || .7) / Math.max(STAT.dk || .55, Math.min(1, R684.CFG.DPS / k)) : 1; } catch (er) { return 1; } };
+  function hitOne(e, P, mult, cr = .05) { if (!P || !P.alive) return false; let { d, crit } = dmgCalc(e, P, mult, cr); const g = H.guard(P); d = Math.max(1, Math.round(d * g * even(e))); applyDamage(P, d, crit); return g < 1; }
   async function atk(e, b) {   // 叩地惊根：006–007 举杖，009 落杖，011 命中
     const P = front(b); if (!P) return false; await prep('atk');
     await play(e, 'atk', { tgt: P, off: () => offTo(P), ev: {
@@ -134,11 +136,11 @@
     const f0 = front(b), rest = hs.filter(u => u !== f0).sort((a, c) => a.y - c.y), slot = [f0, rest[0] || null, rest[1] || null];
     if (rest.length === 1 && rest[0].y > f0.y + 10) { slot[1] = null; slot[2] = rest[0]; }
     const used = slot.map((u, si) => u ? offTo(u, si) : null).filter(Boolean), off = used.reduce((a, v) => [a[0] + v[0] / used.length, a[1] + v[1] / used.length], [0, 0]);
-    const strike = si => { const P = slot[si]; if (!P || !P.alive) return; b._aoe = 1; try { hitOne(e, P, STAT.rain); } finally { b._aoe = 0; } snd('sfx_hit_heavy', .7); S.shake = 9; };
+    const strike = si => { const P = slot[si]; if (!P || !P.alive) return; b._aoe = 1; try { hitOne(e, P, STAT.rain, 0); } finally { b._aoe = 0; } snd('sfx_hit_heavy', .7); S.shake = 9; };
     await play(e, 'rain', { off: () => off, ev: { 13: () => snd('sfx_wind', .9), 18: () => strike(0), 21: () => strike(1), 24: () => strike(2) } });
     drop('rain'); drop('rain_fx'); return true;
   }
-  const ROT = [atk, bind, atk, rain];
+  const ROT = [atk, rain, atk, bind];   // 12-23：暴雨提到第二手——原来放最后，手快的不等它下来就打完了
   R370_AI.songxiao = async (e, b) => {
     if (!e._ls1225) return false;
     const n = e._lsN = (e._lsN || 0) + 1;
@@ -150,11 +152,14 @@
     try { return await act(e, b); } catch (er) { console.warn('R1225 ai', er); e._lsA = null; return true; }
     finally { try { if (battle === b && e.alive) tell(e, ROT[n % ROT.length]); } catch (er) {} }
   };
-  // 下一手是重招：先把招式名亮在屏幕下方（走首领公共的 _charge 提示）
+  // 下一手是松针暴雨（最重、打全队）：先把招式名亮在屏幕下方（走首领公共的 _charge 提示），等我方每人都动过一手再落。
+  // 盘根缚不亮名：一轮里两招都要防，出手被防御占掉一半，对打测下来会防御的反而更容易输
   function tell(e, nx) {
-    if (nx !== bind && nx !== rain) return;
-    e._lsTell = 1; e._charge = nx === bind ? '「盘根缚」，防御！' : '「松针暴雨」，防御！';
-    if (nx === rain) { e.gauge = Math.min(e.gauge || 0, 0); const R = e._r684; if (R) R.xg = Math.min(R.xg || 0, -100 * Math.max(0, (R.k || 1) - 1)); }   // 等我方每人都动过一手再落
+    if (nx !== rain) return;
+    e._lsTell = 1; e._charge = '「松针暴雨」，防御！';
+    // 按每个人还差多少行动条算（刚被缠住的也算上），最慢的那个动得到就落，不多等
+    const T = Math.max(...heroes(battle).map(u => (100 - Math.min(100, u.gauge || 0)) / Math.max(1, u.spd || 1))) * 1.12, R = e._r684;
+    e.gauge = Math.min(e.gauge || 0, 100 - T * (e.spd || 9)); if (R) R.xg = Math.min(R.xg || 0, 99 - T * (e.spd || 9) * Math.max(0, (R.k || 1) - 1));
   }
 
   // ---------- 受击 / 倒下 ----------

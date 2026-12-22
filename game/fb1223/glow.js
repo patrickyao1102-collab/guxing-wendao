@@ -19,20 +19,23 @@
   // ---------- 一处都没有的户外图：补几处 ----------
   const SKIP = /^(wyt|tj_life_(yard|garden|hall|e|w)|qy_(shelter|defense)|m_nw_temple|xt_dyeyard|ml_|r6\d\d_)/, NO = /wall|lamp|lantern|pillar|column|post|rail|door|window|strip|border|canopy|screen|banner|flag|gate|house|hall|store|stall|seat|stool|tent|lion|wolf|statue|robe|chain|crystal|shard|core|castle|台|栏|亭|旗|灯|塔|门|墙|弟子|仙鹤|星旋|灵草|灵晶|草光|箱|碑|柱|阶|口|虎|龙|雀|武|剑/i;
   const KIND = [['tree', /tree|pine|birch|maple|camphor|osmanthus|scholar|cypress|willow|ginkgo|redwood|rowan|albizia|magnolia|plum|peach|bamboo|fir\b|松|竹|柏|杨|梅|银杏|桃/i], ['rock', /rock|boulder|stump|mushroom|cliff|logs?\b|woodpile|firewood|junk|岩|石|峰/i], ['bush', /shrub|bush|fern|grass|reed|hedge|bloom|flower|weeds|scrub|orchid|iris|herbs|草|花|蕨|灌|茅/i]];
+  // 这三张图的草木没有名字，照画面量的位置（整图坐标：脚底 x, y, 宽, 高, 种类）；走不到跟前的下面会自己去掉
+  const HAND = { tj_yj_b: [[1141, 498, 150, 130, 'tree'], [1383, 769, 150, 100, 'bush'], [1121, 925, 130, 90, 'bush']], tj_yj_c: [[2203, 495, 180, 90, 'bush'], [2303, 737, 150, 120, 'tree']] };
   const hash = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   function more() {
     const m = world.mapName, M = TMAPS[m], T = world.map && world.map.T; if (!M || !T || M._fb1more || M.indoor || SKIP.test(m) || !world.player) return;
     const old = R426.SP[m]; if (!old) return; if (old.some(p => !p.hidden)) { M._fb1more = 1; return; }
     let src = (T.objs || []).filter(o => !o.flat && o.w > 34 && o.h > 34 && o.w < 520 && o.h < 520).map(o => { const n = [o.n, o.name, o.id, o.img_id, o.img].filter(q => typeof q === 'string').join(' '); const k = NO.test(n) ? null : (KIND.find(q => q[1].test(n)) || [])[0]; return k && { x: o.x + o.w / 2, y: o.sy != null && o.sy > o.y ? o.sy : o.y + o.h, w: o.w, h: o.h, kind: k, key: n + Math.round(o.x) }; }).filter(Boolean);
     if (m === 'tj_life_court' && window.R986 && R986.PL) src = R986.PL.map(p => ({ x: p.x + p.w / 2, y: p.y + p.h - 14, w: p.w, h: p.h, kind: 'tree', key: 'pl' + p.x }));
-    if (src.length < 2) { if ((M._fb1try = (M._fb1try || 0) + 1) > 6) M._fb1more = 1; return; }   // 素材包还没到，过一会再来
+    if (HAND[m]) src = HAND[m].map(([x, y, w, h, kind]) => ({ x, y, w, h, kind, key: 'h' + x }));
+    if (src.length < (HAND[m] ? 1 : 2)) { if ((M._fb1try = (M._fb1try || 0) + 1) > 6) M._fb1more = 1; return; }   // 素材包还没到，过一会再来
     M._fb1more = 1;
     // 从叶孤星脚下走得到的格子
     const cs = T.cs || CS, seen = new Set(), q = [cellOf(world.player.x, world.player.y)], id = (c, r) => r * 4096 + c; seen.add(id(...q[0]));
     for (let i = 0; i < q.length && i < 160000; i++) { const [c, r] = q[i]; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = id(c + a, r + b); if (!seen.has(k) && walkable(T, c + a, r + b)) { seen.add(k); q.push([c + a, r + b]); } } }
-    const reach = (x, y) => { for (let dy = 12; dy <= 84; dy += 12) for (let dx = -36; dx <= 36; dx += 18) if (seen.has(id(Math.floor((x + dx) / cs), Math.floor((y + dy) / cs)))) return true; return false; };
+    const reach = (x, y) => { for (let dy = HAND[m] ? -96 : 12; dy <= 84; dy += 12) for (let dx = -36; dx <= 36; dx += 18) if (seen.has(id(Math.floor((x + dx) / cs), Math.floor((y + dy) / cs)))) return true; return false; };
     const av = []; for (const a of world.actors || []) if (a.npc && !a.npc.r426) av.push([a.x, a.y, 130]); for (const c of world.chests || []) av.push([(c.c + .5) * 64, (c.r + 1) * 64, 150]);
-    for (const e of [].concat(M.exits || [], M.doors || [], T.doors || [])) { const p = e.spotAt || (e.x != null && e.w != null ? [(e.x + e.w / 2) * cs, (e.y + (e.h || 1) / 2) * cs] : null); if (p) av.push([p[0], p[1], 190]); }
+    for (const e of [].concat(M.exits || [], M.doors || [], T.doors || [])) { const p = e.spotAt || (e.x != null && e.w != null ? [(e.x + e.w / 2) * cs, (e.y + (e.h || 1) / 2) * cs] : null); if (p) av.push([p[0], p[1], HAND[m] ? 130 : 190]); }
     const cand = src.filter(o => o.x > 60 && o.y > 120 && o.x < T.mw - 60 && o.y < T.mh - 20 && reach(o.x, o.y) && !av.some(v => Math.hypot(v[0] - o.x, v[1] - o.y) < v[2])).sort((a, b) => hash(m + a.key) - hash(m + b.key));
     const n = Math.max(3, Math.min(8, Math.round(T.mw * T.mh / 1600000))), out = []; for (const o of cand) { if (out.length >= n) break; if (out.some(p => Math.hypot(p.x - o.x, p.y - o.y) < 340)) continue; o.i = old.length + out.length; delete o.key; out.push(o); }
     M.npcs = M.npcs || [];

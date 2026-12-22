@@ -24,8 +24,12 @@
   // 12-23 作者 06:02：「梦傀首领、梦仆首领太菜了，属性是不是没改」——确实没改：R855 把一层小怪重算过（攻 158～211），
   //   这两只还是照最早的梦傀（血 620、攻 42）乘出来的，攻只有 74 / 78。这一场单独定数，只管「花海迎客」这一次；
   //   绛蘅召的首领、内苑的精英梦傀首走别处，不受影响。
-  const TWIN = Object.assign({ meng_kui_shou: { hp: 2700, atk: 148, def: 24, spd: 17 }, meng_pu_shou: { hp: 2500, atk: 154, def: 20, spd: 18 } }, window.R1219TW_TUNE || {});
-  const foes = () => ['meng_kui_shou', 'meng_pu_shou'].map(k => { const e = R474NY.make(k), t = TWIN[k]; e.hp = e.maxhp = t.hp; e.atk = t.atk; e.def = t.def; e.spd = t.spd; return e; });
+  //   big = 蓄力那一招（千丝坠 / 万丝牵魂）比平常一下重几倍：以前蓄半天和平砍一样重，防不防都无所谓，现在不防就要吃大亏。
+  const TWIN = Object.assign({ meng_kui_shou: { hp: 2350, atk: 72, def: 18, spd: 11, big: 5.3 }, meng_pu_shou: { hp: 2250, atk: 76, def: 16, spd: 12, big: 5 } }, window.R1219TW_TUNE || {});
+  if (typeof dmgCalc === 'function') dmgCalc = (o => function (a, t, m = 1, ...z) { try { if (a && a._tw1big && typeof battle !== 'undefined' && battle && battle._aoe) { m *= a._tw1big; z[0] = 0; } } catch (e) {} return o.call(this, a, t, m, ...z); })(dmgCalc);   // 大招不出会心，免得一下打死人
+  const foes = () => ['meng_kui_shou', 'meng_pu_shou'].map(k => { const e = R474NY.make(k), t = TWIN[k]; e.hp = e.maxhp = t.hp; e.atk = t.atk; e.def = t.def; e.spd = t.spd; e._tw1big = t.big; e._nyN = k === 'meng_kui_shou' ? 0 : 1; return e; });   // _nyN：梦傀首一上来就蓄，梦仆首晚两手再蓄——两招错开落，防一次挡一次
+  // 摆好防御等大招时，另一只的平常一下不把防御打掉（只在这一场）：不然两只一起上，防了也白防
+  try { const H = window.R370_H, g0 = H && H.guard; if (g0) H.guard = function (P) { const b = typeof battle !== 'undefined' ? battle : null, held = !!(b && !b._aoe && P && P.buffs && P.buffs.def && (b.enemies || []).some(e => e.alive && e._tw1big && e._charge)); const r = g0.apply(this, arguments); if (held) P.buffs.def = 1; return r; }; } catch (e) {}
   const EXP = 1200, GOLD = 300;
   // 输了不丢东西：这一场吃掉的药、丹药次数都还回来
   const keep = () => ({ p: S.hero.potions, bag: { ...(S.hero.bag || {}) }, buf: S.flags.al957 && S.flags.al957.buf ? { ...S.flags.al957.buf } : null });

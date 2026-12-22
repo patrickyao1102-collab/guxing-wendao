@@ -53,11 +53,11 @@
 
   // ---------- 丹药（新的三种是「战前服」：接下来三场战斗有效）----------
   const PILL_NEW = {
-    p_dinghun: { name: '定魂安魄丹', cat: '丹药', price: 0, sell: 60, buf: 'ding', desc: '彼岸花蕊作君炼成的安神丹。服下后，接下来三场战斗全队心神安定：不会被「入梦」之类的招式睡过去、定住。（在行囊里点「使用」）' },
-    p_chiyang: { name: '赤阳丹', cat: '丹药', price: 0, sell: 50, buf: 'atk', desc: '入口像吞了一团火。服下后，接下来三场战斗全队攻击 +12%。（在行囊里点「使用」）' },
-    p_xuangui: { name: '玄龟丹', cat: '丹药', price: 0, sell: 50, buf: 'def', desc: '丹身沉甸甸的，龟甲纹一圈圈。服下后，接下来三场战斗全队防御 +15%。（在行囊里点「使用」）' } };
+    p_dinghun: { name: '定魂安魄丹', cat: '丹药', price: 0, sell: 60, buf: 'ding', desc: '彼岸花蕊作君炼成的安神丹。服下后，接下来三场战斗全队心神安定：不会被「入梦」之类的招式睡过去、定住。（在乾坤袋里点「使用」）' },
+    p_chiyang: { name: '赤阳丹', cat: '丹药', price: 0, sell: 50, buf: 'atk', desc: '入口像吞了一团火。服下后，接下来三场战斗全队攻击 +12%。（在乾坤袋里点「使用」）' },
+    p_xuangui: { name: '玄龟丹', cat: '丹药', price: 0, sell: 50, buf: 'def', desc: '丹身沉甸甸的，龟甲纹一圈圈。服下后，接下来三场战斗全队防御 +15%。（在乾坤袋里点「使用」）' } };
   // R960 新丹（都是「战前服」：在行囊里点「使用」，接下来几场战斗有效；同一种再服一颗是重新算起，不叠加）
-  const USE = '（在行囊里点「使用」）';
+  const USE = '（在乾坤袋里点「使用」）';
   Object.assign(PILL_NEW, {
     p957_peiyuan: { name: '培元丹', cat: '丹药', price: 0, sell: 60, buf: 'hp', desc: '松髓作君，血竭为引，固本培元。服下后，接下来三场战斗全队气血上限 +15%。' + USE },
     p957_jifeng: { name: '疾风丹', cat: '丹药', price: 0, sell: 60, buf: 'spd', desc: '萤火草两味作君，服下浑身轻得像要飘起来。接下来三场战斗全队速度 +15%。' + USE },
@@ -114,7 +114,7 @@
     f957_bingxin: ['冰心护体丹', 0, '天山雪莲作君，银霜草两味作臣，引子用水。'],
     f957_tianyuan: ['天元丹', 0, '幽冥兰、石钟乳、丹砂、龙涎四味同炉，引子用金。'],
     f957_jiuzhuan: ['九转还魂丹', 0, '千年灵芝、九叶玄参、龙涎、彼岸花心，引子用土。焚羽丹房炉底压了八百年的方子，一炉只成一颗。'] };
-  for (const [k, [n, price, d]] of Object.entries(FANG_NEW)) if (!ITEM_DB[k]) ITEM_DB[k] = { name: '丹方·' + n, cat: '丹方', price, sell: 0, desc: d + '学会炼丹以后，在行囊里点「使用」参悟。' };
+  for (const [k, [n, price, d]] of Object.entries(FANG_NEW)) if (!ITEM_DB[k]) ITEM_DB[k] = { name: '丹方·' + n, cat: '丹方', price, sell: 0, desc: d + '学会炼丹以后，在乾坤袋里点「使用」参悟。' };
   ITEM_DB.bk957_xinjing = ITEM_DB.bk957_xinjing || { name: '《' + XJ + '》', cat: '秘传', price: 0, sell: 0, desc: '丹霞堂一脉的炼丹心经。学会以后，阿焰家院子里的三足铜丹炉随你用。' };
   const RB = id => RECIPES.find(r => r.id === id), RF = fang => RECIPES.find(r => r.fang === fang);
   const known = r => !!A().known[r.id];
@@ -125,7 +125,6 @@
 
   // ---------- 剧情：东厢朝南了结后，丹霞堂掌柜传心经（台词占位，等 Gemini）----------
   async function scene() { const a = A(), east = F().dx_end === 'east';
-    await say('', '【剧情占位 · 等 Gemini 写】东厢朝南了结之后，阿焰' + (east ? '和阿澈' : '') + '在丹霞堂传你《' + XJ + '》。');
     a.learned = 1; a.known.huiling = 1; if (east) a.known.tongxin = 1;
     const show = [{ icon: 'item:bk957_xinjing', id: 'bk957_xinjing', name: ITEM_DB.bk957_xinjing.name, count: '已学会', desc: ITEM_DB.bk957_xinjing.desc },
       { icon: 'item:f957_huiling', id: 'f957_huiling', name: ITEM_DB.f957_huiling.name, count: '已参悟', desc: ITEM_DB.f957_huiling.desc }];
@@ -134,7 +133,7 @@
     show.push({ icon: 'item:h957_hanquan', id: 'h957_hanquan', name: '五味常用药材', count: '各×3', desc: '青灵叶、赤阳花、寒泉苔、金线莲、黄精。' });
     try { playSnd('jingle_win'); } catch (e) {}
     if (window.itemGet) await itemGet(show, '学会炼丹 · 《' + XJ + '》');
-    const got = autoLearn(); if (got.length) toastT('行囊里的丹方也参悟了：' + got.join('、'), 3600);
+    const got = autoLearn(); if (got.length) toastT('乾坤袋里的丹方也参悟了：' + got.join('、'), 3600);
     toastT('以后去阿焰家院子里的三足铜丹炉炼丹（丹霞堂右边那个院门）', 4200); }
   const hookTalk = (mid, name, fn, hidden) => { const M = TMAPS[mid], n = M && (M.npcs || []).find(n => n.name === name && (hidden ? true : !n.hidden)); if (!n) { console.warn('R957：找不到', mid, name); return; }
     const orig = n.talk; n.talk = async function () { let done = false; try { done = await fn(n); } catch (e) { console.warn('R957', e); } if (done) return true; if (typeof orig === 'function') return orig.apply(this, arguments); }; };
@@ -256,7 +255,7 @@
         T(can ? '药材齐了' : '缺药', c.x + c.w - 14, c.y + 20, 14, can ? C.green : C.red, KAI(), 600, 'right');
         T('引子 · ' + WXN[r.yin] + '　　有 ' + cnt(r.pill) + ' 颗', c.x + 64, c.y + 42, 14, C.sub, KAI(), 500); }
       else { ctx.save(); ctx.globalAlpha *= .5; itemIcon(r.fang, c.x + 32, c.y + c.h / 2, 21); ctx.restore(); T('？？？', c.x + 64, c.y + 20, 19, C.dim, KAI(), 700);
-        ctx.font = `500 13px ${KAI()}`; T(R386_KIT.fit(cnt(r.fang) ? '行囊里有，点「使用」参悟' : r.src, c.w - 74), c.x + 64, c.y + 42, 13, C.sub, KAI(), 500); } }); }
+        ctx.font = `500 13px ${KAI()}`; T(R386_KIT.fit(cnt(r.fang) ? '乾坤袋里有，点「使用」参悟' : r.src, c.w - 74), c.x + 64, c.y + 42, 13, C.sub, KAI(), 500); } }); }
   function drawBoard(now) { const r = RB(U.rid);
     if (U.phase === 'result' && U.res) { drawResult(now); return; }
     try { if (art.complete && art.naturalWidth) ctx.drawImage(art, CX - BD / 2, CY - BD / 2, BD, BD); } catch (e) {}
@@ -336,7 +335,7 @@
   try { cv.addEventListener('pointerdown', e => { if (!U.open) return; e.stopImmediatePropagation(); e.preventDefault(); U.taps.push(R386_KIT.hit ? R386_KIT.hit.snap(toLogical(e)) : toLogical(e)); try { input.tapped = null; } catch (e2) {} }, true); } catch (e) {}
   async function open() { if (U.open || (typeof battle !== 'undefined' && battle)) return; kitLoad(); artLoad();
     const got = autoLearn(); const lock0 = world.locked, hud0 = S.hud; S.hud = false; world.locked = true; world.path = null; if (world.player) world.player.moving = false;
-    Object.assign(U, { open: true, taps: [], phase: 'board', fire: null, res: null, pick: null, say: got.length ? '参悟了行囊里的丹方：' + got.join('、') : '', t0: performance.now(), slots: Array(7).fill(null) });
+    Object.assign(U, { open: true, taps: [], phase: 'board', fire: null, res: null, pick: null, say: got.length ? '参悟了乾坤袋里的丹方：' + got.join('、') : '', t0: performance.now(), slots: Array(7).fill(null) });
     if (!U.rid) U.rid = (RECIPES.find(known) || RECIPES[0]).id; U.lp = Math.floor(RECIPES.findIndex(r => r.id === U.rid) / LPER); snd('ui_open');
     try { for (;;) { await nextFrame(); const tp = U.taps.shift(); if (!tp || !kitReady()) continue; if (inR(tp, CLOSE) && U.phase !== 'fire') break; tap(tp); } }
     finally { U.open = false; world.locked = lock0; S.hud = hud0; try { input.tapped = null; } catch (e) {} snd('ui_click'); } }
