@@ -14439,7 +14439,7 @@ function perform(P){if(session)return Promise.reject(new Error('日月轮转正�
   window.LC_COST = { mob: COST_MOB, boss: COST_BOSS };
   const inParty = () => (S.party || []).filter(k => PARTY_DB[k]);
   function lineup() {
-    const pt = inParty();
+    const pt = inParty(); if (!pt.length) return [];   // 12-23：剧情里队友暂时离队时别把出战名单清空，不然归队以后开打只剩叶孤星
     if (!Array.isArray(S.lineup)) S.lineup = pt.slice(0, 2);
     S.lineup = S.lineup.filter((k, i, a) => pt.includes(k) && a.indexOf(k) === i).slice(0, 2);
     return S.lineup;
@@ -17228,7 +17228,7 @@ window.MarketEffects = (() => {
 <script src="r711_cam.js?v=1"></script>
 <script src="r719_wide.js?v=1"></script><script src="r722_tide.js?v=2"></script>
 <script src="r704_wbg.js?v=5&r846=5"></script>
-<script src="r705_ch9.js?v=8103&r850=1&fix1222=1"></script><script src="r720_towerstage.js?v=2&r850=1&fix1222e=1"></script><script src="r727_towerload.js?v=1"></script>
+<script src="r705_ch9.js?v=8103&r850=1&fix1222=1"></script><script src="r720_towerstage.js?v=2&r850=1&fix1222e=1"></script><script src="r727_towerload.js?v=2"></script>
 <script src="r718_funiu/maps.js?v=1&r850fix=1"></script><script src="r718_funiu.js?v=1&r846=5&fix1222d=2"></script>
 <script src="r712_bossring.js?v=2&r849=11"></script><script src="r716_jiyue1.js?v=1"></script>
 <script src="r731_twmob6.js?v=1"></script><script src="r731_ywsp2wx.js?v=4"></script>

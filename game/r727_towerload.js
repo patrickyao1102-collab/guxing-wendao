@@ -8,17 +8,17 @@
 (function () {
   if (window.R727) return;
   const V = '?v=1';
-  const FLOOR = { 6: 'r727/f6.webp' };
+  const FLOOR = { 1: 'r478/illu/wyt_f1.webp', 2: 'r478/illu/wyt_f2.webp', 3: 'r478/illu/wyt_f3.webp', 4: 'r478/illu/wyt_f4.webp', 5: 'r478/illu/wyt_f5.webp', 6: 'r727/f6.webp' };   // 12-23：一到五层的插画早就画好了，只是新房间（wyt2_4 这些）没接上，换层还在放通用图
   const BOSS = {
     wyt6_5: { name: '幽冥帝君 · 殷无赦', src: () => window.R727_YWS === 'astra' ? 'r727/boss_yws_astra.webp' : 'r727/boss_yws.webp',
       lore: '八百年前，殷国覆灭，太子殷无赦带着半枚玉玺逃出城，又杀回来复了国。登基第一道诏，他把满城百姓编进军籍，连孩童腕上也系上了兵牌。孤城终究再破，他却划去降书上自己的名字，回殿端坐，不肯散朝。如今那座宫殿困在塔中，满朝文武没有一个敢退，随他一跪，就是八百年。' } };
-  const floorOf = m => { const r = /^wyt(\d)_/.exec(m || ''); return r ? +r[1] : 0; };
+  const floorOf = m => { const r = /^wyt_?f?(\d)/.exec(m || ''); return r ? +r[1] : 0; };
 
   const ART = {};
   function art(src, key) { let a = ART[src]; if (!a) { a = ART[src] = { im: new Image(), ok: false, swap: 1, need: 1, min: 0, key, col: '#FFF2D5', use() {} };
       a.im.onload = () => { a.ok = true; }; a.im.onerror = () => { a.bad = true; }; a.im.decoding = 'async'; a.im.src = src + V; } return a; }
   // 进塔就把这几张在后台下好
-  function preload() { for (const f in FLOOR) art(FLOOR[f], 'r727_f' + f); for (const m in BOSS) art(BOSS[m].src(), 'r727_' + m); }
+  function preload(n) { for (const f of [n, n + 1]) if (FLOOR[f]) art(FLOOR[f], 'r727_f' + f); if (n >= 5) for (const m in BOSS) art(BOSS[m].src(), 'r727_' + m); }
 
   let base = null, last = null, bossOn = null;
   function pick(to, from) {
@@ -38,7 +38,7 @@
       if (arguments.length < 2) { if (last && last.to === to) return last.a; let a = null; try { a = base(to); } catch (e) {} return a; }
       bossOn = null; let a = null; try { a = pick(to, from); } catch (e) { a = null; }
       if (!a) { try { a = base(to, from); } catch (e) { a = null; } }
-      last = { to, a }; if (floorOf(to)) preload(); return a; };
+      last = { to, a }; if (floorOf(to)) preload(floorOf(to)); return a; };
     f.__r656 = 1; f.__r727 = 1; window.LOADING_MAP_ART = f; return true; }
   if (!wrap()) { let n = 0; const iv = setInterval(() => { if (wrap() || ++n > 150) clearInterval(iv); }, 200); }
 
