@@ -49,6 +49,8 @@
     }
   }
   function slot(id, cx, cy, side) {
+    // R1240：装备外框换成 Codex 的乌木托盘（绿蓝紫红金），铺子、剑炉、合成、战利品、详情一处改全跟着换；没载到仍用旧框
+    if (window.R1240MAT?.slot?.(id, cx, cy, side)) return;
     draw(id, cx - side/2, cy - side/2, side, side);
   }
   function detail(id, x, y, w, h) {
@@ -60,7 +62,7 @@
     if (r >= 11 && (ITEM_DB[id]?.slot || grade(id) === 6)) slot(id, x, y, r * 2.24);
     return icon.apply(this, arguments);
   };
-  window.R827 = {slot, detail, grade};
+  window.R827 = {slot, detail, grade, draw};
   if (window.GEAR_GLOW) GEAR_GLOW.box = (phase, x, y, w, h, id) => {
     if (phase === 1) detail(id, x, y, w, h);
   };

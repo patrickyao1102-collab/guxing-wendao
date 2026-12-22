@@ -170,8 +170,8 @@ if(K){
     }catch(e){console.warn('R1220 tap67',e);}
     return t0.apply(this,arguments);};
 }
-// +6/+7 只记等级，不再加主属性（主属性的强化加成到 +5 为止），+7 激活天赋
-function setLv(id,l){const R=(H().refine=H().refine||{});R[id]=l;try{G.heroSync();}catch(e){}}
+// 作者 12-23：+6/+7 也加主属性（17%、19%，见 equip_plus）。先把老存档补齐，再按正常强化记等级、补身上的差额
+function setLv(id,l){try{REFINE_WRAP.migrate67(H());}catch(e){}CR.setRefine(id,l,true);try{G.heroSync();}catch(e){}}
 
 // ---------- 五、战斗：先机（每次出手后 20% 再出手一次，之后 3 回合不再触发）/ 流云护体 / 昼夜同辉 / 废物属性 ----------
 const whoKey=u=>u&&u.side==='hero'?(u.ally||'hero'):null;

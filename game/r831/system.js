@@ -102,6 +102,7 @@ function loadRefine(h){
     if(S.flags?.r499?.orig)delete S.flags.r499.orig.ly;
     R844.migrate(h);
     if(S.flags?.gf467&&!h.refined841)REFINE_WRAP.migrate841(h);
+    REFINE_WRAP.migrate67?.(h);
     G.heroSync();
   });
 }

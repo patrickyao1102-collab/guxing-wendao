@@ -122,6 +122,7 @@ function itemCaption(id,label,x,y,size,col,width){
 }
 function stage(m,mi,fx){
  text(['人物','装备','乾坤袋'][m.tab]||'人物',66,96,m.tab===2?24:32,ink,'left',m.tab===2?64:75,brush); // R1219小修 B1：乾坤袋页写「乾坤袋」
+ if(m.tab===2&&MP()){MP().show(m,MA);return}
  { const lvT=(mi.lv||1)+' 级 · '+(mi.realm||realmOf(mi.lv||1));C.save();C.font='600 20px '+kai;const lw=Math.min(300,C.measureText(lvT).width);C.font='400 30px '+brush;const nw=Math.min(150,C.measureText(mi.name).width);C.restore();
    const x0=307-(nw+18+lw)/2;text(mi.name,x0,662,30,ink,'left',150,brush);text(lvT,x0+nw+18,663,20,gold,'left',300) } // R1219 物品详情点击：名字和等级挪到左栏底部（顶上让给换人按钮）
  if(m.who===R.LC)R.book.orbs(R.sum()); // R1219小修 E9：双珠画在立绘背后，不再挡脸和胸口
@@ -393,20 +394,26 @@ const bagCell=i=>[648+i%9*66,187+Math.floor(i/9)*61]; // R1219小修 B4：行距
 const originalUse=useBtn;
 useBtn=function(L){
  const r=originalUse.apply(this,arguments);
- return r&&S.menu?.tab===2?useArea:r
+ return r&&S.menu?.tab===2?(MP()?local(236,652,140,40):useArea):r
 };
 const contents=m=>bagIds().filter(id=>category(id)===m.bagCat);
 function locate(id){
  const m=S.menu,k=category(id);
  if(m.bagCat!==k)return arr(bagTab(k));
+ if(MP()){MP().find(m,contents(m),id);const c=MP().cells(m,contents(m)).find(x=>x.id===id);if(c)return arr(local(...c.r))}
  const i=contents(m).indexOf(id);
  return arr(local(Math.floor(i/45)>m.bagPage?1033:855,600,83,40))
 }
+// R1240 · 乾坤袋整页（左展台 + 右边大托盘），画法在 r1240mat/mat.js；没载到就走下面老的小格子
+const MP=()=>window.R1240MAT,MA={C,text,center,btn,hot,action,rule,box,icon,image,art,K8,gold,ink,soft,line,brush,kai,color,name,rank,
+ canWear:id=>canWear(S.menu.who,id),wear:id=>{wear(S.menu,id,false);S.menu.sel=null},tip:id=>GEAR_TIP.open(id,{book833:true,cmp:eq()[ITEM_DB[id].slot]||null,who:memberInfo(S.menu.who).name,btns:[{label:'关闭'}]}),
+ inlay:id=>{const m=S.menu;turn(m,1);startInlay(m,id)},who:()=>memberInfo(S.menu.who).name,canUse:()=>!!originalUse(menuLayout()),use:id=>{if(itemCount(id))useItemOn(id,S.menu.who)}};
 function bag(m,mi){
  if(!cats[m.bagCat])m.bagCat='gear';
  const all=contents(m);
- heading('乾坤袋',cats[m.bagCat]+' · '+all.length+' 种');
- categories(Object.entries(cats),m.bagCat,k=>{m.bagCat=k;m.bagPage=0;m.sel=null});
+ heading('乾坤袋',cats[m.bagCat]+' · '+all.length+(m.bagCat==='gear'?' 件':' 种'));
+ categories(Object.entries(cats),m.bagCat,k=>{m.bagCat=k;m.bagPage=0;m.sel=null;m.matInit=0;m.matPart=''});
+ if(MP())return MP().page(m,all,MA);
  const start=pager(m,'bagPage',all.length,45,600,855);
  for(let i=0;i<45;i++){
   const [x,y]=bagCell(i),id=all[start+i],sel=id&&id===m.sel;
@@ -437,6 +444,7 @@ const oldCells=bagCells;
 bagCells=function(){
  const m=S.menu;
  if(m?.tab!==2)return oldCells.apply(this,arguments);
+ if(MP())return MP().cells(m,contents(m)).map(c=>({id:c.id,...local(...c.r)}));
  const start=(m.bagPage||0)*45;
  return contents(m).slice(start,start+45).map((id,i)=>({id,...local(...bagCell(i),56,55)}))
 };

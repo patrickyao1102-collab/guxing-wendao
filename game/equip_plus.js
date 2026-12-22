@@ -15,9 +15,10 @@
   const BASE = {};
   // R841 每级独立取整，预览、穿戴和降级都从同一个底数重算。
   const steps = Object.freeze([6, 8, 13, 14, 15]);
+  const ALL = Object.freeze([...steps, 17, 19]);   // 作者 12-23：+6、+7（仙器、套装）也加主属性，顺着前五级往上走
   function refineBonus(v, lv) {
     let total = 0;
-    for (let i = 1; i <= Math.min(MAXLV, lv); i++) total += Math.max(1, Math.round(v * steps[i - 1] / 100));
+    for (let i = 1; i <= Math.min(ALL.length, lv); i++) total += Math.max(1, Math.round(v * ALL[i - 1] / 100));
     return total;
   }
   // 进阶加在底数上，按当前存档读取。旧珠余韵仍在强化之后计算。
@@ -89,6 +90,12 @@
     h.refined841 = 1;
     if (h.hp > h.maxhp) h.hp = h.maxhp;
     if (h.mp > h.maxmp) h.mp = h.maxmp;
+  };
+  // 12-23 以前炼到 +6 / +7 的，主属性没加；身上正穿着的补一次差额（没穿的，穿上那一刻自然足额加）
+  wrapAll.migrate67 = function (h) {
+    if (!h || h.refine67) return; if (h !== S.hero) return; h.refine67 = 1; if (!h.equip || !h.refine) return;
+    for (const id of Object.values(h.equip)) { const it = ITEM_DB[id], lv = h.refine[id]; if (!it || it.bound818 || !(lv > 5)) continue;
+      const now = {}; for (const k of KEYS) now[k] = it[k] || 0; h.refine[id] = 5; try { for (const k of KEYS) if (k !== 'baseHeal') h[k] = (h[k] || 0) + now[k] - (it[k] || 0); } finally { h.refine[id] = lv; } }
   };
   wrapAll.raw844 = id => Object.assign({},BASE[id]);
   wrapAll.steps = steps;

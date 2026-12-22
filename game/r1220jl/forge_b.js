@@ -150,7 +150,8 @@ if(T_REF>=0){
       else tx('已满 +7',1068,272,30,'#f2c27a','center',BR(),null,400);
       hline(930,1206,306,.4);
       tx('等级',948,346,21,SUB,'left',KAI(),null,600);tx('+'+l,1110,346,26,INK,'right',NUM(),null,700);if(l<7){tx('»',1140,346,24,GOLD,'center',KAI(),null,700);tx('+'+(l+1),1200,346,26,GREEN,'right',NUM(),null,700);}
-      let y=392;const pt=XA.p5Text&&XA.p5Text(sel);if(pt){tx(pt,1068,y,16,GREEN,'center',KAI(),280,600);y+=28;}
+      let y=392;{const nx=l<cap?K.peekNext(sel,l):null,it=ITEM_DB[sel];let n=0;for(const k of K.KEYS.concat('baseHeal')){const v=it[k];if(!v||v<=0||n>=2)continue;n++;tx(K.STAT_NAME[k],948,y-6,21,SUB,'left',KAI(),null,600);tx(String(v),nx?1110:1200,y-6,24,INK,'right',NUM(),null,700);if(nx){tx('»',1140,y-6,24,GOLD,'center',KAI(),null,700);tx(String(nx[k]),1200,y-6,24,GREEN,'right',NUM(),null,700);}y+=36;}}
+      const pt=XA.p5Text&&XA.p5Text(sel);if(pt){tx(pt,1068,y,16,GREEN,'center',KAI(),280,600);y+=28;}
       const line=G.refSpecial(sel);if(line){tx('强化特殊属性　'+CR.lineText(line),1068,y,16,HI,'center',KAI(),280,700);y+=28;}
       hline(930,1206,y+4,.3);tx(l<7?'失败只耗料，不降级':'仙器天赋已激活',1068,y+34,16,SUB,'center',KAI(),280,500);
       if(l<7){const ok=have(m)>=n&&have(SAND)>=sd;plateBtn(B_BIG,!ok?'料不够':btnLabel('x67','再点 · 下锤','强化 +'+(l+1)),'big',ok);}}
