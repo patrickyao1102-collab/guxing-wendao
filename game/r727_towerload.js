@@ -1,7 +1,7 @@
 // ================= R727 · 万妖塔分层 / 首领载入画面（只进测试版）=================
 // 作者 12-12 定的规则：
 //   从塔外进万妖塔 → 放万妖塔通用图（R656 wanyao，照旧）；
-//   换到另一层 → 放这一层的专属插画（Codex R725，目前只有第六层「不散朝」）；
+//   换到另一层 → 放这一层的专属插画（第六层 Codex R725「不散朝」，其余用 r478/illu）；
 //   进首领房间 → 放首领专属插画（Codex R726），右上角在题名下面配首领来历小故事；
 //   同一层里换房间 → 继续用这一层的插画。
 // 首领插画先用 Sol 版（远景没有成排柱子灯笼）；window.R727_YWS = 'astra' 换回 Astra 版。window.R727_OFF = true 整个关掉。
@@ -9,7 +9,13 @@
   if (window.R727) return;
   const V = '?v=1';
   const FLOOR = { 1: 'r478/illu/wyt_f1.webp', 2: 'r478/illu/wyt_f2.webp', 3: 'r478/illu/wyt_f3.webp', 4: 'r478/illu/wyt_f4.webp', 5: 'r478/illu/wyt_f5.webp', 6: 'r727/f6.webp' };   // 12-23：一到五层的插画早就画好了，只是新房间（wyt2_4 这些）没接上，换层还在放通用图
+  // 一到五层：插画 Codex R1046，来历 Gemini（12-23）
   const BOSS = {
+    wyt_f1c: { name: '彼岸花精 · 绛蘅', src: () => 'r727/boss_jh.webp', lore: '她本是开在古战场的一株彼岸花，无人收尸的白骨与残魂养出了她的灵智。她替路过的活人织梦，让他们再见死去的故人，又把那些放不下的苦统统吞进自己腹中。苦吞得越多，她越像个人，可走进这片花海的人，从此再也没有醒过。' },
+    wyt2_5: { name: '白虎之魂 · 玄锋', src: () => 'r727/boss_xf.webp', lore: '北关守将，身负白虎之魂。三百年前妖潮压境，他率十九名虎卫死战关外，硬生生挡住了滔天妖祸。魔瘴入体、神智将溃之际，他下令落闸，将自己与弟兄锁在城门外，门前倒扣十九碗烈酒。三百年风雪未歇，他披着残甲，至今还在守关。' },
+    wyt3_5: { name: '沉渊龙女 · 霁月', src: () => 'r727/boss_jy.webp', lore: '东海龙族的小公主，生来性子孤傲。当年大潮扑向人族城池，龙族冷眼旁观，唯独她违抗族令，潜入狂澜之下，硬生生吐出本命龙珠托住整座城基。城终究沉进了海底，她却半步不退，任凭龙威日渐耗损，托到今天，仍旧不肯松手。' },
+    wyt4_5: { name: '堕凰 · 焚羽', src: () => 'r727/boss_fy.webp', lore: '原是灵凰少年，当年轻信了炼丹的修士。对方说只借一根羽毛入药，后来却将他生生按进丹炉，以阵火日夜炼血。他拼死爬出炉火，沦为满身戾气的堕凰，羽翼焦黑如炭。如今火海翻涌，他谁也不肯放近，只死死守着一枚早已冷掉的卵。' },
+    wyt5_5: { name: '负城庙祝', src: () => 'r727/boss_mz.webp', lore: '没人知道这庙祝修行了多少年，只见他背上稳稳驮着一整座小城。城里的人不知何时全都出了门，街巷空荡，半点人声也无。他却像什么都没变过，天天照旧在冷清的庙里上香点灯，静静守着城门，不许任何外人碰这里的一块砖。' },
     wyt6_5: { name: '幽冥帝君 · 殷无赦', src: () => window.R727_YWS === 'astra' ? 'r727/boss_yws_astra.webp' : 'r727/boss_yws.webp',
       lore: '八百年前，殷国覆灭，太子殷无赦带着半枚玉玺逃出城，又杀回来复了国。登基第一道诏，他把满城百姓编进军籍，连孩童腕上也系上了兵牌。孤城终究再破，他却划去降书上自己的名字，回殿端坐，不肯散朝。如今那座宫殿困在塔中，满朝文武没有一个敢退，随他一跪，就是八百年。' } };
   const floorOf = m => { const r = /^wyt_?f?(\d)/.exec(m || ''); return r ? +r[1] : 0; };
@@ -18,7 +24,7 @@
   function art(src, key) { let a = ART[src]; if (!a) { a = ART[src] = { im: new Image(), ok: false, swap: 1, need: 1, min: 0, key, col: '#FFF2D5', use() {} };
       a.im.onload = () => { a.ok = true; }; a.im.onerror = () => { a.bad = true; }; a.im.decoding = 'async'; a.im.src = src + V; } return a; }
   // 进塔就把这几张在后台下好
-  function preload(n) { for (const f of [n, n + 1]) if (FLOOR[f]) art(FLOOR[f], 'r727_f' + f); if (n >= 5) for (const m in BOSS) art(BOSS[m].src(), 'r727_' + m); }
+  function preload(n) { for (const f of [n, n + 1]) if (FLOOR[f]) art(FLOOR[f], 'r727_f' + f); for (const m in BOSS) if (floorOf(m) === n || (n === 5 && m === 'wyt6_5')) art(BOSS[m].src(), 'r727_' + m); }
 
   let base = null, last = null, bossOn = null;
   function pick(to, from) {
