@@ -47,7 +47,7 @@
     ctx.restore();
   }
   const layer = { draw() { try { draw(); } catch (e) { console.warn('R1228 join', e); } } };
-  function close() { if (!U.open) return; U.open = false; const i = S.overlay.indexOf(layer); if (i >= 0) S.overlay.splice(i, 1); try { input.tapped = null; } catch (e) {} try { playSnd('ui_confirm'); } catch (e) {} const f = U.done; U.done = null; if (f) f(); }
+  function close() { if (!U.open) return; U.open = false; try { S.hud = U.hud0; world.locked = U.lock0; } catch (e) {} const i = S.overlay.indexOf(layer); if (i >= 0) S.overlay.splice(i, 1); try { input.tapped = null; } catch (e) {} try { playSnd('ui_confirm'); } catch (e) {} const f = U.done; U.done = null; if (f) f(); }
   async function open(k, sub) {
     const n = Object.keys(KEY).find(x => KEY[x] === k); if (!n || U.open) return false;
     try { if (window.R1219CG) for (const a in R1219CG.ART) R1219CG.gfx.draw(a, -9000, -9000, 40, 40); } catch (e) {}   // 催一下图
@@ -55,7 +55,7 @@
     if (!ready(k)) return false; const rows = rowsOf(k); if (!rows.length) return false;
     let mi = {}; try { mi = memberInfo(k); } catch (e) {}
     Object.assign(U, { open: true, k, name: n, rows, sc: 0, t0: performance.now(), drag: null, sub: [SECT[k], mi.realm || ''].filter(Boolean).join(' · ') });
-    try { input.tapped = null; } catch (e) {} S.overlay.push(layer);
+    try { input.tapped = null; U.hud0 = S.hud; U.lock0 = world.locked; S.hud = false; world.locked = true; } catch (e) {} S.overlay.push(layer);   // 弹窗开着时收起任务栏那些，不然会压在弹窗上
     return new Promise(r => { U.done = () => r(true); });
   }
   const at = e => { try { return toLogical(e); } catch (er) { return null; } };
