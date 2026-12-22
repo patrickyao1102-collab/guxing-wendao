@@ -11,19 +11,10 @@
   'use strict';
   if (window.GX_RELEASE) return;
   // 12-20 07:30 作者：09 青岚袖、10 回澜袖也接进测试版对比 → 测试面板按钮依次切换 原版 / 06 行云 / 09 青岚袖 / 10 回澜袖（默认原版）
-  const KEY = 'walk_xy_var', VARS = [['', '原版'], ['06', '06 行云', 'r1224walk/xingyun_walk.webp?v=1'], ['09', '09 青岚袖', 'r1224walk/qinglan09_walk.webp?v=1'], ['10', '10 回澜袖', 'r1224walk/huilan10_walk.webp?v=1'], ['11', '11 松肩', 'r1224walk/songjian11_walk.webp?v=1'],
-    ['22', '22 夜阙', 'r1224walk/tryon25/dress22.webp?v=2'],
-    ['23', '23 金乌', 'r1224walk/tryon25/dress23.webp?v=2'],
-    ['24', '24 流云天章', 'r1224walk/tryon25/dress24.webp?v=2'],
-    ['25', '25 东宫御龙', 'r1224walk/tryon25/dress25.webp?v=2'],
-    ['26', '26 天翎', 'r1224walk/tryon25/dress26.webp?v=3'],
-    ['18', '18 沙月', 'r1224walk/tryon25/dress18.webp?v=2'],
-    ['20', '20 听潮', 'r1224walk/tryon25/dress20.webp?v=2'],
-    ['21', '21 雨尽', 'r1224walk/tryon25/dress21.webp?v=2']
-  ];
+  const KEY = 'walk_xy_var', VARS = [['', '原版'], ['11', '11 松肩', 'r1224walk/songjian11_walk.webp?v=9'], ['25', '25 东宫御龙', 'r1224walk/tryon25/dress25.webp?v=2']];   // 作者 12-22 23:01：别的都删，只留原版、松肩、龙袍
   // 作者 12-20 07:44：11 松肩「好很多了，接入」→ 测试版默认穿白袍正蓝时就走 11（测试面板可换回原版/别的版本）
   const KEY2 = 'walk_xy_var2'; let vk = '11'; try { const v = localStorage.getItem(KEY2); if (v !== null) vk = v; } catch (e) {}
-  if (!VARS.some(v => v[0] === vk)) vk = '';
+  if (!VARS.some(v => v[0] === vk)) vk = '11';   // 以前选过已删掉的版本：回到松肩
   let on = !!vk;
   const im = new Image(); im.ok = false;
   im.onload = () => { im.ok = im.naturalWidth === 2016 && im.naturalHeight === 1200; };
@@ -33,9 +24,9 @@
   //   三层叠回去与原 11 逐像素一致。window.XY_SWORD.mode：'orig'（默认，画原剑两层）/ 'none'（卸剑）/ 函数 fn(c, {dir, frame, pts, mirror}) 自己画新剑。
   //   剑点位 r1224walk/r937/sword_pts.json（grip/tip/guard/pommel，单格左上为原点）。?nosword 可临时看卸剑效果。
   const L3 = {}; let L3ok = false;
-  ['sword_back', 'body', 'sword_front'].forEach(n => { const i = new Image(); i.onload = () => { i.ok = i.naturalWidth === 2016 && i.naturalHeight === 1200; L3ok = L3.sword_back?.ok && L3.body?.ok && L3.sword_front?.ok; }; i.src = 'r1224walk/r937/' + n + '.webp?v=1'; L3[n] = i; });
+  ['sword_back', 'body', 'sword_front'].forEach(n => { const i = new Image(); i.onload = () => { i.ok = i.naturalWidth === 2016 && i.naturalHeight === 1200; L3ok = L3.sword_back?.ok && L3.body?.ok && L3.sword_front?.ok; }; i.src = 'r1224walk/r937/' + n + '.webp?v=9'; L3[n] = i; });
   window.XY_SWORD = window.XY_SWORD || { mode: /[?&]nosword/.test(location.search) ? 'none' : 'orig', pts: null };
-  fetch('r1224walk/r937/sword_pts.json?v=1').then(r => r.json()).then(j => { XY_SWORD.pts = j; }).catch(() => {});
+  fetch('r1224walk/r937/sword_pts.json?v=3').then(r => r.json()).then(j => { XY_SWORD.pts = j; }).catch(() => {});
   // 作者 12-22（改定）：新做的这版仍属白袍正蓝，是它的「新版行走」。取得流云仙衣后提示一次让玩家选新版/老版，换装页也能随时切；只换地图行走，战斗模型和立绘不动。
   window.BP_NEW = { on: () => { try { return !!(S.hero && S.hero.bpNew); } catch (e) { return false; } }, set: v => { try { S.hero.bpNew = v ? 1 : 0; } catch (e) {} } };
   const white = () => (!window.YEGX_OUTFIT || ['orig', 'baipao'].includes(YEGX_OUTFIT.get())) && window.BP_NEW && BP_NEW.on();
@@ -95,7 +86,7 @@
   const set = v => setVar(v ? (vk || '11') : '');
   window.XINGYUN_WALK = { get on() { return on; }, get ready() { return im.ok; }, get hits() { return hits; }, get active() { return use('guxing'); }, set, setVar, get key() { return vk; }, img: im };
   // 作者 12-22：白袍正蓝五套行走都放进测试版，换装页直接点。0 = 最初原版（r97 八向，一直没动过）
-  window.BP_WALKS = { list: [['', '1 原版'], ['06', '2 行云'], ['09', '3 青岚袖'], ['10', '4 回澜袖'], ['11', '5 松肩']], cur() { return BP_NEW.on() ? Math.max(1, this.list.findIndex(x => x[0] === vk)) : 0; }, pick(i) { if (!i) BP_NEW.set(false); else { BP_NEW.set(true); setVar(this.list[i][0]); } } };
+  window.BP_WALKS = { list: [['', '1 原版'], ['11', '2 松肩']], cur() { return BP_NEW.on() ? Math.max(1, this.list.findIndex(x => x[0] === vk)) : 0; }, pick(i) { if (!i) BP_NEW.set(false); else { BP_NEW.set(true); setVar(this.list[i][0]); } } };
   (function addBtn(n) {
     const pan = document.getElementById('dbgPanel'); if (!pan) { if ((n || 0) < 40) setTimeout(() => addBtn((n || 0) + 1), 500); return; }
     const h = document.createElement('h4'); h.textContent = '叶孤星 · 新造型行走（测试）';
@@ -115,7 +106,7 @@
     b.onclick = () => choose(VARS[(VARS.findIndex(v => v[0] === vk) + 1) % VARS.length][0]);
     row.appendChild(b);
     const strip = document.createElement('div'); strip.className = 'row'; strip.style.flexBasis = '100%';
-    VARS.slice(VARS.findIndex(v => v[0] === '11')).forEach(([k, label]) => {
+    VARS.forEach(([k, label]) => {
       const btn = document.createElement('button');
       btn.textContent = label; btn.dataset.xyDress = k;
       btn.onclick = () => choose(k); choices.push(btn); strip.appendChild(btn);

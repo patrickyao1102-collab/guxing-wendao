@@ -158,7 +158,8 @@
     const html = `<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)}</title>
 <style>body{font:16px sans-serif;background:#f6f1e7;color:#222;max-width:960px;margin:auto;padding:12px}section{background:#fff;border-radius:8px;padding:10px;margin:12px 0;box-shadow:0 1px 3px #0002}img{width:100%;border-radius:4px}.txt{font-size:17px;white-space:pre-wrap}.ctx{font-size:13px;color:#666}</style></head>
 <body><h1>孤星问道 · 试玩问题反馈（${items.length} 条）</h1>${rows}
-<script type="application/json" id="gxfb-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script></body></html>`;
+<script type="application/json" id="gxfb-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+<script type="application/json" id="gxfb-hgt">${JSON.stringify(window.HGT_EXPORT ? HGT_EXPORT() : null).replace(/</g, '\\u003c')}</script></body></html>`;   // 12-23：人物身高自检记录（r1219height）跟着反馈一起导出
     try {
       if (window.GuxingApp && GuxingApp.saveShare) {   // 安卓 App：存到「下载」并弹出分享
         const b64 = btoa(unescape(encodeURIComponent(html)));

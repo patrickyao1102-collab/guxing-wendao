@@ -62,15 +62,18 @@
     return orig.apply(this, arguments); })(tileSetMap);
   if (typeof doInteract === 'function') doInteract = (orig => async function (h) { if (!(h && h.type === 'npc' && h.a && h.a.npc && h.a.npc.r426)) return orig.apply(this, arguments);
     world.locked = true; try { const p = h.a.npc.r426; await search(world.mapName, p); } catch (e) { console.warn('R426 search', e); } finally { world.locked = false; } })(doInteract);
+  // 一样东西的淡光（作者 12-22 23:26 认可这个样子：「有这种淡淡发光的都说明可以去探索一下」）。别处要用：R426.glow({x, y脚底, w, h, kind, i}, 秒)，外面先设 globalCompositeOperation = 'lighter'
+  function glow(p, t) { const hh = Math.min(p.h, p.kind === 'tree' ? 200 : 120), cx = p.x, cy = p.y - hh * .42, rr = Math.max(34, Math.min(p.w, hh) * .48), k = .5 + .5 * Math.sin(t * 1.9 + p.i * 1.3);
+        const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, rr); g.addColorStop(0, `rgba(255,232,160,${.34 + .3 * k})`); g.addColorStop(.5, `rgba(255,220,140,${.12 + .14 * k})`); g.addColorStop(1, 'rgba(255,230,170,0)'); ctx.fillStyle = g; ctx.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
+        for (let j = 0; j < 4; j++) { const life = 2.6, ph = ((t + j * .9 + p.i * .37) % life) / life, x = cx + Math.sin(j * 2.1 + p.i + t * .6) * rr * .5, y = p.y - 10 - ph * (hh * .7), a = Math.sin(ph * Math.PI) * .75;
+          ctx.fillStyle = `rgba(255,236,170,${a})`; ctx.beginPath(); ctx.arc(x, y, 2.8, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(255,255,240,${a})`; ctx.beginPath(); ctx.arc(x, y, 1.2, 0, 7); ctx.fill(); } }
   // 发光：物件身上一层很淡的光，呼吸似的；两三点光尘慢慢往上飘。暗藏的不画
   const BURST = [];
   if (typeof tileAmbientHigh === 'function') tileAmbientHigh = (orig => function (T, cam, now) { if (orig) orig.apply(this, arguments);
     try { const m = world.mapName, ps = SP[m]; const t = performance.now() / 1000; ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      if (ps) for (const p of ps) { if (p.hidden || !ready(m, p)) continue; const hh = Math.min(p.h, p.kind === 'tree' ? 200 : 120), cx = p.x, cy = p.y - hh * .42, rr = Math.max(34, Math.min(p.w, hh) * .48), k = .5 + .5 * Math.sin(t * 1.9 + p.i * 1.3);
-        const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, rr); g.addColorStop(0, `rgba(255,232,160,${.34 + .3 * k})`); g.addColorStop(.5, `rgba(255,220,140,${.12 + .14 * k})`); g.addColorStop(1, 'rgba(255,230,170,0)'); ctx.fillStyle = g; ctx.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
-        for (let j = 0; j < 4; j++) { const life = 2.6, ph = ((t + j * .9 + p.i * .37) % life) / life, x = cx + Math.sin(j * 2.1 + p.i + t * .6) * rr * .5, y = p.y - 10 - ph * (hh * .7), a = Math.sin(ph * Math.PI) * .75;
-          ctx.fillStyle = `rgba(255,236,170,${a})`; ctx.beginPath(); ctx.arc(x, y, 2.8, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(255,255,240,${a})`; ctx.beginPath(); ctx.arc(x, y, 1.2, 0, 7); ctx.fill(); } }
+      if (ps) for (const p of ps) { if (p.hidden || !ready(m, p)) continue; if (window.R964 && R964.list.some(c => c.k && Math.hypot(c.x - p.x, c.y - p.y) < 90)) continue; glow(p, t); }
+      if (window.R964) for (const c of R964.list) if (c.k && R964.ready(c.id)) glow({ x: c.x, y: c.y, w: c.o.w, h: c.o.h, kind: 'tree', i: c.h % 7 }, t);   // 12-22 作者：发淡淡的光＝可以去探索；能摇的树也一样亮
       for (let i = BURST.length - 1; i >= 0; i--) { const b = BURST[i], dt = t - b.t0; if (dt > 1) { BURST.splice(i, 1); continue; } const a = 1 - dt; ctx.fillStyle = `rgba(${b.c[0]},${b.c[1]},${b.c[2]},${a})`; ctx.beginPath(); ctx.arc(b.x + Math.cos(b.a) * b.v * dt, b.y + Math.sin(b.a) * b.v * dt * .6 - dt * 30, 2.2 * a + .6, 0, 7); ctx.fill(); }
       ctx.restore(); } catch (e) {} })(typeof tileAmbientHigh === 'function' ? tileAmbientHigh : null);
-  window.R426 = { gen, SP };
+  window.R426 = { gen, SP, glow, ready };
 })();

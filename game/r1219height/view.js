@@ -8,13 +8,14 @@
 (() => {
   'use strict';
   if (window.HGT_VIEW || typeof VZ !== 'function' || typeof CZ !== 'function') return;
-  const DEFAULT = { char: 1, cam: 1, nov: false };
+  const DEFAULT = { char: 1.12, cam: 1, nov: false };   // 作者 12-22 夜：「叶孤星的建模太小了，可以放大点」→ 所有图、所有人一起 ×1.12（叶孤星 109 → 122 像素，1280×720 下）
   // R1219 青竹比例基准（作者 12-19 17:08：「叶孤星的青竹小院，人物和建筑的比例是最完美的，拿这个为参照」）
   //   以青竹小院（qingzhu_court，倍数 1.0）里「叶孤星屏幕高 ÷ 居室门洞高 ≈ 0.86」为基准，逐图量门洞（门框优先）/ 屋檐 / 石灯 / 桌椅，
   //   算出让人物和建筑比例与青竹小院一致所需的人物倍数。实测见 _claude_tmp/智能体_1219/青竹比例基准/比例表.md。没列的图 = 1.0（已和青竹一致，差 ≤6% 不动）。
   //   对比原样：网址加 ?hper0=1（关掉这张表）。单图试别的值：?hper=tj_market:1.3
   const PER = {
-    tj_market: 1.6,                                           // 集市：摊棚檐口 / 柜台 / 兵器架 / 新美术件比老集市大一圈（1.5 与 1.6 对比后取 1.6）
+    tj_market: 1.43,  // 12-23：全局放大 1.12 以后按 1.6 ÷ 1.12 算，人和摊子的比例和原来一样
+                                                               // 集市：摊棚檐口 / 柜台 / 兵器架 / 新美术件比老集市大一圈（1.5 与 1.6 对比后取 1.6）
     tj_front: 1.2, tj_scripture: 1.2,                         // 演武广场（大殿门、石灯折中）、藏经阁外院（阁门）
     tj_library: 1.3, tj_forbidden: 1.1,                       // 藏经阁一层 / 二层
     tj_life_yard: 1.4, tj_life_hall: 1.3,                     // 膳堂外院（膳堂大门）、膳堂内堂
@@ -36,10 +37,13 @@
   //   叶孤星屏幕上的大小和外面一样，人与家具的比例仍按青竹基准；四周空出来的地方留黑。关掉：?hroomcam=0
   const PCAM = {};
   if (q.get('hroomcam') !== '0') for (const k of ['tj_room', 'qingzhu_room_qinghe', 'qingzhu_room_xiaotao', 'qingzhu_room_afu', 'qingzhu_kitchen', 'qingzhu_steward_room', 'qingzhu_garden2_watch_room',
-    'tj_life_e1', 'tj_life_e3', 'tj_life_w1', 'tj_life_w2', 'tj_life_hall', 'tj_library', 'qy_herb', 'qy_tea', 'qy_smith']) if (V.per[k] > 1) { PCAM[k] = 1 / V.per[k]; try { if (typeof WIDE_OK === 'object') WIDE_OK[k] = 1; } catch (e) {} }
+    'tj_life_e1', 'tj_life_e3', 'tj_life_w1', 'tj_life_w2', 'tj_life_hall', 'tj_library', 'qy_herb', 'qy_tea', 'qy_smith', 'tj_life_yard', 'tj_forbidden'])   // 12-23 补：膳堂外院、藏经阁二层漏在这张表外，叶孤星一进去就大 4 成 / 1 成
+    if (V.per[k] > 1) { PCAM[k] = 1 / V.per[k]; try { if (typeof WIDE_OK === 'object') WIDE_OK[k] = 1; } catch (e) {} }
   // 作者 12-21：室外一律按后山（人物 ×1.0）的大小：原来靠「人物放大」对齐建筑比例的演武广场 / 藏经阁外院 / 集市，改成镜头拉远（同屋内广角的做法）——
   //   叶孤星屏幕上和后山一样大，建筑跟着缩回到同样的比例。关掉：?hout=0
-  if (q.get('hout') !== '0') for (const k of ['tj_front', 'tj_scripture', 'tj_market']) if (V.per[k] > 1) { PCAM[k] = k === 'tj_market' ? 0.906 : 1 / V.per[k]; try { if (typeof WIDE_OK === 'object') WIDE_OK[k] = 1; } catch (e) {} }   // 集市自己的基础镜头更远（人物基础倍数 0.78），按 1.134 ÷ (0.782 × 1.6) 反推
+  if (q.get('hout') !== '0') for (const k of ['tj_front', 'tj_scripture', 'tj_market']) if (V.per[k] > 1) { PCAM[k] = k === 'tj_market' ? 0.845 : 1 / V.per[k]; try { if (typeof WIDE_OK === 'object') WIDE_OK[k] = 1; } catch (e) {} }   // 集市自己的基础镜头更远（人物基础倍数 0.78），再加上 r91_market.js 里集市人物另有 ×1.2（12-21 漏算，叶孤星在集市比别处大两成），12-23 按 1.134 ÷ (0.782 × 1.43 × 1.2) 反推
+  // 12-23：苍月城府里几间屋走的是老表（屋内 ×1.2），叶孤星进门就大一圈 → 同样改成镜头拉远，屏幕上和别处一样大
+  if (q.get('hroomcam') !== '0') for (const k of ['m_cy_council', 'm_cy_study', 'm_cy_bedroom', 'm_cy_kitchen', 'm_cy_guest', 'm_cy_guiying']) { PCAM[k] = .986 / 1.2; try { if (typeof WIDE_OK === 'object') WIDE_OK[k] = 1; } catch (e) {} }
   // 作者 12-21：叶孤星卧室在手机上不要黑边——镜头至少铺满屏幕高度（人和屋子一起放大一点，比例不变），左右露出的地方用屋子本身的虚化底图垫上
   const FILLH = q.get('hroomfill') === '0' ? {} : { tj_room: 1 };
   V.pcam = PCAM; V.fillh = FILLH;
