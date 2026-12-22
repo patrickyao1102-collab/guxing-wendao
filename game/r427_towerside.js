@@ -61,7 +61,7 @@
     huLose: [['虎卫十九', '……退后。无关人等，不得惊扰将军。']] };
   // ---------- 精英：心魔、虎卫十九（Codex R423 的帧；没到就拿塔里的小怪顶） ----------
   const EM = window.R427_META || {}, H = window.R370_H, AI = window.R370_AI, VSS = window.VS_SCALE = window.VS_SCALE || {};
-  const ELITE = { xinmo: { name: '心魔', ep: '梦', lv: 16, spd: 18, hpK: .5, atkK: .85, st: [5200, 200, 46, 18], wx: 'jin', bg: 'bg_r427_dream', stand: 'tw_mengkui' },
+  const ELITE = { xinmo: { name: '心魔', ep: '梦', lv: 16, spd: 18, hpK: .5, atkK: .85, st: [3400, 150, 46, 18], wx: 'jin', bg: 'bg_r427_dream', stand: 'tw_mengkui' },
     huwei19: { name: '虎卫十九', ep: '北关', lv: 16, spd: 13, hpK: .55, atkK: .95, wx: 'shui', bg: 'bg_tw2', stand: 'tw_xuewei' } };
   for (const [id, E] of Object.entries(ELITE)) { const M = EM[id]; if (!M || typeof VSPRITE_ADD !== 'function') continue; const key = 'yw_r427_' + id;
     VSPRITE_ADD(key, '../r427/' + id, M.main, M.h, false, false); if (M.charge) VSPRITE_ADD(key + '_c', '../r427/' + id + '_charge', M.charge, M.h, false, false); if (M.break) VSPRITE_ADD(key + '_b', '../r427/' + id + '_break', M.break, M.h, false, false);

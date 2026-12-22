@@ -385,7 +385,9 @@
     if (!f.ch2_hall || !f.ch2_liuyun || !(S.party || []).includes('yunting')) {
       toast('先到北侧天剑大殿与云霆会合', 2400); return false;
     }
-    if (!f.yt_jiutian) await ytLearn();
+    // 作者 11-12：不许自动学会。没领书的把书放进乾坤袋，没用的提醒一句，照样放行；什么时候点「使用」什么时候领悟
+    if (!f.yt_jiutian && !f.r854Thunder && !f.r1228jt) { f.r1228jt = 1;
+      try { if (!itemCount('bk_yt_jiutian')) addItem('bk_yt_jiutian', 1); let n = 0; const t = setInterval(() => { if (++n > 240 || F().yt_jiutian) return clearInterval(t); if (!F().ch2_jm || !S.hud || world.locked || S.menu) return; clearInterval(t); setTimeout(() => toast('《九天神雷》收在问道录的乾坤袋里，点「使用」，云霆才会领悟', 4200), 2900); }, 1000); } catch (e) {} }
     return true;
   };
 })();

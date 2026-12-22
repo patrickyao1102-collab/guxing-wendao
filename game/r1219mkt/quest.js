@@ -11,6 +11,7 @@
   const DEPART = new Set([OLDB, '从演武广场南边山门出发（东口可补给）', '回演武广场，从南边山门出发（东口可补给）']);
   const Q1 = '集市备货：去典籍阁找老修士，领云霆的《九天神雷》秘传（宗门全额抵扣，不花灵石）';
   const Q2 = '集市备货：去丹药铺找老丹师，买几瓶回春丹、回灵丹路上用';
+  const Q3 = '集市备货：打开问道录的乾坤袋，点《九天神雷》的「使用」，云霆才会领悟';   // 作者 11-12：要玩家自己点使用
   const MED = ['p_small', 'p_mp', 'p_big'];
   const cnt = id => { try { return itemCount(id) || 0; } catch (e) { return 0; } };
   const meds = () => MED.reduce((a, id) => a + cnt(id), 0);
@@ -18,6 +19,7 @@
     const f = F();
     if (!f.ch2_hall || !f.ch2_liuyun || f.ch2_depart) return -1;
     if ((S.party || []).includes('yunting') && !f.yt_jiutian && !f.r854Thunder && !cnt('bk_yt_jiutian')) return 1;
+    if ((S.party || []).includes('yunting') && !f.yt_jiutian && !f.r854Thunder && S.hero.lv >= 11) return 3;
     if (!f.mk1219_med) {
       if (f.mk1219_base == null) f.mk1219_base = meds();
       if (meds() > f.mk1219_base) f.mk1219_med = 1; else return 2;
@@ -29,7 +31,7 @@
       const q = String(S.quest || '');
       if (!DEPART.has(q) && !q.startsWith('集市备货：')) return;
       const s = stage();
-      const want = s === 1 ? Q1 : s === 2 ? Q2 : q.startsWith('集市备货：') ? BACK : q;
+      const want = s === 1 ? Q1 : s === 2 ? Q2 : s === 3 ? Q3 : q.startsWith('集市备货：') ? BACK : q;
       if (want !== q) { S.quest = want; if (s === 0 && window.toast) toast('集市备齐了，回演武广场从南边山门出发', 2400); }
     } catch (e) {}
   }, 700);
@@ -40,5 +42,5 @@
       R.RULES.unshift([/^集市备货：.*典籍阁/, () => ({ map: 'tj_market', pick: '典籍阁' })]);
     }
   } catch (e) {}
-  window.MK1219_QUEST = { stage, Q1, Q2 };
+  window.MK1219_QUEST = { stage, Q1, Q2, Q3 };
 })();
