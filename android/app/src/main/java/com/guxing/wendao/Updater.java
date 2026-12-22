@@ -42,7 +42,29 @@ public class Updater extends Thread {
     }
     public String installedVersion() { return localManifest().optString("version", "?"); }
 
+    /**
+     * 12-23：装了新的安装包以后，把上一个包攒下的热更新文件清掉。
+     * 不清的话旧更新文件会一直盖住新包里的新文件，而且更新清单还停在旧的，会把包里已经有的又下一遍。
+     * 只删旧清单里列着的文件；分包（万妖塔一层，_packs/ 和不在清单里的文件）不动，存档不在这个目录，也不动。
+     */
+    private void dropOldUpdateAfterInstall() {
+        try {
+            File mark = new File(ctx.getFilesDir(), "apk_code"); String now = String.valueOf(BuildConfig.VERSION_CODE);
+            String was = mark.isFile() ? readAll(new java.io.FileInputStream(mark)).trim() : "";
+            if (now.equals(was)) return;
+            File old = new File(dir, "version.json");
+            if (old.isFile()) {
+                JSONObject f = new JSONObject(readAll(new java.io.FileInputStream(old))).optJSONObject("files");
+                if (f != null) for (Iterator<String> it = f.keys(); it.hasNext();) new File(dir, it.next()).delete();
+                old.delete();
+            }
+            deleteDir(new File(dir, "_tmp"));
+            writeText(mark, now);
+        } catch (Exception ignored) {}
+    }
+
     @Override public void run() {
+        dropOldUpdateAfterInstall();
         try {
             l.onStatus("正在检查更新…", 0, 0, 0);
             String remoteText = fetchText(BASE + "version.json?t=" + System.currentTimeMillis());

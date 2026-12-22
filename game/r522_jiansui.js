@@ -53,7 +53,9 @@
   function tickActor(A, now) { const t = (now - A.t0) / 1000, f = frame(A.who, A.pose, t);
     if (f && f.done && A.q.length) { const nx = A.q.shift(); if (typeof nx === 'function') { try { nx(); } catch (e) {} return tickActor(A, now); } A.pose = nx; A.t0 = now; return frame(A.who, A.pose, 0); }
     return f; }
-  function drawActor(A, x, y, now) { if (!A || A.hide || A.a <= 0.01) return; const f = tickActor(A, now); if (!f || !f.im) return;
+  // 1223：裴昭、沈知微、温行舟站直都是 224 像素（图高 240）→ 站着和叶孤星一样高；坐着的温行舟仍按作者说的放大到 .8
+  const manSc = () => (window.HGT && HGT.sc && HGT.sc(224)) || .65;
+  function drawActor(A, x, y, now) { if (A && A.id !== 'wen') A.sc = manSc(); if (!A || A.hide || A.a <= 0.01) return; const f = tickActor(A, now); if (!f || !f.im) return;
     const w = f.w * A.sc, h = f.h * A.sc; ctx.save(); ctx.globalAlpha *= A.a;
     ctx.fillStyle = 'rgba(0,0,0,.26)'; ctx.beginPath(); ctx.ellipse(x + A.dx, y + A.dy - 3, w * .26, 7, 0, 0, 7); ctx.fill();
     ctx.translate(x + A.dx, y + A.dy); if (A.flip) ctx.scale(-1, 1); ctx.drawImage(f.im, -w / 2, -h, w, h); ctx.restore(); }
@@ -274,8 +276,8 @@
     try { const T = R427.T7(), x = o.x + 80, y = o.y + 240 - 8, ms = performance.now(), A = ACT.wen;
       if (T.wen === 2) { const k = T.wenFade ? (ms - T.wenFade) / 1000 : 99; if (k > 5) return;
         if (WALK !== T.wenFade) { WALK = T.wenFade; pose('wen', 'bow_to_walk_away', 'walk_away', 'walk'); }
-        const wk = Math.max(0, k - .45); A.dx = wk * 46; A.dy = -wk * 12; A.a = Math.max(0, 1 - Math.max(0, k - 3.2) / 1.8); A.sc = .72; }
-      else { A.dx = 0; A.dy = 0; A.a = 1; A.sc = T.wen === 1 ? .72 : .8; if (!T.wen && A.pose !== 'idle') pose('wen', 'idle'); }
+        const wk = Math.max(0, k - .45); A.dx = wk * 46; A.dy = -wk * 12; A.a = Math.max(0, 1 - Math.max(0, k - 3.2) / 1.8); A.sc = manSc(); }
+      else { A.dx = 0; A.dy = 0; A.a = 1; { const u = A.pose === 'wake_to_stand_sword' ? Math.min(1, (ms - A.t0) / 900) : /stand_sword|bow|walk/.test(A.pose) ? 1 : 0; A.sc = .8 + (manSc() - .8) * u; } if (!T.wen && A.pose !== 'idle') pose('wen', 'idle'); }
       drawActor(A, x, y, ms);
       // 梦丝：缠着（轻轻飘）/ 醒来那一下崩断
       if (!T.wen) { const f = frame('wen', 'dream_silk_idle', ms / 1000); if (f && f.im) { const w = f.w * A.sc, h = f.h * A.sc; ctx.drawImage(f.im, x - w / 2, y - h, w, h); } }

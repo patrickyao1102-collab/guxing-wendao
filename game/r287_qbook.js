@@ -33,7 +33,8 @@
     if (status === 'avail') step = '去找' + q.giver[1] + '，接下这件事';
     else if (status === 'ready') step = '办完了——回去告诉' + q.giver[1];
     else if (status === 'done') step = '已经办完了';
-    else if (q.type === 'talk') { step = '去找' + q.target[1]; map = q.target[0]; }
+    else if (window.R943NAV && R943NAV.hud(q, s.s)) { const g = R943NAV.hud(q, s.s); step = g.step; map = g.map; }   // 12-23：外门支线按步骤写该找谁、在哪（原来一直停在「去找柳青青」）
+    else if (q.type === 'talk') { step = q.r987 ? q.goal : '去找' + q.target[1]; map = q.target[0]; }
     else {
       const maps = ((q.kill && q.kill.maps) || (q.drop && q.drop.maps) || []).filter(m => TMAPS[m]);
       step = String(q.goal || '');
@@ -66,7 +67,7 @@
       if (q.id === 'ml_case' && s && s.s === 1 && window.ML_ACTIVE && !ML_ACTIVE()) continue;
       if (q.id === 'lx_wolf' && s && s.s === 1 && window.LX_OPEN && !LX_OPEN()) continue;   // R910：落星坡未开放 → 自由期接下的老存档先挂起不显示
       const it = sideItem(q, s);
-      if (it.status === 'avail') { if (Q.avail(q) && reach(q)) out.avail.push(it); }
+      if (it.status === 'avail') { if (!q.hidden && Q.avail(q) && reach(q)) out.avail.push(it); }
       else if (it.status === 'done') out.done.push(it); else out.doing.push(it); }
     const near = it => (it.region === here ? 0 : 1);
     out.doing.sort((a, b) => (a.kind === 'main' ? -9 : 0) - (b.kind === 'main' ? -9 : 0) || (a.status === 'ready' ? -1 : 0) - (b.status === 'ready' ? -1 : 0) || near(a) - near(b));

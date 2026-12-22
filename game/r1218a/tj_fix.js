@@ -44,6 +44,7 @@
     return /^tj_/.test(id || '') ? .5 : 1;
   };
   // ---------- 画 ----------
+  let hzI = null; const hzz = () => { if (!hzI) { hzI = new Image(); hzI.src = 'r1004/huozhezi.webp?v=1'; } try { if (hzI.__q && window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(hzI); } catch (e) {} return hzI.complete && hzI.naturalWidth ? hzI : null; };
   function beacon(t, now, near) {
     const p = .5 + .5 * Math.sin(now * 3), x = t.x, foot = t.foot, top = t.top - 20;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -53,10 +54,13 @@
     ctx.restore();
     const cam = world.cam || { x: 0, y: 0 }, by = Math.max(top - 46, cam.y + 96 / VZ()) - 10 * Math.sin(now * 2.4);   // 灵台靠地图上沿时，菱形和字压回画面里
     ctx.save(); ctx.translate(x, by); ctx.shadowColor = '#ffb43a'; ctx.shadowBlur = 26 + 12 * p;
-    ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(28, 0); ctx.lineTo(0, 34); ctx.lineTo(-28, 0); ctx.closePath(); ctx.fillStyle = '#ffd25a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff4c4'; ctx.stroke();
-    ctx.shadowBlur = 0; ctx.font = `30px ${typeof BRUSH !== 'undefined' ? BRUSH : FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#5a2a08'; ctx.fillText(t.ch, 0, 2); ctx.restore();
+    const hz = t.ch === '火' ? hzz() : null;   // 点灯那一步：菱形「火」字换成真的火折子图（作者 12-23「火折子的图标不像火折子」）
+    if (hz) { ctx.shadowBlur = 0; const g2 = ctx.createRadialGradient(0, 0, 4, 0, 0, 62); g2.addColorStop(0, 'rgba(255,206,110,' + (.42 + .16 * p) + ')'); g2.addColorStop(1, 'rgba(255,180,70,0)'); ctx.fillStyle = g2; ctx.fillRect(-62, -62, 124, 124); ctx.drawImage(hz, -44, -46, 88, 88); }
+    else { ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(28, 0); ctx.lineTo(0, 34); ctx.lineTo(-28, 0); ctx.closePath(); ctx.fillStyle = '#ffd25a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff4c4'; ctx.stroke();
+    ctx.shadowBlur = 0; ctx.font = `30px ${typeof BRUSH !== 'undefined' ? BRUSH : FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#5a2a08'; ctx.fillText(t.ch, 0, 2); }
+    ctx.restore();
     const lab = near ? t.near : t.label;
-    ctx.save(); ctx.font = `600 20px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(lab).width + 30, ly = by - 66;
+    ctx.save(); ctx.font = `600 20px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(lab).width + 30, ly = by - (t.ch === '火' && hzz() ? 74 : 66);
     ctx.fillStyle = near ? 'rgba(90,48,8,.9)' : 'rgba(20,14,6,.84)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, ly - 16, w, 32, 16) : ctx.rect(x - w / 2, ly - 16, w, 32); ctx.fill();
     ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,214,110,.9)'; ctx.stroke(); ctx.fillStyle = '#ffe9b0'; ctx.fillText(lab, x, ly + 1); ctx.restore();
   }

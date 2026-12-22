@@ -24,7 +24,7 @@ R854.skills={
   qianggong:{lv:[6, 9, 13, 21, 31],v:[15,17,19,21,23]}, // 强攻
   jifeng:{lv:[15, 17, 20, 24, 33],v:[18,21,24,27,30]}, // 疾风
   boming:{lv:[18, 20, 23, 27, 34],v:[35,40,45,50,55]}, // 搏命
-  fengmai797:{lv:[11],v:[100]}, // 雷印·封脉
+  fengmai797:{lv:[15],v:[100]}, // 雷印·封脉（12-23 挪后：什么时候会了看 r1004/fengmai.js）
   ult:{lv:[11],v:[340]}, // 九天神雷
   yunlei:{lv:[13, 16, 20, 24, 33],v:[140,155,170,185,200]}, // 云雷踏影
  },
@@ -64,8 +64,9 @@ R854.skills={
  const R=R854, db=R.skills;
  const pre={xingluo:['pojun',2,'天璇'],xingyun:['xingluo',3,'星罗'],jueying:['tanlang',3,'追魂'],duopo:['jueying',4,'绝影']};
  const extra={zhouye:1,jinwu:1,distortion:18,wanyao:21,r666_hm:21,tunshi:15,xl_wushang:6};
- const h=()=>S.hero,f=()=>S.flags||={},level=(w,k)=>db[w]?.[k]?.lv[0]??extra[k]??1;
- const cap=(w,k)=>(db[w]?.[k]?.lv||[1]).filter(x=>x<=h().lv).length;
+ const h=()=>S.hero,f=()=>S.flags||={},level=(w,k)=>k==='fengmai797'&&f().r1004_fm?1:db[w]?.[k]?.lv[0]??extra[k]??1;
+ const gate=(w,k)=>k!=='fengmai797'||!!f().r1004_fm;
+ const cap=(w,k)=>k==='fengmai797'?(gate(w,k)?1:0):(db[w]?.[k]?.lv||[1]).filter(x=>x<=h().lv).length;
  const val=(w,k,t=SKILL_TIER(w,k))=>{
    const a=db[k==='tunshi'?'hero':w]?.[k]?.v;
    return a?.[Math.min(t,a.length)-1];
@@ -122,10 +123,11 @@ R854.skills={
    I.max=d.lv.length;I.tier=Math.min(I.max,SKILL_TIER(w,k));I.desc=tiers(w,k)[I.tier-1];
    if(k==='yunlei'){I.book=null;I.why='装备云雷四件或第九章永久领悟'}
    if(k==='sun'){I.learned=SK_REQ(k);I.why='81 级、剑典完本并领悟终式'}
+   if(k==='fengmai797'){I.learned=gate(w,k);I.why=I.learned?'林雪入队以后领悟':I.why}
    if(k==='tunshi'&&!I.learned)I.why='15 级，白衣传授';
    if(I.book){I.book.lv=d.lv[0];I.book.lvok=team(w)&&cap(w,k)>0}
    if(!team(w)||!cap(w,k)){
-     I.learned=false;I.ready=false;I.why=!team(w)?'等待入队':d.lv[0]+' 级可学';
+     I.learned=false;I.ready=false;I.why=!team(w)?'等待入队':k==='fengmai797'?'林雪入队以后，15 级领悟':d.lv[0]+' 级可学';
    }
    return I;
  }
@@ -134,7 +136,7 @@ R854.skills={
    const v=Math.min(t,5),lv=db[w][k].lv[t-1],free=w==='hero'&&t===2&&pass(k);
    return {t,lv,item:'juan'+v,n:free?0:Math.max(1,t-4),cap:cap(w,k),capTxt:'升重需 '+lv+' 级',label:free?'前招已成，免卷二':'《剑诀·卷'+SKT.CN[v]+'》'};
  }
- Object.assign(R,{val,ignore,level,cap,grant,sync,tiers,info,skillNeed:need,team});
+ Object.assign(R,{val,ignore,level,cap,gate,grant,sync,tiers,info,skillNeed:need,team});
  for(const [w,list] of Object.entries(db))for(const [k,d] of Object.entries(list)){
    const x=SK4.X[w]?.[k],lv=d.lv[0];
    if(x){x.lv=lv;x.max=d.lv.length;

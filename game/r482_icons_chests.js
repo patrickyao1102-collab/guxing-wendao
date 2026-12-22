@@ -58,7 +58,8 @@
   // twbar_frame 1040×120：血槽 (136,52) 起 858×34；左端纹章圆心 (75,60)、圆半径约 48。画到屏幕上缩成 .58（约 600 宽）。
   // 最左边那枚会换表情的首领头像是 r473 画的（圆心 396,186、半径 50），血条整条挪到它右边、和它一样高，纹章紧挨着头像，不叠。
   // 12-22：原来 60,56 缩 .58，右头伸到 663，三人队时压住叶孤星的状态卡（左缘约 488）。改成和五、六层名牌（r687 place）同一个位置：贴左上，右边让到状态卡外；装了法宝时让开左上角的法宝钮。
-  const barAt = () => { let x = 8; try { const id = S.hero.fabao && S.hero.fabao.on; if (id && ITEM_DB[id]) x = 142; } catch (e) {} const right = W - 3 * 264 - 8 - 8; return { x, y: 54, s: Math.min(.58, (right - x) / 1040) }; };
+  const barAt = () => { let x = 8; try { const id = S.hero.fabao && S.hero.fabao.on; if (id && ITEM_DB[id]) x = 142; } catch (e) {} let n = 3; try { n = Math.max(1, Math.min(3, (battle.heroes || []).length || 3)); } catch (e) {} const right = W - n * 264 - 8 - 8; return { x, y: 54, s: Math.min(.58, (right - x) / 1040) }; };   // R1004：按实际出战人数让右边（一两个人时血条就长一些）
+  window.R482_BAR_AT = barAt;
   const TX = 136, TY = 52, TW = 858, TH = 34;
   const EMB = { 1: 'emblem_1', 2: 'emblem_2' };
   let brkC = null;   // 力竭（破绽）时血条染成紫色，染一次存着

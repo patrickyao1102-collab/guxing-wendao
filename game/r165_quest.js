@@ -40,7 +40,7 @@
       let goal;
       if (!taken) goal = '找' + q.giver[1] + '接下这条支线';
       else if (r) goal = '完成了！回去找' + q.giver[1];
-      else if (q.type === 'talk') goal = '去找' + q.target[1];
+      else if (q.type === 'talk') goal = q.r987 ? q.goal : '去找' + q.target[1];
       else if (q.type === 'item') goal = (ITEM_DB[q.item] ? ITEM_DB[q.item].name : '') + '  ' + s.p + ' / ' + s.n;
       else goal = (q.goal ? q.goal + '  ' : '进度  ') + s.p + ' / ' + s.n;
       out.push({ id: q.id, title: q.name, goal, reward: Q.RT(q) || '—', taken, hidden: !!hid()[q.id], local }); }

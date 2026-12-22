@@ -36,7 +36,7 @@
 
   // ================= 图片 =================
   const IM = {};
-  const img = k => { const a = ART[k]; if (!a) return null; let im = IM[k]; if (!im) { im = IM[k] = new Image(); im.src = a.src; } return im.complete && im.naturalWidth ? im : null; };
+  const img = k => { const a = ART[k]; if (!a) return null; let im = IM[k]; if (!im) { im = IM[k] = new Image(); im.src = a.src; } if (UI.open && im.__q && window.IMG_GUARD && IMG_GUARD.bump) try { IMG_GUARD.bump(im); } catch (e) {} /* 开着就插队下，不然点了长老要干等几秒 */ return im.complete && im.naturalWidth ? im : null; };
   const ready = () => Object.keys(ART).every(k => img(k));
   function draw(k, x, y, w, h) {
     const im = img(k); if (!im) return false; const I = ART[k].ins;
@@ -194,7 +194,7 @@
   }
   async function tap(tp) {
     if (inR(tp, L.close)) { press(L.close); return 'close'; }
-    if (inR(tp, L.origin)) { press(L.origin); playSnd('ui_click'); await aside(() => say('传功长老', SCH().originLine)); return; }
+    if (inR(tp, L.origin)) { press(L.origin); playSnd('ui_click'); await aside(() => window.R1004_ORIGIN ? R1004_ORIGIN.open(UI.who) : say('传功长老', SCH().originLine)); return; }
     const st = students(); for (let i = 0; i < st.length; i++) if (inR(tp, L.tab(i))) { if (UI.who !== st[i]) { UI.who = st[i]; UI.sel = 0; playSnd('ui_click'); } return; }
     const list = rows(UI.who); for (let i = 0; i < list.length; i++) if (inR(tp, L.row(i))) { if (UI.sel !== i) { UI.sel = i; playSnd('ui_click'); } return; }
     if (inR(tp, L.go)) { press(L.go); await upgrade(list[UI.sel]); }
@@ -213,5 +213,5 @@
   try { cv.addEventListener('pointerdown', e => { if (!UI.open || UI.hide) return; e.stopImmediatePropagation(); e.preventDefault(); UI.taps.push(toLogical(e)); try { input.tapped = null; } catch (e2) {} }, true); } catch (e) {}
   setTimeout(() => { for (const k in ART) img(k); }, 6000);
 
-  window.R1219CG = { on: () => true, off: false, open, isOpen: () => UI.open, UI, ART, rows, row, upgrade, tap, L };
+  window.R1219CG = { on: () => true, off: false, open, isOpen: () => UI.open, UI, ART, rows, row, upgrade, tap, L, gfx: { ready, draw, text, btn, portrait } };
 })();

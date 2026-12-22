@@ -9,14 +9,14 @@
   const img = k => { if (!IM[k]) { const im = IM[k] = new Image(); im.onload = () => { OK[k] = 1; }; im.src = 'r943/' + k + '.webp' + V; } return OK[k] ? IM[k] : null; };
   // [名字, 图集 id, 地图, x, y, 朝向, 占位对白]
   const PEOPLE = [
-    ['李木', 'limu', 'tj_life_garden', 1330, 1210, 'down', ['灵萝卜又少了几根……叶师兄，你说山里是不是有什么东西半夜来偷？']],
-    ['柳青青', 'liuqingqing', 'tj_life_garden', 2000, 1210, 'down', ['这一畦浇完还有三畦。叶师兄，借过一下，水要洒到你鞋上了。']],
-    ['许大勺', 'xudashao', 'tj_life_yard', 1500, 1260, 'down', ['叶师兄！今儿的汤我多放了两把灵菇，你尝尝，鲜不鲜？']],
+    ['李木', 'limu', 'tj_life_garden', 1330, 1186, 'down', ['灵萝卜又少了几根……叶师兄，你说山里是不是有什么东西半夜来偷？']],
+    ['柳青青', 'liuqingqing', 'tj_life_garden', 1880, 1210, 'down', ['这一畦浇完还有三畦。叶师兄，借过一下，水要洒到你鞋上了。']],
+    ['许大勺', 'xudashao', 'tj_life_yard', 1320, 985, 'down', ['叶师兄！今儿的汤我多放了两把灵菇，你尝尝，鲜不鲜？']],
     ['周砚', 'zhouyan', 'tj_life_court', 1420, 1010, 'down', ['……没、没什么，我就是在这儿站一会儿。叶师兄你别多问。']],
     ['唐小桃', 'tangxiaotao', 'tj_life_court', 760, 1290, 'down', ['叶师兄叶师兄，你听说没有？东院有人半夜偷偷出门，你猜是谁？']],
     ['纪霜', 'jishuang', 'tj_life_court', 550, 850, 'down', ['外门的规矩，入夜不得乱走。叶师弟，你也一样。']],
     ['温念', 'wennian', 'tj_life_w1', 760, 560, 'down', ['咳……叶师兄。药还温着，不碍事的，你别担心。']],
-    ['陆沉舟', 'luchenzhou', 'tj_life_e1', 720, 500, 'down', ['……门上写着「闲人免进」。有事？']],
+    ['陆沉舟', 'luchenzhou', 'tj_life_e1', 505, 455, 'down', ['……门上写着「闲人免进」。有事？']],
   ];
   const BY = {}; for (const p of PEOPLE) BY[p[0]] = p;
   const ROW = { down: [0, 0], downleft: [1, 0], left: [2, 0], upleft: [3, 0], up: [4, 0], downright: [1, 1], right: [2, 1], upright: [3, 1] };

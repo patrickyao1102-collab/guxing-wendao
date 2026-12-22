@@ -16,7 +16,7 @@
     if (forced && forced[rg]) return forced[rg];
     if (rg === 'tj') {
       if ((f.c9 || 0) >= 7) return '庚'; if ((f.c9 || 0) >= 1) return '己'; if ((f.zm || 0) >= 1) return '戊';
-      if ((f.fz || 0) >= 10) return '丁'; if (f.ch2_depart) return '丙'; if (f.ch2_roam || f.res_trained) return '乙'; return '甲';
+      if ((f.fz || 0) >= 10) return '丁'; if (f.ch2_depart) return '丙'; if (f.ch2_roam) return '乙'; return '甲';   // 1223：去掉 res_trained——那是第一章夜里练完剑就置的，比测灵碑、认识云霆都早，长老 / 女弟子 / 执事会提前说漏
     }
     if (rg === 'qy') { const fz = f.fz || 0; if (fz >= 6) return 'F'; if (fz >= 1) return 'E'; if (f.ch3_city) return 'D'; if (f.ch2_done) return 'B'; return 'A'; }
     if (rg === 'cy') { if ((f.fz || 0) >= 1) return '晚'; return (typeof window.CY_POST === 'function' && window.CY_POST()) ? '后' : '前'; }
@@ -72,10 +72,12 @@
     for (const s of stageKeys(rg)) { const nw = (E.news || {})[s]; if (nw && nw.length && !st.n[s]) { st.n[s] = 1; return nw; } }
     return null;
   }
+  // 1223：还没认识云霆（测灵碑之前）时，常规闲话里提到他的那几句先不抽（集市老周「云霆那小子前天来买磨剑石」），认识以后照旧
+  const tooEarly = l => { const f = F(); return !(f.ch2_roam || f.ch2_night || f.ch2_depart || f.ch2_done || f.ch3) && l.some(q => /云霆/.test(q[1] || '')); };
   function pool(E, rg, map) {
     const P = [], sk = stageKeys(rg), cur = sk[0];
     const dropped = ((E.drop || []).length && !(E.drop || []).includes(cur)) || (E.qdrop && qDone(E.qdrop)) || (E.adrop && (F().auc || 0) >= 3);
-    if (!dropped) (E.base || []).forEach((l, i) => P.push(['b' + i, l]));
+    if (!dropped) (E.base || []).forEach((l, i) => { if (rg !== 'tj' || !tooEarly(l)) P.push(['b' + i, l]); });
     for (const s of sk) ((E.stage || {})[s] || []).forEach((l, i) => { P.push(['s' + s + i, l]); P.push(['s' + s + i, l]); });
     for (const a of E.after || []) if (qDone(a.q)) (a.lines || []).forEach((l, i) => P.push(['a' + a.q + i, l]));
     const tk = timeKey(rg, map);

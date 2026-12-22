@@ -47,6 +47,7 @@
     if (NAME[k]) return NAME[k];
     if (NAME[n]) return NAME[n];
     if (x && x.npc && x.npc.hgtCat) return x.npc.hgtCat;
+    if (x && x.npc && x.npc.l1219 && /^(go|music|drink)$/.test(x.npc.act || '')) return '坐着';   // 1223：坐在地上下棋的唐砚、抚琴的许听澜，原来按站着的人拉到一样高，坐着就跟别人站着一样大
     if (x && x.r704 && /^(uncle|awake|elder)$/.test(x.clip || '')) return '坐着';   // 无锋谷里盘坐的守门长老、叔祖
     if (THING.test(n) || (BEAST.test(n) && !HUMAN.test(n) && !n.includes('·'))) return '特殊';   // 「挑夫·大牛」这类带·的是人名
     if (TEEN.test(n)) return '少年';
@@ -58,7 +59,7 @@
   // 烘焙在地图里的立件，哪些是「站着的人」（名字是人才缩；坐着 / 画进家具里的人不算）
   const SEAT = /(坐|卧|躺|跪|蹲|桌|席|对弈|抚琴|饮茶|喝茶|宴|榻|床|sleeping|seat|desk|injured|robe|rack|景物)/;
   // 英文编号的站立人像（衙门差役、守谷弟子、阿紫村镇民、路边的云霆 / 林雪……）
-  const EN = /(^|_)(guard|disciple|dizi)(_|\d|$)|^cyc_npc_|^(moon_)?yunting$|^linxue$|^luochen$|^jianchen$|^su-changxuan$|^fang-tianheng$|^black-robed-elder$|^(folk)_?\d*$/i;
+  const EN = /(^|_)(guard|disciple|dizi)(_|\d|$)|^cyc_npc_|^(moon_)?yunting$|^linxue$|^luochen$|^jianchen$|^su-changxuan$|^fang-tianheng$|^black-robed-elder$|^(folk)_?\d*$|^rain_swordsman$/i;
   window.HEIGHT_BAKED_PERSON = (name, map, o) => {
     const n = String(name || '');
     if (EN.test(n) && !SEAT.test(n)) return true;

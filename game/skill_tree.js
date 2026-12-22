@@ -378,6 +378,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
     ctx.restore();
   }
 
+  const whoNote = (w, t) => { const n = { yunting: '云霆', linxue: '林雪', shenle: '神乐', luochen: '洛尘' }[w]; return n ? n + ' ' + t : ''; };
   function doUp(G, o, cu) {
       if (!cu.ok) { playSnd('ui_click'); toast(cu.q.t > cu.q.cap ? (cu.q.capTxt || CAPTXT[cu.q.cap] || '境界不足') : '没有' + cu.q.label + '（典籍阁有售）'); return false; }
       const h = S.hero; if(cu.q.n){ const legacy = cu.q.t === 2 && !itemCount(cu.q.item) ? bookId(o.n.id) : cu.q.item; h.bag[legacy] -= cu.q.n; if (h.bag[legacy] <= 0) delete h.bag[legacy]; }
@@ -386,7 +387,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
       if (window.SKWIN) { const T = tiersOf(o.n.id,G.who), a = T[cu.q.t - 2] || '', c = T[cu.q.t - 1] || '', pa = (a.match(/\d+%/g) || []), pc = (c.match(/\d+%/g) || []), rows = [];
         pc.forEach((v, i) => { if (pa[i] && pa[i] !== v && rows.length < 2) rows.push([rows.length ? '附加' : '威力', pa[i], v]); });
         const extra = c.split('，').slice(1).find(x => !a.includes(x)); if (extra && rows.length < 3) rows.push(['新增', '—', extra.length > 8 ? extra.slice(0, 8) + '…' : extra]);
-        p = SKWIN.upgrade({ k: o.n.id, name: cu.I.name || o.n.short, t0: cu.q.t - 1, t1: cu.q.t, rows, desc: rows.length ? '' : c }); }
+        p = SKWIN.upgrade({ k: o.n.id, name: cu.I.name || o.n.short, t0: cu.q.t - 1, t1: cu.q.t, rows, desc: rows.length ? '' : c, note: whoNote(G.who, '升重') }); }   // R1004：弹窗按 note 开头的名字认人，原来没传 → 谁升重都写叶孤星
       else { try { playSnd('jingle_levelup'); } catch (e) {} toast('领悟 · ' + o.n.short + ' 第' + CN[cu.q.t] + '重'); } try { if (typeof saveGame === 'function') saveGame(); } catch (e) {} return p || true;
   }
   // 给技能详情页（r154）用
@@ -417,7 +418,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
       if (cu && cu.learn && o.n.id === 'ult') { input.tapped = null; if (!cu.ok) { playSnd('ui_click'); toast('没有《九天神雷》秘传（天剑集市 · 典籍阁有售）'); return; } anim = { k: key(G.who, o.n.id), t0: performance.now() / 1000 }; if (window.R134_YT_LEARN) R134_YT_LEARN(); return; }
       if (cu && cu.learn) { input.tapped = null; if (!cu.ok) { playSnd('ui_click'); toast(!cu.learn.has ? '没有' + ITEM_DB[cu.learn.item].name + '（典籍阁有售）' : window.GX_LV10 ? '等级不足：需 ' + cu.learn.lv + ' 级' : '境界不足：需' + realmOf(cu.learn.lv)); return; }
         const h = S.hero; h.bag[cu.learn.item]--; if (h.bag[cu.learn.item] <= 0) delete h.bag[cu.learn.item]; SK4.learn(G.who, o.n.id); anim = { k: key(G.who, o.n.id), t0: performance.now() / 1000 };
-        if (window.SKWIN) { const xd = cu.I; SKWIN.learn({ k: o.n.id, name: xd.name, desc: xd.desc || '', meta: xd.cost ? String(xd.cost).replace(/^灵力 /, '消耗灵力：') : '' }); } else { try { playSnd('jingle_levelup'); } catch (e) {} toast('领悟 · ' + cu.I.name); } try { if (typeof saveGame === 'function') saveGame(); } catch (e) {} return; }
+        if (window.SKWIN) { const xd = cu.I; SKWIN.learn({ k: o.n.id, name: xd.name, desc: xd.desc || '', meta: xd.cost ? String(xd.cost).replace(/^灵力 /, '消耗灵力：') : '', note: whoNote(G.who, '领悟') }); } else { try { playSnd('jingle_levelup'); } catch (e) {} toast('领悟 · ' + cu.I.name); } try { if (typeof saveGame === 'function') saveGame(); } catch (e) {} return; }
       if (cu && cu.q) { input.tapped = null;
         if (window.R154 && R154.open(G.who, o.n.id)) { playSnd('ui_click'); return; }   // 作者 11-07：先进技能详情页，在详情页里点「参悟升重」
         doUp(G, o, cu); return; } }

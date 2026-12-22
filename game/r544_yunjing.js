@@ -45,7 +45,7 @@
   const stele = D.B.points.read_stele.pos; TB.npcs.push({ key: 'none', name: '湖心断碑', hidden: true, h: 110, c: P(stele[0], stele[1])[0], r: P(stele[0], stele[1])[1],
     talk: async () => { await say('', '湖心小岛上立着半截古碑，上半截齐齐断去，像是被一剑斩开的。'); await say('', '剩下的碑文被湖水的潮气浸得发黑，隔着水看不清写的是什么。'); } });
   // 崖顶东口原来直通落星坡 → 改通星湖；落星坡西口原来回崖顶 → 改回四象剑坪
-  for (const e of HS.exits || []) if (e.to === LX) { e.to = IDS.B; e.at = sp('B', 'from_A'); e.label = '东 · 后山云径'; }
+  for (const e of HS.exits || []) if (e.to === LX) { e.to = IDS.B; e.at = sp('B', 'from_A'); e.label = '东 · 星湖'; }
   if (LXM) for (const e of LXM.exits || []) if (e.to === 'tj_houshan') { e.to = IDS.C; e.at = sp('C', 'from_slope'); e.label = '西 · 四象剑坪'; }
 
   // ---------- 画 ----------

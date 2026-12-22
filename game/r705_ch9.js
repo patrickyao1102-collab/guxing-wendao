@@ -239,7 +239,7 @@
       '林雪：万宝谷……弟子还从没进去过。',
       '剑尘：从演武广场西边碑台旁的山道上去。谷口有人守着，这块令牌拿去，他们自会放行。']);
     give('k_wbg_token'); await itemGet([{ icon: 'item:k_wbg_token', name: '万宝谷令牌', count: '×1', desc: ITEM_DB.k_wbg_token.desc }]);
-    drop(jc); castIn(); focus(); F().c9 = 2; R854.story("merit",1700); quest('万宝谷：从演武广场西侧山道去万宝谷'); save();
+    drop(jc); castIn(); focus(); F().c9 = 2; R854.story("merit",1700); quest('万宝谷：从后山四象剑坪东边的谷口进万宝谷'); save();
     try { R704.ensure('wbg_gate'); } catch (e) {}
   }
   try { const n = (TMAPS.tj_hall.npcs || []).find(n => /叶擎苍/.test(n.name || '')); if (n) n.cond = (o => () => c9() !== 1 && (!o || o()))(n.cond); } catch (e) {}   // 剑尘核账那一场宗主不在殿里
@@ -683,7 +683,7 @@
   // ---------------- 任务栏寻路 ----------------
   try { const R = window.QUEST_ROUTE && QUEST_ROUTE.RULES; if (R) {
     R.unshift([/万宝谷：.*(天剑大殿|剑尘长老)/, () => ({ map: 'tj_hall' })]);
-    R.unshift([/万宝谷：从演武广场西侧/, () => ({ map: 'wbg_gate' })]);
+    R.unshift([/万宝谷：从(演武广场西侧|后山四象剑坪)/, () => ({ map: 'wbg_gate' })]);
     R.unshift([/万宝谷：向守门长老/, () => ({ map: 'wbg_gate', pick: '守门长老' })]);
     R.unshift([/万宝谷：进石门/, () => ({ map: 'wbg_vault' })]);
     R.unshift([/万宝谷：回青竹小院|第九章 · 万宝谷：回青竹小院/, () => ({ map: 'qingzhu_court' })]);
@@ -701,7 +701,7 @@
   const JUMP = {
     ch9: async () => { F().c9 = 0; S.party = ['yunting', 'linxue', 'luochen']; quest('第九章 · 万宝谷：回青竹小院'); await goMapPx('qingzhu_court', 1088, 700, 'down'); },
     ch9hall: async () => { F().c9 = 1; S.party = ['yunting', 'linxue']; quest('万宝谷：随林雪、云霆去天剑大殿见剑尘长老'); await goMapPx('tj_front', 1792, 1440, 'up'); },
-    ch9gate: async () => { F().c9 = 2; S.party = ['yunting', 'linxue']; give('k_wbg_token'); if (!S.hero.xs || S.hero.xs < 300) S.hero.xs = 300; quest('万宝谷：从演武广场西侧山道去万宝谷'); await goMapPx('tj_front', 760, 1380, 'left'); },
+    ch9gate: async () => { F().c9 = 2; S.party = ['yunting', 'linxue']; give('k_wbg_token'); if (!S.hero.xs || S.hero.xs < 300) S.hero.xs = 300; quest('万宝谷：从后山四象剑坪东边的谷口进万宝谷'); await goMapPx('tj_yj_c', 2380, 560, 'up'); },
     ch9vault: async () => { Object.assign(F(), { c9: 3, c9_stele: 1, c9_guard: 1, wbg_gate: 1 }); S.party = ['yunting', 'linxue']; if (!S.hero.xs || S.hero.xs < 300) S.hero.xs = 300; quest('万宝谷：进石门，入宝库'); await goMapPx('wbg_gate', 1200, 860, 'up'); },
     ch9court: async () => { Object.assign(F(), { c9: 4, c9_stele: 1, c9_guard: 1, wbg_gate: 1, wbg_met: 1 }); S.party = ['yunting', 'linxue']; regItems(); give('k_xuanhun'); try { const e = allyEqOf('yunting'); e.armor = 'a_yunlei'; e.wrist = 'r_yunlei'; e.shoe = 's_yunlei'; const l = allyEqOf('linxue'); l.weapon = 'w_tianshuang'; } catch (e) {} quest('万宝谷：回青竹小院（叔祖处可随时兑换宝物）'); await goMapPx('wbg_vault', 1000, 1250, 'down'); },
     ch9spar: async () => { Object.assign(F(), { c9: 5, c9_yunlei: 1, wbg_gate: 1, wbg_met: 1 }); S.party = ['yunting', 'linxue', 'luochen']; regItems(); try { const e = allyEqOf('yunting'); e.armor = 'a_yunlei'; e.wrist = 'r_yunlei'; e.shoe = 's_yunlei'; allyEqOf('linxue').weapon = 'w_tianshuang'; } catch (e) {} quest('万宝谷：去演武广场 · 看云霆和林雪切磋'); await goMapPx('tj_front', 1790, 1300, 'down'); },
@@ -709,7 +709,7 @@
     ch9luospar: async () => { Object.assign(F(), { c9: 6, c9_yunlei: 1 }); S.party = ['yunting', 'linxue', 'luochen']; await goMapPx('tj_front', 1568, 1532, 'right'); await fadeIn(200); await sparLuo(); S.scene = drawMap; mapBgm(); },
     ch9night: async () => { Object.assign(F(), { c9: 6, c9_yunlei: 1, wbg_met: 1 }); S.party = ['yunting', 'linxue', 'luochen']; await s911(); },
   };
-  const LIST = [['ch9', '万宝谷开篇·剑尘传话'], ['ch9hall', '天剑大殿·历练记功'], ['ch9gate', '去万宝谷（广场西侧）'], ['ch9vault', '谷口石门已开·进宝库'], ['ch9court', '宝库兑换完·回小院（云雷踏影/林雪突破）'], ['ch9spar', '演武广场·两场切磋'], ['ch9linspar', '只打：云霆战林雪（教学）'], ['ch9luospar', '只打：叶孤星战洛尘（必败）'], ['ch9night', '夜·星旋开导→本章完']];
+  const LIST = [['ch9', '万宝谷开篇·剑尘传话'], ['ch9hall', '天剑大殿·历练记功'], ['ch9gate', '去万宝谷（四象剑坪谷口）'], ['ch9vault', '谷口石门已开·进宝库'], ['ch9court', '宝库兑换完·回小院（云雷踏影/林雪突破）'], ['ch9spar', '演武广场·两场切磋'], ['ch9linspar', '只打：云霆战林雪（教学）'], ['ch9luospar', '只打：叶孤星战洛尘（必败）'], ['ch9night', '夜·星旋开导→本章完']];
   const jump = async q => { setup(); S.fade = 1; try { await JUMP[q](); } catch (e) { console.error('R705 jump', e); } world.locked = false; if (S.fade) await fadeIn(300); };
   (() => { const q = new URLSearchParams(location.search).get('part'); if (!q || !JUMP[q]) return; setTimeout(() => jump(q), 200); })();
   (function addRow(n) { const pan = document.getElementById('dbgPanel'); if (!pan) { if ((n || 0) < 80) setTimeout(() => addRow((n || 0) + 1), 500); return; }

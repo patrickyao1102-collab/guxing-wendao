@@ -369,7 +369,7 @@ const south=map.exits.find(e=>e.to==='qingzhu_upper_pavilion')
 Object.assign(west,{to:'tj_scripture',at:TMAPS.tj_scripture.start.slice(),face:'up',label:'下山·藏经阁外院',cond:freeHS,overOcc:true,msg:''})
 Object.assign(south,{label:'南·云海大亭',cond:freeHS,overOcc:true,msg:''})
 const east=map.exits.find(e=>e!==west&&e!==south)
-east.label='后山云径'
+east.label='星湖'
 const openPortal=i=>{
  const exit=[west,south,east][i]
  return i===0&&state.storyWest()||!exit.cond||exit.cond()

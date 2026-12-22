@@ -20,24 +20,27 @@
 
   const QDEF = [
     { id: 'r943_theft', name: '外门库房失窃案', giver: ['tj_life_yard', '沈算盘'], where: '天剑宗 · 膳堂外院 · 库房管事沈算盘',
-      desc: '库房锁没撬、封条没裂，丙字架却凭空少了五瓶凝气散。', goals: ['', '去外门弟子院问问刘风、秦烈', '去东院甲一问陆沉舟', '去外门弟子院找陈小满', '带着结果回库房找沈算盘'],
+      desc: '库房锁没撬、封条没裂，丙字架却凭空少了五瓶凝气散。', goals: ['', '去外门弟子院问问刘风、秦烈', '去东院甲一问陆沉舟', '去外门弟子院找陈小满', '带着结果回膳堂外院找沈算盘'],
+      nav: [null, ['tj_life_court', '刘风'], ['tj_life_e1', '陆沉舟'], ['tj_life_court', '陈小满'], ['tj_life_yard', '沈算盘']],
       reward: { exp: 180, points: 30, xs: 30, gold: 800, items: [[['q_sha'], 6]] } },
     { id: 'r943_zhao', name: '赵师弟的体面', giver: ['tj_life_garden', '赵鸿轩'], where: '天剑宗 · 药圃与灵泉旁竹林 · 赵鸿轩',
-      desc: '竹林里有人练一套花哨剑谱，把自己转晕了。', goals: ['', '', ''],
+      desc: '竹林里有人练一套花哨剑谱，把自己转晕了。', goals: ['', '和赵鸿轩把三招过完', ''],
       reward: { exp: 160, points: 20, xs: 20, gold: 1000, items: [[['g_jy1', 'g_jy'], 1]] } },
     { id: 'r943_ghost', name: '西院夜半哭声', giver: ['tj_life_court', '宋铃'], where: '天剑宗 · 外门弟子院 · 宋铃宋铛',
-      desc: '一连三夜，西院墙外有「女鬼」呜呜咽咽地哭。', goals: ['', '去后山循着哭声找过去', '回外门弟子院告诉宋铃宋铛'],
+      desc: '一连三夜，西院墙外有「女鬼」呜呜咽咽地哭。', goals: ['', '去后山循着哭声找过去', '回外门弟子院告诉宋铃宋铛'], nav: [null, ['tj_houshan', '', 1250, 910], ['tj_life_court', '宋铃']],
       reward: { exp: 180, points: 30, xs: 30, items: [[['g_shui'], 2]] } },
     { id: 'r943_moon', name: '不开花的月见草', giver: ['tj_life_w1', '温念'], where: '天剑宗 · 西院乙一 · 温念',
-      desc: '温念窗台的月见草养了三年，只长叶不开花。', goals: ['', '拿叶子去药圃问李木', '去药圃找丹房学徒白芷', '采星湖寒露，回西院找温念'],
+      desc: '温念窗台的月见草养了三年，只长叶不开花。', goals: ['', '拿叶子去药圃问李木', '去药圃找丹房学徒白芷', '回西院乙一找温念，替月见草点上寒露'],
+      nav: [null, ['tj_life_garden', '李木'], ['tj_life_garden', '白芷'], ['tj_life_w1', '温念']],
       reward: { exp: 200, points: 30, xs: 25, items: [[['g_jy1', 'g_jy'], 1], [['g_mu'], 1]] } },
   ];
   // 任务栏 / 江湖传闻横幅按 [id, n] 读奖励；这里的物品写成 [[候选 id…], n]，给它们一份解析好的
   const disp = r => Object.defineProperty(Object.assign({}, r), 'items', { enumerable: true, get() { return r.items.map(([ids, n]) => [gem(...ids) || ids[0], n]); } });
   const QS = {};
   for (const q of QDEF) {
-    const d = { id: q.id, name: q.name, giver: q.giver, where: q.where, desc: q.desc, type: 'talk', target: q.giver, n: 1, cond: open, accept: [], done: [], reward: disp(q.reward), r943: true };
+    const d = { id: q.id, name: q.name, giver: q.giver, where: q.where, desc: q.desc, type: 'talk', n: 1, cond: open, accept: [], done: [], reward: disp(q.reward), r943: true };
     Object.defineProperty(d, 'goal', { enumerable: true, get() { return q.goals[step(q.id)] || q.goals[1] || q.desc; } });
+    R943NAV.bind(d, q, () => step(q.id));
     QS[q.id] = d;
   }
   function reg() {
@@ -177,8 +180,8 @@
 
   // ---------------- ⑤ 赵师弟的体面 ----------------
   async function zhao() {
-    if (step('r943_zhao') !== 0) return false;
-    await lines([
+    const s0 = step('r943_zhao'); if (s0 !== 0 && s0 !== 1) return false;   // 12-23：1 = 接下后中途退出过，回来直接接着过招（原来就此再也没法完成）
+    if (s0 === 0) await lines([
       ['赵鸿轩', '「旋风破云手……接一招白鹤亮翅转三圈……」呸！书摊老板不是说练成这套《惊鸿七十二叠浪剑》就能越阶克敌吗？怎么转到第三圈我自己先晕了……'],
       [Y, '赵师弟，这招式名字听着挺唬人，就是落地的姿势……稍微接地气了点。'],
       ['赵鸿轩', '叶孤星？！你是专程来看我笑话的吧！'],
@@ -186,7 +189,7 @@
       ['赵鸿轩', '不就是上次没站稳吗？全外门都在背后笑我赵鸿轩是草包！我爹花大价钱送我上山，我总不能真让人当一辈子笑话看！'],
       ['赵鸿轩', '你敢不敢把修为压到练气七重，跟我过三招？要是能让我碰着你的衣角，我就认你比我懂剑！'],
     ]);
-    if (!(await accept('r943_zhao'))) return true;
+    if (s0 === 0 && !(await accept('r943_zhao'))) return true;
     const a = await pick('如何回应赵鸿轩的挑战', ['「行啊，我只用练气七重的力道，拿根木剑陪你。」', '「你要还使那套转三圈的花架子，可撑不到第二招。」']);
     if (a === 0) await lines([['赵鸿轩', '不用你让着我！看剑！']]);
     else await lines([['赵鸿轩', '那是刚才脚下踩着青苔了！少废话，看剑！']]);
@@ -347,10 +350,10 @@
     ['刘风', 'liufeng', 'tj_life_court', 1560, 1060, () => true, '叶师兄！大比前能不能指点两招？'],
     ['秦烈', 'qinlie', 'tj_life_court', 1640, 1080, () => true, '那块雷击木……我刻成剑穗了，好看吧？'],
     ['陈小满', 'chenxiaoman', 'tj_life_court', 980, 1180, () => step('r943_theft') >= 3, '叶师兄早！我去后山砍柴了！'],
-    ['赵鸿轩', 'w_zhao', 'tj_life_garden', 1560, 1250, () => true, '马步……还得再扎稳点。'],
+    ['赵鸿轩', 'w_zhao', 'tj_life_garden', 1490, 1190, () => true, '马步……还得再扎稳点。'],
     ['宋铃', 'songling', 'tj_life_court', 1100, 1320, () => true, '叶师兄叶师兄！'],
     ['宋铛', 'songdang', 'tj_life_court', 1180, 1330, () => true, '我们俩可不是胆小鬼！'],
-    ['白芷', 'baizhi', 'tj_life_garden', 2140, 1300, () => true, '这一筛药材得赶在日落前收。'],
+    ['白芷', 'baizhi', 'tj_life_garden', 2060, 1212, () => true, '这一筛药材得赶在日落前收。'],
     ['江映月', 'jiangyingyue', 'tj_life_court', 1260, 1250, () => !!F().r943_jiang, '笛子修好了，谢谢叶师兄。'],
   ];
   const BY = {}; for (const p of PEOPLE) BY[p[0]] = p;
@@ -405,7 +408,7 @@
     if (name === '刘风' || name === '秦烈') return t === 1;
     if (name === '陆沉舟') return t === 2;
     if (name === '陈小满') return t === 3;
-    if (name === '赵鸿轩') return step('r943_zhao') === 0;
+    if (name === '赵鸿轩') return step('r943_zhao') < 2;
     if (name === '宋铃' || name === '宋铛') return g === 0 || g === 2;
     if (name === '温念') return m === 0 || m === 3;
     if (name === '李木') return m === 1;
@@ -436,7 +439,7 @@
           a._r943n = p[0]; a.face = 'down'; const P = p;
           a.npc = { name: p[0], mark: () => mark(P[0]), talk: async () => { if (await talk(P[0])) return true; await say(P[0], P[6]); } };
         }
-        if (m === 'tj_houshan' && open() && step('r943_ghost') === 1 && typeof addTrigger === 'function') addTrigger(1250, 960, 140, () => R943T.run(cliff), true, false);   // 12-22：原来写在 (950,750)，那是潭水里，走不到
+        if (m === 'tj_houshan' && open() && step('r943_ghost') === 1 && typeof addTrigger === 'function') addTrigger(1250, 960, 140, () => R943T.run(cliff), true, true);   // 12-22：原来写在 (950,750)，那是潭水里，走不到
       } catch (e) { console.warn('r943b', e); }
       return result;
     };

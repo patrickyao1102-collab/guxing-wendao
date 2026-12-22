@@ -19,9 +19,15 @@
   };
   const isDone = k => F.st[k] === 'done' || (MODS[k].ready && MODS[k].ready());
   F.needed = members => []; // R846 由技能入口等待对应资源，进地图和战斗均不整队预热。
+  // R1004（作者 12-23「云霆施展群星时，为什么会短暂出现加载地图的画面，然后才播放技能」）：
+  //   大招素材每放完一次就释放（省内存），下次出手前要重新准备；原来这一小段也借用整屏载入插画（FXW_BLOCKING）→ 看着像跳回地图载入。
+  //   改成：战斗已经打起来以后，出手前的准备只锁点击、战斗画面照常画，不再盖载入图；并且在「仙术 / 秘传」里选中这一招时就先悄悄准备（F.peek），点「施展」时多半已经好了。
+  //   点星、群星、杀星、太阳、光明、黑暗、日月、时空、仙音镇魂都走这里，一起好。
+  const inFight = () => typeof battle !== 'undefined' && !!battle && !battle.__warm && !F.boot;
   F.prepare = k => { const m = MODS[k];
     return m && m.have() && !isDone(k) ? F.warm([k]) : Promise.resolve();
   };
+  F.peek = k => { const m = MODS[k]; if (!m || !m.have() || isDone(k) || F.st[k] === 'run' || F.active || !inFight()) return; F.warm([k], true); };
   const timeout = (p, ms) => {
     let timer;
     const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(Error('特效载入超时')), ms); });
@@ -29,17 +35,17 @@
   };
   const nextFrame = () => new Promise(r => setTimeout(r, 40));   // 让进度条刷新一下
   let chain = Promise.resolve();
-  F.warm = keys => { if (!keys.length) return chain;
-    const owner = typeof battle !== 'undefined' && battle; F.active = true; F.total = keys.length; F.cur = 0;
-    chain = chain.then(async () => { for (const k of keys) { if (isDone(k)) { F.cur++; continue; } F.label = MODS[k].name; F.st[k] = 'run'; await nextFrame();
+  F.warm = (keys, silent) => { if (!keys.length) return chain;
+    const owner = typeof battle !== 'undefined' && battle; if (!silent) { F.active = true; F.quiet = inFight(); F.total = keys.length; F.cur = 0; }
+    chain = chain.then(async () => { for (const k of keys) { if (isDone(k)) { if (!silent) F.cur++; continue; } if (!silent) F.label = MODS[k].name; F.st[k] = 'run'; await nextFrame();
         try { const run = Promise.resolve(MODS[k].run()).then(() => {
             if (owner && owner !== battle) R846Memory.finishSkill(k);
           });
           await timeout(run, 40000);
           if (!owner || owner === battle) F.st[k] = 'done';
           else delete F.st[k]; } catch (e) { console.error('FX prewarm ' + k, e); F.st[k] = 'fail'; }
-        F.cur++; await nextFrame(); }
-      F.active = false; });
+        if (!silent) F.cur++; await nextFrame(); }
+      if (!silent) { F.active = false; F.quiet = false; } });
     return chain; };
   const partyNow = () => ['hero', ...(S.party || [])];
   const battleParty = b => ['hero', ...((b && b.heroes) || []).filter(u => u.ally).map(u => u.ally)];
@@ -47,7 +53,7 @@
   // 载入期间：不让走路、不让点对话
   if (typeof consumeTap === 'function') consumeTap = (orig => function () { if (F.active) { if (typeof input !== 'undefined') input.tapped = null; return null; } return orig.apply(this, arguments); })(consumeTap);
   updateMap = (orig => function (dt) { if (F.active) { if (world.player) world.player.moving = false; return; } return orig.apply(this, arguments); })(updateMap);
-  updateBattle = (orig => function (dt) { if (F.active || (battle && battle.__warm)) return; return orig.apply(this, arguments); })(updateBattle);
+  updateBattle = (orig => function (dt) { if ((F.active && !F.quiet) || (battle && battle.__warm)) return; return orig.apply(this, arguments); })(updateBattle);
 
   // 进战斗：先预热这场要用的特效
   startBattle = (orig => function (cfg) {
@@ -71,6 +77,13 @@
     return pr;
   })(startBattle);
 
+  // 菜单里选中哪一招，就先准备哪一招
+  const SKK = { dianxing: 'dx', qunxing: 'qx', shaxing: 'sx', sun: 'sun', guangming: 'gm', heian: 'ha', riyue: 'ry', shikong: 'sk', qingxin: 'xz' };
+  setInterval(() => { try { const b = typeof battle !== 'undefined' && battle; if (!b || b.state !== 'menu' || !b.menu || !b.menu.sub || F.active) return;
+    const s = window.R86 && R86.SEL ? R86.SEL() : null, k = s && !s.disabled && (s.k === 'ult' ? (b.P && b.P.ally === 'luochen' ? 'riyue' : null) : s.k), m = k && SKK[k]; if (!m) return;
+    if (F.pk && F.pk !== m && F.st[F.pk] === 'done' && window.R846Memory && R846Memory.mobile) { const o = F.pk; F.pk = null; R846Memory.finishSkill(o); }   // 手机上只留眼下选中的这一招，省内存
+    F.pk = m; F.peek(m); } catch (e) {} }, 200);
+
   // 进地图：地图素材到齐后，顺手把队伍的大招特效预热完
   setInterval(() => { try {
     if (F.active || typeof battle !== 'undefined' && battle) return;
@@ -79,7 +92,7 @@
   } catch (e) {} }, 500);
 
   // 载入画面：作者 11-08「不准再出现以前的老页面」→ 和换图一样用 R157 插画载入画面；画在整帧最上面（对话框、战斗界面都盖住）
-  window.FXW_BLOCKING = () => F.active || !!(typeof battle !== 'undefined' && battle && battle.__warm);
+  window.FXW_BLOCKING = () => (F.active && !F.quiet) || !!(typeof battle !== 'undefined' && battle && battle.__warm);
   if (typeof frameInner === 'function') frameInner = (o => function (now) { const r = o.apply(this, arguments);
     try { if (FXW_BLOCKING() && window.LOADING_LAYER) { if (typeof input !== 'undefined') input.tapped = null;
       ctx.save(); ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); ctx.globalAlpha = 1;

@@ -75,10 +75,12 @@
   async function talk() { if (BUSY) return true; BUSY = true;
     try { const f = F();
       if (!inParty('yunting') && !f.ch2_depart && !f.tw_clear_1) {
-        await say(WHO, '塔下凶险。等云霆与你会合，再来我这里入阵。'); return true;
+        // 12-23 作者：没认识云霆之前不提他的名字
+        const metYun = !!(f.ch2_market || f.ch2_roam || f.ch2_night || (S.party || []).includes('yunting'));
+        await say(WHO, metYun ? '塔下凶险。等云霆与你会合，再来我这里入阵。' : '塔下凶险，你一个人去，老夫放心不下。寻到信得过的同伴，再来找我入阵。'); return true;
       }
       R855.resume();
-      const advice = R855.eligible() ? ' · 外苑初试' : ' · 绛蘅建议三人 19 级';
+      const advice = R855.eligible() ? ' · 外苑初试' : (f.tw_clear_1 ? ' · 绛蘅建议三人 19 级' : ' · 一层首领建议三人 19 级');
       if (!f.r502_met) { await lines((hinted() ? L.firstSent : L.firstSelf).slice(-3)); await say(WHO, '塔不在人间。悬剑是锁，脚下的阵纹才是门。想回来，站上塔下的法坛便是。');
         f.r502_met = 1; f.r502_hint = 1; f.tw_told = 1;   // tw_told：r472 进塔前那两句兜底的话不再说，这里已经交代过了
         const i = await choose(WHO + advice, ['进万妖塔', '改日再来']); if (i !== 0) { await lines(L.notNow); return true; }

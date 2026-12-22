@@ -12,7 +12,7 @@
   'use strict';
   if (new URLSearchParams(location.search).has('life1219off')) return;
   if (typeof TMAPS === 'undefined' || typeof tileSetMap !== 'function') return;
-  const ROOT = 'r1219life/', VER = '?v=8';   // 12-20 R913d 枢纽去画死路人   // 12-20 R913c 弟子院枢纽（hub）+ R919 膳堂外院地面修缝   // R911 生活区纯地面（膳堂外院 yard、外门弟子院 court 日 / 夜）换新 — 12-20
+  /*fb0011*/ const ROOT = 'r1219life/', VER = '?v=13';   // 12-20 R913d 枢纽去画死路人   // 12-20 R913c 弟子院枢纽（hub）+ R919 膳堂外院地面修缝   // R911 生活区纯地面（膳堂外院 yard、外门弟子院 court 日 / 夜）换新 — 12-20
   const F = () => (S.flags = S.flags || {});
   const CS = 32;
   let cur = null;   // 当前在哪张生活区图 { id, shi }
@@ -32,17 +32,18 @@
       mask: '9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.104.9.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.9.104.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.19.10.103.10.39|9.10.18.11.103.11.38|9.11.16.12.103.12.37|9.39.103.24.25|9.39.103.24.25|9.39.103.25.24|9.39.103.25.24|9.39.103.25.24|10.37.105.24.24|11.3.5.27.107.23.24|23.11.131.11.24|23.11.132.10.24|23.10.133.10.24|23.10.41.9.1.1.9.1.1.2.3.3.1.1.5.1.3.10.2.1.38.10.24|23.10.39.56.38.10.24|23.10.37.59.37.10.24|23.10.37.54.1.4.37.10.24|23.10.37.54.1.3.38.10.24|23.10.41.50.1.3.38.10.24|23.10.43.48.1.1.40.10.24|23.10.61.11.61.10.24|23.10.62.10.61.10.24|23.10.61.11.61.10.24|23.10.61.11.61.10.24|23.10.62.10.61.10.24|23.10.62.10.61.10.24|23.10.61.11.61.10.24|23.11.60.11.60.11.24|23.12.58.13.58.12.24|23.56.1.96.24|23.56.1.96.24|23.153.24|23.153.24|23.153.24|23.153.24|23.153.24|23.11.60.11.60.11.24|23.11.60.11.61.10.24|23.10.61.11.61.10.24|23.10.62.10.61.10.24|23.10.62.10.61.10.24|23.10.61.11.61.10.24|23.10.62.10.61.10.24|23.10.61.11.61.10.24|23.10.61.11.61.10.24|23.10.61.11.61.10.24|23.10.62.10.61.10.24|23.10.62.10.61.10.24|23.10.61.11.61.10.24|23.10.62.10.61.10.24|23.5.1.4.71.1.61.10.24|165.2.1.5.1.2.24|200|200|200|200|200|200|200|200|200|200|200|200|200|200',
       block: [[150, 545, 85, 90], [372, 552, 66, 92], [728, 535, 76, 84], [886, 545, 62, 60], [188, 640, 180, 195], [352, 800, 86, 62], [448, 700, 64, 118], [846, 696, 62, 58], [852, 770, 56, 108], [946, 866, 78, 78], [1015, 740, 152, 190], [1115, 875, 98, 68], [995, 600, 240, 145],
         [1448, 595, 156, 148], [1598, 575, 106, 80], [1698, 615, 96, 90], [1945, 595, 110, 70], [2190, 635, 112, 98], [2250, 735, 92, 80], [2335, 645, 160, 175], [1756, 786, 58, 118], [2195, 805, 180, 155], [2435, 895, 80, 140], [2150, 965, 60, 114], [2226, 970, 108, 104], [1455, 755, 90, 60],
-        [536, 1496, 48, 112], [2116, 1496, 48, 112]],
+        [536, 1496, 48, 112], [2116, 1496, 48, 112],
+        [1768, 1216, 160, 74], [2024, 1216, 160, 74], [456, 1216, 160, 32], [744, 1216, 128, 32]],   // R986：东院大门、西院月门两边的墙头和门楼不能踩，只能从门洞走
       // 枢纽出口（新图整图坐标，不再加 OX）：北边三处是画在路面上的传送法阵（踩上去先问），路一直通到画外，路尽头那一条也算同一个出口；南边三道门洞
       exits: [
         { x: 330, y: 576, w: 230, h: 90, to: 'tj_scripture', label: '藏经阁', abs: true }, { x: 288, y: 0, w: 320, h: 40, to: 'tj_scripture', label: '藏经阁', abs: true },
         { x: 1250, y: 576, w: 230, h: 90, to: 'tj_front', label: '演武广场', abs: true }, { x: 1216, y: 0, w: 320, h: 40, to: 'tj_front', label: '演武广场', abs: true },
-        { x: 4882, y: 576, w: 230, h: 90, to: 'tj_houshan', label: '后山崖顶', abs: true }, { x: 4832, y: 0, w: 320, h: 40, to: 'tj_houshan', label: '后山崖顶', abs: true },
+        { x: 4882, y: 576, w: 230, h: 90, to: 'tj_yj_b', label: '星湖', abs: true }, { x: 4832, y: 0, w: 320, h: 40, to: 'tj_yj_b', label: '星湖', abs: true },   // 12-23 作者：弟子院这条路去星湖，不直接上后山
         { x: 736, y: 2560, w: 320, h: 64, to: 'tj_life_yard', label: '膳堂外院', abs: true },
         { x: 3040, y: 2528, w: 320, h: 64, to: 'tj_market', label: '天剑集市', abs: true },
         { x: 5312, y: 2592, w: 320, h: 64, to: 'tj_life_garden', label: '药圃与灵泉', abs: true }],
       // 落点（整图坐标）：从哪张图回来，就站在通往那张图的路口 / 法阵前
-      arrive: { tj_market: [3200, 2440, 'up'], tj_front: [1365, 770, 'down'], tj_life_yard: [896, 2470, 'up'], tj_life_garden: [5472, 2500, 'up'], tj_scripture: [445, 770, 'down'], tj_houshan: [4997, 770, 'down'], east: [1840 + 1848, 668, 'down'], west: [640 + 1848, 612, 'down'] } },
+      arrive: { tj_market: [3200, 2440, 'up'], tj_front: [1365, 770, 'down'], tj_life_yard: [896, 2470, 'up'], tj_life_garden: [5472, 2500, 'up'], tj_scripture: [445, 770, 'down'], tj_yj_b: [4997, 770, 'down'], east: [1840 + 1848, 668, 'down'], west: [640 + 1848, 612, 'down'] } },
     tj_life_yard: { s: 0, U: .8, img: 'yard', title: '膳堂外院', w: 2400, h: 1568,
       walk: [[[1050, 640], [1340, 640], [1340, 712], [1050, 712]], [[330, 700], [2020, 700], [2020, 770], [2170, 800], [2185, 1350], [2140, 1392], [1370, 1392], [1370, 1568], [1020, 1568], [1020, 1392], [300, 1392], [150, 1300], [150, 830], [190, 780], [330, 780]]],
       block: [[165, 676, 150, 118], [326, 656, 158, 108], [536, 696, 88, 78], [944, 676, 60, 108], [1380, 676, 54, 108], [1810, 706, 74, 68], [2026, 706, 68, 68], [660, 842, 80, 52], [1636, 842, 78, 52], [1992, 876, 62, 58], [2090, 966, 56, 108], [236, 946, 48, 102], [940, 1086, 54, 98], [1395, 1086, 50, 98], [406, 1200, 72, 74], [286, 1246, 44, 112], [816, 1266, 92, 68], [890, 1316, 60, 88], [1440, 1316, 56, 88], [1770, 1236, 74, 52], [2020, 1220, 64, 74]],
@@ -513,7 +514,7 @@
     // 楼前名册、西院月门、甲三灯芯
     const hot = (x, y, name, fn, h = 70) => { const a = addActor('none', x, y, name, '#ffe9b0'); a.npc = { l1219: true, hot: true, name, talk: fn }; a.h = h; return a; };
     if (id === 'tj_life_court') hubPeople();   // 12-20 枢纽活人
-    if (id === 'tj_life_court') { const o = OXOF(id); hot(1840 + o, 640, '东院名册', () => roster('e')); hot(600 + o, 596, '西院名册', () => roster('w')); hot(688 + o, 1448, '西院月门', westGateTalk, 60); }
+    if (id === 'tj_life_court') { const o = OXOF(id); if (!window.R986) { hot(1840 + o, 640, '东院名册', () => roster('e')); hot(600 + o, 596, '西院名册', () => roster('w')); } hot(688 + o, 1448, '西院月门', westGateTalk, 60); }
     if (id === 'tj_life_e3' && step('tj_life_lamp') === 1) { const w = hot(1196, 600, '拨亮灯芯', lampWick, 60); w.npc.mark = () => step('tj_life_lamp') === 1; }
     cur.shi = shi();
   }
@@ -599,8 +600,9 @@
   tileDraw = (orig => function () {
     if (cur && world.map && world.map.T && world.mapName === cur.id) {
       const M = MAPS[cur.id], now = performance.now() / 1000, n = isNight();
-      let C = compose(M.s, hour(), now, n); if (window.L933 && L933.on(cur.id)) C = L933.mix(cur.id, C, n);   // 12-20 R933 新图摆放件
-      world.map.T.objs = C.items.map(it => { it.U = M.U; it.n = n; it.ox = M.ox || 0; const sy = (it.sy != null ? it.sy : it.y) * M.U; return { bk: true, l1219: it, x: it.x * M.U + it.ox - 200, y: it.y * M.U - 300, w: 400, h: 320, sy }; });
+      let C = compose(M.s, hour(), now, n); if (window.L933 && L933.on(cur.id)) C = L933.mix(cur.id, C, n); else if (window.L933 && L933.grow) C = { items: L933.grow(C.items), fx: C.fx };   // 12-20 R933 新图摆放件
+      world.map.T.objs = C.items.map(it => { it.U = M.U; it.n = n; it.ox = M.ox || 0; const sy = (it.sy != null ? it.sy : it.y) * M.U; if (it.k === 'L') return { bk: true, l1219: it, x: it.left * M.U + it.ox - 60, y: it.top * M.U - 40, w: it.w * M.U + 120, h: it.h * M.U + 80, sy };   /* 12-23 大件按真实宽窄判断出没出画面 */ return { bk: true, l1219: it, x: it.x * M.U + it.ox - 200, y: it.y * M.U - 300, w: 400, h: 320, sy }; });
+      if (window.R986 && R986.objs) world.map.T.objs.push(...R986.objs(cur.id));   // R986：门楼前层、会摆的树冠
       fxList = C.fx;
     } else fxList = [];
     orig.apply(this, arguments);
@@ -611,7 +613,7 @@
     ctx.restore();
     // 出口地名：走近才浮出来（不画光阵）
     { const p = world.player, T = world.map.T; ctx.save(); { const z = VZ(); if (z !== 1) ctx.scale(z, z); } ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
-      for (const d of T.doors || []) { if (!d.life1219) continue; let x, y; if (d.rect) { x = d.rect[0]; y = d.rect[1] - 30; } else { x = (d.x + d.w / 2) * CS; y = (d.y + d.h / 2) * CS; }
+      for (const d of T.doors || []) { if (!d.life1219 || d.noGlow === false) continue; let x, y; if (d.rect) { x = d.rect[0]; y = d.rect[1] - 30; } else { x = (d.x + d.w / 2) * CS; y = (d.y + d.h / 2) * CS; }
         const dist = Math.hypot(p.x - x, p.y - y), a = Math.max(0, Math.min(1, (320 - dist) / 120)); if (a <= 0) continue;
         const tx = Math.min(Math.max(x, 90), T.mw - 90), ty = Math.min(Math.max(y - 70, 40), T.mh - 40);
         ctx.globalAlpha = a; ctx.font = `600 24px ${FONT}`; ctx.textAlign = 'center'; textOutline(d.label, tx, ty, '#ffe7b0', '#2a1400', 5); }
@@ -648,11 +650,16 @@
     { k: 'h_s3', name: '赶路的外门师姐', r782: 'B7', at: [1470, 1000], shi: '卯午酉',
       lines: ['演武广场那边又有人比剑，我得赶去占个好位置——少宗主也去瞧瞧？'] },   // 台词待 Gemini 定稿
     { k: 'h_s4', name: '望山的外门弟子', r782: 'D3', at: [5110, 1000], shi: '卯午酉戌',
-      lines: ['后山崖顶看日落最好。少宗主要上去就走这条路；左边那两条，一条去藏经阁，一条去演武广场。'] },   // 台词待 Gemini 定稿
+      lines: ['星湖边上看日落最好。少宗主要去就走这条路，过了湖往西便是后山崖顶；左边那两条，一条去藏经阁，一条去演武广场。'] },   // 台词待 Gemini 定稿
   ];
+  // R986（作者 12-22 23:41 第 8 条）：两院各站一位管事，点他选房间，不再对着空气说话。立绘 Codex R989（没载到时用现成站姿 C1 / B3 顶着）
+  if (!new URLSearchParams(location.search).has('r986off')) HUB.push(
+    { k: 'h_ge', name: '东院管事', r782: 'C1', im: 'guanshi_dong', at: [3690, 668], shi: '卯午酉戌子', roster: 'e', lines: ['少宗主，要去哪一间？'] },
+    { k: 'h_gw', name: '西院管事', r782: 'B3', im: 'guanshi_xi', at: [2476, 652], shi: '卯午酉戌子', roster: 'w', lines: ['少宗主，要去哪一间？'] });
   const HUBK = Object.fromEntries(HUB.map(h => [h.k, h]));
   async function hubTalk(h) {
     const L = h.lines; await say(h.name, L[(h._n = ((h._n ?? -1) + 1)) % L.length]);
+    if (h.roster) return roster(h.roster);
     if (h.pair) { const o = HUBK[h.pair]; if (o && o.shi.includes(shi())) await say(o.name, o.lines[0]); }
   }
   function hubPeople() {
@@ -679,6 +686,7 @@
   }
   function hubDraw(a, now) {
     const n = a.npc, h = n.hub, night = isNight();
+    if (h.im && window.R986 && R986.keeper && R986.keeper(a, h.im, night)) return;   // R989 管事：16 帧待机
     if (h.r782) {   // 中间版站姿：R782.render 把这一笔换成站姿格；外面套一层很轻的呼吸（以脚底为原点）
       if (!window.R782 || !R782.ready) return;
       const b = Math.sin(now * 1.9 + a.x * .013);
@@ -704,9 +712,9 @@
     tj_scripture: { mk: S0 => { const ref = (S0.exits || []).find(e => e.to === 'tj_front') || {};
         return { x: 42, y: 56, w: 4, h: 3, to: 'tj_life_court', label: '东南 · 外门弟子院', cond: ref.cond || null, msg: ref.msg || '' }; },
       land: [1540, 1830, 'left'] },
-    tj_houshan: { spot: [2100, 840], mk: S0 => { const ref = (S0.exits || []).find(e => e.to === 'qingzhu_upper_pavilion') || {};
-        return { x: Math.floor(2100 / 8) - 3, y: Math.floor(840 / 8) - 2, w: 7, h: 5, to: 'tj_life_court', label: '外门弟子院', cond: ref.cond || null, msg: '', noGlow: true, overOcc: true, spotAt: [2100, 840] }; },
-      land: [2125, 1035, 'up'] },   // 东侧往九曜台那段石路上（避开路中的灯柱）
+    // 12-23 作者（后山崖顶 1996,917）：后山崖顶那座「外门弟子院」法阵去掉；弟子院这条路改通星湖，星湖湖湾南岸开阔石地上有回来的法阵（阵图在 r1219npc/yjb_gate.js 画）
+    tj_yj_b: { mk: () => ({ x: 74, y: 41, w: 6, h: 4, to: 'tj_life_court', label: '外门弟子院', cond: null, msg: '', noGlow: true, spotAt: [1232, 690] }),
+      land: [1130, 770, 'left'] },
   };
   function hubExit(name) {
     const X = HUBX[name], M = TMAPS[name]; if (!X || !M) return;

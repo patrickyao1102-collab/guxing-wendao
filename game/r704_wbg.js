@@ -50,16 +50,18 @@
   const GATE = DATA.wbg_gate, VAULT = DATA.wbg_vault;
   // 演武广场：碑台西头加一座小传送法阵（广场西侧山道 → 万宝谷）
   const PZ = [592, 1376], PLAZA = [800, 1338];   // 碑台西南角（后山崖顶那座小阵在它右上方，隔开一个身位）
-  const tf = TMAPS.tj_front; tf.exits = tf.exits || [];
+  // 12-23 作者（演武广场 948,1389）「这两个传送阵法取消」：演武广场这座撤掉，改到四象剑坪东边「万宝谷口」峡口前（同一座 Codex 小法阵；开放条件不变）。
+  const VG = [2330, 421], VG_BACK = [2372, 524];
+  const tf = TMAPS.tj_yj_c || TMAPS.tj_front; tf.exits = tf.exits || [];
   // 12-12：换 Codex 广场小法阵（画 200 宽；Codex 建议的 322 宽在这里放不下）——原来的圈心 (628,1378) 在栏杆头上，新图的细光纹被栏杆柱挡掉大半 →
   //   挪到台阶顶、碑台西南角前那片白石地 (800,1338)；触发格跟着挪（x 736–832、y 1312–1376，避开西北边后山崖顶那座阵的触发框和东边台阶）
-  if (!tf.exits.some(e => e.to === 'wbg_gate')) tf.exits.push({ x: 23, y: 41, w: 3, h: 2, spotAt: PLAZA, to: 'wbg_gate', label: '西 · 万宝谷', at: at64(1200, 1660), face: 'up', r704: 1,
-    cond: () => (F().c9 || 0) >= 2 || !!F().wbg_gate, msg: '西边山道通往万宝谷——宗门宝库重地，没有长老的令牌进不去。' });
+  if (!tf.exits.some(e => e.to === 'wbg_gate')) tf.exits.push({ x: 142, y: 25, w: 7, h: 2, spotAt: VG, to: 'wbg_gate', label: '北 · 万宝谷', at: at64(1200, 1660), face: 'up', r704: 1,
+    cond: () => (F().c9 || 0) >= 2 || !!F().wbg_gate, msg: '' });
   const npcSpot = (name, x, y, h, talk, o = {}) => { const [c, r] = at64(x, y); return Object.assign({ key: 'none', c, r, name, hidden: true, h, talk }, o); };
   const g1 = grid(GATE), g2 = grid(VAULT);
   TMAPS.wbg_gate = { title: '万宝谷 · 谷口', loadTitle: '万宝谷', baked: { ground: 'r704g_wbg_gate', w: GATE.w, h: GATE.h, cs: CS, cols: g1.cols, rows: g1.rows, blocked: g1.blocked, objs: objs('wbg_gate', GATE) }, chests: [], leaves: true, start: at64(1200, 1550),
     exits: [
-      { x: 67, y: 106, w: 15, h: 7, to: 'tj_front', label: '南 · 演武广场', at: at64(905, 1372), face: 'left' },   // 落在新法阵东边、触发格外（台阶顶）
+      { x: 67, y: 106, w: 15, h: 7, to: 'tj_yj_c', label: '南 · 四象剑坪', at: at64(VG_BACK[0], VG_BACK[1]), face: 'down' },   // 落在四象剑坪万宝谷口法阵南边、触发格外
       { x: 69, y: 39, w: 14, h: 3, to: 'wbg_vault', label: '宝库', at: at64(1000, 1250), face: 'up', cond: () => !!F().wbg_gate, spotAt: [1304, 664] },   // 12-11：触发格往右放宽两格（到 x=1328），不然走到光圈正中（1304）还差 8 像素、进不去。光圈画在门槛右侧：守门长老正坐在门正中，大法阵会盖在他身上；挨着他放，自动缩成小光圈
     ],
     npcs: [
@@ -117,9 +119,11 @@
   })(drawBaked);
 
   // ---------- 进图：按需下图 ----------
-  tileSetMap = (orig => function (name) { const r = orig.apply(this, arguments);
+  // 老存档里的旧任务文字（写着从演武广场走）换成现在的走法
+  const fixQuest = () => { try { if (/^万宝谷：从演武广场西侧/.test(S.quest || '')) S.quest = '万宝谷：从后山四象剑坪东边的谷口进万宝谷'; else if (S.quest === '上天剑后山（演武广场西侧平台有法阵直通）') S.quest = '上天剑后山（外门弟子院去星湖，往西就是）'; } catch (e) {} };
+  tileSetMap = (orig => function (name) { const r = orig.apply(this, arguments); fixQuest();
     try { if (DATA[name]) { release([name]); ensure(name); }
-      else if (name === 'tj_front' && (F().c9 || 0) >= 2) { release(['wbg_gate']); ensure('wbg_gate'); }
+      else if (name === 'tj_yj_c' && ((F().c9 || 0) >= 2 || F().wbg_gate)) { release(['wbg_gate']); ensure('wbg_gate'); }
       else release([]); } catch (e) {}
     return r; })(tileSetMap);
 
@@ -170,10 +174,10 @@
     const ci = IMG['r704x_' + d.c]; if (ci && core > 0) { ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = alpha * core; ctx.drawImage(ci, sx, sy, d.cw, d.ch, X, Y, dw, dh); }
     ctx.restore(); return true; }
   // 演武广场去万宝谷的那座出口：通用法阵换成 Codex 广场小法阵（光柱、地名照旧由通用传送阵画）
-  const isPlaza = d => d && d.to === 'wbg_gate' && world.mapName === 'tj_front';
-  const plazaCircle = (x, y, now) => { if (!fxDraw('plaza', Math.floor(now * 24), x, y, window.R704_PZW || 200, .5, .5, 1, .9)) return false; return true; };
+  const isPlaza = d => d && d.to === 'wbg_gate' && world.mapName === 'tj_yj_c';
+  const plazaCircle = (x, y, now) => { if (!fxDraw('plaza', Math.floor(now * 24), x, y, window.R704_PZW || 160, .5, .5, 1, .9)) return false; return true; };
   if (typeof window.R277_EDGE === 'function') { const oe = window.R277_EDGE;
     window.R277_EDGE = function (circle, T, d, x, y, now, f) { if (isPlaza(d)) return oe.call(this, (cx, cy, nw, ss, sm) => { if (!plazaCircle(cx, cy, nw)) circle(cx, cy, nw, ss, sm); }, T, d, x, y, now, f); return oe.apply(this, arguments); }; }
-  tileSetMap = (orig => function (name) { const r = orig.apply(this, arguments); try { if (name === 'tj_front') fxLoad('plaza'); } catch (e) {} return r; })(tileSetMap);
-  window.R704 = { DATA, hook: H, MARK, ST, openGate, ensure, PZ, at64, GATE_IN: [1200, 690], VAULT_DOOR: [1000, 145], fxLoad, fxDraw, FX };
+  tileSetMap = (orig => function (name) { const r = orig.apply(this, arguments); try { if (name === 'tj_yj_c') fxLoad('plaza'); } catch (e) {} return r; })(tileSetMap);
+  window.R704 = { DATA, CLIP, hook: H, MARK, ST, openGate, ensure, PZ, at64, GATE_IN: [1200, 690], VAULT_DOOR: [1000, 145], fxLoad, fxDraw, FX };
 })();

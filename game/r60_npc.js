@@ -25,6 +25,7 @@
   const doneCount = () => ['sword', 'bookmark', 'dew', 'pin', 'deer', 'han', 'girl', 'oldpair'].filter(k => get(k) === 2).length;
   // 按次序说下一段（多聊会说到后面的故事）；每段可以是多句 [[说话人, 话], ...]
   async function next(id, name, beats) {
+    { const f = S.flags || {}; if (!(f.ch2_roam || f.ch2_night || f.ch2_depart || f.ch2_done || f.ch3)) { const b2 = beats.filter(b => !b.some(q => /云霆/.test(Array.isArray(q) ? q[1] : q))); if (b2.length) beats = b2; } }   // 1223：测灵碑之前叶孤星还不认识云霆，提到他的先不说
     const i = get('c_' + id) % beats.length; set('c_' + id, get('c_' + id) + 1);
     for (const b of beats[i]) { if (Array.isArray(b)) await say(b[0] === 0 ? HERO : b[0], b[1]); else await say(name, b); }
   }

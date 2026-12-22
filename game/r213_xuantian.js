@@ -24,7 +24,9 @@
     return n;
   }
   const npc = (cx, x, y, name, talk, extra) => { const [fx, fy] = nearFree(x, y), [c, r] = P(fx, fy); const n = Object.assign({ key: 'none', cx, c, r, name, h: 116, wander: false, face: 'down', talk }, extra || {}); M.npcs.push(n); return n; };
-  const spot = (x, y, name, talk, extra) => { const [fx, fy] = nearFree(x, y), [c, r] = P(fx, fy); const n = Object.assign({ key: 'none', c, r, name, hidden: true, h: 130, talk }, extra || {}); M.npcs.push(n); return n; };
+  const spot = (x, y, name, talk, extra) => { const [fx, fy] = nearFree(x, y), [c, r] = P(fx, fy); const n = Object.assign({ key: 'none', c, r, name, hidden: true, h: 130, talk }, extra || {});
+    if (name === '灵灯') n._r504p = { o: [n.c, n.r], n: [n.c, n.r + (y > 2926 ? 4.5 : 0)] };   // 12-23：新城布局里灯图没动（南城门两盏下移 288），点击点别再按「离哪座楼近」换算
+    M.npcs.push(n); return n; };
   async function gain(title, items, gold, exp, points) {
     const h = S.hero, lv0 = h.lv, show = [];
     for (const [id, n] of items || []) { addItem(id, n); const it = ITEM_DB[id] || {}; show.push({ icon: 'item:' + id, id, name: it.name || id, count: '×' + n, desc: it.desc || '' }); }

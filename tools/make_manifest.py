@@ -7,11 +7,13 @@ files = {}
 for d, _, fs in os.walk(root):
     for f in fs:
         p = os.path.join(d, f); rel = os.path.relpath(p, root).replace(os.sep, '/')
-        if rel == 'version.json' or rel.startswith('.'): continue
+        if rel in ('version.json', 'ver.json') or rel.startswith('.'): continue
         h = hashlib.sha256()
         with open(p, 'rb') as fh:
             for chunk in iter(lambda: fh.read(1 << 20), b''): h.update(chunk)
         files[rel] = {'sha': h.hexdigest()[:20], 'size': os.path.getsize(p)}
 out = {'version': version, 'built': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'count': len(files), 'files': files}
 json.dump(out, open(os.path.join(root, 'version.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+# 12-23：标题画面查更新只要版本号和时间，不用拉 1.4MB 的整张清单（game/r1035/ver.js）
+json.dump({'version': version, 'built': out['built']}, open(os.path.join(root, 'ver.json'), 'w'), separators=(',', ':'))
 print('manifest', version, len(files), 'files')

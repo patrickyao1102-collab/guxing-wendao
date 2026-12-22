@@ -376,7 +376,7 @@
     if (shopping() && /集市采买|在天剑集市采买/.test(S.quest || '')) S.quest = shopQuest();
     if (name === 'tj_market' && f.ch2_hall && !f.ch2_depart && !f.r134_shoptalk) {
       f.r134_shoptalk = 1;
-      later(() => { if (world.mapName === name && shopping()) toast(window.R779Maps?.get()?.market?'东北典籍阁挑书，西南丹药铺备药。南门回演武广场。':'西侧典籍阁挑书，东侧丹药铺备药。南门回演武广场。',3700); }, 900);
+      later(() => { if (world.mapName === name && shopping()) toast(window.R779Maps?.get()?.market?'东北典籍阁挑书，西北丹药铺备药。南门回演武广场。':'西侧典籍阁挑书，东侧丹药铺备药。南门回演武广场。',3700); }, 900);
     }
     return r;
   })(tileSetMap);

@@ -50,6 +50,8 @@
     if (id !== ID) throw Error('R871 四象只管四象剑坪');
     if (live) return live.b;
     const L = await (await fetch(url(LAYOUT))).json();
+    // 12-23 作者「旗子太小」同查：望月宫灯原来只有人的 一半高，按脚点放大到比人高一头（和后山崖顶、演武广场的灯一致）
+    for (const l of L.layers) if (l.id === 35) { const k = 2.2, w = l.w * k, h = l.h * k; l.x -= (w - l.w) / 2; l.y -= h - l.h; l.w = w; l.h = h; }
     const D = TMAPS[ID], W = L.width, H = L.height;
     if ((W !== D.baked.w && !(D.baked.r891 && W === 1894)) || H !== D.baked.h) throw Error('R871 四象尺寸不符');
     const mobile = window.R846Memory && R846Memory.mobile;
@@ -162,6 +164,7 @@
     const kNight = () => { const d = window.TOD && TOD(); return d === 'night' ? 1 : d === 'dusk' ? .55 : d === 'dawn' ? .24 : 0; };
     const r871 = {
       K, night,
+      mini(c) { if (sky) c.drawImage(images.skyD, 0, 0, W, H); c.drawImage(images.g0, 0, 0, W, H); },   // 12-23 大地图用的高清底图
       ground(t) {
         const kn = kNight(), sm = ctx.imageSmoothingQuality; ctx.imageSmoothingQuality = 'high';
         // 剑光取格（24fps，各剑相位差 4 帧）

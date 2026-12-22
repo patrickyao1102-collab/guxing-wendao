@@ -27,6 +27,7 @@
       else f = g % L.n;
       const a = img(L.k + '.jpg'); if (a) ctx.drawImage(a, (f % 8) * L.w, Math.floor(f / 8) * L.h, L.w, L.h, L.x, L.y, L.w, L.h); } }
   async function play(lines) {
+    try { window.MAP_EXTRA_READY && MAP_EXTRA_READY('r635_hall'); } catch (e) {}   // 12-23：图被 r649 省内存名单扣着，先放行，不然等满 15 秒黑屏再退回旧画面
     for (let i = 0; i < 150 && !(M && TMAPS.r635_hall && IMG.r635_base && img('breath.webp')); i++) await sleep(100);
     if (!(M && TMAPS.r635_hall && IMG.r635_base && img('breath.webp'))) return false;
     tileSetMap('r635_hall', 800 / 64 - .5, 900 / 64 - .8, 'up'); S.scene = drawMap; S.hud = false; world.locked = true;

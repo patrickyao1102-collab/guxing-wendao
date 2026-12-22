@@ -20,23 +20,24 @@
 
   const QDEF = [
     { id: 'r943_jishuang', name: '纪霜的睁一只眼闭一只眼', giver: ['tj_life_court', '纪霜'], where: '天剑宗 · 外门弟子院 · 纪霜',
-      desc: '大师姐当众罚了周砚和柳青青去拔草，转头却往你手里塞了一只玉瓶。', goals: ['', '把玉瓶交给周砚（外门弟子院）', '回去找纪霜'],
+      desc: '大师姐当众罚了周砚和柳青青去拔草，转头却往你手里塞了一只玉瓶。', goals: ['', '把玉瓶交给周砚（外门弟子院）', '回外门弟子院找纪霜'], nav: [null, ['tj_life_court', '周砚'], ['tj_life_court', '纪霜']],
       reward: { exp: 180, points: 25, xs: 25, items: [[['g_jin'], 1], [['q_sha'], 3]] } },
     { id: 'r943_peng', name: '大鹏鸟的伙食危机', giver: ['tj_life_yard', '许大勺'], where: '天剑宗 · 膳堂外院 · 许大勺',
-      desc: '银翼天鹏嫌膳堂的肉又腥又柴，踢翻食盆绝食了。', goals: ['', '去药圃找李木采云雾灵菇', '把灵菇送回膳堂许大勺'],
+      desc: '银翼天鹏嫌膳堂的肉又腥又柴，踢翻食盆绝食了。', goals: ['', '去药圃找李木采云雾灵菇', '把灵菇送回膳堂外院许大勺'], nav: [null, ['tj_life_garden', '李木'], ['tj_life_yard', '许大勺']],
       reward: { exp: 180, points: 25, xs: 25, items: [[['g_huo'], 1], [['q_jing'], 1]] } },
     { id: 'r943_zhen', name: '怪人的半张阵图', giver: ['tj_life_e1', '陆沉舟'], where: '天剑宗 · 东院甲一 · 陆沉舟', hidden: true,
-      desc: '东一房门口的木屑堆里，有半块烧裂的桃木阵牌。', goals: ['', '去藏经阁外的碑廊拓「回阳化霜纹」', '把拓片带回东院甲一给陆沉舟'],
+      desc: '东一房门口的木屑堆里，有半块烧裂的桃木阵牌。', goals: ['', '去藏经阁外的碑廊拓「回阳化霜纹」', '把拓片带回东院甲一给陆沉舟'], nav: [null, ['tj_scripture', ''], ['tj_life_e1', '陆沉舟']],
       reward: { exp: 260, points: 50, xs: 40, items: [[['g_shui'], 1], [['q_jing'], 2]] } },
     { id: 'r943_canying', name: '演武场的残影', giver: ['tj_front', '演武广场'], where: '天剑宗 · 演武广场（夜里）', hidden: true,
-      desc: '子夜的演武场，擂台东北角的陈年剑痕里有剑鸣。', goals: ['', '', ''],
+      desc: '子夜的演武场，擂台东北角的陈年剑痕里有剑鸣。', goals: ['', '夜里再去演武广场，接完那三招', ''], nav: [null, ['tj_front', '']],
       reward: { exp: 300, points: 50, xs: 40, items: [[['g_jy1', 'g_jy'], 2]] } },
   ];
   const disp = r => Object.defineProperty(Object.assign({}, r), 'items', { enumerable: true, get() { return r.items.map(([ids, n]) => [gem(...ids) || ids[0], n]); } });
   const QS = {};
   for (const q of QDEF) {
-    const d = { id: q.id, name: q.name, giver: q.giver, where: q.where, desc: q.desc, type: 'talk', target: q.giver, n: 1, cond: open, accept: [], done: [], reward: disp(q.reward), r943: true, hidden: !!q.hidden };
+    const d = { id: q.id, name: q.name, giver: q.giver, where: q.where, desc: q.desc, type: 'talk', n: 1, cond: open, accept: [], done: [], reward: disp(q.reward), r943: true, hidden: !!q.hidden };
     Object.defineProperty(d, 'goal', { enumerable: true, get() { return q.goals[step(q.id)] || q.desc; } });
+    R943NAV.bind(d, q, () => step(q.id));
     QS[q.id] = d;
   }
   function reg() {
@@ -308,10 +309,10 @@
     R.pose('idle'); a.f = 1; await tween(320, t => { p.x = lerp(p.x, 900, t); }); a.f = 6; await R.nap(150);
   }
   async function canying() {
-    if (busy || step('r943_canying') !== 0) return;
+    if (busy || step('r943_canying') > 1) return;   // 12-23：1 = 接过、中途退出，夜里再来能接着打完
     busy = true;
     try {
-      found('r943_canying');
+      if (step('r943_canying') === 0) found('r943_canying');
       await cut('子夜，白日喧闹的演武广场万籁俱寂。月光洒在青石板上，测灵碑与战力碑拉出长长的影子。叶孤星路过擂台，腰间的星痕剑忽然发出一声极清越的共鸣。', '子', { at: [735, 1392, 'right'], cam: [1000, 1240], play: () => R943S.walk(Y, 900, 1362, { spd: 90, face: 'right' }).then(() => R943S.snd('sfx_sword_ring', .7)) });
       await lines([
         [X, '看擂台东北角那块泛白的青石板！……别紧张，不是鬼。那是一缕极纯粹、百余年都没散掉的残留剑意！你的剑气太锐、神识又干净，正好把它从石头灵脉里勾出来了！'],
@@ -390,14 +391,24 @@
     R943Q._p3 = 1; return true;
   }
   if (!hook()) { setTimeout(hook, 0); setTimeout(hook, 1600); setTimeout(hook, 4000); }
+  // 12-23：进图后等屏幕上没别的事再开演（原来只看进图后那一下，正好在说话 / 弹提示就错过了，得出去再进来）
+  let wait = 0;
+  function arrive(map, ms, ok, fn) {
+    clearInterval(wait); const t0 = performance.now();
+    wait = setInterval(() => { try {
+      if (world.mapName !== map || !ok()) return clearInterval(wait);
+      if (performance.now() - t0 < ms || dialog || choice || battle || world.locked || S.menu || (window.LOADING_SHOWN && LOADING_SHOWN() > 0)) return;
+      clearInterval(wait); fn();
+    } catch (e) { clearInterval(wait); } }, 250);
+  }
   if (typeof tileSetMap === 'function') {
     const enter = tileSetMap;
     tileSetMap = function () {
       const result = enter.apply(this, arguments);
       try {
         const m = world.mapName;
-        if (open() && m === 'tj_scripture' && step('r943_zhen') === 1) setTimeout(() => { if (world.mapName === 'tj_scripture' && !window.dialog) stele(); }, 1200);
-        if (m === 'tj_front' && (F().c9 || 0) >= 7 && night() && step('r943_canying') === 0) setTimeout(() => { if (world.mapName === 'tj_front' && !window.dialog && !world.locked) R943T.run(canying); }, 1500);
+        if (open() && m === 'tj_scripture' && step('r943_zhen') === 1) arrive('tj_scripture', 1200, () => step('r943_zhen') === 1, () => R943T.run(stele));
+        if (m === 'tj_front' && (F().c9 || 0) >= 7 && night() && step('r943_canying') <= 1) arrive('tj_front', 1500, () => night() && step('r943_canying') <= 1, () => R943T.run(canying));
       } catch (e) { console.warn('r943c', e); }
       return result;
     };

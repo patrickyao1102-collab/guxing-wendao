@@ -33,7 +33,7 @@
       if (!s.fire) { await say('', s.empty[0]); const f = F(); f.lib_fire_n = (f.lib_fire_n || 0) + 1; if (f.lib_fire_n === 1) await say('星旋', '（接着翻。守阁的弟子总不能摸黑巡阁。）'); return; }
       F().lib_fire = 1; try { playSnd('ui_confirm'); } catch (e) {}
       await say('', '竹简架最下一层，一卷竹简后面压着一只竹筒——拔开盖子，里头是一截火折子。');
-      await showPanel('获得道具', ['!火折子', '守阁弟子巡夜用的，一吹就着']);
+      if (window.itemGet && ITEM_DB.r1004_hzz) await itemGet([{ icon: 'item:r1004_hzz', name: '火折子', count: '×1', desc: '守阁弟子巡夜用的，一吹就着' }], '获得道具'); else await showPanel('获得道具', ['!火折子', '守阁弟子巡夜用的，一吹就着']);
       await L([['星旋', '有火了！快把灯点上——石台边、台阶口那几盏都行。'], ['叶孤星', '（点一盏……就一盏。动静小一点。）']]);
       S.quest = '点灯：走到一盏灯旁边，点一下'; try { toast('走到一盏灯旁边，冒出小手就点一下', 2600); } catch (e) {} } });
   }

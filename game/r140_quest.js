@@ -20,6 +20,7 @@
     if (id === 'xh843' && window.XH843?.pending()) return { side: true, map: XH843.map, pick: '铸剑师' };
     const q = SQ.find(x => x.id === id), s = q && stOf()[id], here = world.mapName;
     if (!q || !s || s.s === 3) return { side: true, msg: '这条支线已经完成了' };
+    if (window.R943NAV) { const g = R943NAV.goal(q, s.s, here); if (g) return g; }   // 12-23：外门支线按步骤换人（折纸鹤卡住）
     if (s.s === 0) return { side: true, map: q.giver[0], pick: q.giver[1] };
     if (isReady(s)) return { side: true, map: q.giver[0], pick: q.giver[1] };
     if (q.type === 'talk') return { side: true, map: q.target[0], pick: q.target[1] };
@@ -48,7 +49,7 @@
     for (const q of act.slice(0, 2)) { const s = st[q.id], r = isReady(s);
       let sub;
       if (r) sub = '完成了！回去找' + q.giver[1];
-      else if (q.type === 'talk') sub = '去找' + q.target[1];
+      else if (q.type === 'talk') sub = q.r987 ? q.goal : '去找' + q.target[1];
       else if (q.type === 'item') sub = (ITEM_DB[q.item] ? ITEM_DB[q.item].name : '') + '  ' + s.p + ' / ' + s.n;
       else sub = '进度  ' + s.p + ' / ' + s.n;
       out.push({ id: q.id, t: q.name, sub, ready: r }); }

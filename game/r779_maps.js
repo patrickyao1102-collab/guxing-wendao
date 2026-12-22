@@ -331,6 +331,11 @@
       const p=world.player;
       if(p.x>=o.x-30&&p.x<=o.x+o.w+30&&p.y>=o.y-15&&p.y<=o.y+o.h+105)c.globalAlpha*=.38;
     }
+    // 12-23：宗门旗放大后旗面到人胸口高，人站到旗后面时旗子淡下去，不把人整个盖住
+    if(c===ctx && o.id==='r874' && world.player){
+      const p=world.player,hit=p.y<o.sy&&p.y>o.y+o.h*.4&&p.x>o.x-20&&p.x<o.x+o.w+20,a=o._fa==null?1:o._fa;
+      o._fa=a+((hit?.42:1)-a)*.12;c.globalAlpha*=o._fa;
+    }
     if(file==='r793.webp')paint793(c,o,x,y,w,h,r);
     else if(o.hallLamp){
       const {layer,pad}=o.hallLamp;
@@ -405,10 +410,10 @@
   const floorRev={
   "tj_front/ground.webp": "aec55faa8e1b",
   "tj_hall/ground.webp": "14e31a156aaf",
-  "tj_shanmen/map.json": "a1e670712d84",
+  "tj_shanmen/map.json": "r990sm2",
   "tj_shanmen/rim20.png": "4a03d411dd72",
   "tj_shanmen/bank18.png": "1596e8da1666",
-  "tj_shanmen/ground.webp": "a2e615aaf4e1",
+  "tj_shanmen/ground.webp": "r990sm1",
   "tj_yunjie/ground.webp": "74194d7b2124",
   "tj_scripture/ground.webp": "c1d58a829c27",
   "tj_forbidden/ground.webp": "4a23cf734fbf",
@@ -428,8 +433,8 @@
   "wbg_vault/ground.webp": "9616c46a4d21",
   "tj_shanmen/night.webp": "0307ae4cd6db",
   "tj_market/glow.webp": "2dd1ea92253a",
-  "tj_market/ground.webp": "b303nost1220",
-  "tj_market/map.json": "mk1220ns",
+  "tj_market/ground.webp": "fk1223r990",
+  "tj_market/map.json": "fk1223a",
   "tj_market/mist18.png": "f904536066c7",
   "tj_market/night.webp": "1f394b78217f",
   "tj_market/spring18.webp": "026d1751ed62",
@@ -515,7 +520,7 @@
   "tj_room/night.webp": "08dad0d15297",
   "tj_scripture/glow.webp": "3af06215d226",
   "tj_scripture/lantern22.png": "077ef85ae990",
-  "tj_scripture/map.json": "39c99d2cff9a",
+  "tj_scripture/map.json": "fk1223a",
   "tj_scripture/night.webp": "2b19faf1039f",
   "tj_scripture/trim22.webp": "9120887e5793",
   "tj_shanmen/glow.webp": "c127f88a33c7",

@@ -1191,7 +1191,7 @@
     const can = COPY.filter(c => c.lv <= lvN('maid2'));
     if (!can.length) return;
     await say('侍女小桃·得意', pick(['守阁师兄说小桃的字好看，准小桃把阁里的剑诀抄给少爷！少爷要哪一卷？', '藏经阁又要晒书啦！少爷要小桃抄哪一卷，小桃就抄哪一卷！']));
-    const opts = can.map(c => { const k = copyCost(c); return ITEM_DB[c.id].name + '　调墨：' + matsTxt(c.mats) + '　· 纸墨钱 ' + k.fund + ' 灵石 · ' + k.days + ' 日' + (c.lv >= 3 ? '　典籍阁不卖' : ''); });
+    const opts = can.map(c => { const k = copyCost(c); return ITEM_DB[c.id].name + '　调墨：' + matsTxt(c.mats) + '　· 纸墨钱 ' + k.fund + ' 灵石 · ' + k.days + ' 日'; });
     const i = await choose('请小桃誊抄', [...opts, '先不用了']); if (i >= can.length) return;
     const c = can[i], k = copyCost(c);
     if (!matsOk(c.mats)) { await say('侍女小桃·担心', '……调灵墨的料不够呀。' + matsTxt(c.mats) + '——守阁师兄说，牙啊角啊磨成粉调进墨里，字里才存得住剑意。'); await say('侍女小桃·笑', '少爷下回打妖兽，记得把牙和角带回来！'); return; }
@@ -1254,7 +1254,7 @@
     } catch (e) {} })(tileUpdate);
   // —— 首领掉落、野外宝箱里的高阶剑诀（典籍阁不再卖卷四、卷五）——
   { const s0 = window.SK4_SHOP; if (s0) window.SK4_SHOP = function () { return (s0.apply(this, arguments) || []).filter(id => id !== 'juan4' && id !== 'juan5'); }; }
-  setTimeout(() => { for (const id of ['juan4', 'juan5']) if (ITEM_DB[id]) ITEM_DB[id].desc = (ITEM_DB[id].desc || '') + '　典籍阁不售：首领身上、野外宝箱里偶尔能得，或请小桃在藏经阁誊抄。'; }, 0);
+  setTimeout(() => { for (const id of ['juan4', 'juan5']) if (ITEM_DB[id]) ITEM_DB[id].desc = (ITEM_DB[id].desc || '') + '　首领身上、野外宝箱里也能得，还可以请小桃誊抄。'; }, 0);
   if (typeof startBattle === 'function') startBattle = (o => function (cfg) { const r = o.apply(this, arguments); try { if (cfg && cfg.boss && r && r.then) r.then(w => { if (!w) return; const L = S.hero.lv || 1;
       const id = L >= GXLV(21) && Math.random() < .3 ? 'juan5' : L >= GXLV(16) && Math.random() < .5 ? 'juan4' : null; if (id) { addItem(id, 1); setTimeout(() => toast('首领身上掉出一卷：' + ITEM_DB[id].name, 2600), 1200); } }); } catch (e) {} return r; })(startBattle);
   const WILD = m => !QZ(m) && !/^(tj_|qy_town|xt_city|xt_manor|lin_(manor|court|guest|study|yi_room|service|teahouse|servants))/.test(m);

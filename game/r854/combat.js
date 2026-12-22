@@ -133,6 +133,7 @@
    if(k==='sun'&&battle?.cfg?.allowUlt||k==='r666_hm'&&battle?._r666)return true;
    if(k==='xl_wushang')return !!battle?.cfg?.xlLend;
    if(w==='luochen'&&k==='ult')k='riyue';
+   if(k==='fengmai797')return R.gate(w,k);
    if(S.hero.lv<R.level(w,k))return false;
    if(k==='sun')return SK_REQ(k);
    if(k==='yunlei')return SK4.learned(w,k);

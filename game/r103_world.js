@@ -82,7 +82,7 @@
   }
 
   // ================= 2) 蝴蝶 =================
-  const BF_MAPS = { qingzhu_bamboo: 5, qingzhu_court: 4, qingzhu_upper_pavilion: 3, tj_houshan: 3, seal_field: 5, lin_court: 4 };
+  const BF_MAPS = { qingzhu_bamboo: 5, qingzhu_court: 4, qingzhu_upper_pavilion: 3, tj_houshan: 3, seal_field: 5, lin_court: 4, tj_life_court: 6 };
   let BF = [], bfMap = null;
   function spawnBF() {
     BF = []; bfMap = world.mapName; const n = BF_MAPS[bfMap]; const T = world.map && world.map.T; if (!n || !T) return;

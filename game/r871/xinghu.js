@@ -60,6 +60,8 @@
     if (live) return live.b;
     await passReady; applyPass();
     const L = await (await fetch(url(LAYOUT))).json();
+    // 12-23 作者「旗子太小」同查：望月宫灯原来只有人的 八成高，按脚点放大到比人高一头（和后山崖顶、演武广场的灯一致）
+    for (const l of L.layers) if (l.id === 35) { const k = 1.5, w = l.w * k, h = l.h * k; l.x -= (w - l.w) / 2; l.y -= h - l.h; l.w = w; l.h = h; }
     const D = TMAPS[ID], W = L.width, H = L.height;
     if (W !== D.baked.w || H !== D.baked.h) throw Error('R871 尺寸不符');
     const mobile = window.R846Memory && R846Memory.mobile;
@@ -158,6 +160,7 @@
     }
     const r871 = {
       K, plan, night,
+      mini(c) { drawSky(c); for (const p of plan) if (p.still) c.drawImage(images[p.still], p.x, p.y, p.w, p.h); },   // 12-23 大地图用的高清底图（画在传进来的画布上，世界坐标）
       ground(t) {
         const kn = kNight(), sm = ctx.imageSmoothingQuality; ctx.imageSmoothingQuality = 'high';
         // 12-19 开局夜景：云海只有白昼原画（白云蓝天），夜里整片压成和四象剑坪 008「月下远岫」接近的月下深蓝；只压云海这一层，地面/灯/水另有 207/208/107/108 夜层

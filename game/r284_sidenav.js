@@ -67,7 +67,8 @@
   // 九灯：和 r213 同一套算法拿十盏灯的位置；看过的按序号记在 f.xi_seen
   let LAMPS = null;
   const lampsLeft = f => { if (!LAMPS) LAMPS = ((typeof CXB2 !== 'undefined' && CXB2.xt_city && CXB2.xt_city.objs) || []).filter(o => /spirit_lamp/.test(o.id || '')).map(o => [Math.round(o.x + o.w / 2), Math.round(o.y + o.h)]);
-    return LAMPS.filter((p, i) => !(f.xi_seen || {})[i]); };
+    let nw = false; try { nw = !!(window.R504 && R504.cur && R504.cur()); } catch (e) {}
+    return LAMPS.filter((p, i) => !(f.xi_seen || {})[i]).map(p => nw && p[1] > 2900 ? [p[0], p[1] + 288] : p); };
 
   // ---------------- 算出寻路目标（给 R140 的任务栏用） ----------------
   let spotWant = null, spotAt = 0;

@@ -19,6 +19,11 @@
     { map: 'tj_yj_c', inst: 'i251', sy: 499, flip: false, rect: [1084.33088, 368.77059, 57.79412, 131], phase: 12 },
     { map: 'tj_yj_c', inst: 'i252', sy: 931, flip: false, rect: [751.33088, 800.77059, 57.79412, 131], phase: 18 }
   ];
+  // 12-23 作者（星湖 1061,873）「旗子太小」：旗杆要明显高过人。按各图人物的世界身高（后山约 114、星湖约 148、四象约 142）把旗放大到人的 2 倍上下，脚点不动。
+  const GROW = { tj_houshan: 1.15, tj_yj_b: 2.05, tj_yj_c: 2.12 };
+  for (const p of POINTS) { const k = GROW[p.map] || 1, [x, y, w, h] = p.rect, fx = x + w * (p.flip ? .85 : .15), fy = y + h * 676 / 680;
+    let nx = fx, ny = fy; if (p.inst === 'i250') { nx = 1412; ny = 278; p.sy = 278; }   // 观星台东北那面太靠上沿，放大后旗顶会被画面切掉：沿栏杆往下挪一段
+    p.rect = [nx - w * k * (p.flip ? .85 : .15), ny - h * k * 676 / 680, w * k, h * k]; }
   let sheetP = null;
   const load = f => new Promise((ok, fail) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => fail(Error('R874 缺图 ' + f)); im.src = ART + f + VER; });
   const sheet = () => sheetP || (sheetP = load(A.file).catch(e => { sheetP = null; throw e; }));

@@ -9,7 +9,7 @@ const cv=(w,h,mode)=>{let v=document.createElement('canvas');v.width=w;v.height=
 const gates=[
  {x:114.4,y:1053,r:79,title:'下山·藏经阁外院',hue:'#ff971e',lit:'#ffe583',edge:'#fffad3',ink:'#491a20',jewel:'#bf5a18',n:8},
  {x:1271.4,y:1731.6,r:81,title:'云海大亭',hue:'#429dff',lit:'#86edff',edge:'#e9fcff',ink:'#081743',jewel:'#126aca',n:6},
- {x:2041,y:1280.5,r:92,title:'后山云径',hue:'#0ee7af',lit:'#95ffbf',edge:'#f2ffdc',ink:'#032c35',jewel:'#12816a',n:9,
+ {x:2041,y:1280.5,r:92,title:'星湖',hue:'#0ee7af',lit:'#95ffbf',edge:'#f2ffdc',ink:'#032c35',jewel:'#12816a',n:9,
   // R1219 云径法阵贴合：法阵外圈(本地半径83)对齐底图金边圆台内的青石椭圆（中心与横竖半轴，地图坐标，实测拟合）
   fit:[2024.5,1284.5,120.9,50.7]}
 ]

@@ -32,6 +32,9 @@
       if (stepping && !asking && name !== world.mapName && TMAPS[name] && !(window.QUEST_NAV && QUEST_NAV.on) && !busy() && !window.PORTAL_ASK_OFF) d = doorOf(name, c, r);
       if (d && d._r338) d = null;
     } catch (e) { d = null; }
+    // 12-23：自动带路半路踩过「不是要去的那座」阵：当没踩到，接着走（以前会被直接传走）
+    try { const N = window.QUEST_NAV, a = N && N.on && N.arrive, q = world.player;
+      if (stepping && a && q && world.path && name !== world.mapName && Math.hypot(q.x - a.x, q.y - a.y) > Math.max(260, a.r || 0)) { const e = doorOf(name, c, r); if (e) { (world._spawnDoors || (world._spawnDoors = new Set())).add(e); return; } } } catch (e) {}
     if (!d) return go.apply(this, arguments);
     const p = world.player;
     asking = true; world.locked = true; world.path = null; world.walkTarget = null; if (p) p.moving = false;

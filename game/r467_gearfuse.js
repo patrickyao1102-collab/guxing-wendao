@@ -574,14 +574,14 @@
     delete o.recipe;delete o.keep;
     const ids = fl.map(u => u.id), cl = ids.filter(id => MAT[id].c); if (!cl.length) return Object.assign(o, { ok: false, why: 'noclass' });
     const nW = cl.filter(id => MAT[id].c === 'W').length, nA = cl.length - nW, cls = nW > nA ? 'W' : nA > nW ? 'A' : MAT[cl[0]].c;
-    const slot = cls === 'W' ? (n >= 5 ? 'weapon' : n === 4 ? 'wrist' : 'acc') : (n >= 5 ? 'armor' : 'shoe');
+    const slot = !(n === 5 && o.gem) && opts?.part5 ? opts.part5 : cls === 'W' ? (n >= 5 ? 'weapon' : n === 4 ? 'wrist' : 'acc') : (n >= 5 ? 'armor' : 'shoe');
     const el=o.el||'jin', Hh=o.H||0, soul=ids.some(id=>MAT[id].g>=3);o.rare=soul;
     const p2=cl.filter(id=>MAT[id].g>=2).length/cl.length, FEE=CR.FEE;
     const cands=R847.pool(slot,el,p2,soul,3,Hh);
     return Object.assign(o,{ok:true,why:null,kind:'mix',cls,slot,tier:soul?3:p2>=.5?2:1,
       p2:soul?0:p2,el,cands,fee:0,
       pSub: n >= 5 ? CR.ROLL(Hh)[2] : FORGE.SUB[n], vf: FORGE.VAL(n) || [.9, 1 + .05 * Math.max(0, Math.min(5, Hh))], pSock: Math.min(.6, FORGE.SOCK[n] + (n >= 5 ? FORGE.SOCK_H * Math.max(0, Hh) : 0)),
-      accP: slot === 'acc' && n >= 5 ? CR.ACC_P(Hh) : 0, lined: new Set(fl.filter(u => CR.allow(slot, u.ln)).map(u => CR.parse(u.ln)[0])).size, lost: new Set(fl.filter(u => u.ln && !CR.allow(slot, u.ln)).map(u => CR.parse(u.ln)[0])).size }); }
+      part5: !!opts?.part5, accP: slot === 'acc' && n >= 5 ? CR.ACC_P(Hh) : 0, lined: new Set(fl.filter(u => CR.allow(slot, u.ln)).map(u => CR.parse(u.ln)[0])).size, lost: new Set(fl.filter(u => u.ln && !CR.allow(slot, u.ln)).map(u => CR.parse(u.ln)[0])).size }); }
   function craft(slots,opts) { const us = slots.map(U).filter(Boolean), a = analyze(slots,opts); if (!a.ok) return { err: a.why, a };
     if (a.kind === 'recipe' || (a.kind === 'fixed' && a.gem)) return ORIG_CRAFT(slots);   // 秘籍、五枚精炼灵珠：照老路
     const need = {}; for (const u of us) { const k = u.id + '|' + (u.ln || ''); need[k] = (need[k] || 0) + 1; }
@@ -1821,7 +1821,7 @@
   }
   // 头一回在新规矩下见铸剑师：把变了的几条说一遍
   { const o = R.talk; R.talk = async function () { const f = F(); if (f.forge3_met && !f.gf467_met) { f.gf467_met = 1; const sm = '铸剑师';
-      await say(sm, '炉子我改过了。如今三样料就能开炉：五样出兵器或衣甲，四样出护腕或鞋，三样出饰品或鞋。料少省事，出的东西也差些。');
+      await say(sm, '炉子我改过了。如今先选要打的部位，再放料，三样就能开炉。料少省事，出的东西也差些。');
       await say(sm, '副属性和镶了宝石的孔各算一点，空孔不算。五条副属性、三孔镶满就是红装，再强化到 +5 就是金装。');
       await say(sm, '用一件主装备配三件同部位副装，慢慢合到五属三孔。开炉前记得看好，副装会被消耗。'); }
     return o.apply(this, arguments); }; }

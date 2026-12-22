@@ -69,7 +69,8 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> js("window.onBoot && onBoot(" + Updater.q(text) + "," + done + "," + total + "," + bytes + ")"));
             }
             @Override public void onFinished(final boolean updated, final String note) {
-                runOnUiThread(() -> { js("window.onBoot && onBoot(" + Updater.q(note) + ",1,1,0)"); startGame(); });
+                // 12-23：结果留在屏幕上一秒半再进游戏，不然「已是最新」「没连上」一闪就过，看不见
+                runOnUiThread(() -> { js("window.onBoot && onBoot(" + Updater.q(note) + ",1,1,0)"); web.postDelayed(MainActivity.this::startGame, 1500); });
             }
         });
         updater.start();

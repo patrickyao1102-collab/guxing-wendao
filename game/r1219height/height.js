@@ -325,6 +325,8 @@
     report: () => [...LOG.values()],
     reset() { LOG.clear(); for (const a of world.actors || []) delete a._hgt; for (const o of (world.map && world.map.T && world.map.T.objs) || []) delete o._hgt; },
     hero: () => heroRef(),
+    // 1223：画在物件层里的人（塔里的虎卫十九、陆不归、裴昭……，生活区没名字的路人）自己缩放时用：px = 他站直时在自己那张图里有多少像素高 → 和叶孤星一样高要乘的倍数（物件层坐标，已含镜头远近和全局放大）
+    sc: px => { try { return heroRef() * CZ() / VZ() / px; } catch (e) { return 0; } },
     live: on => { const r = LIVE; LIVE = on ? [] : null; return r; },
     // 调试：把某个人下一次的绘制拆开看（贴图、裁切框、屏幕高度、不透明上下沿）
     trace(a, isBaked) { TRACE = []; const st = a._hgt; const keep = st && st.f; try { if (st) st.chk = 1; if (a === world.player) { HERO.s = []; } ctx.save(); if (isBaked) drawBaked(a, performance.now() / 1000); else drawActorT(a, performance.now() / 1000); ctx.restore(); return TRACE; } finally { TRACE = null; } },

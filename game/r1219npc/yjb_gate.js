@@ -9,7 +9,7 @@
 //    旧候选仍可用 ?gate910=a|b|c 看。
 (() => {
   window.R871_DROP = new Set(['i245']);
-  const ID = 'tj_yj_b', C = [1681, 122], ARRIVE = [1622, 238];
+  const ID = 'tj_yj_b', C = [1681, 122], C1 = C, ARRIVE = [1622, 238];
   const P = (x, y) => [x / 64 - .5, y / 64 - .8];
   const q = new URLSearchParams(location.search).get('gate910');
   const PICK = /^[abc]$/.test(q || '') ? q : 'r920';
@@ -24,13 +24,16 @@
   }
   fix();
   const OBJ = { id: 'r910gate', uid: 'r910gate', x: C[0] - 125, y: C[1] - 63, w: 250, h: 126, sy: C[1] - 60, flat: true, noBlock: true, noPre: true, bk: true };
+  // 12-23：回外门弟子院的第二座阵（出口在 r1219life/life.js 的 HUBX.tj_yj_b），同一套手绘循环帧，帧错开
+  const C2 = [1232, 690], OBJ2 = Object.assign({}, OBJ, { uid: 'r910gate2', x: C2[0] - 125, y: C2[1] - 63, sy: C2[1] - 60, _c: C2 });
   if (typeof tileSetMap === 'function') tileSetMap = (o => function (name) { try { fix(); } catch (e) {} return o.apply(this, arguments); })(tileSetMap);
   if (typeof tileUpdate === 'function') tileUpdate = (o => function () {
     const r = o.apply(this, arguments);
-    try { const T = world.mapName === ID && world.map && world.map.T; if (T && T.objs && !T.objs.includes(OBJ)) T.objs.push(OBJ); } catch (e) {}
+    try { const T = world.mapName === ID && world.map && world.map.T; if (T && T.objs && !T.objs.includes(OBJ)) T.objs.push(OBJ, OBJ2); } catch (e) {}
     return r;
   })(tileUpdate);
-  function draw(now) {
+  function draw(now, at) {
+    const C = at || C1;
     const t = now || performance.now() / 1000, pulse = .86 + Math.sin(t * 2.0) * .14;
     ctx.save(); ctx.translate(C[0], C[1]);
     if (PICK === 'r920') {   // R920：昼夜两套 24 帧循环，10fps；格心 (260,130) 对准阵心
@@ -57,6 +60,14 @@
     ctx.globalAlpha *= .45; ctx.rotate(-t * .44); ctx.drawImage(im, r[0], r[1], r[2], r[3], -D * .36, -D * .36, D * .72, D * .72);   // 内圈同一张图缩小反转，转出层次
     ctx.restore();
   }
-  if (typeof drawBaked === 'function') drawBaked = (o => function (ob, now) { if (ob && ob.id === 'r910gate') { try { draw(now); } catch (e) {} return; } return o.apply(this, arguments); })(drawBaked);
+  if (typeof drawBaked === 'function') drawBaked = (o => function (ob, now) { if (ob && ob.id === 'r910gate') { try { draw(now, ob._c); } catch (e) {} return; } return o.apply(this, arguments); })(drawBaked);
+  // 12-23：两座阵的地名（noGlow 的出口通用那套不写字，原来北口也没有名字）
+  if (typeof tileAmbientHigh === 'function') tileAmbientHigh = (o => function (T) {
+    const r = o.apply(this, arguments);
+    if (world.mapName === ID && !window.PORTALS_HIDE) try { const n = performance.now() / 1000;
+      for (const d of T.doors || []) { if (!d.noGlow || !d.spotAt || !d.label || (d.cond && !d.cond())) continue;
+        ctx.save(); ctx.font = `600 24px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; textOutline(d.label, d.spotAt[0], d.spotAt[1] - 78 + Math.sin(n * 3) * 3, '#e6fbff', '#06283a', 5); ctx.restore(); } } catch (e) {}
+    return r;
+  })(tileAmbientHigh);
   window.R910_GATE = { C, PICK, fix };
 })();
