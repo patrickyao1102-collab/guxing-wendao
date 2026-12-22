@@ -13,7 +13,9 @@
   const beat = () => !!F().yw_xingwolf;
   const freeNow = () => typeof battle !== 'undefined' && !battle && world && world.map && world.player && S.scene === drawMap && !world.locked && !dialog && !choice && !S.menu && !(typeof sysPanel !== 'undefined' && sysPanel) && S.fade === 0 && (!window.LOADING_SHOWN || LOADING_SHOWN() === 0);
   // R910（12-19 23:43）：落星坡在悬赏开放（取得流云仙衣）之前不开放 → 这条分支改成开放以后才来报（开放后第一次回青竹小院 / 到后山崖顶），不再在三日自由期触发
-  const phase = () => !!(window.LX_OPEN && LX_OPEN());
+  // 12-23 作者（反馈 0107 第 5 条）：延后到林雪入队以后才来报（条件见 fb1223/wolf.js）
+  const late = () => !window.WOLF1223 || WOLF1223.open();
+  const phase = () => !!(window.LX_OPEN && LX_OPEN()) && late();
   const wolfPos = () => { try { return R388.y.pos.slice(); } catch (e) { return [1400, 760]; } };
   const REWARD = { exp: 200, gold: 150, points: 30, items: [['p_big', 2]] };
 
@@ -22,7 +24,7 @@
     type: 'kill', kill: { maps: ['tj_luoxing'], mobs: ['__lx_wolf__'] }, n: 1, reward: REWARD };
   Object.defineProperty(Q, 'goal', { enumerable: true, get() { return '去后山落星坡陨星坑，击退赤焰狼王'; } });
   SQ_DEFS.push(Q);
-  window.LX_WOLF_ACTIVE = () => st().s === 1;
+  window.LX_WOLF_ACTIVE = () => st().s === 1 && late();
   // 接了这条分支，狼王就一定在坑里（原来要「手里拿着真剑」才露面——自由期把寒星剑收进行囊的玩家，被带到坑边却看不见狼）
   try { const y = R388.y, c0 = y.cond; y.cond = () => st().s === 1 || (!c0 || c0()); } catch (e) {}
 
@@ -44,6 +46,16 @@
     if (busy) return; busy = true; world.locked = true; world.path = null; world.walkTarget = null; if (world.player) world.player.moving = false;
     try {
       const f = F(); f.lx_wolf_told = 1;
+      // 12-23：延后到林雪入队以后，台词换成 Gemini 稿（fb1223/lines.js 的 wolf.news）；在小院里时，守夜弟子从外头跑进来报
+      const N = !beat() && window.L1223 && L1223.wolf && L1223.wolf.news, here = w => /叶孤星|守夜弟子/.test(w) || !/云霆|林雪/.test(w) || (S.party || []).some(k => (w === '云霆' ? /yunting/ : /linxue/).test(k));
+      if (N && N.length) {
+        let run = null; const p = world.player, T = world.map.T, old = (world.actors || []).find(a => a.npc && a.npc.name === '守夜弟子' && !a.hidden), near = old && Math.hypot(old.x - p.x, old.y - p.y) < 420;
+        if (!near) { const d = [[1, 0], [-1, 0], [.7, .7], [-.7, .7], [0, 1]].find(([a, b]) => [80, 140, 200, 260].every(r => canStand(T, p.x + a * r, p.y + b * r))) || [1, 0];
+          run = addActor('none', p.x + d[0] * 300, p.y + d[1] * 300, '守夜弟子', '#cfd8ff'); run.npc = { key: 'none', cx: 'disciple_m', name: '守夜弟子', h: 118, wander: false, mark: () => false, talk: async () => {} }; run.h = 118; run.talking = true; await moveActor(run, p.x + d[0] * 92, p.y + d[1] * 92, 260); run.face = d[0] > 0 ? 'left' : 'right'; run.dir = d[0] > 0 ? -1 : 1; p.face = Math.abs(d[0]) > .5 ? (d[0] > 0 ? 'right' : 'left') : 'down'; }
+        for (const [w, t] of N) if (here(w)) await say(w, t);
+        if (run) { tween(420, t => { run.alpha = 1 - t; }).then(() => { world.actors = world.actors.filter(a => a !== run); }); }
+        st().s = 1; try { playSnd('ui_confirm'); } catch (e) {} toast('主线分支：落星坡火狼', 2600); return;
+      }
       if (who === 'afu') {
         await say('小厮阿福', '少爷！后山守夜的师兄刚被扶下来，半边袖子都燎焦了。');   // 台词待 Gemini 定稿
         await say('小厮阿福', '他说落星坡那个坑里蹲着一头狼，浑身是火，见人就扑。');   // 台词待 Gemini 定稿
@@ -74,7 +86,9 @@
     try { playSnd('jingle_win'); } catch (e) {}
     await showPanel('主线分支完成 · 落星坡火狼', out);
     if (ups && typeof levelUpShow === 'function') await levelUpShow(lv0);
-    if (!already) await say('叶孤星', '回头跟守夜的师兄说一声，后山又能走人了。');   // 台词待 Gemini 定稿
+    const W = window.L1223 && L1223.wolf && L1223.wolf.won;
+    if (!already && W && W.length) { for (const [w, t] of W) if (w === '叶孤星' || (S.party || []).some(k => (w === '云霆' ? /yunting/ : /linxue/).test(k))) await say(w, t); }
+    else if (!already) await say('叶孤星', '回头跟守夜的师兄说一声，后山又能走人了。');   // 台词待 Gemini 定稿
   }
 
   // ---------- 触发：自由期进青竹小院 / 后山崖顶；打赢狼王收尾 ----------

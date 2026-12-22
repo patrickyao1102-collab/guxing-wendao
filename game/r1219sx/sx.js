@@ -2,7 +2,7 @@
 // 作者：「古松放在云霆跟叶孤星聊天的那个剧情，放在那一块不就行了？」
 //   · 松风林道歇脚的那棵老松（原 sf143_晴岚迎客松 物件，r777_tj_xiashan_0）换成 Codex R905 的「沉睡古松」，一直在图上。
 //   · 云霆和叶孤星树下聊完（r159 pineRest 最后一句之后）：老松苏醒 108 帧 · 24fps · 4.5 秒，停在最后一帧 → 直接开打「盘根 · 老松魈」（R370_FIGHT('songxiao')）。
-//   · 打赢：树没了（不再画，也不再挡路），以后不再重播。打输：树停在醒着的样子，走回树根前的路上再问一次打不打。
+//   · 打赢：它缩回树干里接着睡（画回沉睡那一帧，照样挡路），以后不再重播。打输：树停在醒着的样子，走回树根前的路上再问一次打不打。
 //   · 原来 R399 在石阶下岔口 (2292,812) 冒出来的那只老松魈，在松风林道上不再出现（cond 在本图返回 false）；悬赏榜照旧用原 cond 判断能不能接，寻路点改到这棵树前。
 //   · 帧图只在本图、而且还没打赢时才载：进图先载第 1 帧（沉睡）；剧情快到了先把 108 帧的字节拉进缓存，开播前解好前 30 帧，播的时候往前备 30 帧、播过的放掉（手机内存）。
 (function () {
@@ -30,7 +30,7 @@
       for (const j in IM) if (+j > 1 && +j < P.k - 1 && +j !== N) delete IM[j];   // 播过的放掉
       return P.k;
     }
-    return awake() ? N : 1;
+    return awake() && !gone() ? N : 1;
   }
   // 字节先进缓存（不解码），开播前解好前 30 帧
   let warmP = null;
@@ -49,7 +49,6 @@
     const p0 = RM.paint;
     RM.paint = function (c, o, x, y, w, h) {
       if (!o || o.uid !== UID) return p0.apply(this, arguments);
-      if (gone()) return;
       if (!o._sx1219) { o._sx1219 = 1; o.x = X; o.y = Y; o.w = W0; o.h = H0; }   // 画面范围跟新树走（视野裁切用）
       if (x == null) { x = o.x; y = o.y; w = o.w; h = o.h; }
       const k = frameNow(); let im = IM[k] || pic(k);
@@ -63,7 +62,7 @@
   function setBlock() {
     try {
       if (world.mapName !== MAP || !world.map || !world.map.T || !world.map.T.block) return;
-      const T = world.map.T, cs = T.cs || 8, [cx, cy, rx, ry] = TRUNK, on = !gone();
+      const T = world.map.T, cs = T.cs || 8, [cx, cy, rx, ry] = TRUNK, on = true;
       if (!BASE || BASE.T !== T) BASE = { T, v: {} };
       for (let r = Math.floor((cy - ry) / cs); r <= Math.ceil((cy + ry) / cs); r++) for (let c = Math.floor((cx - rx) / cs); c <= Math.ceil((cx + rx) / cs); c++) {
         const row = T.block[r]; if (!row || c < 0 || c >= row.length) continue;
@@ -119,8 +118,20 @@
   }
   async function fight() {
     if (gone() || typeof window.R370_FIGHT !== 'function') return false;
-    let win = false;
-    try { win = await R370_FIGHT('songxiao'); } catch (e) { console.warn('SX1219 fight', e); world.locked = false; }
+    let win = false, taunt = 0;
+    // 12-23：主线必打，输了当场能再来，不丢东西——吃掉的药和丹药次数还回来；「再战」回满，「准备」退开几步、走近再打
+    for (;;) {
+      const h = S.hero, p = world.player, at = p && [p.x, p.y], al = F().al957, had = { p: h.potions, bag: { ...(h.bag || {}) }, buf: al && al.buf ? { ...al.buf } : null };
+      try { win = await R370_FIGHT('songxiao'); } catch (e) { console.warn('SX1219 fight', e); world.locked = false; break; }
+      if (win) break;
+      h.potions = Math.max(h.potions || 0, had.p || 0); h.bag = h.bag || {}; for (const k in had.bag) if ((h.bag[k] || 0) < had.bag[k]) h.bag[k] = had.bag[k]; if (had.buf && F().al957) F().al957.buf = had.buf;
+      partyRest(); for (const k of S.party || []) try { allyState(k).rage = 0; } catch (e) {}
+      world.locked = true; try { S.toast = null; } catch (e) {}
+      try { await sleep(300); if (!taunt) await say('老松魈', '嘿嘿嘿，天剑宗的小娃娃，怎么比松子还脆呀？'); else if (taunt === 1) await say('老松魈', '别急着晕，老夫先吸干灵气，再埋土里当花肥！'); taunt++; } catch (e) {}
+      const c = await choose('没能打过', ['再战一次', '先去准备准备']);
+      if (c !== 0) { world.locked = false; break; }
+      if (at && world.player) { world.player.x = at[0]; world.player.y = at[1]; }
+    }
     setBlock();
     if (win) {
       if (!F().sx_after) { F().sx_after = 1; world.locked = true; const duo = (S.party || []).includes('yunting');
@@ -129,9 +140,9 @@
           await say('老松魈', '哎哟……如今的小娃娃，怎么都这么硬邦邦的……');
           await say('叶孤星·坏笑', '都说崩牙了吧？老实睡你的觉，别再出来吓人。');
           if (duo) await say('云霆', '干粮落灰了。走吧。');
+          await say('星旋', '急什么！它根里掉的那几块木精别落下，够去剑炉开一炉。');
         } catch (e) { console.warn('SX after', e); } finally { world.locked = false; } }
       S.quest = '松风林道：往东继续下山（山外树林）'; toast('往东走，继续下山', 2200); }
-    else { world.locked = true; try { await sleep(300); await say('老松魈', '嘿嘿嘿，天剑宗的小娃娃，怎么比松子还脆呀？'); await say('老松魈', '别急着晕，老夫先吸干灵气，再埋土里当花肥！'); } catch (e) {} finally { world.locked = false; } }
     return win;
   }
   // 对话立绘：用战斗定稿「杖倚千峰」那张半身图
@@ -144,7 +155,7 @@
       y._cond0 = c0; y.pos = FRONT.slice(); y.where = '天剑山下 · 松风林道 · 歇脚的那棵老松'; } } catch (e) {}
   // ---------- 进图：载沉睡帧 / 挡路 / 剧情快到了先拉字节 ----------
   tileSetMap = (orig => function (name) { const r = orig.apply(this, arguments);
-    try { if (name === MAP && !gone()) { pic(awake() ? N : 1); pic(1); setTimeout(setBlock, 0); const f = F(); if (!awake() && (f.ch2_depart || f.sf_pine)) setTimeout(warm, 1500); } } catch (e) {}
+    try { if (name === MAP) { pic(1); if (awake() && !gone()) pic(N); setTimeout(setBlock, 0); if (gone()) return r; const f = F(); if (!awake() && (f.ch2_depart || f.sf_pine)) setTimeout(warm, 1500); } } catch (e) {}
     return r; })(tileSetMap);
   // 地图图块是异步换上的（R779），换完再补一次挡路
   setInterval(() => { try { if (world.mapName === MAP && world.map && world.map.T && (!BASE || BASE.T !== world.map.T)) setBlock(); } catch (e) {} }, 500);

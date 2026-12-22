@@ -462,7 +462,7 @@ if(T_ADV>=0&&window.R844){
   function plan(){const h=S.hero,i=UI.ly858?2:UI.wheel843?1:0;
     if(i===2){const RB=window.R858||{},stage=RB.stage?RB.stage():1,next=stage+1,mats=next<=9&&RB.matOf?[RB.matOf(next)]:[],has=!!(h.equip&&h.equip.armor==='a_liuyun'||(h.bag||{}).a_liuyun>0);
       const reason=!has?'尚未取得流云仙衣':next>9?'已达最高境界':R844.tier(h.lv)<next?R844.realm(next)+'境开放':mats[0]&&!(have(mats[0])>0)?ITEM_DB[mats[0]].name+'不足':'';
-      return {i,id:has?'a_liuyun':null,prev:stage,stage:next,mats:mats.map(m=>[m,next===2?'玉佩 · 星辰宝库凝丹层（300 点）':'九曜试炼、万妖塔或讨伐妖王']),reason,key:'ly858_'+next,stat:[['基础防御',RB.DEF?RB.DEF[stage]:0,RB.DEF&&next<=9?RB.DEF[next]:null]]};}
+      return {i,id:has?'a_liuyun':null,prev:stage,stage:next,mats:mats.map(m=>[m,next===2?'玉佩 · 星辰宝库凝丹层（300 点）':'万妖塔冲层、塔里首领、妖王']),reason,key:'ly858_'+next,stat:[['基础防御',RB.DEF?RB.DEF[stage]:0,RB.DEF&&next<=9?RB.DEF[next]:null]]};}
     const wheel=i===1,w=h.equip&&h.equip.weapon;
     const id=wheel?((S.party||[]).includes(R818.LC)||(S.allyEq&&S.allyEq[R818.LC]&&S.allyEq[R818.LC].weapon===R818.ID)?R818.ID:null):WX5.isXH(w)?w:['w_xinghen2','w_xinghen'].find(k=>have(k)>0);
     const prev=R844.stage(wheel),stage=prev+1,mats=stage>9?[]:R844.materials(stage,wheel),lack=mats.find(m=>have(m[0])<1);

@@ -21,6 +21,17 @@
   const lines = async A => { for (const [w, t] of A) if (t && t.trim()) await say(w, t); };
   const speak = async k => { const L = (R855.lines || {})[k]; if (L) for (const [, w, t] of L) if (t && t.trim()) await say(w, t); };
 
+  // 12-23 作者 06:02：「梦傀首领、梦仆首领太菜了，属性是不是没改」——确实没改：R855 把一层小怪重算过（攻 158～211），
+  //   这两只还是照最早的梦傀（血 620、攻 42）乘出来的，攻只有 74 / 78。这一场单独定数，只管「花海迎客」这一次；
+  //   绛蘅召的首领、内苑的精英梦傀首走别处，不受影响。
+  const TWIN = Object.assign({ meng_kui_shou: { hp: 2700, atk: 148, def: 24, spd: 17 }, meng_pu_shou: { hp: 2500, atk: 154, def: 20, spd: 18 } }, window.R1219TW_TUNE || {});
+  const foes = () => ['meng_kui_shou', 'meng_pu_shou'].map(k => { const e = R474NY.make(k), t = TWIN[k]; e.hp = e.maxhp = t.hp; e.atk = t.atk; e.def = t.def; e.spd = t.spd; return e; });
+  const EXP = 1200, GOLD = 300;
+  // 输了不丢东西：这一场吃掉的药、丹药次数都还回来
+  const keep = () => ({ p: S.hero.potions, bag: { ...(S.hero.bag || {}) }, buf: S.flags.al957 && S.flags.al957.buf ? { ...S.flags.al957.buf } : null });
+  const giveBack = q => { const h = S.hero; h.potions = Math.max(h.potions || 0, q.p || 0); h.bag = h.bag || {}; for (const k in q.bag) if ((h.bag[k] || 0) < q.bag[k]) h.bag[k] = q.bag[k]; if (q.buf && S.flags.al957) S.flags.al957.buf = { ...q.buf }; };
+  const rest = () => { partyRest(); for (const k of S.party || []) try { allyState(k).rage = 0; } catch (e) {} };
+
   R855.trial = async function () {
     const f = S.flags; f.r536_f1intel = 1; f.tw1219_welcome = 1;
     await R855.intel();
@@ -30,9 +41,17 @@
     let won = false;
     try { playSnd('sfx_claw', .6); } catch (e) {} S.flash = .4; S.flashColor = '#ff3a4a'; await sleep(160); await fadeOut(200);
     if (window.R474NY && R474NY.make) {
-      const ks = ['meng_kui_shou', 'meng_pu_shou'], ens = ks.map(k => R474NY.make(k)); for (const k of ks) try { R474NY.load(k); } catch (e) {}
-      const pr = startBattle({ title: '彼岸花海 · 外苑 · 花海迎客', bg: 'bg_tw1', enemies: ens, exp: Math.round(ens.reduce((s, e) => s + e.maxhp, 0) * .27), gold: 220, tower: 1, ny: 1, flee: false });
-      await fadeIn(240); won = (await pr) === true;
+      for (const k of ['meng_kui_shou', 'meng_pu_shou']) try { R474NY.load(k); } catch (e) {}
+      for (;;) {
+        const had = keep();
+        const pr = startBattle({ title: '彼岸花海 · 外苑 · 花海迎客', bg: 'bg_tw1', enemies: foes(), exp: EXP, gold: GOLD, tower: 1, ny: 1, flee: false });
+        await fadeIn(240); won = (await pr) === true;
+        if (won) break;
+        // 输了：药还回来，可以当场再打（回满）；不打就照原来的安排送出塔
+        giveBack(had); S.scene = drawMap; world.locked = true; await fadeIn(240);
+        if (await choose('没能打过', ['再战一次', '先出塔整备']) !== 0) break;
+        rest(); await fadeOut(200);
+      }
     }
     S.scene = drawMap; world.locked = true;
     f.r855Trial = won ? 'won' : 'lost';
@@ -79,5 +98,5 @@
     try { const p = world.player, a = world.mobs[world.mobs.length - 1]; if (inTower() && p && world.mobs.length > n && a && Math.hypot(a.x - p.x, a.y - p.y) < 420) { world.mobs.pop(); a.hidden = true; world.actors = world.actors.filter(x => x !== a); world.mobT = .8; } } catch (e) {}
     return r; })(spawnTileMob);
 
-  window.R1219TW = { G, WELCOME, WON, safe, inTower };
+  window.R1219TW = { G, WELCOME, WON, safe, inTower, TWIN, foes };
 })();

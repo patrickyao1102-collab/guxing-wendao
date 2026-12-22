@@ -82,10 +82,10 @@
     if (/^m_wx_/.test(id)) return '用途：云海大亭剑炉打装备、点星纹';
     if (/^m_/.test(id)) return '用途：云海大亭剑炉打造装备的料';
     if (/^q_/.test(id)) return '用途：剑炉强化装备（+1～+5）';
-    if (/^g_(jin|mu|shui|huo|tu)\d?$/.test(id)) return '用途：剑炉镶嵌进装备的灵窍';
+    if (/^g_(jin|mu|shui|huo|tu)\d?$/.test(id)) return '用途：剑炉镶嵌进装备的孔里';
     if (/^g_/.test(id)) return '用途：剑炉镶嵌进装备，加属性';
     if (/^h_/.test(id)) return '用途：炼丹用的灵草，先收着';
-    if (/^(jp|bk)_|^juan\d|^yujian$/.test(id)) return '用途：行囊里点开，参悟招式';
+    if (/^(jp|bk)_|^juan\d|^yujian$/.test(id)) return '用途：在乾坤袋里点「使用」，参悟招式';
     if (/^p_|^cook_|^x_|^moon_/.test(id)) return '用途：战斗中点「道具」服下';
     if (/^fb_/.test(id)) return '用途：剑炉打专属套装的稀有料';
     return ''; };

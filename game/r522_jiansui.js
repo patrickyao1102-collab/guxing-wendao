@@ -131,7 +131,7 @@
       ['', '（两人相互搀扶着，并肩走出了花海。）', () => { LEAVE.t = performance.now(); }]],
     after: '（花丛里还留着两个人坐过的压痕。）' };
   // 裴昭 / 沈知微的谢礼：《疾风》（云霆的身法，原来宋知远那条给的）+ 灵石 300 + 修为 500
-  const REWARD = { items: [['bk_yunting_jifeng', 1]], gold: 300, exp: 500 };
+  const REWARD = { items: [['juan4', 1]], gold: 300, exp: 500 };   // 12-23：《疾风》到等级自己会，书没用 → 换卷四
 
   ITEM_DB[JS] = { name: '青色剑穗', price: 0, sell: 0, desc: '一枚青色剑穗，穗头结着同心结，丝线被梦丝浸得微微发红。是沈知微和裴昭结为道侣那日互换的贴身之物。' };
   if (typeof itemIcon === 'function') itemIcon = (orig => function (id, x, y, r) { if (id !== JS) return orig.apply(this, arguments); const im = pic('shen/item_jiansui');
@@ -268,13 +268,20 @@
   const DO = { draw() { if (!DR.on || (typeof battle !== 'undefined' && battle)) return; const im = pic('wen/' + DR.im); if (!im) return; const k = Math.min(1, (performance.now() - DR.t) / 500); ctx.save(); ctx.globalAlpha = k; ctx.drawImage(im, 0, 0, W, H); ctx.restore(); } };
   const dreamOn = n => { DR.on = 1; if (DR.im !== n) DR.t = performance.now(); DR.im = n; if (S.overlay.indexOf(DO) < 0) S.overlay.push(DO); };
   const dreamOff = () => { DR.on = 0; const i = S.overlay.indexOf(DO); if (i >= 0) S.overlay.splice(i, 1); };
-  CUES.push(['（眼前骤然一暗', () => { DR.t = performance.now(); dreamOn('dream_1'); }]);
+  // 1223（递剑、作揖都要冲着叶孤星）：图里醒来 → 递剑 → 空手站是朝右画的，转侧身 → 抱拳 → 深揖 → 直起身是朝左画的。叶孤星在哪边就朝哪边：朝向在入梦黑屏那一下定好，中途不变；
+  //   FT = 每一帧脚底中心离画布中线几个像素（图高 240 时），翻不翻都把脚底对在同一个点上，不漂
+  const FT = {"stand_sword": [-8.2], "stand_free": [2.5], "stand_sword_to_bow": [-1.8, -1.8, -2.0, -4.8, -3.5], "bow": [1.0], "bow_to_walk_away": [-2.5, -6.2, -3.5, 0.2, -1.5], "wake_to_stand_sword": [0, 0, 0, -4.2, -4.2]};
+  const LEFTY = (p, i) => p === 'stand_sword_to_bow' || p === 'bow' || (p === 'bow_to_walk_away' && i < 3);
+  const faceIt = () => { const p = world.player; WEN.L = !!p && !!WPOS.x && p.x < WPOS.x - 12; };   // L：叶孤星在他左边
+  function aim(A, ms) { const M = MT.wen.n[A.pose], i = M ? Math.min(M.n - 1, Math.floor((ms - A.t0) / 1000 * M.fps)) : 0, leave = A.pose === 'walk' || A.pose === 'walk_away' || (A.pose === 'bow_to_walk_away' && i >= 3);
+    A.flip = leave ? false : LEFTY(A.pose, i) ? !WEN.L : !!WEN.L; const f = FT[A.pose]; A.dx -= ((f && f[Math.min(i, f.length - 1)]) || 0) * A.sc * (A.flip ? -1 : 1); }
+  CUES.push(['（眼前骤然一暗', () => { faceIt(); DR.t = performance.now(); dreamOn('dream_1'); }]);
   CUES.push(['（风雪里缓步走来', () => dreamOn('dream_2')]);
   CUES.push(['（梦境如琉璃般碎裂', () => { dreamOff(); WEN.silk = performance.now(); setTimeout(() => { if (ACT.wen.pose === 'idle') pose('wen', 'bound_to_wake', 'wake'); }, 700); }]);   // 先断丝（0.75 秒），丝弹开了人再醒
   CUES.push(['醒醒，小子！心魔借了他的执念', dreamOff]);
   CUES.push(['这柄「照雪」', () => pose('wen', 'wake_to_stand_sword', 'stand_sword')]);
   CUES.push(['这花海的主人是株彼岸花精', () => pose('wen', 'stand_free')]);   // 1223：剑已经送出去了，后面都不带剑
-  CUES.push(['（他朝泉水深深一揖', () => pose('wen', 'stand_sword_to_bow', 'bow')]);
+  CUES.push(['（他朝众人深深一揖', () => pose('wen', 'stand_sword_to_bow', 'bow')]);
   setInterval(() => { try { if (DR.on && !dialog && !choice) { /* 对话间隙（切进战斗前）保持；战斗里不画 */ } if (DR.on && window.R427 && R427.T7().wen >= 1) dreamOff(); } catch (e) {} }, 500);
   drawBaked = (orig => function (o, now) { if (!o || o.id !== 'r427_obj' || !o.r427 || o.r427.name !== 'wen' || !window.R427) return orig.apply(this, arguments);
     try { const T = R427.T7(), x = o.x + 80, y = o.y + 240 - 8, ms = performance.now(), A = ACT.wen;
@@ -282,6 +289,7 @@
         if (WALK !== T.wenFade) { WALK = T.wenFade; pose('wen', 'bow_to_walk_away', 'walk_away', () => { A.pose = 'walk'; A.t0 = performance.now() - 130; }); }   /* 走路从第 2 帧接第一步 */
         const wk = Math.max(0, k - .45); A.dx = wk * 140; A.dy = -wk * 34; A.a = Math.max(0, 1 - Math.max(0, k - 2.2) / 1);   /* 1223：行完礼朝右转身走远；略往上走，从叶孤星他们身后过；步子和脚下的路对得上 */ A.sc = manSc(); }
       else { A.dx = 0; A.dy = 0; A.a = 1; A.sc = manSc();   /* 1223：年轻版坐着站着是同一个比例画的，一把尺，和叶孤星一样大，起身时不再忽大忽小 */ if (!T.wen && A.pose !== 'idle') pose('wen', 'idle'); }
+      { const f0 = frame(A.who, A.pose, (ms - A.t0) / 1000); if (f0 && f0.done && A.q.length) tickActor(A, ms); aim(A, ms); }   // 先换好这一刻的姿势再定朝向，不会闪一帧反的
       drawActor(A, x, y, ms);
       // 梦丝：缠着（轻轻飘）/ 醒来那一下崩断
       if (!T.wen) { const f = frame('wen', 'dream_silk_idle', ms / 1000); if (f && f.im) { const w = f.w * A.sc, h = f.h * A.sc; ctx.drawImage(f.im, x - w / 2, y - h, w, h); } }

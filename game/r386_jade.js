@@ -139,7 +139,7 @@
   // —— 乌木件 ——
   const YP = {}, YPN = ['bg_task', 'bg_shop', 'bg_trial', 'row_n', 'row_s', 'slot', 'slot_s', 'badge', 'bar_f', 'bar_e', 'btn_g', 'btn_big', 'btn_d', 'btn_c', 'tab_n', 'tab_s', 'tabline', 'pt', 'seal', 'bline', 'scroll', 'modal', 'box_n', 'box_s', 'lock'];
   let ypT = 0;
-  function ypLoad() { const now = performance.now(); if (ypT && now - ypT < 12000) return; ypT = now; for (const n of YPN) { if (YP[n]) continue; const im = new Image(); im.onload = () => { YP[n] = im; }; im.src = 'r1220yp/' + n + '.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} } }
+  function ypLoad() { const now = performance.now(); if (ypT && now - ypT < 12000) return; ypT = now; for (const n of YPN) { if (YP[n]) continue; const im = new Image(); im.onload = () => { YP[n] = im; }; im.src = 'r1220yp/' + n + '.webp?v=2'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} } }
   const ypReady = () => YPN.every(n => YP[n]);
   const K15 = 1 / 1.5;   // 件是按效果图 1920×1080 切的，游戏画面 1280×720
   function P(n, x, y, w, h) { const im = YP[n]; if (im) ctx.drawImage(im, x, y, w == null ? im.width * K15 : w, h == null ? im.height * K15 : h); }
@@ -280,7 +280,7 @@
   const hasTr = () => !!window.R411_DRAW, hasSc = () => !!window.R384_DRAW && window.R384_DRAW !== window.R411_DRAW;
   const view = () => hasTr() && (trialView === 0 || !hasSc()) ? 0 : 1;
   function drawTrial(K) { if (view() === 0) R411_DRAW(TB, K); else if (window.R384_DRAW) { ctx.save(); ctx.translate(GO_.x, GO_.y); ctx.scale(GS, GS); R384_DRAW(GB, K); ctx.restore(); }
-    if (hasTr() && hasSc()) btn(SWAPB, view() === 0 ? '镇妖图卷' : '九曜试炼', 'n', 15); }
+    if (hasTr() && hasSc()) btn(SWAPB, view() === 0 ? '镇妖图卷' : '万妖塔冲层', 'n', 15); }
   function tapTrial(tp) { if (hasTr() && hasSc() && inR(tp, SWAPB)) { trialView = view() ? 0 : 1; snd('ui_click'); return null; }
     if (view() === 0) return R411_TAP(tp, TB, { speak, snd }); if (window.R384_TAP) return R384_TAP({ x: (tp.x - GO_.x) / GS, y: (tp.y - GO_.y) / GS }, GB, { speak, snd }); return null; }
   function drawSay(now) { if (!UI.say) return; const k = Math.min(1, (now - UI.sayT) / 28 / Math.max(1, UI.say.length)), s = [...UI.say].slice(0, Math.ceil(UI.say.length * k)).join('');
@@ -312,7 +312,7 @@
     try { if (!F().jiuyao_full && !F().res_fixed && !F().ch1_free && !F().ch2_roam && (S.hero.points || 0) >= 70 && !F().r386_jy) { F().r386_jy = 1; speak('点数攒起来了？别打歪主意——正版剑典一百点，拿残本来抵只收十点。省下的九十点够你在宝库换好几样。老老实实去藏经阁。'); } } catch (e) {}
     let res; try { for (;;) { await nextFrame(); const tp = UI.taps.shift(); if (!tp) { if (closing) { res = closing; break; } continue; } if (!ypReady() || !kitReady()) continue;
         if (cfm) { if (inR(tp, M_OK)) { const c = cfm; cfm = null; doBuy(c); } else if (inR(tp, M_NO) || !inR(tp, MOD)) { cfm = null; snd('ui_click'); } continue; }
-        if (inR(tp, CLOSE)) break; let hitTab = false; for (let i = 0; i < 3; i++) if (inR(tp, SIDE[i])) { hitTab = true; if (!tabOn(i)) { speak('试炼还没开。等本神仙收拾好了叫你。'); snd('ui_click'); } else if (J().tab !== i) { J().tab = i; page = 0; spage = 0; selFirst(); snd('ui_click'); } } if (hitTab) continue;
+        if (inR(tp, CLOSE)) break; let hitTab = false; for (let i = 0; i < 3; i++) if (inR(tp, SIDE[i])) { hitTab = true; if (!tabOn(i)) { speak('冲层还没开。等本神仙收拾好了叫你。'); snd('ui_click'); } else if (J().tab !== i) { J().tab = i; page = 0; spage = 0; selFirst(); snd('ui_click'); } } if (hitTab) continue;
         const tab2 = J().tab; if (tab2 === 0) tapTasks(tp); else if (tab2 === 1) tapShop(tp); else if (tab2 === 2) { const r = tapTrial(tp); if (r) { res = r; break; } } } }
     finally { UI.open = false; closing = null; cfm = null; world.locked = lock0; S.hud = hud0; try { input.tapped = null; } catch (e) {} snd('ui_click'); if (UI.heldToast) { const t = UI.heldToast; UI.heldToast = null; try { if (!/^(晌午|清晨|黄昏|入夜|午时|子时|天亮|夜深)/.test(t.text || '')) toast(t.text, t.ms); } catch (e) {} } }
     return res; }

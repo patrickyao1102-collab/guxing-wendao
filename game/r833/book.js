@@ -351,10 +351,10 @@ function setGem(m,tok){
 }
 function inlay(m){
  const a=m.inlay,{id,hole,pick}=a,gs=G.gemsOf(id),n=G.socksOf(id),it=ITEM_DB[id];
- text('灵窍镶嵌',656,96,28,gold,'left',170,brush);action(1135,77,94,'返回',()=>m.inlay=null);
+ text('宝石镶嵌',656,96,28,gold,'left',170,brush);action(1135,77,94,'返回',()=>m.inlay=null);
  icon(id,697,188,38);text(name(id)+(rank(id)?' +'+rank(id):''),765+R847.prefix(id,765,167,28),167,25,color(id));
  text(summary(id,m.who),765,206,17,soft,'left',450);rule(650,248,580);
- if(!n){if(K8()?.center('empty_socket',940,322,92,92)){center('此装备没有灵窍',940,404,24,gold);center('打造或合成时有机会获得带孔装备',940,446,18,soft);return}center('此装备没有灵窍',940,389,24,gold);center('打造或合成时有机会获得带孔装备',940,438,18,soft);return}
+ if(!n){if(K8()?.center('empty_socket',940,322,92,92)){center('这件装备没有孔',940,404,24,gold);center('打造或合成时有机会获得带孔装备',940,446,18,soft);return}center('这件装备没有孔',940,389,24,gold);center('打造或合成时有机会获得带孔装备',940,438,18,soft);return}
  const w=582/n;
  for(let i=0;i<n;i++){
   const x=649+i*w,t=gs[i],q=t&&G.tokInfo(t,id);
@@ -362,7 +362,7 @@ function inlay(m){
   if(!k8?.nine(i===hole?'inlay_card_selected':'inlay_card_normal',x,274,w-7,123))box(x,274,w-7,123,i===hole?'#5e371a':'#180d08bb',i===hole?gold:line);
   if(k8&&k8.center(q?(i===hole?'inlay_selected':'inlay_set'):(i===hole?'inlay_selected':'inlay_empty'),x+w/2-4,309,56,56)){if(q)icon(G.tokItem(t),x+w/2-4,309,19,t)}
   else if(q)icon(G.tokItem(t),x+w/2-4,308,24,t);else center('＋',x+w/2-4,310,28,gold);
-  center(q?.name||'空灵窍',x+w/2-4,353,17,ink,w-21);
+  center(q?.name||'空孔',x+w/2-4,353,17,ink,w-21);
   center(q?.eff||'可镶嵌',x+w/2-4,379,16,soft,w-21);
   hot(x,274,w-7,123,()=>{a.hole=i;a.pick=null})
  }
@@ -375,7 +375,7 @@ function inlay(m){
  });
  if(!inv.length)center('暂无适合这一部位的宝石',940,504,18,soft);
  const q=pick&&G.tokInfo(pick,id);
- text(q?[q.name,q.eff,q.hint].filter(Boolean).join('  ·  '):'先选灵窍，再选宝石。替换后原石退回乾坤袋。',650,608,18,soft,'left',572);
+ text(q?[q.name,q.eff,q.hint].filter(Boolean).join('  ·  '):'先选孔，再选宝石。替换后原石退回乾坤袋。',650,608,18,soft,'left',572);
  action(939,646,121,'取下',()=>setGem(m,null),false,!!gs[hole]);
  action(1077,646,150,gs[hole]?'替换':'镶嵌',()=>setGem(m,pick),true,!!pick&&gs[hole]!==pick)
 }

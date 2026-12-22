@@ -10,7 +10,7 @@ const DEF=ARMOR_IDIOM.map(v=>Math.round(v*1.125));      // 流云仙衣：20 28 
 const stage=()=>Math.min(9,Math.max(1,H()?.lyStage858||1));
 // 各阶进阶材料：云 / 流云 / 仙衣主题。下标 0 对应进阶到凝丹（第 2 阶）。
 const NAMES=['流云纱','云魄丝','云髓玉','霓云锦','九霄云罗','天孙云绡','劫云心','太初云絮'];
-const SOURCE=['玉佩 · 星辰宝库凝丹层（300 点）','九曜试炼、万妖塔或讨伐妖王'];
+const SOURCE=['玉佩 · 星辰宝库凝丹层（300 点）','万妖塔冲层、塔里首领、妖王'];
 const MATS=NAMES.map((name,j)=>{
   const id='m_858_ly'+(j+2);
   ITEM_DB[id]={name,price:0,sell:0,cat:'材料',rare:1,

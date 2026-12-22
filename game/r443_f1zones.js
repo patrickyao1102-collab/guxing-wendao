@@ -15,7 +15,7 @@
   const CHEST = {   // 作者 11-28 13:43：丹方珍贵，一层最多一张；技能书一两本；最多的是药材和炼器料（一样料做不出装备，要凑四五样）
     a: [[7, 13, [['r_yantie', 1], ['h_bahua', 2]]], [19, 1, [['m_yaomu', 3], ['m_thorn', 2], ['h_wangyou', 2]]], [19, 13, [['juan2', 1], ['h_bahua', 3]]], [3, 9, [['m_tengpi', 3], ['m_langpi', 2], ['q_sha', 3]]]],
     b: [[19, 1, [['s_baodi', 1], ['h_mengtan', 2]]], [19, 13, [['m_silk', 2], ['m_wing', 2], ['h_wangyou', 3]]], [13, 5, [['m_wx_huo', 2], ['m_wx_mu', 2], ['h_bahua', 2]]], [1, 11, [['m_yanjing', 1], ['m_fang', 3], ['q_jing', 2]]]],
-    c: [[19, 1, [['bk_hero_huti', 1], ['h_mengtan', 2]]], [17, 13, [['f_dinghun', 1], ['h_huanhun', 1]]], [13, 5, [['m_thorn', 3], ['m_yanjing', 1], ['h_huanhun', 1]]], [3, 7, [['m_wx_jin', 2], ['m_wx_huo', 2], ['m_tooth', 2]]]] };
+    c: [[19, 1, [['q_jing', 4], ['h_mengtan', 2]]], [17, 13, [['f_dinghun', 1], ['h_huanhun', 1]]], [13, 5, [['m_thorn', 3], ['m_yanjing', 1], ['h_huanhun', 1]]], [3, 7, [['m_wx_jin', 2], ['m_wx_huo', 2], ['m_tooth', 2]]]] };
   // 药材（炼丹用，炼丹炉开了以后才用得上）和丹方
   try { const NEW = {
       h_bahua: { name: '彼岸花蕊', cat: '药材', price: 0, sell: 40, desc: '彼岸花心里一缕金丝，捻碎了有一股冷香，能安神定魄。万妖塔一层才有。【炼丹的药材】炼丹炉将在丹霞堂开放。' },

@@ -47,7 +47,7 @@
     dream: [['', '（眼前骤然一暗。再睁眼时，大雪漫天，天剑宗的山门横亘在前。少年温行舟跪在雪地里，身前立着半截断碑。）'], ['少年温行舟', '都怪我……若不是为了替我挡那一剑，师兄根本不会死。我不配留在天剑宗。'], ['', '（风雪里缓步走来一道提剑的身影，面容与断碑上刻的名字一般无二。）'], ['心魔', '行舟，拔剑。当年那一剑，你慢了半寸。拔剑，再来。'], ['', '（少年握剑的手抖得厉害，剑锋始终未能出鞘。）'], ['叶孤星', '（上前一步，横剑挡在少年身前）你师兄拿命换你活下来，不是让你跪在雪地里自我折磨的。'], ['心魔', '外人，也配管我天剑宗的事？滚开！']],
     dreamLose: [['星旋', '……醒醒，小子！心魔借了他的执念，力道不小，你被震出来了。调息片刻，咱们再进去。']],
     wenWake: [['', '（梦境如琉璃般碎裂。清泉边，青衣剑修长长吐出一口浊气，缓缓睁开了眼。）'], ['温行舟', '……已经三十年了？我还当，只在大雪里跪了一夜。'], ['叶孤星', '前辈，心魔已除，你安全了。'], ['温行舟', '（低头看着膝上长剑，神色释然）是啊，师兄当年救我，是盼着我好好活下去。多谢小友相救，这柄「照雪」随我半生，今日便赠予你吧。']],
-    wenAfter: [['温行舟', '这花海的主人是株彼岸花精，最擅以梦惑人，可她那身花枝与梦丝极度畏火。（看向云霆）这位道友身怀真火，正好克她。'], ['云霆', '（微微颔首。）'], ['温行舟', '我久困于此，修为有损，便先出塔了。回宗门，替师兄上一炷香。'], ['', '（他朝泉水深深一揖，转身步入花林，青衣背影渐渐隐入雾中。）'], ['星旋', '……三十年执念一朝放下，这才像个天剑宗的剑修。']],
+    wenAfter: [['温行舟', '这花海的主人是株彼岸花精，最擅以梦惑人，可她那身花枝与梦丝极度畏火。（看向云霆）这位道友身怀真火，正好克她。'], ['云霆', '（微微颔首。）'], ['温行舟', '我久困于此，修为有损，便先出塔了。回宗门，替师兄上一炷香。'], ['', '（他朝众人深深一揖，转身步入花林，青衣背影渐渐隐入雾中。）'], ['星旋', '……三十年执念一朝放下，这才像个天剑宗的剑修。']],
     pond: '（泉水清冽，一口入喉，周身灵力流转，连日的疲惫尽数散去。）', pondDone: '（泉水映着天光。刚喝过，这一趟不必再喝了。）', pondBound: '（泉边的梦丝密密麻麻，靠近不了水。）',
     plaza: [['', '（城墙围出一片开阔校场，十九尊虎卫冰像围成一圈，手中长刀齐齐指向北方。冰像脚下的积雪平平整整，像是三百年来日日有人清扫。）'], ['叶孤星', '一、二……整整十九尊，都朝着关外的方向。'], ['星旋', '和城门口那十九只倒扣的酒碗，数目一般无二。这帮老兵就算化作了冰雕，魂魄也还守在北关。']],
     bow: [['', '（风雪骤然一顿。肩头仿佛被人沉沉一按，随即一轻，恍若一位沙场老卒拍了拍你的肩膀，无声将守关的重担托付于你。）'], ['星旋', '……这帮老兵认下你了。去见他们的将军吧，脊梁挺直些，别丢了人族修士的脸面。']],
@@ -61,7 +61,7 @@
     huLose: [['虎卫十九', '……退后。无关人等，不得惊扰将军。']] };
   // ---------- 精英：心魔、虎卫十九（Codex R423 的帧；没到就拿塔里的小怪顶） ----------
   const EM = window.R427_META || {}, H = window.R370_H, AI = window.R370_AI, VSS = window.VS_SCALE = window.VS_SCALE || {};
-  const ELITE = { xinmo: { name: '心魔', ep: '梦', lv: 13, spd: 15, hpK: .5, atkK: .85, wx: 'jin', bg: 'bg_r427_dream', stand: 'tw_mengkui' },
+  const ELITE = { xinmo: { name: '心魔', ep: '梦', lv: 16, spd: 18, hpK: .5, atkK: .85, st: [5200, 200, 46, 18], wx: 'jin', bg: 'bg_r427_dream', stand: 'tw_mengkui' },
     huwei19: { name: '虎卫十九', ep: '北关', lv: 16, spd: 13, hpK: .55, atkK: .95, wx: 'shui', bg: 'bg_tw2', stand: 'tw_xuewei' } };
   for (const [id, E] of Object.entries(ELITE)) { const M = EM[id]; if (!M || typeof VSPRITE_ADD !== 'function') continue; const key = 'yw_r427_' + id;
     VSPRITE_ADD(key, '../r427/' + id, M.main, M.h, false, false); if (M.charge) VSPRITE_ADD(key + '_c', '../r427/' + id + '_charge', M.charge, M.h, false, false); if (M.break) VSPRITE_ADD(key + '_b', '../r427/' + id + '_break', M.break, M.h, false, false);
@@ -84,6 +84,7 @@
       en.hp = en.maxhp = Math.round(en.maxhp * E.hpK); en.atk = en._atk0 = Math.round(en.atk * E.atkK); en.lv = E.lv; en.name = E.name + ' Lv' + E.lv; en._wx = E.wx; en._famed = 1; }
     else { en = makeEnemy(E.stand, n === 1 ? 6 : 9); en.name = E.name + ' Lv' + E.lv; en._wx = E.wx; en.hp = en.maxhp = Math.round(en.maxhp * 2.4); en.atk = Math.round(en.atk * 1.15); }
     const bg = IMG[E.bg] ? E.bg : (n === 1 ? 'bg_tw1' : 'bg_tw2');
+    if (E.st) Object.assign(en, { hp: E.st[0], maxhp: E.st[0], atk: E.st[1], _atk0: E.st[1], def: E.st[2], _def0: E.st[2], spd: E.st[3] });   // 1223：心魔按中苑小怪（R855）的尺子重配，不再套老妖王表
     const win = await startBattle({ title: '万妖塔 · 第' + '一二'[n - 1] + '层 · ' + E.name, bg, enemies: [en], exp: n===1?656:896, gold: 200 + n * 100, boss: !!E.vkey, flee: false, tower: n });
     S.scene = drawMap; return win === true; }
   // ---------- 入梦时整屏换成梦里的雪山门 ----------
@@ -97,6 +98,8 @@
     const i = await choose('温行舟', ['入梦', '先不管']); if (i !== 0) return;
     world.locked = true;
     try { await fadeOut(300); let win = false;
+      // 梦境背景还排在下载队里就先叫它来，最多等 5 秒（不然这一仗会拿花海的背景顶）
+      if (!IMG.bg_r427_dream) { const q = new Image(); q.onload = () => { IMG.bg_r427_dream = IMG.bg_r427_dream || q; }; q.src = 'r427/bg_dream.webp?v=1&d=1'; for (let i = 0; i < 100 && !IMG.bg_r427_dream; i++) await new Promise(r => setTimeout(r, 50)); }
       await inDream(async () => { await fadeIn(300); await L(TXT.dream); await fadeOut(240); const pr = fightElite('xinmo', 1); await fadeIn(260); win = await pr; });
       if (!win) { partyRevive(.3); await fadeIn(260); await L(TXT.dreamLose); return; }
       T.wen = 1; await fadeIn(300); S.flash = .6; S.flashColor = '#ffd0d8'; try { playSnd('sfx_heal', .7); } catch (e) {}

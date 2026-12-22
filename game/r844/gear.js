@@ -37,7 +37,7 @@ const names=[
 ];
 const atlas=new Image(), tiles=new Map();
 atlas.src='r844/materials.webp?v=1';
-const source=['九曜试炼、万妖塔或讨伐妖王','白昼妖兽 · 如黑风谷','夜间妖兽 · 如幽影林'];
+const source=['万妖塔冲层、塔里首领、妖王','白昼妖兽 · 如黑风谷','夜间妖兽 · 如幽影林'];
 const mats=names.map((row,i)=>row.split(' ').map((name,j)=>{
   const id=i+j===0?'m_xcsha':'m_844_'+i+'_'+(j+2);
   tiles.set(id,i*8+j);

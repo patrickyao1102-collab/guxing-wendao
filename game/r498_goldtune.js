@@ -20,7 +20,7 @@
   // 铁鳞
   try { if (ITEM_DB.m_tielin && typeof DROPS !== 'undefined') for (const k of ['e_xwraith', 'e_xguard3']) { DROPS[k] = DROPS[k] || []; if (!DROPS[k].some(d => d[0] === 'm_tielin')) DROPS[k].push(['m_tielin', .25]); } } catch (e) {}
   // 千年寒铁的说明
-  try { const it = ITEM_DB.m_qnhantie; if (it && !/水曜/.test(it.desc)) it.desc = String(it.desc || '') + '万妖塔里有，九曜试炼的水曜三重偶尔也带出一块。合五级灵珠要它。'; } catch (e) {}
+  try { const it = ITEM_DB.m_qnhantie; if (it && !/水曜/.test(it.desc)) it.desc = String(it.desc || '') + '万妖塔里有，玉佩「万妖塔冲层」的水曜三重偶尔也带出一块。合五级灵珠要它。'; } catch (e) {}
   try { const CR = window.CRAFT; for (const el of ['jin', 'mu', 'shui', 'huo', 'tu']) { const it = ITEM_DB[CR.gemId(el, 4)]; if (it && it.desc) it.desc = it.desc.replace('五级要万妖塔里的料', '五级要一块千年寒铁'); } } catch (e) {}
 
   // 测试面板

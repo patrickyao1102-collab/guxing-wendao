@@ -1,5 +1,5 @@
 // 云霆重录 + 万妖塔一层妖怪：[说话人, 原文, 文件编号]。由 _claude_tmp/vo1003/yt_lines_js.py 生成，别手改。
-window.YTVO_VER="2";
+window.YTVO_VER="3";
 window.YTVO_LINES=[["云霆","……别跑了，在屋里歇着。","am_008"],
 ["云霆","活该。","bj_003"],
 ["云霆","火克金。","bj_020"],

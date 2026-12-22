@@ -79,6 +79,8 @@
         const metYun = !!(f.ch2_market || f.ch2_roam || f.ch2_night || (S.party || []).includes('yunting'));
         await say(WHO, metYun ? '塔下凶险。等云霆与你会合，再来我这里入阵。' : '塔下凶险，你一个人去，老夫放心不下。寻到信得过的同伴，再来找我入阵。'); return true;
       }
+      // 12-23 作者（反馈 0107 第 8 条）：万妖塔等第一次下山回来再提。下山前点他，只劝先去历练，不给进塔的选项（老存档已经进过、听说过的照旧）
+      if (window.PACE1223 && !f.ch2_depart && !hinted() && !met() && !f.tw_clear_1) { await say(WHO, '你们修为尚浅，硬闯一层只会白白伤了根基。先下山历练去，日后境界够了再来。'); return true; }
       R855.resume();
       const advice = R855.eligible() ? ' · 外苑初试' : (f.tw_clear_1 ? ' · 绛蘅建议三人 19 级' : ' · 一层首领建议三人 19 级');
       if (!f.r502_met) { await lines((hinted() ? L.firstSent : L.firstSelf).slice(-3)); await say(WHO, '塔不在人间。悬剑是锁，脚下的阵纹才是门。想回来，站上塔下的法坛便是。');
@@ -106,8 +108,9 @@
 
   // ---------- 铸剑师引路：开炉、关了炉子以后 ----------
   //   R394.talk = 铸剑师的「开炉」（头一回还先讲规矩），等剑炉关了才返回；这里在它后面接一段。r499 教学不走 talk，不会插进去。
-  async function smithHint() { const f = F(); if (hinted() || met() || !window.TOWER) return;
-    f.r502_hint = 1;
+  async function smithHint() { const f = F(); if (met() || f.pace_smith || !window.TOWER) return;
+    if (window.PACE1223 ? !f.pace_tw : hinted()) return;   // 12-23：下山前铸剑师也不提万妖塔；第一次下山回来以后再开炉才说
+    f.pace_smith = 1; f.r502_hint = 1;
     await lines(f.tw_told ? L.hintOld : L.hint);
     try { toast('去演武广场悬剑台，找守剑长老', 3000); } catch (e) {} }
   { const R = window.R394; if (R && typeof R.talk === 'function') { const o = R.talk; R.talk = async function () { const r = await o.apply(this, arguments);

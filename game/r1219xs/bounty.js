@@ -18,7 +18,7 @@
   const H = () => S.hero || {};
   // ---------- 报酬（妖王本身的法宝 / 内丹照旧由讨伐发；这里是悬赏另给的赏格）----------
   const REW = {
-    xingwolf:     { gold: 150, xs: 20, items: [['p_big', 1]] },
+    xingwolf:     { gold: 500, xs: 45, items: [['p_big', 2]] },   // 12-23：延后到林雪入队、17 级，赏格跟着提
     songxiao:     { gold: 260, xs: 30, items: [['p_big', 2]] },
     chuanshanjia: { gold: 300, xs: 30, items: [['p_mp', 2]] },
     boar:         { gold: 400, xs: 40, items: [['p_big', 2]] },
@@ -29,7 +29,7 @@
     rhino:        { gold: 1500, xs: 120, items: [['p_revive', 2], ['g_jy5', 1]] },   // R1220 02:17：经验宝石来源卡死，只这两条给五级
   };
   // 头目「为什么还没露面」的说明（mini 的露面条件在各自文件里）
-  const WHY = { xingwolf: '手里有了真剑，它才会在陨星坑里露面', songxiao: '下山（第二章）以后，松风林道才见得到它', chuanshanjia: '下山路过山外树林、办完那里的事，北边空地才有它的动静' };
+  const WHY = { get xingwolf() { return window.WOLF1223 && !WOLF1223.open() ? '林雪入队以后，它才会在陨星坑里露面' : '手里有了真剑，它才会在陨星坑里露面'; }, songxiao: '下山（第二章）以后，松风林道才见得到它', chuanshanjia: '下山路过山外树林、办完那里的事，北边空地才有它的动静' };
   const CNN = n => { const D = '零一二三四五六七八九'; return n < 10 ? D[n] : n < 20 ? '十' + (n % 10 ? D[n % 10] : '') : D[Math.floor(n / 10)] + '十' + (n % 10 ? D[n % 10] : ''); };
   const YW = () => R370_YW;
   const beaten = y => !!F()['yw_' + y.id];

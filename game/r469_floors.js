@@ -66,19 +66,19 @@
   // 位置是脚本挑的「不在正确路线上的岔路深处」，格子按 1 起的 [列, 行]。现有物品里只有一层那一张丹方，所以二～六层暂时没放丹方。
   const CHEST = {
     2: { a: [[16, 6, [['m_jiapian', 3], ['m_wx_jin', 2], ['h_wangyou', 2]]], [2, 6, [['m_duanren', 3], ['q_jing', 2]]], [8, 10, [['moon_dew', 2], ['p_big', 1], ['m_tielin', 2]]]],
-      b: [[16, 12, [['m_wx_shui', 2], ['m_yingya', 2], ['h_wangyou', 2]]], [2, 4, [['bk_hero_ningshen', 1], ['moon_dew', 1]]], [7, 9, [['m_tiejia', 2], ['q_jing', 1], ['p_mp', 2]]]],
+      b: [[16, 12, [['m_wx_shui', 2], ['m_yingya', 2], ['h_wangyou', 2]]], [2, 4, [['q_jing', 4], ['moon_dew', 1]]], [7, 9, [['m_tiejia', 2], ['q_jing', 1], ['p_mp', 2]]]],
       c: [[16, 10, [['r_wengang', 1], ['m_jiapian', 2]]], [5, 5, [['h_huanhun', 1], ['m_wx_jin', 2], ['q_sha', 3]]], [14, 2, [['juan3', 1], ['moon_dew', 2], ['g_jin2', 1]]]] },
     3: { a: [[12, 2, [['m_yugu', 3], ['m_wx_shui', 2], ['h_wangyou', 2]]], [14, 14, [['m_shetui', 3], ['q_jing', 2]]], [2, 7, [['moon_dew', 2], ['p_mp', 2], ['m_yingya', 2]]]],
-      b: [[20, 10, [['h_mengtan', 2], ['m_yugu', 2], ['g_shui', 1]]], [2, 2, [['bk_linxue_bingxin', 1], ['h_wangyou', 2]]], [15, 2, [['m_wx_shui', 3], ['q_jing', 2], ['p_big', 1]]]],
+      b: [[20, 10, [['h_mengtan', 2], ['m_yugu', 2], ['g_shui', 1]]], [2, 2, [['q_yu', 2], ['h_wangyou', 2]]], [15, 2, [['m_wx_shui', 3], ['q_jing', 2], ['p_big', 1]]]],
       c: [[10, 10, [['s_bingwen', 1], ['m_shetui', 2]]], [2, 14, [['h_huanhun', 1], ['h_mengtan', 2], ['q_yu', 1]]], [19, 8, [['m_silk', 3], ['m_wx_shui', 2], ['moon_dew', 2]]]] },
     4: { a: [[6, 4, [['m_langpi', 3], ['m_wx_huo', 2], ['h_wangyou', 2]]], [18, 12, [['m_xingjing', 2], ['q_jing', 2]]], [20, 3, [['moon_dew', 2], ['p_big', 1], ['m_wing', 3]]]],
-      b: [[18, 8, [['m_yanjing', 2], ['m_wx_huo', 2], ['h_huanhun', 1]]], [3, 2, [['bk_yunting_qianggong', 1], ['moon_dew', 2]]], [2, 13, [['g_huo', 1], ['m_langpi', 2], ['p_mp', 2]]]],
+      b: [[18, 8, [['m_yanjing', 2], ['m_wx_huo', 2], ['h_huanhun', 1]]], [3, 2, [['q_yu', 2], ['moon_dew', 2]]], [2, 13, [['g_huo', 1], ['m_langpi', 2], ['p_mp', 2]]]],
       c: [[16, 14, [['r_yantie', 1], ['m_xingjing', 2]]], [6, 5, [['h_huanhun', 1], ['m_yanjing', 2], ['q_yu', 1]]], [14, 3, [['m_wx_huo', 3], ['h_wangyou', 3]]], [17, 8, [['juan4', 1], ['q_jing', 2]]]] },
     5: { a: [[10, 6, [['m_shougu', 3], ['m_wx_tu', 2], ['h_wangyou', 2]]], [19, 14, [['m_zhuao', 3], ['q_jing', 2]]], [2, 2, [['moon_dew', 2], ['p_big', 1], ['m_shike', 2]]]],
-      b: [[18, 8, [['m_songxin', 2], ['m_wx_tu', 2], ['h_huanhun', 1]]], [2, 2, [['bk_hero_juling', 1], ['moon_dew', 2]]], [7, 14, [['g_tu', 1], ['m_zhuao', 2], ['p_mp', 2]]]],
+      b: [[18, 8, [['m_songxin', 2], ['m_wx_tu', 2], ['h_huanhun', 1]]], [2, 2, [['q_yu', 2], ['moon_dew', 2]]], [7, 14, [['g_tu', 1], ['m_zhuao', 2], ['p_mp', 2]]]],
       c: [[16, 14, [['a_yanwen', 1], ['m_shougu', 2]]], [4, 2, [['h_huanhun', 1], ['m_songxin', 2], ['q_yu', 1]]], [20, 2, [['m_wx_tu', 3], ['h_wangyou', 3]]], [20, 10, [['c_wutu', 1], ['q_jing', 2]]]] },
     6: { a: [[18, 6, [['m_yingpi', 2], ['m_wx_shui', 2], ['h_wangyou', 2]]], [7, 12, [['m_gupian', 2], ['q_jing', 2]]], [13, 10, [['moon_dew', 2], ['p_big', 2]]], [20, 10, [['m_yingya', 3], ['m_wx_jin', 2]]]],
-      b: [[10, 8, [['h_huanhun', 1], ['m_yingpi', 2], ['p_mp', 2]]], [19, 14, [['bk_linxue_bingdun', 1], ['moon_dew', 2]]], [14, 2, [['m_gupian', 2], ['q_yu', 1]]], [20, 6, [['g_shui2', 1], ['h_wangyou', 3]]]],
+      b: [[10, 8, [['h_huanhun', 1], ['m_yingpi', 2], ['p_mp', 2]]], [19, 14, [['q_yu', 2], ['moon_dew', 2]]], [14, 2, [['m_gupian', 2], ['q_yu', 1]]], [20, 6, [['g_shui2', 1], ['h_wangyou', 3]]]],
       c: [[2, 8, [['m_yuntie', 1], ['m_yingya', 2]]], [20, 14, [['h_huanhun', 2], ['q_sui', 1]]], [16, 2, [['m_neidan', 1], ['m_wx_jin', 2], ['moon_dew', 2]]], [6, 3, [['juan5', 1], ['p_revive', 1]]]] } };
   const MOBN = { a: 5, b: 5, c: 4 };
   // R712（12-11 审计第一档）：R621 新迷宫图换上以后没有 chestCells 这张表了（原来取不到就当空表 → 二层前三段一个箱子都没有）。

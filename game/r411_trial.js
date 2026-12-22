@@ -43,7 +43,7 @@
   if (typeof endBattle === 'function') endBattle = (orig => function (win) {
     try { const b = battle; if (win && b && b.cfg && !b.cfg.trial && !b._r411 && !b.cfg.sunKill) { b._r411 = 1; const f = F(); sp(); let add = 0;
         if (b.cfg.boss || b.cfg.yw) add = 1; else { f.r411_w = (f.r411_w || 0) + 1; if (f.r411_w >= 3) { f.r411_w = 0; add = 1; } }
-        if (add && f.r411_sp < SPMAX) { f.r411_sp++; if (f.r411_seen) setTimeout(() => { try { toast('星力 +1（' + f.r411_sp + ' / ' + SPMAX + '）· 玉佩里的九曜试炼', 2200); } catch (e) {} }, 2600); } } } catch (e) {}
+        if (add && f.r411_sp < SPMAX) { f.r411_sp++; if (f.r411_seen) setTimeout(() => { try { toast('星力 +1（' + f.r411_sp + ' / ' + SPMAX + '）· 玉佩里的万妖塔冲层', 2200); } catch (e) {} }, 2600); } } } catch (e) {}
     return orig.apply(this, arguments); })(endBattle);
 
   // ---------- 三、名器：斩妖、镇邪 ----------
@@ -73,7 +73,7 @@
   function wide(b) { try { for (const u of b.units) { u.h = Math.round(u.h * .8); if (u._scale) u._scale *= .8; const cx = 640, cy = 600; u.x = Math.round(cx + (u.x - cx) * .9); u.y = Math.round(cy + (u.y - cy) * .85); u._wide = 1; } b._wide = 1; } catch (e) {} }
   async function fightWave(el, L, i) { const types = TR[el].waves[i], lv = LAYER[L].rec + i;
     const ens = types.map(t => { const m = makeEnemy(t, LAYER[L].boost); m.name += ' Lv' + lv; m.lv = lv; return m; });
-    const pr = startBattle({ title: '九曜试炼 · ' + name(el, L) + ' · 第' + NUMCN[i + 1] + '场', bg: BG(el), enemies: ens, flee: false, trial: el + L });
+    const pr = startBattle({ title: '万妖塔冲层 · ' + name(el, L) + ' · 第' + NUMCN[i + 1] + '场', bg: BG(el), enemies: ens, flee: false, trial: el + L });
     if (battle) wide(battle); await fadeIn(220); const w = await pr; S.scene = drawMap; return w === true; }
   async function fightGuard(el, L) { let ens, boss;
     if (L === 1) { boss = makeEnemy(TR[el].g1, 1); boss.hp = boss.maxhp = Math.round(boss.maxhp * 3.2); boss.atk = Math.round(boss.atk * 1.2); boss.def += 4; boss.boss = true; boss.lv = LAYER[1].rec + 2; boss.name = '守关 · ' + boss.name; ens = [boss]; }
@@ -81,7 +81,7 @@
       boss.name = '星影 · ' + y0.name; ens = [boss];
       for (const [k, t] of (y0.adds || []).entries()) { const m = makeEnemy(t, Lx.boost); if (y0.addName) { m.name = y0.addName; m.hp = m.maxhp = Math.round(m.maxhp * 1.3); m._flower = 1; } m.name += ' Lv' + (Lx.ywLv - 2); m.lv = Lx.ywLv - 2; m._add = y0.id; m._type = t; m.slot = [[560, 690], [540, 440]][k]; ens.push(m); } }
     boss._trialG = 1; boss._trialL = L; boss._hands = 0; boss._atkT = boss.atk; boss._nameT = boss.name;
-    const pr = startBattle({ title: '九曜试炼 · ' + name(el, L) + ' · 守关', bg: BG(el), enemies: ens, boss: true, flee: false, trial: el + L, yw: L > 1 ? TR[el].yw : undefined });
+    const pr = startBattle({ title: '万妖塔冲层 · ' + name(el, L) + ' · 守关', bg: BG(el), enemies: ens, boss: true, flee: false, trial: el + L, yw: L > 1 ? TR[el].yw : undefined });
     try { if (battle && L > 1) { const y0 = ywOf(el); let ai = 0; for (const u of battle.enemies) { if (u._yw) { u._scale = y0.scale; battle._yw = u; u.x = (y0.bpos || [290, 610])[0]; u.y = (y0.bpos || [290, 610])[1]; } else { const sl = (y0.apos || [[570, 665], [545, 470], [440, 560]])[ai++] || [600, 560]; u.x = sl[0]; u.y = sl[1]; } } } } catch (e) {}
     if (battle) wide(battle);
     let down = false; const b = battle; await fadeIn(240); const w = await pr; S.scene = drawMap;

@@ -65,7 +65,7 @@
     }
     for (const q of Q.SQ) { const s = st[q.id];
       if (q.id === 'ml_case' && s && s.s === 1 && window.ML_ACTIVE && !ML_ACTIVE()) continue;
-      if (q.id === 'lx_wolf' && s && s.s === 1 && window.LX_OPEN && !LX_OPEN()) continue;   // R910：落星坡未开放 → 自由期接下的老存档先挂起不显示
+      if (q.id === 'lx_wolf' && s && s.s === 1 && ((window.LX_OPEN && !LX_OPEN()) || (window.WOLF1223 && !WOLF1223.open()))) continue;   /* 12-23：狼王延后到林雪入队以后，之前接下的先挂起 */   // R910：落星坡未开放 → 自由期接下的老存档先挂起不显示
       const it = sideItem(q, s);
       if (it.status === 'avail') { if (!q.hidden && Q.avail(q) && reach(q)) out.avail.push(it); }
       else if (it.status === 'done') out.done.push(it); else out.doing.push(it); }
@@ -120,7 +120,7 @@
   const inm = id => (typeof ITEM_DB !== 'undefined' && ITEM_DB[id] && ITEM_DB[id].name) || id;
   function rw(it) { const q = it && it.kind !== 'main' && R() && R().SQ.find(x => x.id === it.id); const r = (q && q.reward) || {};
     const its = (r.items || []).concat(r.bonus || []); const books = its.filter(([id]) => isBook(id)), other = its.filter(([id]) => !isBook(id));
-    return { xs: r.xs || 0, gold: r.gold || 0, exp: r.exp || 0, books, other, diff: (q && q.diff) || '', q }; }
+    return { xs: r.xs || 0, star: (r.star || 0) + (r.points || 0), gold: r.gold || 0, exp: r.exp || 0, books, other, diff: (q && q.diff) || '', q }; }
   const press = { k: '', t: 0 }; const pressed = k => press.k === k && performance.now() - press.t < 180;
 
   // ---------- 右上任务栏 ----------
@@ -207,7 +207,7 @@
       ctx.font = fnt(18, 600); const sl = lines(it.step, 410, 2); sl.forEach((l, i) => txt(l, 708, y + (sl.length > 1 ? 41 + i * 23 : 51), 18, '#fff2d6', 600)); y += 96;
       if (it.where) { SEC('地点', 692, y); y += 34; img('ic_loc', 692, y, 22, 22); ctx.font = fnt(15.5); const wl = lines(it.where, 400); wl.forEach((l, i) => txt(l, 722, y + 12 + i * 22, 15.5, '#efe6d2')); y += wl.length * 22 + 6;
         if (it.kind === 'side' && it.giverWhere && it.giverWhere !== it.where) { txt('发话人在：' + it.giverWhere, 722, y + 8, 13.5, '#a9b3bd'); y += 26; } y += 6; }
-      const cells = []; if (R2.xs) cells.push(['cell_xs', 'ic_xs', '悬赏点 ' + R2.xs, '$xs', R2.xs]); if (R2.gold) cells.push(['cell_stone', 'ic_stone', '灵石 ' + R2.gold, '$gold', R2.gold]); if (R2.exp) cells.push(['cell_exp', '', '经验 +' + R2.exp, '$exp', R2.exp]);
+      const cells = []; if (R2.xs) cells.push(['cell_xs', 'ic_xs', '悬赏点 ' + R2.xs, '$xs', R2.xs]); if (R2.star) cells.push(['cell_exp', '', '星辰点 +' + R2.star, '$star', R2.star]); if (R2.gold) cells.push(['cell_stone', 'ic_stone', '灵石 ' + R2.gold, '$gold', R2.gold]); if (R2.exp) cells.push(['cell_exp', '', '经验 +' + R2.exp, '$exp', R2.exp]);
       for (const [id, n] of R2.books) cells.push(['cell_book', bookIc(id), inm(id) + (n > 1 ? ' ×' + n : ''), id, n]);
       if (R2.other.length) cells.push(['cell_book', '', R2.other.map(([id, n]) => inm(id) + (n > 1 ? '×' + n : '')).join('、'), R2.other[0][0], R2.other[0][1]]);
       if (cells.length) { SEC('奖励', 692, y); y += 33;
@@ -352,6 +352,7 @@
   function rewardCells(it, x0, IW, y0, P, setY) {
     const R2 = rw(it), cells = [];
     if (R2.xs) cells.push({ ic: 'ic_xs', s: 26, name: '悬赏点 +' + R2.xs, rid: '$xs', n: R2.xs });
+    if (R2.star) cells.push({ star: 1, name: '星辰点 +' + R2.star, rid: '$star', n: R2.star });
     if (R2.gold) cells.push({ ic: 'ic_stone', s: 34, name: '灵石 +' + R2.gold, rid: '$gold', n: R2.gold });
     if (R2.exp) cells.push({ t: '修为', name: '修为 +' + R2.exp, rid: '$exp', n: R2.exp });
     for (const [id, n] of R2.books.concat(R2.other)) cells.push({ id, name: inm(id) + (n > 1 ? ' ×' + n : ''), rid: id, n });
@@ -363,6 +364,7 @@
     cells.forEach((c, i) => { const cx = x0 + (i % per) * STEP + (STEP - CS) / 2 - (STEP - CS) / 2, cy = y + Math.floor(i / per) * (CS + 32);
       if (!K8q()?.draw(c.id && K8q().quality(c.id) ? 'bag_' + K8q().quality(c.id) : 'bag_normal', cx, cy, CS, CS)) { ctx.save(); oct(cx, cy, CS, CS, 5); ctx.fillStyle = '#140b08a6'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#69492c'; ctx.stroke(); ctx.restore(); }
       if (c.id && typeof ITEM_DB !== 'undefined' && ITEM_DB[c.id]) { ctx.save(); itemIcon(c.id, cx + CS / 2, cy + CS / 2, 23); ctx.restore(); }
+      else if (c.star) { ctx.save(); itemIcon('ui_star', cx + CS / 2, cy + CS / 2, 20); ctx.restore(); }
       else if (c.ic) img(c.ic, cx + (CS - c.s) / 2, cy + (CS - c.s) / 2, c.s, c.s);
       else if (c.t) { ctx.save(); ctx.font = '22px ' + (typeof BRUSH !== 'undefined' ? BRUSH : FONT); ctx.textAlign = 'center'; ctx.fillStyle = P.gold; ctx.fillText(c.t, cx + CS / 2, cy + CS / 2 + 1); ctx.restore(); }
       ctx.save(); ctx.font = fnt(13); ctx.textAlign = 'center'; ctx.fillStyle = P.text; ctx.fillText(ell(c.name, STEP - 6), cx + CS / 2, cy + CS + 13); ctx.restore();

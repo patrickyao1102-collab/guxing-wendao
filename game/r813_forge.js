@@ -127,10 +127,10 @@
       const idiomP=Math.min(1,1.2*good/allM.length),idiomTier=resRealm;
       const setP=suit?Math.min(1,val):0;
       return Object.assign(a,plan,{ok:true,kind:'mix',cands:[],rare:idiomTier===3,p2,tier:idiomTier,mats,
-        suit,weights,setP,idiomTier,resRealm,idiomP,el,fee:(CR.FEE[idiomTier]||800)+600,pSub:CR.ROLL(H)[2],pSock});
+        suit,weights,setP,idiomTier,resRealm,idiomP,el,fee:0,pSub:CR.ROLL(H)[2],pSock});
     }
     return Object.assign(a,plan,{ok:true,kind:'mix',cands,rare,p2,tier:rare?3:p2>=.5?2:1,
-      fee:fee+(m===1?400:600),pSub:CR.ROLL(H)[2],pSock});
+      fee:0,pSub:CR.ROLL(H)[2],pSock});
   }
   const tab=i=>({x:514+140*i,y:119,w:136,h:40}),TABS=[[0,0],[1,2]];
   const opt=i=>({x:895+i*64,y:253,w:60,h:39});
@@ -330,7 +330,7 @@
         T(mat?ITEM_DB[mat.id].name:'待放入',1021,y,16,mat?C.text:C.dim);
       }
       center('至少 5 份可开炉 · 空位不算相生',602,16,C.sub,x);
-      center('开炉另收 400 灵石',635,16,C.gold2,x);
+      center('开炉不收灵石',635,16,C.gold2,x);
     }else{
       K.btn(cycle(0),'上套','n',15);K.btn(cycle(1),'下套','n',15);
       center('套装图鉴  '+(u.guide+1)+' / '+R847.sets.length,332,17,C.gold2,x);
@@ -341,7 +341,7 @@
       center('配方：'+ITEM_DB[s.core].name+'×2（'+R847.coreSrc(s)+'）',437,14,C.gold2,x);
       {const nm=recipe(s,u.part).map(id=>ITEM_DB[id].name);center(nm.slice(0,3).join('、')+(nm.length>3?'、':''),457,13,C.text,x);center(nm.slice(3).join('、'),476,13,C.text,x);}   // fix1222f：配方折两行
       report(s,500,29);
-      center('他料亦可合成 · '+(a.ok?'本炉共收 '+a.fee:'每炉收 '+((CR.FEE[1]||800)+600)+'～'+((CR.FEE[3]||800)+600))+' 灵石',657,14,C.sub,x);
+      center('他料亦可合成 · 开炉不收灵石',657,14,C.sub,x);
     }
   }
   // 中性配方：所选部位能用的引魂料，刚三柔三，尽量五行不重样
@@ -373,7 +373,7 @@
       center('×'+K.have(id),y,15,C.sub,1180);
     });
     center('星卦用料分类　·　第 '+(u.rp+1)+' / '+np+' 页',579,15,C.sub,x);
-    center('三料饰鞋 · 四料腕鞋 · 五料兵甲',612,16,C.text,x);
+    center('先选部位 · 放三到五份料都能开炉',612,16,C.text,x);
     center('相生利成器 · 此法不出套装',640,16,C.gold2,x);
   }
   function tap(p){

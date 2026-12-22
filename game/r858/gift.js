@@ -120,7 +120,7 @@ const HAND=[
     return [[card(QUENCH,30),card(SAND,16)].concat(JIN_MATS.filter(([id])=>ITEM_DB[id]).map(([id,n])=>card(id,n,'金行打造料'))),TITLE+' · 强化与打造材料'];}],
   ['sword','z5',()=>{const sw=newSword();ST().sword=sw;const fod=FODDER.map(newFodder);ST().fodder=fod;const jy=[0,1,2].map(newJySword);ST().jysw=jy;
     return [[card(sw,1,'三条属性 · 三个空孔　教学用它练合成')].concat(fod.map(id=>card(id,1,'可作那把新剑的合成副装备'))).concat(jy.map(id=>card(id,1,'五条「经验加成 +20%」，单把 +100%。三人各带一把刷怪，修为长得快'))),TITLE+' · 剑'];}],
-  ['gold','z6',()=>{H().gold=(H().gold||0)+GOLD;return [[{icon:'gold',name:'灵石',count:'×'+GOLD,desc:'宗主留下的。进阶、合成、强化都要花灵石。'}],TITLE];}]];
+  ['gold','z6',()=>{H().gold=(H().gold||0)+GOLD;return [[{icon:'gold',name:'灵石',count:'×'+GOLD,desc:'宗主留下的。买宝石、丹药、秘籍和兵器都用得上。'}],TITLE];}]];
 function migrate(){const st=ST();if(st.g)return;
   st.g={};
   if(!st.gift)return;

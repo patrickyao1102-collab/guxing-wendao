@@ -145,7 +145,7 @@
   // ---------- 玉佩里的两桩事迹 ----------
   try { const R = window.R386; if (R && Array.isArray(R.TASKS) && !R.TASKS.some(t => t.id === 'lx1')) {
       const i = R.TASKS.findIndex(t => t.id === 'y1');
-      R.TASKS.splice(i < 0 ? R.TASKS.length : i, 0, { id: 'lx1', cat: '斩妖', name: '衔星', desc: '打倒落星坡的头目「衔星 · 赤焰狼王」', n: () => [F().yw_xingwolf ? 1 : 0, 1], pts: 50, show: () => !!F().lx_seen, quip: '星核碎片都咬进肉里的畜生也敢动，胆子不小。它肩上那点星力归你了。' });
+      R.TASKS.splice(i < 0 ? R.TASKS.length : i, 0, { id: 'lx1', cat: '斩妖', name: '衔星', desc: '打倒落星坡的头目「衔星 · 赤焰狼王」', n: () => [F().yw_xingwolf ? 1 : 0, 1], pts: 50, show: () => !!F().lx_seen && (!window.WOLF1223 || WOLF1223.open()), quip: '星核碎片都咬进肉里的畜生也敢动，胆子不小。它肩上那点星力归你了。' });
       const j = R.TASKS.findIndex(t => t.id === 't3');
       R.TASKS.splice(j < 0 ? R.TASKS.length : j, 0, { id: 'lx2', cat: '探索', name: '拾星', desc: '把落星坡的十粒星屑拾尽', n: () => window.R392.count(), pts: 20, show: () => !!F().lx_seen, quip: '一粒都没给本神仙剩下？行，手脚够干净。' });
     } } catch (e) {}

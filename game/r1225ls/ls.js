@@ -5,6 +5,8 @@
 //   · 地面 / 半空特效（_fx）是按实拼阵型画的：靠老松魈那头跟着本体缩放，靠我方那头对准真实目标脚下，中间平滑过渡（竖条分段画，不变形人物）。
 //   · 伤害按动作表命中帧结算：叩地惊根 011；盘根缚 018（未防住 → 定身一回合，缠根停在 021，轮到他时松开播 022–032）；松针暴雨 018 前排 / 021 右上 / 024 右下。
 //   · 轮转：叩地惊根 → 盘根缚 → 叩地惊根 → 松针暴雨。没有半血锁血、二阶段和回血。
+//   · 12-23 调强（作者 06:02「老树妖也太好打了」）：盘根缚、松针暴雨加重；放之前屏幕下方先亮招式名（和别的首领同一条提示）；
+//     松针暴雨亮名后会等我方每人都动过一手再落，来得及防御。只改这一只，血和攻在 r399_minis.js。
 // 不改原文件：外挂 R370_AI.songxiao / drawUnit / applyDamage / endBattle / startBattle。帧图用到才解码，招式演完放掉（手机内存）。
 (function () {
   const M = window.R931_META;
@@ -14,7 +16,9 @@
   const S0 = .8, FOOT = [280, 662], O = [332, 665];           // 本体缩放 / 战场脚点 / R931 原脚点
   const SLOT = [[930, 615], [1090, 470], [1180, 650]];          // R931 实拼阵型：前排 / 右上 / 右下
   const X1 = 520, X2 = 860;                                     // _fx 从「跟本体」过渡到「对准目标」的区间（R931 坐标）
-  const STAT = Object.assign({ atk: 1.0, bind: .9, rain: .8 }, window.R1225LS_TUNE || {});
+  const STAT = Object.assign({ atk: 1.0, bind: 1.5, rain: 2.3 }, window.R1225LS_TUNE || {});
+  // 首领提速（r684）按我方身法加出手、同时把每一下压轻：装备越好它反而越软。这一只每下最少保留 DK，出手次数按 RATIO
+  try { if (window.R684) { const C = R684.CFG; (C.DMGK_MIN = C.DMGK_MIN || {}).songxiao = [STAT.dk || .55]; (C.RATIO_BY = C.RATIO_BY || {}).songxiao = [STAT.ratio || 1.6]; } } catch (e) {}
   Object.assign(y, { vh: 480, bpos: FOOT.slice() });
   y.tip = '它杖头往地上一顿，就是要打人了。「盘根缚」会从脚下钻出鳞根把人缠住、歇一手——提前防御能挣开。「松针暴雨」一个接一个落到每人头上，血薄的先防御。';
   try { const q = typeof SQ_DEFS !== 'undefined' && SQ_DEFS.find(q => q.id === 'xs_songxiao'); if (q && /打法：/.test(q.desc)) q.desc = q.desc.replace(/打法：[\s\S]*$/, '打法：' + y.tip); } catch (e) {}
@@ -139,8 +143,19 @@
     if (!e._ls1225) return false;
     const n = e._lsN = (e._lsN || 0) + 1;
     if (e.hp < e.maxhp * .35) warm(['die']);
-    try { return await ROT[(n - 1) % ROT.length](e, b); } catch (er) { console.warn('R1225 ai', er); e._lsA = null; return true; }
+    if (e._break > 0) { e._break--; if (e._break > 0) { e._lsN--; await sleep(700); return true; } }   // 被法宝打断：缓一手（原来的公共写法，这只自己管出手，补上）
+    let act = ROT[(n - 1) % ROT.length];
+    if (e._lsTell && !e._charge) act = atk;   // 亮了招式名又被打断：这一手只剩普通叩击
+    e._lsTell = 0; e._charge = null;
+    try { return await act(e, b); } catch (er) { console.warn('R1225 ai', er); e._lsA = null; return true; }
+    finally { try { if (battle === b && e.alive) tell(e, ROT[n % ROT.length]); } catch (er) {} }
   };
+  // 下一手是重招：先把招式名亮在屏幕下方（走首领公共的 _charge 提示）
+  function tell(e, nx) {
+    if (nx !== bind && nx !== rain) return;
+    e._lsTell = 1; e._charge = nx === bind ? '「盘根缚」，防御！' : '「松针暴雨」，防御！';
+    if (nx === rain) { e.gauge = Math.min(e.gauge || 0, 0); const R = e._r684; if (R) R.xg = Math.min(R.xg || 0, -100 * Math.max(0, (R.k || 1) - 1)); }   // 等我方每人都动过一手再落
+  }
 
   // ---------- 受击 / 倒下 ----------
   applyDamage = (orig => function (t, d, crit, opts) {

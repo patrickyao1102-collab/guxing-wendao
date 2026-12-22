@@ -297,7 +297,7 @@
 
   // ---------------- 三条小支线（三日自由期起即可接；计入主线「任意完成 2 个支线」）----------------
   // 存档：S.flags.sq[id].s（0 未接 / 1 进行中 / 3 完成，和 SQ_DEFS 一致）；步骤 S.flags.tj_life[id]
-  const open = () => { const f = F(); return !!(f.ch1_free || f.ch1_after || f.ch2_roam || f.ch2_night || f.ch2_hall || f.ch2_liuyun) && !f.ch3; };
+  const open = () => { const f = F(); return !!(f.ch1_free || f.ch1_after || f.ch2_roam || f.ch2_night || f.ch2_hall || f.ch2_liuyun) && (!f.ch3 || (f.c9 || 0) >= 1); };   // 12-23：下山前没做的，第九章回来还能接（作者 12-20）
   const sq = id => ((F().sq = F().sq || {})[id] = F().sq[id] || { s: 0, n: 0 });
   const step = (id, v) => { const L = F().tj_life = F().tj_life || {}; if (v !== undefined) L[id] = v; return L[id] || 0; };
   const QDEF = [
@@ -328,7 +328,7 @@
   // 任务栏寻路：支线目标在生活区里 → 先领到集市西口
   async function acceptQ(id) {
     const d = QS[id];
-    const k = await choose('支线 · ' + d.name, ['接下（报酬：修为 +' + d.reward.exp + '、灵石 ' + d.reward.gold + '）', '下次再说']);
+    const k = await choose('支线 · ' + d.name, ['接下（报酬：' + (window.SQ_REWARD_TEXT ? SQ_REWARD_TEXT(d) : '修为 +' + d.reward.exp + '、灵石 ' + d.reward.gold) + '）', '下次再说']);
     if (k !== 0) return false;
     sq(id).s = 1; step(id, 1); playSnd && playSnd('ui_confirm'); toast('接取支线：' + d.name + ' —— ' + d.goal, 2600); return true;
   }

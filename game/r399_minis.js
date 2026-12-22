@@ -18,12 +18,12 @@
 
   // ---------- 两只头目 ----------
   const LIST = [
-    { id: 'songxiao', mini: true, hidden: true, ep: '盘根', name: '老松魈', type: 'tree', map: 'tj_xiashan', pos: [2292, 812], lv: 10, hp: 1600, atk: 72, def: 12, spd: 9, exp: 420, gold: 200, fabao: null, bg: 'bg_mountain', scale: 1, fxColor: '#8fe07a',
-      where: '天剑山下 · 松风林道 · 石阶下的岔口', tip: '它把根扎进土里，就是要横着抽过来了——那一下防御。抽完它的根会松脱，那是出手的时候。', extra: ['m_wx_mu', 'm_wx_mu', 'm_wx_mu', 'm_wx_mu', 'p_small'],
+    { id: 'songxiao', mini: true, hidden: true, ep: '盘根', name: '老松魈', type: 'tree', map: 'tj_xiashan', pos: [2292, 812], lv: 10, hp: 2900, atk: 150, def: 12, spd: 9, exp: 520, gold: 300, fabao: null, bg: 'bg_mountain', scale: 1, fxColor: '#8fe07a',
+      where: '天剑山下 · 松风林道 · 石阶下的岔口', tip: '它把根扎进土里，就是要横着抽过来了——那一下防御。抽完它的根会松脱，那是出手的时候。', extra: ['m_wx_mu', 'm_wx_mu', 'm_wx_mu', 'm_wx_mu', 'p_small', 'p_small', 'p_big'],
       wx: 'mu', col: [130, 230, 140], halo: 'treant', mapBody: 200, bpos: [300, 640],
       cond: () => { const f = F(); return !!(f.ch2_depart || f.ch2_forest || f.ch2_roam || f.ch3) && S.hero.lv >= 9; },
       seen: () => '小子，看岔口那棵松——树根自己在挪。几百年的老松成了精，叫松魈。木头最怕金铁，' + (jinNow() ? '你手里那把剑正合适。' : '把星纹拨回金纹再砍。'),
-      after: async () => { await say('星旋', '几百年的老松，头一回让人连根掀了。它根里攒的那点木精，够去剑炉开一炉。'); },
+      after: async () => { },   // 打完的话在 r1219sx/sx.js 里说（老松魈先认输，星旋最后提木精）
       task: { id: 'sx1', name: '盘根', desc: '打倒松风林道的头目「盘根 · 老松魈」', pts: 60, quip: '连根掀了一棵几百年的老松。这桩记上。' } },
     { id: 'chuanshanjia', mini: true, hidden: true, ep: '碎岩', name: '铁鳞穿山甲', type: 'rhino', map: 'lin_forest', pos: [2080, 556], lv: 11, hp: 1250, atk: 70, def: 30, spd: 10, exp: 480, gold: 240, fabao: null, bg: 'bg_mountain', scale: 1, fxColor: '#d6dee8',
       where: '云霄山脉 · 山外树林 · 北边空地', tip: '它蜷成铁球就是要滚过来了——那一下防御。滚完它会翻着肚皮喘，那两手它一点都不硬。', extra: ['m_wx_jin', 'm_wx_jin', 'm_wx_jin', 'm_wx_jin', 'p_mp'],

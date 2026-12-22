@@ -35,7 +35,7 @@ function fixXH(){
   try{G.heroSync()}catch(e){}
 }
 setInterval(()=>{try{fixXH()}catch(e){}},1500);
-const GIFT_SHOP={a_leather:['defP','hpF'], c_jade:['hlP','mpF'], w_qingfeng:['atkP','pj'], w_yantie:['atkP','crit'], a_yunjin:['defP','hpP']};
+const GIFT_SHOP={a_leather:['defP','hpF'], c_jade:['hlP','mpF'], w_qingfeng:['atkP','pj'], w_yantie:['atkP','crit'], w_chixiao:['atkP','crit'], a_yunjin:['defP','hpP']};
 for(const [id,ks] of Object.entries(GIVEN))G.addGiven(id,()=>({s:ks.map(k=>lineOf(id,k)),k:1}));
 const seen=new WeakSet();
 function fixXian(){

@@ -14,7 +14,7 @@
   Object.assign(ITEM_DB, {
     c_tayun: { name: '踏云靴', slot: 'shoe', spd: 3, def: 4, lvReq: 6, desc: '叶孤星衣柜深处翻出来的旧靴子，靴底绣着流云纹。速度 +3，防御 +4' },
     m_xcsha: { name: '星辰砂', price: 0, desc: '星辰商店兑换的炼器材料。星痕剑升阶用' },
-    n_ningyuan: { name: '凝元丹', desc: '叶擎苍所赠。服下可直接冲破练气关，踏入凝丹二重（在行囊里选中它，点「使用」）' },
+    n_ningyuan: { name: '凝元丹', desc: '叶擎苍所赠。服下可直接冲破练气关，踏入凝丹二重（在乾坤袋里选中它，点「使用」）' },
     bk_yt_jiutian: { name: '《九天神雷》秘传', price: 240, book: true, cat: '秘传', desc: '云霆的秘传。四段雷击劈落全体，威力合计 385%（每个敌人），40% 麻痹。买下后在技能页给云霆参悟' },
   });
   if (ITEM_DB.k_pokong) ITEM_DB.k_pokong.desc = '叶擎苍所赠的珍稀空间符箓。带在身上，战斗中「逃跑」成功率 +25%';
@@ -288,7 +288,7 @@
         try { f.r134_boots = 1; addItem('c_tayun', 1); S.flash = .3; S.flashColor = '#e8f6ff';
           await narrate('叶孤星翻开衣柜。叠好的弟子服下面，压着一双旧靴子——靴底绣着淡淡的流云纹。');
           if (window.itemGet) await itemGet([{ icon: 'item:c_tayun', name: '踏云靴', count: '×1', desc: ITEM_DB.c_tayun.desc }], '拾取');
-          await say('星旋', '咦，这靴子有点意思，穿上走路轻快不少。去行囊里「饰品」栏换上吧！');
+          await say('星旋', '咦，这靴子有点意思，穿上走路轻快不少。去问道录「装备」里换上吧！');
           const c = await choose('踏云靴', ['立刻换上', '先收进行囊']); if (c === 0) { equipItem('c_tayun'); toast('已装备踏云靴：速度 +3，防御 +4', 2200); }
         } finally { world.locked = false; } };
       window.R134_BEACON.list.push({ map: 'tj_room', name: '衣柜 · 弟子服', label: '衣柜里好像有东西', when: () => !F().r134_boots && !!S.flags.hs_meet, col: [170, 220, 255], glowObj: cab });
@@ -356,7 +356,7 @@
   window.SK4_SHOP = SK4_SHOP;
   // R779 备药自选。领书与送别共用一次参悟，不再按余额或购入次数拦路。
   const shopping = () => !!(F().ch2_hall && F().ch2_liuyun && !F().ch2_depart && F().ch2_market);
-  const shopQuest = () => '回演武广场，从南边山门出发（东侧悬剑台可进万妖塔）';
+  const shopQuest = () => window.PACE1223 ? PACE1223.BACK : '回演武广场，从南边山门出发（东侧悬剑台可进万妖塔）';
   async function ytLearn() {
     const f = F(); if (f.yt_jiutian) return; if(S.hero.lv<11){f.r854Thunder=1;return} f.yt_jiutian = 1; try { if (window.SPOT && SPOT.active()) SPOT.cancel('done'); } catch (e) {} const h = S.hero; if (h.bag && h.bag.bk_yt_jiutian) { if(!--h.bag.bk_yt_jiutian)delete h.bag.bk_yt_jiutian; }
     world.locked = true; try {

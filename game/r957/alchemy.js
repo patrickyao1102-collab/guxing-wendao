@@ -308,7 +308,7 @@
       const good = p >= z && p <= z + ZW[f.i]; f.marks.push(good); snd(good ? 'ui_confirm' : 'ui_cancel');
       setTimeout(() => { f.i++; f.stop = null; f.lock = 0; f.t0 = performance.now() - Math.random() * 1300; if (f.i >= 3) setTimeout(finish, 450); }, 520); return; }
     if (inR(tp, LPREV) && U.lp > 0) { U.lp--; snd('ui_click'); return; } if (inR(tp, LNEXT) && U.lp < lpages() - 1) { U.lp++; snd('ui_click'); return; }
-    { const pr = pageRecipes(); for (let i = 0; i < pr.length; i++) if (inR(tp, cardR(i))) { const r = pr[i]; if (U.rid !== r.id) { U.rid = r.id; U.slots = Array(7).fill(null); U.phase = 'board'; U.res = null; } U.say = known(r) ? '' : (cnt(r.fang) ? '行囊里有这张丹方：去行囊点「使用」参悟' : '丹方：' + r.src); snd('ui_click'); return; } }
+    { const pr = pageRecipes(); for (let i = 0; i < pr.length; i++) if (inR(tp, cardR(i))) { const r = pr[i]; if (U.rid !== r.id) { U.rid = r.id; U.slots = Array(7).fill(null); U.phase = 'board'; U.res = null; } U.say = known(r) ? '' : (cnt(r.fang) ? '乾坤袋里有这张丹方：去点「使用」参悟' : '丹方：' + r.src); snd('ui_click'); return; } }
     if (U.phase === 'result') { if (inR(tp, B_AGAIN)) { U.phase = 'board'; U.res = null; fill(); } return; }
     if (inR(tp, B_FILL)) { fill(); return; }
     if (inR(tp, B_CLR)) { U.slots = Array(7).fill(null); U.pick = null; U.say = ''; snd('ui_click'); return; }

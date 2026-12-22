@@ -8,7 +8,7 @@
   const night = () => { const f = F(); return !!f.ch2_night && !f.ch2_roam && !f.ch2_hall; };
   const nightQuest = () => { const f = F(), parts = [];
     if (!f.ch2_liuyun) parts.push('去后山九曜锁灵阵取流云仙衣（出小院北上云海大亭）');
-    if (!f.ch2_pill) parts.push('凝元丹在行囊里，选中点「使用」服下');
+    if (!f.ch2_pill) parts.push('凝元丹在问道录「乾坤袋」里，选中点「使用」服下');
     if (f.ch2_liuyun) parts.push('回青竹小院歇息');
     return '今夜：' + parts.join(' · '); };
 
@@ -16,7 +16,7 @@
   window.CH2_NIGHT_FREE = async function () {
     const f = F(); f.ch2_night = 1; f.ch2_seal_open = 1; f.hs_impact = 1;
     await say('星旋', '仙衣封在后山的九曜锁灵阵里——今晚就去？夜里的后山，正适合破阵。');
-    await say('星旋', '还有，凝元丹别揣着当糖豆。打开行囊，选中它点「使用」，自己服下。');
+    await say('星旋', '还有，凝元丹别揣着当糖豆。打开问道录，选中它点「使用」服下。');
     S.quest = nightQuest(); S.hud = true; world.locked = false;
     toast('出小院往北，经云海大亭上后山', 2600);
   };
@@ -27,7 +27,7 @@
     world.locked = true;
     try {
       await say('星旋', '仙衣到手！回小院歇着吧，明早就要下山了。');
-      if (!F().ch2_pill) await say('星旋', '回屋记得服下凝元丹。想现在服，也可以从行囊里用。');
+      if (!F().ch2_pill) await say('星旋', '回屋记得服下凝元丹。想现在服，也可以打开问道录用。');
       S.quest = nightQuest();
     } finally { world.locked = false; }
     toast('从南边白玉石阶下山，回青竹小院', 2400);
@@ -71,7 +71,7 @@
     const r = orig.apply(this, arguments);
     try { const f = F(); if (name === 'tj_room' && night() && f.ch2_liuyun) whenFree(async () => {
       if (world.mapName !== 'tj_room' || !night()) return;
-      if (!F().ch2_pill) { if (window.R207_PILL_TUT) return R207_PILL_TUT(); world.locked = true; try { await say('星旋', '睡之前，先把凝元丹服了——行囊里，选中点「使用」。'); } finally { world.locked = false; } return; }
+      if (!F().ch2_pill) { if (window.R207_PILL_TUT) return R207_PILL_TUT(); world.locked = true; try { await say('星旋', '睡之前，先把凝元丹服了——打开问道录，选中点「使用」。'); } finally { world.locked = false; } return; }
       sleepNow();
     }); } catch (e) {}
     return r;
@@ -82,7 +82,7 @@
 
   // ---- 自动寻路 ----
   { const R = window.QUEST_ROUTE; if (R && Array.isArray(R.RULES)) {
-    R.RULES.unshift([/^今夜：/, () => (F().ch2_liuyun ? (F().ch2_pill || world.mapName !== 'tj_room' ? { map: 'tj_room' } : { map: 'tj_room', tell: '睡前先服凝元丹：点右下「行囊」，选中凝元丹，点「使用」' }) : { map: 'tj_houshan' })]);   /* 11-10 跑 bug：回到居室还没吃丹，寻路只说「目标就在这张地图上，四处看看」——屋里没有可走的点，直接告诉玩家去行囊里用 */
+    R.RULES.unshift([/^今夜：/, () => (F().ch2_liuyun ? (F().ch2_pill || world.mapName !== 'tj_room' ? { map: 'tj_room' } : { map: 'tj_room', tell: '睡前先服凝元丹：点右下「问道录」→「乾坤袋」，选中凝元丹，点「使用」' }) : { map: 'tj_houshan' })]);   /* 11-10 跑 bug：回到居室还没吃丹，寻路只说「目标就在这张地图上，四处看看」——屋里没有可走的点，直接告诉玩家去行囊里用 */
     R.RULES.unshift([/和云霆一起去天剑集市/, () => ({ map: 'tj_market' })]);
   } }
 

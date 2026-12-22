@@ -101,7 +101,7 @@
     const win = await pr; S.scene = drawMap;
     if (win === true) { const first = !F()['tw_clear_' + n]; R854.clear(n);
       const scroll=window.R813?.award(n);
-      if(scroll) await showPanel('万妖塔 · 首领掉落',['!获得「'+ITEM_DB[scroll].name+'」','在行囊中右键卷轴，或选中后点「使用」学习。']);
+      if(scroll) await showPanel('万妖塔 · 首领掉落',['!获得「'+ITEM_DB[scroll].name+'」','在乾坤袋里选中卷轴，点「使用」学习。']);
       try { if (window.TOWER_STORY) await TOWER_STORY.play(n, first); } catch (e) { console.warn('R421 story', e); } }
     return win === true; }
   async function fightMobs(n, types) { const lvB = n === 1 ? 4 : 6.5;

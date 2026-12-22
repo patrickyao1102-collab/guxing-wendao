@@ -15,6 +15,7 @@
   const PSEUDO = {
     $gold: { name: '灵石', cat: '货币', col: '#ffd75a', icon: drawPic(STONE), desc: '修士之间通用的灵石。买丹药、兵器、秘籍，打造、强化装备都要用它。', have: () => '现有灵石　' + (H().gold || 0).toLocaleString() },
     $exp: { name: '修为', cat: '修为', col: '#e8c98a', icon: drawWord('修', '#e8c98a'), desc: '修炼积攒下的修为，攒满一层就能突破到下一重境界。', have: () => { try { return '当前境界　' + realmOf(H().lv || 1); } catch (e) { return ''; } } },
+    $star: { name: '星辰点', cat: '玉佩', col: '#b9a6ff', icon: (x, y, r) => itemIcon('ui_star', x, y, r), desc: '玉佩里攒下的星辰之力。在玉佩「星辰宝库」里换功法、秘籍和炼器料。', have: () => '现有星辰点　' + (H().points || 0).toLocaleString() },
     $xs: { name: '悬赏点', cat: '功劳', col: '#9fd4c0', icon: drawPic(XS), desc: '办成悬赏、委托记下的功劳点数。', have: () => '现有悬赏点　' + (H().xs || 0).toLocaleString() },
   };
   const WN = { hero: '叶孤星', yunting: '云霆', linxue: '林雪', shenle: '神乐', luochen: '洛尘' };
@@ -41,7 +42,7 @@
     else if (it.eff) ex.push({ t: '用途：' + it.eff, col: '#ffd75a' });
     if (!it.sk4 && !it.eff) {
       if (cat === '丹药') ex.push({ t: '用途：在乾坤袋「丹药」页点「使用」服用', col: '#a8e08f' });
-      else if (cat === '灵珠') ex.push({ t: '用途：镶进装备的灵窍', col: '#9fd0ff' });
+      else if (cat === '灵珠') ex.push({ t: '用途：镶进装备的孔里', col: '#9fd0ff' });
       else if (cat === '任务物品') ex.push({ t: '任务物品，办事要用，不能卖', col: '#a6aea6' });
       else if (it.sell) ex.push({ t: '用途：可以卖给商铺，每件 ' + it.sell + ' 灵石', col: '#a6aea6' });
     }

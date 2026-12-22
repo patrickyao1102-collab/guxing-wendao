@@ -792,8 +792,8 @@
   }
   // 护灵符：铸剑师那儿用灵石买
   ITEM_DB[FUSE.WARD]={name:'护灵符',price:FUSE.WARD_PRICE,sell:60,cat:'材料',r467:1,desc:'合成失败时保住主装备原有的副属性。每炉消耗一张，可在剑炉购买。'};
-  if (!ITEM_DB[FUSE.UNDO]) ITEM_DB[FUSE.UNDO] = { name: '溯洄玉', price: 0, sell: 400, cat: '材料', r498: 1, desc: '一枚水色的玉珏，对着炉火看，里头的光是倒着流的。合成后、使用任一种轮回石前，可用它撤回这一炉。主装备回到合成前的样子，副装备原样退回行囊，可以重新挑着再合。炭火钱和用掉的符、香不退。九曜试炼二重、三重和万妖塔的首领身上能得到，铸剑师那儿也收着几枚。' };
-  if (!ITEM_DB[FUSE.DP]) ITEM_DB[FUSE.DP] = { name: '定魄香', price: FUSE.DP_PRICE, sell: 160, cat: '材料', r498: 1, desc: '一截暗红的线香，点上以后炉火不跳。合成时点一支：这一炉合砸的机会减半。一回用一支。剑炉「合成」那一页能买，九曜试炼也掉。' };
+  if (!ITEM_DB[FUSE.UNDO]) ITEM_DB[FUSE.UNDO] = { name: '溯洄玉', price: 0, sell: 400, cat: '材料', r498: 1, desc: '一枚水色的玉珏，对着炉火看，里头的光是倒着流的。合成后、使用任一种轮回石前，可用它撤回这一炉。主装备回到合成前的样子，副装备原样退回行囊，可以重新挑着再合。炭火钱和用掉的符、香不退。玉佩里「万妖塔冲层」的二重、三重和万妖塔的首领身上能得到，铸剑师那儿也收着几枚。' };
+  if (!ITEM_DB[FUSE.DP]) ITEM_DB[FUSE.DP] = { name: '定魄香', price: FUSE.DP_PRICE, sell: 160, cat: '材料', r498: 1, desc: '一截暗红的线香，点上以后炉火不跳。合成时点一支：这一炉合砸的机会减半。一回用一支。剑炉「合成」那一页能买，玉佩里的「万妖塔冲层」也掉。' };
 
   // =====================================================================================================
   // 图标：圈的颜色按颜色品级；红、金外面再罩一层光；底下一排小圆点是灵窍（空的是暗圈，镶了的亮）
@@ -1476,7 +1476,7 @@
     if (inR(tp, { x: DPR.x - 8, y: DPR.y - 8, w: DPR.w + 16, h: DPR.h + 46 })) { if (have(FUSE.DP) > 0) { f.dp = !f.dp; snd('ui_click'); if (f.dp && !F().r498_dptip) { F().r498_dptip = 1; speak('点上定魄香，炉火不跳——这一炉合砸的机会减半。'); } return; }
       if ((H().gold || 0) < FUSE.DP_PRICE) { speak('一支定魄香 ' + FUSE.DP_PRICE + ' 灵石。'); snd('ui_cancel'); return; }
       if (!armed('buyd')) { arm('buyd'); snd('ui_click'); return; } UI.arm = null; H().gold -= FUSE.DP_PRICE; addItem(FUSE.DP, 1); f.dp = true; snd('ui_confirm'); speak('拿好。点上它，这一炉不容易砸。'); return; }
-    if (f.res && !f.snap?.used && inR(tp, B_UNDO)) { if (!f.snap || f.snap.undone) { speak('这一炉已经撤回过了。'); snd('ui_cancel'); return; } if (have(FUSE.UNDO) <= 0) { speak('撤回要一枚溯洄玉。九曜试炼、万妖塔的首领身上有，我这儿也收着几枚。'); snd('ui_cancel'); return; }
+    if (f.res && !f.snap?.used && inR(tp, B_UNDO)) { if (!f.snap || f.snap.undone) { speak('这一炉已经撤回过了。'); snd('ui_cancel'); return; } if (have(FUSE.UNDO) <= 0) { speak('撤回要一枚溯洄玉。玉佩里的万妖塔冲层、塔里的首领身上都有，我这儿也收着几枚。'); snd('ui_cancel'); return; }
       if (!armed('undo')) { arm('undo'); snd('ui_click'); return; } UI.arm = null; const u = undo(f.snap); if (u.err) { speak(u.err === 'back' ? '退回来的珠子少了几颗，撤不回去。' : '撤不回去。'); snd('ui_cancel'); return; }
       f.main = { id: u.id, who: f.snap.who }; f.subs = [0, 1, 2].map(i => u.subs[i] || null); f.res = null; f.fx = null; f.snap = null; snd('sfx_sword_ring', .5); try { K.burst(MC.x, MC.y, 'shui', .7); } catch (e) {}
       speak('炉火倒着走了一回——主装备回到合成前，副装备也都还在。想好了再合。'); return; }

@@ -494,7 +494,7 @@
     if (q.s === 1 && !f.r943_cv) { f.r943_cv = 1; if (step('r943_crane') === 2) step('r943_crane', 3); }
     return step('r943_crane');
   }
-  const openC = () => open() && sq('r943_jishuang').s !== 1;   // 纪霜那条做到一半时先不冒出来，免得两条抢周砚
+  const openC = () => (open() || (F().c9 || 0) >= 1) && sq('r943_jishuang').s !== 1;   // 纪霜那条做到一半时先不冒出来，免得两条抢周砚
   const goC = n => { step('r943_crane', n); toast('支线 · 星湖边的折纸鹤 —— ' + QS.r943_crane.goal, 2600); };
   // 送信路上：纸鹤一直跟在叶孤星身后飞
   function follow() { R943S.keep('he', () => R943S.zhihe(world.player.x - 60, world.player.y, 76, { mode: 'hover', host: V, when: () => (cs() === 1 || cs() === 2) && !R943S.on() })); }

@@ -7,8 +7,8 @@
 (() => {
   'use strict';
   const F = () => (S.flags = S.flags || {});
-  const BACK = '从演武广场南边山门出发（东侧悬剑台可进万妖塔）';
-  const DEPART = new Set([BACK, '从演武广场南边山门出发（东口可补给）', '回演武广场，从南边山门出发（东口可补给）']);
+  const OLDB = '从演武广场南边山门出发（东侧悬剑台可进万妖塔）', BACK = /[?&]pace1223off\b/.test(location.search) ? OLDB : '从演武广场南边山门出发（东口可补给）';   // 12-23：下山前不提万妖塔
+  const DEPART = new Set([OLDB, '从演武广场南边山门出发（东口可补给）', '回演武广场，从南边山门出发（东口可补给）']);
   const Q1 = '集市备货：去典籍阁找老修士，领云霆的《九天神雷》秘传（宗门全额抵扣，不花灵石）';
   const Q2 = '集市备货：去丹药铺找老丹师，买几瓶回春丹、回灵丹路上用';
   const MED = ['p_small', 'p_mp', 'p_big'];

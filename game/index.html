@@ -19,7 +19,7 @@ if(new URLSearchParams(location.search).get("hs")==="old")location.replace("inde
 <canvas id="c"></canvas>
 <div id="rotate"><b>孤星问道</b><div>请把手机横过来玩</div></div>
 <script src="audio_blob.js"></script>
-<script src="r1219vo/vo_white.js?v=4"></script><script src="part_gate.js"></script><script src="img_guard.js?r849=11"></script><script src="r846_memory.js?v=2&r846=5&r849=11"></script><script src="r649_perf.js?v=81302&r846=5&zl1219=1"></script><script src="r883_f1ground.js?v=1"></script><script src="r176_title.js"></script>
+<script src="r1219vo/vo_white.js?v=4&fb1=1"></script><script src="part_gate.js"></script><script src="img_guard.js?r849=11"></script><script src="r846_memory.js?v=2&r846=5&r849=11"></script><script src="r649_perf.js?v=81302&r846=5&zl1219=1"></script><script src="r883_f1ground.js?v=1"></script><script src="r176_title.js"></script>
 <script>
 // ================= 文件打包：小图都在 packs/pk_N.webp 里，这里拦截 img.src 自动切出来（省发布文件数）=================
 (function () {
@@ -3106,7 +3106,7 @@ TMAPS.qy_town = (() => {
     { x: 43, y: 15, w: 1, h: 4, to: 'hf_valley', at: [2, 14], face: 'right', label: '黑风谷', cond: () => S.flags.ch2_plan, msg: '先去林府拜见林家主，商量剿匪的事。' },
     { x: 19, y: 33, w: 4, h: 1, to: 'qy_town', at: [21, 30], cond: () => false, msg: '南边是回宗门的大路。' }];
   def.npcs = [
-    { key: 'n_villager', c: 22, r: 22, name: '卖糖人的', wander: true, random: true, talk: ['糖人儿～三文一个！', '听说黑风寨的人又来收"保护费"了，唉……', '林家少爷人可好了，前几天出镇子求援，到现在也不知道怎么样了。'] },
+    { key: 'n_villager', c: 22, r: 22, name: '卖糖人的', wander: true, random: true, talk: ['糖人儿～三文一个！', '听说黑风寨的人又来收"保护费"了，唉……', '林家小姐人可好了，前几天出镇子求援，到现在也不知道怎么样了。'] },
     { key: 'n_villager', c: 31, r: 17, name: '赶集的大婶', wander: true, random: true, talk: ['这年头，连镇上都不太平。', '百草轩的掌柜说最近灵药都涨价了，都是被黑风寨逼的。', '少侠是天剑宗的？那可太好了！'] },
     { key: 'n_villager', c: 10, r: 18, name: '老汉', wander: true, random: true, talk: ['我儿子被黑风寨抓去好几天了……', '黑风谷在镇子东边，进谷要穿一道峡谷，路边全是白骨，吓人得很。'] },
     { key: 'n_linyi', c: 21, r: 9, name: '林溪', cond: () => S.flags.ch2_plan, talk: ['叶大哥！我们家的人都准备好了，随时可以出发去黑风谷！', '出镇往东走，就是黑风谷。'] },
@@ -3220,7 +3220,7 @@ TMAPS.qy_town = (() => {
     folk('cook', 35, 17, '醉仙楼厨子', ['本楼招牌：叫花鸡、醉虾、桂花糕！', '前两天黑风寨的人吃了不给钱，掌柜的气得直跺脚。']),
     folk('herbalist', 20, 17.5, '采药老人', ['黑风谷里有株老参，可惜那地方现在去不得。', '妖兽越来越多了，山里不太平啊。']),
     folk('villager', 47, 32, '老汉', ['黑风谷在镇子东边，进谷要穿一道峡谷，路边全是白骨，吓人得很。']),
-    folk('peddler', 9, 32, '卖糖人的', ['糖人儿～三文一个！', '林家少爷人可好了，前几天出镇求援，也不知怎么样了。']),
+    folk('peddler', 9, 32, '卖糖人的', ['糖人儿～三文一个！', '林家小姐人可好了，前几天出镇求援，也不知怎么样了。']),
     folk('maiden', 37, 36, '晾衣服的大嫂', ['今天日头好，衣服干得快。'], { wander: false }),
     { key: 'n_linyi', c: 27, r: 10, name: '林溪', cond: () => S.flags.ch2_plan, talk: ['叶大哥！我们家的人都准备好了，随时可以出发！', '黑风谷在东边，沿着南边那条东西大街一直往东走，过了石桥就是。'], h: 100 },
     critter('hen', 48, 38), critter('chick', 49, 38.5), critter('chick2', 47, 38.6), critter('hen', 50, 37.5), critter('dog', 29, 35),
@@ -3343,7 +3343,7 @@ const qyBack = {}; // 出房间回到门口的位置（64 格单位，tileSetMap
       F('maiden', 614, 1088, '买菜的姑娘', ['戏台今晚有《长青剑仙》，可好看了！', '公子……你、你的剑真好看。']),
       F('scholar', 864, 1000, '书生', ['九曜剑典？那是传说中长青剑仙的功法，早就失传啦。', '修行之道，在于持之以恒——唉，我连练气一重都没到。']),
       F('granny', 608, 1562, '王婆婆', ['我那孙子被黑风寨抓去好几天了……', '少侠，你们真是来剿匪的？老天开眼啊！']),
-      F('peddler', 922, 1581, '卖糖人的', ['糖人儿～三文一个！', '林家少爷人可好了，前几天出镇求援，也不知怎么样了。']),
+      F('peddler', 922, 1581, '卖糖人的', ['糖人儿～三文一个！', '林家小姐人可好了，前几天出镇求援，也不知怎么样了。']),
       F('girl', 710, 1709, '扎辫子的小丫头', ['大哥哥，你会飞吗？', '我长大了也要去天剑宗！']),
       F('herbalist', 1651, 1542, '采药老人', ['黑风谷里有株老参，可惜那地方现在去不得。', '妖兽越来越多了，山里不太平啊。']),
       F('cook', 760, 1965, '醉仙楼厨子', ['本楼招牌：叫花鸡、醉虾、桂花糕！', '前两天黑风寨的人吃了不给钱，掌柜的气得直跺脚。']),
@@ -6446,7 +6446,7 @@ const CROWD_ATLAS = {"pages": 1, "map": {"c_a1": [0, 0, 0, 127, 469], "c_a2": [0
       S.flags.seal_liuyun = 'claimed'; S.flash = .9; S.flashColor = '#e8f6ff'; playSnd('jingle_levelup');
       addItem('a_liuyun'); equipItem('a_liuyun'); const i = SHENQI.findIndex(s => s.item === 'a_liuyun'); if (i >= 0) giveShenqi(i);
       const stats='防御 +'+ITEM_DB.a_liuyun.def+'　气血 +'+ITEM_DB.a_liuyun.maxhp;
-      if (window.R134_UNLOCK) await R134_UNLOCK({ item: 'a_liuyun', kicker: '九曜神器 · 解锁', title: '流云仙衣', lines: ['已装备　'+stats, '神器图鉴 · 天璇位点亮（1 / 9）', ...(window.GX_NO_OUTFIT ? [] : ['换装开启：可在「行囊 · 换装」里自由切换叶孤星的衣着'])] });
+      if (window.R134_UNLOCK) await R134_UNLOCK({ item: 'a_liuyun', kicker: '九曜神器 · 解锁', title: '流云仙衣', lines: ['已装备　'+stats, '神器图鉴 · 天璇位点亮（1 / 9）', ...(window.GX_NO_OUTFIT ? [] : ['换装开启：可在「问道录 · 换装」里自由切换叶孤星的衣着'])] });
       else await showPanel('九曜神器 · 流云仙衣', ['!流云仙衣（已装备）', stats, '神器图鉴 · 天璇位点亮（1 / 9）']);
       // 作者 11-11：不再自动换上白衣（以前只换了一半：立绘/施法是白的、走路还是蓝的）——下面教玩家自己去「换装」穿上
       await narrate('白衣落入手中，轻得像一片云。一穿上身，衣袍便自行幻化成一身寻常白衣。');
@@ -6762,17 +6762,18 @@ const CROWD_ATLAS = {"pages": 1, "map": {"c_a1": [0, 0, 0, 127, 469], "c_a2": [0
     playSnd('jingle_levelup'); await showPanel('云霆 加入队伍', ['!天剑宗弟子 · 凝丹一重', '天剑一式·点星（单体）　天剑二式·群星（全体）', '九天神雷 · 典籍阁领卷或出发时领悟，怒气 100 施展', '引魂境领悟 · 天剑三式·杀星']);
     S.hero.gold = (S.hero.gold || 0) + 300; playSnd('ui_confirm'); await showPanel('盘缠', ['!灵石 ×300', '执事堂按一等任务拨下的历练盘缠']);
     await say('叶擎苍', '需要丹药就去广场东边的集市。准备好了，到广场南端找我。');
+    if (window.PACE1223) { await PACE1223.afterHall(); yt.hidden = true; } else {   // 12-23 作者（反馈 0107 第 8 条）：一次只有一件事
     await say('云霆', '《九天神雷》我出发前就能领悟。想试试身手，东边悬剑台还有守剑长老。');
     yt.hidden = true;
     if (window.R779School && !S.flags.r779_lesson &&
         await choose('大殿西侧 · 传功长老可免费指点一式',['请教传功长老','直接离殿'])===0) await R779School.talk();
     S.flags.r502_hint = 1;
     S.quest = '从演武广场南边山门出发（东侧悬剑台可进万妖塔）';
-    await R855.invite();
+    await R855.invite(); }
     await fadeOut(500);
     if (inHall) R34.hallLeave(); else { const [c, r] = at(1792, 900); tileSetMap('tj_front', c, r, 'down'); S.scene = drawMap; }
     S.hud = true; world.locked = false;
-    await fadeIn(400); toast('问剑坪东口就是天剑集市', 2600);
+    await fadeIn(400); toast(window.PACE1223 ? PACE1223.hallToast() : '问剑坪东口就是天剑集市', 2600);
   };
   // 作者 11-07：出发改在天剑山门送别庭触发（走过云阶松径到山门，叶擎苍在那里送行）
   window.CH2_DEPART_GO = async function () {
@@ -7910,15 +7911,16 @@ window.HS12 = {"cols":160,"rows":120,"cs":16,"blocked":"111111111111111111111111
     RES_TOD('dawn'); { const [c2, r2] = atOf(TR)(200, 415); tileSetMap('tj_room', c2, r2, 'down'); } S.scene = drawMap;
     await caption('次日 · 清晨', 1500);
     await fadeIn(500);
+    if (window.PACE1223) await PACE1223.dawn();
     await say('星旋', '哎呀，终于要下山历练了，真是激动啊！');
     await say('叶孤星', '拜托，又不是你历练，你激动个什么劲？');
     RES_TOD(''); S.flags.ch2_roam = 1; S.quest = '去天剑大殿见宗主（出小院往南，过演武广场）'; S.hud = true;
     // 省掉一路走过去：可以直接到大殿门口
     const TF = TMAPS.tj_front, hd = TF && (TF.doors || []).concat(TF.exits || []).find(e => e.to === 'tj_hall' && e.at);
-    const go = hd ? await choose('去天剑大殿', ['直接去大殿', '自己走过去（先在宗门里逛逛）']) : 1;
+    const go = window.PACE1223 ? 1 : hd ? await choose('去天剑大殿', ['直接去大殿', '自己走过去（先在宗门里逛逛）']) : 1;   // 12-23 作者（反馈 0107 第 8 条）：睡醒先在院里自己走走，想去了再上大殿
     if (go === 0) { await fadeOut(500); world.locked = false; tileSetMap('tj_hall', hd.at[0], hd.at[1], hd.face || 'up'); S.scene = drawMap; await fadeIn(500); toast('往前走，宗主在大殿正中', 2000); return; }
     world.locked = false;
-    toast('出门往南，竹林小径通演武广场', 2600);
+    toast(window.PACE1223 ? '天亮了。先在院里走走，想去了再上大殿' : '出门往南，竹林小径通演武广场', 3000);
   };
   // 第二章：出发前夜服凝元丹，在居室里
   window.RES_ROOM_NIGHT = async function () {
@@ -10760,7 +10762,7 @@ lineFree = function (T, x0, y0, x1, y1) { const d = Math.hypot(x1 - x0, y1 - y0)
       await say('云霆', '……');
       await say('星旋', '恭喜恭喜，今晚头号大冤种，非你莫属！'); await say('林雪', '你呀……（嘴角却翘了起来）');
       F().auc_nichang = 'won'; give('a_nichang');
-      if (window.itemGet) await itemGet([{ icon: 'gold', name: '云纹霓裳', count: '×1', desc: '防御类极品灵器（可在行囊里装备）。两万五千灵石，离场时一并结账。' }], '拍得');
+      if (window.itemGet) await itemGet([{ icon: 'gold', name: '云纹霓裳', count: '×1', desc: '防御类极品灵器（可在问道录里装备）。两万五千灵石，离场时一并结账。' }], '拍得');
     } else {
       await say('林雪', '孤星，够了。再争下去，只会让他们占便宜。'); await say('云霆', '没必要为了意气，便宜这些人。'); await say('叶孤星', '……罢了，听你们的。');
       await say('飞云宗少爷·伤', '没钱就别学人逞能！玄元拍卖场可不是谁都消费得起的！');
@@ -10846,7 +10848,7 @@ lineFree = function (T, x0, y0, x1, y1) { const d = Math.hypot(x1 - x0, y1 - y0)
       const k = await choose('飞云宗少爷双手捧着云纹霓裳', ['「东西收回去。以后再仗势欺人，别怪我不客气。」', '「……那我就不客气了。」（收下）']);
       if (k === 0) { await say('飞云宗少爷·伤', '叶少侠教训的是！以后绝对不敢了！'); await say('林雪', '（轻笑）'); }
       else { give('a_nichang'); F().auc_nichang = 'gift'; await say('星旋', '白拿一件一万八的灵衣，冤种翻身了啊！'); await say('云霆', '……'); await say('叶孤星', '东西我收了。以后再让我看见你欺负弱小——'); await say('飞云宗少爷·伤', '不敢不敢！');
-        if (window.itemGet) await itemGet([{ icon: 'gold', name: '云纹霓裳', count: '×1', desc: '飞云宗的赔罪礼。（可在行囊里装备）' }], '获得'); }
+        if (window.itemGet) await itemGet([{ icon: 'gold', name: '云纹霓裳', count: '×1', desc: '飞云宗的赔罪礼。（可在问道录里装备）' }], '获得'); }
     } else {
       await say('叶孤星', '行了。以后若还仗势欺人、欺凌弱小，别怪我不客气。');
       await say('飞云宗少爷·伤', '是是是！以后绝对不敢了！');
@@ -12845,9 +12847,9 @@ lineFree = function (T, x0, y0, x1, y1) { const d = Math.hypot(x1 - x0, y1 - y0)
     { id: 'gold', name: '金灵传说', giver: ['qy_tavern', '外地刀客'], where: '青阳镇 · 醉仙楼 · 外地刀客',
       desc: '刀客说，野外偶尔会飘出金色的火，那是天地灵气凝成的金灵。', goal: '在任意野外地图打败一团金色的火（金灵）',
       type: 'kill', kill: { tier: 'gold' }, n: 1,
-      accept: [['外地刀客', '小子，见过金色的火没有？那是金灵——天地灵气凝的，见了人就跑。'], ['外地刀客', '我追了三年都没追上。你要是能打下一只，我这把炎铁剑……送你。']],
-      done: [['外地刀客', '真让你打着了？！……好，说话算话。炎铁剑给你，别辱没了它。']],
-      reward: { exp: 300, items: [['w_yantie', 1]] } },
+      accept: [['外地刀客', '小子，见过金色的火没有？那是金灵——天地灵气凝的，见了人就跑。'], ['外地刀客', '我追了三年都没追上。你要是能打下一只，我这把赤霄剑……送你。']],
+      done: [['外地刀客', '真让你打着了？！……好，说话算话。赤霄剑给你，别辱没了它。']],
+      reward: { exp: 300, items: [['w_chixiao', 1]] } },
     { id: 'spider', name: '万宝楼收蛛丝', giver: ['xt_wanbao', '万宝楼掌柜'], where: '玄天城 · 万宝楼掌柜', cond: () => !!F().ch3,
       desc: '影纹蛛姬吐的蛛丝能织法衣，万宝楼高价收。', goal: '在幽影林打影纹蛛姬（兽火里出来的半人半蛛）',
       type: 'kill', kill: { maps: ['m_yy_tiger', 'm_yy_verge'], mobs: ['spider'] }, perEnemy: true, n: 4,
@@ -15213,7 +15215,7 @@ window.R80 = {"blocked":"1111111111111111111111111111111111111111111111111111111
 </script>
 <script src="r65_chest.js?v=8102&fix1222d=2"></script>
 <script src="feel.js"></script>
-<script src="r177_tips.js?v=2"></script><script src="loading.js?v=8&r849=11&r850fix=1"></script>
+<script src="r177_tips.js?v=2&fb2=1"></script><script src="loading.js?v=8&r849=11&r850fix=1&fb2=1"></script>
 <script src="skills_fix.js"></script>
 <script src="mount_duo_effects.js"></script><script src="mount_fx2.js"></script><script src="mount.js?r846=5"></script><script src="ui_icons.js?v=1219ult"></script><script src="shenqi_r62.js?v=1219&r882=1&xqp917=1&r930=1"></script><script src="battle_menu2.js?v=762"></script>
 <script src="skill_tree.js?v=301&r831=1&r855=1&wdl1219=1&r882=1&fix1222f=1"></script><script src="item_icons.js"></script><script src="fx_prewarm.js?v=3&r839=1&r846=5&r849=11"></script><script src="r768hs/early_bal.js?v=76819"></script><script src="equip_plus.js?v=6&r843=1&r844=1&r851=1&ff1219=1"></script><script src="target_pick.js?v=2"></script><script src="route_fix.js"></script><script src="story_fx.js"></script><script src="bgm_lib.js?v=dp2"></script><script src="bgm_music.js?v=3"></script>
@@ -15562,9 +15564,9 @@ const R69_BLOB = {"g_ly_cave": "f1d532d8bd81811d94d0a7efbe00693a", "l_ly_cave_da
   const ctrl = t => !!(t.buffs && (t.buffs.frozen > 0 || t.buffs.stun > 0));
   function immune(t) { return t.ctrlImm > 0 || bxv(t, 'ctrlImm') > 0 || !!(window.CTRL_RESIST && CTRL_RESIST(t)); }   // R556：首领 / 精英的控制抗性挂点（测试版 r556_balance.js 定义）
   function immuneFx(t) { floatText(t.x, t.y - t.h - 40, '免疫', '#cfd6e0', 36); }
-  function onCtrl(t) { const b = battle; if (b && b.cfg && b.cfg.boss) t.ctrlImm = 3; }   // 首领：这回合被冻 + 之后两回合免疫
-  function freeze(t, n = 1) { if (!t.alive) return false; if (immune(t)) { immuneFx(t); return false; } const bf = t.buffs || (t.buffs = {}); bf.frozen = Math.max(bf.frozen || 0, n); t.gauge = 0; t.frozenFx = 1; floatText(t.x, t.y - t.h - 40, '冰封', '#cff4ff', 44); fx('fx4_ice', { x: t.x, y: t.y - t.h * .45, scale: .9, alpha: 1.3 }); onCtrl(t); return true; }
-  function stun(t, n = 1) { if (!t.alive) return false; if (immune(t)) { immuneFx(t); return false; } const bf = t.buffs || (t.buffs = {}); bf.stun = Math.max(bf.stun || 0, n); t.gauge = 0; floatText(t.x, t.y - t.h - 40, '眩晕', '#e6d8ff', 44); onCtrl(t); return true; }
+  function onCtrl(t, n = 1) { const b = battle; if (b && b.cfg && b.cfg.boss) t.ctrlImm = 3; else if (t && t.side === 'enemy') t.ctrlImm = n + 1; }   // 首领：这回合被冻 + 之后两回合免疫
+  function freeze(t, n = 1) { if (!t.alive) return false; if (immune(t)) { immuneFx(t); return false; } const bf = t.buffs || (t.buffs = {}); bf.frozen = Math.max(bf.frozen || 0, n); t.gauge = 0; t.frozenFx = 1; floatText(t.x, t.y - t.h - 40, '冰封', '#cff4ff', 44); fx('fx4_ice', { x: t.x, y: t.y - t.h * .45, scale: .9, alpha: 1.3 }); onCtrl(t, n); return true; }
+  function stun(t, n = 1) { if (!t.alive) return false; if (immune(t)) { immuneFx(t); return false; } const bf = t.buffs || (t.buffs = {}); bf.stun = Math.max(bf.stun || 0, n); t.gauge = 0; floatText(t.x, t.y - t.h - 40, '眩晕', '#e6d8ff', 44); onCtrl(t, n); return true; }
   window.SK4 = { X, TAG, LORE, LVNEED, learned, learn, immune, immuneFx, onCtrl, freeze, stun, bookId, bxv, MI, AUX };
 
   // 我方回合开始：状态减一回合
@@ -17133,7 +17135,7 @@ window.MarketEffects = (() => {
 </script>
 <script src="itemget_frame.js?v=4&fix1222f=1"></script>
 <script src="eqp10_panel.js"></script>
-<script src="r134_fix.js?v=7801&r843b=1&r910=1&fix1222g=3&r986=1"></script>
+<script src="r134_fix.js?v=7801&r843b=1&r910=1&fix1222g=3&r986=1&fb1=1&fb2=1"></script>
 <script src="nayue_fx.js"></script>
 <script src="nayue_fx3.js"></script>
 <script src="r134_nayue.js"></script>
@@ -17149,7 +17151,7 @@ window.MarketEffects = (() => {
 <script src="r135_g.js?v=7804&r843=1&r843b=1&r910=1"></script>
 <script src="r136_west.js?v=7796&r846=5"></script>
 <script src="r135_e.js"></script>
-<script src="r135_j2.js?v=r898"></script>
+<script src="r135_j2.js?v=r898&fb2=1"></script>
 <script src="r136_lib_data.js"></script>
 <script src="r136_fx.js"></script>
 <script src="r136_lib.js"></script>
@@ -17170,9 +17172,9 @@ window.MarketEffects = (() => {
 <script src="r148_quality.js"></script>
 <script src="r149_mobile_text.js?fix1222f=1"></script>
 <script src="r150_bootflow.js"></script>
-<script src="r152_ch2flow.js?v=7801"></script>
+<script src="r152_ch2flow.js?v=7801&fb2=1"></script>
 <script src="r153_skillwin.js?v=2"></script><script src="r154_skilldetail.js?v=2"></script><script src="r158_blackhint.js"></script><script src="r159_xiashan_story.js?v=1219sx"></script><script src="r161_konghou.js"></script><script src="r160_canvas.js?v=2"></script><script src="r160_popups.js?v=2"></script><script src="r162_qz_shi.js?v=375a74fcfcd4&desk1219=2&fix1222f=1&r1004=1&ig=1"></script>
-<script src="r155_victory.js"></script><script src="r164_victory.js"></script><script src="r167_scale.js"></script><script src="r168_fish_entry.js"></script><script src="r169_ui.js?v=2&fix1222g=2"></script><script src="r169_shop.js?v=8102&r831=3"></script><script src="r178_shop.js?v=810109"></script><script src="r175_mobs.js?v=4"></script><script src="r175h_houting.js"></script><script src="r175h_fish.js?v=3"></script><script src="r191_gate.js?v=1"></script><script src="r193_data.js?v=1"></script><script src="r193_angling.js?v=9&r846=5"></script><script src="r193_art.js?v=8"></script><script src="r193_gear.js?v=2"></script><script src="r193_sfx.js?v=1"></script><script src="r175g_garden.js"></script><script src="r175g_build.js"></script><script src="r175g_farm.js"></script><script src="r175k_kitchen.js"></script><script src="r175g2_garden.js"></script><script src="r175g2_farm.js?v=2"></script><script src="r175g2_watch.js"></script><script src="r175q_collide.js?r846=5"></script><script src="r189_balance.js?v=3"></script><script src="r189_ch3.js?v=7798&r850=1"></script><script src="r195_yueming.js"></script><script src="r197_ch4.js?v=8&fix1222c=1"></script><script src="r200_guide.js?v=7800"></script><script src="r189_sq.js?v=2"></script><script src="r189_models.js?r908=2"></script><script src="r192_choice.js"></script><script src="r206_jinling.js?v=7812"></script><script src="r207_tut.js?v=7803&r833=1"></script><script src="r208_promptg.js?v=3"></script>
+<script src="r155_victory.js"></script><script src="r164_victory.js"></script><script src="r167_scale.js"></script><script src="r168_fish_entry.js"></script><script src="r169_ui.js?v=2&fix1222g=2"></script><script src="r169_shop.js?v=8102&r831=3"></script><script src="r178_shop.js?v=810109"></script><script src="r175_mobs.js?v=4"></script><script src="r175h_houting.js"></script><script src="r175h_fish.js?v=3"></script><script src="r191_gate.js?v=1"></script><script src="r193_data.js?v=1"></script><script src="r193_angling.js?v=9&r846=5"></script><script src="r193_art.js?v=8"></script><script src="r193_gear.js?v=2"></script><script src="r193_sfx.js?v=1"></script><script src="r175g_garden.js"></script><script src="r175g_build.js"></script><script src="r175g_farm.js"></script><script src="r175k_kitchen.js"></script><script src="r175g2_garden.js"></script><script src="r175g2_farm.js?v=2"></script><script src="r175g2_watch.js"></script><script src="r175q_collide.js?r846=5"></script><script src="r189_balance.js?v=3"></script><script src="r189_ch3.js?v=7798&r850=1"></script><script src="r195_yueming.js"></script><script src="r197_ch4.js?v=8&fix1222c=1"></script><script src="r200_guide.js?v=7800"></script><script src="r189_sq.js?v=2"></script><script src="r189_models.js?r908=2"></script><script src="r192_choice.js"></script><script src="r206_jinling.js?v=7812&fb2=1"></script><script src="r207_tut.js?v=7803&r833=1"></script><script src="r208_promptg.js?v=3"></script>
 <script src="r209_bagdark.js?v=7821"></script>
 <script src="r210_hfcine.js?v=2"></script>
 <script src="r212_qingyang.js?v=14"></script>
@@ -17186,7 +17188,7 @@ window.MarketEffects = (() => {
 <script src="r250_room3.js?v=1"></script><script src="r252_sun.js?v=1"></script><script src="r243_front.js?v=3"></script><script src="r246/f2.js?v=1"></script><script src="r246_teahouse2.js?v=4&r840=1"></script><script src="r253_fixes.js?v=6"></script><script src="r249_market.js?v=2&r846=5"></script><script src="r256_npc8.js?v=3&r849=11"></script><script src="r260/court.js?v=1"></script><script src="r260_court.js?v=3"></script><script src="r255/yi1.js?v=1"></script><script src="r255/yi2.js?v=1"></script><script src="r255/bing1.js?v=2"></script><script src="r257_homes.js?v=4"></script><script src="r260_xt_walls.js?v=3"></script><script src="r263_window.js?v=2&r846=5"></script><script src="r262_front.js?v=4&r849=11"></script><script src="r271_tidy.js?v=1"></script><script src="r272_stairs.js?v=1"></script><script src="r269_inn.js?v=8"></script><script src="r274_rest.js?v=5"></script><script src="r254f2/f2.js?v=1"></script><script src="r254_2f.js?v=1"></script><script src="r275_rooms.js?v=6"></script><script src="r266_guests.js?v=4"></script><script src="r276_room1.js?v=3"></script>
 <script src="r230_search.js?v=794"></script><script src="r227_music.js?v=12"></script><script src="r227_vo.js?v=5"></script><script src="r311_music.js?v=3"></script><script src="r211_script.js?v=5"></script>
 <script src="r277_portal_top.js?v=3&pt1223=1"></script><script src="r278_chain.js?v=6"></script><script src="r279_seated.js?v=1"></script><script src="r280_stalls.js?v=1"></script><script src="r282_ext.js?v=2"></script>
-<script src="r283/grid.js?v=2"></script><script src="r283_collide.js?v=1"></script><script src="r284_mapnav.js?v=2&fix1222f=1"></script><script src="r284_sidenav.js?v=2"></script><script src="r287_qbook.js?v=12&r839=1&r843b=1&wdl1219=1&r882=1&qrew=2&lxw=1&r910=1&fix1222g=3&fix1222d=2&fb0011=1&r987=1"></script><script src="r291_inns.js?v=1&fix1222d=1"></script><script src="r292_minglu.js?v=15&r839=1&fix1222c=1"></script><script src="r290_icons.js?v=2"></script><script src="r293_yunlai.js?v=1&r846=5"></script><script src="r295_cast.js?v=2&r840=1"></script><script src="r298_reward.js?v=2"></script><script src="r297_rooms.js?v=5"></script><script src="r300_tyl2f.js?v=1"></script><script src="r302_fix.js?v=14"></script><script src="r303_rooms.js?v=2&fix1222c=1"></script><script src="r312_fix.js?v=4"></script><script src="r313_sqtest.js?v=4"></script><script src="r314_dahu.js?v=2"></script><script src="r315_wanbao.js?v=6"></script><script src="r316_libfire.js?v=7"></script><script src="r317_sqmark.js?v=2"></script><script src="r318_huagirl.js?v=8"></script><script src="r319_sqbranch.js?v=3&fix1222e=1"></script><script src="r320_portraits.js?v=5"></script><script src="r321_sqtwist.js?v=3"></script><script src="r322_cine.js?v=5"></script><script src="r323_spots.js?v=1&fix1222b=1"></script><script src="r324_props.js?v=1"></script><script src="r325_yunlai307.js?v=1&r849=11"></script><script src="r326_recall.js?v=4"></script><script src="r327_court.js?v=2"></script><script src="r328_walkin.js?v=3"></script><script src="r347/data.js?v=1"></script><script src="r329_dongxiang.js?v=20"></script><script src="r330_lock.js?v=2&r846=5"></script><script src="r331_links.js?v=1"></script><script src="r333_yamen.js?v=3"></script><script src="r334_dxpeach.js?v=6"></script><script src="r335_xtroad.js?v=5"></script><script src="r336_brothers.js?v=5&r840=1"></script><script src="r337_dahu_ext.js?v=1"></script><script src="r338_routes.js?v=1&r839=1"></script><script src="r340_bubble.js?v=1"></script><script src="r345/tl.js?v=1"></script><script src="r341_dx_memory.js?v=7&r840=1"></script><script src="r359_audio.js?v=1"></script><script src="r343_hanfu.js?v=2"></script><script src="r344/data.js?v=1"></script><script src="r344_dxhome.js?v=14"></script><script src="r348_ayan_ext.js?v=6"></script><script src="r364_tidy.js?v=2"></script><script src="r365_dinner.js?v=2"></script><script src="r366_tavern.js?v=3"></script><script src="r367_shops.js?v=1"></script><script src="r368_icons.js?v=1"></script><script src="r370_core.js?v=18&r831=3"></script><script src="r370_ui.js?v=14"></script><script src="r385_data.js?v=1"></script><script src="r371_shops.js?v=4"></script><script src="r373_skin.js?v=7821&r833=1"></script><script src="r374_lines.js?v=1"></script>
+<script src="r283/grid.js?v=2"></script><script src="r283_collide.js?v=1"></script><script src="r284_mapnav.js?v=2&fix1222f=1"></script><script src="r284_sidenav.js?v=2"></script><script src="r287_qbook.js?v=12&r839=1&r843b=1&wdl1219=1&r882=1&qrew=2&lxw=1&r910=1&fix1222g=3&fix1222d=2&fb0011=1&r987=1&fb1=1&fb2=1"></script><script src="r291_inns.js?v=1&fix1222d=1"></script><script src="r292_minglu.js?v=15&r839=1&fix1222c=1"></script><script src="r290_icons.js?v=2"></script><script src="r293_yunlai.js?v=1&r846=5"></script><script src="r295_cast.js?v=2&r840=1"></script><script src="r298_reward.js?v=2&fb2=1"></script><script src="r297_rooms.js?v=5"></script><script src="r300_tyl2f.js?v=1"></script><script src="r302_fix.js?v=14"></script><script src="r303_rooms.js?v=2&fix1222c=1"></script><script src="r312_fix.js?v=4"></script><script src="r313_sqtest.js?v=4"></script><script src="r314_dahu.js?v=2"></script><script src="r315_wanbao.js?v=6"></script><script src="r316_libfire.js?v=7"></script><script src="r317_sqmark.js?v=2"></script><script src="r318_huagirl.js?v=8&fb2=1"></script><script src="r319_sqbranch.js?v=3&fix1222e=1"></script><script src="r320_portraits.js?v=5"></script><script src="r321_sqtwist.js?v=3"></script><script src="r322_cine.js?v=5"></script><script src="r323_spots.js?v=1&fix1222b=1"></script><script src="r324_props.js?v=1"></script><script src="r325_yunlai307.js?v=1&r849=11"></script><script src="r326_recall.js?v=4"></script><script src="r327_court.js?v=2"></script><script src="r328_walkin.js?v=3"></script><script src="r347/data.js?v=1"></script><script src="r329_dongxiang.js?v=20"></script><script src="r330_lock.js?v=2&r846=5"></script><script src="r331_links.js?v=1"></script><script src="r333_yamen.js?v=3"></script><script src="r334_dxpeach.js?v=6"></script><script src="r335_xtroad.js?v=5"></script><script src="r336_brothers.js?v=5&r840=1"></script><script src="r337_dahu_ext.js?v=1"></script><script src="r338_routes.js?v=1&r839=1"></script><script src="r340_bubble.js?v=1"></script><script src="r345/tl.js?v=1"></script><script src="r341_dx_memory.js?v=7&r840=1"></script><script src="r359_audio.js?v=1"></script><script src="r343_hanfu.js?v=2"></script><script src="r344/data.js?v=1"></script><script src="r344_dxhome.js?v=14"></script><script src="r348_ayan_ext.js?v=6"></script><script src="r364_tidy.js?v=2"></script><script src="r365_dinner.js?v=2"></script><script src="r366_tavern.js?v=3"></script><script src="r367_shops.js?v=1"></script><script src="r368_icons.js?v=1"></script><script src="r370_core.js?v=18&r831=3"></script><script src="r370_ui.js?v=14"></script><script src="r385_data.js?v=1"></script><script src="r371_shops.js?v=4"></script><script src="r373_skin.js?v=7821&r833=1"></script><script src="r374_lines.js?v=1"></script>
 <script src="r375_feel.js?v=6&r831=3"></script>
 <script src="r377_bossglow.js?v=18&r849=11&r1219=2&r908=1"></script>
 <script src="r378_meta.js?v=3"></script>
@@ -17197,14 +17199,14 @@ window.MarketEffects = (() => {
 <script src="r382_wuxing.js?v=762&r843=1&r844=1"></script>
 <script src="r388_meta.js?v=1"></script><script src="r388_wolf.js?v=4"></script>
 <script src="r390_routes.js?v=1"></script>
-<script src="r386_jade.js?v=11&r843b=1&jy0217=1&yp1220=1&tr1220=1&fix1222f=1"></script>
+<script src="r386_jade.js?v=11&r843b=1&jy0217=1&yp1220=1&tr1220=1&fix1222f=1&fb1=1"></script>
 <script src="r391_boons.js?v=1"></script>
-<script src="r393_wxjing.js?v=7812"></script><script src="r392_data.js?v=1"></script><script src="r392_luoxing.js?v=2"></script><script src="r395_pingjing.js?v=1"></script><script src="r396_hs12fix.js?v=1"></script>
-<script src="r389_gear.js?v=810309&jl1220=1&r843=1&r847=1&r860=1&zx1223=1"></script><script src="r389_panel.js?v=15&r818=1&r833=1&r843=1"></script><script src="r398_chests.js?v=1"></script><script src="r399_meta.js?v=1"></script><script src="r399_minis.js?v=2"></script><script src="r406_items.js?v=8102&r831=3&r846=5"></script><script src="r407_refine_fx.js?v=3"></script><script src="r400_craft.js?v=12&r831=3&r844=1"></script><script src="r394_forge.js?v=81303&jl1220=1&r831=1&r835=3&r843=1&r843b=1&r844=1&r847=7&r851=1&ff1219=1&adv1219=2&r910=1&jy0217=1&fix1222f=1"></script><script src="r402_shop.js?v=81301&r818=1&r831=3&r844=1&fix1222f=1"></script><script src="r482_icons_chests.js?v=4&fix1222e=1"></script><script src="r467_gearfuse.js?v=81501&jl1220=1&r818=1&r823=1&r825=1&r827=1&r831=3&r835=3&r843=2&r844=1&r847=7&r851=1&r860=1&r858=1&wdl1219=1&ff1219=1&adv1219=2&jy1219=1&r910=1&jy0217=1&r1004=1&wm1223=2"></script><script src="r397_testbtn.js?v=5"></script>
+<script src="r393_wxjing.js?v=7812"></script><script src="r392_data.js?v=1"></script><script src="r392_luoxing.js?v=2&fb1=1"></script><script src="r395_pingjing.js?v=1"></script><script src="r396_hs12fix.js?v=1"></script>
+<script src="r389_gear.js?v=810309&jl1220=1&r843=1&r847=1&r860=1&zx1223=1"></script><script src="r389_panel.js?v=15&r818=1&r833=1&r843=1"></script><script src="r398_chests.js?v=1"></script><script src="r399_meta.js?v=1"></script><script src="r399_minis.js?v=2&bal1223=1"></script><script src="r406_items.js?v=8102&r831=3&r846=5"></script><script src="r407_refine_fx.js?v=3"></script><script src="r400_craft.js?v=12&r831=3&r844=1"></script><script src="r394_forge.js?v=81303&jl1220=1&r831=1&r835=3&r843=1&r843b=1&r844=1&r847=7&r851=1&ff1219=1&adv1219=2&r910=1&jy0217=1&fix1222f=1&fb2=1"></script><script src="r402_shop.js?v=81301&r818=1&r831=3&r844=1&fix1222f=1"></script><script src="r482_icons_chests.js?v=4&fix1222e=1"></script><script src="r467_gearfuse.js?v=81501&jl1220=1&r818=1&r823=1&r825=1&r827=1&r831=3&r835=3&r843=2&r844=1&r847=7&r851=1&r860=1&r858=1&wdl1219=1&ff1219=1&adv1219=2&jy1219=1&r910=1&jy0217=1&r1004=1&wm1223=2&fb1=1"></script><script src="r397_testbtn.js?v=5"></script>
 <script src="r349/data.js?v=6"></script><script src="r349_chehome.js?v=11"></script><script src="r352_chehome_ext.js?v=4"></script><script src="r354_scaletest.js?v=1"></script><script src="r355_indoor_scale.js?v=1"></script><script src="r357/tl.js?v=1"></script><script src="r357_memory.js?v=1"></script>
-<script src="r405_level.js?v=1&r855=1"></script><script src="r411_trial.js?v=5&r831=3&r847=5&yp1220=1"></script><script src="r419_wxbook.js?v=6"></script><script src="r415_meta.js?v=11"></script><script src="r421_tower.js?v=81301&r855=1"></script><script src="r423_westcourt.js?v=4"></script><script src="r422_scroll.js?v=7817"></script><script src="r425_chests.js?v=2"></script><script src="r426_search.js?v=6"></script><script src="r424_meta.js?v=5"></script><script src="r424_maze.js?v=7804&r849=11"></script><script src="r427_meta.js?v=1"></script><script src="r427_towerside.js?v=10"></script><script src="r429_tower34.js?v=2"></script><script src="r430_towerextra.js?v=6"></script><script src="r461_towerfx.js?v=1"></script><script src="r443_meta.js?v=3"></script><script src="r457_flowers.js?v=2"></script><script src="r855_tower.js?v=2"></script>
-<script src="r443_f1zones.js?v=8102&r855=1"></script><script src="r469_meta.js?v=1"></script><script src="r621m_meta.js?v=4"></script><script src="r976/meta.js?v=1"></script><script src="r469_dyn.js?v=1"></script><script src="r469_floors.js?v=8102&r831=3&r846=5&r849=11&ctr1222=4"></script><script src="r458_teaser.js?v=3"></script><script src="r463_appear.js?v=2"></script><script src="r470_getfix.js?v=2"></script><script src="r471_atmos.js?v=5"></script><script src="r472_wasteland.js?v=7805&r855=1&ctr1222=1"></script><script src="r480_steles.js?v=3"></script><script src="r473_inner_meta.js?v=3"></script><script src="r473_inner.js?v=3&r855=1"></script><script src="r476_meta.js?v=1"></script><script src="r520_meta.js?v=1"></script><script src="r473_bossstage.js?v=7810"></script><script src="r474_pose.js?v=1"></script><script src="r474_jhbattle.js?v=5&r849=11"></script><script src="r474n_meta.js?v=3"></script><script src="r474_neiyuan.js?v=17"></script><script src="r497_mapmobs.js?v=5"></script><script src="r428_towermusic.js?v=8&f2b=1"></script><script src="r481_toweraudio.js?v=12"></script><script src="r484_portrait.js?v=3"></script><script src="r486_meta.js?v=1"></script><script src="r518_meta.js?v=1"></script><script src="r519_meta.js?v=1"></script><script src="r486_huazhong.js?v=93&r846=5&r849=11"></script><script src="r492_f1polish.js?v=1"></script><script src="r490_icons.js?v=2"></script><script src="r496_lost.js?v=7"></script><script src="r522_meta.js?v=3"></script><script src="r522_jiansui.js?v=10"></script><script src="r523_tjscale.js?v=1"></script><script src="r524_towertitle.js?v=2"></script><script src="r525_meta.js?v=1"></script><script src="r525_f1lamps.js?v=2"></script><script src="r526_dlgfix.js?v=5"></script><script src="r528_sqturnin.js?v=1"></script><script src="r529_yxfix.js?v=1"></script><script src="r530_sqfinale.js?v=3"></script><script src="r531_eqtachie.js?v=8101092"></script><script src="r532_guide.js?v=5&fix1222f=1&fix1222g=1&jzjw=1&hid=1"></script><script src="r533_jhpose.js?v=2"></script><script src="r534_chenwake.js?v=2"></script><script src="r535_feel.js?v=7"></script><script src="r536_entry.js?v=7806&r855=1"></script><script src="r538_tavern.js?v=1"></script><script src="r539_corr.js?v=1"></script><script src="r544_data.js?v=4"></script><script src="r544_yunjing.js?v=4"></script><script src="r550_scale.js?v=1"></script><script src="r552_downed.js?v=2"></script><script src="r553_promo.js?v=1&r825=1"></script><script src="r554_f1fix.js?v=1"></script><script src="r555_portal.js?v=7797"></script><script src="r556_balance.js?v=7816&r849=11&r855=1&fix1222e=1"></script><script src="r566_fx.js?v=5&r846=5&r849=11"></script><script src="r567_huihun.js?v=810110"></script><script src="r494_f1detail.js?v=3"></script><script src="r495_f1life.js?v=5"></script><script src="r493_storyvid.js?v=2"></script>
-<script src="r477_geartip.js?v=81503&jl1220=1&r831=1&r833=1&r835=1&r844=1&r847=7&r860=1&r882=2&qrew=1&adv1219=2&advlv=1&wpdx=1&fix1222f=1"></script><script src="r489_goldgear.js?v=2&r823=1&r825=1&r827=1&r831=1"></script><script src="r498_goldtune.js?v=1"></script><script src="r499_xhteach.js?v=7794&r843=2"></script><script src="r502_towergate.js?v=7820&r855=1"></script><script src="r503_gatecine.js?v=9"></script><script src="r504_fonts.js?v=1"></script><script src="r505_choicebox.js?v=4"></script><script src="r507_elders.js?v=2"></script><script src="r623_elder.js?v=10"></script><script src="r625_bosses.js?v=7&r846=5"></script><script src="r631_jiao.js?v=11&r846=5&r849=11"></script><script src="r627_mobs.js?v=11&r849=11"></script><script src="r626_misc.js?v=2"></script><script src="r622w_coat.js?v=3"></script><script src="r622f_meta.js?v=1"></script><script src="r622j_meta.js?v=2"></script><script src="r622k_meta.js?v=2"></script><script src="r627f_meta.js?v=4"></script><script src="r628f_meta.js?v=2"></script><script src="r629f_meta.js?v=2"></script><script src="r630f_meta.js?v=5"></script><script src="r627_floor.js?v=8102&r846=5&r849=11&fix1222=1&jiao969=2"></script><script src="r632_anim.js?v=3&r849=11"></script><script src="r626_roof.js?v=3"></script><script src="r634_study.js?v=795"></script><script src="r635_hall.js?v=2"></script><script src="r637_npc8.js?v=1&r849=11"></script><script src="r943/npc.js?v=3&fix1222d=1&fb0011b=3&wm1223=2"></script><script src="r943/quests.js?v=3&fix1222=1&fix1222h=1&fb0011=3&wm1223=2"></script><script src="r943/quests2.js?v=5&fix1222=1&fix1222h=1&fb0011=2&wm1223=2"></script><script src="r943/quests3.js?v=3&fix1222=1&fix1222h=1&fb0011=1&wm1223=2"></script><script src="r943/yx.js?v=1&wm1223=2"></script><script src="r943/pair.js?v=1"></script><script src="r510_sjvo.js?v=2"></script><script src="r511_towerlog.js?v=7817"></script><script src="r512_jhp2.js?v=2"></script><script src="r517_storypic.js?v=1"></script>
+<script src="r405_level.js?v=1&r855=1"></script><script src="r411_trial.js?v=5&r831=3&r847=5&yp1220=1&fb1=1"></script><script src="r419_wxbook.js?v=6"></script><script src="r415_meta.js?v=11"></script><script src="r421_tower.js?v=81301&r855=1&fb2=1"></script><script src="r423_westcourt.js?v=4"></script><script src="r422_scroll.js?v=7817"></script><script src="r425_chests.js?v=2"></script><script src="r426_search.js?v=6"></script><script src="r424_meta.js?v=5"></script><script src="r424_maze.js?v=7804&r849=11"></script><script src="r427_meta.js?v=1"></script><script src="r427_towerside.js?v=11"></script><script src="r1232xm/data.js?v=1"></script><script src="r1232xm/xinmo.js?v=1"></script><script src="r429_tower34.js?v=2"></script><script src="r430_towerextra.js?v=6"></script><script src="r461_towerfx.js?v=1"></script><script src="r443_meta.js?v=3"></script><script src="r457_flowers.js?v=2"></script><script src="r855_tower.js?v=2"></script>
+<script src="r443_f1zones.js?v=8102&r855=1&fb2=1"></script><script src="r469_meta.js?v=1"></script><script src="r621m_meta.js?v=4"></script><script src="r976/meta.js?v=1"></script><script src="r469_dyn.js?v=1"></script><script src="r469_floors.js?v=8102&r831=3&r846=5&r849=11&ctr1222=4&fb2=1"></script><script src="r458_teaser.js?v=3"></script><script src="r463_appear.js?v=2"></script><script src="r470_getfix.js?v=2"></script><script src="r471_atmos.js?v=5"></script><script src="r472_wasteland.js?v=7805&r855=1&ctr1222=1"></script><script src="r480_steles.js?v=3"></script><script src="r473_inner_meta.js?v=3"></script><script src="r473_inner.js?v=3&r855=1"></script><script src="r476_meta.js?v=1"></script><script src="r520_meta.js?v=1"></script><script src="r473_bossstage.js?v=7810&fb2=1"></script><script src="r474_pose.js?v=1"></script><script src="r474_jhbattle.js?v=5&r849=11"></script><script src="r474n_meta.js?v=3"></script><script src="r474_neiyuan.js?v=17"></script><script src="r497_mapmobs.js?v=5"></script><script src="r428_towermusic.js?v=8&f2b=1"></script><script src="r481_toweraudio.js?v=12"></script><script src="r484_portrait.js?v=3"></script><script src="r486_meta.js?v=1"></script><script src="r518_meta.js?v=1"></script><script src="r519_meta.js?v=1"></script><script src="r486_huazhong.js?v=93&r846=5&r849=11"></script><script src="r492_f1polish.js?v=1"></script><script src="r490_icons.js?v=2"></script><script src="r496_lost.js?v=7"></script><script src="r522_meta.js?v=3"></script><script src="r522_jiansui.js?v=11&fb2=1"></script><script src="r523_tjscale.js?v=1"></script><script src="r524_towertitle.js?v=2"></script><script src="r525_meta.js?v=1"></script><script src="r525_f1lamps.js?v=2"></script><script src="r526_dlgfix.js?v=5"></script><script src="r528_sqturnin.js?v=1"></script><script src="r529_yxfix.js?v=1"></script><script src="r530_sqfinale.js?v=3"></script><script src="r531_eqtachie.js?v=8101092"></script><script src="r532_guide.js?v=5&fix1222f=1&fix1222g=1&jzjw=1&hid=1&fb2=1"></script><script src="r533_jhpose.js?v=2"></script><script src="r534_chenwake.js?v=2"></script><script src="r535_feel.js?v=7"></script><script src="r536_entry.js?v=7806&r855=1&fb2=1"></script><script src="r538_tavern.js?v=1"></script><script src="r539_corr.js?v=1"></script><script src="r544_data.js?v=4"></script><script src="r544_yunjing.js?v=4"></script><script src="r550_scale.js?v=1"></script><script src="r552_downed.js?v=2"></script><script src="r553_promo.js?v=1&r825=1"></script><script src="r554_f1fix.js?v=1"></script><script src="r555_portal.js?v=7797"></script><script src="r556_balance.js?v=7816&r849=11&r855=1&fix1222e=1"></script><script src="r566_fx.js?v=5&r846=5&r849=11"></script><script src="r567_huihun.js?v=810110"></script><script src="r494_f1detail.js?v=3"></script><script src="r495_f1life.js?v=5"></script><script src="r493_storyvid.js?v=2"></script>
+<script src="r477_geartip.js?v=81503&jl1220=1&r831=1&r833=1&r835=1&r844=1&r847=7&r860=1&r882=2&qrew=1&adv1219=2&advlv=1&wpdx=1&fix1222f=1"></script><script src="r489_goldgear.js?v=2&r823=1&r825=1&r827=1&r831=1"></script><script src="r498_goldtune.js?v=1&fb1=1"></script><script src="r499_xhteach.js?v=7794&r843=2"></script><script src="r502_towergate.js?v=7820&r855=1&fb1=1"></script><script src="r503_gatecine.js?v=9"></script><script src="r504_fonts.js?v=1"></script><script src="r505_choicebox.js?v=4"></script><script src="r507_elders.js?v=2"></script><script src="r623_elder.js?v=10"></script><script src="r625_bosses.js?v=7&r846=5"></script><script src="r631_jiao.js?v=11&r846=5&r849=11"></script><script src="r627_mobs.js?v=11&r849=11"></script><script src="r626_misc.js?v=2"></script><script src="r622w_coat.js?v=3"></script><script src="r622f_meta.js?v=1"></script><script src="r622j_meta.js?v=2"></script><script src="r622k_meta.js?v=2"></script><script src="r627f_meta.js?v=4"></script><script src="r628f_meta.js?v=2"></script><script src="r629f_meta.js?v=2"></script><script src="r630f_meta.js?v=5"></script><script src="r627_floor.js?v=8102&r846=5&r849=11&fix1222=1&jiao969=2"></script><script src="r632_anim.js?v=3&r849=11"></script><script src="r626_roof.js?v=3"></script><script src="r634_study.js?v=795"></script><script src="r635_hall.js?v=2"></script><script src="r637_npc8.js?v=1&r849=11"></script><script src="r943/npc.js?v=3&fix1222d=1&fb0011b=3&wm1223=2"></script><script src="r943/quests.js?v=3&fix1222=1&fix1222h=1&fb0011=3&wm1223=2&fb2=1"></script><script src="r943/quests2.js?v=5&fix1222=1&fix1222h=1&fb0011=2&wm1223=2"></script><script src="r943/quests3.js?v=3&fix1222=1&fix1222h=1&fb0011=1&wm1223=2"></script><script src="r943/yx.js?v=1&wm1223=2"></script><script src="r943/pair.js?v=1"></script><script src="r510_sjvo.js?v=2"></script><script src="r511_towerlog.js?v=7817"></script><script src="r512_jhp2.js?v=2"></script><script src="r517_storypic.js?v=1"></script>
 <script src="r624_illu.js?v=2"></script><script src="r640_bosstest.js?v=4&r846=5&fix1222f=1"></script><script src="r642_panelslim.js?v=2"></script><script src="r643_mapbgm.js?v=4&f2b=1"></script><script src="r875_bgm.js?v=5"></script><script src="r646_pinjie.js?v=17"></script><script src="r651_yws.js?v=762&r846=5&r849=11"></script><script src="r654_miaozhu.js?v=6&r846=5&r849=11"></script><script src="r655_bossui.js?v=5"></script><script src="r650_portrait.js?v=3"></script><script src="r653_portrait2.js?v=2"></script><script src="r648_vo.js?v=14"></script><script src="r478_lore.js?v=13"></script><script src="r656_loadillu.js?v=2"></script><script src="r657_bossaudio.js?v=15"></script><script src="r666_ywsmech.js?v=762b&r849=11"></script><script src="r666b_ywsp45.js?v=19&r849=11"></script><script src="r669_bossportrait.js?v=10"></script><script src="r678_skillvo.js?v=5"></script>
 <script src="r479_titles.js?v=2"></script>
 <script src="r504_xtlayout.js?v=3&r840=1"></script>
@@ -17253,10 +17255,10 @@ window.MarketEffects = (() => {
 <script src="r779_tower.js?v=7810"></script>
 <script src="r779_rabbit.js?v=7819"></script>
 <script src="r779_pack.js?v=7824"></script>
-<script src="r813_forge.js?v=81501&r831=3&r835=1&r847=16&r860=1&fix1222=1&fix1222f=1"></script>
+<script src="r813_forge.js?v=81501&r831=3&r835=1&r847=16&r860=1&fix1222=1&fix1222f=1&fb2=1"></script>
 <script src="r815_gems.js?v=81501&jy1219=1&fix1222f=1"></script>
 <script src="r780/lines.js?v=eae0c6584202"></script>
-<script src="r780_vo.js?v=368d0cdebf13"></script><script src="r1003vo/lines.js?v=7"></script><script src="r1003vo/vo.js?v=2"></script><script src="r648vo_yt/lines.js?v=2"></script><script src="r648vo_yt/vo.js?v=1"></script><!-- R1003 支线配音 -->
+<script src="r780_vo.js?v=368d0cdebf13"></script><script src="r1003vo/lines.js?v=8"></script><script src="r1003vo/vo.js?v=2"></script><script src="r648vo_yt/lines.js?v=3"></script><script src="r648vo_yt/vo.js?v=1"></script><!-- R1003 支线配音 -->
 <script src="r782_npc.js?v=smith1218&dsx=1219&xs=1&nh=1"></script><script src="r1219npc/swap.js?v=6"></script><script src="r1219npc/r910.js?v=2"></script><script src="r1219npc/yjb_gate.js?v=8"></script>
 <script src="r840_walk.js?v=1&r849=11"></script>
 <script src="r785/atlas.js?v=1"></script>
@@ -17266,14 +17268,14 @@ window.MarketEffects = (() => {
 <script src="r797/fx.js?v=803"></script>
 <script src="r797/skills.js?v=803"></script>
 <script src="r785/audio.js?v=2"></script>
-<script src="r844/gear.js?v=2&r851=1"></script>
+<script src="r844/gear.js?v=2&r851=1&fb1=1"></script>
 <script src="r818_wheel.js?v=1&r823=1&r825=1&r831=1&r844=1"></script>
 <script src="r818_battle.js?v=1&r831=1&r847=1&r846=1"></script>
 <script src="r818_book.js?v=1&r823=1&r825=1&r827=1&r831=1&r833=1&r844=1&r846=1&wdl1219=1&r882=1"></script>
 <script src="r827_quality.js?v=82703"></script>
 <script src="r831/tiers.js?v=1&r844=1"></script>
 <script src="r831/system.js?v=1&jl1220=1&r835=3&r844=1&r847=7&jy1219=1"></script>
-<script src="r833/book.js?v=846&r844=1&r847=7&r860=1&rp3=1&wdl1219=1&r882=1&wpdx=1&jy1219=1&fix1222f=1&w5=1&nw=1"></script><script src="r1219attr/attr.js?v=1&jl1220=1&wdl1219=1&jy1219=1&jy0217=1"></script>
+<script src="r833/book.js?v=846&r844=1&r847=7&r860=1&rp3=1&wdl1219=1&r882=1&wpdx=1&jy1219=1&fix1222f=1&w5=1&nw=1&fb2=1"></script><script src="r1219attr/attr.js?v=1&jl1220=1&wdl1219=1&jy1219=1&jy0217=1"></script>
 <script src="r847/sets.js?v=28&r851=1&r860=1&rp3=1&fix1222=1"></script><script src="r956/mats.js?v=2"></script>
 <script src="r850/lines.js?v=swap1218&r850fix=1&fix1222=1"></script>
 <script src="r850/scene.js?v=r865b"></script>
@@ -17281,37 +17283,37 @@ window.MarketEffects = (() => {
 <script src="r854/progress.js?v=2"></script>
 <script src="r854/skills.js?v=2&r855=1&tjA=1"></script>
 <script src="r854/combat.js?v=3"></script>
-<script src="r858/robe.js?v=2&adv1219=2"></script>
-<script src="r1220jl/forge_a.js?v=1&jy0217=1&fix1222f=1"></script><script src="r858/gift.js?v=5&jy1219=1&jl1220=1&jy0217=1&yp1220=1&fix1222f=1&r1004=1"></script>
+<script src="r858/robe.js?v=2&adv1219=2&fb1=1"></script>
+<script src="r1220jl/forge_a.js?v=1&jy0217=1&fix1222f=1"></script><script src="r858/gift.js?v=5&jy1219=1&jl1220=1&jy0217=1&yp1220=1&fix1222f=1&r1004=1&fb2=1"></script>
 <script src="r852/gear.js?v=2"></script>
 <script src="r852/board.js?v=1&jy0217=1&fix1222e=1"></script>
 <script src="r859/victory.js?v=3&wpdx=1&jy1219=1&jy0217=1"></script>
-<script src="r861/npc_lines_data.js?v=1&hs1218=2"></script>
+<script src="r861/npc_lines_data.js?v=1&hs1218=2&fb2=1"></script>
 <script src="r861/npc_layers.js?v=2&fix1222=1&fix1222c=1"></script>
 <script src="r1218a/portal_ask.js?v=3"></script>
 
 <script src="r1218a/tj_fix.js?v=3"></script><script src="r1219nostele/no_stele.js?v=1"></script>
-<script src="r1219ui/f_confirm.js?v=5"></script><script src="r1219qrew/rewtip.js?v=1"></script><script src="r1219wdl/fix.js?v=1"></script><script src="r882/book882.js?v=1&fix1222f=1"></script>
+<script src="r1219ui/f_confirm.js?v=5"></script><script src="r1219qrew/rewtip.js?v=1&fb2=1"></script><script src="r1219wdl/fix.js?v=1"></script><script src="r882/book882.js?v=1&fix1222f=1"></script>
 <script src="hs1218/npc.js?v=2e"></script>
 <script src="r1219water/water.js?v=1"></script>
-<script src="r873/play.js?v=1"></script><script src="r1219mkt/quest.js?v=1"></script>
+<script src="r873/play.js?v=1"></script><script src="r1219mkt/quest.js?v=1&fb1=1"></script>
 <script src="r1219ui/f875.js?v=4&jzjw=1"></script>
 <script src="r1219wu/wu.js?v=3&fix1222g=2"></script>
-<script src="r1219life/life.js?v=10&r911=1&r913c=1&r919=1&hub1220=1&r933=1&r986=2&fb0011b=3&wm1223=2&pt1223=1"></script><script src="r1229life/meta933.js?v=2&fb0011b=3"></script><script src="r1229life/l933.js?v=4&r986=1&fb0011b=4"></script><script src="r1219desk/desk.js?v=3"></script>
+<script src="r1219life/life.js?v=10&r911=1&r913c=1&r919=1&hub1220=1&r933=1&r986=2&fb0011b=3&wm1223=2&pt1223=1&fb2=1"></script><script src="r1229life/meta933.js?v=2&fb0011b=3"></script><script src="r1229life/l933.js?v=4&r986=1&fb0011b=4"></script><script src="r1219desk/desk.js?v=3"></script>
 <script src="r1219ui/portal_bar.js?v=3"></script>
-<script src="r1219zx2/zx2.js?v=2"></script><script src="r1219lx/lxwolf.js?v=2"></script>
-<script src="r1219tw/tw1enc.js?v=2"></script>
+<script src="r1219zx2/zx2.js?v=2"></script><script src="r1219lx/lxwolf.js?v=2&fb1=1"></script>
+<script src="r1219tw/tw1enc.js?v=2&bal1223=1"></script>
 <script src="r1219height/std.js?v=14"></script>
 <script src="r1219height/height.js?v=9"></script>
 <script src="r1219height/view.js?v=9"></script><script src="r985/cam.js?v=1"></script>
 <script src="r1219height/spots.js?v=2"></script>
-<script src="r1219xs/bounty.js?v=3&jy1219=1&r907=0&jy0217=1&fix1222f=1"></script><script src="r1219lx/lx_lock.js?v=1"></script>
-<script src="r1219sx/sx.js?v=2"></script>
-<script src="r1225ls/sxvo.js?v=1"></script>
+<script src="r1219xs/bounty.js?v=3&jy1219=1&r907=0&jy0217=1&fix1222f=1&fb1=1"></script><script src="r1219lx/lx_lock.js?v=1"></script>
+<script src="r1219sx/sx.js?v=3"></script>
+<script src="r1225ls/sxvo.js?v=2"></script>
 <!-- r907 老松魈战斗（作者 12-20 否决，等 R918c 重做）暂不加载 -->
 <script src="r1219yp/jade_appear.js?v=3"></script>
 <script src="r1219adv/adv_req.js?v=1"></script><script src="r1219adv/lock_hint.js?v=1"></script>
-<script src="r1219jy/jy.js?v=2&jl1220=1&jy0217=1"></script><script src="r1220jl/jl.js?v=4&jy0217=1&yp1220=1"></script><script src="r1220jl/forge_b.js?v=2"></script><script src="r1220yp/trial_a.js?v=1"></script>
+<script src="r1219jy/jy.js?v=2&jl1220=1&jy0217=1&fb2=1"></script><script src="r1220jl/jl.js?v=4&jy0217=1&yp1220=1"></script><script src="r1220jl/forge_b.js?v=2&fb1=1"></script><script src="r1220yp/trial_a.js?v=1&fb1=1"></script>
 <script src="r1220xt/xt_lx.js?v=2"></script>
 <script src="r1220ic/quest_items.js?v=1"></script>
 <script src="r917/xqp.js?v=1"></script>
@@ -17323,16 +17325,16 @@ window.MarketEffects = (() => {
 <script src="r1004/forge5.js?v=2"></script><script src="r1004/names.js?v=1"></script><script src="r1004/fengmai.js?v=2"></script><script src="r1004/hzz.js?v=1"></script><script src="r1004/origin.js?v=1"></script>
 <script src="r1224walk/xingyun.js?v=23"></script>
 <script src="r1226wi/wi.js?v=928b"></script><!-- r1226wi 武器图标 R928b 加粗版（作者 12-20 定） -->
-<script src="r1225ls/meta.js?v=1"></script><script src="r1225ls/ls.js?v=1"></script>
+<script src="r1225ls/meta.js?v=1"></script><script src="r1225ls/ls.js?v=1&bal1223=1"></script>
 <script src="r1227hud/hud.js?v=1"></script>
 <script src="r1230fx/fx.js?v=2"></script>
 <script src="r1223map/mini.js?v=1"></script><!-- R942 剑炉开炉特效 -->
 <script src="r1229_puretest.js?v=1"></script><script src="r1231fb/fb.js?v=2"></script><!-- 纠错反馈（上架前去掉） --><!-- 纯净版真机测试：跳过剧情 / 战斗速胜（上架前去掉这一行） -->
-<script src="r957/alchemy.js?v=5&fix1222=1&fix1222f=1"></script><script src="r957/herbs.js?v=3&fix1222=1&ig=1"></script><script src="r968/refight.js?v=1&fix1222e=1"></script><script src="r1224core/full.js?v=1"></script><script src="r968/tower_num.js?v=3&fix1222e=1"></script><script src="r964/trees.js?v=2"></script><!-- R957 炼丹第一版（只进测试版） -->
+<script src="r957/alchemy.js?v=5&fix1222=1&fix1222f=1&fb2=1"></script><script src="r957/herbs.js?v=3&fix1222=1&ig=1"></script><script src="r968/refight.js?v=1&fix1222e=1"></script><script src="r1224core/full.js?v=1"></script><script src="r968/tower_num.js?v=3&fix1222e=1"></script><script src="r964/trees.js?v=2"></script><!-- R957 炼丹第一版（只进测试版） -->
 <script src="r967/water.js?v=1"></script><!-- R967 药圃与灵泉的水流动 -->
 <script src="r969/jiaotan.js?v=12"></script><!-- R969 二层蛟窟：寒潭流水、寒蛟游动 -->
 <script src="r976/live.js?v=1"></script>
 <script src="r972/guard.js?v=1"></script><!-- R970 二层关外：拼接地图里的火、旗、冰池（网址带 ?gw970 才开） -->
 <script src="r1222c/retry.js?v=1"></script><!-- fix1222c：主线战输了不再往下演，弹「再战一次 / 先去准备准备」 -->
-<script src="r986/court.js?v=4"></script><script src="r986/market.js?v=1"></script><script src="r986/daily.js?v=3"></script><script src="r1029/calm.js?v=1"></script><script src="r1035/pair.js?v=1"></script><script src="r1035/ver.js?v=1"></script><script src="r1224fix/unstuck.js?v=1"></script><script src="r1036/fix.js?v=1"></script><script src="r1223wall/wall.js?v=2"></script><!-- R986 作者 12-22 23:41 反馈：弟子院法阵/门楼/花木、集市路人与丹药铺、宗门日常 -->
+<script src="r986/court.js?v=4"></script><script src="r986/market.js?v=1"></script><script src="r986/daily.js?v=3"></script><script src="r1029/calm.js?v=1"></script><script src="r1035/pair.js?v=1"></script><script src="r1035/ver.js?v=1"></script><script src="r1224fix/unstuck.js?v=1"></script><script src="r1036/fix.js?v=1"></script><script src="r1223wall/wall.js?v=2"></script><script src="fb1223/lines.js?v=1"></script><script src="r1223fb/vo.js?v=1"></script><script src="fb1223/pace.js?v=1"></script><script src="fb1223/yard.js?v=1"></script><script src="fb1223/glow.js?v=1"></script><script src="fb1223/cry.js?v=1"></script><script src="fb1223/room.js?v=1"></script><script src="fb1223/wolf.js?v=1"></script><!-- R986 作者 12-22 23:41 反馈：弟子院法阵/门楼/花木、集市路人与丹药铺、宗门日常 -->
 </body></html>

@@ -144,7 +144,7 @@
       const mp=S.hero.mp;
       if(window.R779Limit() && !ST1().jhSeen && mp<30){
         const take=await choose('绛蘅在门后 · 灵力 '+mp+'，追魂需 30',['先整备','推门迎战']);
-        if(take!==1){toast('开行囊用回灵丹，再点花墙迎战',2400);return;}
+        if(take!==1){toast('打开问道录用回灵丹，再点花墙迎战',2400);return;}
       }
       DOOR.t0 = performance.now() / 1000; try { playSnd('ui_open', .8); } catch (e) {} await sleep(1750);
       ST1().gate = 1; DOOR.t0 = null; try { if (window.R443 && R443.applyGate) R443.applyGate(); } catch (e) {}

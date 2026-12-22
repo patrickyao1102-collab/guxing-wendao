@@ -68,7 +68,7 @@ function draw(B,K){const f=(S.flags=S.flags||{});f.r411_seen=1;sp();const now=pe
   // 卷轴：试炼详情
   P('scroll',SCR.x,SCR.y,SCR.w,SCR.h);
   try{WX5.emblem(el,1035,222,30,1);}catch(e){}
-  T('试 炼 详 情',1035,306,26,E.title,BR(),400,'center');
+  T('冲 层 详 情',1035,306,26,E.title,BR(),400,'center');
   const tierName=Lx.tier===1?'练气档':L===3&&S.hero.lv>=GEAR6.LV[3]?'引魂档':'凝丹档',nd={1:0,2:2,3:4}[L],gc=nd?R.gearCheck(Lx.tier):0;
   [['推荐等级',Lx.rec+' 级',E.text],['克制属性',CN[BEAT(el)]+'克'+CN[el],E.text],['首通奖励',q?'已首通':'星辰点 +20',q?E.sub:E.gold],['装备建议',nd?'上等主装备 '+gc+' / '+nd:'一重随便打',nd?(gc>=nd?E.green:E.red):E.sub]]
     .forEach(([a,b,c],i)=>{const y=362+i*24;T(a,872,y,16,E.sub,KAI(),500);T(b,1200,y,16,c,KAI(),600,'right');});
@@ -76,7 +76,7 @@ function draw(B,K){const f=(S.flags=S.flags||{});f.r411_seen=1;sp();const now=pe
   const ds=drops(el,L);ds.forEach((id,i)=>{const r=DROP(i,ds.length);P('slot',r.x,r.y,r.w,r.h);try{itemIcon(id,r.x+r.w/2,r.y+r.h/2,17);}catch(e){}hits.push({r,kind:'drop',id});});
   const ok=open(el,L),can=ok&&n>0,armed=UI.arm&&now-UI.arm<3500;
   ctx.save();if(armed){ctx.shadowColor='rgba(255,214,130,.75)';ctx.shadowBlur=16;}N(can?'btn_big':'btn_d',GO.x,GO.y,GO.w,GO.h);ctx.restore();
-  T(!ok?'先打通'+NUMCN[L-1]+'重':!n?'星力不够':armed?'再点一次 · 进门':'进入试炼　·　星力 -1',GO.x+GO.w/2,GO.y+GO.h/2+1,19,can?E.dark:E.dim,KAI(),700,'center');
+  T(!ok?'先打通'+NUMCN[L-1]+'重':!n?'星力不够':armed?'再点一次 · 进门':'开始冲层　·　星力 -1',GO.x+GO.w/2,GO.y+GO.h/2+1,19,can?E.dark:E.dim,KAI(),700,'center');
 }
 // 原来的进门按钮（r411 GO(B)）：中心点
 const B0={x:329,y:120,w:812,h:514},GO0={x:B0.x+B0.w-250,y:B0.y+B0.h-66,w:236,h:54};

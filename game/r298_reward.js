@@ -17,18 +17,24 @@
   // ---------------- 1) 支线分档 ----------------
   //            悬赏点   额外的书（原来就给的书不重复加）
   const T = {
-    tj_fish: [15], tj_copy: [15], kite: [15], horn: [20], hide: [20],
-    tj_book: [30], tj_beast: [30], fang: [30], qy_wine: [35], qy_tassel: [35], qy_dice: [35], xt_story: [35], spider: [40], yy_ghost: [40],
-    bandit: [40], gold: [40], qy_ledger: [40], elite: [50], xt_lamps: [40, [['juan3', 1]]], xt_room3: [40, [['juan3', 1]]],
-    xt_fake: [50, [['juan4', 1]]], xt_thirty: [50, [['juan3', 1]]], xt_lamp: [50, [['juan4', 1]]], ml_case: [60, [['juan5', 1]]],
+    // 12-23（作者 12-21：「每个支线都要给星辰点、悬赏点，再加妖怪身上掉不出来的东西」）：第三格是星辰点；回血的丹药只当添头，另补强化料 / 宝石
+    tj_fish: [15], tj_copy: [15, [['q_sha', 4]], 20], kite: [15, [['g_zhp', 1]], 20], horn: [20, [['g_zap', 1]], 20], hide: [20, [['f_bolingsha', 2]], 20],
+    tj_book: [30, [], 20], tj_beast: [30, [['g_zat', 1]], 30], fang: [30, [], 20], qy_wine: [35, [], 30], qy_tassel: [35, [], 30], qy_dice: [35, [], 30], xt_story: [35, [], 40], spider: [40, [], 40], yy_ghost: [40, [], 40],
+    bandit: [40, [], 30], gold: [40, [], 30], qy_ledger: [40, [], 40], elite: [50], xt_lamps: [40, [['juan3', 1]]], xt_room3: [40, [['juan3', 1]], 40],
+    xt_fake: [50, [['juan4', 1]], 50], xt_thirty: [50, [['juan3', 1]], 50], xt_lamp: [50, [['juan4', 1]], 50], ml_case: [60, [['juan5', 1]], 80],
+    dx_east: [50, [], 60], r375_qin: [20, [], 20], r375_yun: [20, [], 20], r375_yan: [20, [], 20], r496_chen: [30, [], 40], r522_jiansui: [40, [], 40],
+    tj_life_ribbon: [15, [['q_sha', 3]], 20], tj_life_slow: [15, [['g_zdf', 1]], 20], tj_life_lamp: [15, [['q_sha', 3]], 20], lx_wolf: [30, [['g_zcr', 1]]],
   };
-  const DIFF = id => { const v = T[id]; if (!v) return ''; return v[1] || ['bandit', 'gold', 'qy_ledger', 'elite'].includes(id) ? '困难' : v[0] >= 30 ? '中等' : '简单'; };
-  for (const q of SQ_DEFS) { const v = T[q.id]; if (!v) continue; q.reward = q.reward || {}; q.reward.xs = v[0]; q.reward.bonus = v[1] || []; q.diff = DIFF(q.id); }
+  const LATE = ['dx_east', 'r375_qin', 'r375_yun', 'r375_yan', 'r496_chen', 'r522_jiansui', 'tj_life_ribbon', 'tj_life_slow', 'tj_life_lamp', 'lx_wolf'];   // 这几条比本件晚登记
+  const DIFF = id => { const v = T[id]; if (!v || LATE.includes(id)) return ''; return (v[1] || []).some(([b]) => /^juan/.test(b)) || ['bandit', 'gold', 'qy_ledger', 'elite'].includes(id) ? '困难' : v[0] >= 30 ? '中等' : '简单'; };
+  const setQ = q => { const v = T[q.id]; if (!v || q._r298) return; q._r298 = 1; q.reward = q.reward || {}; q.reward.xs = v[0]; q.reward.bonus = v[1] || []; if (v[2]) q.reward.star = v[2]; const d = DIFF(q.id); if (d) q.diff = d; };
+  for (const q of SQ_DEFS) setQ(q);
+  { let n = 0; const iv = setInterval(() => { for (const q of SQ_DEFS) setQ(q); if (++n > 20) clearInterval(iv); }, 500); }
   const nm = id => (ITEM_DB[id] && ITEM_DB[id].name) || id;
   const base = window.SQ_REWARD_TEXT;
   window.SQ_REWARD_TEXT = q => { if (typeof q === 'string') q = SQ_DEFS.find(x => x.id === q); if (!q) return '';
     const r = q.reward || {}, a = [];
-    if (r.xs) a.push('悬赏点 +' + r.xs);
+    if (r.xs) a.push('悬赏点 +' + r.xs); if (r.star) a.push('星辰点 +' + r.star);
     for (const [id, n] of r.bonus || []) a.push(nm(id) + (n > 1 ? ' ×' + n : ''));
     const b = base ? base(q) : ''; if (b) a.push(b);
     return (q.diff ? '【' + q.diff + '】' : '') + a.join('、'); };
@@ -38,8 +44,9 @@
   let paying = false;
   setInterval(async () => { if (paying || !calm()) return; const sq = F().sq || {}, paid = F().xs_paid || (F().xs_paid = {});
     const id = Object.keys(T).find(id => sq[id] && sq[id].s === 3 && !paid[id]); if (!id) return;
-    paying = true; try { paid[id] = 1; const [n, bk] = T[id], q = SQ_DEFS.find(x => x.id === id);
+    paying = true; try { paid[id] = 1; const [n, bk, star] = T[id], q = SQ_DEFS.find(x => x.id === id);
       S.hero.xs = XS() + n; const show = [{ icon: 'item:k_xs', name: '悬赏点', count: '+' + n, desc: '去天剑集市 · 典籍阁换剑谱、玉简' }];
+      if (star) { S.hero.points = (S.hero.points || 0) + star; show.push({ icon: 'item:ui_star', name: '星辰点', count: '+' + star, desc: '在玉佩「星辰宝库」里换东西' }); }
       for (const [b, c] of bk || []) { if (!ITEM_DB[b]) continue; addItem(b, c); show.push({ icon: 'item:' + b, id: b, name: nm(b), count: '×' + c, desc: ITEM_DB[b].desc || '' }); }
       try { playSnd('jingle_win'); } catch (e) {}
       const title = '悬赏 · ' + ((q && q.name) || '支线');

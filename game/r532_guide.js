@@ -58,7 +58,7 @@
   // 常驻小按钮：小地图下面一枚朱印「闻」，右上角数字 = 现在能接的委托数（没有就不显示）
   let btn = null, nOpen = 0;
   function drawBtn() { btn = null; if (S.hud === false || !world.map || S.menu || (typeof battle !== 'undefined' && battle)) return;
-    if (tick % 30 === 0) { try { nOpen = openQuests().filter(q => visited(q.giver[0])).length + (towerOpen() ? 1 : 0); } catch (e) {} }
+    if (tick % 30 === 0) { try { nOpen = openQuests().filter(q => !q.hidden && visited(q.giver[0])).length + (towerOpen() ? 1 : 0); } catch (e) {} }
     if (!nOpen) return; const x = 32, y = 204, w = 46, h = 46, t = performance.now() / 1000;
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 8; ctx.fillStyle = '#b3342a'; ctx.fillRect(x, y, w, h); ctx.shadowBlur = 0;
     ctx.strokeStyle = 'rgba(255,235,220,.7)'; ctx.lineWidth = 1.2; ctx.strokeRect(x + 3.5, y + 3.5, w - 7, h - 7);
@@ -76,8 +76,8 @@
   const DIFF = { '简单': ['#3f7d4a', '#e4f0dc'], '普通': ['#2f5f8a', '#dfe9f3'], '困难': ['#a8382b', '#f6e0d9'], '极难': ['#7a2a7a', '#f0dff0'] };
   const B = { open: false, t: 0, scroll: 0, max: 0, hits: [], drag: null, wasLocked: false };
   function bookData() {
-    const here = world.mapName, qs = openQuests().filter(q => visited(q.giver[0])).sort((a, b) => (b.giver[0] === here) - (a.giver[0] === here));
-    return { qs, tower: towerOpen(), main: String(S.quest || '') };
+    const here = world.mapName, all = openQuests().filter(q => visited(q.giver[0])), secret = [...new Set(all.filter(q => q.hidden).map(q => q.giver[0]))], qs = all.filter(q => !q.hidden).sort((a, b) => (b.giver[0] === here) - (a.giver[0] === here));
+    return { qs, secret, tower: towerOpen(), main: String(S.quest || '') };
   }
   async function openBook() { if (B.open) return; B.open = true; B.t = 0; B.scroll = 0; B.data = bookData(); B.wasLocked = !!world.locked; world.locked = true; try { playSnd('ui_open'); } catch (e) {} }
   function closeBook(then) { B.open = false; world.locked = B.wasLocked; try { playSnd('ui_close'); } catch (e) {} if (then) setTimeout(then, 0); }
@@ -87,8 +87,8 @@
   function seal(x, y, w, h, t, font) { ctx.save(); ctx.fillStyle = '#b3342a'; rr(x, y, w, h, 4); ctx.fill(); ctx.strokeStyle = 'rgba(255,235,220,.55)'; ctx.lineWidth = 1.2; rr(x + 3, y + 3, w - 6, h - 6, 2); ctx.stroke();
     txt(t, x + w / 2, y + h / 2 + 1, font, '#fff4ea', 'center'); ctx.restore(); }
   function rewardRow(q, xr, cy) {   // 从右往左排：物品格子 → 修为 / 灵石 / 星辰点小签
-    const r = q.reward || {}, items = (r.items || []).slice(0, 3); let x = xr;
-    const chips = []; if (r.gold) chips.push(['灵石', r.gold, '#9a6a12']); if (r.exp) chips.push(['修为', r.exp, '#4a6a8a']); if (r.points) chips.push(['星辰', r.points, '#7a4a9a']);
+    const r = q.reward || {}, items = (r.items || []).concat(r.bonus || []).filter(([id]) => !/^p_(small|big|mp)$/.test(id)).slice(0, 3); let x = xr; if (!items.length) items.push(...(r.items || []).slice(0, 2));
+    const chips = []; if (r.gold) chips.push(['灵石', r.gold, '#9a6a12']); if (r.exp) chips.push(['修为', r.exp, '#4a6a8a']); if (r.points || r.star) chips.push(['星辰', (r.points || 0) + (r.star || 0), '#7a4a9a']); if (r.xs) chips.push(['悬赏', r.xs, '#3f7d6a']);
     for (const [k, v, c] of chips.reverse()) { ctx.font = 'bold 16px ' + FT.bold; const w = ctx.measureText(k + ' ' + v).width + 20; x -= w;
       ctx.fillStyle = 'rgba(255,250,236,.9)'; rr(x, cy - 15, w, 30, 15); ctx.fill(); ctx.strokeStyle = c; ctx.globalAlpha = .55; ctx.lineWidth = 1.2; rr(x, cy - 15, w, 30, 15); ctx.stroke(); ctx.globalAlpha = 1;
       txt(k, x + 10, cy + 1, '15px ' + FT.kai, '#7a5a3c'); ctx.font = '15px ' + FT.kai; const kw = ctx.measureText(k + ' ').width; txt(String(v), x + 10 + kw, cy + 1, 'bold 16px ' + FT.bold, c); x -= 8; }
@@ -131,6 +131,12 @@
         B.hits.push({ r: [cx0, yy + 4, cx1 - cx0, 82], q });
       });
     } else row(60, yy => txt('眼下没有能接的委托，先跟着主线走，新的传闻自会冒出来。', W / 2, yy + 30, '19px ' + FT.kai, '#7a5a3c', 'center'));
+    if (d.secret && d.secret.length) {
+      row(40, yy => { txt('隐  藏', cx0, yy + 22, '24px ' + FT.head, '#5a3a22'); ctx.fillStyle = 'rgba(90,58,34,.35)'; ctx.fillRect(cx0 + 74, yy + 22, cx1 - cx0 - 74, 1); });
+      for (const m of d.secret) row(56, yy => {
+        ctx.fillStyle = 'rgba(90,70,120,.08)'; rr(cx0, yy + 4, cx1 - cx0, 46, 10); ctx.fill(); ctx.strokeStyle = 'rgba(90,70,120,.28)'; ctx.lineWidth = 1; rr(cx0, yy + 4, cx1 - cx0, 46, 10); ctx.stroke();
+        txt(shortT(m), cx0 + 20, yy + 28, 'bold 21px ' + FT.bold, '#4a3a62'); txt('有隐藏支线', cx1 - 16, yy + 28, '18px ' + FT.kai, '#6a5a82', 'right'); });
+    }
     ctx.restore();
     B.max = Math.max(0, cy + B.scroll - bot);
     if (B.max > 0) { const th = bot - top, hh = Math.max(40, th * th / (th + B.max)), yy = top + (th - hh) * (B.scroll / B.max); ctx.fillStyle = 'rgba(90,58,34,.25)'; rr(cx1 + 14, yy, 5, hh, 3); ctx.fill(); }
