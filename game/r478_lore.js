@@ -12,7 +12,7 @@
   if (typeof S === 'undefined' || typeof ctx === 'undefined') return;
   let LORE = {}, ILLU = { maps: {}, files: {} };
   { const p1 = fetch('r478/lore.json?v=8').then(r => r.json()).then(j => { LORE = j || {}; }).catch(() => {});
-    const p2 = fetch('r478/illu.json?v=1').then(r => r.json()).then(j => { ILLU = j && j.maps ? j : ILLU; }).catch(() => {});
+    const p2 = fetch('r478/illu.json?v=2').then(r => r.json()).then(j => { ILLU = j && j.maps ? j : ILLU; }).catch(() => {});
     try { if (window.PRELOAD) { PRELOAD('地图来历', p1); PRELOAD('专属插画表', p2); } } catch (e) {} }
 
   // ---------- 每张地图专属载入插画（Codex R477，79 张；同一地点的屋子共用一张；r478/illu.json 记着谁用哪张） ----------
@@ -154,7 +154,7 @@
 (function () {
   try { const add = () => { const p = document.getElementById('dbgPanel'); if (!p || p.querySelector('[data-r478pre]')) return; if (!window.LOADING_MAP_ART) return;
       const row = document.createElement('div'); row.className = 'row'; row.setAttribute('data-r478pre', '1'); const b = document.createElement('button'); b.textContent = '预载万妖塔 / 彼岸花海载入插画（录屏前点）';
-      b.onclick = async () => { let ILL = {}; try { ILL = await fetch('r478/illu.json?v=1').then(r => r.json()); } catch (e) {}
+      b.onclick = async () => { let ILL = {}; try { ILL = await fetch('r478/illu.json?v=2').then(r => r.json()); } catch (e) {}
         const ms = Object.keys((ILL && ILL.maps) || {}).filter(m => /^wyt_/.test(m) || m === 'tj_front'); const arts = [...new Set(ms.map(m => LOADING_MAP_ART(m)).filter(Boolean))];
         if (!arts.length) { toast('没找到万妖塔的载入插画', 1800); return; }
         for (let i = 0; i < 600; i++) { const ok = arts.filter(a => a.ok || a.bad).length; b.textContent = '预载中… ' + ok + ' / ' + arts.length; if (ok >= arts.length) break; await new Promise(r => setTimeout(r, 100)); }

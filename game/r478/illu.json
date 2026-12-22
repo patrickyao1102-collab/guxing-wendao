@@ -174,7 +174,15 @@
 "wyt_f6c": "wyt_f6",
 "wyt_f4a": "wyt_f4",
 "wyt_f4b": "wyt_f4",
-"wyt_f4c": "wyt_f4"
+"wyt_f4c": "wyt_f4",
+"tj_life_court": "tj_life_court",
+"tj_life_yard": "tj_life_yard",
+"tj_life_hall": "tj_life_yard",
+"tj_life_garden": "tj_life_garden",
+"tj_life_w1": "tj_life_room",
+"tj_life_w2": "tj_life_room",
+"tj_life_e1": "tj_life_room",
+"tj_life_e3": "tj_life_room"
 },
 "files": {
 "lin_forest": {
@@ -492,6 +500,22 @@
 "wyt_f4": {
 "lum": 0.294,
 "std": 0.133
+},
+"tj_life_court": {
+"lum": 0.318,
+"std": 0.184
+},
+"tj_life_yard": {
+"lum": 0.344,
+"std": 0.163
+},
+"tj_life_garden": {
+"lum": 0.315,
+"std": 0.17
+},
+"tj_life_room": {
+"lum": 0.339,
+"std": 0.207
 }
 }
 }

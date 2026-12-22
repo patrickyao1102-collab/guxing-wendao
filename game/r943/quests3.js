@@ -243,13 +243,13 @@
   async function limu() {
     if (step('r943_peng') !== 1) return false;
     try { if (window.R943Q2 && R943Q2.step('r943_moon') === 1) return false; } catch (e) {}   // 月见草那条先说
-    await R943S.go({ shi: '午', map: 'tj_life_garden', at: [2076, 636, 'right'], zoom: 1.15, cam: [2280, 620], cast: { 李木: [2160, 604, 'right'] }, prep() { const R = R943S; R.hideKeep('fox'); R.kit = { fox: R.fox(1960, 632, 1), mush: [[2222, 592, 19], [2236, 616, 26], [2214, 630, 17], [2244, 640, 21]].map(q => R.prop(R.F.MUSH, q[0], q[1], q[2], { sh: 0 })), bas: R.prop(R.F.BASKET, 2192, 600, 26) }; } });   // 药圃北边石头缝里那一茬灵菇
+    await R943S.go({ shi: '午', map: 'tj_life_garden', at: [2076, 636, 'right'], zoom: 1.15, cam: [2280, 620], cast: { 李木: [2160, 604, 'right'] }, prep() { const R = R943S; R.hideKeep('fox'); R.kit = { fox: ((F().sq || {}).r943_crop || {}).s >= 3 ? R.fox(1960, 632, 1) : null, mush: [[2222, 592, 19], [2236, 616, 26], [2214, 630, 17], [2244, 640, 21]].map(q => R.prop(R.F.MUSH, q[0], q[1], q[2], { sh: 0 })), bas: R.prop(R.F.BASKET, 2192, 600, 26) }; } });   // 药圃北边石头缝里那一茬灵菇
     await lines([
       ['李木', '给叶师兄的银翼天鹏炖汤？走走走！北边阴坡石缝里刚冒了一茬云雾灵菇，灵气最足！'],
-      () => R943S.hop(R943S.kit.fox, 2196, 634, 110),
+      ...(R943S.kit.fox ? [() => R943S.hop(R943S.kit.fox, 2196, 634, 110),
       ['', '赤尾小灵狐屁颠屁颠跟在后面，伸出小爪子就想扒拉最大的一朵。'],
-      ['李木', '诶诶诶！小馋鬼，这是给大鹏前辈炖汤的，回头给你留一朵小的烤着吃！'],
-      [async () => { const R = R943S, k = R.kit; await R.hop(k.fox, 2030, 634, 150); k.fox.dir = 1; await R.walk(Y, 2196, 636, { straight: true, spd: 130, face: 'right' }); for (const m of k.mush.slice(0, 3)) { await tween(320, t => { m.alpha = 1 - t; m._z = 20 * t; }); R.drop(m); } R.turn(Y, 'left'); }],
+      ['李木', '诶诶诶！小馋鬼，这是给大鹏前辈炖汤的，回头给你留一朵小的烤着吃！']] : []),
+      [async () => { const R = R943S, k = R.kit; if (k.fox) { await R.hop(k.fox, 2030, 634, 150); k.fox.dir = 1; } await R.walk(Y, 2196, 636, { straight: true, spd: 130, face: 'right' }); for (const m of k.mush.slice(0, 3)) { await tween(320, t => { m.alpha = 1 - t; m._z = 20 * t; }); R.drop(m); } R.turn(Y, 'left'); }],
       [Y, '（采满一小篮灵菇，又拔了两根赤阳萝卜）谢了。对了，陈小满搬去甲二跟你和张峰住，没闹什么幺蛾子吧？'],
       ['李木', '哪能啊！小满勤快得很，天不亮就帮我挑水劈柴。待会儿炖好了，俺能跟着去后山远远瞅一眼天鹏不？听说它翅膀展开有两丈宽呢！'],
       [Y, '行啊，一起去。看那位大爷待会儿还嘴不嘴硬。'],

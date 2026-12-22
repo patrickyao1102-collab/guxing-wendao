@@ -32,7 +32,7 @@
     for (const P of H.heroes(b)) if (P._burn > 0) { if (P.buffs && P.buffs.def) { put(P); continue; } P._burn--; const d = Math.max(1, Math.round(P.maxhp * .05)); P.hp = Math.max(1, P.hp - d); floatText(P.x, P.y - P.h * .8, '灼烧 −' + d, '#ff8a3a', 34); }
     const k = e.hp / e.maxhp; e._ph = e._ph || 1;
     if (e._ph === 1 && k < .7) { e._ph = 2; e._charge = null; e._t = 0; quake('鬃火焚身', '#ff7a3a'); try { playSnd('sfx_charge'); for (const [dx, dy, s] of [[0, .5, 1.5], [-90, .3, 1], [80, .35, 1.1]]) fx('fx3_burst_red', { x: e.x + dx, y: e.y - e.h * dy, scale: s, alpha: 1.4 }); } catch (er) {} S.flash = .4; S.flashColor = '#ff7a2a'; e.atk = Math.round(e.atk * 1.1); e.spd += 2; await sleep(1100); return true; }
-    if (e._ph === 2 && k < .3) { e._ph = 3; e._t = 0; e._charge = null; quake('衔星', '#ffd27a', 78); try { playSnd('sfx_charge'); fx('fx4_star_red', { x: e.x + 30, y: e.y - e.h * 1.05, life: 1.1, layer: 2, scale: q => .5 + q * .9, alpha: q => 1.4 * (1 - q * .5) }); } catch (er) {} S.flash = .5; S.flashColor = '#ffb050'; e.atk = Math.round(e.atk * 1.08); await sleep(900); return H.charge(e, '它仰天长嚎，天上有东西应声落下来——全队防御！'); }
+    if (e._ph === 2 && k < .3) { e._ph = 3; e._t = 0; e._charge = null; quake('衔星陨', '#ffd27a', 78); try { playSnd('sfx_charge'); fx('fx4_star_red', { x: e.x + 30, y: e.y - e.h * 1.05, life: 1.1, layer: 2, scale: q => .5 + q * .9, alpha: q => 1.4 * (1 - q * .5) }); } catch (er) {} S.flash = .5; S.flashColor = '#ffb050'; e.atk = Math.round(e.atk * 1.08); await sleep(900); return H.charge(e, '它仰天长嚎，天上有东西应声落下来——全队防御！'); }
     const t = e._t = (e._t == null ? 0 : e._t + 1), hs = H.heroes(b), rnd = () => hs[Math.floor(Math.random() * hs.length)];
     if (e._ph === 3) {
       if (e._charge) { e._charge = null; H.big('陨星坠', '#ffcf6a', 74); await dimTo(.45, 220); H.heroes(b).forEach((P, i) => setTimeout(() => meteor(P, i), i * 170)); await sleep(360 + hs.length * 170);
@@ -73,7 +73,7 @@
   async function howl(e, A) {   // 长嚎：起势 → 循环，嚎到它下一回合
     await A.play(e, '14_lift', { ev: { 13: () => { snd('sfx_wolf_howl', 1); S.shake = 10; } } }); A.loop(e, '15_summon'); warn(e, '陨星坠'); }
   async function turn3(e, b, A) { e._ph = 3; e._sw = 0; e._charge = null; await rise(e, A); await A.prep('12_split'); A.want('13_idle'); await dimTo(.45, 260);
-    await A.play(e, '12_split', { ev: { 3: () => snd('sfx_charge'), 10: () => { snd('sfx_crit', .8); quake('衔星', '#ffd27a', 80); }, 14: () => { snd('sfx_boom', .8); S.shake = 18; } } });
+    await A.play(e, '12_split', { ev: { 3: () => snd('sfx_charge'), 10: () => { snd('sfx_crit', .8); quake('衔星陨', '#ffd27a', 80); }, 14: () => { snd('sfx_boom', .8); S.shake = 18; } } });
     A.phase(e, 3); A.rest(e); e.atk = Math.round(e.atk * 1.08); await sleep(800); await dimTo(0, 300); await howl(e, A); }
   async function act(e, b) {
     const A = window.WOLFART, free = extra(), k = e.hp / e.maxhp; e._ph = e._ph || 1;

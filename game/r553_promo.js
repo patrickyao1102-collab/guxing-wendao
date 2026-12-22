@@ -21,7 +21,7 @@
     const h = (window.R502 && R502.HOME) || ['tj_front', ...P(2730, 1440)]; return [h[0], h[1], h[2], '试玩版只开放演武广场和万妖塔']; };
   const T0 = tileSetMap; tileSetMap = function (name, c, r, face) { const rd = S.started ? redirect(name) : null; if (rd) { try { toast(rd[3], 2200); } catch (e) {} return T0.call(this, rd[0], rd[1], rd[2], face || 'down'); } return T0.apply(this, arguments); };
   // ---- 五张图的插画先下好 ----
-  const pre = () => { try { fetch('r478/illu.json?v=1').then(r => r.json()).then(j => { for (const m of ALLOW) if (j.maps[m]) LOADING_MAP_ART(m); }); } catch (e) {} };
+  const pre = () => { try { fetch('r478/illu.json?v=2').then(r => r.json()).then(j => { for (const m of ALLOW) if (j.maps[m]) LOADING_MAP_ART(m); }); } catch (e) {} };
   if (document.readyState === 'complete') pre(); else window.addEventListener('load', pre);
   // ---- 紫装 ----
   const SLOTS = ['weapon', 'wrist', 'armor', 'shoe', 'acc'];

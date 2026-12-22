@@ -1,7 +1,7 @@
 // ================= R1228 · 队友入队弹窗（作者 12-17 定的「玉环头像」版，一直没接进来）=================
 // 作者 12-17：入队要像网游的通告——「某某加入队伍」+ 他会的招式；头像在上、招式单在下，一次露三条、往下拖看全部，不要省略号，不要诗句台词；
 //   框要深色。这里用现成的手绘件：R882 乌木切图（传功堂那套）+ R193J 手绘圆框 + 立绘头像，不用代码画框。
-//   专属头像框五枚等 Codex 出图，出了只换 RING。素材没到齐就退回原来的提示框。网址加 ?join0 关掉。
+//   专属头像框五枚是 Codex R1045（星斗 / 雷 / 雪 / 日月 / 音律）。素材没到齐就退回原来的提示框。网址加 ?join0 关掉。
 (() => {
   'use strict';
   if (/[?&]join0\b/.test(location.search) || typeof showPanel !== 'function' || !window.SKT) return;
@@ -11,12 +11,12 @@
     linxue: ['dianxing', 'qunxing', 'shaxing', 'shuangjia', 'bingxin', 'bingdun', 'bingfeng', 'ult'],
     shenle: ['qingxin', 'qxq', 'yinzhang', 'shenfa', 'jiuyinhe', 'ult'], luochen: ['guangming', 'heian', 'riyue', 'xuemai', 'ult'] };
   const GF = () => window.R1219CG && R1219CG.gfx;
-  const ring = new Image(); ring.src = 'r193j/closeup_frame.webp?v=1';
+  const RING = {}; for (const k of Object.values(KEY)) { const im = RING[k] = new Image(); im.decoding = 'async'; im.src = 'r1228fb/ring_' + k + '.webp?v=1'; }   // Codex R1045：每人一枚专属头像框，512×512，中间圆洞直径 300
   const P = { x: 390, y: 28, w: 500, h: 664 }, LIST = { x: P.x + 26, y: 322, w: P.w - 52, h: 270 }, RH = 90, OK = { x: 640 - 104, y: 612, w: 208, h: 52 };
   const U = { open: false, k: '', rows: [], sub: '', sc: 0, t0: 0, drag: null, done: null, down: 0 };
   const inR = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
   const book = k => { try { return R818.book.portraits[k]; } catch (e) { return null; } };
-  const ready = k => { const g = GF(), b = book(k), im = b && b[b.length - 1]; return !!(g && ring.naturalWidth && im && im.complete && im.naturalWidth && g.ready()); };
+  const ready = k => { const g = GF(), b = book(k), im = b && b[b.length - 1]; return !!(g && RING[k] && RING[k].naturalWidth && im && im.complete && im.naturalWidth && g.ready()); };
   const kind = (id, n, I) => id === 'ult' ? '必杀' : ['yunlei', 'bingfeng', 'shenfa', 'jiuyinhe'].includes(id) ? '秘传' : ['qianggong', 'jifeng', 'boming', 'fengmai', 'shuangjia', 'bingxin', 'bingdun', 'yinzhang'].includes(id) ? '辅助' : '仙术';
   function rowsOf(k) { const out = [];
     for (const id of IDS[k] || []) { let n = null, I = null; try { n = SKT.nodeOf(k, id); I = n && SKT.info(k, n); } catch (e) {} if (!n || !I || !I.learned) continue;
@@ -29,9 +29,9 @@
     ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(6,3,1,.6)'; ctx.fillRect(0, 0, W, H);
     g.draw('frame', P.x, P.y, P.w, P.h);
     // 头像：立绘头像 + 手绘圆框
-    const b = book(k), im = b[b.length - 1], u = im.width * b[3], cx = 640, cy = 122, R = 62;
+    const b = book(k), im = b[b.length - 1], u = im.width * b[3], cx = 640, cy = 122, R = 56;
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip(); ctx.drawImage(im, im.width * b[1] - u / 2, im.height * b[2] - u / 2, u, u, cx - R, cy - R, R * 2, R * 2); ctx.restore();
-    ctx.drawImage(ring, cx - 80, cy - 80, 160, 160);
+    { const D = R * 2 * 512 / 300 * .985; ctx.drawImage(RING[k], cx - D / 2, cy - D / 2, D, D); }
     g.text(U.name + '　加入队伍', cx, 226, 34, gold, { al: 'center', brush: true, w: '400' });
     g.text(U.sub, cx, 262, 18, soft, { al: 'center', max: P.w - 80 });
     g.text('会的招式 · ' + U.rows.length, LIST.x + 4, 300, 17, soft); if (maxS() > 0) g.text(U.sc < maxS() - 4 ? '往下拖，还有' : '到底了', LIST.x + LIST.w - 4, 300, 15, '#9a8a72', { al: 'right' });
