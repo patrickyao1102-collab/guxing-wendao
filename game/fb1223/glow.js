@@ -17,10 +17,10 @@
       else if (n.fb1glow) L.push({ x: a.x, y: a.y, w: n.fb1glow.w || 70, h: n.fb1glow.h || 80, kind: 'bush', i: i++, on: n.fb1glow.on || (() => true) }); }
   }
   // ---------- 一处都没有的户外图：补几处 ----------
-  const SKIP = /^(wyt|tj_life_(yard|garden|hall|e|w)|qy_(shelter|defense)|m_nw_temple|xt_dyeyard|ml_|r6\d\d_)/, NO = /wall|lamp|lantern|pillar|column|post|rail|door|window|strip|border|canopy|screen|banner|flag|gate|house|hall|store|stall|seat|stool|tent|lion|wolf|statue|robe|chain|crystal|shard|core|castle|台|栏|亭|旗|灯|塔|门|墙|弟子|仙鹤|星旋|灵草|灵晶|草光|箱|碑|柱|阶|口|虎|龙|雀|武|剑/i;
+  const SKIP = /^(wyt|tj_life_(hall|e|w)|qy_(shelter|defense)|m_nw_temple|xt_dyeyard|ml_|r6\d\d_)/, NO = /wall|lamp|lantern|pillar|column|post|rail|door|window|strip|border|canopy|screen|banner|flag|gate|house|hall|store|stall|seat|stool|tent|lion|wolf|statue|robe|chain|crystal|shard|core|castle|台|栏|亭|旗|灯|塔|门|墙|弟子|仙鹤|星旋|灵草|灵晶|草光|箱|碑|柱|阶|口|虎|龙|雀|武|剑/i;
   const KIND = [['tree', /tree|pine|birch|maple|camphor|osmanthus|scholar|cypress|willow|ginkgo|redwood|rowan|albizia|magnolia|plum|peach|bamboo|fir\b|松|竹|柏|杨|梅|银杏|桃/i], ['rock', /rock|boulder|stump|mushroom|cliff|logs?\b|woodpile|firewood|junk|岩|石|峰/i], ['bush', /shrub|bush|fern|grass|reed|hedge|bloom|flower|weeds|scrub|orchid|iris|herbs|草|花|蕨|灌|茅/i]];
   // 这三张图的草木没有名字，照画面量的位置（整图坐标：脚底 x, y, 宽, 高, 种类）；走不到跟前的下面会自己去掉
-  const HAND = { tj_yj_b: [[1141, 498, 150, 130, 'tree'], [1383, 769, 150, 100, 'bush'], [1121, 925, 130, 90, 'bush']], tj_yj_c: [[2203, 495, 180, 90, 'bush'], [2303, 737, 150, 120, 'tree']] };
+  const HAND = { tj_life_yard: [[300, 795, 150, 60, 'bush'], [2120, 790, 150, 60, 'bush'], [2150, 1145, 130, 90, 'bush'], [285, 1270, 150, 110, 'bush'], [885, 1455, 140, 60, 'bush'], [1490, 1455, 120, 60, 'bush']], tj_life_garden: [[165, 790, 150, 100, 'bush'], [2235, 790, 150, 100, 'bush'], [165, 1210, 150, 90, 'bush'], [2235, 1240, 150, 90, 'bush']], tj_yj_b: [[1141, 498, 150, 130, 'tree'], [1383, 769, 150, 100, 'bush'], [1121, 925, 130, 90, 'bush']], tj_yj_c: [[2203, 495, 180, 90, 'bush'], [2303, 737, 150, 120, 'tree']] };
   const hash = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   function more() {
     const m = world.mapName, M = TMAPS[m], T = world.map && world.map.T; if (!M || !T || M._fb1more || M.indoor || SKIP.test(m) || !world.player) return;
