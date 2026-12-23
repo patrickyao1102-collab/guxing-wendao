@@ -25,11 +25,12 @@
   const WHO = [
     { n: '老版白衣', src: 'walk8/yegx_walk8.webp?v=957', stand: 8, first: 0, cnt: 8, k: .44 },
     { n: '原来的衣服', src: 'walk8/yegx_yuan8.webp?v=1', stand: 8, first: 0, cnt: 8, k: .44 },
-    { n: '宽松衣服', src: 'walk8/yegx_kuansong8.webp?v=1', stand: 8, first: 0, cnt: 8, k: .44 },
+    { n: '原衣更顺滑', srcs: [0, 1, 2, 3, 4].map(i => 'walk8/yuan24_' + i + '.webp?v=1'), cnt: 24, k: .44, sit: 1 },   // 一轮 24 张（每个方向一张图，8×3 格），站姿用上面那套
+    { n: '宽松衣服', solo: 1, src: 'walk8/yegx_kuansong8.webp?v=1', stand: 8, first: 0, cnt: 8, k: .44 },
     { n: '云霆', src: 'walk8c/yunting.webp', stand: 0, first: 1, cnt: 8, k: 95 / 224 },
     { n: '林雪', src: 'walk8c/linxue.webp', stand: 0, first: 1, cnt: 8, k: 95 / 224 },
   ];
-  for (const w of WHO) { w.im = new Image(); w.im.onload = () => { w.ok = 1; }; w.im.src = w.src; }
+  for (const w of WHO) { if (w.srcs) { let k = 0; w.ims = w.srcs.map(u => { const m = new Image(); m.onload = () => { if (++k === w.srcs.length) w.ok = 1; }; m.src = u; return m; }); } else { w.im = new Image(); w.im.onload = () => { w.ok = 1; }; w.im.src = w.src; } }
   const MAPS = [['tj_yj_c', 670, 664, '四象剑坪'], ['tj_houshan', 1600, 955, '后山'], ['tj_shanmen', 1690, 560, '天剑山门'], ['tj_market', 3744, 3384, '集市']];
   const ZOOMS = [[1, '正常'], [1.5, '近一点'], [2.1, '贴近看']];
   const L = window.WALKLAB = { who: 1, line: false, auto: false, map: 0, zoom: 0, WHO, MAPS };
@@ -54,9 +55,11 @@
     return D.acc % 8;
   }
   function man(c, w, r, ph, x, y, height) {
-    if (!w.ok) return; const f = ph < 0 ? w.stand : w.first + Math.floor(ph * w.cnt / 8) % w.cnt, sc = w.k * height / 95;
+    if (w.srcs && ph < 0) w = WHO[w.sit]; if (!w.ok) return;
+    const i = Math.floor(ph * w.cnt / 8) % w.cnt, sc = w.k * height / 95; let im = w.im, sx = (ph < 0 ? w.stand : w.first + i) * 224, sy = r[0] * 240;
+    if (w.ims) { im = w.ims[r[0]]; sx = i % 8 * 224; sy = Math.floor(i / 8) * 240; }
     c.save(); c.translate(x, y); if (r[1]) c.scale(-1, 1); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-    c.drawImage(w.im, f * 224, r[0] * 240, 224, 240, -112 * sc, -232 * sc, 224 * sc, 240 * sc); c.restore();
+    c.drawImage(im, sx, sy, 224, 240, -112 * sc, -232 * sc, 224 * sc, 240 * sc); c.restore();
   }
   const GAP = 70;
   const hook = () => { if (typeof WalkLab === 'undefined' || !WalkLab.draw || !window.WALK8) return setTimeout(hook, 200);
@@ -64,7 +67,7 @@
       const r = ROW[dir]; if (!ready || kind !== 'guxing' || !r) return od.apply(this, arguments);
       const ph = phase(moving);
       if (!L.line) { man(c, WHO[L.who], r, ph, x, y, height); return { frame: 0 }; }
-      WHO.forEach((w, i) => { const px = x + (i - 2) * GAP;
+      WHO.filter(w => !w.solo).forEach((w, i) => { const px = x + (i - 2) * GAP;
         if (i !== 2) { c.save(); c.fillStyle = 'rgba(20,24,34,.28)'; c.beginPath(); c.ellipse(px, y - 1, 24, 7.5, 0, 0, 7); c.fill(); c.restore(); }
         man(c, w, r, ph, px, y, height);
         c.save(); c.font = '600 11.5px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'top'; c.lineWidth = 3.5; c.strokeStyle = 'rgba(10,14,26,.8)'; c.strokeText(w.n, px, y + 11); c.fillStyle = '#fff3d0'; c.fillText(w.n, px, y + 11); c.restore(); });
@@ -75,7 +78,7 @@
 
   // ---- 按钮 ----
   const BT = () => { const o = []; let x = 262; const y = 12, h = 56;
-    WHO.forEach((w, i) => { const wd = w.n.length > 3 ? 164 : 116; o.push({ x, y, w: wd, h, t: w.n, on: !L.line && L.who === i, f: () => { L.who = i; L.line = false; } }); x += wd + 10; });
+    WHO.forEach((w, i) => { const wd = w.n.length > 3 ? 150 : 104; o.push({ x, y, w: wd, h, t: w.n, on: !L.line && L.who === i, f: () => { L.who = i; L.line = false; } }); x += wd + 10; });
     x = 262; const y2 = 78;
     for (const [t, wd, on, f] of [
       [L.line ? '一排一起走 开' : '一排一起走', 164, L.line, () => { L.line = !L.line; }],
@@ -85,7 +88,7 @@
       ['退出', 92, false, () => goto('')]]) { o.push({ x, y: y2, w: wd, h: 50, t, on, f }); x += wd + 10; }
     return o; };
   const toL = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
-  let eat = null;
+  let eat = null, fa = 1;
   const stop = e => { e.stopImmediatePropagation(); e.preventDefault(); };
   window.addEventListener('pointerdown', e => { if (!ready || e.target !== cv || !free()) return; const p = toL(e), b = BT().find(b => p.x >= b.x - 4 && p.x <= b.x + b.w + 4 && p.y >= b.y - 4 && p.y <= b.y + b.h + 4);
     if (b) { eat = e.pointerId; stop(e); b.f(); } else if (L.auto) { L.auto = false; if (!(p.x < 300 && p.y > H - 320)) input.joy = null; } }, { capture: true });   // 手一碰摇杆或者画面就停掉自动走
@@ -93,7 +96,7 @@
   for (const ev of ['pointerup', 'pointercancel', 'pointermove']) window.addEventListener(ev, e => { if (e.pointerId !== eat) return; stop(e); if (ev !== 'pointermove') eat = null; }, { capture: true });
   const free = () => world && world.map && S.scene === drawMap && !(typeof MAP_LOADING === 'function' && MAP_LOADING());
   drawMapHud = (o => function () { const r = o.apply(this, arguments); if (!ready || !free()) return r;
-    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    fa += ((world.player.moving ? .4 : 1) - fa) * .12; ctx.save(); ctx.globalAlpha = fa; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';   // 走起来按钮淡下去，不挡人
     for (const b of BT()) { roundRect(b.x, b.y, b.w, b.h, 14); ctx.fillStyle = b.on ? 'rgba(150,98,30,.92)' : 'rgba(18,22,36,.74)'; ctx.fill(); ctx.lineWidth = b.on ? 2.6 : 1.4; ctx.strokeStyle = b.on ? '#ffe08a' : 'rgba(232,196,120,.55)'; ctx.stroke();
       ctx.font = '600 23px ' + FONT; ctx.fillStyle = b.on ? '#fff6d8' : '#eadfc4'; ctx.fillText(b.t, b.x + b.w / 2, b.y + b.h / 2 + 1); }
     ctx.restore(); return r; })(drawMapHud);
