@@ -58,7 +58,7 @@
       const [x, y] = pos(n), d = Math.hypot(p.x - x, p.y - y); if (d > B[n].r + 90) ARM = true; else if (ARM && d < B[n].r) { ARM = false; ask(n); } } catch (e) {} }, 200);
 
   async function ask(n) { if (BUSY) return; BUSY = true; ARM = false; world.locked = true; world.path = null; world.walkTarget = null; if (world.player) world.player.moving = false;
-    try { const c = await choose('第' + CN[n - 1] + '层 · ' + B[n].name, ['再战一场', '先不打']); if (c === 0) await go(n); }
+    try { const c = await choose('第' + CN[n - 1] + '层 · ' + B[n].name, ['再战一场（灵石 ' + 400 * n + '）', '先不打']); if (c === 0) await go(n); }
     catch (e) { console.warn('R968', e); } finally { RE = 0; world.locked = false; BUSY = false; } }
 
   // ---------- 再战 ----------
@@ -81,7 +81,7 @@
     if (window.TOWER_STORY) TOWER_STORY.play = (o => async function () { if (RE) return; return o.apply(this, arguments); })(TOWER_STORY.play);
     return true; }
   if (!hook()) { const iv = setInterval(() => { if (hook()) clearInterval(iv); }, 300); }
-  startBattle = (orig => function (cfg) { if (RE && cfg && cfg.tower === RE) { cfg.gold = 200 + 100 * RE; cfg.exp = 0; }
+  startBattle = (orig => function (cfg) { if (RE && cfg && cfg.tower === RE) { cfg.gold = 400 * RE; cfg.exp = 0; }
     const r = orig.apply(this, arguments); try { if (RE && battle) { battle._r491g = 1; battle.r852done = 1; } } catch (e) {} return r; })(startBattle);
   // 一层：树下点一下也认
   try { if (window.R473) R473.bossStage = (o => async function () { if (back(1)) return ask(1); return o.apply(this, arguments); })(R473.bossStage); } catch (e) {}

@@ -29,7 +29,7 @@
     c_jinling: 'jin', c_jade: 'shui', c_tusk: 'tu', c_token: 'huo', c_foxtail: 'shui', acc_qz_sachet: 'mu', c_jinsi: 'jin', c_ningshen: 'mu', c_baihua: 'mu' };
   const isXH = id => id === 'w_xinghen' || id === 'w_xinghen2';
   const F = () => (S.flags = S.flags || {});
-  const XH = () => { const f = F(); const o = f.wx || (f.wx = { own: { jin: 1 }, cur: 'jin' }); if (!o.own) o.own = { jin: 1 }; if (!o.own.jin) o.own.jin = 1; if (!o.own[o.cur]) o.cur = 'jin'; return o; };   // 星痕剑里点亮的星纹
+  const XH = () => { const f = F(); const o = f.wx || (f.wx = { own: {}, cur: 'jin' }); if (!o.own) o.own = {}; for (const k of ['jin', 'mu', 'shui', 'huo', 'tu']) if (!o.own[k]) o.own[k] = 1; if (!o.own[o.cur]) o.cur = 'jin'; return o; };   // 12-23 作者：五道全开   // 星痕剑里点亮的星纹
   const gearWx = id => !id ? null : isXH(id) ? XH().cur : (GEAR[id] || (typeof ITEM_DB !== 'undefined' && ITEM_DB[id] && ITEM_DB[id].wx) || null);
   const heroWx = () => { try { const w = S.hero.equip && S.hero.equip.weapon; return (w && gearWx(w)) || 'jin'; } catch (e) { return 'jin'; } };   // 剑本来属金：空手、无属性的剑都按金
   // 敌人的五行（按战斗形象的 key；Gemini 和 GPT 各排了一遍，两家几乎一样）
@@ -95,7 +95,7 @@
   if (typeof drawBattle === 'function') drawBattle = (orig => function () { const r = orig.apply(this, arguments);
     try { const b = battle; if (b && b._wxTip) { const dt = (performance.now() - b._wxTip.t0) / 1000; if (dt < 6.5) { const a = Math.min(1, dt * 3) * Math.min(1, (6.5 - dt) * 2), t = b._wxTip.s; ctx.save(); ctx.globalAlpha = a; ctx.font = `600 22px ${FONT}`; const w = ctx.measureText(t).width + 56, x = (W - w) / 2, y = 598;
           const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, 'rgba(12,8,4,0)'); g.addColorStop(.12, 'rgba(12,8,4,.78)'); g.addColorStop(.88, 'rgba(12,8,4,.78)'); g.addColorStop(1, 'rgba(12,8,4,0)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, 42); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe9b8'; ctx.fillText(t, W / 2, y + 22); ctx.restore(); } else b._wxTip = null; }
-      dial(b); } catch (e) {}
+      dial(b); picker(b); } catch (e) {}
     return r; })(drawBattle);
 
   // ---------- 星痕剑：战斗里换星纹（每一手免费换一次）----------
@@ -109,52 +109,57 @@
     if (battle) battle._wxSw = null;
     return orig.apply(this, arguments);
   })(afterAct);
+  // 按钮的图是 Codex 画的（订单 71 / R1063，作者 12-23：「切换星纹那个按钮最好找 Codex 升级一个比较精致的」）。坐标 = 交付位置表 × 2/3
+  const XB = {}, xb = n => { let o = XB[n]; if (!o) { o = XB[n] = new Image(); o.src = 'r1258xw/' + n + '.webp?v=1'; try { window.IMG_GUARD && IMG_GUARD.bump(o); } catch (e) {} } return o.complete && o.naturalWidth ? o : null; };
+  function put(n, x, y, w, h, f = 0, c = 1, r = 1) { const im = xb(n); if (!im) return false; const u = im.naturalWidth / c, v = im.naturalHeight / r; ctx.drawImage(im, f % c * u, Math.floor(f / c) * v, u, v, x - w / 2, y - h / 2, w, h); return true; }
   function dial(b) {
     if (!xhOn(b)) return;
-    const o = XH(), used = b._wxSw === b.main;
-    const dim = used || !canSwitch(b) || !ORDER.some(k => k !== o.cur && o.own[k]);
-    const {x,y,r} = DIAL;
-    ctx.save();
-    ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 7);
-    ctx.fillStyle = 'rgba(8,10,14,.86)'; ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = dim ? '#85878c' : '#e3bd72'; ctx.stroke();
-    if (dim) {
-      ctx.fillStyle = '#45484c'; ctx.beginPath(); ctx.arc(x,y,r-3,0,7); ctx.fill();
-      ctx.font = '32px ' + BRUSH; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#c4c5c8'; ctx.fillText(WX[o.cur].n, x, y+2);
-    } else emblem(o.cur, x, y, r);
-    ctx.font = '700 20px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    textOutline('换星纹', x, y + 54, dim ? '#c3c4c6' : '#ffe9a0', '#171310', 5);
+    const o = XH(), used = b._wxSw === b.main, dim = used || !canSwitch(b), { x, y, r } = DIAL, now = performance.now();
+    if (!b._wxWarm) { b._wxWarm = 1; for (const e of ORDER) for (const k of ['m_', 's_', 'c_', 'k_', 't_']) xb(k + e); ['m_off', 'm_flow', 'bar8', 'bar', 'name'].forEach(xb); }
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    if (!put(dim ? 'm_off' : 'm_' + o.cur, x, y, 96, 96)) emblem(o.cur, x, y, r);
+    if (!dim) put('m_flow', x, y, 96, 96, Math.floor(now / 80) % 16, 4, 4);
+    if (dim) ctx.globalAlpha *= .55;
+    if (!put('name', x, y + 52, 74.7, 29.3)) { ctx.font = '700 20px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; textOutline('换星纹', x, y + 54, '#ffe9a0', '#171310', 5); }
     ctx.restore();
   }
-  function cycle(b) {
-    const o = XH(), own = ORDER.filter(k => o.own[k]);
-    if (own.length < 2) return toast('去剑炉点亮更多星纹', 1800);
+  // 12-23 作者：「星纹直接五个全开」→ 五道都在，点一下摊开五行，直接挑一个（原来是一道一道轮着换，五道全开就得等好几手）
+  const PK = i => ({ x: 150 + i * 82, y: DIAL.y });
+  const foes = b => (b.enemies || []).filter(e => e.alive).map(enemyWx).filter(Boolean);
+  const POPAT = [32, 64, 96, 128, 192];
+  function picker(b) {
+    if (!b._wxPick || !xhOn(b)) return; if (!canSwitch(b) || b._wxSw === b.main) { b._wxPick = 0; return; }
+    const now = performance.now(), T = now - b._wxPick, o = XH(), fs = foes(b);
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; const a0 = ctx.globalAlpha;
+    if (T >= 256 || !xb('bar8')) put('bar', 314, DIAL.y + 4, 437.3, 109.3); else put('bar8', 314, DIAL.y + 4, 437.3, 109.3, Math.min(7, Math.floor(T / 32)), 2, 4);
+    ORDER.forEach((el, i) => { const p = PK(i), good = fs.includes(KE[el]), cur = el === o.cur, a = Math.max(0, Math.min(1, (T - POPAT[i]) / 55)); if (!a) return; ctx.globalAlpha = a0 * a;
+      if (!(cur ? put('c_' + el, p.x, p.y - 6, 69.3, 69.3) : good ? put('k_' + el, p.x, p.y - 6, 69.3, 69.3, (Math.floor(now / 90) + i) % 12, 4, 3) : put('s_' + el, p.x, p.y - 6, 69.3, 69.3))) emblem(el, p.x, p.y - 6, 29);
+      if (good) arrow(true, p.x + 27, p.y - 30 + Math.sin(now / 260) * 2, 9);
+      put('t_' + KE[el], p.x, p.y + 39, 46, 24.4); });
+    ctx.restore(); }
+  function change(b, el) {
+    const o = XH(); b._wxPick = 0; if (el === o.cur) return; o.cur = el; b._wxSw = b.main; const P = b.main; playSnd('ui_confirm', .6);
+    floatText(P.x, P.y - P.h - 44, '星纹 · ' + WX[el].n, WX[el].c, 38, 1.2, BRUSH); }
+  function openPick(b) {
+    if (b._wxPick) { b._wxPick = 0; return; }
     if (!canSwitch(b)) return toast('轮到叶孤星时可换星纹', 1400);
     if (b._wxSw === b.main) return toast('这一手已经换过了', 1400);
-    o.cur = own[(own.indexOf(o.cur) + 1) % own.length];
-    b._wxSw = b.main;
-    const P = b.main;
-    playSnd('ui_confirm', .6);
-    floatText(P.x, P.y - P.h - 44, '星纹 · ' + WX[o.cur].n, WX[o.cur].c, 38, 1.2, BRUSH);
-  }
+    b._wxPick = performance.now(); playSnd('ui_click', .6); }
   cv.addEventListener('pointerdown', e => {
     const b = battle;
     if (!xhOn(b) || dialog || choice || sysPanel || S.menu) return;
-    const p = toLogical(e);
-    if (Math.abs(p.x - DIAL.x) > 45 || p.y < DIAL.y - 44 || p.y > DIAL.y + 68) return;
-    e.stopImmediatePropagation(); e.preventDefault(); input.tapped = null;
-    cycle(b);
+    const p = toLogical(e), eat = () => { e.stopImmediatePropagation(); e.preventDefault(); input.tapped = null; };
+    if (b._wxPick) { const i = ORDER.findIndex((el, n) => { const q = PK(n); return Math.abs(p.x - q.x) < 41 && p.y > q.y - 50 && p.y < q.y + 58; }); if (i >= 0) { eat(); change(b, ORDER[i]); return; } }
+    if (Math.abs(p.x - DIAL.x) > 48 || p.y < DIAL.y - 44 || p.y > DIAL.y + 68) { b._wxPick = 0; return; }
+    eat(); openPick(b);
   }, true);
 
   // ---------- 拿到星痕剑：星旋再点亮一道星纹（玩家自己挑）----------
   const OPTS = [['mu', '木纹 · 克土（山魈、山贼、獠牙猪）'], ['shui', '水纹 · 克火（妖狼、妖豹）'], ['huo', '火纹 · 克金（银纹妖狼、黑甲犀）'], ['tu', '土纹 · 克水（幽影狼、邪修）']];
   async function pickFirst() { const o = XH(); if (o.pick) return; o.pick = 1; const lock0 = world.locked; world.locked = true;
     try { await say('星旋', '星痕剑认了主，剑里那几道星纹也醒了。金纹是它生来就有的——剑嘛，本来属金。');
-      await say('星旋', '本神仙再替你点亮一道。五行里挑一个，小子，想清楚再挑。');
-      const c = await choose('星痕剑 · 点亮哪一道星纹？', OPTS.map(x => x[1])); const el = (OPTS[c] || OPTS[0])[0]; o.own[el] = 1; o.cur = el; try { playSnd('jingle_levelup', .6); } catch (e) {}
-      await showPanel('星痕剑 · 星纹', ['!' + WX[el].n + '纹 已点亮', '叶孤星的剑招现在是「' + WX[el].n + '」属性', '战斗里轮到他时，点剑旁那枚星纹可以换（一手换一回）']);
-      await say('星旋', '剩下几道，自己挣去——星辰宝库里有，妖王的内丹也喂得亮。'); } catch (e) { console.warn('R382 pick', e); } finally { world.locked = lock0; } }
+      try { playSnd('jingle_levelup', .6); } catch (e) {}
+      await showPanel('星痕剑 · 五行星纹', ['!金、木、水、火、土五道星纹全亮了', '剑换成哪一行，叶孤星的招就是哪一行', '战斗里轮到他时，点剑旁那枚星纹，挑克它的一行（一手换一回）']); } catch (e) { console.warn('R382 pick', e); } finally { world.locked = lock0; } }
   if (typeof XH_GAIN === 'function') XH_GAIN = (orig => async function () { const r = await orig.apply(this, arguments); try { await pickFirst(); } catch (e) {} return r; })(XH_GAIN);
   // 老存档（已经有星痕剑、还没挑过）：回到地图上闲下来时补这一段
   try { let busy = false; S.overlay.push({ draw() { try { if (busy || XH().pick || S.scene !== drawMap || !S.hud || world.locked || dialog || choice || sysPanel || S.menu || (typeof battle !== 'undefined' && battle)) return; const h = S.hero; if (!h || !(isXH(h.equip && h.equip.weapon) || (h.bag && (h.bag.w_xinghen || h.bag.w_xinghen2)))) return; busy = true; pickFirst().finally(() => { busy = false; }); } catch (e) {} } }); } catch (e) {}

@@ -450,7 +450,7 @@
       const idle = nw && S.scene === drawMap && !world.locked && !dialog && !choice && !sysPanel && !(typeof battle !== 'undefined' && battle) && !(window.IG_OPEN && IG_OPEN()) && !(typeof MAP_LOADING === 'function' && MAP_LOADING());
       if (!idle) { SNAP.t = 0; return r; } SNAP.t += dt; if (SNAP.t < 1.2) return r;
       SNAP.busy = true; SNAP.set.add(nw);
-      (async () => { world.locked = true; try { const i = await choose('第' + CN[nw - 1] + '层 · 已镇', ['回塔下荒原', '留在这层再看看']); if (i === 0) { world.locked = false; await goWasteland(); } } catch (e) { console.warn('R472 回荒原', e); } finally { world.locked = false; SNAP.busy = false; SNAP.t = 0; } })();
+      (async () => { world.locked = true; try { const due = !!(window.R511_DUE && R511_DUE() && window.R502 && R502.goHome), i = await choose('第' + CN[nw - 1] + '层 · 已镇', (due ? ['回宗门，找守剑长老领赏'] : []).concat(['回塔下荒原', '留在这层再看看'])); if (due && i === 0) { world.locked = false; await R502.goHome(); } else if (i === (due ? 1 : 0)) { world.locked = false; await goWasteland(); } } catch (e) { console.warn('R472 回荒原', e); } finally { world.locked = false; SNAP.busy = false; SNAP.t = 0; } })();
     } catch (e) {} return r; })(updateMap);
 
   // ---------- 配乐 ----------

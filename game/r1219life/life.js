@@ -12,7 +12,7 @@
   'use strict';
   if (new URLSearchParams(location.search).has('life1219off')) return;
   if (typeof TMAPS === 'undefined' || typeof tileSetMap !== 'function') return;
-  /*fb0011*/ const ROOT = 'r1219life/', VER = '?v=13';   // 12-20 R913d 枢纽去画死路人   // 12-20 R913c 弟子院枢纽（hub）+ R919 膳堂外院地面修缝   // R911 生活区纯地面（膳堂外院 yard、外门弟子院 court 日 / 夜）换新 — 12-20
+  /*fb0011*/ const ROOT = 'r1219life/', VER = '?v=14';   // 14：hub 两张换小图   // 12-20 R913d 枢纽去画死路人   // 12-20 R913c 弟子院枢纽（hub）+ R919 膳堂外院地面修缝   // R911 生活区纯地面（膳堂外院 yard、外门弟子院 court 日 / 夜）换新 — 12-20
   const F = () => (S.flags = S.flags || {});
   const CS = 32;
   let cur = null;   // 当前在哪张生活区图 { id, shi }
@@ -36,14 +36,18 @@
         [1768, 1216, 160, 74], [2024, 1216, 160, 74], [456, 1216, 160, 32], [744, 1216, 128, 32]],   // R986：东院大门、西院月门两边的墙头和门楼不能踩，只能从门洞走
       // 枢纽出口（新图整图坐标，不再加 OX）：北边三处是画在路面上的传送法阵（踩上去先问），路一直通到画外，路尽头那一条也算同一个出口；南边三道门洞
       exits: [
-        { x: 330, y: 576, w: 230, h: 90, to: 'tj_scripture', label: '藏经阁', abs: true }, { x: 288, y: 0, w: 320, h: 40, to: 'tj_scripture', label: '藏经阁', abs: true },
-        { x: 1250, y: 576, w: 230, h: 90, to: 'tj_front', label: '演武广场', abs: true }, { x: 1216, y: 0, w: 320, h: 40, to: 'tj_front', label: '演武广场', abs: true },
-        { x: 4882, y: 576, w: 230, h: 90, to: 'tj_yj_b', label: '星湖', abs: true }, { x: 4832, y: 0, w: 320, h: 40, to: 'tj_yj_b', label: '星湖', abs: true },   // 12-23 作者：弟子院这条路去星湖，不直接上后山
-        { x: 736, y: 2560, w: 320, h: 64, to: 'tj_life_yard', label: '膳堂外院', abs: true },
-        { x: 3040, y: 2528, w: 320, h: 64, to: 'tj_market', label: '天剑集市', abs: true },
-        { x: 5312, y: 2592, w: 320, h: 64, to: 'tj_life_garden', label: '药圃与灵泉', abs: true }],
+        // 12-23 作者：「尽量把法阵放到道路尽头一点，这样才有感觉」→ 北边三座挪到路头（路在画面里收了头），南边三座挪到门楼外面、路的最南头，人从门洞里走过去
+        { x: 352, y: 192, w: 192, h: 96, to: 'tj_scripture', label: '藏经阁', abs: true },
+        { x: 1280, y: 192, w: 192, h: 96, to: 'tj_front', label: '演武广场', abs: true },
+        { x: 4896, y: 192, w: 192, h: 96, to: 'tj_yj_b', label: '星湖', abs: true },   // 12-23 作者：弟子院这条路去星湖，不直接上后山
+        { x: 800, y: 2976, w: 192, h: 64, to: 'tj_life_yard', label: '膳堂外院', abs: true },
+        { x: 3104, y: 2976, w: 192, h: 64, to: 'tj_market', label: '天剑集市', abs: true },
+        { x: 5376, y: 2976, w: 192, h: 64, to: 'tj_life_garden', label: '药圃与灵泉', abs: true }],
+      // 门洞和门外那段路放开（整图坐标，不加 OX）；北边路头以外封住
+      open: [[800, 2528, 224, 416], [576, 2944, 544, 64], [768, 2944, 288, 136], [3072, 2496, 224, 448], [2880, 2944, 640, 64], [3040, 2944, 320, 136], [5344, 2560, 224, 384], [5312, 2944, 288, 136]],
+      shut: [[256, 0, 384, 192], [1184, 0, 384, 192], [4800, 0, 384, 192]],
       // 落点（整图坐标）：从哪张图回来，就站在通往那张图的路口 / 法阵前
-      arrive: { tj_market: [3200, 2440, 'up'], tj_front: [1365, 770, 'down'], tj_life_yard: [896, 2470, 'up'], tj_life_garden: [5472, 2500, 'up'], tj_scripture: [445, 770, 'down'], tj_yj_b: [4997, 770, 'down'], east: [1840 + 1848, 668, 'down'], west: [640 + 1848, 612, 'down'] } },
+      arrive: { tj_market: [3200, 2888, 'up'], tj_front: [1370, 372, 'down'], tj_life_yard: [896, 2888, 'up'], tj_life_garden: [5472, 2888, 'up'], tj_scripture: [448, 372, 'down'], tj_yj_b: [5000, 372, 'down'], east: [1840 + 1848, 668, 'down'], west: [640 + 1848, 612, 'down'] } },
     tj_life_yard: { s: 0, U: .8, img: 'yard', title: '膳堂外院', w: 2400, h: 1568,
       walk: [[[1050, 640], [1340, 640], [1340, 712], [1050, 712]], [[330, 700], [2020, 700], [2020, 770], [2170, 800], [2185, 1350], [2140, 1392], [1370, 1392], [1370, 1568], [1020, 1568], [1020, 1392], [300, 1392], [150, 1300], [150, 830], [190, 780], [330, 780]]],
       block: [[165, 676, 150, 118], [326, 656, 158, 108], [536, 696, 88, 78], [944, 676, 60, 108], [1380, 676, 54, 108], [1810, 706, 74, 68], [2026, 706, 68, 68], [660, 842, 80, 52], [1636, 842, 78, 52], [1992, 876, 62, 58], [2090, 966, 56, 108], [236, 946, 48, 102], [940, 1086, 54, 98], [1395, 1086, 50, 98], [406, 1200, 72, 74], [286, 1246, 44, 112], [816, 1266, 92, 68], [890, 1316, 60, 88], [1440, 1316, 56, 88], [1770, 1236, 74, 52], [2020, 1220, 64, 74]],
@@ -550,6 +554,8 @@
     if (M.mask) M.mask.split('|').forEach((row, r) => { let c = 0, on = false; for (const n of row.split('.')) { const k = +n; if (on) for (let i = 0; i < k; i++) if (r < rows && c + i < cols) g[r * cols + c + i] = 0; c += k; on = !on; } });
     const blk = ([x, y, w, h]) => { for (let r = Math.floor(y / CS); r <= Math.floor((y + h - 1) / CS); r++) for (let c = Math.floor(x / CS); c <= Math.floor((x + w - 1) / CS); c++) if (r >= 0 && c >= 0 && r < rows && c < cols) g[r * cols + c] = 1; };
     (M.block || []).forEach(blk);
+    for (const [x, y, w, h] of M.open || []) for (let r = Math.floor(y / CS); r <= Math.floor((y + h - 1) / CS); r++) for (let c = Math.floor(x / CS); c <= Math.floor((x + w - 1) / CS); c++) if (r >= 0 && c >= 0 && r < rows && c < cols) g[r * cols + c] = 0;
+    (M.shut || []).forEach(blk);
     // 分层道具（桌凳、炭炉、摊子）的脚底占位
     for (const it of compose(M.s, 12, 0, false).items) if (it.k === 'p' && it.solid !== false && !/^(cups|festoon)$/.test(it.id)) { const U = M.U, w = it.w * U, h = it.h * U, x = it.x * U + (M.ox || 0), y = it.y * U, fh = Math.max(18, Math.min(h * .42, 60)); blk([x - w * .44, y - fh, w * .88, fh]); }
     M.cols = cols; M.rows = rows; M.grid = g;

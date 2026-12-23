@@ -79,7 +79,7 @@
     { id: 'z4', cat: '斩妖', name: '以克制胜', desc: '用相克的属性打倒 10 只妖兽', n: () => [ST().keKill || 0, 10], pts: 30, show: () => (ST().ke || 0) >= 1, quip: '十只都是克死的？行，脑子总算比剑快了。' },
     { id: 'z5', cat: '斩妖', name: '百战之身', desc: '累计打赢 40 场战斗', n: () => [ST().wins || 0, 40], pts: 50, show: () => (ST().wins || 0) >= 3, quip: '四十场了？行，起码不是纸糊的了。' },
     { id: 'z6', cat: '斩妖', name: '以弱胜强', desc: '打倒一只比自己高两级以上的妖兽', n: () => [Math.min(1, ST().hi || 0), 1], pts: 30, show: () => (ST().wins || 0) >= 3, quip: '越级杀妖？胆子不小。下回腿别抖得那么明显。' },
-    { id: 'z7', cat: '斩妖', name: '星纹三道', desc: '星痕剑点亮三道星纹', n: () => [Math.min(3, xhN()), 3], pts: 60, show: hasXH, quip: '三道了。再攒两道，天底下就没有你克不了的东西。' },
+    { id: 'z7', cat: '斩妖', name: '星纹三道', desc: '星痕剑点亮三道星纹', n: () => [Math.min(3, xhN()), 3], pts: 60, show: () => false, quip: '三道了。再攒两道，天底下就没有你克不了的东西。' },
     { id: 'y1', cat: '斩妖', name: '撼山伏猪', desc: '讨伐妖王「撼山 · 铁背獠牙猪王」', n: () => [ywDone('boar') ? 1 : 0, 1], pts: 80, show: () => !!F().r370_fb0, quip: '皮糙肉厚的畜生全靠你硬扛。下回再不会看蓄力防御，本神仙可不替你收尸。' },
     { id: 'y2', cat: '斩妖', name: '幽林擒狼', desc: '讨伐妖王「啸月 · 苍狼妖将」', n: () => [ywDone('wolf') ? 1 : 0, 1], pts: 80, show: () => !!F().r370_fb0, quip: '总算学会趁它力竭喘气时下死手了。孺子可教，勉强够格当本神仙的宿主。' },
     { id: 'y3', cat: '斩妖', name: '榜上除名', desc: '讨伐榜上五只妖王全数伏诛', n: () => [(window.R370_YW || []).filter(y => !y.hidden && ywDone(y.id)).length, 5], pts: 200, show: () => ywCount() >= 1, quip: '五只都清了？……行吧，这回本神仙没什么可挑的。' },
@@ -108,7 +108,7 @@
   const bought = id => J().bought[id] || 0;
   const XW = [['mu', '木纹 · 克土'], ['shui', '水纹 · 克火'], ['huo', '火纹 · 克金'], ['tu', '土纹 · 克水']];
   const SHOP = [
-    { id: 'xw', tier: 1, name: '星痕剑星纹', wx: 1, ch: '纹', price: 60, max: 4, tag: '五行', desc: '给星痕剑再点亮一道星纹（木 / 水 / 火 / 土里挑一道还没亮的）。亮了几道，叶孤星就能在几种属性之间换——战斗里轮到他时，点剑旁那枚星纹，一手换一回。', left: () => XW.filter(x => !WX5.XH().own[x[0]]).length, need: () => hasXH() ? '' : '要先有星痕剑',
+    { id: 'xw', hide: () => true, tier: 1, name: '星痕剑星纹', wx: 1, ch: '纹', price: 60, max: 4, tag: '五行', desc: '给星痕剑再点亮一道星纹（木 / 水 / 火 / 土里挑一道还没亮的）。亮了几道，叶孤星就能在几种属性之间换——战斗里轮到他时，点剑旁那枚星纹，一手换一回。', left: () => XW.filter(x => !WX5.XH().own[x[0]]).length, need: () => hasXH() ? '' : '要先有星痕剑',
       buy() {} },
     { id: 'ct', tier: 1, name: '淬体丹', art: 'x_cuiti', ch: '丹', price: 25, max: 3, tag: '丹药', desc: '叶孤星的气血上限永久 +30。宝库里一共三颗，吃完就没了。', buy() { const h = S.hero; h.maxhp += 30; h.hp = Math.min(h.maxhp, h.hp + 30); } },
     { id: 'jl', tier: 1, name: '聚灵丹', art: 'x_juling', ch: '丹', price: 25, max: 3, tag: '丹药', desc: '叶孤星的灵力上限永久 +12。宝库里一共三颗，吃完就没了。', buy() { const h = S.hero; h.maxmp += 12; h.mp = Math.min(h.maxmp, h.mp + 12); } },
@@ -132,7 +132,7 @@
   const sLeft = it => it.left ? it.left() : (it.max || 1) - bought(it.id);
   const has = id => bought(id) > 0;
   window.R386_HAS = has;
-  const refundNy = () => { try { const b = J().bought; if (b.ny && S.hero) { S.hero.points = (S.hero.points || 0) + 150 * (b.ny === true ? 1 : +b.ny || 1); delete b.ny; } } catch (e) {} };
+  const refundNy = () => { try { const b = J().bought; if (b.xw && S.hero) { S.hero.points = (S.hero.points || 0) + 60 * (+b.xw || 1); delete b.xw; try { toast('五行星纹已全部点亮，花过的星辰点退回来了', 2600); } catch (e) {} } if (b.ny && S.hero) { S.hero.points = (S.hero.points || 0) + 150 * (b.ny === true ? 1 : +b.ny || 1); delete b.ny; } } catch (e) {} };
   setInterval(() => { if (typeof S !== 'undefined' && S.started && S.hero) refundNy(); }, 1500);
 
   // ---------- 弹出界面 ----------

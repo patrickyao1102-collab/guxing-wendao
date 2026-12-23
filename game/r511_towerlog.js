@@ -88,8 +88,16 @@
       for (const [id, k] of R.items) { if (!(typeof ITEM_DB !== 'undefined' && ITEM_DB[id])) continue; addItem(id, k); items.push({ icon: 'item:' + id, name: ITEM_DB[id].name, count: '×' + k, desc: ITEM_DB[id].desc || '' }); }
       if (R.gold) { S.hero.gold += R.gold; items.push({ icon: window.LINGSHI_ICON ? LINGSHI_ICON(R.gold) : 'gold', name: '灵石', count: '×' + R.gold, desc: '' }); }
       if (window.itemGet) await itemGet(items, '守剑长老 · 第' + CN[n - 1] + '层之赏'); } }
+  // 12-23 作者：「天剑宗应该会给」→ 镇妖俸禄：镇下几层，每天（现实日）去他那儿领 层数 ×200
+  const PAY = 200, payDay = () => { const x = new Date(window.GX_NOW ? GX_NOW() : Date.now()); return x.getFullYear() * 10000 + (x.getMonth() + 1) * 100 + x.getDate(); };
+  const topFloor = () => { let m = 0; for (let n = 1; n <= 9; n++) if (F()['tw_clear_' + n]) m = n; return m; };
+  const payDue = () => { const f = F(), n = topFloor(); return n > 0 && f.r502_met && payDay() > (f.r511_pay || 0) ? n : 0; };
+  async function givePay() { const n = payDue(); if (!n) return; F().r511_pay = payDay(); const g = PAY * n; S.hero.gold += g;
+    if (window.itemGet) await itemGet([{ icon: window.LINGSHI_ICON ? LINGSHI_ICON(g) : 'gold', name: '灵石', count: '×' + g, desc: '' }], '镇妖俸禄 · 已镇' + CN[n - 1] + '层'); }
+  { const M0 = window.SQ_MARK; window.SQ_MARK = function (n) { try { if (n && n.r502 && (pend().length || payDue())) return ['!', '#ffd76a']; } catch (e) {} return typeof M0 === 'function' ? M0.apply(this, arguments) : null; }; }
+  window.R511_DUE = () => pend().length;
   const hookElder = () => { const M = typeof TMAPS !== 'undefined' && TMAPS.tj_front; const e = M && (M.npcs || []).find(x => x.r502); if (!e) return false; if (e.__r511) return true; e.__r511 = 1;
-    const o = e.talk; e.talk = async function () { try { if (F().r502_met) await giveRewards(); } catch (err) { console.warn('R511 reward', err); } return o.apply(this, arguments); };
+    const o = e.talk; e.talk = async function () { try { if (F().r502_met) { await giveRewards(); await givePay(); } } catch (err) { console.warn('R511 reward', err); } return o.apply(this, arguments); };
     return true; };
   if (!hookElder()) { const iv = setInterval(() => { if (hookElder()) clearInterval(iv); }, 500); setTimeout(() => clearInterval(iv), 20000); }
 

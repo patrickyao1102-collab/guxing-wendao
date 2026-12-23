@@ -15,14 +15,15 @@
 
   // ---------- ① 出口法阵 ----------
   // 画在路面上的三座：[x, y, 半宽, 半高, 图, 光色]
-  const PAINT = [[444.8, 615.7, 120.2, 46.4, 'gold', '255,196,96'], [1366.7, 615.9, 120.6, 46.5, 'blue', '96,170,255'], [4999, 624.3, 121.2, 47, 'teal', '90,240,200']];
-  const SPOT = { tj_life_yard: [896, 2556], tj_market: [3200, 2532], tj_life_garden: [5472, 2580] };
+  // 12-23 作者：「尽量把法阵放到道路尽头一点」→ 三座从路中间（y 616）挪到路头（y 244）；阵心图样不再画死在地面里，单独一张（r1250yard/rune.webp 竖排三格）
+  const PAINT = [[448, 244, 120.2, 46.4, 'gold', '255,196,96', 0], [1370, 244, 120.6, 46.5, 'blue', '96,170,255', 1], [5001, 244, 121.2, 47, 'teal', '90,240,200', 2]];
+  const SPOT = { tj_life_yard: [896, 3004], tj_market: [3200, 3004], tj_life_garden: [5472, 3004] };
   function fixDoors(list, id) {
     for (const d of list || []) {
       if (!d || !d.life1219) continue;
       if (id === ID) {
-        if (d.edge !== undefined ? d.y === 0 : d.y === 0) continue;   // 路尽头那一条是同一个去处，不再画第二座
-        const p = PAINT.find(q => Math.abs((d.x + (d.w || 1) / 2) * 32 - q[0]) < 90 && d.y > 10 && d.y < 24);
+        const p = PAINT.find(q => Math.abs((d.x + (d.w || 1) / 2) * 32 - q[0]) < 90 && d.y < 12);
+        d.pScale = 1;   // 按原大小画，不因为旁边有门柱花木就缩小
         if (p) { d.r986 = p; d.spotAt = [p[0], p[1]]; } else if (SPOT[d.to]) d.spotAt = SPOT[d.to].slice();
       }
       d.noGlow = false;
@@ -32,6 +33,7 @@
   for (const id of LIFE) { fixDoors(TMAPS[id].exits, id); fixDoors(TMAPS[id].doors, id); }
   function painted(p, now) {
     const im = img('arr_' + p[4] + (night() ? 'N' : 'D')), k = p[3] / p[2], b = .5 + .5 * Math.sin(now * 2.1);
+    const RUNE = window.R1250YARD && R1250YARD.rune && R1250YARD.rune(); if (RUNE) ctx.drawImage(RUNE, 0, p[6] * 166, 394, 166, p[0] - 131, p[1] - 55, 262, 110);
     ctx.save(); ctx.translate(p[0], p[1]); ctx.scale(1, k);
     if (im) { ctx.save(); ctx.rotate(now * .22); const s = p[2] * 1.2; ctx.drawImage(im, -s, -s, s * 2, s * 2); ctx.restore(); }
     ctx.globalCompositeOperation = 'lighter';

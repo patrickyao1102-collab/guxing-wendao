@@ -25,9 +25,9 @@
     tu: { yw: 'boar', waves: [['grunt', 'grunt', 'boar'], ['xspider', 'corpse', 'grunt']], g1: 'corpse' },
   };
   const LAYER = {
-    1: { rec: 8, tier: 1, boost: 0, star: 6, gold: 300, gem: .3, gear: .2, rw: { 0: 40, 1: 35, 2: 15, 3: 10 }, mats: [3, 4], rare: 0, q: 'q_sha', qn: [2, 3] },
-    2: { rec: 14, tier: 2, boost: 2.5, star: 8, gold: 800, gem: .4, gear: .25, rw: { 0: 45, 1: 30, 2: 18, 3: 7 }, mats: [3, 4], rare: 1, q: 'q_jing', qn: [2, 3], ywLv: 15, hpK: 1.15, atkK: 1.1, defAdd: 8 },   // 11-27 夜里自动打过：15 级三人一身常见的凝丹档（带克它的火行）只拿普通攻击，第十手险胜——再硬一成半，要靠好装备或者会放招
-    3: { rec: 18, tier: 2, boost: 5, star: 8, gold: 1200, gem: .5, gear: .3, rw: { 0: 25, 1: 30, 2: 30, 3: 15 }, mats: [4, 4], rare: 2, q: 'q_jing', qn: [3, 3], ywLv: 19, hpK: 1.15, atkK: 1.3, defAdd: 30, rage: 9 },   // 自动打过：18 级一身常见的只拿普通攻击，第十五手团灭、它还剩六成血；一身最好的（克它 + 名器）第十手打倒
+    1: { rec: 8, tier: 1, boost: 0, star: 6, gold: 500, gem: .3, gear: .2, rw: { 0: 40, 1: 35, 2: 15, 3: 10 }, mats: [3, 4], rare: 0, q: 'q_sha', qn: [2, 3] },
+    2: { rec: 14, tier: 2, boost: 2.5, star: 8, gold: 1200, gem: .4, gear: .25, rw: { 0: 45, 1: 30, 2: 18, 3: 7 }, mats: [3, 4], rare: 1, q: 'q_jing', qn: [2, 3], ywLv: 15, hpK: 1.15, atkK: 1.1, defAdd: 8 },   // 11-27 夜里自动打过：15 级三人一身常见的凝丹档（带克它的火行）只拿普通攻击，第十手险胜——再硬一成半，要靠好装备或者会放招
+    3: { rec: 18, tier: 2, boost: 5, star: 8, gold: 2000, gem: .5, gear: .3, rw: { 0: 25, 1: 30, 2: 30, 3: 15 }, mats: [4, 4], rare: 2, q: 'q_jing', qn: [3, 3], ywLv: 19, hpK: 1.15, atkK: 1.3, defAdd: 30, rage: 9 },   // 自动打过：18 级一身常见的只拿普通攻击，第十五手团灭、它还剩六成血；一身最好的（克它 + 名器）第十手打倒
   };
   const ywOf = el => (window.R370_YW || []).find(y => y.id === TR[el].yw);
   const name = (el, L) => CN[el] + '曜' + (L ? NUMCN[L] + '重' : '');
@@ -138,8 +138,10 @@
           addItem(item,1);got[item]=1;
         }
       } if (first) S.hero.points = (S.hero.points || 0) + 20;
+      S.hero.gold += Lx.gold;   // 12-23 作者：灵石主要从冲层来（表里早写了，原来一直没发）
       const list = Object.entries(got).map(([id, n]) => ({ icon: 'item:' + id, name: ITEM_DB[id].name, count: '×' + n, desc: ITEM_DB[id].desc }));
       if (first && ITEM_DB.x_xingchen) list.push({ icon: 'item:x_xingchen', name: '星辰点', count: '+20', desc: '玉佩宝库里换东西用' });
+      list.unshift({ icon: window.LINGSHI_ICON ? LINGSHI_ICON(Lx.gold) : 'gold', name: '灵石', count: '×' + Lx.gold, desc: '' });
       if (window.itemGet) await itemGet(list, name(el, L) + ' · ' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + ' · 守关' + r.hands + '手');
       await say('星旋', stars >= 3 ? LINES.three : stars === 1 && Lx.rage ? LINES.slow : LINES.ok);
     } finally { running = false; world.locked = false; S.fade = 0; S.scene = drawMap; } }

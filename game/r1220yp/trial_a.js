@@ -70,8 +70,8 @@ function draw(B,K){const f=(S.flags=S.flags||{});f.r411_seen=1;sp();const now=pe
   try{WX5.emblem(el,1035,222,30,1);}catch(e){}
   T('冲 层 详 情',1035,306,26,E.title,BR(),400,'center');
   const tierName=Lx.tier===1?'练气档':L===3&&S.hero.lv>=GEAR6.LV[3]?'引魂档':'凝丹档',nd={1:0,2:2,3:4}[L],gc=nd?R.gearCheck(Lx.tier):0;
-  [['推荐等级',Lx.rec+' 级',E.text],['克制属性',CN[BEAT(el)]+'克'+CN[el],E.text],['首通奖励',q?'已首通':'星辰点 +20',q?E.sub:E.gold],['装备建议',nd?'上等主装备 '+gc+' / '+nd:'一重随便打',nd?(gc>=nd?E.green:E.red):E.sub]]
-    .forEach(([a,b,c],i)=>{const y=362+i*24;T(a,872,y,16,E.sub,KAI(),500);T(b,1200,y,16,c,KAI(),600,'right');});
+  [['打通灵石','+'+Lx.gold,E.gold],['推荐等级',Lx.rec+' 级',E.text],['克制属性',CN[BEAT(el)]+'克'+CN[el],E.text],['首通奖励',q?'已首通':'星辰点 +20',q?E.sub:E.gold],['装备建议',nd?'上等主装备 '+gc+' / '+nd:'一重随便打',nd?(gc>=nd?E.green:E.red):E.sub]]
+    .forEach(([a,b,c],i)=>{const y=352+i*23;T(a,872,y,16,E.sub,KAI(),500);T(b,1200,y,16,c,KAI(),600,'right');});
   T('掉落预览 · '+tierName,1035,466,16,E.sub,KAI(),600,'center');
   const ds=drops(el,L);ds.forEach((id,i)=>{const r=DROP(i,ds.length);P('slot',r.x,r.y,r.w,r.h);try{itemIcon(id,r.x+r.w/2,r.y+r.h/2,17);}catch(e){}hits.push({r,kind:'drop',id});});
   const ok=open(el,L),can=ok&&n>0,armed=UI.arm&&now-UI.arm<3500;

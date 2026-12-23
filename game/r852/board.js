@@ -22,7 +22,7 @@ const POOL = {
   2: ['m_yy_tiger','m_yy_verge','m_xx_b1','hf_valley','xt_road','lin_forest','tj_xiashan'],
   3: ['wyt_f1a','wyt_f1b','wyt_f1c','wyt_f2a','wyt_f2b','wyt_f2c','wyt_f3a','wyt_f3b','wyt_f3c','wyt_f4a','wyt_f4b','wyt_f4c','wyt_f5a','wyt_f5b','wyt_f5c','wyt_f6a','wyt_f6b','wyt_f6c']
 };
-const LIMIT = {gold:{2:1500, 3:2000}, gear:3};
+const LIMIT = {gold:{2:5000, 3:8000}, gear:3};   // 12-23 作者嫌灵石来路少：本来就按天放榜，封顶放宽
 const KIND = {
   taofa:   {cn:'讨伐', gold:{2:250, 3:400}, xs:10},
   jingying:{cn:'精英', gold:{2:400, 3:700}, xs:15},
