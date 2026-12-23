@@ -105,7 +105,7 @@
     const dy = goal ? goal[1] - a.y : a.tx != null ? a.ty - a.y : a.y - s.y;
     if (walking && (dx || dy)) {
       s.face = d.rows === 5 ? dirs[(Math.round(Math.atan2(dy, dx) * 4 / Math.PI) + 8) % 8] : faceOf(dx, dy);
-    } else if (!walking && (n?._walkin || d.rows === 4) && a.face) s.face = a.face;
+    } else if (!walking && (n?._walkin || d.rows === 4 || a._r1285) && a.face) s.face = a.face;   // R1285：街上行人停下时会左右看、说话时面向玩家
     s.x = a.x; s.y = a.y;
     if (walking && !s.walking) s.start = now;
     s.walking = walking;

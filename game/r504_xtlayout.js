@@ -42,7 +42,8 @@
   { const ld = (k, src) => { if (IMG[k]) return; const im = new Image(); im.onload = () => { try { IMG[k] = im; } catch (e) {} }; im.src = src; }; ld('r504_pot_a', 'r303/s_hydrangea_pot_58x69.webp'); }
   // 地面图：要用时才下（主图约 4MB）
   let gLoading = false;
-  const loadGround = () => { if (gLoading) return; gLoading = true; for (const [k, f] of [['r504g_main', 'r504/g_xt_main.webp?v=3'], ['r504g_west', 'r504/g_xt_west.webp?v=3']]) { const im = new Image(); im.onload = () => { try { IMG[k] = im; } catch (e) {} try { if (window.MM_CLEAR) MM_CLEAR('xt_city'); } catch (e) {} }; im.src = f; } };
+  const loadGround = () => { try { IMG_GUARD.bumpMatch(['r303/s_hydrangea_pot_58x69']); } catch (e) {}   // 12-24：花盆图还压在开局排队里时，载入画面会一直等它 → 进城先插队
+    if (gLoading) return; gLoading = true; for (const [k, f] of [['r504g_main', 'r504/g_xt_main.webp?v=3'], ['r504g_west', 'r504/g_xt_west.webp?v=3']]) { const im = new Image(); im.onload = () => { try { IMG[k] = im; } catch (e) {} try { if (window.MM_CLEAR) MM_CLEAR('xt_city'); } catch (e) {} }; im.src = f; } };
   // ---------- 点位换算（旧 ↔ 新）----------
   const GR = D.groups;
   function conv(x, y, toNew) {
