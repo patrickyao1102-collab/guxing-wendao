@@ -22,7 +22,7 @@
   const SHEET = window.NEW_CHAR_SHEET;
   if (SHEET && SHEET.w_xingxuan) {
     const old = SHEET.w_xingxuan, neu = { im: 'r135_xx_walk', s: XS, ms: 125 };
-    Object.defineProperty(SHEET, 'w_xingxuan', { configurable: true, enumerable: true, get() { return on && OK.xingxuan_walk ? neu : old; } });
+    Object.defineProperty(SHEET, 'w_xingxuan', { configurable: true, enumerable: true, get() { if (on && !OK.xingxuan_walk) try { IMG_GUARD.bump(IM.xingxuan_walk); } catch (e) {}   /* 12-23：r649 会按地图暂缓这张图，没登记的图上星旋就退成旧的小孩模样；要画了就马上下 */ return on && OK.xingxuan_walk ? neu : old; } });
   }
   // 后山观星崖第一次见面时那个漂在半空的星旋（地图物件，不是 actor）：换成新建模的正面待机帧，轻轻上下浮；按人物倍率补回地图缩放，和叶孤星一样大
   const HS0 = window.HS_XX_DRAW;

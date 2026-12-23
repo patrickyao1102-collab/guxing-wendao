@@ -46,8 +46,13 @@
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const a = SX[i + 1] - SX[i], bb = SY[j + 1] - SY[j], c = DX[i + 1] - DX[i], d = DY[j + 1] - DY[j]; if (a > 0 && bb > 0 && c > 0 && d > 0) ctx.drawImage(im, SX[i], SY[j], a, bb, DX[i], DY[j], c, d); } }
   window.R386_KIT = { hit: HIT, KIT, D, T, C, BR, KAI, NUM, fit, wrap, kitLoad, kitReady, inR };   // 今天别的面板（装备、剑炉）也用这一套件
   // Codex R383 的图标（到了就用）
-  const ART = {}; function art(n) { let a = ART[n]; if (!a) { a = ART[n] = { im: new Image(), ok: false }; a.im.onload = () => { a.ok = true; }; a.im.src = 'r383/' + n + '.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(a.im); } catch (e) {} } return a.ok ? a.im : null; }
+  // 12-23 R1059：宝库里的货换成重画的厚重图标
+  const BKART = { x_cuiti: 'cuiti', x_juling: 'juling', x_jianqi: 'jianqi', x_jiefa: 'yinxing', x_zhenpan: 'zhenpan', x_qiankun: 'qiankun', x_duopo: 'huzhu', a_xingyun: 'xingyun', x_baoku_lock: 'zhenku', bk_xingwen: 'xingwen', bk_xcsha: 'xcsha', bk_pt: 'pt', bk_du: 'du' };
+  const BKID = { xw: 'bk_xingwen', m_xcsha: 'bk_xcsha', ct: 'x_cuiti', jl: 'x_juling', jq: 'x_jianqi', yx: 'x_jiefa', zp: 'x_zhenpan', qk: 'x_qiankun', hz: 'x_duopo', xy: 'a_xingyun', zk: 'x_baoku_lock' };   // 按货号认图（别的模块会改 art）
+  const ART = {}; function art(n) { let a = ART[n]; if (!a) { a = ART[n] = { im: new Image(), ok: false }; a.im.onload = () => { a.ok = true; }; a.im.src = BKART[n] ? 'r1255bk/' + BKART[n] + '.webp?v=1' : 'r383/' + n + '.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(a.im); } catch (e) {} } return a.ok ? a.im : null; }
   function icon(it, cx, cy, size) {
+    { const own = BKID[it.id] || ''; const im = own && art(own); if (im) { ctx.drawImage(im, cx - size / 2, cy - size / 2, size, size); return; } }
+    try { const raw = !it.art && !it.wx && window.R370_ICON && R370_ICON(it.item || it.id); if (raw && (raw.naturalWidth || raw.width)) { const w0 = raw.naturalWidth || raw.width, h0 = raw.naturalHeight || raw.height, k = size / Math.max(w0, h0); ctx.drawImage(raw, cx - w0 * k / 2, cy - h0 * k / 2, w0 * k, h0 * k); return; } } catch (e) {}
     if (it.id === 'm_xcsha' || (!it.art && !it.wx && typeof ITEM_DB !== 'undefined' && ITEM_DB[it.item || it.id])) { itemIcon(it.item || it.id, cx, cy, size * .45); return; }   // 12-20：有物品表的货一律用游戏里的物品图标
     if (it.wx) { const d = KIT.item_disc_n; if (d) ctx.drawImage(d, cx - size / 2, cy - size / 2, size, size); const r = size * .2; [['mu', -1, -1], ['shui', 1, -1], ['huo', -1, 1], ['tu', 1, 1]].forEach(([el, dx, dy]) => WX5.emblem(el, cx + dx * r * .98, cy + dy * r * .98, r * .9, WX5.XH().own[el] ? 1 : .38)); return; }
     const im = it.art && art(it.art); if (im) { ctx.drawImage(im, cx - size / 2, cy - size / 2, size, size); return; }
@@ -116,7 +121,7 @@
     { id: 'q_sha', tier: 1, name: '淬灵砂', ch: '砂', price: 8, max: 999, tag: '强化', desc: '剑炉强化用的料（练气档装备）。强化到第几级就用几份，仙器 +5 以后照样要。', buy() { addItem('q_sha', 1); } },
     { id: 'q_jing', tier: 2, name: '淬灵晶', ch: '晶', price: 20, max: 999, tag: '强化', desc: '剑炉强化用的料（凝丹档装备）。强化到第几级就用几份，仙器 +5 以后照样要。', buy() { addItem('q_jing', 1); } },
     { id: 'q_yu', tier: 3, name: '淬灵玉', ch: '玉', price: 45, max: 999, tag: '强化', desc: '剑炉强化用的料（引魂档装备）。强化到第几级就用几份，仙器 +5 以后照样要。', buy() { addItem('q_yu', 1); } },
-    { id: 'ny', tier: 2, name: '纳月诀', art: 'x_nayue', ch: '月', price: 150, tag: '续战', desc: '每次打出相克，出手的人回 6% 气血和 8 点灵力。赶路打怪几乎不用再嗑药。', buy() {} },
+    // 12-23 作者：「没有纳月诀这个东西，取消的」→ 撤货；换过的人把 150 星辰点退回去（见 refundNy）
     { id: 'zp', tier: 2, name: '回锋阵盘', art: 'x_zhenpan', ch: '阵', price: 180, tag: '反击', desc: '我方挨打时，阵盘自动回敬一剑（挨打那人攻击的一半）。把挨打变成还手。', buy() {} },
     { id: 'qk', tier: 2, name: '乾坤囊', art: 'x_qiankun', ch: '囊', price: 200, tag: '法宝', desc: '带着它，法宝一场战斗能祭两回。（法宝要先去玄天城的讨伐榜上挣。）', buy() {} },
     { id: 'hz', tier: 2, name: '护主星符', art: 'x_duopo', ch: '护', price: 250, tag: '保命', desc: '每场战斗一次：我方有人被打倒时，星旋出手把他拉回来，留三成气血。', buy() {} },
@@ -127,6 +132,8 @@
   const sLeft = it => it.left ? it.left() : (it.max || 1) - bought(it.id);
   const has = id => bought(id) > 0;
   window.R386_HAS = has;
+  const refundNy = () => { try { const b = J().bought; if (b.ny && S.hero) { S.hero.points = (S.hero.points || 0) + 150 * (b.ny === true ? 1 : +b.ny || 1); delete b.ny; } } catch (e) {} };
+  setInterval(() => { if (typeof S !== 'undefined' && S.started && S.hero) refundNy(); }, 1500);
 
   // ---------- 弹出界面 ----------
   // 12-20 作者定：整体换成 Codex R878c 乌木版 A「侧栏卷轴」（01～04_A 四张效果图）。框、页签、行、卷轴、按钮、兑换确认框都是从那四张图里裁切 / 重组的
@@ -139,7 +146,7 @@
   // —— 乌木件 ——
   const YP = {}, YPN = ['bg_task', 'bg_shop', 'bg_trial', 'row_n', 'row_s', 'slot', 'slot_s', 'badge', 'bar_f', 'bar_e', 'btn_g', 'btn_big', 'btn_d', 'btn_c', 'tab_n', 'tab_s', 'tabline', 'pt', 'seal', 'bline', 'scroll', 'modal', 'box_n', 'box_s', 'lock'];
   let ypT = 0;
-  function ypLoad() { const now = performance.now(); if (ypT && now - ypT < 12000) return; ypT = now; for (const n of YPN) { if (YP[n]) continue; const im = new Image(); im.onload = () => { YP[n] = im; }; im.src = 'r1220yp/' + n + '.webp?v=2'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} } }
+  function ypLoad() { const now = performance.now(); if (ypT && now - ypT < 12000) return; ypT = now; for (const n of YPN) { if (YP[n]) continue; const im = new Image(); im.onload = () => { YP[n] = im; }; im.src = 'r1220yp/' + n + '.webp?v=' + (/^bg_/.test(n) ? 3 : 2); try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} } }
   const ypReady = () => YPN.every(n => YP[n]);
   const K15 = 1 / 1.5;   // 件是按效果图 1920×1080 切的，游戏画面 1280×720
   function P(n, x, y, w, h) { const im = YP[n]; if (im) ctx.drawImage(im, x, y, w == null ? im.width * K15 : w, h == null ? im.height * K15 : h); }
@@ -160,11 +167,11 @@
     if (lock) P('lock', x0, r.y + r.h / 2 - 9, 15, 17); T(label, x0 + lw, r.y + r.h / 2 + 1, 18, on ? '#FFEBC0' : dim ? E.dim : E.text, KAI(), 600, 'left'); }
   function badge(x, y, label, h) { ctx.font = `500 14px ${KAI()}`; const w = Math.max(54, ctx.measureText(label).width + 26); N('badge', x, y, w, h || 37); T(label, x + w / 2, y + (h || 37) / 2 + 1, 14, E.sub, KAI(), 500, 'center'); return w; }
   function ptNum(x, y, v, size, col, align) { ctx.font = `600 ${size}px ${NUM()}`; const tw = ctx.measureText(String(v)).width, s = size * 1.05, w = s + 6 + tw; let x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
-    P('pt', x0, y - s / 2, s, s); T(String(v), x0 + s + 6, y + 1, size, col, NUM(), 600, 'left'); }
+    { const q = art('bk_pt'); if (q) ctx.drawImage(q, x0 - 1, y - s / 2 - 1, s + 2, s + 2); else P('pt', x0, y - s / 2, s, s); } T(String(v), x0 + s + 6, y + 1, size, col, NUM(), 600, 'left'); }
   function wrapT(s, x, y, w, size, lh, maxL, col) { ctx.font = `500 ${size}px ${KAI()}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = col || E.text; const L = []; let ln = '';
     for (const ch of String(s || '')) { if (ctx.measureText(ln + ch).width > w && ln && !/[，。、；：！？」）…—%]/.test(ch)) { L.push(ln); ln = ch; } else ln += ch; } if (ln) L.push(ln);
     if (L.length > maxL) { L.length = maxL; L[maxL - 1] = L[maxL - 1].slice(0, -1) + '…'; } L.forEach((l, i) => ctx.fillText(l, x, y + i * lh)); return L.length; }
-  const fitWrap = (s, w, maxL) => { for (const z of [16, 15, 14, 13]) { ctx.font = `500 ${z}px ${KAI()}`; let n = 1, ln = ''; for (const ch of String(s || '')) { if (ctx.measureText(ln + ch).width > w && ln) { n++; ln = ch; } else ln += ch; } if (n <= maxL) return z; } return 13; };
+  const fitWrap = (s, w, maxL, zs) => { for (const z of zs || [16, 15, 14, 13]) { ctx.font = `500 ${z}px ${KAI()}`; let n = 1, ln = ''; for (const ch of String(s || '')) { if (ctx.measureText(ln + ch).width > w && ln) { n++; ln = ch; } else ln += ch; } if (n <= maxL) return z; } return 13; };
 
   // —— 版面（效果图坐标 ÷1.5）——
   const CLOSE = { x: 1177, y: 30, w: 83, h: 39 };
@@ -208,36 +215,38 @@
       return; } }
 
   // —— 宝库页：分层页签 + 商品列表行 + 右侧卷轴详情 + 兑换（确认框 04_A）——
-  const SPER = 5, SROW = i => ({ x: 236, y: 186 + i * 86.5, w: 578, h: 79 });
+  const SPER = 4, SROW = i => ({ x: 236, y: 186 + i * 108.5, w: 578, h: 100 });   // 12-23 作者：图标放大、看着别眼花 → 一页四件
+  const USE = { xw: '给星痕剑多开一种属性', ct: '气血上限永久 +30', jl: '灵力上限永久 +12', jq: '低你三级的兽火，撞上就斩散', yx: '打出四次相克，引星光砸全体', m_xcsha: '星痕剑进阶要用', q_sha: '强化练气档装备用', q_jing: '强化凝丹档装备用', q_yu: '强化引魂档装备用', zp: '挨打时自动回敬一剑', qk: '法宝一场能祭两回', hz: '有人倒下，拉回来一次', xy: '引魂层开了才换得到', zk: '封条还没揭', jyg1: '镶进兵器，打赢后修为 +4%', jyg2: '镶进兵器，打赢后修为 +8%' };
+  const useOf = it => USE[it.id] || String(it.desc || '').split(/[。！；]/)[0] || it.tag;
+  const ONLY = new Set(['jq', 'yx', 'zp', 'qk', 'hz']);   // 别处换不到的
   const SPG = { prev: { x: 700, y: 139, w: 36, h: 30 }, next: { x: 778, y: 139, w: 36, h: 30 } };
   const SCR = { x: 831, y: 123, w: 409, h: 499 }, BUY = { x: 935, y: 522, w: 200, h: 53 };
   const xwR = i => ({ x: 870 + (i % 2) * 168, y: 476 + Math.floor(i / 2) * 52, w: 160, h: 44 });   // 星纹：一道一个钮
   const MOD = { x: 341, y: 117, w: 598, h: 472 }, M_NO = { x: 421, y: 510, w: 189, h: 51 }, M_OK = { x: 673, y: 510, w: 189, h: 51 };
   const shopList = () => SHOP.filter(it => it.tier === tier && sShown(it));
   const selFirst = () => { const l = shopList(); sel = (l[spage * SPER] || l[0] || {}).id || null; };
-  const QUIP = { yx: '符收好。专挑克它的打，攒满四格它自己会响——到时候站稳了看。', jq: '往后低你三级的小东西，撞上直接斩了，别耽误工夫。', ct: '吃了。气血厚一分，挨揍多撑一下。', jl: '吃了。灵力多一分，招就多放一次。', ny: '打出相克就回气回血——学会了这个，药钱能省一半。', zp: '阵盘摆上。谁打你，它替你还一剑。', qk: '法宝能祭两回了。头一回救急，第二回要命——自己掂量。', hz: '……本神仙不是每回都有空。一场只拉一回，别真当自己死不了。' };
+  const QUIP = { yx: '符收好。专挑克它的打，攒满四格它自己会响——到时候站稳了看。', jq: '往后低你三级的小东西，撞上直接斩了，别耽误工夫。', ct: '吃了。气血厚一分，挨揍多撑一下。', jl: '吃了。灵力多一分，招就多放一次。', zp: '阵盘摆上。谁打你，它替你还一剑。', qk: '法宝能祭两回了。头一回救急，第二回要命——自己掂量。', hz: '……本神仙不是每回都有空。一场只拉一回，别真当自己死不了。' };
   const T3DESC = { xy: '陨铁打的胸甲，甲面像一片夜空。引魂层开了才换得到——眼下只能看看。', zk: '封条还没揭。' };
   function drawShop(now) { const tr = TIERS.find(t => t.k === tier), open = tr.open(), list = shopList(), pts = S.hero.points || 0, np = Math.max(1, Math.ceil(list.length / SPER)); spage = Math.min(spage, np - 1);
     N('tabline', 237, 171, 577, 5);
     TIERS.forEach((t, i) => tab(tabR(i, 125, 129), t.name, tier === t.k, !t.open(), !t.open()));
     T('本层 ' + list.length + ' 件', np > 1 ? 692 : 812, 153, 15, E.sub, KAI(), 500, 'right'); if (np > 1) pager(SPG, spage, np);
     list.slice(spage * SPER, spage * SPER + SPER).forEach((it, i) => { const r = SROW(i), left = sLeft(it), sold = left <= 0, on = sel === it.id, locked = !open || it.tier === 3;
-      N(on ? 'row_s' : 'row_n', r.x, r.y, r.w, r.h); P(on ? 'slot_s' : 'slot', r.x + 17, r.y + 8, 61, 63);
-      ctx.save(); if (sold) ctx.globalAlpha *= .55; icon(it, r.x + 47.5, r.y + 39.5, 48);
-      if (it.id === 'zk') { T('？？？', r.x + 97, r.y + 40, 22, E.dim, BR(), 400); badge(r.x + 233, r.y + 21, '尚未开放'); ctx.restore(); P('lock', r.x + 540, r.y + 31, 15, 17); return; }
-      ctx.font = `400 22px ${BR()}`; T(fit(it.name, 128), r.x + 97, r.y + 40, 22, on ? '#FFEBC0' : E.title, BR(), 400);
-      badge(r.x + 233, r.y + 21, it.tag);
-      ptNum(r.x + 367, r.y + 40, it.price, 22, locked ? E.dim : pts >= it.price ? E.price : E.red, 'left');
-      if (it.max && !sold) T('余 ' + Math.max(0, left), r.x + 468, r.y + 41, 14, E.sub, KAI(), 500);
+      N(on ? 'row_s' : 'row_n', r.x, r.y, r.w, r.h); P(on ? 'slot_s' : 'slot', r.x + 16, r.y + 7, 84, 86);
+      ctx.save(); if (sold) ctx.globalAlpha *= .55; icon(it, r.x + 58, r.y + 50, 72); const nx = r.x + 120;
+      const nm = it.id === 'zk' ? '？？？' : fit(it.name, 170); ctx.font = `400 26px ${BR()}`; const nw = ctx.measureText(nm).width; T(nm, nx, r.y + 35, 26, it.id === 'zk' ? E.dim : on ? '#FFEBC0' : E.title, BR(), 400);
+      if (ONLY.has(it.id)) { const q = art('bk_du'); if (q) ctx.drawImage(q, nx + nw + 12, r.y + 20, 28, 28); T('独此一份', nx + nw + 45, r.y + 36, 15, E.price, KAI(), 600); }
+      ctx.font = `500 17px ${KAI()}`; T(fit(useOf(it), 330), nx, r.y + 70, 17, on ? E.text : E.sub, KAI(), 500);
+      if (it.id !== 'zk') { ptNum(r.x + 520, r.y + 35, it.price, 25, locked ? E.dim : pts >= it.price ? E.price : E.red, 'right'); if (it.max && !sold && it.max < 99) T('余 ' + Math.max(0, left), r.x + 520, r.y + 70, 16, E.sub, KAI(), 500, 'right'); }
       ctx.restore();
-      if (sold) T('已兑', r.x + 556, r.y + 40, 18, E.sub, KAI(), 600, 'right'); else if (locked) P('lock', r.x + 540, r.y + 31, 15, 17); else T('›', r.x + 548, r.y + 38, 30, on ? E.title : E.sub, KAI(), 600, 'center'); });
+      if (sold) T('已兑', r.x + 520, r.y + 70, 17, E.sub, KAI(), 600, 'right'); else if (locked) P('lock', r.x + 541, r.y + 41, 16, 18); else T('›', r.x + 549, r.y + 49, 32, on ? E.title : E.sub, KAI(), 600, 'center'); });
     // 右：卷轴详情
     P('scroll', SCR.x, SCR.y, SCR.w, SCR.h);
     const it = SHOP.find(s => s.id === sel && s.tier === tier), cx = 1035;
     if (!it) { T('点一件货看看', cx, 312, 20, E.sub, KAI(), 500, 'center'); return; }
-    icon(it, cx, 224, 66);
-    ctx.font = `400 28px ${BR()}`; T(it.id === 'zk' ? '？？？' : fit(it.name, 330), cx, 312, 28, E.title, BR(), 400, 'center');
-    const t3 = it.tier === 3, desc = t3 ? T3DESC[it.id] || '' : it.desc + (it.wx ? '（已点亮 ' + (4 - it.left()) + ' / 4 道）' : ''), lines = it.wx ? 3 : 4, z = fitWrap(desc, 336, lines);
+    P('slot_s', cx - 66, 156, 132, 135); icon(it, cx, 223.5, 114);
+    ctx.font = `400 28px ${BR()}`; T(it.id === 'zk' ? '？？？' : fit(it.name, 330), cx, 318, 29, E.title, BR(), 400, 'center');
+    const t3 = it.tier === 3, desc = t3 ? T3DESC[it.id] || it.desc || '' : it.desc, lines = it.wx ? 3 : 4, z = fitWrap(desc, 336, lines, [19, 18, 17, 16, 15, 14, 13]);
     wrapT(desc, 867, 372, 336, z, z + 6, lines, E.text);
     if (t3) { btn(BUY, '尚未开放', 'd'); return; }
     const left = sLeft(it), need = it.need ? it.need() : '';
@@ -245,12 +254,12 @@
         N(st === 'd' ? 'btn_d' : 'btn_g', r.x, r.y, r.w, r.h); WX5.emblem(el, r.x + 26, r.y + r.h / 2, 14, own ? .5 : 1);
         if (own) T('已点亮', r.x + 46, r.y + r.h / 2 + 1, 16, E.dim, KAI(), 600); else { T(nm.slice(0, 2), r.x + 44, r.y + r.h / 2 + 1, 16, st === 'd' ? E.dim : E.dark, KAI(), 700); ptNum(r.x + 84, r.y + r.h / 2, it.price, 16, st === 'd' ? E.dim : E.dark, 'left'); } });
       if (need || pts < it.price) T(need || '还差 ' + (it.price - pts) + ' 点', cx, 462, 15, E.red, KAI(), 500, 'center'); return; }
-    T(it.max ? '限兑 ' + it.max + ' 份 · 余 ' + Math.max(0, left) : '限兑一份', 868, 487, 16, E.sub, KAI(), 500);
+    T(it.max >= 99 ? '不限数量' : it.max ? '限兑 ' + it.max + ' 份 · 余 ' + Math.max(0, left) : '限兑一份', 868, 487, 16, E.sub, KAI(), 500);
     ptNum(1202, 487, it.price, 22, !open ? E.dim : pts >= it.price ? E.price : E.red, 'right');
     if (left <= 0) btn(BUY, '已兑换', 'd'); else if (!open) btn(BUY, '尚未开放', 'd'); else if (need) btn(BUY, need, 'd', 16); else if (pts < it.price) btn(BUY, '还差 ' + (it.price - pts) + ' 点', 'd'); else btn(BUY, '兑　换', 'n', 22); }
   function drawConfirm() { if (!cfm) return; const it = cfm.it, pts = S.hero.points || 0;
     ctx.fillStyle = 'rgba(6,3,2,.62)'; ctx.fillRect(0, 0, W, H); P('modal', MOD.x, MOD.y, MOD.w, MOD.h);
-    icon(it, 453, 279, 72);
+    icon(it, 453, 279, 96);
     HIT.clear(); HIT.reg(M_NO); HIT.reg(M_OK); const nm = cfm.el ? WX5.WX[cfm.el].n + '纹' : it.name; ctx.font = `400 28px ${BR()}`; const nw = Math.min(200, ctx.measureText(nm).width); T(fit(nm, 200), 543, 231, 28, E.title, BR(), 400);
     badge(543 + nw + 14, 214, cfm.el ? '星痕剑' : it.tag, 34); T('× 1', 885, 232, 20, E.text, NUM(), 600, 'right');
     const d = cfm.el ? '给星痕剑点亮一道「' + XW.find(x => x[0] === cfm.el)[1] + '」。亮了以后，战斗里轮到叶孤星时，点剑旁那枚星纹就能换成这一性。' : it.desc, z = fitWrap(d, 342, 3);
@@ -293,6 +302,7 @@
     const tab = J().tab; P(['bg_task', 'bg_shop', 'bg_trial'][tab] || 'bg_task', 0, 0, W, H);
     // 顶栏：境界 · 星辰点
     const h = S.hero; T('境界', 63, 49, 17, E.sub, KAI(), 500); T((h.realm || '') + '　' + (h.lv || 1) + ' 级', 108, 49, 20, E.title, KAI(), 700);
+    { const q = art('bk_pt'); if (q) ctx.drawImage(q, 1005, 32, 34, 34); }
     T(String(h.points || 0), 1108, 49, 25, E.price, NUM(), 600);
     // 侧栏：可交事迹红点；试炼没开就压暗
     if (TASKS.some(tClaimable)) { ctx.beginPath(); ctx.arc(184, 150, 7, 0, 7); ctx.fillStyle = '#d9483a'; ctx.fill(); ctx.strokeStyle = '#fff2d0'; ctx.lineWidth = 1.5; ctx.stroke(); }
@@ -328,7 +338,8 @@
   const JB = {}; const jbtn = n => { let o = JB[n]; if (!o) { o = JB[n] = { ok: false, im: new Image() }; o.im.onload = () => { o.ok = true; }; o.im.src = 'r389i/' + n + '.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(o.im); } catch (e) {} } return o.ok ? o.im : null; };
   let lastN = -1, nudgeT = 0;
   try { window.R386.hudOn = hudOn; } catch (e) {}
-  function hud() { if (!hudOn()) return; if (window.HUD892 && HUD892.ok()) return;   // 12-20 R892：钮由 r1227hud 统一画 kitLoad(); const now = performance.now(), cx = HB.x + 44, cy = HB.y + 40, nc = TASKS.filter(tClaimable).length, pu = .5 + .5 * Math.sin(now / 300);
+  function hud() { if (!hudOn()) return; if (window.HUD892 && HUD892.ok()) return;   // 12-20 R892：钮由 r1227hud 统一画
+    kitLoad(); const now = performance.now(), cx = HB.x + 44, cy = HB.y + 40, nc = TASKS.filter(tClaimable).length, pu = .5 + .5 * Math.sin(now / 300);
     ctx.save();
     // 11-27：钮子换成 Codex R389 画的玉佩钮（和右边行囊钮成对，「玉佩」两个字画在钮里）；有事迹可交时用发光的那一张
     const bim = jbtn(nc ? 'jade_btn_glow' : 'jade_btn') || jbtn('jade_btn');

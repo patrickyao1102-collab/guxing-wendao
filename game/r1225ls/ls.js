@@ -104,7 +104,7 @@
   const even = e => { try { const k = window.R684 && !R684.OFF && e._r684 && e._r684.k; return k ? (STAT.keep || .7) / Math.max(STAT.dk || .55, Math.min(1, R684.CFG.DPS / k)) : 1; } catch (er) { return 1; } };
   function hitOne(e, P, mult, cr = .05) { if (!P || !P.alive) return false; let { d, crit } = dmgCalc(e, P, mult, cr); const g = H.guard(P); d = Math.max(1, Math.round(d * g * even(e))); applyDamage(P, d, crit); return g < 1; }
   async function atk(e, b) {   // 叩地惊根：006–007 举杖，009 落杖，011 命中
-    const P = front(b); if (!P) return false; await prep('atk');
+    const P = front(b); if (!P) return false; await prep('atk'); try { if (window.R1235) R1235.say('sx_atk', e); } catch (er) {}   // 这一手不亮招名，喊话在这里起（别的招 R1235 跟着招名走）
     await play(e, 'atk', { tgt: P, off: () => offTo(P), ev: {
       9: () => { snd('sfx_rock', .7); S.shake = 6; },
       11: () => { snd('sfx_hit_heavy'); hitOne(e, P, STAT.atk); S.shake = 12; } } });

@@ -68,7 +68,7 @@
     await A.play(e, f2 ? '09_strike' : '02_bite', { to, ev: { [f2 ? 6 : 7]: () => snd('sfx_wind', .7), 12: () => { snd('sfx_claw', .9); S.shake = 9; const g = hit(e, P, f2 ? T.strike : T.bite); if (g === 1 && P.alive && (e._ph === 2 || e._ph === 3 && Math.random() < .5)) light(P, 2); } } }); A.rest(e); }
   // 变身各占它一个回合：先站起来，画面压暗，播完再停一拍让人看清
   async function turn2(e, b, A) { e._ph = 2; e._sw = 0; e._charge = null; await rise(e, A); await A.prep('07_ignite'); A.want('08_idle'); await dimTo(.35, 260);
-    await A.play(e, '07_ignite', { ev: { 3: () => snd('sfx_charge'), 11: () => { snd('sfx_wolf_howl', .9); quake('鬃火焚身', '#ff7a3a', 74); }, 15: () => { snd('sfx_boom', .7); S.shake = 16; } } });
+    await A.play(e, '07_ignite', { ev: { 3: () => snd('sfx_charge'), 11: () => { quake('鬃火焚身', '#ff7a3a', 74); snd('sfx_wolf_howl', .9); /* 先亮招名：R1235 跟着招名放新吼声，它响了老的这声就不出 */ }, 15: () => { snd('sfx_boom', .7); S.shake = 16; } } });
     A.phase(e, 2); A.rest(e); e.atk = Math.round(e.atk * 1.1); e.spd += 2; await sleep(800); await dimTo(0, 300); }
   async function howl(e, A) {   // 长嚎：起势 → 循环，嚎到它下一回合
     await A.play(e, '14_lift', { ev: { 13: () => { snd('sfx_wolf_howl', 1); S.shake = 10; } } }); A.loop(e, '15_summon'); warn(e, '陨星坠'); }
