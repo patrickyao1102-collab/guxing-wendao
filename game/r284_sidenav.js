@@ -43,7 +43,10 @@
     xt_lamps: (s, f) => s.n < 3 ? { look: ['xt_city', ...lampsLeft(f)], lookMsg: '全城十盏灵灯：灵枢四角四盏、城东两盏、南街两盏、南城门两盏——小地图上的金圈是还没看过的' }
       : s.n === 3 ? { to: ['云来客栈伙计'] }
       : s.n === 4 ? { area: ['xt_city', 2240, 2900, 420, '那人白天在南城门里头揽活——去南城门一带找，可别指错了人'] } : { to: ['司灯老人'] },
-    xt_room3: (s, f) => s.n === 0 ? { look: ['xt_inn_room3', ...left(f.xr_seen, { men: '断掉的门闩', chuang: '后窗和窗栓', ni: '窗台上的泥印', cha: '桌上的两只茶杯', yin: '地板上的印子' })], lookMsg: '天字三号房：屋里五处，小地图上的金圈是还没看过的' }
+    xt_room3: (s, f) => s.n === 0 ? (() => {   // 12-24：断掉的门闩在二楼走廊（r217 挪出去的），原来一直指着三号房，屋里四处看完就没处可指、案子像卡住了
+        const inR = left(f.xr_seen, { chuang: '后窗和窗栓', ni: '窗台上的泥印', cha: '桌上的两只茶杯', yin: '地板上的印子' }), men = !(f.xr_seen || {}).men;
+        if (men && !inR.length) return { to: ['断掉的门闩'], msg: '还差一处：二楼走廊，天字三号房门口断掉的门闩' };
+        return { look: ['xt_inn_room3', ...inR], lookMsg: '天字三号房：屋里四处、门口走廊一处，小地图上的金圈是还没看过的' }; })()
       : s.n === 1 ? { to: [!f.xr_a_q && '钱满仓', !f.xr_a_b && '柳三娘', !f.xr_a_n && '沈霜'].filter(Boolean), map: 'xt_inn_hall' }
       : s.n === 2 ? { to: ['云来客栈伙计'] } : s.n === 3 ? { to: ['丹霞堂伙计'] } : { to: ['柳三娘'] },
     xt_fake: (s, f) => s.n === 0 ? { look: ['xt_wanbao_store', ...left(f.xw_seen, { xia: '剑匣', jian: '匣中的剑', bu: '库房出入簿' })], lookMsg: '后院库房：三处，小地图上的金圈是还没看过的', via: '万宝楼伙计' }

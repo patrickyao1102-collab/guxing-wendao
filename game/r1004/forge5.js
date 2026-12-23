@@ -34,7 +34,7 @@
   // ---------- 选部位那一页 ----------
   const card = i => ({ x: 66 + i * 232, y: 196, w: 220, h: 400 });
   const HEAD = { x: 505, y: 112, w: 294, h: 54 };   // 「五行打造法 / 八卦打造法」两枚页签
-  const KIT0 = ['card_n_9', 'card_s_9', 'button_n', 'category_s', 'category_n', 'panel_well_9'];
+  const KIT0 = ['card_n_9', 'card_s_9', 'button_n', 'panel_well_9'];
   const woody = fn => { const F1 = window.R1220F, K0 = R386_KIT.KIT, sv = {}; if (F1 && K0) for (const n of KIT0) { const im = F1.art(n, 'r1220jl/kit/'); if (im && K0[n]) { sv[n] = K0[n]; K0[n] = im; } } try { fn(); } finally { for (const n in sv) K0[n] = sv[n]; } };
   function drawPick(now) { if (window.R1220F) R1220F.frame('plain'); woody(() => pickBody(now)); }
   function pickBody(now) {
@@ -44,7 +44,7 @@
       if (R386_KIT.hit) R386_KIT.hit.reg(r);
       const id = pic(p); if (id) try { itemIcon(id, cx, r.y + 112, 62); } catch (e) {}
       mid(p.n, cx, r.y + 214, 34, C.gold2, BR(), 400); mid(p.m, cx, r.y + 254, 17, C.text);
-      mid('用料：' + p.d, cx, r.y + 292, 15, C.sub); mid(n ? '身上能用的料 ' + n + ' 份' : '身上没有能用的料', cx, r.y + 322, 15, n ? C.green : C.red);
+      mid('用料：' + p.d.replace(/、/g, ' '), cx, r.y + 292, 15, C.sub); mid(n ? '身上能用的料 ' + n + ' 份' : '身上没有能用的料', cx, r.y + 322, 15, n ? C.green : C.red);
       D('button_n', cx - 66, r.y + 344, 132, 42); mid('打　造', cx, r.y + 366, 18, C.gold2); });
     mid('选哪个部位就出哪个部位 · 放 3～5 份料开炉', 640, 634, 17, C.sub);
   }

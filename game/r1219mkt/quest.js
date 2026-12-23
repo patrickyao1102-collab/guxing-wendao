@@ -42,5 +42,10 @@
       R.RULES.unshift([/^集市备货：.*典籍阁/, () => ({ map: 'tj_market', pick: '典籍阁' })]);
     }
   } catch (e) {}
+  // 12-24：任务是「打开乾坤袋点使用」时，点任务栏不带路——原来会走去找地图上随便一个头顶有「！」的人，还顺手接了别的支线。改成就地说该点哪里。
+  try {
+    const N = window.QUEST_NAV, s0 = N && N.start;
+    if (s0) N.start = function () { if (!window.QNAV_GOAL && String(S.quest || '') === Q3) { try { N.stop && N.stop(); } catch (e) {} toast(Q3.replace('集市备货：', ''), 3600); return; } return s0.apply(this, arguments); };
+  } catch (e) {}
   window.MK1219_QUEST = { stage, Q1, Q2, Q3 };
 })();
