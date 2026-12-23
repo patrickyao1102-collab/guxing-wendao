@@ -415,7 +415,7 @@
   "tj_shanmen/bank18.png": "1596e8da1666",
   "tj_shanmen/ground.webp": "r990sm1",
   "tj_yunjie/ground.webp": "74194d7b2124",
-  "tj_scripture/ground.webp": "c1d58a829c27",
+  "tj_scripture/ground.webp": "5dd6e29f950a",
   "tj_forbidden/ground.webp": "4a23cf734fbf",
   "tj_xiashan/ground.webp": "8375018b6958",
   "qingzhu_upper_pavilion/ground.webp": "8110149409b5",
