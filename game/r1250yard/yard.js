@@ -10,7 +10,7 @@
   'use strict';
   const D = window.R1250YARD_DATA, ID = 'tj_life_court';
   if (window.R1250YARD || !D || new URLSearchParams(location.search).has('r1250off') || typeof TMAPS === 'undefined' || !TMAPS[ID] || !window.R986 || !R986.objs || typeof drawBaked !== 'function' || typeof drawGroundVis !== 'function') return;
-  const ROOT = 'r1250yard/', V = '?v=2', MW = 6384, MH = 3080, S15 = 1.5, CW = 798, CH = 770, NX = 8, NY = 4, now = () => performance.now() / 1000;
+  const ROOT = 'r1250yard/', V = '?v=3', MW = 6384, MH = 3080, S15 = 1.5, CW = 798, CH = 770, NX = 8, NY = 4, now = () => performance.now() / 1000;
   const night = () => { try { const s = LIFE1219.shi(); return s === '戌' || s === '子'; } catch (e) { return false; } };
   const here = () => typeof world !== 'undefined' && world && world.mapName === ID;
   const OPT = window.R1250OPT = Object.assign({ bmp: 1, leaf: 1, seg: 0, sweep: 1, lit: 1, petal: 1, plant: 1, front: 1 }, window.R1250OPT || {}), IW = im => im.naturalWidth || im.width, IH = im => im.naturalHeight || im.height;
@@ -45,7 +45,7 @@
   function wake() { if (live) return; live = true; since = now(); A = load('plants.webp'); RU = load('rune.webp'); }
   const front = n => { const k = n ? 'N' : 'D'; return F[k] || (F[k] = load('front' + k + '.webp')); };
   // 夜色逐点乘上去（直接用画布的「正片叠底」会让半透明的叶边浮出一圈灰雾）。一次做几条，换时辰时不顿；进图时在载入画面后面一口气做完
-  let next = null, band = null; const BH = 192, NT = [.335, .425, .625];
+  let next = null, band = null; const BH = 192, NT = [.278, .356, .58];
   const free = q => { if (!q) return; if (q.nc) q.nc.width = q.nc.height = 0; if (q.leaf) q.leaf.width = q.leaf.height = 0; };
   function build(n) {
     if (!got(A)) return; if (sheet && sheet.n === n) { if (next) { free(next); next = null; } return; }

@@ -8,7 +8,7 @@
 (() => {
   'use strict';
   if (window.R986 || new URLSearchParams(location.search).has('r986off') || typeof TMAPS === 'undefined' || !TMAPS.tj_life_court || typeof drawBaked !== 'function') return;
-  const ID = 'tj_life_court', V = '?v=1', IM = {};
+  const ID = 'tj_life_court', V = '?v=2', IM = {};
   const img = k => { let o = IM[k]; if (!o) { o = IM[k] = { ok: false, im: new Image() }; o.im.onload = () => { o.ok = true; }; o.im.src = 'r986/' + k + '.webp' + V; } return o.ok ? o.im : null; };
   const night = () => { try { const s = LIFE1219.shi(); return s === '戌' || s === '子'; } catch (e) { return false; } };
   const R = window.R986 = {};
