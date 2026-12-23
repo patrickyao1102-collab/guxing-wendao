@@ -7,7 +7,7 @@
 (function () {
   if (typeof tileMobs !== 'function' || typeof addTrigger !== 'function') return;
   const F = () => (S.flags || {});
-  const need = () => typeof world !== 'undefined' && world.mapName === 'tj_houshan' && F().hs_explored && !F().hs_chest && !F().ch1_free && !F().ch2_roam && !F().ch1_after && !F().ch2_seal_open;
+  const need = () => typeof world !== 'undefined' && world.mapName === 'tj_houshan' && F().hs_explored && !F().op1267 /* 作者 12-23 18:25：打过青龙的新开场，寒星剑可拿可不拿，不再强带、不再拦路 */ && !F().hs_chest && !F().ch1_free && !F().ch2_roam && !F().ch1_after && !F().ch2_seal_open;
   window.HANXING_GUIDE = { need };
 
   // 1) 没拿剑：收起兽火、不刷新

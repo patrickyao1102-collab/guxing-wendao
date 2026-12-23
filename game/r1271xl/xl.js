@@ -129,5 +129,5 @@
     const wait = async (ok, ms) => { const t0 = performance.now(); while (!ok() && performance.now() - t0 < ms) await new Promise(r => setTimeout(r, 100)); return ok(); }, T = [['狼妖', 'm_wolf', 200], ['山魈', 'm_monkey', 230], ['树妖精', 'm_tree', 210], ['狼妖', 'm_wolf', 200], ['树妖精', 'm_tree', 210]];
     if (!battle) { try { dialog = null; world.locked = false; } catch (e) {} if (!S.hero.skills.includes('xingluo2')) S.hero.skills.push('xingluo2'); startBattle({ title: '星落试招', bg, solo: true, cannotLose: true, exp: 0, gold: 0, enemies: T.slice(0, Math.max(1, Math.min(5, n))).map(([name, key, h]) => ({ name, key, hp: 9e6, maxhp: 9e6, atk: 1, def: 4, spd: 5, h, color: '#5a6a7a' })) }); }
     load(4, k); if (!await wait(() => battle && battle.state === 'menu' && !battle.P.ally && !battle.__warm && full(k), 90000)) return '没等到出手（图 ' + got + '/' + all(k).length + '）'; battle.P.mp = Math.max(battle.P.mp, 60); if (k === 'ws') battle.cfg.xlLend = true; doHeroAction(k === 'ws' ? 'xl_wushang' : 'xingluo2'); return '放了'; }
-  window.R1271XL = { test, load, full, get op() { return OP; }, get M() { return M; }, planXL, planWS, BMP };
+  window.R1271XL = { run, open, has: () => has(IMGS), shut, IMGS, test, load, full, get op() { return OP; }, get M() { return M; }, planXL, planWS, BMP };
 })();

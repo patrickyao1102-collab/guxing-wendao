@@ -34,7 +34,10 @@
   collect();
   const elOf = (id, b) => WX5.GEAR[id] || (ITEM_DB[id] || {}).wx || WX5.GEAR[b] || (ITEM_DB[b] || {}).wx;
   const plain = (id, b) => T3[b] ? (EL[elOf(id, b)] || '') + T3[b] : T12[b] || RAW[b];
-  function nameFor(id, b, g) { return g <= 1 ? plain(id, b) : g <= 4 ? RAW[b] : (ITEM_DB[b].dang > 1 && PRE[elOf(id, b)] ? PRE[elOf(id, b)] + '·' : '') + RAW[b]; }
+  // 作者 12-24 10:15：「练气境里，青帝、双鱼佩、后土这种大名字不应该出现，太厉害了。」
+  // → 人还在练气境（练气一重到练气圆满，1～10 级）时，凝丹、引魂档的装备不管什么颜色都叫朴素名；一到凝丹境，名字自己变回来。
+  const LIANQI = 10, early = () => { try { return !(S.hero && S.hero.lv > LIANQI); } catch (e) { return true; } };
+  function nameFor(id, b, g) { return g <= 1 || (ITEM_DB[b].dang > 1 && early()) ? plain(id, b) : g <= 4 ? RAW[b] : (ITEM_DB[b].dang > 1 && PRE[elOf(id, b)] ? PRE[elOf(id, b)] + '·' : '') + RAW[b]; }
   // 显示名 = 前面的标记（【合成专用】之类）+ 按品质的名字 + 后面的 +N
   function dress(id, raw) { const b = GEAR6.baseOf(id); if (!RAW[b]) return raw; raw = String(raw || '');
     const tail = (raw.match(/ \+\d+$/) || [''])[0]; let core = raw.slice(0, raw.length - tail.length), head = ''; const m = core.match(/^(【[^】]*】)/); if (m) { head = m[1]; core = core.slice(head.length); }

@@ -12,7 +12,7 @@
   const P = (x, y) => [x / 64 - .5, y / 64 - .8];
   const load = (k, s) => { if (IMG[k]) return; const im = new Image(); im.onload = () => { try { IMG[k] = im; } catch (e) {} }; im.src = s; };
   const STATE = { hatch: () => !!F().ml_hatch, secret_wall: () => st().s === 3 || N() >= 17, gate2: () => st().s === 1 };   // gate2：提审苏绫，中间那间牢门开着
-  const mk = rid => { const R = D[rid]; load('r297g_' + rid, 'r297/' + rid + '_g.webp');
+  const mk = rid => { const R = D[rid]; load('r297g_' + rid, 'r297/' + rid + '_g.webp?v=2');
     const objs = R.objs.map((o, i) => { load('r297_' + o.f, 'r297/s/' + o.f + '.webp'); if (o.alt) load('r297_' + o.alt, 'r297/s/' + o.alt + '.webp');
       const ob = { id: o.id || o.f, uid: 'r297' + rid + i, img: 'r297_' + o.f, x: o.x, y: o.y, w: o.w, h: o.h, sy: o.sy, flip: false, noBlock: true, noPre: true };
       if (o.alt && STATE[o.id]) Object.defineProperty(ob, 'img', { enumerable: true, get: () => 'r297_' + (STATE[o.id]() ? o.alt : o.f), set: () => {} });

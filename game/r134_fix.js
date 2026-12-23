@@ -213,7 +213,7 @@
 
   // ---- 第 5 条：去拿剑时指引太弱 → 宝箱上方金色光柱 + 跳动箭头 + 主角身边的方向箭头 ----
   const findActor = nm => (world.actors || []).find(a => a.npc && a.npc.name === nm);
-  const swordNeed = () => { const f = F(); return world.mapName === 'tj_houshan' && f.hs_explored && !f.hs_chest; };
+  const swordNeed = () => { const f = F(); return world.mapName === 'tj_houshan' && f.hs_explored && !f.hs_chest && !f.op1267; };
   function beacon(a, now, label, col = [255, 214, 120]) {
     const x = a.x, y = a.y, rgba = al => `rgba(${col[0]},${col[1]},${col[2]},${al})`;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';

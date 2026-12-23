@@ -388,7 +388,7 @@ for(const e of map.exits){
 }
 state.westTrigger=westTrigger
 function westTrigger(){
- if(!state.storyWest()||!S.flags.hs_chest||world.triggers.some(t=>t.r768west))return
+ if(!state.storyWest()||!(S.flags.hs_chest||S.flags.op1267)||world.triggers.some(t=>t.r768west))return
  const [x,y]=pos['西']
  addTrigger(x,y,61,async()=>{
   if(!state.storyWest())return
