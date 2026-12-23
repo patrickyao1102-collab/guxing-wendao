@@ -1,0 +1,39 @@
+// 只在试看分支里用的自动玩家：真按画布，读完字再点，手指点下去的地方画一圈涟漪。不进正式包
+(() => {
+  const L = window.__L = [], log = (...a) => { L.push(a.join(' ')); }, nap = ms => new Promise(r => setTimeout(r, ms)), now = () => performance.now();
+  const cv = document.querySelector('canvas'); let dot = null;
+  S.overlay.push({ draw() { if (!dot) return; const k = (now() - dot.t) / 420; if (k > 1) { dot = null; return; } ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4 * (1 - k) + 1; ctx.shadowColor = '#000'; ctx.shadowBlur = 6; ctx.beginPath(); ctx.arc(dot.x, dot.y, 10 + 26 * k, 0, 7); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(dot.x, dot.y, 9, 0, 7); ctx.fill(); ctx.restore(); } });
+  function tap(x, y) { dot = { x, y, t: now() }; const o0 = S.overlay, d = o0.find(o => /dot\.t/.test(String(o.draw))); if (d && o0[o0.length - 1] !== d) { o0.splice(o0.indexOf(d), 1); o0.push(d); }
+    const r = cv.getBoundingClientRect(), o = { bubbles: true, cancelable: true, clientX: r.left + x / W * r.width, clientY: r.top + y / H * r.height, pointerId: 1, isPrimary: true, button: 0 };
+    cv.dispatchEvent(new PointerEvent('pointerdown', o)); cv.dispatchEvent(new MouseEvent('mousedown', o)); setTimeout(() => { cv.dispatchEvent(new PointerEvent('pointerup', o)); cv.dispatchEvent(new MouseEvent('mouseup', o)); cv.dispatchEvent(new MouseEvent('click', o)); }, 60); }
+  const A = window.AT = { tap, log, pick: {}, speed: 1, run: false, spot: null };
+  { const r = SPOT.run; SPOT.run = function (s) { A.spot = s; return r.apply(this, arguments); }; }
+  const sR = () => { if (!SPOT.active() || !A.spot) return null; const s = A.spot.find(s => { try { return !s.done(); } catch (e) { return true; } }); let r = null; try { r = s && s.rect && s.rect(); } catch (e) {} return s && r ? [s.title, r] : null; };
+  const hintR = () => { try { if (!R394.isOpen()) return null; const h = R858.hint(); if (!h) return ['', null]; let r = h.r && h.r[0]; if (r && !Array.isArray(r)) r = [r.x, r.y, r.w, r.h]; if (!r && /左边点一件/.test(h.t)) { const c = R394.K.gcR(0); r = [c.x, c.y, c.w, c.h]; } return [h.t, r]; } catch (e) { return null; } };
+  const mid = r => [r[0] + r[2] / 2, r[1] + r[3] / 2], voice = () => { try { return !!(window.KFVO && KFVO.cur) || !!(window.FBVO && FBVO.cur); } catch (e) { return false; } };
+  A.shots = []; A.shoot = false; const sc = document.createElement('canvas'); sc.width = 640; sc.height = 360; A.snap = n => { sc.getContext('2d').drawImage(cv, 0, 0, 640, 360); A.shots.push([n, sc.toDataURL('image/jpeg', .72).slice(23)]); };
+  let key = '', t0 = 0; const fresh = k => { if (k !== key) { key = k; t0 = now(); if (A.shoot) setTimeout(() => A.snap(k.slice(0, 24)), 700); return true; } return false; }, age = () => (now() - t0) * A.speed;
+  // 一拍一拍看现在该干嘛；返回 true = 有事在做
+  A.step = () => {
+    const T = typeof dialog !== 'undefined' && dialog, C = typeof choice !== 'undefined' && choice, P = typeof sysPanel !== 'undefined' && sysPanel;
+    if (T) { const s = String(T.text); if (fresh('d' + s)) log('话', T.who || '旁白', s); if (T.shown >= [...s].length && age() > Math.max(1500, s.length * 105) && !voice()) { tap(640, 610); key += '·'; t0 = now(); } return true; }
+    if (C) { const t = String(C.title); if (fresh('c' + t)) log('选', t, C.options.map(o => o.text || o.label || o).join('／')); if (age() > 2300) { let i = 0; for (const k in A.pick) if (t.includes(k)) i = A.pick[k]; const r = choiceRects()[i]; tap(r.x + r.w / 2, r.y + r.h / 2); key += '·'; t0 = now(); } return true; }
+    if ((window.ITEMGET_ACTIVE && ITEMGET_ACTIVE()) || P) { if (fresh('i' + (P ? P.title : ''))) log('框', P ? P.title : ''); if (age() > 2600) { tap(640, 660); key += '·'; t0 = now() - 1400; } return true; }
+    if (window.GIFTBOX && GIFTBOX.isOpen()) { const r = GIFTBOX.okR(); if (fresh('g' + !!r)) log('礼包', r ? '落齐' : '打开中'); if (r && age() > 2600) { tap(r.x + r.w / 2, r.y + r.h / 2); key += '·'; t0 = now(); } return true; }
+    const p = window.R1252K ? R1252K.pts() : []; if (p.length) { if (fresh('p')) log('点', p.length, '处'); if (age() > (A.ptMs || 1000)) { tap(...p[0]); t0 = now(); } return true; }
+    const s = sR(); if (s) { if (fresh('s' + s[0])) log('指', s[0], s[1].map(Math.round).join()); if (age() > 1300) { tap(...mid(s[1])); t0 = now(); } return true; }
+    const h = hintR(); if (h) { if (fresh('h' + h[0])) log('炉', h[0]); if (h[1] && age() > 1150) { tap(...mid(h[1])); t0 = now(); } else if (!h[1] && S.flags.r858.ref5 && age() > 9500) { const c = R394.K.CLOSE; tap(c.x + c.w / 2, c.y + c.h / 2); t0 = now(); } return true; }
+    return !!(world.locked || S.fade > .05 || (window.LOADING_SHOWN && LOADING_SHOWN() > 0) || (window.R1252K && R1252K.busy) || (window.R943S && R943S.on()) || (window.SPOT && SPOT.active()) || (window.GIFTBOX && GIFTBOX.guiding()));
+  };
+  A.play = async (idle = 1600, max = 330000) => { A.run = true; const b = now(); let q = now(); while (A.run && now() - b < max) { let on = false; try { on = A.step(); } catch (e) { log('错', e.message); } if (on) q = now(); else if (now() - q > idle) break; await nap(80); } A.run = false; log('停'); };
+  A.go = async (m, x, y, f = 'up') => { world.locked = false; tileSetMap(m, x / 64 - .5, y / 64 - .8, f); S.scene = drawMap; S.hud = true; for (let i = 0; i < 200; i++) { await nap(150); if (world.mapName === m && !(window.LOADING_SHOWN && LOADING_SHOWN() > 0) && !(window.MAP_LOADING && MAP_LOADING())) break; } world.player.x = x; world.player.y = y; world.cam = null; for (const F of world.followers || []) { F.x = x - 40; F.y = y + 30; } await nap(700); };
+  // 把录像和小图装成一个文件下载（在 promo 页里调）
+  A.quest = (st, b) => { const F = S.flags; F.c9 = 1; F.wx_tip = 1; F.r943 = F.r943 || {}; F.sq = F.sq || {}; if (st) { F.r1252k = 1; F.sq.r943_theft = { s: 1, n: 0 }; F.r943.r943_theft = st; if (b != null) F.r1252k_b = b; } };
+  A.keep = async () => { const c = await caches.open('claude_rec'); await c.put('/rec/kfshots', new Response(JSON.stringify(A.shots))); return A.shots.length; };
+  // 录像走一块 1600×900 的小画布：原画布 2400×1350 直接压，翻到问道录、剑炉那几页只剩十来帧
+  A.rec = name => { const m = document.createElement('canvas'); m.width = 1600; m.height = 900; const x = m.getContext('2d', { alpha: false, desynchronized: true }); let on = true, last = 0; const f = t => { if (!on) return; requestAnimationFrame(f); if (t - last < 30) return; last = t; x.drawImage(cv, 0, 0, 1600, 900); }; requestAnimationFrame(f);
+    const st = new MediaStream([m.captureStream(30).getVideoTracks()[0], __RD.stream.getAudioTracks()[0]]), R = new MediaRecorder(st, { mimeType: 'video/webm;codecs=vp8,opus', videoBitsPerSecond: 12e6, audioBitsPerSecond: 128e3 }); R.ch = []; R.ondataavailable = e => e.data.size && R.ch.push(e.data); R.start(1000); R.name = name; window.__R0 = R; const s0 = R.stop.bind(R); R.stop = () => { on = false; s0(); }; };
+  A.npc = n => (world.actors || []).find(a => a.npc && a.npc.name === n && !a.hidden);
+  A.talk = async n => { const a = A.npc(n); if (!a) { log('没找到', n); return; } let k = .45; for (const f of [.45, .6, .75, .3, .15, .05]) { const h = pickInteract(a.x, a.y - (a.h || 108) * f); if (h && h.a === a) { k = f; break; } } for (let i = 0; i < 30 && !world.cam; i++) await nap(100); const c = world.cam || { x: 0, y: 0 }, z = VZ(); tap((a.x - c.x) * z, (a.y - (a.h || 108) * k - c.y) * z); await nap(900); };
+  A.load = async f => { const t = await (await fetch('r1252test/' + f + '.json')).text(), g = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return k === 'gx_save_auto' ? t : g.call(this, k); }; try { loadGame('auto'); } finally { setTimeout(() => { Storage.prototype.getItem = g; }, 1500); } for (let i = 0; i < 200; i++) { await nap(150); if (S.started && world.player && !(window.LOADING_SHOWN && LOADING_SHOWN() > 0)) break; } await nap(1200); return world.mapName; };
+})();
