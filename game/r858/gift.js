@@ -14,6 +14,9 @@
 //   · 超级轮回石只给一颗；教学改成拿新剑「余烬未冷」+ 三把旧剑练合成：先勾「使用超级轮回石」→ 合成 → 是 → 第一次轮回（保证不满）
 //     → 「再轮一次」（保证五属三孔满值）→ 满意（保留新）。开炉前弹「是否合成？」，点「不合」就跳过这一步，不强制。
 //   · 礼包：补「金」属性打造材料；新宝石第一批多给；3 颗五级经验宝石；3 把经验剑（每把五条经验 +20%，三人各带一把刷怪）。
+// R1252（作者 12-23：别一次塞三十一样）：铸剑师只递过来一只「新手大礼包」（GIFTBOX，画法在 r1252gift/giftbox.js），
+//   在乾坤袋里点开、一件件落进托盘、「全部收下」才发东西；清单和数量还是原来五份 + 炉边的料，一样不多一样不少。
+//   st.g[键] 记每一份领没领：老档领过的不再给，老档领到一半断掉的，礼包里只装剩下的。礼包没开不挡主线（可以照常回屋歇息）。
 // 台词由 Gemini 写（12-19 稿见 _claude_tmp/智能体_1219/仙衣铸剑师/新台词.md），配音 r858/vo/<键>.mp3（小云雀）。界面上的操作提示是界面文字。
 (()=>{
 'use strict';
@@ -39,24 +42,24 @@ const TAG='合成专用·',NOTE='宗主托铸剑师转交，只能合进流云�
 // ---------- 台词（12-19 Gemini 稿；back / pre 是 12-18 Gemini 稿）----------
 const LINES={
   x01:['星旋','你爹留的仙衣虽是至宝，灵力却还没全醒，穿身上可白瞎了！快听本神仙的，赶紧去云海大亭的剑炉，找铸剑师替你炼一炼！'],
-  z1:[SMITH,'宗主早交代过老夫了，这三件衣甲你先收着，穿不得，只管拿去合进流云仙衣里当料子。'],
-  z2:[SMITH,'超级轮回石合成前先勾上，不满意能重来两次，新旧由你自己挑。'],   // 台词待 Gemini 定稿
-  z3:[SMITH,'宝石得装备有孔才能嵌，里头三颗金色经验宝石，外头极难得。'],   // 台词待 Gemini 定稿
-  z4:[SMITH,'这是强化用的灵材，另添了几样金行打造料，少宗主一并收好。'],   // 台词待 Gemini 定稿
-  z5:[SMITH,'一新三旧用来练合成，另三把带着斩妖兽，修为涨得比旁人快。'],   // 台词待 Gemini 定稿
-  z6:[SMITH,'宗主还留了五千灵石，让少宗主揣在身上，下山路上好做盘缠。'],
-  z7:[SMITH,'东西齐活了，少宗主先拿这把新剑试一次合成，老夫在一旁看着。'],   // 台词待 Gemini 定稿
+  // R1252 新手大礼包（Gemini 12-23 12:36 定稿，待配音）
+  zb1:[SMITH,'少宗主头一回来开炉？来，这包「新手大礼包」送你，里头都是现成的锻剑料。'],
+  zb2:['叶孤星','还有这等好事？那我不客气了，这就直接开炉？'],
+  zb3:[SMITH,'急什么！包还系着呢，先在行囊里把它拆开，再回来找我开炉。'],
+  zb4:['叶孤星','好嘞，我这就去行囊里拆开，马上回来！'],
+  zr:[SMITH,'我说少宗主，行囊里的「新手大礼包」还没拆呢，拆出料来咱们再开炉！'],
+  zk:[SMITH,'嗯，料都齐活了！站稳了少宗主，这就给你拉风箱开炉！'],
   zc:[SMITH,'哼，还差了一口气，灵纹没透，再来一回。'],
   zd:[SMITH,'嗯，这回像点样子了，灵脉也顺了不少。'],
   ze:[SMITH,'去试试强化吧，头一回，老夫替你稳住火候，别手抖。'],
   zf:[SMITH,'正事办完了，剩下的镶嵌、强化、星纹，少宗主自己摸索去，老夫可不伺候了。'],
   t07:[SMITH,'且慢，这一颗轮回石、一颗超级轮回石是老夫私下添的，权当少宗主下山的彩头，拿好。'],
   x02:['星旋','喂，星辰点攒够啦！快打开玉佩去星辰宝库换点好东西，本神仙可等不及瞧热闹了！'],
-  back:[SMITH,'少宗主往哪儿溜？新剑还没试着合成呢，莫糟蹋宗主一番苦心！'],   // 台词待 Gemini 定稿
+  back:[SMITH,'少宗主往哪儿溜？新剑还没试着合成呢！'],
   pre:[SMITH,'炉子还没生火呢，不开炉。少宗主先把仙衣取回来再说吧。']
 };
 // ---------- 配音：r858/vo/<键>.mp3。静音 / 关配音（r227_vo_off）时不放；这句话讲完就停 ----------
-const VO=new Set(['z1','zc','zd','ze','zf','t07','x02']);   // R1220：z2/z3/z4/z5/z7 台词改了，旧配音不再放（待 Gemini 定稿后重配）
+const VO=new Set(['zb1','zb2','zb3','zb4','zr','zk','zc','zd','ze','zf','t07','x02']);   // R1220：z2/z3/z4/z5/z7 台词改了，旧配音不再放（待 Gemini 定稿后重配）
 let voA=null;
 const voOff=()=>{try{return document.hidden||typeof AUD==='undefined'||AUD.muted||!AUD.mode||localStorage.getItem('r227_vo_off')==='1';}catch(e){return true;}};
 function voStop(){const a=voA;voA=null;if(a)try{a.pause();a.removeAttribute('src');a.load();}catch(e){}}
@@ -110,17 +113,26 @@ function newSub(){const id=G.newInst(SUB_BASE,SUB_KEYS.map(cap),3,null,ITEM_DB[S
 function newSword(){const id=G.newInst(SWORD_BASE,SWORD_KEYS.map(k=>rollIn(k,k==='atkP'?2:0)),3,null,ITEM_DB[SWORD_BASE].wx);give(id,1);return id;}
 function newFodder([keys,lv]){const id=G.newInst(FODDER_BASE,keys.map(k=>rollIn(k)),0,null,ITEM_DB[FODDER_BASE].wx);give(id,1);if(lv)CR.setRefine(id,lv);return id;}
 function robeInit(){try{window.R1220JL&&R1220JL.robeFix();}catch(e){}}   // R1220：流云仙衣起手完美（五属三孔满值），见 r1220jl/jl.js
-// 每一样各记一笔：读档时领了一半的，从没领的那样接着给
 function newJySword(){const id=G.newInst(JY_SWORD,[0,1,2,3,4].map(()=>'jy:20'),0,null,ITEM_DB[JY_SWORD].wx);give(id,1);return id;}
-const HAND=[
-  ['sup','z2',()=>{give(G.FUSE.SUPER,1);return [[card(G.FUSE.SUPER,1,'合成前勾上「使用超级轮回石」：一颗能轮两次，每次新旧对比自己挑。')],TITLE];}],
-  ['gems','z3',()=>{for(const [id,n] of GEMS)if(ITEM_DB[id])give(id,n);give(JY_GEM[0],JY_GEM[1]);
-    return [GEMS.filter(([id])=>ITEM_DB[id]).map(([id,n])=>card(id,n)).concat([card(JY_GEM[0],JY_GEM[1],'经验加成 +20%，只镶兵器。铸剑师之后极难再得。')]),TITLE+' · 宝石'];}],
-  ['mat','z4',()=>{give(QUENCH,30);give(SAND,16);for(const [id,n] of JIN_MATS)if(ITEM_DB[id])addItem(id,n);
-    return [[card(QUENCH,30),card(SAND,16)].concat(JIN_MATS.filter(([id])=>ITEM_DB[id]).map(([id,n])=>card(id,n,'金行打造料'))),TITLE+' · 强化与打造材料'];}],
-  ['sword','z5',()=>{const sw=newSword();ST().sword=sw;const fod=FODDER.map(newFodder);ST().fodder=fod;const jy=[0,1,2].map(newJySword);ST().jysw=jy;
-    return [[card(sw,1,'三条属性 · 三个空孔　教学用它练合成')].concat(fod.map(id=>card(id,1,'可作那把新剑的合成副装备'))).concat(jy.map(id=>card(id,1,'五条「经验加成 +20%」，单把 +100%。三人各带一把刷怪，修为长得快'))),TITLE+' · 剑'];}],
-  ['gold','z6',()=>{H().gold=(H().gold||0)+GOLD;return [[{icon:'gold',name:'灵石',count:'×'+GOLD,desc:'宗主留下的。买宝石、丹药、秘籍和兵器都用得上。'}],TITLE];}]];
+// 五份 + 炉边的料：[键, 这一份里的东西]。make = 现打一把（带属性的剑每把各是各的）
+const BOX='gb_newbie',SWN='赤铜剑';
+const PACK=()=>[
+  ['sword',[{id:SWORD_BASE,n:1,f:'blue',make:()=>{ST().sword=newSword();ST().fodder=[];}},
+    {id:FODDER_BASE,n:1,name:SWN+' +3',f:'green',make:()=>{ST().fodder.push(newFodder(FODDER[0]));}},
+    {id:FODDER_BASE,n:2,f:'green',make:()=>{ST().fodder.push(newFodder(FODDER[1]),newFodder(FODDER[2]));}},
+    {id:JY_SWORD,n:3,name:SWN+'（经验）',f:'blue',make:()=>{ST().jysw=[0,1,2].map(newJySword);}}]],
+  ['sup',[{id:G.FUSE.SUPER,n:1,make:r=>give(r.id,1)}]],
+  ['gems',[[JY_GEM[0],JY_GEM[1]],...GEMS].filter(([id])=>ITEM_DB[id]).map(([id,n])=>({id,n,make:r=>give(r.id,r.n)}))],
+  ['mat',[{id:QUENCH,n:30,make:r=>give(r.id,r.n)},{id:SAND,n:16,make:r=>give(r.id,r.n)}].concat(JIN_MATS.filter(([id])=>ITEM_DB[id]).map(([id,n])=>({id,n})))],
+  ['kit',[{id:window.R835?.stone||'f_attr835',n:2,make:()=>{window.R835?.giveStone('atkP:6',1);window.R835?.giveStone('atkP:6',1);}},{id:FIRE(),n:6,make:r=>give(r.id,r.n)}]],
+  ['gold',[{id:'gold',n:GOLD}]]];
+const got=k=>k==='kit'?!!ST().kit:!!ST().g?.[k];
+const left=()=>{migrate();return PACK().filter(([k])=>!got(k));};
+const hasBox=()=>!!window.GIFTBOX&&GIFTBOX.has(BOX);
+const defBox=()=>{if(!window.GIFTBOX||GIFTBOX.BOX[BOX])return;GIFTBOX.define(BOX,{name:'新手大礼包',from:'铸剑师',desc:'开炉要用的剑、宝石、强化和打造的料，还有五千灵石，都在里头。点「打开」一次拿齐。',icon:'r1252gift/icon.webp',
+  art:{closed:'r1252gift/box_closed.webp',open:'r1252gift/box_open.webp',frames:['r1252gift/box_lid.webp',12,480,400],glow:['r1252gift/box_glow.webp',16,8]},
+  items:()=>left().flatMap(([,L])=>L),onClaim:()=>{const st=ST();for(const [k] of left())if(k!=='kit')st.g[k]=1;st.kit=1;st.gift=1;}});};
+defBox();setTimeout(defBox,0);
 function migrate(){const st=ST();if(st.g)return;
   st.g={};
   if(!st.gift)return;
@@ -129,10 +141,6 @@ function migrate(){const st=ST();if(st.g)return;
   if(st.fused&&G.linesOf(ROBE).length>=5&&G.socksOf(ROBE)>=3)st.redo1=st.redo2=1;
   if(st.done){st.redo1=st.redo2=1;st.t07=1;}
 }
-const allGiven=()=>{migrate();const g=ST().g;return HAND.every(([k])=>g[k]);};
-async function handOver(){const st=ST();migrate();robeInit();
-  for(const [k,l,fn] of HAND){if(st.g[k])continue;await line(l);const [cards,title]=fn();st.g[k]=1;await ig(cards,title);}
-  st.gift=1;}
 // 取得仙衣那晚：星旋把人引去剑炉（原先这里是父亲赠礼，作者 12-19：叶擎苍那时不在场）
 {const o=window.CH2_ROBE_NIGHT;if(typeof o==='function')window.CH2_ROBE_NIGHT=async function(){
   if(ST().t07||ST().done)return o.apply(this,arguments);
@@ -141,10 +149,11 @@ async function handOver(){const st=ST();migrate();robeInit();
   S.quest=QUEST;try{toast('点任务栏可以自动寻路去剑炉',2600);}catch(e){}};}
 const night=()=>{const f=F();return !!f.ch2_night&&!f.ch2_roam&&!f.ch2_hall;};
 const smithDue=()=>!!F().ch2_liuyun&&!ST().t07&&!ST().done;
+const mustGo=()=>smithDue()&&!ST().box;   // 礼包已经到手就不再拦着回屋歇息
 function backToNight(){if(night()){S.quest='今夜：回青竹小院歇息';try{toast('从南边白玉石阶下山，回青竹小院',2400);}catch(e){}}else if(S.quest===QUEST)S.quest='';}
 // 没去剑炉就回屋睡：先不睡，提醒去剑炉
 {const o=window.CH2_DAWN;if(typeof o==='function')window.CH2_DAWN=async function(){
-  if(night()&&smithDue()){S.quest=QUEST;try{toast('仙衣的灵脉还没醒全——先去云海大亭剑炉找铸剑师',2800);}catch(e){}return;}
+  if(night()&&mustGo()){S.quest=QUEST;try{toast('仙衣的灵脉还没醒全——先去云海大亭剑炉找铸剑师',2800);}catch(e){}return;}
   return o.apply(this,arguments);};}
 try{const R=window.QUEST_ROUTE;if(R&&Array.isArray(R.RULES))R.RULES.unshift([/剑炉找铸剑师/,()=>({map:MAP,pick:SMITH})]);}catch(e){}
 
@@ -318,20 +327,18 @@ const closedP=()=>new Promise(res=>{const iv=setInterval(()=>{if(!UI.open){clear
 async function intro(){const f=F();
   if(!f.forge_met){f.forge_met=1;await say(SMITH,'宗主家的公子？手伸出来。……茧子是有的，剑没白练。');await say(SMITH,'广场上人来人往，静不下心。往后我就在这后庭潭边待着，炉子在亭子那头。');}}
 async function teach(){
-  const st=ST(),h=H();if(BUSY)return;BUSY=true;const l0=world.locked;world.locked=true;
+  const st=ST(),h=H();if(BUSY)return;let then=null;BUSY=true;const l0=world.locked;world.locked=true;
   try{
-    await intro();
-    const fresh=!allGiven();
-    if(fresh)await handOver();
-    migrate();
-    if(!st.kit){st.kit=1;
-      window.R835?.giveStone('atkP:6',1);window.R835?.giveStone('atkP:6',1);give(FIRE(),6);
-      await ig([card(window.R835?.stone||'f_attr835',2,'攻击 +6% 两颗'),card(FIRE(),6)],SMITH+' · 炉边的料');}   // 12-19：打造 / 强化 / 进阶 / 合成不收灵石，不再补炭火钱
+    await intro();robeInit();defBox();
+    if(left().length){   // 礼包还没拆：没有就递一只，有就催一句，然后手指带着去乾坤袋里拆
+      if(!hasBox()){await line('zb1');GIFTBOX.grant(BOX);st.box=1;await ig([card(BOX,1)],'铸剑师送的');for(const k of ['zb2','zb3','zb4'])await line(k);}else await line('zr');
+      then=unpack;return;}
+    const fresh=!st.saw7;st.saw7=1;
     // 读档时停在合成与第二次轮回之间（这一炉的结果已经不在了）→ 兜底：仙衣补成五属三孔满值
     if(st.fused&&!st.redo2&&!h.choice835){st.redo1=st.redo2=1;}   // R1220：读档时这一炉的结果已不在，教学直接算过
     for(const id of subsLeft())G.eat(id);   // R1220：老档里没用上的「合成专用」衣甲收回（仙衣已起手完美）
     if(!st.fused&&(!st.sword||!(H().bag?.[st.sword]>0)||(st.fodder||[]).filter(id=>H().bag?.[id]>0).length<3)){st.fused=st.redo1=st.redo2=1;st.skipFuse=1;}   // 剑不全（异常 / 老档）：跳过合成教学
-    if(!st.fused)await line(fresh?'z7':'back');
+    if(!st.fused)await line(fresh?'zk':'back');
     COACH.on=true;COACH.ref=!!st.redo2&&!st.ref5;COACH.say='';
     const p=R394.open(0,SMITH);UI.tab=T_FUSE;   // r467 把 R394.open 的老页号往后挪了一位：先按 0 开，再切到「合成」
     if(COACH.ref)setTimeout(()=>sayIn('ze'),600);
@@ -343,8 +350,19 @@ async function teach(){
       backToNight();}
     if(st.fused&&st.redo2)st.done=1;
   }catch(e){console.warn('R858 teach',e);}
-  finally{COACH.on=false;world.locked=false;BUSY=false;}
+  finally{COACH.on=false;world.locked=false;BUSY=false;if(then)setTimeout(then,60);}
 }
+// 手指带路：问道录 → 乾坤袋 → 点礼包 → 打开 → 全部收下 → 回到铸剑师跟前开炉。每一步都能跳过；没拆完就走开的，礼包留着，下次找铸剑师接着来
+async function unpack(){
+  if(!hasBox())return;const r=await GIFTBOX.guide(BOX);
+  try{if(S.menu)closeMenu();}catch(e){}
+  if(r!=='claimed'||left().length||world.mapName!==MAP||BUSY)return;
+  const sm=()=>(world.actors||[]).find(a=>a.npc&&a.npc.forge&&!a.hidden);
+  const R=()=>{const a=sm(),c=world.cam;if(!a||!c||S.menu)return null;const z=VZ(),h=(a.h||108)*z,x=(a.x-c.x)*z,y=(a.y-c.y)*z;return x<40||x>1240||y<80||y>700?null:[x-42,y-h,84,h+8];};
+  if(R())await SPOT.run([{title:'回到剑炉',text:'点铸剑师，拿新剑开第一炉。',rect:R,done:()=>BUSY||!!dialog||R394.isOpen()}]);
+  if(!BUSY&&!R394.isOpen())await teach();}
+// 拿了礼包又走开的：任务栏不再赖在「去找铸剑师」上，主线照常
+setInterval(()=>{try{if(ST().box&&S.quest===QUEST&&world.mapName!==MAP&&!BUSY)backToNight();}catch(e){}},900);
 if(typeof doInteract==='function')doInteract=(orig=>async function(hit){
   try{if(hit&&hit.type==='npc'&&hit.a?.npc?.forge){
     if(pending()||smithDue()){const p=world.player,a=hit.a;if(p){p.moving=false;world.path=null;try{p.face=faceOf(a.x-p.x,a.y-p.y);}catch(e){}}
@@ -402,5 +420,5 @@ if(typeof drawActorT==='function')drawActorT=(orig=>function(a,now){
   if(k===1)return orig.apply(this,arguments);
   ctx.save();ctx.translate(a.x,a.y);ctx.scale(k,k);ctx.translate(-a.x,-a.y);
   try{return orig.apply(this,arguments);}finally{ctx.restore();}})(drawActorT);
-window.R858=Object.assign(window.R858||{},{teach,handOver,pending,forgeOpen,ST,LINES,COACH,locked,NOTE,XH_LINES,SUB_KEYS,ROBE_START,FODDER,xhInit,hint,smithDue,VO});
+window.R858=Object.assign(window.R858||{},{BOX,PACK,left,unpack,teach,pending,forgeOpen,ST,LINES,COACH,locked,NOTE,XH_LINES,SUB_KEYS,ROBE_START,FODDER,xhInit,hint,smithDue,VO});
 })();

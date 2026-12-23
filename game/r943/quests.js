@@ -10,7 +10,7 @@
   const sq = id => ((F().sq = F().sq || {})[id] = F().sq[id] || { s: 0, n: 0 });
   const step = (id, v) => { const L = F().r943 = F().r943 || {}; if (v !== undefined) L[id] = v; return L[id] || 0; };
   const late = () => (F().c9 || 0) >= 1 && !open(), openL = () => open() || late();   // 12-23：偷菜贼、无名剑下山前没做的，第九章回宗门还能接，台词换成回来以后的
-  const met = () => step('r943_moon') > 0 || step('r943_theft') > 0;   // 已经在别的支线里认识温念
+  const met = () => step('r943_moon') > 0;   // 已经在别的支线里认识温念（R1252：库房那条重写后不再提她）
   const open = () => { const f = F(); return !!(f.ch1_free || f.ch1_after || f.ch2_roam || f.ch2_night || f.ch2_hall || f.ch2_liuyun) && !f.ch3; };
   const doing = id => sq(id).s === 1;   // 12-23：接下的支线不管主线走到哪都能接着做完（原来第一次下山后 open() 一关，做到一半的就没人搭理了）
   const night = () => { try { return F().qz_shi === '戌' || F().qz_shi === '子' || (window.TOD && TOD() === 'night'); } catch (e) { return false; } };

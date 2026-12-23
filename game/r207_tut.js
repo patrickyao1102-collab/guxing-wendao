@@ -38,7 +38,7 @@
       const cx = x + w / 2, top = y > H * .45, ay = top ? y - 22 - 8 * p : y + h + 22 + 8 * p;
       ctx.save(); ctx.translate(cx, ay); if (!top) ctx.rotate(Math.PI); ctx.fillStyle = '#ffe08a'; ctx.strokeStyle = 'rgba(60,36,8,.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-16, -22); ctx.lineTo(-6, -22); ctx.lineTo(-6, -40); ctx.lineTo(6, -40); ctx.lineTo(6, -22); ctx.lineTo(16, -22); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }
     // 说明条：放在挖空处的另一半屏
-    const bw = 620, bx = (W - bw) / 2, by = R && R[1] + R[3] / 2 < H * .5 ? H - 150 : 96;
+    const bw = 620, bx = S.hud && !S.menu && R && R[1] > H * .5 ? 236 : (W - bw) / 2, by = R && R[1] + R[3] / 2 < H * .5 ? H - 150 : 96;
     ctx.save(); rr(bx, by, bw, 86, 14); ctx.fillStyle = 'rgba(18,16,24,.92)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(232,194,122,.8)'; ctx.stroke();
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `26px ${BRUSH}`; ctx.fillStyle = '#ffd77a'; ctx.fillText(st.title || '', bx + 22, by + 26);
     ctx.font = `600 17px ${FONT}`; ctx.fillStyle = '#f1e6cc'; const tx = typeof st.text === 'function' ? st.text() : st.text || ''; ctx.fillText(tx, bx + 22, by + 60);
@@ -71,8 +71,10 @@
   const nodeR = (who, pred) => { try { if (!S.menu || S.menu.who !== who) return null; const G = window.SKT_GEO && SKT_GEO(); const o = G && G.nodes.find(pred); return o ? [o.x - o.r, o.y - o.r, o.r * 2, o.r * 2 + 22] : null; } catch (e) { return null; } };
   const btnR = () => { try { const G = SKT_GEO(); return [G.btn.x, G.btn.y, G.btn.w, G.btn.h]; } catch (e) { return null; } };
   const BAG = [W - 128, H - 112, 112, 104];
+  // R1252：右下角 12-20 换成一排三个钮以后，最右边是「回小院」，手指一直指错（点下去就被传回小院）→ 问现在的「问道录」在哪一格
+  const bagR = () => { try { const r = window.HUD892 && HUD892.ok() && HUD892.rect('book'); if (r) return [r.x, r.y, r.w, r.h]; } catch (e) {} return BAG; };
   const isTab = n => S.menu && MTABS[S.menu.tab] === n;
-  window.SPOT_STEPS = { tabR, memR, nodeR, btnR, BAG, isTab };
+  window.SPOT_STEPS = { tabR, memR, nodeR, btnR, get BAG() { return bagR(); }, isTab };
   // 叶孤星：用《剑诀·卷二》把凝神（还没学会就用点星）参悟到第二重（跳过＝直接升）
   window.R207_UP_TUT = async function () {
     const id = (S.hero.skills || []).includes('ningshen') || (window.SK4 && SK4.learned && SK4.learned('hero', 'ningshen')) ? 'ningshen' : 'dianxing', nm = id === 'ningshen' ? '凝神' : '点星';
@@ -83,7 +85,7 @@
     const isN = o => o.n && o.n.id === id;
     const upR = () => { try { const h = window.R154 && R154.hit; const u = h && h.upgrade; return u ? u.rect : null; } catch (e) { return null; } };
     const r = await SPOT.run([
-      { title: '打开问道录', text: '点右下角的「问道录」。', rect: () => S.menu ? null : BAG, done: () => !!S.menu },
+      { title: '打开问道录', text: '点右下角的「问道录」。', rect: () => S.menu ? null : bagR(), done: () => !!S.menu },
       { title: '技能页', text: '点左边的「技能」。', rect: () => tabR('技能'), done: () => isTab('技能') },
       { title: '看叶孤星', text: '上面选叶孤星自己的头像。', rect: () => memR('hero'), done: () => isTab('技能') && S.menu.who === 'hero' },
       { title: '找到' + nm, text: '点一下「' + nm + '」。', rect: () => nodeR('hero', isN), done: () => window.SKT_SEL && SKT_SEL() === 'hero.' + id },
@@ -102,7 +104,7 @@
       const direct=await choose('凝元丹 · 突破凝丹境',['现在服下','教我从问道录使用']);
       if(direct===0){await CH2_EAT_PILL();return;}
       const r = await SPOT.run([
-        { title: '打开问道录', text: '点右下角的「问道录」。', rect: () => S.menu ? null : BAG, done: () => !!S.menu },
+        { title: '打开问道录', text: '点右下角的「问道录」。', rect: () => S.menu ? null : bagR(), done: () => !!S.menu },
         { title: '乾坤袋', text: '点左边的「乾坤袋」。', rect: () => tabR('乾坤袋'), done: () => isTab('乾坤袋') },
         { title: '找到凝元丹', text: () => cellR('n_ningyuan') ? '点一下凝元丹。' : '选择「丹药」，再点凝元丹。', rect: () => cellR('n_ningyuan') || R833.locate('n_ningyuan'), done: () => isTab('乾坤袋') && S.menu.sel === 'n_ningyuan' },
         { title: '服下', text: '点「使用」，服下凝元丹。', rect: () => useR(), done: () => !!F().ch2_pill },
@@ -129,7 +131,7 @@
     }
     const wardOrTab = () => (window.R135G_OPEN && R135G_OPEN()) ? null : tabR('换装');
     const r = await SPOT.run([
-      { title: '打开问道录', text: '点右下角的「问道录」。', rect: () => S.menu ? null : BAG, done: () => !!S.menu },
+      { title: '打开问道录', text: '点右下角的「问道录」。', rect: () => S.menu ? null : bagR(), done: () => !!S.menu },
       { title: '换装', text: '点左边的「换装」。', rect: () => wardOrTab(), done: () => !!(window.R135G_OPEN && R135G_OPEN()) || isTab('换装') },
       { title: '穿上流云仙衣', text: '点「孤星白衣」，换上流云仙衣的外观。', rect: () => cardR('guxing'), done: () => wearing() === 'guxing' },
     ]);
@@ -146,7 +148,7 @@
     await say('星旋', '秘卷到手了——别光揣着。打开问道录，选中它点「使用」，云霆才能领悟。我教你一遍：');
     const JT = 'bk_yt_jiutian';
     await SPOT.run([
-      { title: '打开问道录', text: '点右下角的「问道录」。', rect: () => S.menu ? null : BAG, done: () => !!S.menu },
+      { title: '打开问道录', text: '点右下角的「问道录」。', rect: () => S.menu ? null : bagR(), done: () => !!S.menu },
       { title: '乾坤袋', text: '点左边的「乾坤袋」。', rect: () => tabR('乾坤袋'), done: () => isTab('乾坤袋') },
       { title: '找到《九天神雷》', text: () => cellR(JT) ? '点一下《九天神雷》秘传。' : '选择「秘籍」，再点《九天神雷》。', rect: () => cellR(JT) || R833.locate(JT), done: () => isTab('乾坤袋') && S.menu.sel === JT },
       { title: '使用', text: '点「使用」——云霆就会参悟这卷秘传。', rect: () => useR(), done: () => !!F().yt_jiutian },

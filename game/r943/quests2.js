@@ -1,6 +1,6 @@
 // ================= R943 · 天剑宗外门第二阶段支线 4–7（剧本：Gemini 12-22，_claude_tmp/外门支线4-7_gemini.md）。只进测试版 =================
 // 时机：第一次下山历练归宗之后（第九章 c9 ≥ 1，回宗进大殿起）。
-// ④ 外门库房失窃案（沈算盘 → 刘风/秦烈 → 陆沉舟 → 陈小满 → 回沈算盘）
+// ④ 夜半算盘声（R1252 整条重写，剧情和画面在 r1252kufang/kufang.js：沈算盘 → 库房门前 → 刘风/秦烈 → 陆沉舟 → 夜守库房 → 回沈算盘；原「外门库房失窃案」作者 12-23 不要了）
 // ⑤ 赵师弟的体面（赵鸿轩，竹林过三招）
 // ⑥ 西院夜半哭声（宋铃宋铛 → 后山云海台江映月 → 回西院）
 // ⑦ 不开花的月见草（温念 → 李木 → 白芷 → 子夜采露回温念）
@@ -19,10 +19,10 @@
   const gem = (...ids) => { for (const id of ids) if (typeof ITEM_DB !== 'undefined' && ITEM_DB[id]) return id; return null; };
 
   const QDEF = [
-    { id: 'r943_theft', name: '外门库房失窃案', giver: ['tj_life_yard', '沈算盘'], where: '天剑宗 · 膳堂外院 · 库房管事沈算盘',
-      desc: '库房锁没撬、封条没裂，丙字架却凭空少了五瓶凝气散。', goals: ['', '去外门弟子院问问刘风、秦烈', '去东院甲一问陆沉舟', '去外门弟子院找陈小满', '带着结果回膳堂外院找沈算盘'],
-      nav: [null, ['tj_life_court', '刘风'], ['tj_life_e1', '陆沉舟'], ['tj_life_court', '陈小满'], ['tj_life_yard', '沈算盘']],
-      reward: { exp: 180, points: 30, xs: 30, gold: 800, items: [[['q_sha'], 6]] } },
+    { id: 'r943_theft', name: '夜半算盘声', giver: ['tj_life_yard', '沈算盘'], where: '天剑宗 · 膳堂外院 · 库房管事沈算盘',
+      desc: '外门库房锁没撬、封条没裂，每晚却平白少五瓶凝气散。', goals: Object.assign(['', '去外门弟子院问问刘风、秦烈', '去东院甲一找陆沉舟，问问封条', '夜里去弟子院的库房外蹲守', () => ((F().r1252k_b ? '把热包子送到膳堂外院沈算盘桌上' : '带着旧算盘回膳堂外院找沈算盘'))], { 10: '回膳堂外院，再问问沈算盘库房的事' }),
+      nav: Object.assign([null, ['tj_life_court', '刘风'], ['tj_life_e1', '陆沉舟'], ['tj_life_court', '库房外的树影'], ['tj_life_yard', '沈算盘']], { 10: ['tj_life_yard', '沈算盘'] }),
+      reward: { exp: 180, points: 30, xs: 30, gold: 800, items: [[['g_tu'], 1], [['q_sha'], 3]] } },
     { id: 'r943_zhao', name: '赵师弟的体面', giver: ['tj_life_garden', '赵鸿轩'], where: '天剑宗 · 药圃与灵泉旁竹林 · 赵鸿轩',
       desc: '竹林里有人练一套花哨剑谱，把自己转晕了。', goals: ['', '和赵鸿轩把三招过完', ''],
       reward: { exp: 160, points: 20, xs: 20, gold: 1000, items: [[['g_jy1', 'g_jy'], 1]] } },
@@ -39,7 +39,7 @@
   const QS = {};
   for (const q of QDEF) {
     const d = { id: q.id, name: q.name, giver: q.giver, where: q.where, desc: q.desc, type: 'talk', n: 1, cond: open, accept: [], done: [], reward: disp(q.reward), r943: true };
-    Object.defineProperty(d, 'goal', { enumerable: true, get() { return q.goals[step(q.id)] || q.goals[1] || q.desc; } });
+    Object.defineProperty(d, 'goal', { enumerable: true, get() { const g = q.goals[step(q.id)] || q.goals[1] || q.desc; return typeof g === 'function' ? g() : g; } });
     R943NAV.bind(d, q, () => step(q.id));
     QS[q.id] = d;
   }
@@ -74,110 +74,8 @@
     try { window.TJ_SIDE_CHECK && TJ_SIDE_CHECK(); } catch (e) {}
   }
 
-  // ---------------- ④ 外门库房失窃案 ----------------
-  async function shen() {
-    const s = step('r943_theft');
-    if (s === 0) {
-      await lines([
-        ['沈算盘', '三百二十二、三百二十三……不对！怎么算都少了五瓶！五瓶凝气散啊，折算下来足足五十块下品灵石，这要扣我半年月例呢！'],
-        [Y, '沈师叔，这算盘珠子都快让你拨出火星子了，出什么事了？'],
-        ['沈算盘', '哎哟，叶少宗主！您如今是引魂境的高手，连黑风寨和苍月城的大案都破了——快帮我瞧瞧吧，库房遭贼了！'],
-        [X, '哟呵，大宗门库房遭贼？才丢五瓶凝气散？这贼胃口也太小了点。'],
-        ['沈算盘', '邪门就邪门在这儿！昨儿傍晚我亲手锁的门、贴的封条，今早锁没撬、封条没裂，门槛上的报警铜铃都没响，可丙字架最下层偏偏少了五瓶！'],
-      ]);
-      await cut('库房后墙的小气窗下，叶孤星从窗台木缝里拈起一截稻草屑，又敲了敲插销。', null, { at: [642, 742, 'up'], only: false, cast: { 沈算盘: [742, 752, 'left'] }, cam: [760, 780] });
-      await lines([
-        [Y, '气窗太窄，寻常成年弟子钻不进来。可这木插销上有道极细的竹片刮痕——是从外头拿薄竹片一点点拨开的。'],
-        [X, '没破禁制、没撬锁，专挑最便宜的下品凝气散拿，拿完还顺手把窗合上。问问这老抠门，库房外头平时谁来得最勤？'],
-        ['沈算盘', '我本不该背后嚼舌根……可前两日刘风和秦烈来领月例，盯着凝气散直咽口水，嘟囔着「大比了，一块灵石都抠不出来」。'],
-      ]);
-      if (!(await accept('r943_theft'))) return true;
-      await lines([[Y, '沈师叔你先别声张，我去弟子院找他俩问问话。']]);
-      return true;
-    }
-    if (s === 4) {
-      const b = F().r943_theft_b || 0;
-      if (b === 0) {
-        await cut('叶孤星把五十块下品灵石码在长案上，又把黄皮账本翻到最后一页——底下压着一张歪歪扭扭、按着红指印的借条。', null, { map: 'xt_wanbao_store', prep() { const R = R943S; R.prop(R.F.NOTE, 584, 752, 18, { up: 108, sh: 0 }); [[700, 109], [734, 109], [768, 109], [802, 109], [836, 109], [717, 91], [751, 91], [785, 91], [819, 91], [853, 91]].forEach(([x, u]) => R.prop(R.F.STONE, x, 753 - u / 100, 24, { up: u, sh: 0 })); const T = world.map.T; T.objs = T.objs.filter(o => !/sword_case|fake_sword|bone_die/.test([o.uid, o.id, o.img].join())); }, at: [938, 806, 'left'], cast: { 沈算盘: [772, 802, 'right'] } });
-        await lines([
-          ['沈算盘', '哎哟喂，原来是陈小满那皮猴儿！少宗主，您这是替他把账平了？……行，灵石齐了，我也就不上报执事堂了。'],
-          ['沈算盘', '您替我捎句话给那小子：下回真缺药，过来帮我抄三天账本，我按半价赊给他，省得他糟蹋我库房的窗栓！'],
-          [X, '嘿，这老抠门算盘打得精，心肠倒还算热乎。'],
-        ]);
-      } else {
-        await cut('库房里，陈小满捧着五瓶没拆封的凝气散站得笔直。沈算盘翻出最后一页的红指印借条，举起算盘作势要敲，终究没落下去。', null, { map: 'xt_wanbao_store', prep() { const R = R943S; for (let i = 0; i < 5; i++) R.bottle(780 + i * 28, 752, 20, { up: 112, sh: 0 }); const T = world.map.T; T.objs = T.objs.filter(o => !/sword_case|fake_sword|bone_die/.test([o.uid, o.id, o.img].join())); }, at: [952, 814, 'left'], cast: { 沈算盘: [736, 802, 'right'], 陈小满: [848, 806, 'left'] } });
-        await lines([
-          ['沈算盘', '好你个陈小满！留张破纸就敢撬我的窗户，你当外门库房是你家后院米缸呢？！要不是看你知恩图报、又敢自己站出来认错，今天非送你去执事堂领板子不可！'],
-          ['陈小满', '弟子知错！任凭沈师叔责罚！'],
-          ['沈算盘', '哼！从明儿起，每日卯时来库房扫地、晒药、搬箱子，连干一个月！这两瓶凝气散——算你预支的工钱，拿去给你温师姐，就说是库房清点出来的余药。翻窗户这茬，别提，丢人现眼！'],
-          ['陈小满', '谢谢沈师叔！谢谢叶师兄！'],
-          [X, '嘿，这老抠门算盘打得精，心肠倒还算热乎。'],
-        ]);
-      }
-      await finish('r943_theft');
-      return true;
-    }
-    if (s >= 1 && s < 4) { await say('沈算盘', '少宗主，查得怎么样了？大比前执事长老就要盘库了……'); return true; }
-    return false;
-  }
-  async function liufeng() {
-    if (step('r943_theft') !== 1) return false;
-    await lines([
-      ['刘风', '都怪你！帮石牛镇运粮赚的那点贡献点，非要拿去买什么「千年雷击木」，结果劈柴都不好烧！现在连瓶凝气散都买不起！'],
-      ['秦烈', '那摊主吹得天花乱坠，你当时不也喊「买了肯定发财」吗？'],
-      [Y, '两位师弟，胃口挺好啊。听人说，你们昨晚寻着发财门路，弄了五瓶凝气散回来？'],
-      ['刘风', '叶、叶师兄！这话可不能乱说！咱俩穷得叮当响，连凝气散的瓶子长啥样都快忘了！'],
-      ['秦烈', '（把干瘪的钱袋翻个底朝天，滚出两枚碎铜钱和一颗花生米）偷鸡摸狗的事儿，借咱十个胆子也不敢干啊！'],
-      [Y, '昨夜子时前后，你们在哪儿？'],
-      ['刘风', '在房里数天花板呢！——哦对了！子时三刻我出去起夜，好像真瞧见一个黑影猫着腰从库房那条暗巷钻出来，一溜烟往甲一那边去了！'],
-      ['秦烈', '甲一住的可是陆沉舟陆师兄，他整天闭门研究古怪阵法，会不会是……'],
-      [X, '胡扯！陆沉舟要真想进库房，随手画个小迷阵就能走正门了，用得着拿竹片拨气窗？不过他眼尖，去问问他准没错。'],
-      [Y, '行了，你俩这身板也钻不过那扇气窗。大比前好好练剑，少买些糊弄人的破木头。'],
-    ]);
-    next('r943_theft', 2);
-    return true;
-  }
-  async function lu() {
-    if (step('r943_theft') !== 2) return false;
-    await lines([
-      ['陆沉舟', '叶师兄。前日听闻你带回一头银翼天鹏，在山门外闹出不小动静。'],
-      [Y, '那祖宗难伺候得很，回头再跟你诉苦。昨晚库房少了五瓶凝气散，有人说子时前后见一道黑影往你这边跑了。我信得过陆师弟，只想问问，昨晚可听见动静？'],
-      ['陆沉舟', '甲一靠着后廊，从库房绕回西院，走我门前这条夹道最省路。'],
-      ['陆沉舟', '（从墙根拈起一缕淡青丝线）子时三刻，确有人贴着墙根跑过。脚步极轻，步幅却短，最多练气三四重，年纪不大，衣摆挂在枯枝上扯下这一缕。'],
-      [Y, '新入门小弟子的青布练功服……上头还沾着一股赤阳萝卜缨煮水的味儿？'],
-      [X, '赤阳萝卜缨！西院温念那小姑娘天天煮水暖身子的味儿！'],
-      ['陆沉舟', '常帮温师妹拎水、去药园讨草药的，只有刚入外门半年、住在甲二的小师弟陈小满。'],
-      [Y, '陆师弟这双眼睛，比巡夜弟子还管用。回头请你喝茶。'],
-      ['陆沉舟', '若是误会，莫要吓着孩子。'],
-    ]);
-    next('r943_theft', 3);
-    return true;
-  }
-  async function xiaoman() {
-    if (step('r943_theft') !== 3) return false;
-    await R943S.go({ shi: '酉', at: [1360, 1212, 'left'], zoom: 1.15, cam: [1200, 1120], cast: { 陈小满: [1196, 1200, 'left'] }, prep() { const R = R943S; R.prop(R.F.TRAY, 1086, 1190, 62); R.bottle(1126, 1202, 15); R.bottle(1148, 1208, 15); } });   // 温念晒草药的竹匾，底下塞着两只小白玉瓶
-    await lines([
-      ['陈小满', '（往温念晒草药的竹匾底下塞小白玉瓶）先放两瓶……放多了温师姐肯定起疑心。剩下三瓶藏我床板底下……'],
-      [Y, '小师弟，这大傍晚的，往温师妹的竹匾底下藏凝气散呢？'],
-      ['陈小满', '叶、叶师兄！我……我不是贼！我留了借条的！咬破手指按了红手印，压在沈师叔那本黄皮账本最后一页底下！等我下个月去后山砍够三百担灵柴，双倍还给库房……'],
-      [Y, '压在最后一页？沈师叔光顾着算前面的账，哪翻得到最后一页去。你要五瓶凝气散做什么？'],
-      ['陈小满', '前两天夜里下冷雨，温师姐寒脉犯了，咳了半宿，手脚冰得跟井水似的。李木师兄说有凝气散补补气血能好受不少，可师姐从来不肯白拿旁人的东西……'],
-      ['陈小满', '我刚上山那年冬天冻病了，躺在柴房里发高烧，是温师姐偷偷端了姜汤守了我两夜。叶师兄，药还没拆封，你别告诉温师姐，她知道了肯定要难过死的……'],
-      [X, '傻小子，留个借条就不叫偷了？……不过这小家伙心眼倒实诚。小子，你打算怎么处置？'],
-    ]);
-    const k = await pick('如何处理陈小满「借药」一事', ['暗中替他补上灵石', '带他去库房当面认错']);
-    F().r943_theft_b = k;
-    if (k === 0) await lines([
-      [Y, '翻窗取药，哪怕留了借条也坏了规矩。好在药没动，心意也不坏。这五瓶的灵石我替你补给沈师叔，药算我送温师妹的——不过下月你砍的柴，分我三十担，自己还。'],
-      ['陈小满', '我答应！别说三十担，六十担我也砍！叶师兄，我以后再也不钻窗户了！'],
-    ]);
-    else await lines([
-      [Y, '小满，你想报你温师姐的恩，这份心意难得。可天剑宗弟子立身，靠的是堂堂正正。把药带上，我陪你去见沈师叔，认个错，该怎么罚咱们认下来。'],
-      ['陈小满', '……好！是我做错了事，挨罚我都认，只求沈师叔别告诉温师姐！'],
-    ]);
-    next('r943_theft', 4);
-    return true;
-  }
+  // ---------------- ④ 夜半算盘声：见 r1252kufang/kufang.js ----------------
+  const K4 = async n => !!(window.R1252K && await R1252K.talk(n));
 
   // ---------------- ⑤ 赵师弟的体面 ----------------
   async function zhao() {
@@ -353,10 +251,10 @@
   // ---------------- 新人物（R950 模型；赵鸿轩用第九章的 w_zhao） ----------------
   // [名字, 图集 id, 地图, x, y, 什么时候出现, 闲聊]
   const PEOPLE = [
-    ['沈算盘', 'shensuanpan', 'tj_life_yard', 1760, 1250, () => true, '库房的账，一笔一笔都得对得上。'],
-    ['刘风', 'liufeng', 'tj_life_court', 1560, 1060, () => true, '叶师兄！大比前能不能指点两招？'],
-    ['秦烈', 'qinlie', 'tj_life_court', 1640, 1080, () => true, '那块雷击木……我刻成剑穗了，好看吧？'],
-    ['陈小满', 'chenxiaoman', 'tj_life_court', 980, 1180, () => step('r943_theft') >= 3, '叶师兄早！我去后山砍柴了！'],
+    ['沈算盘', 'shensuanpan', 'tj_life_yard', 1284, 1176, () => true, '库房的账，一笔一笔都得对得上。'],
+    ['刘风', 'liufeng', 'tj_life_court', 3674, 840, () => true, '叶师兄！大比前能不能指点两招？'],
+    ['秦烈', 'qinlie', 'tj_life_court', 3826, 840, () => true, '那块雷击木……我刻成剑穗了，好看吧？'],
+    ['陈小满', 'chenxiaoman', 'tj_life_court', 980, 1180, () => [4, 9].includes(step('r943_theft')), '叶师兄早！我去后山砍柴了！'],
     ['赵鸿轩', 'w_zhao', 'tj_life_garden', 1490, 1190, () => true, '怪了，老老实实引气出剑，灵气反倒比那些花架子顺畅多了。'],
     ['宋铃', 'songling', 'tj_life_court', 1100, 1320, () => true, '叶师兄叶师兄！'],
     ['宋铛', 'songdang', 'tj_life_court', 1180, 1330, () => true, '我们俩可不是胆小鬼！'],
@@ -397,10 +295,10 @@
   const talk = name => R943T.run(() => talkIn(name));   // 演完把时辰切回来
   async function talkIn(name) {
     if (!open()) return false;
-    if (name === '沈算盘') return await shen();
-    if (name === '刘风' || name === '秦烈') return await liufeng();
-    if (name === '陆沉舟') return await lu();
-    if (name === '陈小满') return await xiaoman();
+    if (name === '沈算盘') return await K4(name);
+    if (name === '刘风' || name === '秦烈') return await K4(name);
+    if (name === '陆沉舟') return await K4(name);
+    if (name === '库房外的树影') return await K4(name);
     if (name === '赵鸿轩') return await zhao();
     if (name === '宋铃' || name === '宋铛') return await song(name);
     if (name === '温念') return await wen();
@@ -411,10 +309,10 @@
   function mark(name) {
     if (!open()) return false;
     const t = step('r943_theft'), g = step('r943_ghost'), m = step('r943_moon');
-    if (name === '沈算盘') return t === 0 || t === 4;
+    if (name === '沈算盘') return t === 0 || t === 4 || t === 10;
     if (name === '刘风' || name === '秦烈') return t === 1;
     if (name === '陆沉舟') return t === 2;
-    if (name === '陈小满') return t === 3;
+    if (name === '库房外的树影') return t === 3;
     if (name === '赵鸿轩') return step('r943_zhao') < 2;
     if (name === '宋铃' || name === '宋铛') return g === 0 || g === 2;
     if (name === '温念') return m === 0 || m === 3;
@@ -453,5 +351,5 @@
       return result;
     };
   }
-  window.R943Q2 = { QS, step, sq, talk, mark, PEOPLE };
+  window.R943Q2 = { QS, QDEF, step, sq, talk, mark, PEOPLE, open, next, finish, rewardText };
 })();

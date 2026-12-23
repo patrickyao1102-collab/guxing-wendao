@@ -11,6 +11,7 @@
   const nBoss = () => { try { const q = F().sq || {}; return R1219XS.listed().filter(y => { const s = q['xs_' + y.id]; return s && s.s === 1 && s.n >= 1; }).length; } catch (e) { return 0; } };
   async function menu(more) {
     const L = [];
+    if (window.R1257 && R1257.openXS) { const k = R1257.nXS(); L.push(['累计领赏　办妥 ' + R1257.nAll() + ' 件' + (k ? '　可领 ' + k : ''), () => R1257.openXS()]); }   // 作者 12-23：悬赏、日常攒够件数的赏归记功执事，各处的榜都能领
     if (away()) L.push(['每日悬赏　每天三张' + due(nDay()), () => R852.open('board')]);
     if (R1219XS.unlocked()) L.push(['头目悬赏　打头目，一次一笔' + due(nBoss()), () => R1219XS.open()]);
     L.push(['宗门日常　每天三样杂活', () => R986D.open()]);

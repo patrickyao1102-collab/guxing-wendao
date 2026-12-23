@@ -10,7 +10,9 @@
   set(3, 'w_chixiao a_liuyun k_xuanhun');
   const QC = ['#9a8a70', '#5fbf73', '#5f9cf0', '#f0b43a'];
   const keyOf = id => { if (id in M) return id; const it = ITEM_DB[id]; if (it && it.book) return /qingxin|liehun/.test(id) ? 'book_yuepu' : 'book_jianpu'; return null; };
-  function raw(k, x, y, size) { const i = M[k]; ctx.drawImage(img, (i % COLS) * S, Math.floor(i / COLS) * S, S, S, x - size / 2, y - size / 2, size, size); }
+  // 灵石图标全游戏统一成青白那块（结算、商铺、悬赏榜、任务榜都是它），「获得物品」、剑炉这些原来画的是黄的
+  const LS1 = new Image(); LS1.src = 'r155/spirit_stone.webp';
+  function raw(k, x, y, size) { if (k === 'ui_gold' && LS1.complete && LS1.naturalWidth) { const s = size * .8; ctx.drawImage(LS1, x - s / 2, y - s / 2, s, s); return; } const i = M[k]; ctx.drawImage(img, (i % COLS) * S, Math.floor(i / COLS) * S, S, S, x - size / 2, y - size / 2, size, size); }
   window.UI_ICON2 = { has: k => ok && k in M, draw(k, x, y, size) { if (!ok || !(k in M)) return false; raw(k, x, y, size); return true; } };
   itemIcon = (orig => function (id, x, y, r) {
     const k = ok && keyOf(id); if (!k) return orig.apply(this, arguments);

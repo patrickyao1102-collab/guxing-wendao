@@ -111,5 +111,5 @@
     const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r511]')) add(); }).observe(p, { childList: true }); };
     if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
 
-  window.R511 = { LOG, readLog, giveRewards, pend, RW, noteTry, noteWin, get RUN() { return RUN; }, get CLK() { return CLK; } };
+  window.R511 = { LOG, readLog, giveRewards, pend, RW, noteTry, noteWin, payDue, payDay, PAY, get RUN() { return RUN; }, get CLK() { return CLK; } };
 })();

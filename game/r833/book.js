@@ -457,7 +457,7 @@ const OUTFIT_GET={guxing:()=>!window.R134_OUTFIT_OK||R134_OUTFIT_OK(),jiaoling:(
  d25:()=>TW(6),d18:()=>TW(2),d20:()=>TW(3),d21:()=>SQD('r943_ghost'),d22:()=>SQD('r943_canying'),d23:()=>TW(4),d24:()=>TW(5),d26:()=>SQD('r943_peng')};
 const locked=o=>{if(o.id==='guxing')return !OUTFIT_GET.guxing();if(window.GX_RELEASE)return false;const f=OUTFIT_GET[o.id];return !!f&&!f()};
 load('wf_jade','r951/wardrobe_jade.webp');load('wf_d25','r951/wardrobe_d25.webp');
-const OUTFIT_SRC={baipao:'开局赠送',heiyao:'开局赠送',jiaoling:'外门支线「外门库房失窃案」',guxing:'取得九曜神器「流云仙衣」',tianjian:'第九章「万宝谷」完成',
+const OUTFIT_SRC={baipao:'开局赠送',heiyao:'开局赠送',jiaoling:'外门支线「夜半算盘声」',guxing:'取得九曜神器「流云仙衣」',tianjian:'第九章「万宝谷」完成',
  d25:'万妖塔第六层首领首杀',d18:'万妖塔第二层首领首杀',d20:'万妖塔第三层「沉渊龙宫」首领首杀',d21:'外门支线「西院夜半哭声」',d22:'隐藏支线「演武场的残影」',
  d23:'万妖塔第四层首领首杀',d24:'万妖塔第五层首领首杀',d26:'外门支线「大鹏鸟的伙食危机」'};
 window.R833_OUTFIT_SRC=OUTFIT_SRC;

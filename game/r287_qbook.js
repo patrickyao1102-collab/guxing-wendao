@@ -499,7 +499,6 @@
     spotTo('xt_sect_court', '任务告示板', '任务榜 · 玄天城天剑宗据点');
     spotTo('xt_sect_hall', '任务玉璧', '任务榜 · 据点议事堂玉璧');
     npcTo('xt_sect_hall', '任务执事', '任务榜 · 据点任务执事');
-    npcTo('tj_hall', '记功执事', '任务榜 · 天剑宗记功执事');
   }
   hookBoards(); setTimeout(hookBoards, 1500); setTimeout(hookBoards, 5000);   // 有的 NPC 是后面的脚本才加进地图的
   window.R287 = { all, QB, HUD, openBook, openSolo, closeSolo };
