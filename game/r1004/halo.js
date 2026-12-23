@@ -35,16 +35,25 @@
   const g0 = R779Maps.ground; R779Maps.ground = function (b, t) { const r = g0.apply(this, arguments);
     if (b && b.mapId === ID && ready()) { try { strip(b); if (visible()) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.translate(CX, CY); ring(ctx, performance.now() / 1000, kNight()); ctx.restore(); } } catch (e) { console.warn('R1004 halo', e); } }
     return r; };
-  // 夜色盖过以后补一层辉光：先画到小画布，把石像抠掉，再滤色叠上去；有人站在环上时这层收淡，光不盖住人
+  // 夜色盖过以后补一层辉光：先画到小画布，把石像和站在环上的人抠掉，再滤色叠上去——光只在地上，后半圈被石像挡住
+  // 12-24 作者「那个光圈都把那个雕像给遮起来了」：原来抠石像找的图名少了 cx2_ 前缀，一直没抠成。改成直接用石像物件自己的图和位置；图还没载好就先不补这一层
+  const statue = () => { const o = ((TMAPS[ID] || {}).baked.objs || []).find(o => o.id === 'changqing_statue_r37'), i = o && IMG[o.img]; return i && i.width ? [i, o] : null; };
+  const C8 = { w_yunting: 'yunting', b_yunting: 'yunting', w_linxue: 'linxue', b_linxue: 'linxue' }, ROW8 = { down: [0, 0], downleft: [1, 0], left: [2, 0], upleft: [3, 0], up: [4, 0], downright: [1, 1], right: [2, 1], upright: [3, 1] }, IM8 = {};
+  function body(x, a) {   // 把这个人此刻的样子画进小画布（只当抠图用）
+    const z = AZ(); x.save(); x.translate(a.x, a.y); x.scale(z, z); x.translate(-a.x, -a.y);
+    try { if (a === world.player && window.WALK8 && WALK8.ready) { const w = a._wl || {}, mv = !!a.moving || performance.now() / 1000 - (w.mt || 0) < .12; WALK8.drawRaw(x, a.face8 && /_/.test(a.face8) ? a.face8 : (a.face || 'down'), mv, a.x, a.y, 95); }
+      else if (C8[a.key] && a._c8) { const id = C8[a.key]; let i = IM8[id]; if (!i) { i = IM8[id] = new Image(); i.src = 'walk8c/' + id + '.webp'; } const q = a._c8, r = ROW8[q.dir] || ROW8.down, f = q.mv ? 1 + Math.floor((performance.now() - q.t0) / 160) % 8 : 0, k = 95 / 224;
+        if (i.complete && i.naturalWidth) { x.translate(a.x, a.y); if (r[1]) x.scale(-1, 1); x.drawImage(i, f * 224, r[0] * 240, 224, 240, -112 * k, -232 * k, 224 * k, 240 * k); } } } catch (e) {}
+    x.restore(); }
   let buf = null; const BX = CX - 260, BY = CY - 190, BW = 520, BH = 380, K = 1.5; let fade = 1;
   const h0 = R779Maps.high; R779Maps.high = function (b, t) { const r = h0.apply(this, arguments);
-    if (b && b.mapId === ID && ready() && visible()) { try { const kn = kNight(); if (kn > .5) {
+    if (b && b.mapId === ID && ready() && visible()) { try { const kn = kNight(), st = statue(); if (kn > .5 && st) {
         if (!buf) { buf = document.createElement('canvas'); buf.width = BW * K; buf.height = BH * K; }
         const x = buf.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, buf.width, buf.height); x.setTransform(K, 0, 0, K, -BX * K, -BY * K);
         x.save(); x.translate(CX, CY); ring(x, performance.now() / 1000, 1); x.restore();
-        const st = IMG.changqing_statue_r37_07e84d; if (st && st.width) { x.globalCompositeOperation = 'destination-out'; x.drawImage(st, 920, 1130, 207.9, 386.3); x.globalCompositeOperation = 'source-over'; }
         const on = a => { if (!a || a.hidden) return false; const d = Math.hypot((a.x - CX) / (RX + 40), (a.y - 40 - CY) / (RY + 70)); return d < 1; };
-        const busy = [world.player, ...(world.followers || [])].some(on); fade += ((busy ? .55 : 1) - fade) * .08;
+        const who = [world.player, ...(world.followers || [])].filter(on); fade += ((who.length ? .85 : 1) - fade) * .08;
+        x.globalCompositeOperation = 'destination-out'; x.drawImage(st[0], st[1].x, st[1].y, st[1].w, st[1].h); for (const a of who) body(x, a); x.globalCompositeOperation = 'source-over';
         ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha *= Math.min(1, (.8 + .2 * Math.sin(performance.now() / 1000 * 2 * Math.PI / 4.6)) * kn * fade); ctx.drawImage(buf, BX, BY, BW, BH); ctx.restore(); } } catch (e) { console.warn('R1004 halo', e); } }
     return r; };
   window.R1004_HALO = { ready, ring };
