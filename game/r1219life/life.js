@@ -541,6 +541,7 @@
   const deepNight = () => shi() === '子';   // 深夜：天剑宗五时辰里的子时（院里排班此时没人在外）
   const inWest = (x, y) => x >= 1848 && x < 1240 + 1848 && y < 1262;
   async function westGateTalk() {
+    if (window.R1266) return R1266.talk();
     // 12-20 作者：晚上也能进，只有深夜（院里一个人都没有、大家都睡了）才闭门 → 只在子时闭门（卯 / 午 / 酉 / 戌都开）
     if (deepNight()) await narrate('夜深了，院里的人都睡下了。西院的结界合上了，月门上的剑纹微微发亮——明早卯时再来吧。');
     else await narrate('西院女舍的结界留着门。同门往来不拦，夜深人静（子时）才闭门。');
@@ -616,7 +617,7 @@
     // 楼前名册、西院月门、甲三灯芯
     const hot = (x, y, name, fn, h = 70) => { const a = addActor('none', x, y, name, '#ffe9b0'); a.npc = { l1219: true, hot: true, name, talk: fn }; a.h = h; return a; };
     if (id === 'tj_life_court') hubPeople();   // 12-20 枢纽活人
-    if (id === 'tj_life_court') { const o = OXOF(id); if (!window.R986) { hot(1840 + o, 640, '东院名册', () => roster('e')); hot(600 + o, 596, '西院名册', () => roster('w')); } hot(688 + o, 1448, '西院月门', westGateTalk, 60); }
+    if (id === 'tj_life_court') { const o = OXOF(id); if (!window.R986) { hot(1840 + o, 640, '东院名册', () => roster('e')); hot(600 + o, 596, '西院名册', () => roster('w')); } if (!(window.R1266 && '戌子'.includes(shi()))) hot(688 + o, 1448, '西院月门', westGateTalk, 60); /* 天黑后有管事守着，点她就行 */ }
     if (id === 'tj_life_e3' && step('tj_life_lamp') === 1) { const w = hot(1196, 600, '桌上的油灯', lampWick, 60); w.npc.mark = () => step('tj_life_lamp') === 1; }
     cur.shi = shi();
   }
@@ -757,9 +758,11 @@
   // R986（作者 12-22 23:41 第 8 条）：两院各站一位管事，点他选房间，不再对着空气说话。立绘 Codex R989（没载到时用现成站姿 C1 / B3 顶着）
   if (!new URLSearchParams(location.search).has('r986off')) HUB.push(
     { k: 'h_ge', name: '东院管事', r782: 'C1', im: 'guanshi_dong', at: [3690, 668], shi: '卯午酉戌子', roster: 'e', lines: ['少宗主，要去哪一间？'] },
-    { k: 'h_gw', name: '西院管事', r782: 'B3', im: 'guanshi_xi', at: [2476, 652], shi: '卯午酉戌子', roster: 'w', lines: ['少宗主，要去哪一间？'] });
+    { k: 'h_gw', name: '西院管事', r782: 'B3', im: 'guanshi_xi', at: [2476, 652], shi: new URLSearchParams(location.search).has('r1266off') ? '卯午酉戌子' : '卯午酉', roster: 'w', lines: ['少宗主，要去哪一间？'] },
+    { k: 'h_gwn', name: '西院管事', r782: 'B3', im: 'guanshi_xi', at: [2424, 1446], shi: new URLSearchParams(location.search).has('r1266off') ? '' : '戌子', moon: 1, lines: [''] });   // 12-23 作者：夜里得有人守着结界放人 → 天黑后管事提灯站到月门边（规矩在 r1266moon/moon.js）
   const HUBK = Object.fromEntries(HUB.map(h => [h.k, h]));
   async function hubTalk(h) {
+    if (h.moon) { if (window.R1266) { await R1266.talk(); if (shi() === '子') return; } return roster('w'); }
     const L = h.lines; await say(h.name, L[(h._n = ((h._n ?? -1) + 1)) % L.length]);
     if (h.roster) return roster(h.roster);
     if (h.pair) { const o = HUBK[h.pair]; if (o && o.shi.includes(shi())) await say(o.name, o.lines[0]); }
