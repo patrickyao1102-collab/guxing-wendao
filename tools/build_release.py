@@ -37,6 +37,7 @@ TEST_ONLY_JS = [
     'r640_bosstest.js',   # 首领测试
     'r719_wide.js',       # 殷无赦「广角战斗」试验场
     'r311_music.js',      # 配乐库试听新曲（只进配乐库，不改任何地图选曲；配乐库在测试面板里）
+    'r1273walk/lab.js',   # 走路测试（作者 12-23：测试版里单独走路，/play/?part=walk）
 ]
 # 整个目录只进测试版（里面没有 index.html 直接加载的脚本）
 TEST_ONLY_DIRS = {
