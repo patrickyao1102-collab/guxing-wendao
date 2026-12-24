@@ -23,7 +23,7 @@
       const k = n.r66.replace(/^visitor_/, '');
       // R649 原本只在天剑集市放行。只催当前角色，不预载全套。
       window.R256?.request?.(k);
-      request('r253w/' + k + '.webp');
+      request('r253w/' + k + '.webp' + (/^(daniu|zhaopopo|laoqiaofu)$/.test(k) ? '?v=2' : ''));   // 12-24 Codex R1089 重画
       return eight(() => window.R256?.IM[k], () => R256.SC[k], 160);
     }
     if (n.w9) {

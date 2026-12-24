@@ -25,6 +25,13 @@
     g7_wrist_1: '皮护腕', g7_wrist_2: '鳞护腕', g7_wrist_3: '铁护腕', g7_wrist_4: '麻护腕', g7_wrist_5: '铜腕钏',
     g7_shoe_1: '布靴', g7_shoe_2: '皮靴', g7_shoe_3: '快靴', g7_shoe_4: '短靴', g7_shoe_5: '布履',
     g7_acc_1: '玉坠', g7_acc_2: '石坠', g7_acc_3: '铜佩', g7_acc_4: '铜镜', g7_acc_5: '木佩' };
+  // 作者 12-24 00:27：「装备、图标、各种名字，你自己跟 Gemini Codex 好好商量，可以有精进的你去更新」；10:15 要看二十九件新名字（1442）。
+  // 引魂档的绿装照着图标起名（白装和练气境里仍是上面的朴素名）
+  const T3G = { g7_jian_1: '晴波银剑', g7_jian_2: '寒川阔剑', g7_jian_3: '苍蓝细剑', g7_jian_4: '朱柄重剑', g7_jian_5: '绯蝶短剑', g7_di_1: '暮紫竹笛', g7_di_2: '素骨蓝笛', g7_di_3: '秋橙短笛', g7_di_5: '碧玉横笛',
+    g7_armor_1: '银汐鳞甲', g7_armor_2: '金丝紫袍', g7_armor_3: '暮红皮甲', g7_armor_4: '炽染道袍', g7_armor_5: '紫烟纱衣',
+    g7_wrist_1: '垂玉墨腕', g7_wrist_2: '银雪鳞腕', g7_wrist_3: '暗朱铁腕', g7_wrist_4: '碧藤玉腕', g7_wrist_5: '紫岚腕钏',
+    g7_shoe_1: '晴雪绒靴', g7_shoe_2: '紫影长靴', g7_shoe_3: '金月蓝靴', g7_shoe_4: '霞翼轻靴', g7_shoe_5: '桃绣布履',
+    g7_acc_1: '碧焰玉坠', g7_acc_2: '蓝泪石坠', g7_acc_3: '星夜铜佩', g7_acc_4: '花缘青镜', g7_acc_5: '桃雪鱼佩' };
   const KEEP = new Set(['w_chixiao', 'a_yunjin', 'c_yimu', 'a_xiaguang']);
   const PRE = R810.PREFIX, RAW = {}, NAMES = {};
   const bare = s => String(s || '').replace(/ \+\d+$/, '').replace(/^(太白|青帝|玄冥|朱明|后土)·/, '');
@@ -37,11 +44,11 @@
   // 作者 12-24 10:15：「练气境里，青帝、双鱼佩、后土这种大名字不应该出现，太厉害了。」
   // → 人还在练气境（练气一重到练气圆满，1～10 级）时，凝丹、引魂档的装备不管什么颜色都叫朴素名；一到凝丹境，名字自己变回来。
   const LIANQI = 10, early = () => { try { return !(S.hero && S.hero.lv > LIANQI); } catch (e) { return true; } };
-  function nameFor(id, b, g) { return g <= 1 || (ITEM_DB[b].dang > 1 && early()) ? plain(id, b) : g <= 4 ? RAW[b] : (ITEM_DB[b].dang > 1 && PRE[elOf(id, b)] ? PRE[elOf(id, b)] + '·' : '') + RAW[b]; }
+  function nameFor(id, b, g) { if (g === 1 && T3G[b] && !early()) return T3G[b]; return g <= 1 || (ITEM_DB[b].dang > 1 && early()) ? plain(id, b) : g <= 4 ? RAW[b] : (ITEM_DB[b].dang > 1 && PRE[elOf(id, b)] ? PRE[elOf(id, b)] + '·' : '') + RAW[b]; }
   // 显示名 = 前面的标记（【合成专用】之类）+ 按品质的名字 + 后面的 +N
   function dress(id, raw) { const b = GEAR6.baseOf(id); if (!RAW[b]) return raw; raw = String(raw || '');
     const tail = (raw.match(/ \+\d+$/) || [''])[0]; let core = raw.slice(0, raw.length - tail.length), head = ''; const m = core.match(/^(【[^】]*】)/); if (m) { head = m[1]; core = core.slice(head.length); }
-    const g = GEARFUSE.gradeOf(id), c0 = bare(core), std = c0 === RAW[b] || c0 === T12[b] || c0 === plain(id, b) || c0 === (T3[b] || '') || Object.values(EL).some(x => c0 === x + T3[b]);
+    const g = GEARFUSE.gradeOf(id), c0 = bare(core), std = c0 === RAW[b] || c0 === T12[b] || c0 === plain(id, b) || c0 === (T3[b] || '') || c0 === T3G[b] || Object.values(EL).some(x => c0 === x + T3[b]);
     const rec = S.hero && S.hero.fg && S.hero.fg[id];
     if (!std && !(rec && rec.r800)) return raw;   // 12-24 作者：铺子里、点开、买到手同一个名字，兵甲坊不再另用「铁剑」这种短名
     return head + nameFor(id, b, g) + tail; }
@@ -53,5 +60,5 @@
   // 新登记的、读档换掉的：登记完马上套上
   if (window.FG_REG) window.FG_REG = (o => function (xid) { const r = o.apply(this, arguments); try { hook(xid); } catch (e) {} return r; })(window.FG_REG);
   setTimeout(all, 0); setTimeout(all, 3500); setTimeout(all, 8000);   // equip_plus 三秒后还会给一批装备套强化读数
-  window.R1004N = { RAW, T12, T3, EL, KEEP, dress, nameFor, hook, all, table: () => Object.keys(RAW).map(b => ({ b, slot: ITEM_DB[b].slot, tier: ITEM_DB[b].dang, el: WX5.GEAR[b] || ITEM_DB[b].wx || '', low: T3[b] ? '〔素青墨赤黄〕纹' + T3[b] : T12[b] || RAW[b], mid: RAW[b], high: (ITEM_DB[b].dang > 1 ? '〔五行神名〕·' : '') + RAW[b] })) };
+  window.R1004N = { RAW, T12, T3, T3G, EL, KEEP, dress, nameFor, hook, all, table: () => Object.keys(RAW).map(b => ({ b, slot: ITEM_DB[b].slot, tier: ITEM_DB[b].dang, el: WX5.GEAR[b] || ITEM_DB[b].wx || '', low: T3[b] ? '〔素青墨赤黄〕纹' + T3[b] : T12[b] || RAW[b], mid: RAW[b], high: (ITEM_DB[b].dang > 1 ? '〔五行神名〕·' : '') + RAW[b] })) };
 })();

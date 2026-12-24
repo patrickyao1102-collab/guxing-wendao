@@ -22,7 +22,7 @@
       const CAP = { xiaohe: 90, zhaopopo: 90, daniu: 101, afu: 93, laoqiaofu: 96, laozhou: 99, xuyan: 99, liuniang: 93, suling: 93, ashi: 93, qingfeng: 87, qinxiaowan: 93, man: 99, woman: 93 };
       if (CAP[k]) want = Math.min(want, CAP[k]);
       const h = 232 - top(im, 0, 0, 224, 240); SC[k] = h > 40 ? want / h : .46; IM[k] = im; (window.R256_H = window.R256_H || {})[k] = [want, h]; };
-    im.src = 'r253w/' + k + '.webp';
+    im.src = 'r253w/' + k + '.webp' + (/^(daniu|zhaopopo|laoqiaofu)$/.test(k) ? '?v=2' : '');   // 12-24 Codex R1089 重画
     window.IMG_GUARD?.bump?.(im);
   }
   const enter = tileSetMap;

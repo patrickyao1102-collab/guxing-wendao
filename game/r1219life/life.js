@@ -94,12 +94,15 @@
   window.LIFE1219_IDS = IDS;
 
   // ---------------- 素材 ----------------
-  const IM = {}, img = (k, f) => { if (IM[k]) return IM[k].ok ? IM[k].im : null; const o = IM[k] = { im: new Image(), ok: false }; o.im.onload = () => { o.ok = true; }; o.im.src = ROOT + f + VER; return null; };
-  const ACT = 'eat drink talk skewer bite gossip cook grillman vendor walkSoup serve clear bowl tray queueF queueM idleM idleF music go wash water herb pour cat dog kitten'.split(' ');
+  const IM = {}, img = (k, f) => { if (IM[k]) return IM[k].ok ? IM[k].im : null; const o = IM[k] = { im: new Image(), ok: false }; o.im.onload = () => { o.ok = true; }; o.im.src = ROOT + f + VER + (/^actors\/(water|wash|vendor|cook|serve|clear)\./.test(f) ? '&r1087=1' : ''); return null; };   // 12-24：重画的几张同名换图，单给它们换个版本号，别的不用重下
+  const ACT = 'eat drink talk skewer bite gossip cook grillman vendor walkSoup serve clear bowl tray queueF queueM idleM idleF music go wash water hebo hebotalk pour cat dog kitten'.split(' ');
   const PROP = 'counter buns bench stand43 prep tea pickle kettle new_bamboo new_basin new_bloom new_box new_herbs new_orchid new_papers new_tea roast closed winebar steamer washbin festoon stool zither chess cushion bluepad teadesk cups sprouts'.split(' ');
   const TAB = 'longEmpty longMeal longBBQ longUsed roundEmpty roundMeal roundTea roundUsed'.split(' ');
   const pimg = id => TAB.includes(id) ? img('p_' + id, 'props/' + id + '.png') : img('p_' + id, 'props/' + id + '.webp');
   const aimg = id => img('a_' + id, 'actors/' + id + '.webp');
+  // 生活区这几位的对话立绘（原来都没有；12-24 Codex R1085 / R1087 重画，身份年纪照旧，只换画风）
+  for (const [who, f] of [['何伯', 'hebo'], ['石满', 'shiman'], ['苏婶', 'sushen'], ['余婶', 'yushen'], ['郑师傅', 'zheng'], ['阿杏', 'axing']])
+    try { const k = 'p_life_' + f; Object.defineProperty(IMG, k, { configurable: true, get() { return img('p_' + f, 'p/' + f + '.webp') || undefined; } }); SPEAKERS[who] = Object.assign(SPEAKERS[who] || {}, { p: k }); } catch (e) {}
   function preload(id) { const M = MAPS[id]; img(M.img + 'D', M.img + 'D.webp'); img(M.img + 'N', M.img + 'N.webp'); for (const a of ACT) aimg(a); for (const p of PROP.concat(TAB)) pimg(p); }
   // 夜色 / 阴影色调（照 Codex life.js 的 tinted）
   const TC = {};
@@ -130,7 +133,7 @@
     if (s === 0) return id === 'grillman' && o === 1 ? 'zhou' : id === 'vendor' ? 'yu' : null;
     if (s === 1) return id === 'drink' && o === 15 && x < 1000 ? 'jiang' : ({ cook: 'zheng', serve: 'xing', clear: 'xing' }[id] || null);
     if (s === 2) return (id === 'go' && (o === 0 || o === 3)) ? 'tang' : ({ wash: 'su', water: 'shi', music: 'xu' }[id] || null);
-    if (s === 3) return id === 'idleM' && o === 14 ? 'lu' : ({ water: 'shi', herb: 'he', pour: 'shen' }[id] || null);
+    if (s === 3) return id === 'idleM' && o === 14 ? 'lu' : ({ water: 'shi', herb: 'he', hebo: 'he', pour: 'shen' }[id] || null);
     return null;
   }
   function compose(s, h, t, n) {
@@ -265,7 +268,7 @@
     shi: { court: ['tj_life_court', 'water', 2472, 1020, 122, false, [2351, 2593, 4.4]], garden: ['tj_life_garden', 'water', 1800, 1566, 122, false, [1652, 1948, 4.5]] },
     xu: { court: ['tj_life_court', 'music', 260, 1254, 102], room: ['tj_life_w1', 'idleF', 578, 638, 99, true] },
     tang: { court: ['tj_life_court', 'go', 1988, 1137, 97], room: ['tj_life_e1', 'idleM', 510, 466, 99] },
-    he: { garden: ['tj_life_garden', 'herb', 1175, 1133, 125] },
+    he: { garden: ['tj_life_garden', 'hebo', 1175, 1133, 125] },   // 12-24 何伯重画（Codex R1085 第二版）：打理花圃的老花匠，剪花浇水 12 帧，说话 6 帧
     shen: { garden: ['tj_life_garden', 'pour', 816, 1308, 124], room: ['tj_life_w2', 'queueF', 1157, 478, 99, true] },
     lu: { garden: ['tj_life_garden', 'idleM', 1680, 1586, 122, true], room: ['tj_life_e3', 'queueM', 963, 564, 99] },
   };
@@ -654,18 +657,25 @@
     c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore();
   }
   const walks = ['water', 'serve', 'walkSoup', 'bowl', 'tray', 'clear', 'cat'];
+  // 12-24 重画的几位都是 8 帧（R1087）：走路的左右脚各四帧；郑师傅搅汤 → 舀起 → 尝 → 点头；余婶递红薯；苏婶理衣裳
+  const N8 = { water: 8, serve: 8, clear: 8 }, S8 = { cook: [0, 1, 0, 1, 2, 3, 4, 4, 5, 6, 6, 7], vendor: [0, 0, 1, 2, 3, 4, 4, 3, 5, 6, 7, 0], wash: [0, 1, 2, 3, 4, 4, 5, 6, 7, 0, 0] };
+  // 何伯（R1085）：站着看手里的灵草 2.2 秒 → 弯腰蹲下 → 拢一拢小苗 2 秒 → 起身；说话时抚须点头
+  // 何伯打理花圃（Codex R1085 第二版：老花匠）：看花 → 伸手 → 拿剪子 → 剪两下 → 蹲下提壶 → 浇水 → 抬手擦汗，剪掉的那朵慢慢又开出来
+  const HEBO_T = [[0, 2.2], [1, .45], [2, .4], [3, .45], [4, .25], [3, .25], [4, .35], [5, .35], [6, .45], [7, .3], [8, 1.5], [7, .25], [9, .45], [10, 1.1], [11, 1.4]], HEBO_L = HEBO_T.reduce((a, b) => a + b[1], 0);
+  function heboFrame(t) { let u = t % HEBO_L; for (const [f, d] of HEBO_T) { if (u < d) return f; u -= d; } return 0; }
   function frame(id, t, off = 0) {
-    const walk = walks.includes(id), length = walk ? 0.89 : id === 'music' ? 1.85 : id === 'cook' ? 2.36 : id === 'grillman' ? 2.03 : id === 'go' ? 4.1 : ['kitten', 'dog'].includes(id) ? 5.6 : 2.84 + (id.length % 4) * .34;
+    if (id === 'hebo') return heboFrame(t); if (id === 'hebotalk') return [0, 1, 2, 3, 4, 5, 4, 3, 2, 1][Math.floor(t * 3.6) % 10];
+    const walk = walks.includes(id), length = walk ? (N8[id] ? 1.04 : 0.89) : id === 'music' ? 1.85 : id === 'cook' ? 3.4 : id === 'grillman' ? 2.03 : id === 'go' ? 4.1 : ['kitten', 'dog'].includes(id) ? 5.6 : 2.84 + (id.length % 4) * .34;
     let u = (t / (length * (walk ? 1 : 1 + (off % 7) * .021)) + off * .173) % 1;
-    if (walk) return Math.floor(u * 4);
-    if (id === 'cook') return [0, 0, 1, 1, 2, 2, 2, 3, 3, 1][Math.floor(u * 10)];
+    if (walk) return Math.floor(u * (N8[id] || 4));
+    if (S8[id]) return S8[id][Math.floor(u * S8[id].length)];
     const seq = id === 'go' ? [0, 0, 0, 0, 1, 2, 3, 3, 2, 1] : id === 'music' ? [0, 1, 2, 3, 2, 1] : id === 'grillman' ? [0, 1, 2, 3, 3, 1, 0, 0] : [0, 0, 1, 2, 3, 3, 2, 1, 0];
     return seq[Math.floor(u * seq.length)];
   }
   function drawActorSprite(c, id, x, y, h, t, f, off, n, tone) {
     const im0 = aimg(id); if (!im0) return; const im = tinted('a_' + id, im0, n, tone);
     const j = frame(id, t, off);
-    const sc = ({ herb: [1, .96, .92, .88], dog: [.8, .9, .96, 1], kitten: [.87, .87, .92, 1], water: [1, .986, 1, .986], music: [.97, .98, .96, .94], go: [1, .98, .94, .91] })[id]?.[j] || 1;
+    const sc = ({ herb: [1, .96, .92, .88], dog: [.8, .9, .96, 1], kitten: [.87, .87, .92, 1], music: [.97, .98, .96, .94], go: [1, .98, .94, .91] })[id]?.[j] || 1;
     let a = h * sc / 244; if (id === 'kitten' || id === 'cat') a *= 244 / 166; if (id === 'music' || id === 'go') a *= 1.04;
     c.save(); c.translate(x, y); if (f) c.scale(-1, 1); c.drawImage(im, j * 304, 0, 304, 264, -152 * a, -254 * a, 304 * a, 264 * a); c.restore();
   }
@@ -695,6 +705,7 @@
     const night = isNight();
     if (n.path && !a.talking) { const [x0, x1, secs] = n.path, U = MAPS[cur.id].U, u = (now / (secs * 2)) % 1, back = u >= .5, k = back ? 2 - u * 2 : u * 2; a.x = (x0 + (x1 - x0) * k) * U + OXOF(cur.id); n.flip = (x1 < x0) !== back ? !['serve', 'walkSoup'].includes(n.act) : ['serve', 'walkSoup'].includes(n.act); }
     shadow(ctx, a.x, a.y - 2, n.hs * .35 * .8, n.hs * .088 * .8);
+    if (n.act === 'hebo' && a.talking && aimg('hebotalk')) return drawActorSprite(ctx, 'hebotalk', a.x, a.y, 98.56, now, a.x > (world.player ? world.player.x : a.x - 1), 1, night, 0);
     drawActorSprite(ctx, n.act, a.x, a.y, n.seat ? 84 : ['go', 'music'].includes(n.act) ? 75 : 98.56, a.talking || n.still ? 0 : now, n.flip, 1, night, 0);
   };
 

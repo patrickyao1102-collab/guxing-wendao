@@ -5,10 +5,11 @@
   if (typeof say !== 'function' || typeof SPEAKERS === 'undefined') return;
   const P = { '万宝楼掌柜': 'wbboss', '卖花姑娘·小荷': 'xiaohe', '卖花姑娘·小莲': 'xiaolian', '司灯老人': 'sideng', '外地刀客': 'daoke', '守林老人': 'shoulin',
     '悦来厨子': 'chuzi', '醉仙楼厨子': 'chuzi', '林府管事': 'guanshi', '王婆婆': 'wangpo', '王铁匠': 'tiejiang', '货郎': 'huolang', '货郎·钱二': 'huolang', '采药老人': 'caiyao',
-    '丹霞堂掌柜': 'dxboss', '百草轩掌柜': 'bcboss' };
-  const ALT = new Set(['dxboss', 'bcboss', 'wbboss', 'xiaohe', 'xiaolian', 'sideng', 'daoke', 'shoulin', 'chuzi', 'guanshi', 'wangpo', 'tiejiang', 'huolang', 'caiyao']);
+    '丹霞堂掌柜': 'dxboss', '百草轩掌柜': 'bcboss',
+    '老樵夫': 'laoqiaofu', '挑夫·大牛': 'daniu', '散修·老周': 'laozhou', '柳娘': 'liuniang', '秦小婉': 'qinxiaowan', '青年·许言': 'xuyan' };   // 12-24 Codex R1144：街坊六人原来说话没有立绘
+  const ALT = new Set(['dxboss', 'bcboss', 'wbboss', 'xiaohe', 'xiaolian', 'sideng', 'daoke', 'shoulin', 'chuzi', 'guanshi', 'wangpo', 'tiejiang', 'huolang', 'caiyao', 'laoqiaofu', 'daniu', 'laozhou', 'liuniang', 'qinxiaowan', 'xuyan']);
   const load = (key, src) => { const im = new Image(); im.onload = () => { try { IMG[key] = im; } catch (e) {} }; im.src = src; };
-  for (const k of new Set(Object.values(P))) { load('p_r320_' + k, 'r320/p_' + k + '.webp?v=2'); if (ALT.has(k)) load('p_r320_' + k + '_b', 'r320/p_' + k + '_b.webp?v=2'); }
+  for (const k of new Set(Object.values(P))) { const v = /^(caiyao|wangpo|shoulin|huolang)$/.test(k) ? '3' : '2';   /* 12-24 Codex R1090 重画 */ load('p_r320_' + k, 'r320/p_' + k + '.webp?v=' + v); if (ALT.has(k)) load('p_r320_' + k + '_b', 'r320/p_' + k + '_b.webp?v=' + v); }
   for (const [name, k] of Object.entries(P)) { try { SPEAKERS[name] = Object.assign({ color: '#ffe9b0' }, SPEAKERS[name] || {}, { p: 'p_r320_' + k }); } catch (e) {} }
   // 变脸：台词里写到这些神态
   const FACE = /颤|发抖|在抖|白了|煞白|僵|冒汗|擦汗|汗都|哭|红了|泪|铁青|冷笑|狞|咬牙|愣住|瞪大|变了|叉腰|撅嘴|眯眼|惊|怒|贪|骇|对不住/;
