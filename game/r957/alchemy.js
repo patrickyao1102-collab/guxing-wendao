@@ -326,9 +326,9 @@
       else U.say = '先在下面点一味药材，再点星位'; return; } } }
   // 作者 12-22：不炸炉、不看火候；12-24：放几味出几颗（药引错一味少一颗），剧情那五张一炉只出一颗
   const ONE = new Set(['huihun', 'shengling', 'cuihun', 'tongxin', 'jiuzhuan']);
-  function startFire(a) { const one = ONE.has(a.r.id), n = a.n;
+  function startFire(a, quiet) { const one = ONE.has(a.r.id), n = a.n;   // quiet：先不响喜乐，等丹药冒出来再响
     for (const id of U.slots) if (id) take(id, 1);
-    addItem(a.r.pill, n); const m = A().made; m[a.r.id] = (m[a.r.id] || 0) + n; snd('jingle_win');
+    addItem(a.r.pill, n); const m = A().made; m[a.r.id] = (m[a.r.id] || 0) + n; if (!quiet) snd('jingle_win');
     U.res = { ok: true, pill: a.r.pill, n, hits: 0, p: 1, lianzhu: a.lianzhu, one }; U.phase = 'result'; U.slots = Array(7).fill(null); U.pick = null; U.say = ''; U.fire = null; return U.res; }
   function startFireOld(a) { U.phase = 'fire'; U.fire = { a, i: 0, marks: [], t0: performance.now(), stop: null, z: ZW.map(w => .08 + Math.random() * (.84 - w)) }; snd('ui_open'); }
   function finish() { const f = U.fire, a = f.a, hits = f.marks.filter(Boolean).length, p = rate();

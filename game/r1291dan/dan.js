@@ -2,11 +2,12 @@
 // 作者：「左边是丹方，点了之后可以看到所需的药材是什么」「不同的药方放几味药材是不一样的」「药材看我们底下的行囊药材有多少」。
 // 左边一格一张丹方纸（越珍贵样子越不同），点一张 → 纸铺开在正中：要哪几味、要几份、包里有几份、炼出来是什么、管什么用；「照方摆药」一次放好，「开炉」出丹。
 // 炉子左边放主药（君臣佐使，两到四味），右边放引药（一到三味，认五行）；底下一排是乾坤袋里的药材，这张方子要用的排在最前头，缺的灰着。
+// 炼丹那一出（作者 12-24 14:29：「应该是那个炉火中中间转，然后呢开盖，然后再冒出丹药来」）：药材进炉、合盖 → 镜头推近，丹在火里转成形 → 仙鹤展翅开盖，丹药一颗颗冒出来 → 收进葫芦；点一下跳过。画：Codex R1145、R1148。
 // 方子、几味、出几颗、扣药、加丹全在 r957/alchemy.js 里，这里只管画和点哪里。画：Codex R1136。关掉：网址加 ?r1291off（回到原来那页）。
 (function () {
   'use strict';
   if (window.R1291 || !window.R957 || !window.R386_KIT || new URLSearchParams(location.search).has('r1291off')) return;
-  const Z = window.R957, U = Z.U, { BR, NUM } = R386_KIT, V = '?v=3', DIR = 'r1291dan/', kit = () => window.R1290 && R1290.kit;
+  const Z = window.R957, U = Z.U, { BR, NUM } = R386_KIT, V = '?v=4', DIR = 'r1291dan/', kit = () => window.R1290 && R1290.kit;
   const { RECIPES, HWX, WXN, RB, YN, ONE, BUF, cnt, avail, known, analyze } = Z;
   const WXC = { jin: '#ffe08a', mu: '#9fe88f', shui: '#9bd8ff', huo: '#ff9c78', tu: '#e8c48a' }, ROLE = ['君', '臣', '佐', '使'];
   // ---------- 位置（1280×720，照 R1136 的 layout.json）----------
@@ -14,7 +15,6 @@
   const REC = i => [31 + 131 * (i % 2), 150 + 131 * Math.floor(i / 2), 126, 126], HERB = i => [154 + 123 * i, 604, 111, 93];
   const RL = [77, 542, 46, 29], RR = [191, 542, 46, 29], HL = [76, 626, 50, 50], HR = [1155, 626, 50, 50], AUTO = [441, 519, 199, 56], CLR = [663, 519, 182, 56], OPEN = [996, 469, 265, 92], CLOSE = [1161, 5, 116, 58], HINT = [436, 492, 414, 24], TITLE = [540, 8, 199, 52];
   const SHEET = [388, 26, 504, 540], S1 = [441, 584, 199, 56], S2 = [663, 584, 182, 56];   // 铺开的那张丹方和底下两枚按钮
-  const FADE = [1, 1, 1, 1, .8, .55, .23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .15, .43, .75, .95, 1, 1, 1];
   const GO = '#ffda76', SE = '#ffea9b', DI = '#b29b78', NO = '#ff9883', INK = '#241305';
   // 丹方的珍贵（作者 12-24 13:38 挑的样子：长方一张，底下卷起来，有点旧）：1 麻绳旧纸、2 青绫、3 紫锦玉轴、4 暗金双轴、5 赤锦龙轴；没参悟的是残页
   const RARE = { peiyuan: 2, jifeng: 2, qingxin: 2, juling: 2, xunzhen: 2, dinghun: 2, huihun: 3, jingang: 3, bingxin: 3, shengling: 3, cuihun: 4, tianyuan: 4, tongxin: 4, jiuzhuan: 5 }, rare = r => known(r) ? RARE[r.id] || 1 : 'x';
@@ -22,6 +22,33 @@
   const SMALL = ['bg', 'lu', 'shadow', 'aura', 'divider', 'main_empty', 'main_filled', 'main_missing', 'main_tag', 'guide_empty', 'guide_filled', 'guide_missing', 'guide_tag', 'recipe_n', 'recipe_s', 'recipe_d', 'herb_n', 'herb_s', 'herb_d', 'auto_n', 'auto_p', 'auto_d', 'clear_n', 'clear_p', 'clear_d', 'close_n', 'open_n', 'open_p', 'open_d', 'page_l', 'page_r', 'bag_l', 'bag_r', 'anim_fire', 'fang_1', 'fang_2', 'fang_3', 'fang_4', 'fang_5', 'fang_x'];
   const I = {}, one = async n => { if (I[n]) return; const im = new Image(); im.src = DIR + n + '.webp' + V; try { window.IMG_GUARD && IMG_GUARD.bump && IMG_GUARD.bump(im); } catch (e) {} await im.decode(); I[n] = im; };
   const load = () => Promise.all(SMALL.map(one));
+  // ---------- 炼丹那一出：镜头、炉子、火里的丹、冒出来的丹、葫芦 ----------
+  const BIG = ['huoxuan', 'danpei', 'maodan', 'danhuan', 'hulu'], LU = [443, 72, 400, 438], WIN = [520, 298, 240, 102], MAO = [105, 29, 286, 240], GOURD = [866, 214, 164, 197];
+  const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), mix = (a, b, k) => a + (b - a) * k, seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  function plan(L, n) { const T = { in: 500 + L * 70 }; T.shut = T.in + 300; T.spin = T.shut + 110; T.open = T.spin + 2350; T.pill = T.open + 430; T.hover = T.pill + (n - 1) * 130 + 620; T.take = T.hover + 520; T.last = T.take + (n - 1) * 85 + 430; T.end = T.last + (I.hulu ? 560 : 260); return T; }
+  function cam(t, T) { const a = ease(seg(t, T.shut - 180, T.shut + 520)), b = ease(seg(t, T.open - 60, T.open + 480)), c = ease(seg(t, T.end - 420, T.end)); return { z: mix(mix(mix(1, 1.6, a) + .14 * seg(t, T.shut + 520, T.open), 1.1, b), 1, c), y: mix(352, 250, b), b, dark: ease(seg(t, 0, 420)) * (1 - c) }; }
+  const pad = {}; function pan(k, w, h) { const c = pad[k] || (pad[k] = document.createElement('canvas')); if (c.width !== w) { c.width = w; c.height = h; } const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); return g; }
+  // 火里那颗丹：一团光浆转着收圆，再透出这味丹自己的颜色（只借颜色，光泽还是画上的）；拿炉口的形状一遮，就在炉子里头
+  function pellet(F, t, T) { if (!I.danpei || !I.huoxuan || t < T.spin || t > T.open + 200) return; const k = t - T.spin, i = k < 1440 ? Math.floor(k / 90) : 16 + Math.floor((k - 1440) / 80) % 8, u = ease(seg(k, 950, 1650)), out = ease(seg(t, T.open - 60, T.open + 200)), y = 102 + Math.sin(k / 260) * 4 - out * 74, D = mix(176, 208, seg(k, 0, 1100));
+    const b = pan('b', 160, 160), cut = () => b.drawImage(I.danpei, (i % 6) * 160, Math.floor(i / 6) * 160, 160, 160, 0, 0, 160, 160); cut();
+    if (u > 0) { const q = kit().src(F.r.pill), im = q && R1240MAT.im(q[0]); if (im) { b.save(); b.globalCompositeOperation = 'color'; b.globalAlpha = u; b.translate(80, 80); b.rotate(k / 520); b.drawImage(im, q[1], q[2], q[3], q[4], -60, -60, 120, 120); b.restore(); b.save(); b.globalCompositeOperation = 'soft-light'; b.globalAlpha = u * .75; b.translate(80, 80); b.rotate(k / 520); b.drawImage(im, q[1], q[2], q[3], q[4], -52, -52, 104, 104); b.restore(); const v = ease(seg(k, 1500, 2150)); if (v > 0) { b.save(); b.globalCompositeOperation = 'source-atop'; b.globalAlpha = v * .62; b.translate(80, 80); b.rotate(k / 520); b.drawImage(im, q[1], q[2], q[3], q[4], -49, -49, 98, 98); b.restore(); b.save(); b.globalCompositeOperation = 'soft-light'; b.globalAlpha = v * .8; cut(); b.restore(); } b.globalCompositeOperation = 'destination-in'; cut(); } }
+    const w = pan('w', 480, 204); w.imageSmoothingQuality = 'high'; if (I.aura) { w.globalCompositeOperation = 'lighter'; w.globalAlpha = (.5 + .3 * u + .14 * Math.sin(k / 170)) * seg(k, 0, 300); w.drawImage(I.aura, 240 - 165, y - 114, 330, 228); w.globalCompositeOperation = 'source-over'; } w.globalAlpha = seg(k, 0, 180); w.drawImage(pad.b, 240 - D / 2, y - D / 2, D, D);
+    w.globalAlpha = 1; w.globalCompositeOperation = 'destination-in'; w.drawImage(I.huoxuan, 0, 0, 480, 204, 0, 0, 480, 204); ctx.save(); ctx.globalAlpha *= 1 - out; ctx.drawImage(pad.w, WIN[0], WIN[1], WIN[2], WIN[3]); ctx.restore(); }
+  function stove(now, F, t, T) { const smoke = () => frame(I.anim_smoke, Math.floor((now - P.bs) / 125) % 16, 4, 300, 202, [494, 62, 300, 202]), calm = () => frame(I.anim_fire, Math.floor((now - P.bf) / 83.33) % 16, 8, 240, 102, WIN);
+    if (!F) { smoke(); put_(I.lu, LU); calm(); return; }
+    // 盖子：先抬起来等药材进去，合上；丹成了整个打开，仙鹤张着翅膀等着，收完再合
+    let fr = -1; const q = T.end - 480; if (t < T.shut) fr = t < T.in ? Math.min(7, Math.floor(t / 46)) : Math.max(0, 7 - Math.floor((t - T.in) / 40)); else if (t >= q) { fr = Math.min(23, 16 + Math.floor((t - q) / 60)); P.bf = now - 12 * 83.33; P.bs = now - 12 * 125; } else if (t >= T.open) { const k = t - T.open; fr = k < 660 ? Math.min(11, Math.floor(k / 55)) : 11 + [0, 1, 2, 3, 4, 3, 2, 1][Math.floor((k - 660) / 90) % 8]; }
+    const busy = t >= T.shut && t < T.open; ctx.save(); if (busy) ctx.translate(Math.sin(t / 17) * mix(.2, 1.3, seg(t, T.spin, T.open)), 0);
+    if (fr >= 0 && I.anim_open) frame(I.anim_open, fr, 6, 488, 528, [396, 0, 488, 528]); else { smoke(); put_(I.lu, LU); if (!I.huoxuan || t < T.shut + 260) calm(); }
+    const h = I.huoxuan ? ease(seg(t, T.shut, T.shut + 260)) * (1 - ease(seg(t, T.open, T.open + 380))) : 0; if (h > 0) { ctx.save(); ctx.globalAlpha *= h; frame(I.huoxuan, Math.floor((t - T.shut) / 62.5) % 24, 4, 480, 204, WIN); ctx.restore(); } pellet(F, t, T); ctx.restore();
+    if (I.maodan && t >= T.open + 260) { const m = Math.floor((t - T.open - 260) / 66); if (m < 24) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= .5; frame(I.maodan, m, 6, MAO[2], MAO[3], [396 + MAO[0], MAO[1], MAO[2], MAO[3]]); ctx.restore(); } } }
+  const put_ = (im, r) => { if (im) ctx.drawImage(im, r[0], r[1], r[2], r[3]); };
+  const fan = n => Array.from({ length: n }, (_, i) => { const a = (n < 2 ? 0 : (i / (n - 1) - .5) * Math.min(150, (n - 1) * 29)) * Math.PI / 180; return [640 + 238 * Math.sin(a), 304 - 182 * Math.cos(a)]; });   // 围着仙鹤排成一道弧
+  function pills(F, t, T, k) { for (let i = 0; i < F.n; i++) { const s = T.pill + i * 130, g = ease(seg(t, T.take + i * 85, T.take + i * 85 + 430)); if (t < s || g >= 1) continue; const [tx, ty] = F.at[i], e = seg(t, s, s + 620), q = 1 - Math.pow(1 - e, 3); let x = mix(640, tx, Math.pow(q, 1.5)), y = mix(262, ty, q) - Math.sin(Math.PI * e) * 34, D = mix(16, 68, q), ring = seg(t, s + 520, s + 800); if (e >= 1) y += Math.sin((t - s) / 330 + i) * 3.5;
+      if (g > 0) { x = mix(x, F.to[0], g); y = mix(y, F.to[1], g) - Math.sin(Math.PI * g) * 58; D = mix(68, 22, g); ring *= 1 - g; }
+      if (ring > 0 && I.danhuan) { ctx.save(); ctx.globalAlpha *= ring; ctx.globalCompositeOperation = 'lighter'; frame(I.danhuan, Math.floor(t / 83 + i * 3) % 12, 4, 200, 200, [x - 61, y + 25 - 89, 126, 126]); ctx.restore(); }
+      k.pic(F.r.pill, [x - D / 2, y - D / 2, D, D]); } }
+  function gourd(F, t, T) { if (!I.hulu) return; const a = ease(seg(t, T.hover - 260, T.hover + 200)) * (1 - ease(seg(t, T.end - 150, T.end))); if (a <= 0) return; const i = t < T.take ? Math.min(4, Math.floor((t - T.hover + 260) / 110)) : t < T.last ? 5 + Math.floor((t - T.take) / 80) % 8 : Math.min(19, 13 + Math.floor((t - T.last) / 62)), [x, y, w, h] = GOURD; ctx.save(); ctx.globalAlpha *= a; frame(I.hulu, i, 5, 200, 240, [x + (1 - a) * 40, y + Math.sin(t / 400) * 4, w, h]); ctx.restore(); }
   // ---------- 状态 ----------
   const P = { sheet: null, bf: 0, bs: 0, open: false, hide: false, t0: 0, lp: 0, hp: 0, fly: [], fire: null, press: null, taps: [], sayT: 0 };
   const snd = (n, v) => { try { playSnd(n, v || .7); } catch (e) {} }, wait = ms => new Promise(r => setTimeout(r, ms));
@@ -39,11 +66,9 @@
   // ---------- 画 ----------
   const frame = (im, i, cols, w, h, r) => { if (im) ctx.drawImage(im, (i % cols) * w, Math.floor(i / cols) * h, w, h, r[0], r[1], r[2], r[3]); };
   const down = n => P.press && P.press.n === n && performance.now() - P.press.t < 160;
-  function draw() { if (!P.open || !I.bg) return; const k = kit(), now = performance.now(), { put, txt, num, pic, segs } = k, r = RB(U.rid), ok = r && known(r), a = analyze(), F = P.fire;
-    ctx.save(); try { ctx.globalAlpha *= Math.min(1, (now - P.t0) / 240); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.shadowColor = 'transparent'; put(I.bg, [0, 0, 1280, 720]);
-      const fr = F && F.open ? Math.floor((now - F.open) / 62.5) : -1, op = fr >= 0 && fr < 24 && I.anim_open; put(I.shadow, [443, 474, 400, 48]);
-      if (op) { frame(I.anim_open, fr, 6, 488, 528, [396, 0, 488, 528]); P.bf = now - 12 * 83.33; P.bs = now - 12 * 125; } else { frame(I.anim_smoke, Math.floor((now - P.bs) / 125) % 16, 4, 300, 202, [494, 62, 300, 202]); put(I.lu, [443, 72, 400, 438]); frame(I.anim_fire, Math.floor((now - P.bf) / 83.33) % 16, 8, 240, 102, [520, 298, 240, 102]); }
-      ctx.save(); if (op) ctx.globalAlpha *= FADE[fr]; txt('丹 炉', TITLE, 46, GO, { f: BR(), wt: 400 }); ctx.restore();
+  function draw() { if (!P.open || !I.bg) return; const k = kit(), now = performance.now(), { put, txt, num, pic, segs } = k, r = RB(U.rid), ok = r && known(r), a = analyze(), F = P.fire, t = F ? now - F.t0 : 0, C = F && cam(t, F.T), dk = F ? C.dark : 0, zoom = () => { ctx.save(); if (F) { ctx.translate(640, C.y); ctx.scale(C.z, C.z); ctx.translate(-640, -C.y); } };
+    ctx.save(); try { ctx.globalAlpha *= Math.min(1, (now - P.t0) / 240); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.shadowColor = 'transparent'; zoom(); put(I.bg, [0, 0, 1280, 720]); put(I.shadow, [443, 474, 400, 48]); stove(now, F, t, F && F.T);
+      ctx.save(); ctx.globalAlpha *= 1 - dk; txt('丹 炉', TITLE, 46, GO, { f: BR(), wt: 400 }); ctx.restore();
       // 左边：丹方
       txt('丹 方', [44, 84, 225, 50], 42, GO, { f: BR(), wt: 400 }); put(I.divider, [29, 137, 259, 12]); const L = list(), pg = pages(); P.lp = Math.max(0, Math.min(pg - 1, P.lp));
       L.slice(P.lp * 6, P.lp * 6 + 6).forEach((q, i) => { const [x, y, w, h] = REC(i), kn = known(q), on = q.id === U.rid; put(I[on ? 'recipe_s' : kn ? 'recipe_n' : 'recipe_d'], [x, y, w, h]); fang(rare(q), [x + 22, y + 7, 82, 84], !kn); txt(kn ? ITEM_DB[q.pill].name : '未参悟', [x + 9, y + 86, 108, 30], kn ? 25 : 20, kn ? canMake(q) ? '#c4f29a' : on ? SE : GO : DI, { f: BR(), wt: 400 }); });   // 药够、能炼的，名字是绿的
@@ -54,16 +79,20 @@
       for (const y of [321, 410]) put(I.divider, [1004, y, 247, 12]);
       if (r) { const E = ok ? eff(r) : k.wrap(r.src, 236, 21).slice(0, 2), y0 = E.length > 1 ? 337 : 354; E.forEach((s, i) => txt(s, [1007, y0 + i * 35, 241, 34], 23, '#ffe6ae')); const full = ONE.has(r.id) ? 1 : r.main.length + YN(r), less = ok && a.ok && !ONE.has(r.id) && a.n < full; txt(ok ? (ONE.has(r.id) ? '一炉只出 1 颗' : less ? '引药不全，出 ' + a.n + ' 颗' : '这一炉出 ' + full + ' 颗') : '从这里得到丹方', [1009, 423, 237, 39], ok ? 24 : 21, less ? NO : GO); }
       const go = ok && a.ok && !F; put(I[!go ? 'open_d' : down('open') ? 'open_p' : 'open_n'], OPEN); txt('开 炉', [1003, 472 + (down('open') ? 2 : 0), 251, 86], 48, go ? INK : '#d9cfb8', { f: BR(), wt: 400, light: go ? 2 : 0 }); put(I.close_n, CLOSE); txt('关 闭', [1168, 8, 102, 52], 27, GO, { f: BR(), wt: 400 });
+      ctx.save(); ctx.globalAlpha *= 1 - dk;   // 炼丹时两边的格子和按钮退下去
       // 炉子两边：主药、引药
       if (ok) { const G = lay(r), need = needOf(r), busy = new Set(P.fly.filter(f => now < f.t0 + f.d && f.to >= 0).map(f => f.to)); G.m.forEach((q, i) => seat(q, i, r, need, busy.has(i) || F, k)); G.g.forEach((q, i) => seat(q, 4 + i, r, need, busy.has(4 + i) || F, k)); }
-      put(I[!ok || F ? 'auto_d' : down('auto') ? 'auto_p' : 'auto_n'], AUTO); txt('照方摆药', [448, 522 + (down('auto') ? 2 : 0), 185, 50], 26, ok && !F ? GO : DI, { f: BR(), wt: 400 }); const any = U.slots.some(Boolean) && !F; put(I[!any ? 'clear_d' : down('clear') ? 'clear_p' : 'clear_n'], CLR); txt('清 空', [670, 522 + (down('clear') ? 2 : 0), 168, 50], 26, any ? GO : DI, { f: BR(), wt: 400 });
+      put(I[!ok || F ? 'auto_d' : down('auto') ? 'auto_p' : 'auto_n'], AUTO); txt('照方摆药', [448, 522 + (down('auto') ? 2 : 0), 185, 50], 26, ok && !F ? GO : DI, { f: BR(), wt: 400 }); const any = U.slots.some(Boolean) && !F; put(I[!any ? 'clear_d' : down('clear') ? 'clear_p' : 'clear_n'], CLR); txt('清 空', [670, 522 + (down('clear') ? 2 : 0), 168, 50], 26, any ? GO : DI, { f: BR(), wt: 400 }); ctx.restore();
       // 底下：乾坤袋里的药材
       const H = strip(r), hp = Math.max(1, Math.ceil(H.length / 8)); P.hp = Math.max(0, Math.min(hp - 1, P.hp)); H.slice(P.hp * 8, P.hp * 8 + 8).forEach((id, i) => { const [x, y, w, h] = HERB(i), n = F ? cnt(id) : avail(id), use = ok && (r.main.includes(id) || HWX[id] === r.yin); put(I[n <= 0 ? 'herb_d' : use ? 'herb_s' : 'herb_n'], [x, y, w, h]); pic(id, [x + 22, y + 8, 68, 54], n <= 0); txt(WXN[HWX[id]], [x + 10, y + 8, 22, 22], 17, WXC[HWX[id]]); txt(ITEM_DB[id].name, [x + 10, y + 62, 62, 19], 15, n > 0 ? '#ffe6ae' : DI, { a: 'left' }); if (cnt(id)) num(n, [x + 66, y + 59, 36, 22], 20, n > 0 ? GO : NO, 'right'); else txt('缺', [x + 74, y + 59, 27, 22], 18, NO, { a: 'right' }); });
       if (!H.length) txt('乾坤袋里还没有药材，丹药铺有卖', [319, 630, 642, 44], 22, '#ffe6ae');
       if (hp > 1) { ctx.save(); if (!P.hp) ctx.globalAlpha *= .35; put(I.bag_l, HL); ctx.restore(); ctx.save(); if (P.hp >= hp - 1) ctx.globalAlpha *= .35; put(I.bag_r, HR); ctx.restore(); }
       const tip = U.say || (F || P.sheet ? '' : ok ? a.ok ? '摆好了，可以开炉' : '点下面的药材就能放进去，点格子拿出来' : r && cnt(r.fang) ? '乾坤袋里有这张丹方，去点「使用」参悟' : ''); if (tip) txt(tip, HINT, 19, P.bad && U.say ? NO : U.say ? SE : '#e9cf9c');
-      // 飞着的药材
-      P.fly = P.fly.filter(f => now < f.t0 + f.d); if (P.sheet) sheet(now, k); for (const f of P.fly) { const t = Math.max(0, (now - f.t0) / f.d); if (now < f.t0) { if (f.to < 0 && !f.z) pic(f.id, [f.a[0] - 25, f.a[1] - 25, 50, 50]); continue; } const e = t * t * (3 - 2 * t), z = f.z ? f.z[0] + (f.z[1] - f.z[0]) * Math.min(1, t * 1.6) : 25 * (f.to < 0 ? 1 - .55 * t : 1.15 - .15 * t), x = f.a[0] + (f.b[0] - f.a[0]) * e, y = f.a[1] + (f.b[1] - f.a[1]) * e - Math.sin(Math.PI * t) * f.h; ctx.save(); if (f.to < 0 && t > .8) ctx.globalAlpha *= (1 - t) / .2; pic(f.id, [x - z, y - z, z * 2, z * 2]); ctx.restore(); }
+      ctx.restore();
+      if (F) { const g = ctx.createRadialGradient(640, mix(352, 268, C.b), mix(190, 285, C.b), 640, mix(352, 268, C.b), mix(460, 610, C.b)); g.addColorStop(0, 'rgba(8,4,1,0)'); g.addColorStop(1, 'rgba(8,4,1,.95)'); ctx.save(); ctx.globalAlpha *= dk; ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 720); ctx.restore(); }
+      // 飞着的药材、冒出来的丹
+      P.fly = P.fly.filter(f => now < f.t0 + f.d); if (P.sheet) sheet(now, k); zoom(); if (F) { gourd(F, t, F.T); pills(F, t, F.T, k); } for (const f of P.fly) { const t = Math.max(0, (now - f.t0) / f.d); if (now < f.t0) { if (f.to < 0 && !f.z) pic(f.id, [f.a[0] - 25, f.a[1] - 25, 50, 50]); continue; } const e = t * t * (3 - 2 * t), z = f.z ? f.z[0] + (f.z[1] - f.z[0]) * Math.min(1, t * 1.6) : 25 * (f.to < 0 ? 1 - .55 * t : 1.15 - .15 * t), x = f.a[0] + (f.b[0] - f.a[0]) * e, y = f.a[1] + (f.b[1] - f.a[1]) * e - Math.sin(Math.PI * t) * f.h; ctx.save(); if (f.to < 0 && t > .8) ctx.globalAlpha *= (1 - t) / .2; pic(f.id, [x - z, y - z, z * 2, z * 2]); ctx.restore(); } ctx.restore();
+      if (F) { ctx.save(); ctx.globalAlpha *= .8 * seg(t, 500, 900) * dk; txt('点一下跳过', [1030, 680, 222, 26], 18, '#d9c08c', { a: 'right' }); ctx.restore(); }
     } finally { ctx.restore(); } }
   function seat([x, y, w, h], i, r, need, hold, k) { const main = i < 4, id = main ? r.main[i] : null, v = hold ? null : U.slots[i], { put, txt, pic, num } = k, fam = main ? 'main_' : 'guide_';
     const good = v && (main ? r.main.includes(v) : HWX[v] === r.yin), lack = !v && !hold && (main ? cnt(id) < need[id] : !Z.bagHerbs().some(q => HWX[q] === r.yin && avail(q) > 0));
@@ -99,9 +128,14 @@
     if (i < 0 && HWX[id] === r.yin) { const y = Array.from({ length: YN(r) }, (_, j) => 4 + j).find(j => !U.slots[j]); if (y != null) i = y; }
     if (i < 0) { say(HWX[id] === r.yin ? '格子都放满了，点格子可以拿出来' : want ? ITEM_DB[id].name + ' 放够了，引药要' + WXN[r.yin] + '性的' : ITEM_DB[id].name + '是' + WXN[HWX[id]] + '性，这张方子用不上', 1); snd('ui_cancel'); return; }
     const a = from(r, id); U.slots[i] = id; P.fly.push({ id, to: i, a, b: mid(seatOf(r, i)), t0: performance.now(), d: 300, h: 40 }); say(''); snd('ui_click'); }
-  async function fire(r) { const a = analyze(); if (!a.ok) { say(a.why, 1); snd('ui_cancel'); return; } const t0 = performance.now(), L = U.slots.map((id, i) => [id, i]).filter(q => q[0]); say('');
-    P.fly = L.map(([id, i], n) => ({ id, to: -1, a: mid(seatOf(r, i)), b: [640, 232], t0: t0 + n * 70, d: 460, h: 90 })); P.fire = { t0 }; snd('sfx_buff', .6);
-    try { await wait(440 + L.length * 70); P.fire.open = performance.now(); snd('sfx_charge', .6); await wait(I.anim_open ? 600 : 300); const R = Z.startFire(a); U.phase = 'board'; U.res = null; const t1 = performance.now(), n = Math.min(7, R.n); P.fly = Array.from({ length: n }, (_, i) => ({ id: R.pill, to: -1, a: [640, 262], b: [1127, 188], t0: t1 + i * 70, d: 560, h: 130 + (i % 3) * 34, z: [16, 30] })); await wait(I.anim_open ? 940 : 560 + n * 70); P.fire = null; await got(R); }
+  async function fire(r) { const a = analyze(); if (!a.ok) { say(a.why, 1); snd('ui_cancel'); return; } const L = U.slots.map((id, i) => [id, i]).filter(q => q[0]); say('');
+    P.fire = { t0: performance.now() + 1e9, r, n: 0, T: plan(0, 1), at: [], to: [0, 0] }; try { await Promise.race([Promise.all(BIG.concat('anim_open', 'anim_smoke').map(n => one(n).catch(() => {}))), wait(1800)]);   // 开页时就在后台取了，这里一般不用等
+      const R = Z.startFire(a, true); U.phase = 'board'; U.res = null;   // 药先扣、丹先进乾坤袋：演到一半跳过也不会少
+      const t0 = performance.now(), n = Math.min(7, R.n), T = plan(L.length, n); P.fly = L.map(([id, i], m) => ({ id, to: -1, a: mid(seatOf(r, i)), b: [640, 240], t0: t0 + 150 + m * 70, d: 470, h: 96 }));
+      P.fire = { t0, r, n, T, at: fan(n), to: I.hulu ? [GOURD[0] + GOURD[2] / 2, GOURD[1] + 40] : [1127, 188], skip: 0 };
+      const Q = [[60, 'sfx_buff', .5], [T.in + 240, 'sfx_rock', .3], [T.spin, 'sfx_charge', .55], [T.spin + 1500, 'sfx_heal', .4], [T.open, 'sfx_wind', .5], [T.pill, 'jingle_win', .7], [T.take, 'ui_confirm', .5], [T.last, 'ui_click', .6]];
+      for (;;) { await nextFrame(); const t = performance.now() - t0; while (Q.length && t >= Q[0][0]) { const q = Q.shift(); snd(q[1], q[2]); } if (P.fire.skip && t < T.pill) snd('jingle_win', .7); if (P.fire.skip || t >= T.end) break; }
+      P.fire = null; P.fly = []; await got(R); }
     finally { P.fire = null; P.fly = []; } }
   // 获得框要压在丹炉页上面：和商店同一个做法
   async function got(R) { if (!window.itemGet) return; const it = ITEM_DB[R.pill]; P.hide = true; const li = S.overlay.indexOf(layer); if (li >= 0) S.overlay.splice(li, 1); const gi = S.overlay.findIndex(o => o && o.draw && /IG\.items|itemget_frame/.test(String(o.draw))); if (gi >= 0) S.overlay.splice(gi, 0, layer);
@@ -123,10 +157,10 @@
     if (U.slots[i]) { say(''); U.slots[i] = null; snd('ui_click'); } else if (i < 4) { const id = r.main[i]; if (cnt(id) && avail(id) > 0) putHerb(r, id); else putHerb(r, id); } else { say('引药：' + WXN[r.yin] + '性的药材都行' + (ONE.has(r.id) ? '，要配齐' : '，少一味少出一颗')); snd('ui_click'); } }
   // ---------- 开、关 ----------
   const layer = { draw() { try { draw(); } catch (e) { console.warn('R1291', e); } } };
-  try { cv.addEventListener('pointerdown', e => { if (!P.open || P.hide) return; e.stopImmediatePropagation(); e.preventDefault(); if (!P.fire) P.taps.push(toLogical(e)); try { input.tapped = null; } catch (e2) {} }, true); } catch (e) {}
+  try { cv.addEventListener('pointerdown', e => { if (!P.open || P.hide) return; e.stopImmediatePropagation(); e.preventDefault(); if (!P.fire) P.taps.push(toLogical(e)); else if (performance.now() - P.fire.t0 > 350) P.fire.skip = 1; try { input.tapped = null; } catch (e2) {} }, true); } catch (e) {}
   async function open() { if (P.open || P.busy || (typeof battle !== 'undefined' && battle)) return; P.busy = 1; const lock0 = world.locked, hud0 = S.hud; world.locked = true; world.path = null; if (world.player) world.player.moving = false;
-    try { const g = Z.autoLearn(); await load(); one('anim_smoke').catch(() => {}); one('anim_open').catch(() => {}); S.hud = false; if (!U.rid || !known(RB(U.rid))) U.rid = (RECIPES.find(known) || RECIPES[0]).id; U.slots.fill(null); U.phase = 'board'; U.res = null; P.lp = Math.floor(list().findIndex(r => r.id === U.rid) / 6); Object.assign(P, { sheet: null, bf: 0, bs: 0, open: true, hide: false, t0: performance.now(), hp: 0, fly: [], fire: null, press: null, taps: [] }); say(g.length ? '参悟了乾坤袋里的丹方：' + g.join('、') : ''); S.overlay.push(layer); snd('ui_open');
+    try { const g = Z.autoLearn(); await load(); for (const n of ['anim_smoke', 'anim_open', ...BIG]) one(n).catch(() => {}); S.hud = false; if (!U.rid || !known(RB(U.rid))) U.rid = (RECIPES.find(known) || RECIPES[0]).id; U.slots.fill(null); U.phase = 'board'; U.res = null; P.lp = Math.floor(list().findIndex(r => r.id === U.rid) / 6); Object.assign(P, { sheet: null, bf: 0, bs: 0, open: true, hide: false, t0: performance.now(), hp: 0, fly: [], fire: null, press: null, taps: [] }); say(g.length ? '参悟了乾坤袋里的丹方：' + g.join('、') : ''); S.overlay.push(layer); snd('ui_open');
       for (;;) { await nextFrame(); const p = P.taps.shift(); if (p && await tap(p)) break; } }
-    finally { P.open = false; P.busy = 0; P.sheet = null; for (const x in I) if (/^juan_/.test(x)) delete I[x]; const i = S.overlay.indexOf(layer); if (i >= 0) S.overlay.splice(i, 1); world.locked = lock0; S.hud = hud0; delete I.anim_open; delete I.anim_smoke; try { input.tapped = null; } catch (e) {} snd('ui_click'); } }
-  window.R1291 = { on: () => !!kit(), open, P, strip, list, R: { AUTO, CLR, OPEN, CLOSE, RL, RR, HL, HR, S1, S2, SHEET }, REC, HERB, SEAT, lay };
+    finally { P.open = false; P.busy = 0; P.sheet = null; for (const x in I) if (/^juan_/.test(x)) delete I[x]; const i = S.overlay.indexOf(layer); if (i >= 0) S.overlay.splice(i, 1); world.locked = lock0; S.hud = hud0; for (const n of ['anim_smoke', 'anim_open', ...BIG]) delete I[n]; for (const n in pad) delete pad[n]; try { input.tapped = null; } catch (e) {} snd('ui_click'); } }
+  window.R1291 = { plan, fire, on: () => !!kit(), open, P, strip, list, R: { AUTO, CLR, OPEN, CLOSE, RL, RR, HL, HR, S1, S2, SHEET }, REC, HERB, SEAT, lay };
 })();
