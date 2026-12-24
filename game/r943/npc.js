@@ -15,8 +15,8 @@
     ['周砚', 'zhouyan', 'tj_life_court', 1420, 1010, 'down', ['……没、没什么，我就是在这儿站一会儿。叶师兄你别多问。']],
     ['唐小桃', 'tangxiaotao', 'tj_life_court', 760, 1290, 'down', ['叶师兄叶师兄，你听说没有？东院有人半夜偷偷出门，你猜是谁？']],
     ['纪霜', 'jishuang', 'tj_life_court', 550, 850, 'down', ['外门的规矩，入夜不得乱走。叶师兄，你也一样。']],
-    ['温念', 'wennian', 'tj_life_w1', 760, 560, 'down', ['咳……叶师兄。药还温着，不碍事的，你别担心。']],
-    ['陆沉舟', 'luchenzhou', 'tj_life_e1', 505, 455, 'down', ['……门上写着「闲人免进」。有事？']],
+    ['温念', 'wennian', 'tj_life_w1', 1144, 560, 'down', ['咳……叶师兄。药还温着，不碍事的，你别担心。']],
+    ['陆沉舟', 'luchenzhou', 'tj_life_e1', 770, 430, 'down', ['……门上写着「闲人免进」。有事？']],
   ];
   const BY = {}; for (const p of PEOPLE) BY[p[0]] = p;
   const ROW = { down: [0, 0], downleft: [1, 0], left: [2, 0], upleft: [3, 0], up: [4, 0], downright: [1, 1], right: [2, 1], upright: [3, 1] };

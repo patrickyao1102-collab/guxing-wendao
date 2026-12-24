@@ -34,7 +34,8 @@
       for (const list of [T.exits || [], T.doors || []]) for (const d of list) { const m = d && META[d.to]; if (!m) continue; const a = m.arrive[from]; if (a) { d.at = P(a[0], a[1]); d.face = a[2]; } } }
   }
   // 作者 12-20 08:11：弟子院「广角太小、看得头晕，地面和建筑跟人物不成比例」→ 公共区镜头拉远（人物屏幕大小不变，地图缩小；同四象剑坪的做法，集市也是 0.6）
-  const ZOOM = { tj_life_court: .66, tj_life_yard: .68, tj_life_garden: .68, tj_life_hall: 1.1, tj_life_e1: 1.1, tj_life_e3: 1.1, tj_life_w1: 1.1, tj_life_w2: 1.1 };   // 12-23 作者：药圃这类图「适当拉进广角，只拉近一点点」→ 七张图都近一成
+  const ZOOM = { tj_life_court: .66, tj_life_yard: .68, tj_life_garden: .68, tj_life_hall: 1.1, tj_life_e1: 1.1, tj_life_e3: 1.215, tj_life_w1: 1.1, tj_life_w2: 1.215 };   // 12-24 作者：弟子房拉大、两边的黑边不要那么多 → 甲一、乙一底图左右拉长一间，甲三、乙二镜头推近到占满屏幕
+  //   // 12-23 作者：药圃这类图「适当拉进广角，只拉近一点点」→ 七张图都近一成
   const setZoom = () => { try { for (const k in ZOOM) MAP_ZOOM[k] = ZOOM[k]; } catch (e) {} };
   setZoom(); setTimeout(setZoom, 0); setTimeout(setZoom, 2000);
   for (const id in META) patch(id);

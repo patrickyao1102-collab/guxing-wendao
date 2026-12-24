@@ -9,7 +9,7 @@
   if (window.R1250ROOM || new URLSearchParams(location.search).has('r1250off') || typeof TMAPS === 'undefined' || !window.L933 || !window.R986 || !R986.objs) return;
   const ROOM = { tj_life_e1: 'r1', tj_life_e3: 'r2', tj_life_w1: 'r3', tj_life_w2: 'r4' };
   // 房、窗的位置（世界像素）、b 竹 / p 桃、在 win.webp 里的行、宽、高
-  const WIN = [['r1', 110, 20, 250, 136, 'b', 0, 250, 136], ['r3', 170, 20, 166, 144, 'p', 136, 166, 144], ['r3', 590, 20, 250, 136, 'b', 280, 250, 136], ['r4', 510, 20, 148, 140, 'p', 416, 148, 140], ['r4', 890, 20, 210, 136, 'b', 556, 210, 136]];
+  const WIN = [['r1', 110, 20, 250, 136, 'b', 0, 250, 136], ['r3', 170, 20, 166, 144, 'p', 136, 166, 144], ['r3', 974, 20, 250, 136, 'b', 280, 250, 136], ['r4', 510, 20, 148, 140, 'p', 416, 148, 140], ['r4', 890, 20, 210, 136, 'b', 556, 210, 136]];
   const POT = /^r[1-4]\/[DN]\/\d+_(bamboo|orchid|bloom)\.webp$/, MOB = !!(window.R846Memory && R846Memory.mobile), GAP = MOB ? .05 : .033, now = () => performance.now() / 1000, C = 8;
   // 风：第 n 阵在 g0(n) 起，锋面从左往右走；压下去 .4 秒、撑 .55 秒、弹回来晃几下收住
   const h01 = n => { const x = Math.sin(n * 127.1 + 3.3) * 43758.5453; return x - Math.floor(x); }, PER = 5.8, SPD = 760;
