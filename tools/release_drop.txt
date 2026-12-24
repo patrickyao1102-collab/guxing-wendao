@@ -739,9 +739,7 @@ r107/g_nw_falls.webp
 r107/g_nw_passage.webp
 r107/g_nw_spring.webp
 r107/g_nw_temple.webp
-# 幽影林两张、落星坡白天旧地面（r1287day 顶掉）（3 个，8.10 MB）
-r107/g_yy_tiger.webp
-r107/g_yy_verge.webp
+# 落星坡白天旧地面（r1287day 顶掉）
 r777/tj_luoxing/ground.webp
 # 拍卖场、万宝楼大厅更早的旧底图（r1288room 顶掉）（2 个，0.42 MB）
 cx2/g_xt_auction.webp
@@ -1471,3 +1469,9 @@ cx2/weapon_rack.webp
 cx2/willow.webp
 cx2/wine_jars.webp
 cx2/wood_counter.webp
+# 12-24 16:55 作者「幽影林就应该是暗的啊」→ 白天版幽影林整套不用了，原来的暗林子照旧
+r1287day/g_yy_tiger.webp
+r1287day/g_yy_verge.webp
+r1287day/bg_youying_1.webp
+r1287day/bg_youying_2.webp
+r478/illu/m_yy_tiger_d.webp
