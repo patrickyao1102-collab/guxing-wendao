@@ -210,7 +210,8 @@
   window.LOADING_LAYER = layer;
   window.LOADING_SHOWN = () => shown;   // 测试程序用：载入画面还盖着没有
   // 黑幕（S.fade）画在所有图层最上面：载入插画还盖着的时候，黑幕上面再把插画画一遍——换图时看到的永远是插画，不是黑屏
-  let lastForce, drawnAt = 0; layer.draw = (o => function (force) { lastForce = force; drawnAt = performance.now(); return o.call(this, force); })(layer.draw);
+  let lastForce, drawnAt = 0, miss = 9; layer.draw = (o => function (force) { lastForce = force; drawnAt = performance.now(); miss = 0; return o.call(this, force); })(layer.draw);
+  layer.cover = () => { try { return shown >= .99 && miss === 0 && S.scene === drawMap; } catch (e) { return false; } };   // 12-24：插画完全盖着时，排在它后面的小东西（头像上的「装」签、时辰牌、小记图标、提示条）这一帧都不画，见 index.html 画叠加层那一行
   window.LOADING_ON_TOP = () => { try { if (coverPaint()) return; if (shown > 0) { const s0 = shown, p0 = prog; layer.draw(lastForce); shown = s0; prog = p0; } } catch (e) {} };
   // 过图（goMap）：原来是 fadeOut 变黑 → 换图 → fadeIn；改成 旧图上直接淡入插画 → 换图 → 插画一直盖着到新图准备好 → 淡出到新图
   let GO = 0, PEND = null, USED = 0;
@@ -222,6 +223,9 @@
     const fo = fadeOut; fadeOut = async function (ms) { if (GO && !USED && !(S.fade > .01) && PEND && PEND !== world.mapName && coverStart(PEND, Math.min(ms || 220, 260))) { USED = 1; await new Promise(r => setTimeout(r, COVER.ms)); return; } return fo.apply(this, arguments); };
     const fi = fadeIn; fadeIn = async function (ms) { if (GO && USED === 1) { USED = 2; S.fade = 0; return; } /* 只跳过过图自己的那一次 fadeIn；进图剧情里自己要的黑幕照旧 */ return fi.apply(this, arguments); };
   } catch (e) { console.warn('loading goMap', e); } };
+  // 12-24：任务栏、时辰牌、九州见闻、摇杆这些是后面的脚本一层层包在外面画的，地图备好、插画还多停两三秒的时候，它们会画到载入插画上面 → 所有脚本装好以后，最外面再拦一道
+  const hudTop = () => { try { if (typeof drawMapHud !== 'function' || drawMapHud.__top) return; const o = drawMapHud, f = function () { if (hid()) return; return o.apply(this, arguments); }; f.__top = 1; drawMapHud = f; } catch (e) {} };
+  document.addEventListener('DOMContentLoaded', () => { setTimeout(hudTop, 0); setTimeout(hudTop, 5000); });
   // 作者 11-08 体检：原来等 window load（手机上要等所有图下完，可能几十秒），这期间过图照旧黑屏 → 改成脚本都跑完（DOMContentLoaded）就装上
   if (document.readyState !== 'loading') setTimeout(late, 0); else document.addEventListener('DOMContentLoaded', () => setTimeout(late, 0));
   // 作者 11-08：「没有加载完毕不允许出现任何游戏东西，只能是我们的插画」——载入中：对话 / 选项 / 面板一律不推进、不响应点击（r158 也不会把它们画到黑幕上）
@@ -233,7 +237,8 @@
     if (fn === 'updateDialog') updateDialog = w; else if (fn === 'updateChoice') updateChoice = w; else updatePanel = w;
   }
   // 载入画面期间：收起地图 HUD、不让角色乱走
-  drawMapHud = (orig => function () { if (shown >= .99 && performance.now() - drawnAt < 600) return; return orig.apply(this, arguments); })(drawMapHud);   /* 11-10：载入层要是没在画了（被清掉），别让 shown 卡住把 HUD 永远藏起来 */
+  const hid = () => shown >= .99 && (++miss <= 3 || performance.now() - drawnAt < 600);   /* 12-24：进图时一帧常常超过 0.6 秒（正在解大图），只按时间算不准 → 再加按帧数算 */
+  drawMapHud = (orig => function () { if (hid()) return; return orig.apply(this, arguments); })(drawMapHud);   /* 11-10：载入层要是没在画了（被清掉），别让 shown 卡住把 HUD 永远藏起来 */
   updateMap = (orig => function (dt) { if (loadingNow()) { if (world.player) world.player.moving = false; return; } return orig(dt); })(updateMap);   /* 11-10 跑 bug：原来只看 readiness()，同一次进图准备好过、中途懒加载掉回 < 1 时载入画面不盖了，人却被定住（自动寻路走到一半停住、点地不动），改成和点击拦截同一个判断 */
   // 预载相邻地图（出口 / 门通向的图），下一次换图就不用等
   function preloadNear(name) {

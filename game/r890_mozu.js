@@ -111,7 +111,7 @@
       setTimeout(() => play(34 / FPS, 1, i => put('claw_f', i, tx, ty, 208, 632, s2)), 2 / FPS * 1000); }, n * 3 / FPS * 1000));
     for (let k = 0; k < 4; k++) { await sleep(6 / FPS * 1000); S.shake = 6 + k * 2; }
     await sleep(5 / FPS * 1000);
-    al.forEach((t, n) => setTimeout(() => { if (!t.alive) return; hit(e, t, .22); S.shake = 22; try { playSnd('sfx_hit_heavy', .9); } catch (er) {} }, n * 3 / FPS * 1000));   // 第 030 帧最后的重爪触地
+    al.forEach((t, n) => setTimeout(() => { if (!t.alive) return; hit(e, t, .15) /* 12-24：.22 时机器打赢面只有五成，喝药反而更低；降到 .15 约七成 */; S.shake = 22; try { playSnd('sfx_hit_heavy', .9); } catch (er) {} }, n * 3 / FPS * 1000));   // 第 030 帧最后的重爪触地
     await sleep((al.length - 1) * 3 / FPS * 1000 + 8 / FPS * 1000); WING = null;
     await sleep(500); e.pose = null; await dimTo(0, 250);
     setTimeout(() => { for (const s2 of ['wing', 'souls', 'orb', 'claw_b', 'claw_f']) drop(s2); }, 800);
