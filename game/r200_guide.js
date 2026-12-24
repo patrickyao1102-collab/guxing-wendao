@@ -72,7 +72,7 @@
     if (P) { const ax = bx + bw + 6, ay = by + 40 + 6 * Math.sin(t * 5); ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.moveTo(ax + 20, ay); ctx.lineTo(ax, ay - 12); ctx.lineTo(ax, ay + 12); ctx.closePath(); ctx.fill(); }
     ctx.restore();
   }
-  function wrapLines(s, w) { const out = []; let cur = ''; for (const ch of s) { if (ctx.measureText(cur + ch).width > w) { out.push(cur); cur = ch; } else cur += ch; } if (cur) out.push(cur); return out; }
+  function wrapLines(s, w) { const out = []; let cur = ''; for (const ch of s) { if (ctx.measureText(cur + ch).width > w&&!/[，。、；：！？）」』》…—,.!?;:%]/.test(ch)) { out.push(cur); cur = ch; } else cur += ch; } if (cur) out.push(cur); return out; }
   updateMap = (o => function () {
     if (TUT.on) { const t = consumeTap(); if (t && now() - TUT.t0 > .5) { TUT.step++; TUT.t0 = now(); try { playSnd('ui_click'); } catch (e) {}
         if (TUT.step >= STEPS.length) { TUT.on = false; F().tut_quest = 1; world.locked = false; try { const Q = R165Q.UI; Q.peekUntil = performance.now() + 4000; } catch (e) {} } }

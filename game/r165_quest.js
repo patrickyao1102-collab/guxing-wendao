@@ -50,7 +50,7 @@
   // ---------- 画的小工具 ----------
   const font = st => { const S0 = L.typography.styles[st]; return `${S0.bold ? 'bold ' : ''}${S0.size}px ${L.typography.fonts[S0.font].map(f => /\s/.test(f) ? '"' + f + '"' : f).join(',')}`; };
   const ell = (t, max) => { t = String(t || ''); if (ctx.measureText(t).width <= max) return t; const c = [...t]; while (c.length && ctx.measureText(c.join('') + '…').width > max) c.pop(); return c.join('') + '…'; };
-  function wrap(t, max, lines) { const out = []; let curL = ''; for (const ch of String(t || '').replace(/\n/g, '')) { if (ctx.measureText(curL + ch).width > max && curL) { out.push(curL); curL = ch; } else curL += ch; } if (curL) out.push(curL);
+  function wrap(t, max, lines) { const out = []; let curL = ''; for (const ch of String(t || '').replace(/\n/g, '')) { if (ctx.measureText(curL + ch).width > max && curL&&!/[，。、；：！？）」』》…—,.!?;:%]/.test(ch)) { out.push(curL); curL = ch; } else curL += ch; } if (curL) out.push(curL);
     if (lines && out.length > lines) { out.length = lines; out[lines - 1] = ell(out[lines - 1] + '……', max); } return out.length ? out : ['']; }
   function text(s, x, y, st, align = 'left', max) {
     const TS = L.typography.textShadow, sz = L.typography.styles[st].size;

@@ -97,7 +97,7 @@
   if (typeof drawBag === 'function') drawBag = (o => function () { if (on() && window.R201_IN) return; return o.apply(this, arguments); })(drawBag);
   function icon(id, cx, cy, size) { if (ITEM_DB[id]?.slot && window.R827) return itemIcon(id, cx, cy, size * .44); try { const ic = window.R370_ICON && R370_ICON(id); if (ic) { ctx.drawImage(ic, cx - size / 2, cy - size / 2, size, size); return; } if (window.UI_ICON2 && UI_ICON2.has(id)) { UI_ICON2.draw(id, cx, cy, size); return; } } catch (e) {} try { itemIcon(id, cx, cy, size * .42); } catch (e) {} }
   function fit(t, maxW) { let s = t; while (s.length > 2 && ctx.measureText(s).width > maxW) s = s.slice(0, -1); return s === t ? t : s.slice(0, -1) + '…'; }
-  function wrap(t, maxW) { const ls = []; let ln = ''; for (const ch of String(t || '')) { if (ch === '\n') { ls.push(ln); ln = ''; continue; } if (ctx.measureText(ln + ch).width > maxW && ln) { ls.push(ln); ln = ch; } else ln += ch; } if (ln) ls.push(ln); return ls; }
+  function wrap(t, maxW) { const ls = []; let ln = ''; for (const ch of String(t || '')) { if (ch === '\n') { ls.push(ln); ln = ''; continue; } if (ctx.measureText(ln + ch).width > maxW && ln&&!/[，。、；：！？）」』》…—,.!?;:%]/.test(ch)) { ls.push(ln); ln = ch; } else ln += ch; } if (ln) ls.push(ln); return ls; }
   const healable = it => it && it.use === 'heal';
   function targetRows() { const ks = partyList(), h = ks.length > 3 ? 36 : 40, g = ks.length > 3 ? 3 : 5; return ks.map((k, i) => ({ k, x: 893, y: 436 + i * (h + g), w: 341, h })); }
   const full = mi => mi.hp >= mi.maxhp && mi.mp >= mi.maxmp;

@@ -575,11 +575,13 @@
     const ids = fl.map(u => u.id), cl = ids.filter(id => MAT[id].c); if (!cl.length) return Object.assign(o, { ok: false, why: 'noclass' });
     const nW = cl.filter(id => MAT[id].c === 'W').length, nA = cl.length - nW, cls = nW > nA ? 'W' : nA > nW ? 'A' : MAT[cl[0]].c;
     const slot = !(n === 5 && o.gem) && opts?.part5 ? opts.part5 : cls === 'W' ? (n >= 5 ? 'weapon' : n === 4 ? 'wrist' : 'acc') : (n >= 5 ? 'armor' : 'shoe');
-    const el=o.el||'jin', Hh=o.H||0, soul=ids.some(id=>MAT[id].g>=3);o.rare=soul;
-    const p2=cl.filter(id=>MAT[id].g>=2).length/cl.length, FEE=CR.FEE;
+    const el=o.el||'jin', Hh=o.H||0, gs=ids.map(id=>MAT[id].g).filter(g=>g>0).map(g=>Math.min(3,g)),gn=Math.max(3,gs.length),
+      realm=Math.max(1,Math.min(3,Math.round((gs.reduce((t,g)=>t+g,0)+gn-gs.length)/gn))),soul=realm===3;
+    o.rare=ids.some(id=>MAT[id].g>=3);   // 12-24：成品境界看整炉料的平均（和八卦炉 resRealm 同一条规矩），一份引魂料带四份断刃不再稳出引魂。境界写「不限」的料（金精等）不参与平均，但有境界的料不足三份时缺的按练气补；rare 只管开炉前「里面有珍稀料」那句提醒
+    const p2=realm===2?1:0;
     const cands=R847.pool(slot,el,p2,soul,3,Hh);
-    return Object.assign(o,{ok:true,why:null,kind:'mix',cls,slot,tier:soul?3:p2>=.5?2:1,
-      p2:soul?0:p2,el,cands,fee:0,
+    return Object.assign(o,{ok:true,why:null,kind:'mix',cls,slot,tier:realm,
+      p2,el,cands,fee:0,
       pSub: n >= 5 ? CR.ROLL(Hh)[2] : FORGE.SUB[n], vf: FORGE.VAL(n) || [.9, 1 + .05 * Math.max(0, Math.min(5, Hh))], pSock: Math.min(.6, FORGE.SOCK[n] + (n >= 5 ? FORGE.SOCK_H * Math.max(0, Hh) : 0)),
       part5: !!opts?.part5, accP: slot === 'acc' && n >= 5 ? CR.ACC_P(Hh) : 0, lined: new Set(fl.filter(u => CR.allow(slot, u.ln)).map(u => CR.parse(u.ln)[0])).size, lost: new Set(fl.filter(u => u.ln && !CR.allow(slot, u.ln)).map(u => CR.parse(u.ln)[0])).size }); }
   function craft(slots,opts) { const us = slots.map(U).filter(Boolean), a = analyze(slots,opts); if (!a.ok) return { err: a.why, a };
@@ -1125,6 +1127,7 @@
       const sl=a.slot || ITEM_DB[a.cands[0][0]].slot;
       return ['第三档 · 引魂  21级　'+WX[a.el].n+'性'+SLOT_CN[sl]+'　·　'+(a.kind==='fixed'?'同料保底':'点盘中材料取回'),C.gold2];
     }
+    if (a.kind === 'mix' && a.rare && a.tier < 3) return ['混放取平均 · 这一炉出' + G6.TIER_CN[a.tier] + '　·　' + WX[a.el].n + '性' + SLOT_CN[a.slot], C.text];   // 12-24：炉里有引魂料但不够多
     if (a.kind === 'fixed') return a.gem ? ['五枚同一行的精：炼成一颗灵珠。', C.text] : ['五样同出一源，稳当。', C.text];
     const more = a.n < 5 ? '　·　料多些，出好东西的机会大' : '';
     return [(a.ns === 5 ? '一圈全绿 · 五行流转' : gr ? gr + '　·　绿越多越好' : '五行平和') + more, a.n < 5 && !gr ? C.text : col]; }

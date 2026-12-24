@@ -339,7 +339,7 @@ const R2 = (() => { const N = ['badge_upgrade', 'branch_blank', 'branch_fu', 'br
       const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r * 1.6); g.addColorStop(0, `rgba(255,250,220,${.9 * (1 - k)})`); g.addColorStop(1, 'rgba(255,220,140,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 1.6, 0, 7); ctx.fill(); }
     ctx.restore();
   }
-  function wrap(s, w) { const out = []; let line = ''; for (const ch of s) { if (ctx.measureText(line + ch).width > w && line) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; }
+  function wrap(s, w) { const out = []; let line = ''; for (const ch of s) { if (ctx.measureText(line + ch).width > w && line&&!/[，。、；：！？）」』》…—,.!?;:%]/.test(ch)) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; }
   function drawDetail(G, o, t) {
     const { DP, who } = G, I = info(who, o.n), cu = canUp(G, o);
     ctx.save(); if (R2.on()) R2.nine('panel_detail_9', DP.x, DP.y, DP.w, DP.h, 52, 44, 52, 22); else if (!K8_ST()?.nine('detail_9', DP.x, DP.y, DP.w, DP.h)) { roundRect(DP.x, DP.y, DP.w, DP.h, 12); ctx.fillStyle = J('rgba(22,13,8,.96)'); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = J('rgba(232,194,122,.45)'); ctx.stroke(); }

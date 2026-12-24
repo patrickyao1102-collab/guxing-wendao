@@ -79,7 +79,7 @@
     ctx.font = `600 15px ${FONT}`; ctx.fillStyle = UI.gold; ctx.textAlign = 'right'; ctx.fillText(got ? sel.sub : '尚未获得', D.x + D.w - 24, y + 2);
     ctx.textAlign = 'left'; ctx.font = `600 16px ${FONT}`; ctx.fillStyle = UI.text; y += 36;
     const desc = got ? sel.desc : '尚未收录。', note = !sel.ride ? '骑乘动作正在绘制，画好就能骑。' : got ? '户外大地图可骑：飞越房屋、树木和水面，速度 ×1.6，飞着不遇怪。' : '获取方式待开放。';
-    const para = (txt, col) => { ctx.fillStyle = col; let line = ''; for (const ch of txt) { if (ctx.measureText(line + ch).width > D.w - 48) { ctx.fillText(line, D.x + 24, y); y += 24; line = ch; } else line += ch; } if (line) { ctx.fillText(line, D.x + 24, y); y += 24; } };
+    const para = (txt, col) => { ctx.fillStyle = col; let line = ''; for (const ch of txt) { if (ctx.measureText(line + ch).width > D.w - 48&&!/[，。、；：！？）」』》…—,.!?;:%]/.test(ch)) { ctx.fillText(line, D.x + 24, y); y += 24; line = ch; } else line += ch; } if (line) { ctx.fillText(line, D.x + 24, y); y += 24; } };
     para(desc, UI.text); y += 4; ctx.font = `600 15px ${FONT}`; para(note, UI.id === 'paper' ? '#7a4a1c' : UI.gold);
     if (got && sel.ride) { const isCur = cur() === sel.id; sealText(!isCur ? '设为乘用' : isRiding() ? '落地' : '骑乘', btn.x, btn.y, btn.w, btn.h, true); }
     ctx.restore(); }

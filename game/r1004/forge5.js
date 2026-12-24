@@ -80,7 +80,7 @@
     ids.slice(pg * PER, pg * PER + PER).forEach((id, i) => { const y = 230 + i * 42, m = MAT[id], n = K.have(id); ctx.save(); if (!n) ctx.globalAlpha *= .5;
       if (i % 2 === 0) { ctx.fillStyle = '#b2d7ed0b'; ctx.fillRect(899, y - 20, 310, 40); }
       try { itemIcon(id, 925, y, 17); } catch (e) {} T(ITEM_DB[id].name, 957, y, 16, C.text); mid(m.wx ? WX[m.wx].n : '百搭', 1080, y, 15, C.sub); mid(REALM[Math.min(3, m.g || 0)], 1130, y, 15, C.sub); mid('×' + n, 1188, y, 15, n ? C.gold2 : C.sub); ctx.restore(); });
-    const L = [['这一炉出：' + p.n, C.gold2, 19], ['放 3 份就能开炉，最多 5 份', C.text, 16], ['多放一份，多一次带出副属性的机会', C.text, 16], ['挨着的两份相生（绿线）更好，相克（红线）更差', C.green, 14], ['哪一行的料多，就出哪一行', C.sub, 15], ['料的境界高，成品境界就高 · 此法不出套装', C.sub, 15]];
+    const L = [['这一炉出：' + p.n, C.gold2, 19], ['放 3 份就能开炉，最多 5 份', C.text, 16], ['多放一份，多一次带出副属性的机会', C.text, 16], ['挨着的两份相生（绿线）更好，相克（红线）更差', C.green, 14], ['哪一行的料多，就出哪一行', C.sub, 15], ['料的境界高，成品就高；混放取平均 · 不出套装', C.sub, 15]];
     L.forEach(([s, c, z], i) => mid(s, x, 500 + i * 29, z, c));
   };
 

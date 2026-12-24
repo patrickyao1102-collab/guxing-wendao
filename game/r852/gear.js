@@ -88,7 +88,7 @@ function bossLoot(b, rule) {
       (f.r852pend ||= []).push({t, q:'purple', n:2, title:'殷无赦遗宝'});
       out.push('引魂紫坯 ×2（战后自选部位）');
     } else {
-      const x = give(make(t, slot, null, rule.q)); if (x) out.push(nm(x));
+      const x = b.r1224got ? null : give(make(t, slot, null, rule.q)); if (x) out.push(nm(x));   // 12-24：层主首通已经由 R1224 给了那件（两条满值、两孔），这件旧的紫坯不再重复给
     }
     out.push(...giveMats(upper(t), 4), ...giveMats(3, 1));
   } else {

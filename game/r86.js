@@ -85,7 +85,7 @@
   const sync = () => { const L = battle.menu.sub; if (SC.list !== L) { SC.list = L; SC.y = 0; SC.sel = Math.max(0, L.findIndex(s => !s.disabled)); } SC.y = Math.max(0, Math.min(maxOff(), SC.y)); };
   const rY = i => VY + i * PITCH - SC.y;
   const rowsVis = () => battle.menu.sub.map((s, i) => { const y = rY(i), a = Math.max(y, VY), z = Math.min(y + 78, VY + VH); return z - a < 26 ? { x: -9999, y: -9999, w: 0, h: 0 } : { x: VX + 14, y: a, w: 378, h: z - a }; });
-  const BACKR = { x: 400, y: 652, w: 116, h: 52 }, BTN = { x: 726, y: 562, w: 258, h: 48 }, CARD = { x: 700, y: 150, w: 310, h: 490 }, PANEL = { x: 200, y: 140, w: 490, h: 510 };
+  const BACKR = { x: 400, y: 652, w: 116, h: 52 }, BTN = { x: 726, y: 548, w: 258, h: 48 }, CARD = { x: 700, y: 150, w: 310, h: 490 }, PANEL = { x: 200, y: 140, w: 490, h: 510 };
   const inRect = (p, r) => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;
   const open = () => typeof battle !== 'undefined' && battle && battle.menu && battle.menu.sub && READY();
   const oldRects = skillRects;
@@ -97,7 +97,7 @@
   function info(s) { const d = s.desc || '', tg = s.tag || '', m = d.match(/(\d+)\s*%/); const enemy = /单体|群攻|控制|必杀/.test(tg) || /敌/.test(d);
     if (s.k === 'fengmai797') return { enemy: false, type: '辅助', target: '至多三敌', power: '禁疗', cost: s.cost + '灵力' };
     return { enemy, type: enemy ? '攻击' : '辅助', target: s.k==='distortion'?'我方单体':TARGET[tg] || (/全体/.test(d) ? '敌方全体' : /全队/.test(d) ? '我方全队' : '单体'),
-      power: POWER[s.k] ? POWER[s.k] + '%' : m ? (enemy ? '' : '+') + m[1] + '%' : '—', cost: s.costLabel || (s.cost ? s.cost + '灵力' : '无消耗') }; }
+      power: (d.match(/威力\s*(\d+)\s*%/) || [])[1] ? d.match(/威力\s*(\d+)\s*%/)[1] + '%' : /* 12-24：说明里写着当前威力的以说明为准，原来这张老表和左边列表对不上（140% / 175%） */ POWER[s.k] ? POWER[s.k] + '%' : m ? (enemy ? '' : '+') + m[1] + '%' : '—', cost: s.costLabel || (s.cost ? s.cost + '灵力' : '无消耗') }; }
   function icon(s, x, y, en) { D('skill_icon_frame', x, y, 64, 64); const uk = window.UI_ICONS && UI_ICONS.key(({fengmai797:'jiutian',zhenyue785:'xingluo2',dichen785:'qxq',liuguang785:'gongfa_xuemai',wanyao:'gongfa_xuemai',jinwu:'zhuihun',distortion:'huti',zhouye:'gongfa_xuemai'})[s.k]||s.k);
     ctx.save(); if (!en) ctx.globalAlpha *= .55; if (uk && UI_ICONS.has(uk)) UI_ICONS.draw(uk, x + 32, y + 32, 22); else D(s.k === 'ult' ? 'icon_secret_normal' : 'icon_spell_normal', x + 8, y + 8, 48, 48); ctx.restore(); }
   function drawList(orig, args) {
@@ -107,16 +107,16 @@
     D('sword_axis', 200, 140, 78, 500); D('list_header', 258, 150, 400, 70);
     txt(secret ? '秘传' : '仙术', 377, 159, 140, 46, 39, 'center');
     if(!secret&&P.ally==='luochen'&&window.R762)txt(R762.label(P),520,169,111,29,23,'center','#623d84');
-    else {txt(secret ? '怒气' : '灵力', 540, 172, 50, 23, 20, 'left'); txt(String(Math.floor(secret ? (P.rage || 0) : (P.mp || 0))), 590, 168, 52, 30, 25, 'right', secret ? '#a8321e' : '#1f5fd0');}
+    else {txt(secret ? '怒气' : '灵力', 518, 172, 50, 23, 20, 'left'); txt(String(Math.floor(secret ? (P.rage || 0) : (P.mp || 0))), 566, 168, 56, 30, 25, 'right', secret ? '#a8321e' : '#1f5fd0');}
     ctx.save(); ctx.beginPath(); ctx.rect(VX - 6, VY, VW + 12, VH); ctx.clip();
     L.forEach((s, i) => { const y = rY(i); if (y + 78 < VY || y > VY + VH) return; const en = !s.disabled, col = en ? INK : DIS2;
       D(!en ? 'list_row_disabled' : i === SC.sel ? 'list_row_selected' : 'list_row_normal', VX, y, 400, 78);
       icon(s, 282, y + 6, en);
-      txt((s.name || '').replace(/^(破军剑意|贪狼剑意|破军剑阵)·/, ''), 353, y + 6, 218, 32, 26, 'left', col);
-      { const d = (s.desc || ''), p = d.split(/[：:]/), sh = s.short || ((p.length > 1 && p[1].length >= 4 ? p[1] : p[0]).split(/[，。；]/)[0]); txt(sh ? sh + '。' : '', 353, y + 39, 216, 25, 18, 'left', col); }
-      const cost = s.costLabel ? s.costLabel.replace('怒气 ', '怒') : s.cost != null ? s.cost + '灵' : '';
-      if (cost) { D('cost_plate', 576, y + 8, 58, 24); txt(cost, 574, y + 9, 62, 22, 19, 'center', col); }
-      if (s.tag) { D(TAGIMG(s.tag), 574, y + 43, 62, 24); txt(s.tag, 578, y + 44, 54, 22, 17, 'center', col); } });
+      txt((s.name || '').replace(/^(破军剑意|贪狼剑意|破军剑阵)·/, ''), 353, y + 6, 196, 32, 26, 'left', col);
+      { const d = (s.desc || ''), p = d.split(/[：:]/), sh = s.short || ((p.length > 1 && p[1].length >= 4 ? p[1] : p[0]).split(/[，。；]/)[0]); txt(sh ? sh + '。' : '', 353, y + 39, 200, 25, 18, 'left', col); }
+      const cost = s.costLabel ? s.costLabel.replace('怒气 ', '怒') : s.cost != null ? s.cost + ' 灵力' : '';   // 12-24：原来写「12灵」，还压在右边花边上
+      if (cost) { D('cost_plate', 554, y + 8, 76, 24); txt(cost, 557, y + 9, 70, 22, 17, 'center', col); }
+      if (s.tag) { D(TAGIMG(s.tag), 561, y + 43, 62, 24); txt(s.tag, 565, y + 44, 54, 22, 17, 'center', col); } });
     ctx.restore();
     // 滚动条
     D('scroll_track', 664, 239, 18, 374); D('scroll_up', 664, 220, 18, 18); D('scroll_down', 664, 614, 18, 18);
@@ -127,16 +127,16 @@
     // 说明卡
     const cur = L[SC.sel];
     if (cur) { const f = info(cur); D('detail_card', 700, 150, 310, 490); icon(cur, 744, 196, !cur.disabled);
-      const nm = cur.name || '', parts = nm.length > 5 && nm.includes('·') ? [nm.slice(0, nm.indexOf('·')), nm.slice(nm.indexOf('·'))] : [nm];
+      const nm = cur.name || '', parts = nm.length > 5 && nm.includes('·') ? [nm.slice(0, nm.indexOf('·')), nm.slice(nm.indexOf('·') + 1)] : [nm];
       if (parts.length > 1) { txt(parts[0], 836, 196, 153, 33, 27); txt(parts[1], 836, 225, 153, 33, 27); } else txt(nm, 836, 212, 153, 33, 27);
-      txt('类型', 719, 270, 49, 24, 18, 'left', '#8a3a22'); txt(f.type, 771, 270, 62, 24, 18); txt('目标', 838, 270, 49, 24, 18, 'left', '#8a3a22'); txt(f.target, 890, 270, 103, 24, 18);
+      txt('类型', 732, 270, 44, 24, 18, 'left', '#8a3a22'); txt(f.type, 778, 270, 56, 24, 18); txt('目标', 846, 270, 44, 24, 18, 'left', '#8a3a22'); txt(f.target, 892, 270, 92, 24, 18);
       txt(f.enemy ? '威力' : '效果', 733, 324, 100, 22, 19, 'center'); txt(f.power, 721, 347, 125, 35, 29, 'center');
       txt(P.ally==='luochen'&&/^(昼|夜)/.test(f.cost)?'轮转':'消耗', 871, 324, 100, 22, 19, 'center'); txt(f.cost, 860, 347, 126, 35, 28, 'center');
-      txt('招式说明', 725, 414, 240, 25, 23);
-      let ls = wrap(cur.desc || '', 257, 22), size = 22, lh = 26; if (ls.length > 4) { size = 19; lh = 22; ls = wrap(cur.desc || '', 257, 19).slice(0, 5); }
-      ls.forEach((l, k) => txt(l, 726, 444 + k * lh, 257, lh, size));
-      ctx.save(); if (cur.disabled) ctx.globalAlpha = .55; D(SC.press && !cur.disabled ? 'action_pressed' : 'action_normal', 722, 554, 266, 64); txt('施展', 748, 566, 213, 40, 38, 'center'); ctx.restore();
-      txt(cur.disabled ? (cur.why || '现在用不了') : cur.k==='distortion'?'施展后选择队友':cur.k==='jinwu'?'施展后选择目标':(cur.k==='zhenyue785'||cur.k==='zhouye'||cur.k==='wanyao')?'施展后立即生效':f.enemy ? '施展后选择目标' : '施展后立即生效', 734, 616, 238, 20, 16, 'center', cur.disabled ? '#7a2a1a' : INK); }
+      txt('招式说明', 735, 414, 230, 25, 22);
+      let ls = wrap(cur.desc || '', 240, 22), size = 22, lh = 26; if (ls.length > 1 && ls[ls.length - 1].length < 3) { size = 20; ls = wrap(cur.desc || '', 240, 20); } if (ls.length > 4) { size = 19; lh = 22; ls = wrap(cur.desc || '', 240, 19).slice(0, 5); }
+      ls.forEach((l, k) => txt(l, 736, 444 + k * lh, 244, lh, size));
+      ctx.save(); if (cur.disabled) ctx.globalAlpha = .55; D(SC.press && !cur.disabled ? 'action_pressed' : 'action_normal', 722, 540, 266, 64); txt('施展', 748, 552, 213, 40, 38, 'center'); ctx.restore();
+      txt(cur.disabled ? (cur.why || '现在用不了') : cur.k==='distortion'?'施展后选择队友':cur.k==='jinwu'?'施展后选择目标':(cur.k==='zhenyue785'||cur.k==='zhouye'||cur.k==='wanyao')?'施展后立即生效':f.enemy ? '施展后选择目标' : '施展后立即生效', 734, 604, 238, 20, 15, 'center', cur.disabled ? '#7a2a1a' : INK); }
     ctx.restore();
   }
   function cast(orig, i) { const L = battle.menu.sub, s = L[i]; if (!s) return; if (s.disabled) { toast(s.why || '现在用不了'); return; }

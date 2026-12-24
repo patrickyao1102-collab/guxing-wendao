@@ -23,7 +23,7 @@
   const pic = (k, x, y, w, h, a) => { const im = A[k]; if (!im) return; if (a != null) { const g = ctx.globalAlpha; ctx.globalAlpha = g * a; ctx.drawImage(im, x, y, w, h); ctx.globalAlpha = g; } else ctx.drawImage(im, x, y, w, h); };
   const picC = (k, cx, cy, s, a) => pic(k, cx - s / 2, cy - s / 2, s, s, a);
   const txt = (s, x, y, size, color, font, align) => { ctx.font = `${size}px ${font || BRUSH}`; ctx.fillStyle = color || '#ead5a6'; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); };
-  const wrap = (s, maxW) => { const out = []; let line = ''; for (const ch of String(s || '')) { if (ctx.measureText(line + ch).width > maxW && line) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; };
+  const wrap = (s, maxW) => { const out = []; let line = ''; for (const ch of String(s || '')) { if (ctx.measureText(line + ch).width > maxW && line&&!/[，。、；：！？）」』》…—,.!?;:%]/.test(ch)) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; };
   const inRect = (t, x, y, w, h) => t && t.x >= x && t.x <= x + w && t.y >= y && t.y <= y + h;
   // 底框按钮（图里是空按钮，字代码画）
   const btn = (s, cx, cy, w, on) => { const h = w * 144 / 480 * .82; ctx.save(); if (!on) ctx.globalAlpha *= .55; pic('button', cx - w / 2, cy - h / 2, w, h); ctx.font = `26px ${BRUSH}`; textOutline(s, cx, cy + 2, on ? '#fbe6b0' : '#cbbd9a', 'rgba(20,12,4,.85)', 4); ctx.restore(); return { x: cx - w / 2, y: cy - h / 2, w, h }; };

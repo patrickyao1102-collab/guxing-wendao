@@ -146,8 +146,8 @@ if(K){
         const pt=p5Text(sel);if(pt){T(pt,x+6,y,18,C.green,KAI(),600);y+=30;}
         if(line){T('强化特殊属性　'+CR.lineText(line),x+6,y,18,'#ffd75a',KAI(),700);y+=30;}
         if(tl&&tl.name&&!tl.func.includes('星纹')){T('仙器天赋 · '+tl.name+(tl.on?'（已激活）':'（+7 激活）'),x+6,y,19,tl.on?'#ffd75a':'#9a8f7a',KAI(),700);y+=26;
-          ctx.font='500 15px '+KAI();const words=tl.text;let s='',yy=y;for(const ch of words){if(ctx.measureText(s+ch).width>w-20){T(s,x+6,yy,15,tl.on?C.text:'#8d8576',KAI(),500);yy+=22;s=ch;}else s+=ch;}if(s)T(s,x+6,yy,15,tl.on?C.text:'#8d8576',KAI(),500);y=yy+30;}
-        if(tl&&tl.func){ctx.font='500 15px '+KAI();let s2='',yy=y;for(const ch of tl.func){if(ctx.measureText(s2+ch).width>w-20){T(s2,x+6,yy,15,'#cdbb98',KAI(),500);yy+=22;s2=ch;}else s2+=ch;}if(s2)T(s2,x+6,yy,15,'#cdbb98',KAI(),500);y=yy+30;}
+          ctx.font='500 15px '+KAI();const words=tl.text;let s='',yy=y;for(const ch of words){if(ctx.measureText(s+ch).width>w-20&&!/[，。、；：！？）」』》…—,.!?;:%]/.test(ch)){T(s,x+6,yy,15,tl.on?C.text:'#8d8576',KAI(),500);yy+=22;s=ch;}else s+=ch;}if(s)T(s,x+6,yy,15,tl.on?C.text:'#8d8576',KAI(),500);y=yy+30;}
+        if(tl&&tl.func){ctx.font='500 15px '+KAI();let s2='',yy=y;for(const ch of tl.func){if(ctx.measureText(s2+ch).width>w-20&&!/[，。、；：！？）」』》…—,.!?;:%]/.test(ch)){T(s2,x+6,yy,15,'#cdbb98',KAI(),500);yy+=22;s2=ch;}else s2+=ch;}if(s2)T(s2,x+6,yy,15,'#cdbb98',KAI(),500);y=yy+30;}
         if(l<CAP67(sel)){const n=COST67[l],sd=SAND67[l],m=K.quenchOf?K.quenchOf(sel):'q_sha',hv=have(m);
           T('要用的料　'+(ITEM_DB[m]?ITEM_DB[m].name:'淬灵')+' ×'+n+'（持有 '+hv+'）'+(sd?'　剥灵砂 ×'+sd+'（持有 '+have(SAND)+'）':''),x+6,y,16,hv>=n&&have(SAND)>=sd?C.green:C.red,KAI(),600);y+=28;
           T('成功率 '+Math.round(RATE67[l]*100)+'% · 失败只耗料，不降级',x+6,y,17,C.gold2,KAI(),700);

@@ -48,7 +48,7 @@
   // ---- 详情面板布局 ----
   function box(L) { const w = 620, h = 400; return { x: L.body.x + (L.body.w - w) / 2, y: L.body.y + (L.body.h - h) / 2, w, h }; }
   function btns(L, info) { const B = box(L), y = B.y + B.h - 70; const act = { x: B.x + B.w / 2 - 190, y, w: 170, h: 52 }, close = { x: B.x + B.w / 2 + 20, y, w: 170, h: 52 }; return { act, close }; }
-  function wrap(text, maxW) { const out = []; let line = ''; for (const ch of text) { if (ctx.measureText(line + ch).width > maxW && line) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; }
+  function wrap(text, maxW) { const out = []; let line = ''; for (const ch of text) { if (ctx.measureText(line + ch).width > maxW && line&&!/[，。、；：！？）」』》…—,.!?;:%]/.test(ch)) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; }
 
   function drawInfo(L, info) {
     const B = box(L), it = ITEM_DB[info.id]; if (!it) return;

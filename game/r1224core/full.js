@@ -46,7 +46,7 @@
   if (typeof RG.make === 'function' && typeof endBattle === 'function') {
     endBattle = (orig => async function (win) { let extra = null;
       try { const b = battle, c = b && b.cfg; if (win && c && c.tower && c.boss && !b.r1224) { b.r1224 = 1; const F = S.flags || {}, n = c.tower, first = !F['r1224lord_' + n] && !F['tw_clear_' + n];
-        if (first || Math.random() < .5) { extra = lordGear(n, first); if (extra) { RG.give(extra); (S.flags = F)['r1224lord_' + n] = 1; } } } } catch (e) { console.warn('R1224 lord', e); }
+        if (first || Math.random() < .5) { extra = lordGear(n, first); if (extra) { if (first) b.r1224got = 1; RG.give(extra); (S.flags = F)['r1224lord_' + n] = 1; } } } } catch (e) { console.warn('R1224 lord', e); }
       const r = await orig.apply(this, arguments);
       if (extra) try { const it = ITEM_DB[extra], t0 = Date.now(), iv = setInterval(() => { try { if (Date.now() - t0 > 180000) return clearInterval(iv);
         if (!(S.scene === drawMap && world.map && !world.locked && !battle && !dialog && !choice && !sysPanel && !S.menu && !(S.fade > .05) && !(window.IG_OPEN && IG_OPEN()) && !(window.LOADING_SHOWN && LOADING_SHOWN() > 0))) return;

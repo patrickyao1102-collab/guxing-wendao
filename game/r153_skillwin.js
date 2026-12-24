@@ -19,7 +19,7 @@
   const txt = (c, v, x, y, font, color, align = 'center') => { c.font = font; c.fillStyle = color; c.textAlign = align; c.textBaseline = 'alphabetic'; const m = c.measureText(String(v)); c.fillText(String(v), x, y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); };
   const arrow = (c, x, y, w, h, col, lw) => { c.strokeStyle = col; c.fillStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(x - w / 2, y); c.lineTo(x + w / 2 - 2, y); c.stroke(); c.beginPath(); c.moveTo(x + w / 2, y); c.lineTo(x + w / 2 - h * .7, y - h / 2); c.lineTo(x + w / 2 - h * .7, y + h / 2); c.closePath(); c.fill(); };
   // 按宽度把中文描述折成几行
-  function wrap(c, s, font, maxW) { c.font = font; const out = []; let line = ''; for (const ch of String(s)) { if (c.measureText(line + ch).width > maxW && line) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; }
+  function wrap(c, s, font, maxW) { c.font = font; const out = []; let line = ''; for (const ch of String(s)) { if (c.measureText(line + ch).width > maxW && line&&!/[，。、；：！？）」』》…—,.!?;:%]/.test(ch)) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; }
   // 圆形技能图标：深蓝底 + 金色双圈 + 游戏里的技能图标
   function skillBadge(c, k, x, y, r, now) {
     c.save();

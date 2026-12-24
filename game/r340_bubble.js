@@ -8,7 +8,7 @@
   const L = [];   // { a, text, t0, ms, h, res, out }
   let tap = false;
   const FONT_ = (typeof FONT !== 'undefined' ? FONT : 'serif');
-  const wrap = (g, s, maxW) => { const out = []; let line = ''; for (const ch of s) { const t = line + ch; if (g.measureText(t).width > maxW && line) { out.push(line); line = ch; } else line = t; } if (line) out.push(line); return out; };
+  const wrap = (g, s, maxW) => { const out = []; let line = ''; for (const ch of s) { const t = line + ch; if (g.measureText(t).width > maxW && line && !/[，。、；：！？）」』》…—,.!?;:%]/.test(ch)) { out.push(line); line = ch; } else line = t; } if (line) out.push(line); return out; };
   const draw = () => {
     if (!L.length) return;
     const cam = world.cam || { x: 0, y: 0 }, now = performance.now();

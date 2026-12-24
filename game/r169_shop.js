@@ -26,7 +26,7 @@
   const catOf = id => { const it = ITEM_DB[id] || {}; return it.slot === 'weapon' ? '兵器' : it.slot === 'armor' ? '防具' : it.slot === 'acc' ? '饰品' : it.cat ? it.cat : it.book ? '剑谱' : it.use || /^p_/.test(id) ? '丹药' : '杂物'; };
   const cnt = id => id === 'p_small' ? (S.hero.potions || 0) + (S.hero.bag[id] || 0) * 0 : (S.hero.bag[id] || 0);
   const effectOf = it => it.slot ? (typeof statText === 'function' ? statText(it) : '') : (it.hp || it.mp || it.revive) ? [it.hp ? '气血 +' + it.hp : '', it.mp ? '灵力 +' + it.mp : '', it.revive ? '复苏' : ''].filter(Boolean).join('　') : it.eff ? it.eff : it.book ? '参悟剑招重数所需' : '';
-  function wrap(s, w) { const out = []; let line = ''; for (const ch of String(s || '')) { if (ctx.measureText(line + ch).width > w && line) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; }
+  function wrap(s, w) { const out = []; let line = ''; for (const ch of String(s || '')) { if (ctx.measureText(line + ch).width > w && line&&!/[，。、；：！？）」』》…—,.!?;:%]/.test(ch)) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; }
   function coin(x, y, r) { ctx.save(); const g = ctx.createRadialGradient(x - r * .3, y - r * .3, 1, x, y, r); g.addColorStop(0, '#e9fff6'); g.addColorStop(.6, '#7fd3c0'); g.addColorStop(1, '#2f7d74'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r * .8, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r * .8, y); ctx.closePath(); ctx.fill(); ctx.restore(); }
   let ST = null;
   if (typeof updateMap === 'function') updateMap = (orig => function (dt) { if (ST) return; return orig.apply(this, arguments); })(updateMap);

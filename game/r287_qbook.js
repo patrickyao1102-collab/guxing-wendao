@@ -94,7 +94,7 @@
 
   // ---------------- 画字的小工具 ----------------
   const fnt = (sz, w) => `${w || 400} ${sz}px ${FONT}`;
-  function lines(t, max, n) { const out = []; let cur = ''; for (const ch of String(t || '').replace(/\n/g, ' ')) { if (ctx.measureText(cur + ch).width > max && cur) { out.push(cur); cur = ch; } else cur += ch; } if (cur) out.push(cur);
+  function lines(t, max, n) { const out = []; let cur = ''; for (const ch of String(t || '').replace(/\n/g, ' ')) { if (ctx.measureText(cur + ch).width > max && cur&&!/[，。、；：！？）」』》…—,.!?;:%]/.test(ch)) { out.push(cur); cur = ch; } else cur += ch; } if (cur) out.push(cur);
     if (n && out.length > n) { out.length = n; let l = out[n - 1]; while (l && ctx.measureText(l + '…').width > max) l = l.slice(0, -1); out[n - 1] = l + '…'; } return out.length ? out : ['']; }
   const ell = (t, max) => lines(t, max, 1)[0];
   const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };

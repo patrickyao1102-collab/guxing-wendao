@@ -86,6 +86,11 @@
       Object.defineProperty(ITEM_DB,id,{value:item,configurable:true});
     }
     if (window.R810) initXuanbing();
+    // 12-24：货架、点开、买到手的名字都按 R1004 那张表来（白绿朴素名、精品蓝件原名），三处不再各叫各的
+    for (const [id, item] of goods) { const b0 = item.base, n0 = item.name, f0 = item.full, d0 = item.desc; if (!b0) continue; const raw = f0 ? String(f0).replace(/^精品·/, '') : '';
+      const nm = d => { const N = window.R1004N; return N && N.RAW[b0] ? N.nameFor(id, b0, item.jp852 ? 3 : 1) : d; };
+      const get = (k, g) => Object.defineProperty(item, k, {configurable:true, enumerable:true, get:g, set() {}});
+      get('name', () => nm(raw || n0)); if (f0) get('full', () => (item.jp852 ? '精品·' : '') + nm(raw)); if (f0 && d0) get('desc', () => d0.replace(raw, nm(raw))); }
     // R467 在读档登记时会按原型重设名字。仅给带兵甲坊货号的独立实例还原短名。
     const register = window.FG_REG;
     window.FG_REG = function(id,it,record) {
@@ -284,7 +289,7 @@
         note('已取回 '+it.name+' ×'+n,true);
         return;
       }
-      if (UI.mode==='buy' && (!shelf.includes(id) || it!==goods.get(id) || [...it.name].length>2)) return;
+      if (UI.mode==='buy' && (!shelf.includes(id) || it!==goods.get(id))) return;
       if (UI.mode==='buy' && it.jp852 && (n!==1 || !jpOK(id))) {note('本段这个部位的精品已经买过了');snd('ui_cancel');return;}
       if (UI.mode==='sell' && !canSell(id)) return;
     }

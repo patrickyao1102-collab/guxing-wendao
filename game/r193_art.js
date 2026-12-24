@@ -290,7 +290,7 @@
     rank(f.t, x + w - 70, y - 50, 64); ctx.textAlign = 'right'; ctx.font = `600 18px ${FONT}`; ctx.fillStyle = '#7a5a30'; ctx.fillText(D.TIERS[f.t], x + w - 78, y - 10);
     ctx.textAlign = 'left'; y += 22; ctx.fillStyle = 'rgba(122,90,48,.35)'; ctx.fillRect(x, y, w, 2); y += 40;
     const ln = (a, b) => { ctx.font = `22px ${BRUSH}`; ctx.fillStyle = '#7a4a1a'; ctx.fillText(a, x + 6, y); ctx.font = `600 19px ${FONT}`; ctx.fillStyle = '#3a2410'; wrap(b, x + 76, y, w - 80, 26); };
-    const wrap = (s2, x2, y2, mw, lh) => { let line = '', yy = y2; for (const ch of s2) { if (ctx.measureText(line + ch).width > mw) { ctx.fillText(line, x2, yy); line = ch; yy += lh; } else line += ch; } ctx.fillText(line, x2, yy); y = yy; };
+    const wrap = (s2, x2, y2, mw, lh) => { let line = '', yy = y2; for (const ch of s2) { if (ctx.measureText(line + ch).width > mw&&!/[，。、；：！？）」』》…—,.!?;:%]/.test(ch)) { ctx.fillText(line, x2, yy); line = ch; yy += lh; } else line += ch; } ctx.fillText(line, x2, yy); y = yy; };
     ln('时辰', [...f.shi].map(c => SHN[c] || c).join('、')); y += 40; ln('水层', f.lay.map(i => LAYN[i]).join('、')); y += 40;
     if (got) { const likes = D.BAITS.filter(b => b.like.indexOf(f.id) >= 0).map(b => b.name); ln('爱吃', likes.length ? likes.join('、') : '不挑'); y += 40;
       ctx.font = `600 16px ${FONT}`; ctx.fillStyle = '#8a6a48'; ctx.fillText('最大一尾　' + (F.r175_book[f.id] ? F.r175_book[f.id] + ' 寸' : '—'), x + 6, y); y += 40; }

@@ -23,7 +23,7 @@
   const catOf = id => { const it = ITEM_DB[id] || {}; return it.slot === 'weapon' ? '兵器' : it.slot === 'armor' ? '防具' : it.slot === 'acc' ? '饰品' : it.cat ? it.cat : it.book ? (id === 'yujian' ? '玉简' : '剑谱') : it.use ? '丹药' : id === 'yunxingshi' ? '稀材' : '杂项'; };
   const cnt = id => id === 'p_small' ? (S.hero.potions || 0) : (S.hero.bag[id] || 0);
   const effectOf = it => it.slot ? statText(it) : it.use ? [it.hp ? '气血 +' + it.hp : '', it.mp ? '灵力 +' + it.mp : '', it.revive ? '复苏' : ''].filter(Boolean).join('　') : it.eff ? it.eff : it.book ? '参悟剑招重数所需' : '';
-  function wrap(s, w) { const out = []; let line = ''; for (const ch of String(s || '')) { if (ctx.measureText(line + ch).width > w && line) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; }
+  function wrap(s, w) { const out = []; let line = ''; for (const ch of String(s || '')) { if (ctx.measureText(line + ch).width > w && line&&!/[，。、；：！？）」』》…—,.!?;:%]/.test(ch)) { out.push(line); line = ch; } else line += ch; } if (line) out.push(line); return out; }
   const hit = (t, r) => t && t.x >= r[0] && t.x <= r[0] + r[2] && t.y >= r[1] && t.y <= r[1] + r[3];
   const FR = [80, 76, 1120, 592], GRID = [126, 196, 576, 344], DET = [788, 196, 372, 360], LEAVE = [788, 590, 176, 52], BUY = [984, 590, 176, 52], SELL = [126, 590, 196, 52];
   const COLS = 4, ROWS = 2, PER = COLS * ROWS, CW = 144, CH = 172, BOX = 100;

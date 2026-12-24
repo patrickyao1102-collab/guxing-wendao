@@ -43,7 +43,7 @@
     const tail = (raw.match(/ \+\d+$/) || [''])[0]; let core = raw.slice(0, raw.length - tail.length), head = ''; const m = core.match(/^(【[^】]*】)/); if (m) { head = m[1]; core = core.slice(head.length); }
     const g = GEARFUSE.gradeOf(id), c0 = bare(core), std = c0 === RAW[b] || c0 === T12[b] || c0 === plain(id, b) || c0 === (T3[b] || '') || Object.values(EL).some(x => c0 === x + T3[b]);
     const rec = S.hero && S.hero.fg && S.hero.fg[id];
-    if (!std && !(rec && rec.r800 && g > 1)) return raw;   // 兵甲坊的短名：白绿照旧，升到蓝以上才换成大名
+    if (!std && !(rec && rec.r800)) return raw;   // 12-24 作者：铺子里、点开、买到手同一个名字，兵甲坊不再另用「铁剑」这种短名
     return head + nameFor(id, b, g) + tail; }
   function hook(id) { const it = ITEM_DB[id]; if (!it || it._r1004n) return; const b = GEAR6.baseOf(id); if (!RAW[b]) return;
     const d = Object.getOwnPropertyDescriptor(it, 'name') || { value: it.name }; if (d.configurable === false) return; let v = d.value;

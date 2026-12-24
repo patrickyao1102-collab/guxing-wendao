@@ -355,6 +355,7 @@
   const IM = {}, get = id => {
     const raw=baseOf(id), b=ITEM_DB[raw]?.icon831||raw, it=ITEM_DB[b];
     if(b!==raw)id=b;
+    if(String(id).startsWith('bj_')) return null;   // 12-24：铺子货号没有单独的图，图标由外层按原型画，这里别去要不存在的文件
     if (it && (String(b).startsWith('g7_') || b==='c_lingxi' || b==='w_ningshuang')) {
       const choices=provisional[it.wtype || it.slot];
       id=window.R490?.ids.has(b) ? b : b==='c_lingxi' ? 'c_jade' : b==='w_ningshuang' ? 'w_xuanshuang'
