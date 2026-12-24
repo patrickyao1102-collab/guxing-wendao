@@ -163,7 +163,7 @@
   // ---------- 第一次回玄天城：告诉玩家城里多了什么（只说一次；正在演剧情就下回再说） ----------
   if (typeof tileSetMap === 'function') tileSetMap = (orig => function (name) { const res = orig.apply(this, arguments);
     try { if (name === 'xt_city' && !F().r370_news) for (const ms of [3500, 6500, 10000, 15000]) setTimeout(async () => { try { if (F().r370_news || world.mapName !== 'xt_city' || world.locked || dialog || choice || sysPanel || S.scene !== drawMap || (typeof battle !== 'undefined' && battle) || (window.MAP_READY && !MAP_READY())) return;
-          F().r370_news = 1; world.locked = true; await showPanel('玄天城近况', ['天剑宗据点前院立起一块「妖王讨伐榜」——五只妖王，各有悬赏。', '城西南新开了成衣铺「锦云坊」和胭脂铺「点绛铺」；云来客栈东边是裁缝铺「裁月记」，收妖兽材料定做。', '!玄兵阁掌柜的柜上也添了新剑、新甲。']); world.locked = false; } catch (e) { world.locked = false; } }, ms); } catch (e) {}
+          F().r370_news = 1; world.locked = true; await showPanel('玄天城近况', ['天剑宗据点前院立起一块「妖王讨伐榜」——五只妖王，各有悬赏。', '城西南新开了成衣铺「锦云坊」；听雨楼一左一右，是胭脂铺「点绛铺」和裁缝铺「裁月记」，收妖兽材料定做。', '!玄兵阁掌柜的柜上也添了新剑、新甲。']); world.locked = false; } catch (e) { world.locked = false; } }, ms); } catch (e) {}
     return res; })(tileSetMap);
 
   // ---------- 测试面板：今晚新加的东西各给一个直达按钮 ----------

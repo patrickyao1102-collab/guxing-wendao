@@ -20,9 +20,9 @@
   for (const id in PRICE) ITEM_DB[id].price = PRICE[id];
   ITEM_DB.bait_rice.name = '灵米饵'; D.bait('bait_rice').name = '灵米饵'; ITEM_DB.bait_rice.desc = '灵饵。地里收的灵米用潭水泡过一夜，什么好鱼都更容易上钩。（钓具匣里泡，五把灵米泡两份）';
   const RICE = 'ing_9';   // 菜园 / 集市的灵米（r175g2_farm 的 ING('灵米')）
-  // ---------- 镇上杂货铺 ----------
+  // ---------- 镇上杂货铺（11-28 钓鱼停了，R193_ON = 0 时不再摆饵和竿）----------
   if (typeof openShop === 'function') openShop = (o => function (ids, who) {
-    if (/杂货/.test(who || '') && Array.isArray(ids)) ids = ids.concat(['bait_redworm', 'line_silk', 'rod_zi'].filter(id => !/^(rod|line)_/.test(id) || !itemCount(id)));
+    if (window.R193_ON && /杂货/.test(who || '') && Array.isArray(ids)) ids = ids.concat(['bait_redworm', 'line_silk', 'rod_zi'].filter(id => !/^(rod|line)_/.test(id) || !itemCount(id)));
     return o.call(this, ids, who); })(openShop);
   // ---------- 菜园 / 厨房：收东西时顺带 ----------
   const later = [];   // 弹完收成框再提示

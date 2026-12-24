@@ -25,7 +25,22 @@
     { k: 3, n: '落云宗少主', like: { gear: [.9, 1.28], mat: [.85, 1.2], gem: [.8, 1.15], fang: [.7, 1.05] }, face: .4, t: [700, 1500], up: ['{p}！', '{p}！这件，本少主要定了。', '{p}！还有谁？', '跟本少主抢？{p}！'], quit: ['哼，本少主就是看个热闹。', '拿去拿去，本少主不稀罕。'], win: ['早说了，跟我抢没用。'] },
     { k: 4, n: '外地富商', like: { gem: [.75, 1.05], mat: [.7, 1], herb: [.7, 1], fang: [.65, .95], gear: [.65, .9] }, t: [1000, 2000], up: ['{p}，图个吉利。', '{p}。做买卖嘛，和气生财。', '我添一点，{p}。'], quit: ['再高就没赚头喽。', '不跟了不跟了，回家要挨骂的。'], win: ['哎哟，这一趟没白跑！'] },
     { k: 5, n: '背剑散修', like: { gear: [.8, 1.2], mat: [.85, 1.15] }, t: [1100, 2100], up: ['{p}……', '{p}！我攒了两年呢。', '再加一点，{p}！'], quit: ['唉，真没了。', '算了，回去再攒攒。'], win: ['拿下了！今晚不睡了！'] },
-    { k: 6, n: '黑袍客', like: { gem: [.8, 1.3], mat: [.8, 1.25], fang: [.8, 1.25], gear: [.75, 1.2] }, big: 1, t: [1500, 2600], up: ['{p}。', '……{p}。'], quit: ['……'], win: ['归我。'] }];
+    { k: 6, n: '黑袍客', like: { gem: [.8, 1.3], mat: [.8, 1.25], fang: [.8, 1.25], gear: [.75, 1.2] }, big: 1, t: [1500, 2600], up: ['{p}。', '加。{p}。', '……{p}。这一件，我要了。'], quit: ['哼。'], win: ['归我。'] }];
+
+  // ---------- 配音（作者 12-24 14:29 点头的这几句；只念不带价钱的半句，价钱看字）----------
+  // 台上一路、宾客一路：有人加价，台上那声「一次、两次」就断；退出的不抢正在喊价的。人声音量和总开关归 r1274sys 管（按 vo/ 文件夹认）。
+  const VO = [['这件，本少主要定了', 'sz1'], ['还有谁', 'sz2'], ['跟本少主抢', 'sz3'], ['哼，本少主就是看个热闹', 'sz4'], ['拿去拿去，本少主不稀罕', 'sz5'], ['早说了，跟我抢没用', 'sz6'],
+    ['好料落到外行手里，可惜了', 'ds1'], ['再添一点也无妨', 'ds2'], ['罢了，让给年轻人', 'ds3'], ['再往上，就不是药钱了', 'ds4'], ['呵呵，承让', 'ds5'],
+    ['别停', 'ms1'], ['继续', 'ms2'], ['没意思了', 'ms3'], ['让你', 'ms4'], ['包好，送到雅间来', 'ms5'],
+    ['图个吉利', 'fs1'], ['做买卖嘛，和气生财', 'fs2'], ['我添一点', 'fs3'], ['再高就没赚头喽', 'fs4'], ['不跟了不跟了，回家要挨骂的', 'fs5'], ['哎哟，这一趟没白跑', 'fs6'],
+    ['我攒了两年呢', 'sx1'], ['再加一点', 'sx2'], ['唉，真没了', 'sx3'], ['算了，回去再攒攒', 'sx4'], ['拿下了！今晚不睡了', 'sx5'], ['归我', 'hp1'], ['哼', 'hp2'], ['加', 'hp3'], ['这一件，我要了', 'hp4']],
+    HO = [['诸位来得早。今晚五件，都是刚收上来的', 'h_open'], ['第一件', 'h_1'], ['第二件', 'h_2'], ['第三件', 'h_3'], ['第四件', 'h_4'], ['第五件', 'h_5'], ['没有人出价', 'h_none'], ['最后问一次', 'h_last'], ['一次', 'h_once'], ['两次', 'h_twice'], ['成交', 'h_sold'], ['没有人要，先收回去', 'h_back'], ['今晚到此。明日还是这个时辰，诸位慢走', 'h_end'], ['欢迎诸位来到玄元拍卖场！今晚拍卖之物，皆是精挑细选的珍品', 'h_story1'], ['七千灵石一次……两次……成交', 'h_story2']];
+  const plain = t => String(t || '').replace(/[^\u4e00-\u9fff]/g, ''), VOK = [VO, HO].map(L => L.map(([t, f]) => [plain(t), f]).sort((a, b) => b[0].length - a[0].length)), lane = {};
+  const mute = () => { try { return document.hidden || typeof AUD === 'undefined' || AUD.muted || !AUD.mode || !!(window.R379 && R379.ff); } catch (e) { return true; } };
+  function hush(k) { const a = lane[k]; if (!a) return; lane[k] = null; try { a.pause(); } catch (e) {} }
+  function voice(k, t, soft) { const s = plain(t), hit = s && VOK[k === 'h' ? 1 : 0].find(q => s.includes(q[0])); if (soft && lane[k]) return; hush(k); if (!hit || mute() || k === 'h' && window.GXSYS && GXSYS.st.off['女拍卖师']) return; const a = new Audio(DIR + 'vo/' + hit[1] + '.mp3?v=1'), end = () => { if (lane[k] === a) lane[k] = null; }; a.volume = k === 'h' ? .95 : .82; a.call = /once|twice|none|last/.test(hit[1]); lane[k] = a; a.addEventListener('ended', end); a.addEventListener('error', end); try { const p = a.play(); if (p && p.catch) p.catch(end); } catch (e) { end(); } }
+  { let last = null; setInterval(() => { let d = null; try { d = typeof dialog !== 'undefined' ? dialog : null; } catch (e) {} if (d === last) return; last = d; if (d && String(d.who || '').split('·')[0] === '女拍卖师') voice('h', d.text); else if (!P.on) hush('h'); }, 50); }   // 主线那场拍卖会里她开口的两句
+
 
   // ---------- 今天拍什么 ----------
   const ELS = ['jin', 'mu', 'shui', 'huo', 'tu'], tier = () => Math.min(3, Math.max(1, Math.ceil(((S.hero || {}).lv || 1) / 10)));
@@ -54,8 +69,8 @@
 
   // ---------- 一件一件拍 ----------
   const side = w => w === 0 ? 0 : w < 4 ? 1 : 2;   // 同一边一次只冒一句：喊价的压过退出的，免得话框叠在一起
-  const say_ = (w, t, d, quit) => { const n = now(); if (quit && P.calls.some(c => side(c.w) === side(w) && !c.quit && n - c.t0 < 1500)) return; P.calls = P.calls.filter(c => side(c.w) !== side(w)); P.calls.push({ w, t, t0: n, d: d || 2100, quit }); if (!quit && P.phase === 'bid') P.msgD = Math.min(P.msgD, n - P.msgT + 260); };
-  const host = (t, d) => { P.msg = t; P.msgT = now(); P.msgD = d || 2400; };
+  const say_ = (w, t, d, quit) => { const n = now(); if (quit && P.calls.some(c => side(c.w) === side(w) && !c.quit && n - c.t0 < 1500)) return; P.calls = P.calls.filter(c => side(c.w) !== side(w)); P.calls.push({ w, t, t0: n, d: d || 2100, quit }); if (w) voice('g', t, quit); if (!quit && lane.h && lane.h.call) hush('h'); if (!quit && P.phase === 'bid') P.msgD = Math.min(P.msgD, n - P.msgT + 260); };
+  const host = (t, d) => { P.msg = t; P.msgT = now(); P.msgD = d || 2400; voice('h', t); };
   const step = p => p < 1000 ? 100 : p < 3000 ? pick([100, 100, 200]) : p < 8000 ? pick([200, 300, 500]) : pick([500, 1000]);
   const can = n => (S.hero.gold || 0) >= P.price + (P.who != null || n > 100 ? n : 0);
   function mine(n) { if (P.phase !== 'bid' || P.pass || P.who === 0 || !can(n)) { snd('ui_cancel'); return; } if (P.who != null || n > 100) P.price += n; P.who = 0; P.ham = 0; P.hamT = now() + 1500; P.flash = now(); snd('ui_confirm'); say_(0, cn(P.price) + '。', 1700);
@@ -70,20 +85,20 @@
       if (g) { const need = P.price + (P.who == null ? 0 : 100), s = P.who == null ? 0 : g.w.big && Math.random() < .5 ? 500 : step(P.price); let p = Math.min(g.lim, P.price + s); if (p < need) p = need; P.price = p; P.who = g.w.k; P.ham = 0; P.hamT = t + 1700 * k; P.flash = t; snd('ui_click'); say_(g.w.k, pick(g.w.up).replace('{p}', cn(p)), 2000);
         for (const b of P.in) b.next = t + rr(...b.w.t) * k * (b === g ? 2 : 1); continue; }
       if (t >= P.hamT) { P.ham++; snd('sfx_hit', .35); P.hamA = t; if (P.ham >= 3) break; host(P.who == null ? (P.ham === 1 ? '没有人出价？' : '最后问一次。') : cn(P.price) + (P.ham === 1 ? '，一次。' : '，两次。'), 1500); P.hamT = t + 1700 * k; for (const b of P.in) if (!b.out && b.next < t + 300) b.next = t + rr(500, 1500) * k; } }
-    P.phase = 'end'; if (P.who == null) { host('没有人要，先收回去。', 1800); await pause(1500); return null; }
+    P.phase = 'end'; if (P.who == null) { host('没有人要，先收回去。', 2200); await pause(mute() ? 1500 : 2100); return null; }
     host('成交！', 1800); P.sold = now(); if (P.who === 0) { S.hero.gold -= P.price; o.won = 1; if (o.xid) S.hero.bag[o.id] = (S.hero.bag[o.id] || 0) + 1; else addItem(o.id, o.n); snd('jingle_levelup', .5); await pause(700); P.phase = 'win'; P.winT = now(); while (P.phase === 'win') await nextFrame(); }
-    else { say_(P.who, pick(WHO[P.who - 1].win), 2000); drop(o); await pause(1700); }
+    else { await pause(750); say_(P.who, pick(WHO[P.who - 1].win), 2000); drop(o); await pause(1700); }
     return P.who; }
   async function pause(ms) { const t = now(); while (now() - t < ms && !P.leave) await nextFrame(); }
 
   async function show() { if (P.on || !left() || (typeof battle !== 'undefined' && battle)) return; const r = today(); P.on = true; world.locked = true; world.path = null; const hud0 = S.hud;
     try { await fadeOut(400); await load(); const f = F(), a0 = f.auc, n0 = f.auc_night; f.auc = 2; f.auc_night = 1; try { tileSetMap('xt_auction', 800 / 64 - .5, 560 / 64 - .8, 'up'); } finally { f.auc = a0; f.auc_night = n0; }
       S.scene = drawMap; S.hud = false; world.banner = null; AUC.view = true; AUC.live = true; AUC.t0 = now() / 1000 - 30; for (const a of world.followers || []) a.hidden = true; world.player.hidden = true; world.player.x = 800; world.player.y = 560; world.cam = null; if (world.map && world.map.T) { world.map.T.doors = []; world.map.T.objs = world.map.T.objs.filter(q => q.id !== 'ningshuang-lot'); }   // 台上那把剑架撤下
-      Object.assign(P, { leave: false, lot: null, phase: '', taps: [], res: r.res = r.res || [], calls: [], ui: now() }); S.overlay.push(layer); await fadeIn(500); if (!r.i) { host('诸位来得早。今晚五件，都是刚收上来的。', 2600); await pause(2400); }
+      Object.assign(P, { leave: false, lot: null, phase: '', taps: [], res: r.res = r.res || [], calls: [], ui: now() }); S.overlay.push(layer); await fadeIn(500); if (!r.i) { host('诸位来得早。今晚五件，都是刚收上来的。', mute() ? 2600 : 4700); await pause(mute() ? 2400 : 4600); }
       for (; r.i < 5;) { const w = await auction(r.lots[r.i], r.i); if (w === 'leave') break; r.res[r.i] = w == null ? 'x' : w; r.i++; P.lot = null; if (r.i < 5) await pause(500); }
-      if (!P.leave) { host('今晚到此。明日还是这个时辰，诸位慢走。', 2600); await pause(2300); }
+      if (!P.leave) { host('今晚到此。明日还是这个时辰，诸位慢走。', mute() ? 2600 : 5600); await pause(mute() ? 2300 : 5500); }
       await fadeOut(400); }
-    finally { { const i = S.overlay.indexOf(layer); if (i >= 0) S.overlay.splice(i, 1); } P.on = false; AUC.view = false; AUC.live = false; AUC.lot = null; for (const a of world.followers || []) a.hidden = false; if (world.player) world.player.hidden = false; tileSetMap('xt_auction', 800 / 64 - .5, 900 / 64 - .8, 'up'); S.scene = drawMap; S.hud = hud0; world.locked = false; for (const k in I) delete I[k]; await fadeIn(400); try { window.saveAuto && saveAuto(); } catch (e) {} } }
+    finally { { const i = S.overlay.indexOf(layer); if (i >= 0) S.overlay.splice(i, 1); } P.on = false; hush('g'); hush('h'); AUC.view = false; AUC.live = false; AUC.lot = null; for (const a of world.followers || []) a.hidden = false; if (world.player) world.player.hidden = false; tileSetMap('xt_auction', 800 / 64 - .5, 900 / 64 - .8, 'up'); S.scene = drawMap; S.hud = hud0; world.locked = false; for (const k in I) delete I[k]; await fadeIn(400); try { window.saveAuto && saveAuto(); } catch (e) {} } }
 
   const R = { top: [291, 0, 698, 104], lot: [342, 5, 94, 88], box: [519, 85, 242, 44], ham: [[557, 81], [609, 81], [662, 81]], bar: [0, 584, 1280, 136], hero: [12, 580, 147, 140], B1: [316, 595, 180, 122], B5: [488, 595, 180, 122], BN: [660, 595, 180, 122], cell: i => [858 + 79 * i, 611, 87, 84], npc: { 1: [45, 306], 2: [147, 306], 3: [247, 304], 4: [888, 305], 5: [992, 305], 6: [1095, 305] }, deal: [916, 2, 159, 121], plate: [215, 357, 850, 210], take: [484, 576, 312, 101], win: [256, 112, 768, 326], leave: [1166, 12, 104, 40] };
   Object.assign(L, R);
