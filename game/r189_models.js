@@ -197,7 +197,7 @@
     await sleep(620); S.shake = 20; S.flash = .5; S.flashColor = '#b07aff'; try { playSnd('sfx_hit_heavy', .8); } catch (er) {}   // 第 9–18 帧：斗篷撕裂四散
     await sleep(1400); }
     // 三、真身落地：狂笑还在殿里回荡，笑声收了再开口
-    e._tf = null; e.key = 'e_mozu2'; e.h = Math.round(e.h * BIG); e.name = '魔族真身'; S.shake = 10; floatText(e.x, e.y - e.h - 70, '魔族真身', '#ff8ad0', 58);
+    e._tf = null; e.key = 'e_mozu2'; e.h = Math.round(e.h * BIG); e.name = '魔族真身'; S.shake = 10; floatText(e.x, Math.max(200, e.y - e.h - 70), '魔族真身', '#ff8ad0', 58);
     await sleep(v3 ? 50 : 1900);
     // 作者 11-11：台词用癫狂版 F6（自己的笑声剪掉，只留台词），咬着牙一字一字吼出来
     try { if (!(typeof AUD !== 'undefined' && AUD.muted)) { LINE.currentTime = 0; LINE.play().catch(() => {}); } } catch (er) {}

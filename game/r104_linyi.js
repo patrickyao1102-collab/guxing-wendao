@@ -18,7 +18,7 @@
   const F = () => S.flags || (S.flags = {});
   const MAP = 'lin_forest';
   const sl = ms => new Promise(r => setTimeout(r, ms));
-  const C = () => { const r = TMAPS.lin_forest.rescue || [1664, 578]; return [r[0], r[1]]; };
+  const C = () => { const r = TMAPS.lin_forest.rescue || [1664, 578]; return [r[0] - 130, r[1] - 40]; };   // 12-24：空地上后来添了灯柱和大枫树，原位置说话时林溪的脸在灯笼后面、三个人半截在树后
   const EXIT_WAIT = [2716, 312];   // 林溪在青阳镇南门口等着的位置
   const QUEST_FIND = '循着呼救声，去树林北边的空地救人';
   const QUEST_GO = '跟着林溪，往东北走出青阳镇南门';

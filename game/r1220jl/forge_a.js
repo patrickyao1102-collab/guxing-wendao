@@ -45,7 +45,7 @@ function orn(x,y,w,title,z){   // 标题两边的小金线
 }
 const hline=(x0,x1,y,a)=>{ctx.save();ctx.fillStyle='rgba(190,150,92,'+(a||.35)+')';ctx.fillRect(x0,y,x1-x0,1);ctx.restore();};
 // ---------- 外框：所有页签共用（页签在上）----------
-const tabR=i=>K.TABS.length>8?{x:205+i*86,y:36,w:84,h:44}:{x:228+i*93,y:36,w:90,h:44};   // 12-20 02:17：加了「宝石合成」页，九个页签再挤一挤（同 r394 / r858）
+const tabR=i=>K.TABS.length>8?{x:210+i*85.4,y:36,w:83,h:44}:{x:228+i*93,y:36,w:90,h:44};   // 12-20 02:17：加了「宝石合成」页，九个页签再挤一挤（同 r394 / r858）
 if(K.TIPB){K.TIPB.x=1003;K.TIPB.y=58;K.TIPB.r=22;}   // 「五行」小贴士挪到页签右边（原位置和标题重叠）
 function frame(kind){
   ctx.save();ctx.fillStyle='#120c08';ctx.fillRect(0,0,1280,720);ctx.restore();

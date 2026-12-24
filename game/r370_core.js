@@ -93,7 +93,7 @@
       where: '黑风谷 · 北坡石阶上', tip: '它快，一轮能扑两回。浑身火光大盛就是要放「离火燎原」——不防御会被烧上好几轮。', extra: ['m_yanjing', 'm_yanjing', 'm_yanjing'] },
     { id: 'spider', cry: '细皮嫩肉的，正好留着裹进茧里。', ep: '千丝', name: '金丝蛛后', type: 'spiderq', map: 'm_yy_tiger', pos: [608, 1184], lv: 16, fabao: 'fb_fuyao', bg: 'bg_youying', scale: 1.3, mh: 240,
       where: '幽影林 · 追虎迷径 · 西边林隙', tip: '被它的丝缠住的人要歇一轮。它张网蓄势时全队防御，不然一个都动不了。血少了它会唤小蛛。', extra: ['m_jinsi', 'm_jinsi', 'm_silk', 'm_silk'] },
-    { id: 'treant', cry: '来得正好，我的花正缺人血浇呢。', ep: '回春', name: '荆棘妖姬', type: 'treant', map: 'm_yy_verge', pos: [2752, 1472], lv: 18, fabao: 'fb_huichun', bg: 'bg_youying', scale: 1.3, mh: 220, adds: ['tree', 'tree'], addName: '荆棘花',
+    { id: 'treant', cry: '来得正好，我的花正缺人血浇呢。', ep: '回春', name: '荆棘妖姬', type: 'treant', map: 'm_yy_verge', pos: [2752, 1472], sign: [2800, 1160], lv: 18, fabao: 'fb_huichun', bg: 'bg_youying', scale: 1.3, mh: 220, adds: ['tree', 'tree'], addName: '荆棘花',
       where: '幽影林 · 林尽闻声 · 兽骨空地', tip: '两朵荆棘花会一直给它回血——花不除，它打不死。', extra: ['m_thorn', 'm_thorn', 'm_thorn', 'p_revive'] },
   ];
   // 榜外第六只（Gemini 的主意）：五张悬赏全盖了「诛」之后才露面，不上榜

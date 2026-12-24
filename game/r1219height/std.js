@@ -40,7 +40,7 @@
   // 按贴图归类（同一张小孩的画，不管叫什么名字都是小孩）；点过名的人以名字为准
   window.HEIGHT_SPRITE = [];
   // 成套动作图：站直的人占一格高度的几成（256 格里 211 像素高）。同一张图里蹲着、坐着、弯腰的动作按同一比例缩放
-  window.HEIGHT_CELL = [[/r162\/act_(maid|servant|steward)/, 211 / 256], [/r139\/life\./, 211 / 256]];
+  window.HEIGHT_CELL = [[/r162\/act_(maid|servant|steward)/, 211 / 256], [/r139\/life\./, 211 / 256], [/linyi_(fall|bow)\./, 218 / 240]];   // 12-24：林溪跌坐 / 作揖单帧，和她走路图同一把尺
   const THING = /(水缸|缸$|台$|碑$|鼎$|像$|架$|(?<!掌)柜$|桌$|案$|井$|炉$|榜$|箱$|灯$|旗$|牌$|树$|摸索|翻找)/;   // 不是人：可点的物件
   window.HEIGHT_CAT_OF = (name, map, x) => {
     const n = String(name || '').replace(/\s/g, '');

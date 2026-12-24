@@ -137,8 +137,9 @@
   S.overlay.push({ draw() {
     try {
       const p = world.player, c = world.cam;
-      if (!(V.pcam[world.mapName] && p && c && !p.hidden && !world.camFocus && S.scene === drawMap && typeof dialog !== 'undefined' && dialog)) return;
-      const z = VZ(), want = p.y - (H - 236) / z;   // 脚底留在对话框（约 H-190 起）上方
+      const T = world.map && world.map.T, z = VZ();
+      if (!((V.pcam[world.mapName] || (T && world.map.def && world.map.def.indoor && T.mh * z < H * 1.5)) && p && c && !p.hidden && !world.camFocus && S.scene === drawMap && typeof dialog !== 'undefined' && dialog)) return;   // 12-24：没登记的屋子（林府大厅、客栈、据点……）也一样挪
+      const want = p.y - (H - 236) / z;   // 脚底留在对话框（约 H-190 起）上方
       if (c.y < want - .5) c.y += Math.max(.5, (want - c.y) * .25);
     } catch (e) {}
   } });

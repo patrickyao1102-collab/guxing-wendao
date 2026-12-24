@@ -456,7 +456,7 @@
   // 入夜：查到黑市这两步，玄天城压成夜里（人身边一圈亮，街上暗），第一次出门有一行字
   const nightOn = () => !battle && world.map && world.map.tile && world.mapName === 'xt_city' && st().s === 1 && (N() === 8 || N() === 9);
   // 用游戏自己的昼夜（Codex 的夜景灯光层）：这两步时把时辰拨到夜里，办完拨回来
-  updateMap = (o => function (dt) { const r = o.apply(this, arguments); try { const f = F(), want = on() && (N() === 8 || N() === 9) && /^(xt_city|ml_cellar)$/.test(world.mapName || '');
+  updateMap = (o => function (dt) { const r = o.apply(this, arguments); try { const f = F(), m0 = world.mapName || '', want = on() && (((N() === 8 || N() === 9) && /^(xt_city|ml_cellar)$/.test(m0)) || (N() >= 10 && N() <= 13 && /^(qy_town|qy_inn)$/.test(m0)));   // 12-24：连夜回青阳那几步也是夜里
     if (want && f.res_tod !== 'night') { f.ml_tod = 1; f.res_tod = 'night'; } else if (!want && f.ml_tod) { f.ml_tod = 0; f.res_tod = ''; } } catch (e) {} return r; })(updateMap);
   const nightCap = () => lock(async () => { F().ml_nightcap = 1; await fadeOut(400); try { await caption('入夜 · 玄天城东南 · 黑市', 2000); } catch (e) {} await fadeIn(400); toast('花婆家在城东南城墙边', 2200); });
   // ---------------- 什么时候开始；没结案不出南城门 ----------------

@@ -161,7 +161,7 @@ try{const R=window.QUEST_ROUTE;if(R&&Array.isArray(R.RULES))R.RULES.unshift([/�
 const subsLeft=()=>(ST().subs||[]).filter(id=>H()?.bag?.[id]>0);
 const forgeOpen=()=>!!(F().ch2_liuyun||ST().gift);   // 剑炉要等仙衣到手才开
 const pending=()=>{if(!F().ch2_liuyun||!H())return false;migrate();const st=ST();return !st.done&&!(st.fused&&st.redo2)&&(H().equip?.armor===ROBE||H().bag?.[ROBE]>0);};
-const tabR=i=>K.TABS.length>8?{x:205+i*86,y:36,w:84,h:44}:{x:228+i*93,y:36,w:90,h:44};   // 12-20：九个页签（同 r394 / forge_a）
+const tabR=i=>K.TABS.length>8?{x:210+i*85.4,y:36,w:83,h:44}:{x:228+i*93,y:36,w:90,h:44};   // 12-20：九个页签（同 r394 / forge_a）
 const T_REF=K.TABS.indexOf('强化'),T_INLAY=K.TABS.indexOf('镶嵌'),T_RUNE=K.TABS.indexOf('星纹');
 const wearer=id=>G.wearerOf(id);
 const COACH={on:false,ref:false,say:'',sayT:0,tip:null,tipTab:-1,lastTab:-1};

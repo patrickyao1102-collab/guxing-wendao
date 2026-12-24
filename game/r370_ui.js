@@ -145,7 +145,7 @@
     const danger = R && R[0] >= 9, key = 'r372_sign_' + name; let n = 0;
     for (const [ex, ey] of ents) { const s = spotNear(B, ex, ey, taken); if (!s) continue; taken.push(s); if (!n++) signImg(key, danger ? 'sign_danger' : 'sign_normal', 96, 130, lines, danger ? [[19, 29, 59, 13], [19, 43, 59, 13]] : [[14, 26, 72, 15], [14, 42, 72, 15]], '#f3e2b4');
       B.objs.push({ id: key, uid: key + '_' + n, img: key, x: s[0] - 48, y: s[1] - 129, w: 96, h: 130, sy: s[1], flat: false, noPre: true, noBlock: true }); if (n >= 3) break; }
-    const y = YW.find(q => q.map === name); if (y) { const k2 = 'r372_king_' + y.id, sx = y.pos[0] - 190, sy = y.pos[1] + 40; signImg(k2, 'sign_king', 130, 180, ['妖王领地', y.ep], [[31, 72, 65, 23], [31, 101, 65, 21]], '#e9dcc0');
+    const y = YW.find(q => q.map === name); if (y) { const k2 = 'r372_king_' + y.id, [sx, sy] = y.sign || [y.pos[0] - 190, y.pos[1] + 40]; signImg(k2, 'sign_king', 130, 180, ['妖王领地', y.ep], [[31, 72, 65, 23], [31, 101, 65, 21]], '#e9dcc0');
       B.objs.push({ id: k2, uid: k2, img: k2, x: sx - 65, y: sy - 179, w: 130, h: 180, sy, flat: false, noPre: true, noBlock: true });
       // 碑可以点：没看过榜的，告诉他榜在哪；等级不够的，告诉他几级再来
       try { const [c, r] = [(sx) / 64 - .5, (sy + 26) / 64 - .8]; (M.npcs = M.npcs || []).push({ key: 'none', c, r, name: '妖王领地碑', hidden: true, h: 150, talk: async () => { const head = '（石碑上刻着「妖王领地 · ' + y.ep + '」。';
