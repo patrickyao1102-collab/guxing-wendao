@@ -92,12 +92,12 @@
   }
 
   // ---------- 触发：自由期进青竹小院 / 后山崖顶；打赢狼王收尾 ----------
-  let acc = 0;
+  let acc = 0;   // 12-25：第八章里云霆还在云海大亭养伤，等他伤好归队（zm 到 6）再来报；这几句有云霆、林雪的词，也免得和「安顿洛尘」那场抢对话框、把主线卡住。第九章进院就开演的那几步（c9 0、4～6）也让开
   updateMap = (orig => function (dt) { orig.apply(this, arguments); acc += dt || 0; if (acc < .5 || busy) return; acc = 0;
     try {
       const s = st();
       if (s.s === 1 && beat() && freeNow()) { busy = true; world.locked = true; (async () => { try { await finish(false); } catch (e) { console.warn('lxwolf', e); } finally { world.locked = false; busy = false; } })(); return; }
-      if (s.s === 0 && phase() && freeNow()) { const m = world.mapName; if (m === 'qingzhu_court') start('afu'); else if (m === 'tj_houshan') start('watch'); }
+      if (s.s === 0 && phase() && freeNow() && !((F().fz || 0) >= 10 && ((F().zm || 0) < 6 || [0, 4, 5, 6].includes(F().c9 || 0)))) { const m = world.mapName; if (m === 'qingzhu_court') start('afu'); else if (m === 'tj_houshan') start('watch'); }
     } catch (e) { console.warn('lxwolf', e); } })(updateMap);
   window.LX_WOLF = { st, start, finish, goal, Q };
 })();

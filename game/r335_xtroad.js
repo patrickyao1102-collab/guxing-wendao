@@ -27,6 +27,8 @@
       const r = Math.floor((fy - 8) / cs); for (let c = Math.floor((fx - 24) / cs); c <= Math.floor((fx + 24) / cs); c++) if (r >= 0 && c >= 0 && r < D.rows && c < D.cols) a[r * D.cols + c] = '1'; }
     D.blocked = a.join(''); }
   { const im = new Image(); im.onload = () => { try { IMG.r335_g_xt_road = im; } catch (e) {} }; im.src = 'r335/g_xt_road.webp?v=1'; }
+  // 12-25：亭子、荷花假山只在林府那张大拼图里，没去过青阳镇 / 林府就从玄天城走进来，这两张一直不下，载入画面停在九成多 → 单独切出来，跟着近道一起下
+  for (const [k, s] of [['cx2_garden-waterside-pavilion_966592', 'pavilion'], ['cx2_garden-lotus-rockery_2d6f13', 'rockery']]) { const im = new Image(); im.onload = () => { try { if (!IMG[k]) IMG[k] = im; } catch (e) {} }; im.src = 'r335/' + s + '.webp?v=1'; }
   const B = { ground: 'r335_g_xt_road', w: D.w, h: D.h, cs: D.cs, cols: D.cols, rows: D.rows, blocked: D.blocked, objs: D.objs, npcs: [], exits: [], inter: [], doors: [], zones: [], spawn: [2470, 860], title: '青玄近道 · 听瀑亭', indoor: false };
   TMAPS.xt_road = { title: '青玄近道 · 听瀑亭', name: '青玄近道', baked: B, npcs: [
       { key: 'n_villager', c: 1560 / 64 - .5, r: 930 / 64 - .8, name: '赶路的货郎', random: true, talk: ['往东是玄天城，往西是青阳镇，脚程快的半天就到。', '这条近道是这两年才修通的。从前去玄天城，得翻落云岭那条老山路，绕远不说，山里还闹妖兽。', '亭子里歇歇脚吧，瀑布那边凉快。'] }],
