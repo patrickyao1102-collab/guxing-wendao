@@ -10449,8 +10449,9 @@ lineFree = function (T, x0, y0, x1, y1) { const d = Math.hypot(x1 - x0, y1 - y0)
     if (dusk) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgb(255,206,160)'; ctx.fillRect(0, 0, T.mw, T.mh); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,140,60,.35)'; ctx.fillRect(0, 0, T.mw, T.mh); }
     ctx.restore();
   })(tileAmbientHigh);
-  // 进图时预载
-  tileSetMap = (orig => function (name, c, r, face) { const res = orig(name, c, r, face); try { let t = tod(name); if (t === 'dusk') t = 'dawn'; if (t && (HAS[key(name)] || []).includes(t) && !RES.has(name + '_' + t)) ld(key(name) + '_' + t); } catch (e) {} return res; })(tileSetMap);
+  // 进图时预载（12-24：玄天城和 R779 那几张夜里有自己的画法，旧灯光层用不上，不下）
+  const OWN = n => { try { const q = window.R779Maps; return (n === 'xt_city' && !!(window.R504 && R504.cur && R504.cur())) || !!(q && q.ids && !q.old && Array.from(q.ids).includes(n)); } catch (e) { return false; } };
+  tileSetMap = (orig => function (name, c, r, face) { const res = orig(name, c, r, face); try { let t = tod(name); if (t === 'dusk') t = 'dawn'; if (t && (HAS[key(name)] || []).includes(t) && !RES.has(name + '_' + t) && !OWN(name)) ld(key(name) + '_' + t); } catch (e) {} return res; })(tileSetMap);
 })();
 
 // ================= 第五章 · 玄天风云（一）：玄元拍卖场（原著第38—40章）=================
@@ -17180,7 +17181,7 @@ window.MarketEffects = (() => {
 <script src="r212_qingyang.js?v=15"></script>
 <script src="r213/rooms.js?v=11"></script><script src="r213/patch.js?v=2"></script><script src="r225_apply.js?v=3"></script><script src="r213/patch2.js?v=1"></script><script src="r229_apply.js?v=1&r846=5"></script><script src="r213_rooms.js?v=9"></script>
 <script src="r213_xuantian.js?v=6"></script>
-<script src="r214_case_inn.js?v=4"></script><script src="r215_case_wanbao.js?v=9"></script><script src="r217/inn.js?v=5"></script><script src="r217_inn.js?v=1"></script><script src="r216_case_thirty.js?v=6"></script><script src="r219/scenes.js?v=1"></script><script src="r219/vip.js?v=2"></script><script src="r219_scenes.js?v=2"></script>
+<script src="r214_case_inn.js?v=4"></script><script src="r215_case_wanbao.js?v=9"></script><script src="r217/inn.js?v=5"></script><script src="r217_inn.js?v=1"></script><script src="r216_case_thirty.js?v=6"></script><script src="r219/scenes.js?v=1"></script><script src="r219/vip.js?v=2"></script><script src="r219_scenes.js?v=3"></script>
 <script src="r221/manifest.js?v=1"></script><script src="r221_cine.js?v=3&r840=1"></script><script src="r228_ext.js?v=15"></script>
 <script src="r238/tea.js?v=1"></script><script src="r238_teahouse.js?v=3"></script>
 <script src="r236_hub.js?v=5&r849=11"></script>

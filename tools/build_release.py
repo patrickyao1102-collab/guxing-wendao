@@ -39,6 +39,9 @@ TEST_ONLY_JS = [
     'r311_music.js',      # 配乐库试听新曲（只进配乐库，不改任何地图选曲；配乐库在测试面板里）
     'r1273walk/lab.js',   # 走路测试（作者 12-23：测试版里单独走路，/play/?part=walk）
 ]
+# 只有测试面板的开关才会用到的图（12-24 查过，正式版从来不取）：一行一个，见 tools/release_test_only.txt
+_tof = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'release_test_only.txt')
+TEST_ONLY_FILES = {l.strip() for l in open(_tof, encoding='utf8') if l.strip() and not l.startswith('#')} if os.path.exists(_tof) else set()
 # 整个目录只进测试版（里面没有 index.html 直接加载的脚本）
 TEST_ONLY_DIRS = {
     'r311',   # 配乐库试听曲（同上）
@@ -128,7 +131,7 @@ def is_test_only(rel):
     """game/ 下的相对路径（/ 分隔）是否只进测试版"""
     rel = rel.replace(os.sep, '/')
     top = rel.split('/', 1)[0]
-    if top in TEST_ONLY_DIRS or rel in TEST_ONLY_JS: return True
+    if top in TEST_ONLY_DIRS or rel in TEST_ONLY_JS or rel in TEST_ONLY_FILES: return True
     if any(r.search(rel) for r in _RELEASE_KEEP_RE): return False
     if top in TEST_ONLY_SCOPE and '/' in rel and not rel.endswith(('.js', '.json')): return True
     return any(r.search(rel) for r in _TEST_ONLY_RE)
@@ -144,7 +147,7 @@ def pack_of(rel):
     rel = rel.replace(os.sep, '/')
     if not is_test_only(rel) or is_dropped(rel): return None
     top = rel.split('/', 1)[0]
-    if top in TEST_ONLY_DIRS or rel in TEST_ONLY_JS: return None
+    if top in TEST_ONLY_DIRS or rel in TEST_ONLY_JS or rel in TEST_ONLY_FILES: return None
     if any(r.search(rel) for r in _TEST_ONLY_RE_BASE): return None
     if top in _BASE_SCOPE and '/' in rel and not rel.endswith(('.js', '.json')): return None
     for g in PACKS_ON:

@@ -8,9 +8,11 @@
   const P = (x, y) => [x / 64 - .5, y / 64 - .8];
   const sq = id => ((F().sq || {})[id] || { s: 0, n: 0 });
   const load = (key, src) => { const im = new Image(); im.onload = () => { try { IMG[key] = im; } catch (e) {} }; im.src = src; };
-  for (const [sid, R] of Object.entries(D)) { load('r219g_' + sid, 'r219/g_' + sid + '.webp');
-    for (const o of R.objs) load(o.img, 'r219/' + (o.img.startsWith('r219c_') ? 'c_' + o.img.slice(6) : 'o_' + o.img.slice(5)) + '.webp'); }
-  load('bg_r219_dye', 'r219/bg_dyeyard.webp');
+  // 12-24：大厅、库房、染坊已由 r1288room 换成新画（那边进门才下），旧地面、旧摆件不再预载，只留几件线索；网址加 ?r1288off 才照旧
+  const OLD = new URLSearchParams(location.search).has('r1288off');
+  for (const [sid, R] of Object.entries(D)) { if (OLD) load('r219g_' + sid, 'r219/g_' + sid + '.webp');
+    for (const o of R.objs) if (OLD || o.img.startsWith('r219c_')) load(o.img, 'r219/' + (o.img.startsWith('r219c_') ? 'c_' + o.img.slice(6) : 'o_' + o.img.slice(5)) + '.webp'); }
+  if (OLD) load('bg_r219_dye', 'r219/bg_dyeyard.webp');
   try { delete MAP_ZOOM.xt_wanbao; delete MAP_ZOOM.xt_wanbao_store; } catch (e) {}
   const ex = (sid, id, o) => { const R = D[sid], e = R.exits.find(e => e.id === id), cs = R.cs, r = e.region;
     return Object.assign({ x: Math.floor(r.x / cs), y: Math.floor(r.y / cs), w: Math.ceil(r.w / cs), h: Math.ceil(r.h / cs), to: e.to, at: e.land ? P(e.land[0], e.land[1]) : null, face: 'down', label: e.label }, o || {}); };
