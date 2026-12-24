@@ -1,6 +1,7 @@
 // R861 · NPC 日常对话分层（作者 12-18：214 个只会一句 / 一成不变的 NPC，台词由 Gemini 写）
 // 三层：常规（洗牌抽，不连着重复）+ 剧情档位（进新档第一次见面先说「新消息」）+ 支线后（回响只说一次，之后并入常规）
 // 天剑宗按时辰（卯午酉戌子）、城镇按剧情夜加句。数据在 r861/npc_lines_data.js（window.NPCL_DATA）。
+// R1302（作者 12-24）：入了夜，头一回跟这个人说话必定先说夜里的话（r1302night/night.js），之后夜里的和平常的轮着来。
 // 只包在进地图时、最外层：支线 / 主线 / 探案要说话时，一律让原来的对话先说。不改任何原剧本文件。
 (() => {
   'use strict';
@@ -34,6 +35,17 @@
     if (rg === 'tj' && window.QZ_CLOCK && QZ_CLOCK.zone && QZ_CLOCK.zone(map)) { const s = F().qz_shi; return s ? s + '时' : null; }
     const t = typeof window.TOD === 'function' ? window.TOD() : ''; return t === 'night' ? '夜' : null;
   };
+  // ---------- R1302 夜里 ----------
+  // 天剑宗看时辰（戌、子），剧情自己入夜、没走时钟的也算；别处看 TOD
+  const isNight = map => { try { if (REG(map) === 'tj') { const s = F().qz_shi; if (s && window.QZ_CLOCK && QZ_CLOCK.zone(map)) return s === '戌' || s === '子'; } return typeof window.TOD === 'function' && window.TOD() === 'night'; } catch (e) { return false; } };
+  // 今夜是第几夜：天亮过、再黑一次，就是新的一夜，每个人又从夜里的话说起
+  function nightNo() { const f = F(), n = isNight(world.mapName); if (n && !f.npcl_on) { f.npcl_on = 1; f.npcl_no = (f.npcl_no || 0) + 1; } else if (!n && f.npcl_on) f.npcl_on = 0; return n ? f.npcl_no : 0; }
+  // 只有白天说得通的话，夜里不抽
+  const DAYISH = /晒晒太阳|晒太阳|日头一晒|太阳一出来|晌午|午后|天黑前|天黑之前|一下午|一上午|不然一上午|中午|风筝|擦黑|今日落雨|见客|白天/;
+  const nightLines = E => { const h = E.shi || {}, s = F().qz_shi; return (s && h[s + '时'] ? h[s + '时'] : s ? [] : h['戌时'] || []).concat(h['夜'] || []); };
+  const HOOKED = /await fn\(|LX_OK|IDS\)|R943Q|=> talk\(key\)|await f\(\)/;   // 身上挂着支线 / 探案的人
+  let inside = null;   // 正在说话的人：别的脚本把同一个人又包了一层时，里面那层不再插夜里的话
+
   const ST = key => { const f = F(); f.npcl = f.npcl || {}; return f.npcl[key] || (f.npcl[key] = { n: {}, a: {} }); };
   // 12-22：没进支线表的隐藏剧情（r212 陨星护腕、还长命锁）：轮到谁说，就让谁先说剧情，不被闲话挡住
   const STORY = {
@@ -80,7 +92,8 @@
     if (!dropped) (E.base || []).forEach((l, i) => { if (rg !== 'tj' || !tooEarly(l)) P.push(['b' + i, l]); });
     for (const s of sk) ((E.stage || {})[s] || []).forEach((l, i) => { P.push(['s' + s + i, l]); P.push(['s' + s + i, l]); });
     for (const a of E.after || []) if (qDone(a.q)) (a.lines || []).forEach((l, i) => P.push(['a' + a.q + i, l]));
-    const tk = timeKey(rg, map);
+    const night = isNight(map), tk = night ? null : timeKey(rg, map);   // 夜里的话另外轮着说，不混在这里抽
+    if (night) { const Q = P.filter(p => !p[1].some(q => DAYISH.test(q[1] || ''))); if (Q.length) P.splice(0, P.length, ...Q); }
     if (tk) ((E.shi || {})[tk] || []).forEach((l, i) => { P.push(['t' + tk + i, l]); P.push(['t' + tk + i, l]); });
     return P;
   }
@@ -96,17 +109,27 @@
     st.bag = bag; st.last = id;
     return P.find(p => p[0] === id)[1];
   }
-  async function sayOld(n, inner, act) {
-    if (typeof inner === 'function') return inner.call(n, act);
-    const lines = Array.isArray(inner) ? inner : [inner || '……'];
+  async function sayOld(n, inner, act, only) {
+    if (typeof inner === 'function') { const k = inside; inside = n; try { return await inner.call(n, act); } finally { inside = k; } }
+    let lines = Array.isArray(inner) ? inner : [inner || '……'];
+    if (isNight(world.mapName)) { const Q = lines.filter(l => !DAYISH.test(l)); if (Q.length) lines = Q; }
     const pick = n.random ? [lines[Math.floor(Math.random() * lines.length)]] : lines;
-    for (const l of pick) await say(n.name, l);   // 接了新话的人一律显示名字（坐在桌边的客人原来不显示，新旧话混着说时对不上）
+    for (const l of pick) await say(only && n.hidden ? '' : n.name, l);   // 接了新话的人一律显示名字（坐在桌边的客人原来不显示，新旧话混着说时对不上）
   }
   function wrap(n, map) {
     if (!n || (n._npclFn && n.talk === n._npclFn)) return;   // 坐在桌边的客人是 hidden（人画在桌子图里），一样接新话
     const key = map + '/' + n.name, E = DATA()[key]; if (!E) return;
     const inner = n.talk, rg = E.region || REG(map);
     const mode = E.mode || (typeof inner === 'function' ? 'mix' : 'replace');
+    // 夜里该不该先说夜里的话：每夜头一回必说，之后一回夜里的、一回平常的
+    async function nightTalk() {
+      const no = nightNo(); if (!no || inside === n) return false;
+      const L = nightLines(E); if (!L.length) return false;
+      const st = ST(key); if (E.first && !st.f) return false; if (st.nk !== no) { st.nk = no; st.ni = 0; st.nh = 0; }
+      if (typeof inner === 'function' && HOOKED.test(String(inner)) && regionBusy(map) && !st.nh) { st.nh = 1; return false; }   // 这一带有支线在走：先让他把要紧的说了
+      if (st.ni++ % 2) return false;
+      const i = (st.nx || 0) % L.length; st.nx = i + 1; await play(n, L[i], E); return true;
+    }
     const fn = async function (act) {
       // 支线还没接：派活和闲话轮着来，不当复读机；接了以后一律交给支线
       const w = wantsInner(n, E, map);
@@ -115,6 +138,8 @@
       if (E.innerStages && E.innerStages.includes(stage(rg))) return sayOld(n, inner, act);
       if (E.busyQ && E.busyQ.some(q => { const s = (F().sq || {})[q]; return s && (s.s === 1 || s.s === 2); })) return sayOld(n, inner, act);   // 案子进行中：走原来的探案对话
       if (E.oldFirst) { const st = ST(key); if (!st.o1) { st.o1 = 1; return sayOld(n, inner, act); } }   // 第一次见面先走原来的相遇剧情
+      if (await nightTalk()) { if (mode === 'prefix' || E.pre) return sayOld(n, inner, act, E.only); return; }
+      if (E.only) return sayOld(n, inner, act, 1);
       if (mode !== 'replace' && typeof inner === 'function' && regionBusy(map)) return sayOld(n, inner, act);
       const once = pickOnce(E, key, rg, map);
       if (once) { await play(n, once, E); if (mode === 'prefix') return sayOld(n, inner, act); return; }
@@ -130,6 +155,8 @@
     };
     n._npclFn = fn; n._npclInner = inner; n.talk = fn;
   }
+  // 进图以后才冒出来的人（换时辰、支线叫来的）：补一次；顺便记着天黑没黑
+  setInterval(() => { try { if (!S.started || !world.map) return; nightNo(); for (const a of world.actors || []) if (a.npc && a.npc.talk && !a.npc._npclFn) wrap(a.npc, world.mapName); } catch (e) {} }, 700);
   const orig = tileSetMap;
   tileSetMap = function (name) {
     const res = orig.apply(this, arguments);
@@ -137,7 +164,7 @@
     return res;
   };
   window.NPCL = {
-    stage, stageKeys,
+    stage, stageKeys, isNight: () => isNight(world.mapName),
     preview(s) { forced = s ? { tj: s, qy: s, xt: s, cy: s } : null; return forced; },   // 测试：NPCL.preview('己')；NPCL.preview() 复原
     reset(key) { const f = F(); if (f.npcl) { if (key) delete f.npcl[key]; else delete f.npcl; } },
   };
