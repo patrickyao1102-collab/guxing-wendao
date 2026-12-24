@@ -52,7 +52,7 @@
   add(MAPS.cy, NEW ? 228 : 300, NEW ? 592 : 720, { name: '霞光羽衣', key: 'none', cx: null, hidden: true, h: 170, talk: ['（衣上的翎羽随着人走动缓缓变色，日光照到的地方流出七种颜色。）', '（木牌上写着：镇店之衣，概不赊欠。）'] });
   // 裁月记 · 秦师傅：定做
   add(MAPS.cf, KEEP.cf[0], KEEP.cf[1], { name: '秦师傅', r371: 'qin', cx: 'villager_m', face: 'left',
-    talk: async () => { if (!S.flags.r371_qin) { S.flags.r371_qin = 1; await say('秦师傅', '（他从眼镜上头看了你一眼）买现成的，出门左转锦云坊。'); await say('秦师傅', '我这儿只接定做——兽皮、蛛丝、兽牙拿来，量了身量再裁。'); }
+    talk: async () => { if (!S.flags.r371_qin) { S.flags.r371_qin = 1; await say('秦师傅', '（他抬眼看了看你，又低下头去）买现成的，出门左转锦云坊。'); await say('秦师傅', '我这儿只接定做——兽皮、蛛丝、兽牙拿来，量了身量再裁。'); }
       else await say('秦师傅', ['料子带来了？摊开我看看。', '皮要整张的，丝要没断的。', '做一件是一件，急不得。'][Math.floor(Math.random() * 3)]);
       await R370_CRAFT_OPEN('秦师傅'); } });
   { const n = takeFromCity('绣坊小学徒'); if (n) { const [c, r] = NEW ? P(1018, 392) : P(905, 588); Object.assign(n, { c, r, wander: false, face: 'left' }); if (Array.isArray(n.talk)) n.talk = n.talk.concat(['师傅说，蛛丝要顺着纹理走针，逆着走，一扯就断。', '我给师傅打了三年下手，才许我碰剪刀。']); MAPS.cf.npcs.push(n); } }
