@@ -171,7 +171,7 @@
       if (im && !(secret(y) && lock)) fitPic(im, r.x + 12, r.y + 5, 78, r.h - 10, lock ? .45 : 1); else text('？', r.x + 51, r.y + r.h / 2, 30, COL.dim, { al: 'center', brush: true });
       ctx.restore();
       const nm = (secret(y) && lock) ? kind(y) + ' · ？？？' : y.ep + ' · ' + y.name;
-      text(nm, r.x + 100, r.y + r.h * .34, 20, lock ? COL.dim : on ? COL.gold : COL.ink, { max: 260 });
+      text(nm, r.x + 100, r.y + r.h * (r.h < 52 ? .29 : .34), 20, lock ? COL.dim : on ? COL.gold : COL.ink, { max: 260 });
       text(((secret(y) && lock) ? '某处' : mapTitle(y.map)) + '　推荐 ' + y.lv + ' 级', r.x + 100, r.y + r.h * .73, 14, lock ? COL.dim : COL.soft, { max: 256 });
       const rw = REW[y.id]; text('赏 ' + rw.gold + ' 灵石', r.x + 364, r.y + r.h / 2, 15, lock ? COL.dim : COL.soft, { max: 92 });
       draw('badge', r.x + r.w - 98, r.y + r.h / 2 - 14, 88, 28); text(ST_TXT[st], r.x + r.w - 54, r.y + r.h / 2, 15, ST_COL[st], { al: 'center' });

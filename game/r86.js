@@ -28,7 +28,8 @@
     ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = col; const tx = align === 'center' ? x + w / 2 : align === 'right' ? x + w : x;
     ctx.fillText(s, tx, y + h / 2 + 1); const sw = window.R86_SW || 0; if (sw > 0) { ctx.lineWidth = sw; ctx.lineJoin = "round"; ctx.strokeStyle = col; ctx.strokeText(s, tx, y + h / 2 + 1); } ctx.restore(); }
   function wrap(s, w, size) { ctx.save(); ctx.font = `${window.R86_FW || 400} ${size}px ${window.R86_FONT || FONT_B}`; const out = []; let ln = '';
-    for (const ch of s) { if (ctx.measureText(ln + ch).width > w && !'，。、；：！？）」'.includes(ch)) { out.push(ln); ln = ch; } else ln += ch; } if (ln) out.push(ln); ctx.restore(); return out; }
+    const NR = /[0-9A-Za-z.%×+\-]/;
+    for (const ch of s) { if (ctx.measureText(ln + ch).width > w && !'，。、；：！？）」'.includes(ch)) { let k = ln.length; if (NR.test(ch)) { while (k > 0 && NR.test(ln[k - 1])) k--; if (!k || ln.length - k > 11) k = ln.length; } while (k > 1 && '（「『《【“'.includes(ln[k - 1])) k--; out.push(ln.slice(0, k)); ln = ln.slice(k) + ch; } else ln += ch; } if (ln) out.push(ln); ctx.restore(); return out; }   // 12-25：数字、百分比、倍数整串换行，不拆成「×1」「.25」；前括号、前引号不留在行尾
 
   // ================= 主菜单 =================
   const CMD = [['mi', 'secret', '秘传'], ['skill', 'spell', '仙术'], ['atk', 'attack', '攻击'], ['def', 'defend', '防御'], ['item', 'item', '道具'], ['flee', 'escape', '逃跑']];
@@ -133,7 +134,7 @@
       txt(f.enemy ? '威力' : '效果', 733, 324, 100, 22, 19, 'center'); txt(f.power, 721, 347, 125, 35, 29, 'center');
       txt(P.ally==='luochen'&&/^(昼|夜)/.test(f.cost)?'轮转':'消耗', 871, 324, 100, 22, 19, 'center'); txt(f.cost, 860, 347, 126, 35, 28, 'center');
       txt('招式说明', 735, 414, 230, 25, 22);
-      let ls = wrap(cur.desc || '', 240, 22), size = 22, lh = 26; if (ls.length > 1 && ls[ls.length - 1].length < 3) { size = 20; ls = wrap(cur.desc || '', 240, 20); } if (ls.length > 4) { size = 19; lh = 22; ls = wrap(cur.desc || '', 240, 19).slice(0, 5); }
+      let ls = wrap(cur.desc || '', 240, 22), size = 22, lh = 26; if (ls.length > 1 && ls[ls.length - 1].length < 3) { size = 20; ls = wrap(cur.desc || '', 240, 20); } if (ls.length > 3) { size = 20; lh = 23; ls = wrap(cur.desc || '', 240, 20); } if (ls.length > 4) { size = 18; lh = 19; ls = wrap(cur.desc || '', 240, 18).slice(0, 5); }   // 12-25：四行、五行的原来压到「施展」钮底下去了
       ls.forEach((l, k) => txt(l, 736, 444 + k * lh, 244, lh, size));
       ctx.save(); if (cur.disabled) ctx.globalAlpha = .55; D(SC.press && !cur.disabled ? 'action_pressed' : 'action_normal', 722, 540, 266, 64); txt('施展', 748, 552, 213, 40, 38, 'center'); ctx.restore();
       txt(cur.disabled ? (cur.why || '现在用不了') : cur.k==='distortion'?'施展后选择队友':cur.k==='jinwu'?'施展后选择目标':(cur.k==='zhenyue785'||cur.k==='zhouye'||cur.k==='wanyao')?'施展后立即生效':f.enemy ? '施展后选择目标' : '施展后立即生效', 734, 604, 238, 20, 15, 'center', cur.disabled ? '#7a2a1a' : INK); }

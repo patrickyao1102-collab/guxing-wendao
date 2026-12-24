@@ -17,7 +17,7 @@
   const okCond = n => { try { return !n.cond || !!n.cond(); } catch (e) { return false; } };
   function locate(names, hint) {
     names = [].concat(names); const out = [];
-    for (const m of Object.keys(TMAPS)) { const M = TMAPS[m]; for (const n of M.npcs || []) if (names.includes(n.name) && okCond(n)) out.push({ m, n }); }
+    for (const m of Object.keys(TMAPS)) { const M = TMAPS[m]; for (const n of M.npcs || []) if (names.includes(n.name) && okCond(n) && !(m === 'm_cy_gate' && n.name === '百草轩掌柜')) out.push({ m, n }); }   // 12-25：苍月城城门口也有个「百草轩掌柜」，跟青阳镇那位不是一个人；青阳的铺子关了门，原来会一路带到苍月城去
     if (!out.length) return null;
     const here = world.mapName, R = window.QUEST_ROUTE, reach = m => m === here || (R && R.nextHop(here, m) !== undefined);
     return out.find(o => o.m === here && (!hint || o.m === hint)) || out.find(o => hint && o.m === hint && reach(o.m)) || out.find(o => o.m === here) || out.find(o => reach(o.m)) || out.find(o => !hint || o.m === hint) || out[0];
@@ -39,7 +39,7 @@
       : s.n === 3 ? { to: ['弹琵琶的姑娘'] } : { to: ['客栈掌柜'], map: 'qy_inn' },
     qy_tassel: s => s.n === 0 ? { to: ['采药老人'] } : s.n === 1 ? { to: ['河东剑碑'] } : { to: ['苏晚'] },
     qy_dice: (s, f) => s.n === 0 ? { to: ['老赌客', '输红眼的汉子'] } : s.n === 1 ? { to: [!f.qd_a && '老赌客', !f.qd_b && '输红眼的汉子'].filter(Boolean) } : s.n === 2 ? { to: ['庄家'] } : { to: ['货郎'] },
-    xt_story: () => ({ to: ['说书先生'] }),
+    xt_story: () => ({ to: ['说书先生'], map: 'xt_city' }),   // 12-25：青阳镇茶馆也有一位说书先生，从别处点会领到他那儿去
     xt_lamps: (s, f) => s.n < 3 ? { look: ['xt_city', ...lampsLeft(f)], lookMsg: '全城十盏灵灯：灵枢四角四盏、城东两盏、南街两盏、南城门两盏——小地图上的金圈是还没看过的' }
       : s.n === 3 ? { to: ['云来客栈伙计'] }
       : s.n === 4 ? { area: ['xt_city', 2240, 2900, 420, '那人白天在南城门里头揽活——去南城门一带找，可别指错了人'] } : { to: ['司灯老人'] },
@@ -57,11 +57,11 @@
       : s.n === 1 ? { to: ['卖花姑娘'] } : s.n === 2 ? { to: ['丹霞堂伙计'] } : s.n === 3 ? { to: ['司灯老人'] } : s.n === 4 ? { to: ['据点长老'] } : { to: ['旧染坊'] },
     xt_lamp: (s, f) => {
       if (f.hx_fail && s.n >= 6) return fin('qy_ledger') ? { to: ['素柜里的匣子', '柳三娘'] } : { msg: '先把青阳镇【黑风寨的账本】查完' };
-      if (s.n === 0) return f.hx_pass ? { look: ['xt_inn_room1', ...left(f.hx_seen, { shi: '倒在床前的人', men: '门闩', zhuo: '圆桌', chuang: '后窗', bao: '行李架上的包袱' })], lookMsg: '天字一号房：屋里五处，小地图上的金圈是还没看过的' } : { to: ['玄天城城卫'] };
+      if (s.n === 0) return f.hx_pass ? { look: ['xt_inn_room1', ...left(f.hx_seen, { shi: '倒在床前的人', men: '门闩', zhuo: '圆桌', chuang: '后窗', bao: '行李架上的包袱' })], lookMsg: '天字一号房：屋里五处，小地图上的金圈是还没看过的', via: '天字一号的房门' } : { to: ['玄天城城卫'] };   // 12-25：一号房不在路网里，要点二楼走廊那扇门才进得去；原来点带路只说「目的地太远」
       if (s.n === 1) return { to: [!f.hx_a_l && '雷大勇', !f.hx_a_g && '阿贵', !f.hx_a_b && '柳三娘'].filter(Boolean) };
-      if (s.n === 2) return { to: [!f.hx_deng && '司灯老人', !f.hx_shu && '说书先生'].filter(Boolean) };
+      if (s.n === 2) return { to: [!f.hx_deng && '司灯老人', !f.hx_shu && '说书先生'].filter(Boolean), map: 'xt_city' };
       if (s.n === 3) return { to: ['万宝楼掌柜'] };
-      if (s.n === 4) return { to: [!f.hx_body2 && '倒在床前的人', '阿贵'].filter(Boolean) };
+      if (s.n === 4) return { to: [!f.hx_body2 && '倒在床前的人', '阿贵'].filter(Boolean), via: '天字一号的房门' };
       if (s.n === 5) return { to: [!f.hx_page && (f.hx_box ? '素柜里的匣子' : '百草轩掌柜'), !f.hx_tea && '倚翠楼侍女'].filter(Boolean) };
       return { to: [f.hx_left ? '柳三娘' : '云来客栈伙计'] };
     },
@@ -80,12 +80,14 @@
     let r; try { r = fn(s, F()) || {}; } catch (e) { return null; }
     const here = world.mapName, R = window.QUEST_ROUTE, msg = r.msg || (q && q.goal) || '';
     const reach = m => m === here || (R && R.nextHop(here, m) !== undefined);
-    const viaGoal = m => { if (!r.via || reach(m)) return null; const v = locate(r.via); return v ? { side: true, map: v.m, pick: r.via, msg } : null; };
+    const viaGoal = m => { if (!r.via || reach(m)) return null; const v = locate(r.via); if (!v) return null;
+      if (v.n.hidden && v.m === here) { const a = actorOf(v); if (a) { spotWant = a; return { side: false, map: v.m, pt: [a.x, a.y - 30], msg }; } }   // 12-25：领路的是一扇门（看不见的点）：走到门前替你点一下
+      return { side: true, map: v.m, pick: r.via, msg }; };
     if (r.area) { const [m, x, y, , say] = r.area; return { side: true, map: m, msg: say, pt0: x != null ? [x, y] : null }; }
     if (r.look) { const m = r.look[0]; if (m !== here) return viaGoal(m) || { side: true, map: m, msg: r.lookMsg }; return { side: true, map: m, msg: (r.look.length > 1 ? r.lookMsg : '这里都看过了') }; }
     for (const name of r.to || []) {
       const o = locate(name, r.map); if (!o) continue;
-      if (o.m !== here) return viaGoal(o.m) || { side: true, map: o.m, msg };
+      if (o.m !== here) return viaGoal(o.m) || { side: true, map: o.m, msg, far: r.msg };   // far：那张图眼下还进不去时说的话（如「要先帮货郎掀了长乐坊的桌子，二楼才上得去」），原来一律说「目的地太远」
       const a = actorOf(o); if (!a) return { side: true, map: o.m, msg };
       if (!a.hidden) return { side: true, map: o.m, pick: a.npc.name, msg };
       spotWant = a; return { side: false, map: o.m, pt: [a.x, a.y - 30], msg };   // side:false → 走「到点」那条路   // 地上的「现场」（看不见的互动点）：走过去，到了替你点一下
@@ -95,7 +97,7 @@
   // 自动寻路走到「现场」后，替玩家点一下（寻路刚停、人就在跟前时）
   let wasOn = false, arr = null;
   updateMap = (o => function (dt) { const nav = window.QUEST_NAV, on = !!(nav && nav.on); if (nav && nav.arrive) arr = nav.arrive; const r = o.apply(this, arguments);
-    if (wasOn && !on && arr && world.player && Math.hypot(arr.x - world.player.x, arr.y - world.player.y) < 100 && spotWant && world.player && !world.path && !world.locked && !dialog && !choice && (world.actors || []).includes(spotWant) && Math.hypot(spotWant.x - world.player.x, spotWant.y - world.player.y) < 120) { const a = spotWant; spotWant = null; try { doInteract({ type: 'npc', a }); } catch (e) {} }
+    if (wasOn && !on && arr && world.player && Math.hypot(arr.x - world.player.x, arr.y - world.player.y) < 100 && spotWant && world.player && !world.path && !world.locked && !dialog && !choice && (world.actors || []).includes(spotWant) && Math.hypot(spotWant.x - world.player.x, spotWant.y - world.player.y) < 160 /* 12-25：120 → 160。格子大的屋子（百草轩）停下来离素柜 128，差这一点就不替你点 */) { const a = spotWant; spotWant = null; try { doInteract({ type: 'npc', a }); } catch (e) {} }
     if (!on) arr = null; wasOn = on; return r; })(updateMap);
 
   // ---------------- 接到 R140 任务栏上 ----------------

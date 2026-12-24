@@ -213,7 +213,7 @@ function profile(m,mi,fx){
  if(count)sets.push([suit,{n:count,need:5,on:count>=2}]);
  if(sets.length){
   const info=sets.map(([set,state])=>set.name+' '+state.n+'/'+state.need+(state.on?' 已激活':'')).join('   ');
-  text(info,1228,555,16,gold,'right',418)
+  text(info,1228,546,16,gold,'right',418)   // 12-25：原来在 555，压在「随身装备」那条花线的云头上
  }
  visibleSlots(m).forEach(([s,l],i)=>{
   const id=eq()[s],x=698+i*121;

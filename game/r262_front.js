@@ -13,8 +13,9 @@
     { k: 'steward_front', map: '*', match: n => (n.key === 'steward_elder' || n.cx === 'steward_elder') && !['据点长老', '执事长老', '守剑长老'].includes(n.name) },   // r502：执事长老改名守剑长老（r502_towergate.js），照旧不动
   ];
   const hit = (s, n) => s.match ? s.match(n) : n.name === s.name;
+  const IMS = {}, bump = s => { if (!FR[s.k]) try { IMG_GUARD.bump(IMS[s.k]); } catch (e) {} };   // 12-25：这几张图开局排在最后下，没下到之前地上只有一个影子、没有人——眼前有这种人就让它插队
   const FR = {}, BLANK = document.createElement('canvas'); BLANK.width = BLANK.height = 1;   // 图还没到：先什么都不画（不要出占位小人）
-  for (const s of SET) { const im = new Image(); im.onload = () => { const a = []; for (let i = 0; i < 6; i++) { const c = R846Memory.region(im, i * 256, 0, 256, 488); a.push(c); } FR[s.k] = a; }; im.src = 'r262/' + s.k + '_idle6.webp'; }
+  for (const s of SET) { const im = new Image(); im.onload = () => { const a = []; for (let i = 0; i < 6; i++) { const c = R846Memory.region(im, i * 256, 0, 256, 488); a.push(c); } FR[s.k] = a; }; im.src = 'r262/' + s.k + '_idle6.webp'; IMS[s.k] = im; }
   // 每个人一把钥匙（相位不同）；图没到之前还画原来的样子
   const keyOf = (s, i) => 'r262_' + s.k + '_' + i;
   const def = (s, i, fallback) => { const key = keyOf(s, i); if (Object.getOwnPropertyDescriptor(IMG, key)) return key;
@@ -30,8 +31,9 @@
   // 已经站在眼前的人（进图时从定义复制出来的）也换掉
   const patchActors = () => { try { if (typeof world === 'undefined' || !world.actors) return;
     for (const s of SET) { if (s.map !== '*' && world.mapName !== s.map) continue; let i = 0;
-      for (const a of world.actors) { const n = a.npc; if (!n || a.hidden || n.wander || !(n._r262k === s.k || (!n._r262 && hit(s, n)))) continue; n._r262k = s.k;
+      for (const a of world.actors) { const n = a.npc; if (!n || a.hidden || n.wander || !(n._r262k === s.k || (!n._r262 && hit(s, n)))) continue; n._r262k = s.k; bump(s);
         fix(n, s, i); const key = keyOf(s, i++); if (a.key !== key) { a.key = key; a.h = n.h; a.dir = 1; delete a.cx; } } } } catch (e) {} };
+  if (typeof tileSetMap === 'function') tileSetMap = (o => function (m) { try { for (const s of SET) if (!FR[s.k] && ((TMAPS[m] || {}).npcs || []).some(n => n._r262k === s.k)) bump(s); } catch (e) {} return o.apply(this, arguments); })(tileSetMap);
   patchDefs(); setTimeout(patchDefs, 0); setInterval(() => { patchDefs(); patchActors(); }, 500);
   window.R262F = { patchDefs, patchActors, ready: () => Object.keys(FR) };
 })();

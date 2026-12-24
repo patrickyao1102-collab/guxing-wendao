@@ -15,9 +15,14 @@
   const WANG = '王婶', YE = '叶孤星', XX = '星旋', XI = '丹霞堂掌柜', DI = '百草轩掌柜', HUO = '丹霞堂伙计', HE = '卖花姑娘·小荷', LIAN = '卖花姑娘·小莲', BOSS = '听雨楼掌柜', NIANG = '抓药的娘子';
   const toastT = t => { try { toast(t, 2600); } catch (e) {} };
   const GOALS = ['把明目丹捎到青阳镇百草轩', '过两天再去百草轩，取桂花糕', '把桂花糕捎回玄天城丹霞堂', '东厢是给谁收拾的？', '回青阳百草轩，跟师弟说', '中秋夜，去丹霞堂（伙计说掌柜请你去家里吃饭）', '去青阳后山，找到百草轩掌柜'];
-  const Q = { id: ID, name: '东厢朝南', giver: ['xt_danxia', XI], where: '玄天城 · 丹霞堂 · 掌柜', cond: () => !!F().ml_done /* 作者 11-17：凶杀案（名录）结案以后才有 */, type: 'kill', kill: { maps: ['__dx__'], mobs: ['__dx__'] }, n: 6, reward: { exp: 900, gold: 600 } };
+  const Q = { id: ID, name: '东厢朝南', giver: ['xt_danxia', XI], where: '玄天城 · 丹霞堂 · 掌柜', cond: () => !!F().ml_done /* 作者 11-17：凶杀案（名录）结案以后才有 */, type: 'kill', kill: { maps: ['__dx__'], mobs: ['__dx__'] }, n: 7 /* 12-25：重来那一步是第 6 步，原来总数也写 6，任务栏一上来就说「办完了，回去找丹霞堂掌柜」，带路也往反方向走 */, reward: { exp: 900, gold: 600 } };
   Object.defineProperty(Q, 'goal', { enumerable: true, get() { const g = F().dx_gui; if (N() === 1 && F().dx_away && g === 1) return '去街口卖花的小荷那儿，买一枝金桂'; if (N() === 1 && g === 2) return '把金桂拿回百草轩'; return GOALS[Math.min(GOALS.length - 1, N())]; } });
   Object.defineProperty(Q, 'desc', { enumerable: true, get() { return '丹霞堂掌柜托你给青阳百草轩的师弟捎一盒明目丹。木匣底下，还压着一张折好的字条。'; } });
+  // 12-25：没办成以后要找小荷才能重来。原来丹霞堂掌柜头上还亮着「可接」，在他那儿又能从头接一遍——可百草轩关着门，接了就卡死在第一步。
+  //   → 没办成的时候，接任务的人换成小荷（感叹号、任务书、带路都指她），丹霞堂掌柜不再从头派一遍。
+  { const again = () => !!F().dx_failed && q().s === 0, G0 = Q.giver, W0 = Q.where, G1 = ['qy_town', HE];
+    Object.defineProperty(Q, 'giver', { configurable: true, enumerable: true, get: () => again() ? G1 : G0 });
+    Object.defineProperty(Q, 'where', { configurable: true, enumerable: true, get: () => again() ? '青阳镇 · 街口 · 卖花姑娘小荷' : W0 }); }
   SQ_DEFS.push(Q);
   Object.assign(ITEM_DB, {
     k_dx_box: { name: '明目丹木匣', slot: null, price: 0, desc: '丹霞堂掌柜托你捎去青阳的。匣底压着一张折好的字条。' },
@@ -94,7 +99,7 @@
         s.n = 3; toastT('东厢朝南 —— 东厢是给谁收拾的？'); return true; }
       if (s.n === 5) { await night(); return true; }
       return shopTalk(); }
-    if (!Q.cond()) return false;
+    if (!Q.cond() || f.dx_failed) return false;   // 12-25：没办成的，去找小荷重来
     await L([['', '丹炉里的火烧得正旺。掌柜单手扶着炉盖，另一只手的手背上，有两道新结的疤。'], [XI, '买丹？柜上有。'], [XI, '……等等。你上回说，你是从青阳来的？'], [YE, '是。'],
       [XI, '（从柜底拿出一只小木匣）顺路的话，捎给百草轩那个傻小子。明目丹，一天一颗。他晚上点灯配药，眼睛早晚要熬坏。'],
       ['', '他递匣子的时候，你看见他手背上那两道疤，还泛着红。'], [YE, '掌柜的手……'],
@@ -367,6 +372,7 @@
       s.n = 5; f.dx_shut = 0; toastT('东厢朝南 —— 中秋夜，去丹霞堂（先别说漏嘴）'); return; }
     if (lampKey()) return;
     await say(DI, '后山的药，比镇上的好。……我一个人，挺清静。'); }, () => shut() || (on() && N() === 6), 'down');
+  { const n = ((TMAPS.qy_shelter || {}).npcs || []).find(n => n.name === DI && n._r329); if (n) n.shop = null; }   // 12-25：在山上采药的时候不做买卖——原来说完心里话，紧跟着弹「看看药材」
   async function finish(rate, item) { const s = q(); s.s = 3; s.n = 6;
     const h = S.hero, lv0 = h.lv, gold = Math.round(Q.reward.gold * rate), exp = Math.round(Q.reward.exp * rate), show = [];
     if (item) { give(item); show.push({ icon: 'item:' + item, id: item, name: ITEM_DB[item].name, count: '×1', desc: ITEM_DB[item].desc }); }
@@ -387,7 +393,12 @@
       f.hx_box = 1; toastT('迟了一刻的灯 —— 回百草轩，用钥匙开墙边的素柜'); })(); return true; }
 
   // ---------- 寻路 / 头上的「!」（歪打正着那条不标）----------
-  try { if (window.R284S && R284S.T) R284S.T[ID] = (s, f) => s.n === 0 || s.n === 4 ? { to: [DI], map: 'qy_herb' } : s.n === 1 ? { to: f.dx_away ? [DI] : [], map: 'qy_herb' }
+  try { if (window.R284S && R284S.T) R284S.T[ID] = (s, f) => s.n === 0 || s.n === 4 ? { to: [DI], map: 'qy_herb' } : s.n === 1 ? (f.dx_gui === 1 ? { to: [HE], map: 'qy_town' } : { to: f.dx_away ? [DI] : [], map: 'qy_herb' })
     : s.n === 2 ? { to: [XI], map: 'xt_danxia' } : s.n === 3 || s.n === 5 ? { to: [HUO], map: 'xt_danxia' } : s.n === 6 ? { to: [DI], map: 'qy_shelter' } : null; } catch (e) {}
+  // 12-25：带路表登记得比任务栏晚，任务栏那头一直没认到这条——从头到尾点了只说「目标就在这张地图上，四处看看」
+  { const inst = () => { const G = window.R140Q && R140Q.GO; if (!G || !window.R284S) return false; if (!Object.getOwnPropertyDescriptor(G, ID)) Object.defineProperty(G, ID, { configurable: true, enumerable: true, get: () => R284S.goal(ID) || undefined }); return true; };
+    if (!inst()) { const iv = setInterval(() => { if (inst()) clearInterval(iv); }, 500); setTimeout(() => clearInterval(iv), 60000); } }
+  // 12-25：已经卡住的老存档（没办成以后又在丹霞堂从头接了一遍，百草轩关着门）：退回去找小荷重来
+  if (typeof tileSetMap === 'function') tileSetMap = (o => function () { try { const f = F(), s = q(); if (f.dx_failed && f.dx_shut && s.s === 1 && s.n < 5) { s.s = 0; s.n = 0; take('k_dx_box'); take('k_dx_cake'); } } catch (e) {} return o.apply(this, arguments); })(tileSetMap);
   window.R329 = { Q, night: () => night() };
 })();

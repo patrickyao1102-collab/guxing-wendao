@@ -971,7 +971,7 @@
     peach: { name: '桃树之约', who: 'maid2', hint: '入夜 · 小桃心里惦记着青阳镇的桃花', steps: {
       ask: { desc: '问问松伯，哪里能挖到桃树苗', type: 'talk', who: 'steward', run: async () => {
         await say('松伯·笑', '桃树苗？竹影山阶半山腰有棵老野桃，根边年年冒小苗。挖的时候轻着点，别伤了老树的根。'); return 'dig'; } },
-      dig: { desc: '去竹影山阶，找那棵老野桃', type: 'spot', at: 'qingzhu_stairs', xy: [880, 1020], run: async () => {
+      dig: { desc: '去竹影山阶，找那棵老野桃', type: 'spot', at: 'qingzhu_stairs', xy: [846, 955], run: async () => {
         await narrate('石阶边的老桃树下，冒着一株细细的小苗，叶子嫩得发亮。叶孤星连土带根，小心地挖了出来。'); await giveKey('k_qz_sapling', '老野桃根边'); return 'give'; } },
       give: { desc: '白天把树苗交给小桃', type: 'talk', who: 'maid2', shi: ['卯', '午', '酉'], run: async q => {
         take('k_qz_sapling'); await say('侍女小桃·惊喜', '桃树苗！！少爷真的去挖了？！'); await narrate('小桃挑了西院花圃边向阳的一块地，挖坑、培土、浇水，一样一样做得仔仔细细。');
@@ -1039,10 +1039,20 @@
   const qStep = id => { const s = qState(id); return s && s !== 'done' ? QUESTS[id].steps[s] : null; };
   function qStart(id, s, extra) { const q = Q(); if (q[id]) return; q[id] = Object.assign({ s, d: qday() }, extra || {}); qNew(QUESTS[id].name);
     if (id === 'cat' && world.actors) world.actors = world.actors.filter(a => !(a.npc && a.npc.r139cat)); }
+  // 12-25（终审单 85）：「桃树之约」挖树苗要去竹影山阶，可那张图 11-03 起小院北口、后山都改接云海大亭，一个入口都没有，支线走到这一步就卡死。
+  //   这一步开着的时候，在小院北口那段石阶的歇脚平台上多开一个口子，挖到树苗就收。它是图上真的出口，小地图、《青竹小记》「带我去」、走上去问话都跟着认；竹影山阶自己两头的出口照旧。
+  const PEACH_AT = { x: 49, y: 59, w: 9, h: 8, to: 'qingzhu_stairs', label: '竹影山阶', at: [1056 / 64 - .5, 1180 / 64 - .8], face: 'up', spotAt: [428, 508], qzPeach: 1 };
+  function peachGate(enter) { try { const M = TMAPS[COURT], on = qState('peach') === 'dig' && !!TMAPS.qingzhu_stairs; if (!M) return;
+      const L = M.exits = M.exits || [], i = L.findIndex(e => e.qzPeach); if (on && i < 0) L.push(PEACH_AT); else if (!on && i >= 0) L.splice(i, 1);
+      const T = world.map && world.map.T; if (enter || world.mapName !== COURT || !T || !T.doors) return;   // 人就在院里：当场开、当场收
+      const j = T.doors.findIndex(d => d.qzPeach); if (on && j < 0) T.doors.push(Object.assign({ edge: true }, PEACH_AT)); else if (!on && j >= 0) T.doors.splice(j, 1);
+    } catch (e) { console.warn('r162 peach gate', e); } }
+  // 那棵老野桃：旁白说「石阶边的老桃树下」，图上一直没有树 → 用山外树林那张桃树，种在平路北墙后头
+  { const M = TMAPS.qingzhu_stairs, B = M && M.baked; if (B && B.objs && !B.objs.some(o => o.uid === 'qz-old-peach')) B.objs.push({ id: 'peach_tree', uid: 'qz-old-peach', img_id: 'peach_tree_648fdc', img: 'cx2_peach_tree_648fdc', ax: 900, ay: 898, x: 800, y: 636, w: 200, h: 264, sy: 897, flat: false, flip: false, noBlock: true }); }
   let Q_BUSY = false;
   async function qRun(id) { const st = qStep(id); if (!st || Q_BUSY) return; Q_BUSY = true; world.locked = true; if (world.player) world.player.moving = false;
     try { const q = Q()[id]; const nx = await st.run(q); if (nx) { q.s = nx; if (nx === 'done') { toast('《青竹小记》· 支线完成：' + QUESTS[id].name, 2600); } } }
-    catch (e) { console.warn('r162 quest', e); } finally { world.locked = false; Q_BUSY = false; } }
+    catch (e) { console.warn('r162 quest', e); } finally { peachGate(); world.locked = false; Q_BUSY = false; } }
   const qOk = (st, q) => (!st.shi || st.shi.includes(curShi())) && (!st.at || st.at === world.mapName) && (!st.need || st.need(q));
   // 跟某人说话时：有支线这一步就先走支线
   function questTalk(who) { for (const id in QUESTS) { const st = qStep(id); if (st && st.type === 'talk' && st.who === who && qOk(st, Q()[id])) return id; } return null; }
@@ -1063,7 +1073,7 @@
       Q_T += dt; if (Q_T < 1.2) return;   /* 自己计时：EV_T 只在青竹、选了时辰时才走，青阳镇折桃花那一步永远等不到 */
       for (const id in QUESTS) { const st = qStep(id); if (!st || !qOk(st, Q()[id])) continue;
         if (st.type === 'enter') { qRun(id); return; }
-        if (st.type === 'spot') { const [x, y] = spotXY(id, st); if (Math.hypot(p.x - x, p.y - y) < 64) { qRun(id); return; } }
+        if (st.type === 'spot') { const [x, y] = spotXY(id, st); if (Math.hypot(p.x - x, p.y - y) < 84) { qRun(id); return; } }   // 12-25：64 → 84。点「带我去」是停在那个点下面五十来像素，落到能站的格子上有 66，差两步就是不开始
         if (st.type === 'near') { const a = (world.actors || []).find(x => x.npc && (st.who === 'cat' ? x.npc.r139cat : (x.npc.q162 && x.npc.q162.who === st.who) || x.npc.r135e === st.who) && x.x > -9e4); if (a && Math.hypot(p.x - a.x, p.y - a.y) < 110) { qRun(id); return; } } }
       if (!ON() || !QZ(world.mapName)) return;
       const d = qday(), s = shi();
@@ -1520,6 +1530,7 @@
     const prev = world.mapName;
     if (F().qz_shi && !TJZ(name)) { F().qz_shi = ''; setTod(''); }   // 作者 11-10：时辰覆盖整个天剑宗（从天剑山门进来）；走出山门才回到白天
     else if (!F().qz_shi && TJZ(name) && !TJZ(prev) && CLOCK_OK()) { const C = F().clk; if (C && C.shi) { F().qz_shi = C.shi; setTod(C.shi === '戌' || C.shi === '子' ? 'night' : ''); } }   // 从山门外回来：接着外出前的时辰
+    peachGate(1);
     const r = orig.apply(this, arguments);
     try {
       if (ON() && QZ(name)) { preload(); if (world.actors) world.actors.push(...propsFor(name, shi())); }

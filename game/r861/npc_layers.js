@@ -59,6 +59,8 @@
     if (E.busy && E.busy()) return true;
     { const s = STORY[map + '/' + n.name]; if (s && s(F())) return true; }
     { try { const mk = n.mark; if (typeof mk === 'function' ? mk.call(n) : mk === true) return true; } catch (e) {} }   // fix1222c：玄天城、落云岭、第七章那几张图把 mark 改成了取值属性（直接就是 true/false），原来只认函数，主线对白会被闲话抢先
+    // 12-25：带路表（R284）里这一步正要找的人，一律先说正事。跨城的支线原来会漏：东厢朝南去青阳镇找小荷买金桂，头一下总是她的闲话
+    try { const T = window.R284S && R284S.T, Z = F().sq || {}; if (T) for (const id in T) { const s = Z[id]; if (!s || s.s !== 1) continue; const r = T[id](s, F()); if (r && r.to && r.to.includes(n.name) && (!r.map || r.map === map)) return true; } } catch (e) {}
     const sq = F().sq || {}; let offer = false;
     for (const q of window.SQ_DEFS || []) {
       const st = sq[q.id] || { s: 0 };

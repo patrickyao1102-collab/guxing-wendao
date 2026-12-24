@@ -10,7 +10,7 @@
   const L = {}, ALL = ['bg', 'title', 'tab_on', 'tab_off', 'arrow', 'back', 'scroll', 'frame', 'lock', 'qin', 'btn_prev', 'btn_play', 'btn_pause', 'btn_next', 'seal', 'row_on', 'row_off', 'bar', 'bar_fill', 'fl'];
   const load = () => { for (const k of ALL) if (!L[k]) { const im = L[k] = new Image(); im.decoding = 'async'; im.onload = () => { im.ok = 1; }; im.src = DIR + k + '.webp' + V; } }, ready = () => ALL.every(k => L[k] && L[k].ok);
   // 画卷：[插画, 名字, 在哪儿]，照故事走过的先后排
-  const P = [['tj_front', '演武广场', '天剑宗'], ['tj_hall', '天剑大殿', '天剑宗'], ['qingzhu_court', '青竹小院', '天剑宗'], ['tj_room', '孤星居室', '青竹小院'], ['qingzhu_room_qinghe', '侍女小屋', '青竹小院'], ['qingzhu_steward_room', '管家小屋', '青竹小院'], ['qingzhu_bamboo', '竹林归径', '天剑宗'], ['qingzhu_stairs', '竹影山阶', '天剑宗'],
+  const P = [['tj_front', '演武广场', '天剑宗'], ['tj_hall', '天剑大殿', '天剑宗'], ['qingzhu_court', '青竹小院', '天剑宗'], ['tj_room', '孤星居室', '青竹小院'], ['qingzhu_room_qinghe', '侍女小屋', '青竹小院'], ['qingzhu_steward_room', '小院管事房', '青竹小院'], ['qingzhu_bamboo', '竹林归径', '天剑宗'], ['qingzhu_stairs', '竹影山阶', '天剑宗'],
     ['qingzhu_upper_pavilion', '云海大亭', '天剑宗'], ['tj_library', '藏经阁', '天剑宗'], ['seal_field', '后山林间', '天剑宗'], ['tj_life_court', '外门弟子院', '天剑宗'], ['tj_life_yard', '膳堂外院', '天剑宗'], ['tj_life_garden', '药圃与灵泉', '天剑宗'], ['tj_life_room', '弟子房', '天剑宗'], ['study_day', '宗主书房', '天剑宗'],
     ['soul_day', '魂灯殿', '荒魂山脉'], ['tj_xiashan', '松风林道', '天剑山下'], ['lin_forest', '山外树林', '云霄山脉'], ['qy_town', '青阳镇', ''], ['lin_manor', '林府', '青阳镇'], ['qy_inn', '悦来客栈', '青阳镇'], ['qy_tea', '青阳茶馆', '青阳镇'], ['qy_tavern', '醉仙楼', '玄天城'],
     ['qy_yicui', '倚翠楼', '青阳镇'], ['qy_changle', '长乐坊', '青阳镇'], ['qy_herb', '百草轩', '青阳镇'], ['qy_smith', '王记铁匠铺', '青阳镇'], ['qy_treasure', '聚宝斋', '青阳镇'], ['qy_chehome', '阿澈家', '青阳镇'],

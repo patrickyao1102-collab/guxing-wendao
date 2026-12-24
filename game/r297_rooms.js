@@ -91,7 +91,7 @@
     add([780, 585], { name: '床边的石板', hidden: true,
       talk: async () => {
         if (!(st().s === 1 && N() === 9)) return say('', '一块和地面齐平的石板，边上有个铁环。');
-        if (!F().ml_hatch) { F().ml_hatch = 1; try { snd('ui_confirm'); } catch (e) {} await say('', '抓住铁环一提——石板底下，一溜石阶往下通，潮气扑面。'); }
+        if (!F().ml_hatch) { F().ml_hatch = 1; try { snd('ui_confirm'); } catch (e) {} await say('', '抓住铁环一提——石板底下，一座传送阵往下通，潮气扑面。'); }
         try { await fadeOut(400); } catch (e) {} const s = CE.start || P(400, 400); tileSetMap('ml_cellar', s[0], s[1], 'up'); S.scene = drawMap; try { await fadeIn(400); } catch (e) {} } });
     // 荐工牌墙：远看一面挂满活计牌的牌墙，点它看近处
     const NAMES = [['王嫂', '厨娘 · 已荐城北张府'], ['刘三', '挑夫'], ['小翠', '丫鬟'], ['鱼七', '挑水 · 云来客栈'], ['孙婆', '奶娘'], ['赵五', '车夫']];
