@@ -16,6 +16,8 @@
     const t = [];
     if (/^cx2g_/.test(k)) t.push('cx2/g_' + k.slice(5) + '.');
     else if (/^cx2_/.test(k)) { const id = k.slice(4), A = typeof CX2ATLAS !== 'undefined' ? CX2ATLAS : null, e = A && A.map[id]; if (e) t.push('cx2/atlas_' + e[0] + '.'); t.push('/' + id + '.'); }
+    else if (/^r718g_/.test(k)) t.push('r718_funiu/g/' + k.slice(6).replace(/^r718_/, '') + '_pv.');   // 12-24：伏牛镇的底图，文件名和键对不上，原来认不出来，读档在镇上时载入条停在 35%，要等开局那一千多张图排完
+    else if (k === 'r69_ground_ly_cave') t.push('r69_ly_cave/');   // 岩隙藏洞同理
     else { t.push('/' + k + '.'); const m = /^([a-z]+\d+)[a-z]?_/.exec(k); if (m) t.push(m[1] + '/'); }
     return t;
   };
