@@ -8,8 +8,8 @@
     '丹霞堂掌柜': 'dxboss', '百草轩掌柜': 'bcboss',
     '老樵夫': 'laoqiaofu', '挑夫·大牛': 'daniu', '散修·老周': 'laozhou', '柳娘': 'liuniang', '秦小婉': 'qinxiaowan', '青年·许言': 'xuyan',   // 12-24 Codex R1144：街坊六人原来说话没有立绘
     '记功执事': 'jigong', '山门执事': 'shanmen', '守像老人': 'shouxiang', '守碑长老': 'shoubei', '内门师姐': 'shijie',   // 12-24 Codex R1150
-    '方员外': 'fang', '韩员外': 'han', '谢老爷': 'xie', '唐镖头': 'tang' };   // 12-24 Codex R1151
-  const ALT = new Set(['dxboss', 'bcboss', 'wbboss', 'xiaohe', 'xiaolian', 'sideng', 'daoke', 'shoulin', 'chuzi', 'guanshi', 'wangpo', 'tiejiang', 'huolang', 'caiyao', 'laoqiaofu', 'daniu', 'laozhou', 'liuniang', 'qinxiaowan', 'xuyan', 'jigong', 'shanmen', 'shouxiang', 'shoubei', 'shijie', 'fang', 'han', 'xie', 'tang']);
+    '方员外': 'fang', '韩员外': 'han', '谢老爷': 'xie', '唐镖头': 'tang', '杂货铺老板': 'zahuo', '聚宝斋掌柜': 'jubao', '醉仙楼掌柜': 'zuixian' };   // 12-24 Codex R1151
+  const ALT = new Set(['dxboss', 'bcboss', 'wbboss', 'xiaohe', 'xiaolian', 'sideng', 'daoke', 'shoulin', 'chuzi', 'guanshi', 'wangpo', 'tiejiang', 'huolang', 'caiyao', 'laoqiaofu', 'daniu', 'laozhou', 'liuniang', 'qinxiaowan', 'xuyan', 'jigong', 'shanmen', 'shouxiang', 'shoubei', 'shijie', 'fang', 'han', 'xie', 'tang', 'zahuo', 'jubao', 'zuixian']);
   const load = (key, src) => { const im = new Image(); im.onload = () => { try { IMG[key] = im; } catch (e) {} }; im.src = src; };
   for (const k of new Set(Object.values(P))) { const v = /^(caiyao|wangpo|shoulin|huolang)$/.test(k) ? '3' : '2';   /* 12-24 Codex R1090 重画 */ load('p_r320_' + k, 'r320/p_' + k + '.webp?v=' + v); if (ALT.has(k)) load('p_r320_' + k + '_b', 'r320/p_' + k + '_b.webp?v=' + v); }
   for (const [name, k] of Object.entries(P)) { try { SPEAKERS[name] = Object.assign({ color: '#ffe9b0' }, SPEAKERS[name] || {}, { p: 'p_r320_' + k }); } catch (e) {} }

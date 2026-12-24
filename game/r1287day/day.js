@@ -3,6 +3,7 @@
 //    白天底图 luoxing.webp：山坡取原夜景那张（石头、灯柱都干净），天空取原白天那张，擦掉星星和银河，草调成鲜绿。白天在这张图上开打，背景也换成白天的山。
 // ② 幽影林（追虎迷径、林尽闻声）：两张地面调亮——草鲜绿、路暖亮、溪水清亮；树和石头跟着提亮；去掉压在整张图上的那层青灰。还是密林，人和路一眼看得清。
 //    出秘境后偷听邪修那一夜照旧是夜里（剧情）。
+//    在这两张图上打起来，背景也是白天的林子（Codex R1154，一张图一张）；夜里、图还没下好时用原来那张。
 // ③ 旧名字 yy_forest（老存档、测试跳转还会用到）会多压一层「常夜」→ 一律进新图 m_yy_tiger。
 // 不动：宗主书房（只在第一章末的夜里出现）、藏经阁夜探、生辰夜和新开场、拍卖夜、青阳夜庙会、小院入夜。原图一张没改。关掉：网址加 ?r1287off
 (() => {
@@ -44,7 +45,10 @@
   }
   if (KEYS.length && typeof tileAmbientLow === 'function') tileAmbientLow = (o => function () { try { if (YY.has(world.mapName)) wrapAll(); } catch (e) {} return o.apply(this, arguments); })(tileAmbientLow);
 
+  const BG = { m_yy_tiger: 1, m_yy_verge: 2 }, bgOf = m => BG[m] ? IMG['bg_r1287_' + BG[m]] : null;
+  for (const i of [1, 2]) { let im = null; Object.defineProperty(IMG, 'bg_r1287_' + i, { configurable: true, enumerable: false, set() {}, get() { if (!im) { im = new Image(); im.src = DIR + 'bg_youying_' + i + '.webp'; try { IMG_GUARD.bump(im); } catch (e) {} } return im; } }); }
+  if (typeof startBattle === 'function') startBattle = (o => function (cfg) { try { const m = world.mapName; if (cfg && cfg.bg === 'bg_youying' && BG[m] && !night()) { const im = bgOf(m); if (im && im.complete && im.naturalWidth) cfg.bg = 'bg_r1287_' + BG[m]; } } catch (e) {} return o.apply(this, arguments); })(startBattle);
   // ③ 旧名字
-  if (typeof tileSetMap === 'function') tileSetMap = (o => function (name) { if (name === 'yy_forest' && TMAPS.m_yy_tiger) arguments[0] = 'm_yy_tiger'; return o.apply(this, arguments); })(tileSetMap);
+  if (typeof tileSetMap === 'function') tileSetMap = (o => function (name) { if (name === 'yy_forest' && TMAPS.m_yy_tiger) arguments[0] = name = 'm_yy_tiger'; const r = o.apply(this, arguments); try { if (!night()) bgOf(name); } catch (e) {} return r; })(tileSetMap);
   window.R1287 = { KEYS, GAIN, night };
 })();
