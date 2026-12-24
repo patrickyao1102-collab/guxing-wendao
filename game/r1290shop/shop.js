@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   if (window.R1290 || new URLSearchParams(location.search).has('r1290off') || !window.R778 || !window.R1290L || !window.R386_KIT) return;
-  const LL = window.R1290L, { KAI, BR, NUM } = R386_KIT, V = '?v=2', DIR = 'r1290shop/', old = { prepare: R778.prepare, draw: R778.draw, tap: R778.tap };
+  const LL = window.R1290L, { KAI, BR, NUM } = R386_KIT, V = '?v=3', DIR = 'r1290shop/', old = { prepare: R778.prepare, draw: R778.draw, tap: R778.tap };
   const KEYS = ['atk', 'def', 'maxhp', 'maxmp', 'spd', 'baseHeal'], CREAM = '#fff1cf', GOLD = '#ffe5a4', GOOD = '#a5e08a', BAD = '#ff9f83', SOFT = '#e4c497';
   const kindOf = (title, who) => { const s = String(title || '') + ' ' + String(who || ''); return /兵甲|兵器|铁匠|玄兵|剑器/.test(s) ? 'bing' : /丹|药|百草|灵草/.test(s) ? 'dan' : /符|阵|典籍|技能书/.test(s) ? 'fu' : 'za'; };
   const SIGN = { dan: '丹药铺' };   // 作者 12-24 12:29：「不应该叫百草轩，应该叫丹药铺，以后不论遇到什么卖丹药的都可以重复利用」→ 牌子统一写丹药铺，底下小字写是哪一家
