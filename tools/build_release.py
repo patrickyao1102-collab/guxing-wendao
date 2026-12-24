@@ -38,6 +38,7 @@ TEST_ONLY_JS = [
     'r719_wide.js',       # 殷无赦「广角战斗」试验场
     'r311_music.js',      # 配乐库试听新曲（只进配乐库，不改任何地图选曲；配乐库在测试面板里）
     'r1273walk/lab.js',   # 走路测试（作者 12-23：测试版里单独走路，/play/?part=walk）
+    'r1300tod/tod.js',    # 白天 / 夜里 开关（作者 12-24：测试版能切，正式版没有）
 ]
 # 只有测试面板的开关才会用到的图（12-24 查过，正式版从来不取）：一行一个，见 tools/release_test_only.txt
 _tof = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'release_test_only.txt')
