@@ -571,7 +571,7 @@
   const tpRows = () => TP.list.filter(e => TP.reg === '全部' || e.reg === TP.reg);
   // 字体：标题、按钮用毛笔行楷（马善政），地名、页签用清雅的小薇体（ZCOOL XiaoWei），都预先载好再画（画布不会自己去下载网页字体）
   const TF = '"Ma Shan Zheng","STKaiti","KaiTi",serif', NF = '"ZCOOL XiaoWei","Noto Serif SC","Songti SC","STSong",serif';
-  try { if (!document.querySelector('link[data-r139font]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.r139font = 1; l.href = 'https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&display=swap'; document.head.appendChild(l); } } catch (e) {}
+  try { if (!window.R1295 && !document.querySelector('link[data-r139font]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.r139font = 1; l.href = 'https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Ma+Shan+Zheng&display=swap'; document.head.appendChild(l); } } catch (e) {}
   const fontsReady = () => { try { document.fonts.load('40px "Ma Shan Zheng"', '传送玉符松伯关闭'); document.fonts.load('30px "ZCOOL XiaoWei"', '青竹小院演武广场天剑大殿云海大亭后山藏经阁集市松风林道青阳镇林府黑风谷玄天城落云岭苍月城秘境全部你在这里'); } catch (e) {} };
   fontsReady();
   const LS = (px) => { try { ctx.letterSpacing = px; } catch (e) {} };
