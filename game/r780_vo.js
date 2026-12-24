@@ -45,7 +45,7 @@
     const fixed = window.R526_FIX?.[spokenText];
     const match = find(d.who, spokenText) || (typeof fixed === 'string' && find(d.who, fixed));
     if (!match || off()) return;
-    if (window.R648VO?.find?.(d.who, d.text) || window.R227VO?.find?.(d.who, d.text)) return;
+    if (window.R648VO?.find?.(d.who, d.text) || window.R227VO?.find?.(d.who, d.text) || window.YTVO?.find?.(d.who, d.text)) return;   // 12-25：绛蘅讲来历那三句后来重配过（r648vo_yt），两边一起响
     play(match);
   }
   function play({id, revision}) {
