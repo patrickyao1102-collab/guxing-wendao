@@ -34,10 +34,11 @@
         if (Math.abs(far - r) > Math.hypot(vw, vh) / 2 + 120 && far > r) continue; band(r, al, N ? 70 + 90 * p : 46); }
       if (N) {
         // 九灯拱一枢：不拉线，只有几粒光点从灵枢飘向每盏灯，后面拖一小段淡尾
-        LAMPS.forEach(([lx, ly], i) => { const mx = (HX + lx) / 2, my = Math.min(HY, ly) - 260 - 30 * Math.sin(now * .7 + i);
+        const NL = window.R1289 && window.R504 && R504.cur() ? R1289.hub : null;   // 12-24 换了莲花灯、挪过几盏：光点飞向新灯头，灯周围那圈青光不画了
+        (NL || LAMPS).forEach(([lx, ly], i) => { const mx = (HX + lx) / 2, my = Math.min(HY, ly) - 260 - 30 * Math.sin(now * .7 + i);
           for (let q = 0; q < 5; q++) { const t = ((now * .16 + i * .37) % 1) - q * .022; if (t < 0) continue; const u = 1 - t, x = u * u * HX + 2 * u * t * mx + t * t * lx, y = u * u * HY + 2 * u * t * my + t * t * ly;
             if (Math.abs(x - cx) < vw / 2 + 40 && Math.abs(y - cy) < vh / 2 + 40) glow(x, y, 13 - q * 1.8, `rgba(225,255,245,${.8 - q * .15})`, 'rgba(160,240,255,0)'); }
-          if (Math.abs(lx - cx) < vw / 2 + 160 && Math.abs(ly - cy) < vh / 2 + 160) glow(lx, ly, 130, `rgba(170,250,230,${.26 + .07 * Math.sin(now * 2 + i)})`, 'rgba(150,230,255,0)'); });
+          if (!NL && Math.abs(lx - cx) < vw / 2 + 160 && Math.abs(ly - cy) < vh / 2 + 160) glow(lx, ly, 130, `rgba(170,250,230,${.26 + .07 * Math.sin(now * 2 + i)})`, 'rgba(150,230,255,0)'); });
         // 城外沿的光幕：一圈很宽、很淡的晕，没有线
         band(R_CITY + 60, .16 + .05 * br, 150);
       }

@@ -63,7 +63,7 @@
   // ---------- 玄元拍卖场 ----------
   if (on.xt_auction) { const m = 'xt_auction', M = TMAPS[m], here = () => world.mapName === m, HD = [-40, -16];   // 女拍卖师：从讲台旁边挪到讲台正后面
     if (typeof CXB2 !== 'undefined' && CXB2[m]) CXB2[m].blocked = M.baked.blocked;   // 剧情里找落脚点用的格子
-    for (const e of M.exits || []) if (e.to === 'xt_auction_vip') Object.assign(e, { y: 64, h: 5 });   // 上二楼的阵摆在楼梯跟前的地上，不踩画出来的台阶
+    for (const e of M.exits || []) if (e.to === 'xt_auction_vip') Object.assign(e, { y: 64, h: 5, label: String(e.label || '').replace('楼梯', '') });   // 上二楼的阵摆在楼梯跟前的地上，不踩画出来的台阶
     for (const n of M.npcs || []) if (n.name === '引路侍女' && !n.hidden) [n.c, n.r] = P(302, 558);   // 站到楼梯口，不再插在椅子中间
     tileSetMap = (o => function (name) { const res = o.apply(this, arguments); try { if (name === m) for (const q of world.map.T.objs) if (q.auc === 'host') { q.sy += HD[1]; q.x += HD[0]; q.y += HD[1]; } } catch (e) {} return res; })(tileSetMap);
     drawBaked = (o => function (q) { if (!q || q.auc !== 'host') return o.apply(this, arguments); ctx.save(); ctx.translate(HD[0], HD[1]); try { return o.apply(this, arguments); } finally { ctx.restore(); } })(drawBaked);

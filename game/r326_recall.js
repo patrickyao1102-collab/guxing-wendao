@@ -119,7 +119,7 @@
   const lampOn = () => { try { return world.mapName === 'xt_city' && (((S.flags.sq || {}).xt_lamps || {}).s === 1); } catch (e) { return false; } };
   if (typeof tileAmbientHigh === 'function') tileAmbientHigh = (orig => function (T, cam, now) { orig && orig.apply(this, arguments); if (!lampOn()) return;
     const t = performance.now();
-    for (const [k, x, y, ph] of LAMPS) { let e = (t + ph) % LT, i = 0; while (e >= LD[i]) { e -= LD[i]; i++; } const im = sheet(k);
+    for (const [k, x, y, ph] of (window.R1289 && window.R504 && R504.cur() ? R1289.flicker : LAMPS)) { let e = (t + ph) % LT, i = 0; while (e >= LD[i]) { e -= LD[i]; i++; } const im = sheet(k);
       ctx.save(); const g = ctx.createRadialGradient(x, y, 4, x, y, 40); const d = .62 * (1 - LS[i]); g.addColorStop(0, 'rgba(8,12,24,' + (d + .1) + ')'); g.addColorStop(1, 'rgba(8,12,24,0)');
       ctx.fillStyle = g; ctx.fillRect(x - 40, y - 40, 80, 80);
       if (im.complete && im.naturalWidth) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .85; ctx.drawImage(im, i * 96, 0, 96, 128, x - 48 * .5, y + 22 - 120 * .5, 48, 64); }

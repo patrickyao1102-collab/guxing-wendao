@@ -25,6 +25,8 @@
       near: [[465, 90, 150, 620, 1], [80, 745, 120, 520, .8]],
       far: [[700, 500, 380, 900, 1], [480, 230, 200, 700, .8]] },
   };
+  // 玄天城东边那条河（12-24 作者：「河水是流动的，要有水声」）：只放溪流那条；离水面约 500 像素开始隐约听见，越近越清楚，最响也压在配乐和人声底下；走远、进屋、开打就停
+  MAPS.xt_city = { on: () => !!(window.R504 && R504.cur && R504.cur()), base: 0, max: .24, near: [], far: Array.from({ length: 30 }, (_, i) => [4862, i * 120, 190, 500, 1]) };
   const BUF = {}, PEND = {};
   const ok = () => typeof AUD !== 'undefined' && !AUD.muted && typeof AC !== 'undefined' && AC && AUD.mode === 'webaudio' && AUD.sfxGain && AC.state !== 'closed';
   function buf(f) { if (BUF[f]) return Promise.resolve(BUF[f]); if (!PEND[f]) PEND[f] = fetch(DIR + f + '.mp3' + V).then(r => r.arrayBuffer()).then(b => new Promise((res, rej) => AC.decodeAudioData(b, res, rej))).then(b => (BUF[f] = b)).catch(() => { PEND[f] = null; return null; }); return PEND[f]; }
@@ -47,13 +49,14 @@
     try {
       const m = (typeof world !== 'undefined' && world) ? world.mapName : null, def = MAPS[m];
       const inBattle = typeof battle !== 'undefined' && !!battle;
-      if (!def || inBattle || document.hidden || !ok() || !world.player) { if (near || far) stopAll(inBattle ? 1.2 : .6); st.map = m; return; }
+      if (!def || (def.on && !def.on()) || inBattle || document.hidden || !ok() || !world.player) { if (near || far) stopAll(inBattle ? 1.2 : .6); st.map = m; return; }
       const px = world.player.x, py = world.player.y;
       const [ln, dn] = level(def.near, px, py), [lf] = level(def.far, px, py);
-      const vn = +(NEAR_MAX * ln).toFixed(3), vf = +(FAR_BASE + (FAR_MAX - FAR_BASE) * lf).toFixed(3);
-      if (cur !== m) { stopAll(.6); cur = m; near = start('near', vn); far = start('far', vf); }
+      const vn = +(NEAR_MAX * ln).toFixed(3), fb = def.base == null ? FAR_BASE : def.base, fm = def.max == null ? FAR_MAX : def.max, vf = +(fb + (fm - fb) * lf).toFixed(3);
+      if (def.base === 0 && vf < .003) { if (near || far) stopAll(1.2); Object.assign(st, { map: m, near: 0, far: 0, dist: Math.round(dn), px: Math.round(px), py: Math.round(py), playing: false }); return; }   // 离河还远：不下载也不放
+      if (cur !== m) { stopAll(.6); cur = m; near = def.near.length ? start('near', vn) : null; far = start('far', vf); }
       if (((near && near.stopped && !near.src) || (far && far.stopped && !far.src)) && performance.now() - retry > 3000) {   // 加载失败 / 音频刚解锁：3 秒重试一次
-        retry = performance.now(); if (near.stopped) near = start('near', vn); if (far.stopped) far = start('far', vf); }
+        retry = performance.now(); if (near && near.stopped) near = start('near', vn); if (far && far.stopped) far = start('far', vf); }
       near && near.vol(vn); far && far.vol(vf);
       Object.assign(st, { map: m, near: vn, far: vf, dist: Math.round(dn), px: Math.round(px), py: Math.round(py), playing: true });
     } catch (e) {}
