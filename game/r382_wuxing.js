@@ -113,7 +113,7 @@
   const XB = {}, xb = n => { let o = XB[n]; if (!o) { o = XB[n] = new Image(); o.src = 'r1258xw/' + n + '.webp?v=1'; try { window.IMG_GUARD && IMG_GUARD.bump(o); } catch (e) {} } return o.complete && o.naturalWidth ? o : null; };
   function put(n, x, y, w, h, f = 0, c = 1, r = 1) { const im = xb(n); if (!im) return false; const u = im.naturalWidth / c, v = im.naturalHeight / r; ctx.drawImage(im, f % c * u, Math.floor(f / c) * v, u, v, x - w / 2, y - h / 2, w, h); return true; }
   function dial(b) {
-    if (!xhOn(b)) return;
+    if (!xhOn(b) || b._cineHide) return;   // 首领演出、收了界面的时候，这个钮也收
     const o = XH(), used = b._wxSw === b.main, dim = used || !canSwitch(b), { x, y, r } = DIAL, now = performance.now();
     if (!b._wxWarm) { b._wxWarm = 1; for (const e of ORDER) for (const k of ['m_', 's_', 'c_', 'k_', 't_']) xb(k + e); ['m_off', 'm_flow', 'bar8', 'bar', 'name'].forEach(xb); }
     ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';

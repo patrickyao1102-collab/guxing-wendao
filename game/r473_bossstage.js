@@ -326,7 +326,7 @@
     else L.push(['绛蘅', '（笑意一点点冷下去）斩了我？呵呵……好啊。既然你们' + (n === 2 ? '两个' : '') + '都不肯乖乖入梦——那就一起留下来，做我的花肥吧！']);
     return L; }
   // 新台词的配音（12-03 小云雀 Seed Audio 1.5 按各人原声参考生成）：说话人 + 开头几个字 → 文件
-  const NEWVO = [['叶孤星', '不必我想见的人', 'r481/vo/tw1_ye_2.mp3'], ['云霆', '孤星不必和她废话了', 'r481/vo/tw1_yt_1.mp3'], ['林雪', '没错这满园的人', 'r481/vo/tw1_lx_1.mp3'],
+  const NEWVO = [['叶孤星', '不必我想见的人', 'r481/vo/tw1_ye_2.mp3'], ['林雪', '没错这满园的人', 'r481/vo/tw1_lx_1.mp3'],
     ['绛蘅', '铲除我呵呵一个冷冰冰', 'r473/vo/jh_meet_5b.mp3'], ['绛蘅', '斩了我呵呵好啊既然你们两个', 'r473/vo/jh_meet_5a.mp3']];
   let NVA = null;
   say = (o => function (who, text) { try { if (NVA) { try { NVA.pause(); } catch (e) {} NVA = null; }

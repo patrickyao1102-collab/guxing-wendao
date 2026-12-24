@@ -56,6 +56,7 @@
     return true; }
   // 底下行动条上首领的小头像：原来从战斗图正中硬裁一块，周虎、魔族真身裁到空的地方 → 只剩一个红圆。首领一律换成同一张本人头像
   if (typeof drawBattleHud === 'function') drawBattleHud = (o => function () { const r = o.apply(this, arguments);
+    if (typeof battle !== 'undefined' && battle && battle._cineHide) return r;   // 大招演出收起行动条时，头像也一起收（原来孤零零剩一个圆头）
     try { const b = battle, y = H - 38, x0 = 110, x1 = W - 120, R = 20; for (const u of b.units || []) { if (!u.alive || u.side === 'hero' || !(u.boss || u._yw) || !window.R1223AV) continue; const F = R1223AV.faceOf(u); if (!F || !F.im) continue; const px = x0 + (x1 - x0) * Math.min(1, u.gauge / 100);
       ctx.save(); ctx.beginPath(); ctx.arc(px, y, R, 0, 7); ctx.fillStyle = '#1a0e14'; ctx.fill(); ctx.clip(); ctx.drawImage(F.im, px - R, y - R, R * 2, R * 2); ctx.restore(); ctx.save(); ctx.beginPath(); ctx.arc(px, y, R, 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = '#ff7a5a'; ctx.stroke(); ctx.beginPath(); ctx.arc(px, y, R + 3, 0, 7); ctx.lineWidth = 1; ctx.strokeStyle = '#d9b36a'; ctx.stroke(); ctx.restore(); } } catch (e) {}
     return r; })(drawBattleHud);

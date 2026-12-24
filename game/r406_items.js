@@ -296,7 +296,7 @@
   const MATS = [
     ['m_duanren', '断刃', 'jin', 30, 10, '半截断掉的铁剑刃，断口参差，刃面生了锈。山贼身上常别着这样的破烂，回炉还能用。'],
     ['m_yaomu', '妖木枝', 'mu', 30, 10, '一截扭曲的黑褐树枝，断口还渗着一点青绿的汁。从树妖身上折下来的，离了本体也不肯干。'],
-    ['m_yugu', '银鱼骨', 'shui', 30, 10, '一副细长的银白鱼脊骨，带着几根肋刺，硬得能划开皮甲。青阳镇的杂货铺有售。'],
+    ['m_yugu', '银鱼骨', 'shui', 30, 10, '一副细长的银白鱼脊骨，带着几根肋刺，硬得能划开皮甲。青阳镇的聚宝斋有售。'],
     ['m_shougu', '兽骨', 'tu', 30, 10, '一根粗大的兽腿骨，土黄发旧，一头有裂。野猪、山魈这类力气大的妖兽身上才有这么粗的。'],
     ['m_jiapian', '铁甲片', 'jin', 30, 10, '两三片叠在一起的旧铁甲片，带着铆孔和锈迹。从山贼的破甲上拆下来的。'],
     ['m_tengpi', '老藤皮', 'mu', 30, 10, '一卷剥下来的老藤皮，褐绿色，纤维粗得像麻绳。树妖身上缠的就是这个。'],
@@ -377,10 +377,10 @@
   setTimeout(warm, 9000); setInterval(warm, 20000);
 
   // ---------- 五、店里添货 ----------
-  // 作者：店里卖常见的。练气档的常见货放在青阳镇三家铺子（铁匠铺卖兵甲护腕和打铁的料，杂货铺卖鞋和零碎，聚宝斋卖佩饰），凝丹档的放在玄天城三家。
+  // 作者：店里卖常见的。练气档的常见货放在青阳镇三家铺子（铁匠铺卖兵甲护腕和打铁的料，聚宝斋卖佩饰、鞋和零碎——杂货铺 11-17 起进不去了），凝丹档的放在玄天城三家。
   const stock = (arr, ids) => { if (!Array.isArray(arr)) return; for (const id of ids) if (ITEM_DB[id] && !arr.includes(id)) arr.push(id); };
   const QY = { '王铁匠': ['w_jinggang', 'w_tiehua', 'w_chitong', 'w_houbei', 'r_tongding', 'r_mabu', 'r_hantie', 'r_chitong', 'r_niupi', 'a_yulin', 'a_zhuqi', 's_tiezhang', 'm_duanren', 'm_jiapian', 'q_sha'],
-    '杂货铺老板': ['s_buyun', 's_sheshui', 's_chipi', 's_cuge', 'm_yugu', 'm_shetui'], '聚宝斋掌柜': ['c_wx_jin', 'c_wx_mu', 'c_wx_shui', 'c_wx_huo', 'c_wx_tu'] };
+    '杂货铺老板': ['s_buyun', 's_sheshui', 's_chipi', 's_cuge', 'm_yugu', 'm_shetui'], '聚宝斋掌柜': ['s_buyun', 's_sheshui', 's_chipi', 's_cuge', 'm_yugu', 'm_shetui', 'c_wx_jin', 'c_wx_mu', 'c_wx_shui', 'c_wx_huo', 'c_wx_tu'] };
   try { for (const m of Object.keys(TMAPS)) for (const n of (TMAPS[m].npcs || [])) if (QY[n.name] && Array.isArray(n.shop)) stock(n.shop, QY[n.name]); } catch (e) { console.warn('R406 shop', e); }
   try { const ST = window.R370_STOCK; if (ST) {
       stock(ST.xuanbing, ['w_longquan', 'w_songwen', 'w_bingwen', 'w_yantie', 'w_yanwen', 'r_wengang', 'r_tengjia', 'r_bingwen', 'r_yantie', 'r_yanwen', 'a_yanwen', 'q_sha']);

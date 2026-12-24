@@ -11,15 +11,16 @@
 (function () {
   if (typeof S === 'undefined' || typeof ctx === 'undefined') return;
   let LORE = {}, ILLU = { maps: {}, files: {} };
-  { const p1 = fetch('r478/lore.json?v=8').then(r => r.json()).then(j => { LORE = j || {}; }).catch(() => {});
+  { const p1 = fetch('r478/lore.json?v=9').then(r => r.json()).then(j => { LORE = j || {}; }).catch(() => {});
     const p2 = fetch('r478/illu.json?v=7').then(r => r.json()).then(j => { ILLU = j && j.maps ? j : ILLU; }).catch(() => {});
     try { if (window.PRELOAD) { PRELOAD('地图来历', p1); PRELOAD('专属插画表', p2); } } catch (e) {} }
 
   // ---------- 每张地图专属载入插画（Codex R477，79 张；同一地点的屋子共用一张；r478/illu.json 记着谁用哪张） ----------
   // 作者最讨厌黑屏：不一次全下。进哪张图下哪张，进图后再把相邻的图（出口 / 门通向的）的插画顺手下好；
   // 换图时这张还没到，loading.js 先用已经下好的 R157 插画垫着，一到立刻换上（swap）。青竹一带原来 R144 轮换那套让位给这里。
+  const IV = { wyt_base: 2, dh_fang: 2 };   // 换过画的：版本号加一（12-25：塔下荒原跟真塔对齐；方府去掉右下角的星形水印）
   const ART = {};
-  function art(key) { let a = ART[key]; if (!a) { a = ART[key] = { im: new Image(), ok: false, swap: 1, key, use() {} }; a.im.onload = () => { a.ok = true; }; a.im.onerror = () => { a.bad = true; }; a.im.src = 'r478/illu/' + key + '.webp?v=1'; } return a; }
+  function art(key) { let a = ART[key]; if (!a) { a = ART[key] = { im: new Image(), ok: false, swap: 1, key, use() {} }; a.im.onload = () => { a.ok = true; }; a.im.onerror = () => { a.bad = true; }; a.im.src = 'r478/illu/' + key + '.webp?v=' + (IV[key] || 1); } return a; }
   // 作者 12-24：「玄天城过图页面可以搞个两三张，这样有时候会随机加载，有夜景啊、白天啊」。illu.json 的 alt：一张有几种画法。
   // 下一次要出哪张先抽好（好提前下），这次载入走完才重抽，不会连着两次一样；剧情里是夜里（拍卖夜）就出夜景，黄昏就出黄昏
   const PICK = {}, ALTS = k => (ILLU.alt || {})[k];
@@ -42,7 +43,7 @@
   setTimeout(() => { try { if (world && world.mapName) preloadNear(world.mapName); } catch (e) {} }, 3000);
   window.R478_ART = { art, artKey, get loaded() { return Object.keys(ART).filter(k => ART[k].ok); } };
   // 字体：载入画面要用之前装好（装不上就退回游戏里的楷体）
-  const FF = [['R478Lore', 'r478/lore.woff?v=7'], ['R478Title', 'r478/title.woff?v=3']];
+  const FF = [['R478Lore', 'r478/lore.woff?v=8'], ['R478Title', 'r478/title.woff?v=4']];
   for (const [n, u] of FF) { try { const f = new FontFace(n, `url(${u})`); const p = f.load().then(x => document.fonts.add(x)).catch(() => {}); if (window.PRELOAD) PRELOAD('来历字体', p); } catch (e) {} }
   const BODY = '"R478Lore","GuxingKai","R201WK",' + (typeof FONT !== 'undefined' ? FONT : 'serif');
   const HEAD = '"R478Title","R201MS",' + (typeof BRUSH !== 'undefined' ? BRUSH : 'serif');
@@ -88,8 +89,10 @@
   function track(m, now) { if (T.map !== m || now - T.last > 500) { T.map = m; T.titleAt = now; T.fullAt = 0; T.skip = false; T.lumAt = 0; } T.last = now; }
 
   // ---------- 没有书法题名：补一个毛笔题名 ----------
+  // 12-25 终审：来历表里也没有的图，照地图标题补：「万妖塔 · 第几层」当小字，后面的当大字；别的图最后一段当大字。首领房头一次进有自己的一套（R727，名字在右上角），不补
+  const auto = (m, t) => { try { if (window.R727 && R727.boss === m) return null; } catch (e) {} const p = String(t || '').split(/\s*·\s*/).filter(Boolean); if (!p.length) return null; const n = p[0] === '万妖塔' && p.length > 2 ? 2 : p.length - 1; return { title: p.slice(n).join(' · '), sub: p.slice(0, n).join(' · ') }; };
   window.LOADING_TITLE_MISSING = (title0, dark, col, a) => {
-    const m = world && world.mapName, e = LORE[m]; if (!e) return null;
+    const m = world && world.mapName, e = LORE[m] || auto(m, title0); if (!e) return null;
     const x = 48, now = performance.now(); track(m, now);
     const k = Math.min(1, (now - T.titleAt) / 350);
     ctx.save(); ctx.globalAlpha = a * k; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.lineJoin = 'round';

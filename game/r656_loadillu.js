@@ -18,11 +18,16 @@
     ['m_cy_', 'cangyue'], ['m_xx_', 'cangyue'], ['m_yy_', 'youying'], ['m_nw_', 'youying'], ['ly_', 'luoyun'], ['hf_', 'luoyun']];
   const regionOf = m => { if (!m) return null; if (m in EXACT) return EXACT[m]; for (const [p, r] of PRE) if (m.startsWith(p)) return r; return null; };
 
+  // 12-25 终审：玄天城换成作者要的三张新画（白天 / 黄昏 / 夜里随机一张，在 r478/illu.json 的 alt），原来的地区画是另一座城；
+  //   万妖塔换成塔下荒原那张（九层黑塔、铁链、六芒星阵、六道血光柱，跟飞进来看到的塔一个样），原来的地区画是另一座塔。
+  const SRC = { wanyao: 'r478/illu/wyt_base.webp?v=2', xuantian: 'r478/illu/xt_city_d.webp?v=1' };
+  // 这几处从别的地区进来也放自己那张专属画：玄天城一带；幽影林（作者：「幽影林就应该是暗的」，地区画是紫藤水潭，那是女娲秘境）
+  const OWN = (to, r) => r === 'xuantian' || /^m_yy_/.test(to);
   const ART = {};
   function art(r) { let a = ART[r]; if (!a) { a = ART[r] = { im: new Image(), ok: false, swap: 1, need: 1, min: 0, key: 'r656_' + r, col: '#FFF2D5', use() {} };
-      a.im.onload = () => { a.ok = true; }; a.im.onerror = () => { a.bad = true; }; a.im.decoding = 'async'; a.im.src = 'r656/' + r + '.webp' + V; } return a; }
+      a.im.onload = () => { a.ok = true; }; a.im.onerror = () => { a.bad = true; }; a.im.decoding = 'async'; a.im.src = SRC[r] || 'r656/' + r + '.webp' + V; } return a; }
   // 后台挨个下（一张下完再下下一张，不跟进图的素材抢带宽）
-  setTimeout(() => { const L = Object.keys(NAME); let i = 0; const next = () => { if (i >= L.length) return; const a = art(L[i++]); if (a.ok || a.bad) return next(); a.im.addEventListener('load', next); a.im.addEventListener('error', next); }; next(); }, 2500);
+  setTimeout(() => { const L = Object.keys(NAME); let i = 0; const next = () => { if (i >= L.length) return; const r = L[i++]; let a = null; if (r === 'xuantian') try { a = base && base('xt_city'); } catch (e) {} a = a || art(r); if (a.ok || a.bad) return next();   /* 玄天城先下好这回抽中的那张 */ a.im.addEventListener('load', next); a.im.addEventListener('error', next); }; next(); }, 2500);
 
   let base = null, last = null;
   function pick(to, from) {
@@ -31,6 +36,7 @@
     const hasOwn = !!own;
     if (mode === 'fill' && hasOwn) return own;
     if (mode === 'enter' && hasOwn && regionOf(from) === r) return own;
+    if (mode === 'enter' && hasOwn && OWN(to, r)) { own.need = 1; return own; }   // 没下好就等一等，不先垫别的画
     const a = art(r); if (a.bad) return own;
     if (own && own.min) a.min = own.min;   // R478 录屏模式要求停够几秒：照样
     return a;

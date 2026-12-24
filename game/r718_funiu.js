@@ -24,6 +24,12 @@
   // 12-24 作者：「还有没有别的地图画得过于大了，都可以改」→ 刘府的床、椅、柜、酒桌比人大将近一倍：镜头拉远（人在屏幕上大小不变，屋子和家具整体缩小）
   if (typeof MAP_ZOOM === 'object') for (const [k, z] of Object.entries({ r718_hall: .62, r718_master: .62, r718_heng: .62, r718_secret: .62, r718_front: .75, r718_rear: .75, r718_west: .75 })) { MAP_ZOOM[k] = z; if (z < .7) WIDE_OK[k] = 1; }
   for (const o of (D.maps.r718_heng ? D.maps.r718_heng.baked.objs : [])) if (o.id === 'wine1') { const q = .84, cx = o.x + o.w / 2, b = o.y + o.h; o.w *= q; o.h *= q; o.x = cx - o.w / 2; o.y = b - o.h; }
+  // 12-25：刘府正厅、员外卧房、刘恒房的墙原来是四段贴的、接缝看得见，也太矮 → 换成一整幅（方府内室那套墙改成深红木、青绿梁、金麦穗），墙根落到 381，分昼夜；
+  // 当中那块空墙：正厅的匾和屏风之间是描金雕花板，员外卧房挂仙鹤图，刘恒房挂山水。贴在墙上的都没有挡格。[名, 图, x, y, 宽, 高, 前后, 夜里那张]
+  const LIUWALL = { r718_hall: ['liuban', 'r718_liu_ban', 656.25, 73.75, 288.75, 225, -9, 'r718_liu_ban_n'], r718_master: ['liucrane', 'r718_liu_crane', 672, 86, 256, 159, -9], r718_heng: ['liuscroll', 'r718_liu_scroll', 670, 92, 260, 167, -9] };
+  for (const id in LIUWALL) { const B = D.maps[id] && D.maps[id].baked; if (!B) continue;
+    const add = ([n, img, x, y, w, h, sy, nt]) => Object.assign({ id: n, uid: id + '_' + n, img, x, y, w, h, ax: x + w / 2, ay: y + h, sy, flat: true, flip: false }, nt ? { frames: [img, nt], tod: 1 } : {});
+    B.objs = [add(['liuwall', 'r718_liu_wall', 0, 0, 1600, 421.25, -10, 'r718_liu_wall_n']), add(LIUWALL[id])].concat(B.objs.filter(o => o.id !== 'panel')); }
   const F = () => (S.flags = S.flags || {});
   const st = (k, d = 0) => (F()['r718_' + k] ?? d);
   const TITLE = { r718_town: '伏牛镇', r718_edge: '伏牛镇 · 镇外', r718_west: '伏牛镇 · 镇西租院', r718_forest: '伏牛镇 · 镇外树林', r718_front: '刘府 · 前院', r718_hall: '刘府 · 正厅',
@@ -111,6 +117,7 @@
     for (const c of m.chests) { const x = (c.c + .5) * 64, y = (c.r + 1) * 64; set(x - 30, y - 22, x + 30, y - 2, 1); }
     if (m.rocBlock && !st('rocHidden')) { const [l, t, r, b] = m.rocBlock; set(l, t, r, b, 1); }
     // 靠墙的家具 / 棚子：Codex 只挡了底座，底座和墙之间那条缝能走进去，人就钻到床帐、柜子、屏风、棚顶后面去了（穿模）→ 把缝补上
+    if (LIUWALL[id]) set(0, 0, T.mw - 1, 383, 1);   // 新墙的墙根
     const WB = WALL_BACK[id]; if (WB) for (const o of m.baked.objs) if (o.footprint && WB.includes(o.id)) { const [l, t, r] = o.footprint; set(l, o.y, r, t - 1, 1); }
   }
   bakedTileMap = (o => function (def) { const T = o.apply(this, arguments); try { if (def && def.r718) patchBlock(def, T); } catch (e) {} return T; })(bakedTileMap);
@@ -125,6 +132,7 @@
     let img = ob.img;
     if (ob.fps && ob.frames) img = ob.frames[Math.floor(now * ob.fps) % ob.frames.length];
     else if (ob.state && ob.frames) { const s = ob.state; const f = s === 'cupboard' ? (st('cupboard') ? (st('halfScale') ? 2 : 1) : 0) : st(s, s === 'drinking' ? 1 : 0); img = ob.frames[f] || ob.img; }
+    else if (ob.tod) img = ob.frames[window.TOD && TOD() === 'night' ? 1 : 0];
     if (!IMG[img]) img = ob.img;
     return o.call(this, img === ob.img ? ob : Object.assign({}, ob, { img }), now);
   })(drawBaked);

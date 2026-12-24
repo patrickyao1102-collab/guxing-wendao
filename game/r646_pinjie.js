@@ -26,6 +26,9 @@
   // 林雪站回茶几边；夫人坐到绣架 / 琴桌后面（人在桌后，桌子挡住下半身），她的说话点挪到该件前方
   const EXTRA = { lin_guest_xue: [{ f: '_chars/linxue.webp', x: 720, y: 445, w: 80, h: 120, sy: 565 }] };
   const WIFE = /夫人$|小姐$/;
+  // 12-25：夫人原来坐在桌子一头、只有三十来像素宽，放大就糊 → 换成清楚的现成图，六家衣服各一色，坐在桌子正后面，桌子挡住下半身
+  // [图, 桌子在 r1312size 里的倍数, 头顶高出桌面多少]；脚点按坐着的人（站着的四分之三高）算，身下到桌子那几格不让走
+  const LADY = { dh_zheng_in: ['zheng', .8, 48], dh_xie_in: ['xie', .8, 48], dh_song_in: ['song', .85, 54], dh_fang_in: ['fang', .8, 62], dh_tang_in: ['tang', .82, 62], dh_han_in: ['han', .8, 62] };
   const INFO = {};
   async function prep(m) {
     const d = TMAPS[m]; if (!d || !d.baked) return;
@@ -38,13 +41,9 @@
     P.forEach((p, i) => { const k = 'r646_' + m + '_' + i;
       objs.push({ id: k, uid: k, bk: true, img: k, x: p.x, y: p.y, w: p.w, h: p.h, sy: p.wall ? -5e8 + p.foot_y : p.foot_y, flat: !!(p.flat || p.wall), flip: false, r646: 1 }); });
     const EX = (EXTRA[m] || []).slice();
-    if (/^dh_.*_in$/.test(m)) { const q = P.find(p => p.spot === '绣架' || p.spot === '琴桌');
-      const hc = document.createElement('canvas'); hc.width = W; hc.height = H; const hx = hc.getContext('2d'); hx.drawImage(mk, 0, 0, W, H);
-      const hit = (x, y) => { try { const d0 = hx.getImageData(Math.round(x) - 14, Math.round(y) - 4, 28, 10).data; for (let i = 0; i < d0.length; i += 4) if (d0[i] < 128) return true; return false; } catch (e) { return true; } };
-      if (q) {
-      // 坐在桌子一头（看得见人）；右头靠墙就坐左头
-      const fy = q.foot_y - 6, cx0 = q.x + q.w + 20 < W - 40 && !hit(q.x + q.w + 20, fy) ? q.x + q.w + 20 : q.x - 20;
-      EX.push({ f: '_chars/wife_stool.webp', x: cx0 - 15, y: fy - 22, w: 30, h: 30, sy: fy - 1 }, { f: '_chars/wife.webp', x: cx0 - 19, y: fy - 84, w: 38, h: 90, sy: fy, wife: q }); } hc.width = hc.height = 0; }
+    let seat = null;
+    if (LADY[m]) { const q = P.find(p => p.spot === '绣架' || p.spot === '琴桌'), [who, k, up] = LADY[m], g = /song|xie/.test(who), w = g ? 84.8 : 88.75, h = g ? 86 : 88.75;
+      if (q) { const cx = q.x + q.w / 2, top = q.foot_y - q.h * k - up; seat = [cx - 26, top + 92, cx + 26, q.foot_y - 8]; EX.push({ f: '_chars/wife_' + who + '.webp', x: cx - w / 2, y: top - 4, w, h, sy: top + 102, wife: q }); } }
     EX.forEach((e, j) => { const k = 'r646x_' + m + '_' + j; objs.push({ id: k, uid: k, bk: true, img: k, x: e.x, y: e.y, w: e.w, h: e.h, sy: e.sy, flat: false, flip: false, noBlock: true, noPre: true }); });
     objs.push({ id: 'r646l_' + m, uid: 'r646l_' + m, bk: true, img: 'r646l_' + m, x: 0, y: 0, w: W, h: H, sy: 1e9, flat: false, flip: false, r646light: 1 });
     // 碰撞：mask 按格取样，一格里黑的多就挡
@@ -55,6 +54,7 @@
       for (let y = r * cs + 1; y < Math.min(H, (r + 1) * cs); y += 3) for (let x = c * cs + 1; x < Math.min(W, (c + 1) * cs); x += 3) { n++; if (!white(x, y)) dark++; }
       bl += dark * 2 > n ? '1' : '0'; }
     const arr = bl.split('');
+    if (seat) for (let r = Math.floor(seat[1] / cs); r < Math.floor(seat[3] / cs); r++) for (let c = Math.floor(seat[0] / cs); c <= Math.floor(seat[2] / cs); c++) if (r >= 0 && r < rows && c >= 0 && c < cols) arr[r * cols + c] = '1';
     // 底边出口：新图门口（mask 最底下一行的白段）对不上旧出口就挪过去
     const runs = []; { let s = -1; for (let x = 0; x <= W; x++) { const w = x < W && white(x, H - 2); if (w && s < 0) s = x; if (!w && s >= 0) { if (x - s >= 48) runs.push([s, x]); s = -1; } } }
     for (const e of d.exits || []) { if (e.rw != null || e.w == null) continue;
