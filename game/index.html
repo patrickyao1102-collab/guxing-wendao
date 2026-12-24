@@ -19,7 +19,7 @@ if(new URLSearchParams(location.search).get("hs")==="old")location.replace("inde
 <canvas id="c"></canvas>
 <div id="rotate"><b>孤星问道</b><div>请把手机横过来玩</div></div>
 <script src="audio_blob.js"></script>
-<script src="r1219vo/vo_white.js?v=5&fb1=1&ch13=1"></script><script src="part_gate.js"></script><script src="img_guard.js?r849=11"></script><script src="r846_memory.js?v=2&r846=5&r849=11"></script><script src="r649_perf.js?v=81303&r846=5&zl1219=1"></script><script src="r883_f1ground.js?v=1"></script><script src="r176_title.js"></script>
+<script src="r1219vo/vo_white.js?v=5&fb1=1&ch13=1"></script><script src="part_gate.js"></script><script src="img_guard.js?r849=11"></script><script src="r846_memory.js?v=2&r846=5&r849=11"></script><script src="r649_perf.js?v=81303&r846=5&zl1219=1"></script><script src="r883_f1ground.js?v=1"></script><script src="r1304wheel/wheel.js?v=1"></script>
 <script>
 // ================= 文件打包：小图都在 packs/pk_N.webp 里，这里拦截 img.src 自动切出来（省发布文件数）=================
 (function () {
@@ -3516,11 +3516,12 @@ titleScreen = (orig => async function () {
   const items = [{ k: 'new', t: '初入仙途' }, { k: 'load', t: '前尘再续' }, { k: 'novel', t: '原著小说' }, { k: 'credit', t: '编辑策划' }];
   items.forEach((b, i) => { b.y = Y0 + i * DY; });
   const hasSave = () => { try { return !!(window.GX_HAS_SAVE && window.GX_HAS_SAVE()); } catch (e) { return false; } };
+  const WK = ['new', 'load', 'sys', 'gallery', 'novel', 'credit'];   // R1304 星盘六块牌子：初入仙途、前尘再续、问道设定、画卷琴音、原著长卷、执笔之人
   const R176 = () => window.R176_TITLE && R176_TITLE.ready();   // R176 问天镜湖主界面（素材到齐才用）
   const hit = (p, b) => R176() ? (p && R176_TITLE.hit(p) === items.indexOf(b)) : (p && Math.abs(p.x - X) < 150 && Math.abs(p.y - b.y) < DY / 2 - 2);
   let page = null, pageT0 = 0, flashK = null, flashT0 = 0;
   const PAGES = {
-    novel: { title: '原著小说 ·《孤星问道》', lines: [
+    novel: { title: '原著长卷 ·《孤星问道》', lines: [
       '天剑宗少宗主叶孤星，生来便被断为「天煞孤星」，',
       '修炼多年仍困在练气，受尽同门冷眼。',
       '十八岁生辰之夜，一颗流星坠入后山，',
@@ -3529,7 +3530,7 @@ titleScreen = (orig => async function () {
       '',
       '!游戏剧情改编自原著小说，更完整的故事，在书里等你。',
       ''] },
-    credit: { title: '编辑策划', lines: [
+    credit: { title: '执笔之人', lines: [
       '策划 · 程序　　Claude',
       '美术 · 绘制　　Codex',
       '配音 · 音效　　小云雀 · 即梦',
@@ -3562,7 +3563,7 @@ titleScreen = (orig => async function () {
   const draw0 = () => {
     const now = performance.now() / 1000;
     if (R176()) {
-      R176_TITLE.draw(now, flashK ? items.findIndex(b => b.k === flashK) : -1, hasSave());
+      R176_TITLE.draw(now, flashK ? (window.R1304 ? WK.indexOf(flashK) : items.findIndex(b => b.k === flashK)) : -1, hasSave());
       ctx.save(); ctx.textAlign = 'left'; ctx.font = `15px ${BF}`; textOutline('试玩版', 22, H - 20, 'rgba(255,255,255,.72)', 'rgba(0,0,0,.6)', 3);
       ctx.textAlign = 'center'; ctx.font = `14px ${FONT}`; if (assetsLoaded < assetsTotal) textOutline('载入中 ' + assetsLoaded + ' / ' + assetsTotal, 288, 700, 'rgba(255,255,255,.8)', 'rgba(0,0,0,.7)', 3);
       ctx.restore(); if (page) drawPage(now); return;
@@ -3598,12 +3599,16 @@ titleScreen = (orig => async function () {
   // 11-11：页面被手机意外重载（玩着玩着回到主界面）→ 直接从自动存档接着玩
   { for (let i = 0; i < 120 && !window.GX_RESUME; i++) await nextFrame(); let ok = false; try { ok = window.GX_RESUME ? await window.GX_RESUME() : false; } catch (e) {} if (ok) return new Promise(() => {}); S.scene = draw0; }
   while (true) {
-    const t = consumeTap();
-    if (t) {
+    window.__R1304_PAGE = !!page;
+    const t = consumeTap(), w = !page && window.R1304 ? R1304.take() : -1;
+    if (t || w >= 0) {
       if (page) { if (performance.now() / 1000 - pageT0 > .3) { page = null; try { playSnd('ui_click'); } catch (e) {} } }
       else {
-        const b = items.find(b => hit(t, b));
-        if (b) {
+        const b = w >= 0 ? { k: WK[w] } : window.R1304 ? null : items.find(b => hit(t, b));
+        if (b && (b.k === 'sys' || b.k === 'gallery')) try { playSnd('ui_click'); } catch (e) {}
+        if (b && b.k === 'sys') { for (let i = 0; i < 90 && !window.GXSYS; i++) await nextFrame(); if (window.GXSYS) GXSYS.open(); }
+        else if (b && b.k === 'gallery') { for (let i = 0; i < 90 && !window.R1304A; i++) await nextFrame(); if (window.R1304A) R1304A.open(); }
+        else if (b) {
           if (b.k === 'load' && !hasSave()) { toast('尚无前尘可忆——先「初入仙途」吧', 1800); }
           else {
             try { playSnd('ui_click'); } catch (e) {}
@@ -15216,7 +15221,7 @@ window.R80 = {"blocked":"1111111111111111111111111111111111111111111111111111111
 </script>
 <script src="r65_chest.js?v=8102&fix1222d=2"></script>
 <script src="feel.js"></script>
-<script src="r177_tips.js?v=2&fb2=1"></script><script src="loading.js?v=9&r849=11&r850fix=1&fb2=3&yy=1"></script>
+<script src="r177_tips.js?v=3&fb2=1"></script><script src="loading.js?v=10&r849=11&r850fix=1&fb2=3&yy=1"></script>
 <script src="skills_fix.js"></script>
 <script src="mount_duo_effects.js"></script><script src="mount_fx2.js"></script><script src="mount.js?r846=5"></script><script src="ui_icons.js?v=1219ult"></script><script src="shenqi_r62.js?v=1219&r882=1&xqp917=1&r930=1"></script><script src="battle_menu2.js?v=762"></script>
 <script src="skill_tree.js?v=302&r831=1&r855=1&wdl1219=1&r882=1&fix1222f=1&fb2=4"></script><script src="item_icons.js?v=1"></script><script src="fx_prewarm.js?v=3&r839=1&r846=5&r849=11"></script><script src="r768hs/early_bal.js?v=76819"></script><script src="equip_plus.js?v=6&r843=1&r844=1&r851=1&ff1219=1&p146=1"></script><script src="target_pick.js?v=2"></script><script src="route_fix.js"></script><script src="story_fx.js"></script><script src="bgm_lib.js?v=dp2"></script><script src="bgm_music.js?v=3"></script>
@@ -17348,7 +17353,7 @@ window.MarketEffects = (() => {
 <script src="r1276bgm/zheng.js?v=2"></script><!-- R1276 少年战歌：正义之战、少年比剑用 -->
 <script src="r1286tone/tone.js?v=3"></script><!-- R1286 地图调亮：青阳镇外三张 -->
 <script src="r1287day/day.js?v=3"></script>
-<script src="r1288room/room.js?v=6"></script><script src="r1298yy/yy.js?v=1"></script><script src="r1299rug/rug.js?v=7"></script><script src="r1303ppl/ppl.js?v=1"></script><script src="r1294pai/pai.js?v=2"></script>
+<script src="r1288room/room.js?v=6"></script><script src="r1298yy/yy.js?v=1"></script><script src="r1299rug/rug.js?v=7"></script><script src="r1303ppl/ppl.js?v=1"></script><script src="r1304wheel/gallery.js?v=1"></script><script src="r1294pai/pai.js?v=2"></script>
 <script src="r1292yard/yard.js?v=1"></script><!-- R1288 屋子重画：玄元拍卖场、云来客栈二楼走廊 -->
 <script src="r1273walk/lab.js?v=2"></script><!-- R1273 走路测试（只进测试版）：/play/?part=walk -->
 </body></html>
