@@ -1,6 +1,6 @@
 {
  "_说明": "R478 每张地图专属载入插画（Codex R477，79 张）。maps：地图id → 插画文件名（r478/illu/<名>.webp）；files：每张插画左上角（题名、来历那一块）的亮度 lum、花哨程度 std，来历暗底按这个加深。",
- "maps": {
+ "alt": {"xt_city_d": ["xt_city_d", "xt_city_dusk", "xt_city_night"]}, "maps": {
   "lin_forest": "lin_forest",
   "qy_town": "qy_town",
   "qy_home_li": "qy_town",

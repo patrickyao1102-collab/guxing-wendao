@@ -12,7 +12,7 @@
   if (typeof S === 'undefined' || typeof ctx === 'undefined') return;
   let LORE = {}, ILLU = { maps: {}, files: {} };
   { const p1 = fetch('r478/lore.json?v=8').then(r => r.json()).then(j => { LORE = j || {}; }).catch(() => {});
-    const p2 = fetch('r478/illu.json?v=5').then(r => r.json()).then(j => { ILLU = j && j.maps ? j : ILLU; }).catch(() => {});
+    const p2 = fetch('r478/illu.json?v=6').then(r => r.json()).then(j => { ILLU = j && j.maps ? j : ILLU; }).catch(() => {});
     try { if (window.PRELOAD) { PRELOAD('地图来历', p1); PRELOAD('专属插画表', p2); } } catch (e) {} }
 
   // ---------- 每张地图专属载入插画（Codex R477，79 张；同一地点的屋子共用一张；r478/illu.json 记着谁用哪张） ----------
@@ -20,7 +20,13 @@
   // 换图时这张还没到，loading.js 先用已经下好的 R157 插画垫着，一到立刻换上（swap）。青竹一带原来 R144 轮换那套让位给这里。
   const ART = {};
   function art(key) { let a = ART[key]; if (!a) { a = ART[key] = { im: new Image(), ok: false, swap: 1, key, use() {} }; a.im.onload = () => { a.ok = true; }; a.im.onerror = () => { a.bad = true; }; a.im.src = 'r478/illu/' + key + '.webp?v=1'; } return a; }
-  const artKey = m => (ILLU.maps || {})[m] || null;
+  // 作者 12-24：「玄天城过图页面可以搞个两三张，这样有时候会随机加载，有夜景啊、白天啊」。illu.json 的 alt：一张有几种画法。
+  // 下一次要出哪张先抽好（好提前下），这次载入走完才重抽，不会连着两次一样；剧情里是夜里（拍卖夜）就出夜景，黄昏就出黄昏
+  const PICK = {}, ALTS = k => (ILLU.alt || {})[k];
+  const roll = (k, last) => { const L = (ALTS(k) || []).filter(x => x !== last); return L[Math.floor(Math.random() * L.length)] || k; };
+  const pick = k => { const L = ALTS(k); if (!L) return k; const f = (typeof S !== 'undefined' && S.flags) || {}, t = f.auc_night ? 'night' : f.auc_dusk ? 'dusk' : '', x = t && L.find(q => q.endsWith('_' + t)); return x || PICK[k] || (PICK[k] = roll(k)); };
+  const reroll = (m, n) => { const k = (ILLU.maps || {})[m]; if (!k || !ALTS(k)) return; if (window.MAP_LOADING && MAP_LOADING() && n < 60) { setTimeout(() => reroll(m, n + 1), 1000); return; } PICK[k] = roll(k, PICK[k]); art(pick(k)); };
+  const artKey = m => { const k = (ILLU.maps || {})[m]; return k ? pick(k) : null; };
   // 作者 12-02：录引流视频用（正式玩不用）——window.R_PROMO 打开时，演武广场、万妖塔（塔下荒原、各层各苑）的专属插画至少停 5 秒，没下好之前也不放行（loading.js 认 min / need）
   const LONG = m => !!window.R_PROMO && (m === 'tj_front' || /^wyt_/.test(m || ''));
   window.LOADING_MAP_ART = to => { const k = artKey(to); if (!k) return null; const a = art(k); if (a.bad) return null; if (LONG(to)) { a.min = 5000; a.need = 1; } else { a.min = 0; a.need = 0; } return a; };
@@ -30,7 +36,7 @@
   function preloadNear(name) { const d = typeof TMAPS !== 'undefined' && TMAPS[name]; if (!d) return; const k0 = artKey(name); if (k0) art(k0);
     if (name === 'tj_front' || /^wyt_/.test(name)) for (const m of TOWER_ART()) { const k = artKey(m); if (k) art(k); }
     for (const e of (d.exits || []).concat(d.doors || [])) { const k = e && e.to && artKey(e.to); if (k) art(k); } }
-  if (typeof tileSetMap === 'function') tileSetMap = (orig => function (name) { const r = orig.apply(this, arguments); setTimeout(() => { try { preloadNear(name); } catch (e) {} }, 800); return r; })(tileSetMap);
+  if (typeof tileSetMap === 'function') tileSetMap = (orig => function (name) { const r = orig.apply(this, arguments); setTimeout(() => { try { preloadNear(name); reroll(name, 0); } catch (e) {} }, 800); return r; })(tileSetMap);
   setTimeout(() => { try { if (world && world.mapName) preloadNear(world.mapName); } catch (e) {} }, 3000);
   window.R478_ART = { art, artKey, get loaded() { return Object.keys(ART).filter(k => ART[k].ok); } };
   // 字体：载入画面要用之前装好（装不上就退回游戏里的楷体）
@@ -154,7 +160,7 @@
 (function () {
   try { const add = () => { const p = document.getElementById('dbgPanel'); if (!p || p.querySelector('[data-r478pre]')) return; if (!window.LOADING_MAP_ART) return;
       const row = document.createElement('div'); row.className = 'row'; row.setAttribute('data-r478pre', '1'); const b = document.createElement('button'); b.textContent = '预载万妖塔 / 彼岸花海载入插画（录屏前点）';
-      b.onclick = async () => { let ILL = {}; try { ILL = await fetch('r478/illu.json?v=5').then(r => r.json()); } catch (e) {}
+      b.onclick = async () => { let ILL = {}; try { ILL = await fetch('r478/illu.json?v=6').then(r => r.json()); } catch (e) {}
         const ms = Object.keys((ILL && ILL.maps) || {}).filter(m => /^wyt_/.test(m) || m === 'tj_front'); const arts = [...new Set(ms.map(m => LOADING_MAP_ART(m)).filter(Boolean))];
         if (!arts.length) { toast('没找到万妖塔的载入插画', 1800); return; }
         for (let i = 0; i < 600; i++) { const ok = arts.filter(a => a.ok || a.bad).length; b.textContent = '预载中… ' + ok + ' / ' + arts.length; if (ok >= arts.length) break; await new Promise(r => setTimeout(r, 100)); }

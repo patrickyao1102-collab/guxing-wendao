@@ -15,6 +15,11 @@
   const NEWH = { r718_town_tower: .85, r718_town_narrow: .8, r718_town_carpenter: 1.08, r718_town_veg: 1.2, r718_town_cloth: 1.2, r718_town_pots: 1.02, r718_town_compound: 1.6, r718_town_gatehouse: 1.5 };
   for (const m of Object.values(D.maps)) for (const o of (m.baked && m.baked.objs) || []) { const A = NEWH[o.img]; if (!A) continue;
     const w = Math.max(o.w * .93, Math.min(o.w * 1.08, Math.sqrt(o.w * o.h * A))), h = w / A, cx = o.x + o.w / 2, b = o.y + o.h; o.x = cx - w / 2; o.y = b - h; o.w = w; o.h = h; }
+  // 12-24 作者：「那个茶馆的人物太大了，不协调」→ Codex R1165：棚子和人分开画，人和叶孤星一般高，坐着的矮一截。
+  // 一层一层叠：棚子 → 老板娘／师傅 → 桌面、锅台 → 茶客、汤勺；每样十二帧，各走各的快慢。[图, 左, 上, 宽, 高, 帧数, 每秒几帧]，相对摊子左上角
+  const STACK = { r718_town_tea: [['r1165_tea_back', 0, 0, 340, 258, 1, 0], ['r1165_tea_pour', 134, 140, 72, 112, 12, 7], ['r1165_tea_front', 0, 0, 340, 258, 1, 0], ['r1165_tea_drink', 47, 144, 72, 112, 12, 6], ['r1165_tea_talk', 221, 144, 72, 112, 12, 8]],
+    r718_town_soup: [['r1165_soup_back', 0, 0, 324, 260, 1, 0], ['r1165_soup_stir', 126, 143, 72, 112, 12, 9], ['r1165_soup_front', 0, 0, 324, 260, 1, 0], ['r1165_soup_ladle', 138, 187, 48, 20, 12, 9]] };
+  for (const m of Object.values(D.maps)) for (const o of (m.baked && m.baked.objs) || []) { const L = STACK[o.img]; if (L) { o.stack = L; o.img = L[0][0]; delete o.frames; delete o.fps; } }
   const F = () => (S.flags = S.flags || {});
   const st = (k, d = 0) => (F()['r718_' + k] ?? d);
   const TITLE = { r718_town: '伏牛镇', r718_edge: '伏牛镇 · 镇外', r718_west: '伏牛镇 · 镇西租院', r718_forest: '伏牛镇 · 镇外树林', r718_front: '刘府 · 前院', r718_hall: '刘府 · 正厅',
@@ -31,7 +36,7 @@
   // ---------- 素材：按图预载 / 放掉 ----------
   const LIVE = new Map();   // 键 → Promise（已发起）
   const used = {};          // 图 → 精灵键集合
-  for (const [id, m] of Object.entries(D.maps)) { const s = new Set(); for (const o of m.baked.objs) { if (o.img) s.add(o.img); for (const k of o.frames || []) s.add(k); if (o.flow) s.add(o.flow.tile); } used[id] = s; }
+  for (const [id, m] of Object.entries(D.maps)) { const s = new Set(); for (const o of m.baked.objs) { if (o.img) s.add(o.img); for (const k of o.frames || []) s.add(k); for (const l of o.stack || []) s.add(l[0]); if (o.flow) s.add(o.flow.tile); } used[id] = s; }
   function loadImg(key, src) {
     if (IMG[key]) return Promise.resolve(IMG[key]);
     if (LIVE.has(key)) return LIVE.get(key);
@@ -112,6 +117,7 @@
     if (ob.flow) { const tile = IMG[ob.flow.tile]; if (!tile) return; const off = (now * ob.flow.speed) % tile.height;
       ctx.save(); ctx.beginPath(); ctx.rect(ob.x, ob.y, ob.w, ob.h); ctx.clip(); const pat = ctx.createPattern(tile, 'repeat'); ctx.translate(0, off); ctx.fillStyle = pat; ctx.fillRect(ob.x, ob.y - off, ob.w, ob.h + tile.height); ctx.restore(); return; }
     if (ob.id === 'roc' && st('rocHidden')) return;
+    if (ob.stack) { for (const [k, x, y, w, h, n, fps] of ob.stack) { const im = IMG[k]; if (!im) { loadImg(k, DIR + 's/' + k + '.webp'); continue; } if (n === 1) o.call(this, Object.assign({}, ob, { img: k }), now); else { const fw = im.width / n, i = Math.floor(now * fps) % n; ctx.drawImage(im, i * fw, 0, fw, im.height, ob.x + x, ob.y + y, w, h); } } return; }
     let img = ob.img;
     if (ob.fps && ob.frames) img = ob.frames[Math.floor(now * ob.fps) % ob.frames.length];
     else if (ob.state && ob.frames) { const s = ob.state; const f = s === 'cupboard' ? (st('cupboard') ? (st('halfScale') ? 2 : 1) : 0) : st(s, s === 'drinking' ? 1 : 0); img = ob.frames[f] || ob.img; }
