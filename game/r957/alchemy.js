@@ -60,9 +60,9 @@
   const USE = '（在乾坤袋里点「使用」）';
   Object.assign(PILL_NEW, {
     p957_peiyuan: { name: '培元丹', cat: '丹药', price: 0, sell: 60, buf: 'hp', desc: '松髓作君，血竭为引，固本培元。服下后，接下来三场战斗全队气血上限 +15%。' + USE },
-    p957_jifeng: { name: '疾风丹', cat: '丹药', price: 0, sell: 60, buf: 'spd', desc: '萤火草两味作君，服下浑身轻得像要飘起来。接下来三场战斗全队速度 +15%。' + USE },
+    p957_jifeng: { name: '疾风丹', cat: '丹药', price: 0, sell: 60, buf: 'spd', desc: '萤火草作君，服下浑身轻得像要飘起来。接下来三场战斗全队速度 +15%。' + USE },
     p957_qingxin: { name: '清心丹', cat: '丹药', price: 0, sell: 60, buf: 'qx', desc: '忘忧草、碧水莲炼成，一股凉意直透顶门。接下来三场战斗，全队被晕住、冻住时立刻醒转。' + USE },
-    p957_juling: { name: '聚灵丹', cat: '丹药', price: 0, sell: 60, buf: 'mp', desc: '碧水莲两味作君，灵气在经脉里打转。接下来三场战斗全队灵力上限 +20%，开场灵力全满。' + USE },
+    p957_juling: { name: '聚灵丹', cat: '丹药', price: 0, sell: 60, buf: 'mp', desc: '碧水莲作君，灵气在经脉里打转。接下来三场战斗全队灵力上限 +20%，开场灵力全满。' + USE },
     p957_xunzhen: { name: '寻珍丹', cat: '丹药', price: 0, sell: 50, buf: 'xz', desc: '朱果作君的小丹，服了眼睛格外尖。接下来五场战斗，打赢后掉落的几率提高五成。' + USE },
     p957_bingxin: { name: '冰心护体丹', cat: '丹药', price: 0, sell: 120, buf: 'sh', desc: '天山雪莲炼成，丹身一层薄霜。接下来三场战斗，全队开场就带「护体」：前三下受到的伤害减半。' + USE },
     p957_jingang: { name: '金刚丹', cat: '丹药', price: 0, sell: 150, buf: 'jg', desc: '石钟乳、九叶玄参炼成，服下皮肉硬得像铁。接下来三场战斗全队受到的伤害 -20%。' + USE },
@@ -76,44 +76,45 @@
     ty: ['天元', .1, '攻击、防御、速度 +10%', 5], jz: ['九转', 0, '每场第一个倒下的同伴当场还魂', 5] };
 
   // ---------- 丹方 ----------
-  // main：斗勺四星的四味主药；yin：斗柄引药要的五行；fang：丹方物品；src：丹方哪来（没学会时盘上提示）
+  // main：主药（2～4 味）；yin：药引要的五行；yn：药引几味（1～3）；fang：丹方物品；src：丹方哪来（没学会时盘上提示）
+  // 作者 12-24：「不同的药方放几味药材是不一样的，不一定每一个药方都是七味」→ 普通的 3 味、中等的 4～5 味，天元丹和九转还魂丹才放满七味。放几味出几颗，药引错一味少一颗；剧情那五张照旧一炉一颗。
   const RECIPES = [
-    { id: 'huiling', pill: 'p_huihun_ling', fang: 'f957_huiling', main: ['h957_hanquan', 'h957_hanquan', 'h957_qingling', 'h957_jinxian'], yin: 'shui', src: '《' + XJ + '》里自带' },
-    { id: 'dinghun', pill: 'p_dinghun', fang: 'f_dinghun', main: ['h_bahua', 'h_bahua', 'h_huanhun', 'h_wangyou'], yin: 'huo', src: '万妖塔第一层 · 内苑的宝箱' },
-    { id: 'huihun', pill: 'p_huihun', fang: 'f_huihun', main: ['h_huanhun', 'h_huanhun', 'h_bahua', 'h_mengtan'], yin: 'tu', src: '一层救下丹霞堂学徒，阿焰的谢礼' },
-    { id: 'chiyang', pill: 'p_chiyang', fang: 'f957_chiyang', main: ['h957_chiyang', 'h957_chiyang', 'h_bahua', 'h957_jinxian'], yin: 'huo', src: '玄天城丹霞堂 · 伙计那儿买' },
-    { id: 'xuangui', pill: 'p_xuangui', fang: 'f957_xuangui', main: ['h957_huangjing', 'h957_huangjing', 'h957_hanquan', 'h_huanhun'], yin: 'tu', src: '青阳镇百草轩 · 掌柜那儿买' },
-    { id: 'shengling', pill: 'p_shengling', fang: 'f957_shengling', main: ['h957_lingzhi', 'h957_qingling', 'h957_qingling', 'h957_huangjing'], yin: 'mu', src: '万妖塔第三层 · 藏珠中苑的宝箱' },
-    { id: 'cuihun', pill: 'p_cuihun', fang: 'f957_cuihun', main: ['h957_xuanshen', 'h_mengtan', 'h_mengtan', 'h957_jinxian'], yin: 'jin', src: '万妖塔第五层的宝箱' },
-    { id: 'tongxin', pill: 'p_tongxin', fang: 'f957_tongxin', main: ['h957_qingling', 'h957_chiyang', 'h957_hanquan', 'h957_jinxian'], yin: 'tu', src: '「东厢朝南」好结局：阿焰、阿澈一起传' },
+    { id: 'huiling', pill: 'p_huihun_ling', fang: 'f957_huiling', main: ['h957_hanquan', 'h957_qingling'], yin: 'shui', yn: 1, src: '《' + XJ + '》里自带' },
+    { id: 'dinghun', pill: 'p_dinghun', fang: 'f_dinghun', main: ['h_bahua', 'h_huanhun', 'h_wangyou'], yin: 'huo', yn: 1, src: '万妖塔第一层 · 内苑的宝箱' },
+    { id: 'huihun', pill: 'p_huihun', fang: 'f_huihun', main: ['h_huanhun', 'h_bahua', 'h_mengtan'], yin: 'tu', yn: 2, src: '一层救下丹霞堂学徒，阿焰的谢礼' },
+    { id: 'chiyang', pill: 'p_chiyang', fang: 'f957_chiyang', main: ['h957_chiyang', 'h_bahua'], yin: 'huo', yn: 1, src: '玄天城丹霞堂 · 伙计那儿买' },
+    { id: 'xuangui', pill: 'p_xuangui', fang: 'f957_xuangui', main: ['h957_huangjing', 'h957_hanquan'], yin: 'tu', yn: 1, src: '青阳镇百草轩 · 掌柜那儿买' },
+    { id: 'shengling', pill: 'p_shengling', fang: 'f957_shengling', main: ['h957_lingzhi', 'h957_qingling', 'h957_huangjing'], yin: 'mu', yn: 2, src: '万妖塔第三层 · 藏珠中苑的宝箱' },
+    { id: 'cuihun', pill: 'p_cuihun', fang: 'f957_cuihun', main: ['h957_xuanshen', 'h_mengtan', 'h957_jinxian'], yin: 'jin', yn: 2, src: '万妖塔第五层的宝箱' },
+    { id: 'tongxin', pill: 'p_tongxin', fang: 'f957_tongxin', main: ['h957_qingling', 'h957_chiyang', 'h957_hanquan', 'h957_jinxian'], yin: 'tu', yn: 1, src: '「东厢朝南」好结局：阿焰、阿澈一起传' },
     // R960 扩充到 18 张（凝丹：野外 / 邪修地下 / 玄天城一带；引魂：万妖塔三层起）
-    { id: 'dahuan', pill: 'p_big', fang: 'f957_dahuan', main: ['h957_qingling', 'h957_qingling', 'h957_huangjing', 'h957_zhuguo'], yin: 'mu', src: '玄天城丹霞堂 · 伙计那儿买' },
-    { id: 'peiyuan', pill: 'p957_peiyuan', fang: 'f957_peiyuan', main: ['h957_songsui', 'h957_songsui', 'h957_huangjing', 'h957_xuejie'], yin: 'tu', src: '幽影林 · 苍狼妖将身上' },
-    { id: 'jifeng', pill: 'p957_jifeng', fang: 'f957_jifeng', main: ['h957_yingcao', 'h957_yingcao', 'h957_qingling', 'h957_jinxian'], yin: 'mu', src: '幽影林 · 金丝蛛后身上' },
-    { id: 'qingxin', pill: 'p957_qingxin', fang: 'f957_qingxin', main: ['h_wangyou', 'h_wangyou', 'h957_bilian', 'h957_hanquan'], yin: 'shui', src: '邪修地下 · 炼魂谷头目身上' },
-    { id: 'juling', pill: 'p957_juling', fang: 'f957_juling', main: ['h957_bilian', 'h957_bilian', 'h957_hanquan', 'h957_yingcao'], yin: 'shui', src: '青玄近道 · 听瀑亭水边头一回采药时' },
-    { id: 'xunzhen', pill: 'p957_xunzhen', fang: 'f957_xunzhen', main: ['h957_zhuguo', 'h957_zhuguo', 'h957_chiyang', 'h957_huangjing'], yin: 'huo', src: '落云岭 · 松溪外岭头一回采药时' },
-    { id: 'jingang', pill: 'p957_jingang', fang: 'f957_jingang', main: ['h957_yinshuang', 'h957_yinshuang', 'h957_shiru', 'h957_xuanshen'], yin: 'jin', src: '落云岭 · 半步引魂的妖鹏身上' },
-    { id: 'bingxin', pill: 'p957_bingxin', fang: 'f957_bingxin', main: ['h957_xuelian', 'h957_yinshuang', 'h957_yinshuang', 'h957_hanquan'], yin: 'shui', src: '万妖塔第二层 · 首领身上' },
-    { id: 'tianyuan', pill: 'p957_tianyuan', fang: 'f957_tianyuan', main: ['h957_youlan', 'h957_shiru', 'h957_dansha', 'h957_longxian'], yin: 'jin', src: '万妖塔第六层 · 无名廊的宝箱' },
-    { id: 'jiuzhuan', pill: 'p957_jiuzhuan', fang: 'f957_jiuzhuan', main: ['h957_lingzhi', 'h957_xuanshen', 'h957_longxian', 'h957_bianhuaxin'], yin: 'tu', src: '万妖塔第四层 · 焚羽丹房首领身上' } ];
+    { id: 'dahuan', pill: 'p_big', fang: 'f957_dahuan', main: ['h957_qingling', 'h957_zhuguo'], yin: 'mu', yn: 1, src: '玄天城丹霞堂 · 伙计那儿买' },
+    { id: 'peiyuan', pill: 'p957_peiyuan', fang: 'f957_peiyuan', main: ['h957_songsui', 'h957_huangjing', 'h957_xuejie'], yin: 'tu', yn: 1, src: '幽影林 · 苍狼妖将身上' },
+    { id: 'jifeng', pill: 'p957_jifeng', fang: 'f957_jifeng', main: ['h957_yingcao', 'h957_qingling', 'h957_jinxian'], yin: 'mu', yn: 1, src: '幽影林 · 金丝蛛后身上' },
+    { id: 'qingxin', pill: 'p957_qingxin', fang: 'f957_qingxin', main: ['h_wangyou', 'h957_bilian', 'h957_hanquan'], yin: 'shui', yn: 1, src: '邪修地下 · 炼魂谷头目身上' },
+    { id: 'juling', pill: 'p957_juling', fang: 'f957_juling', main: ['h957_bilian', 'h957_hanquan', 'h957_yingcao'], yin: 'shui', yn: 1, src: '青玄近道 · 听瀑亭水边头一回采药时' },
+    { id: 'xunzhen', pill: 'p957_xunzhen', fang: 'f957_xunzhen', main: ['h957_zhuguo', 'h957_chiyang', 'h957_huangjing'], yin: 'huo', yn: 1, src: '落云岭 · 松溪外岭头一回采药时' },
+    { id: 'jingang', pill: 'p957_jingang', fang: 'f957_jingang', main: ['h957_yinshuang', 'h957_shiru', 'h957_xuanshen'], yin: 'jin', yn: 2, src: '落云岭 · 半步引魂的妖鹏身上' },
+    { id: 'bingxin', pill: 'p957_bingxin', fang: 'f957_bingxin', main: ['h957_xuelian', 'h957_yinshuang', 'h957_hanquan'], yin: 'shui', yn: 2, src: '万妖塔第二层 · 首领身上' },
+    { id: 'tianyuan', pill: 'p957_tianyuan', fang: 'f957_tianyuan', main: ['h957_youlan', 'h957_shiru', 'h957_dansha', 'h957_longxian'], yin: 'jin', yn: 3, src: '万妖塔第六层 · 无名廊的宝箱' },
+    { id: 'jiuzhuan', pill: 'p957_jiuzhuan', fang: 'f957_jiuzhuan', main: ['h957_lingzhi', 'h957_xuanshen', 'h957_longxian', 'h957_bianhuaxin'], yin: 'tu', yn: 3, src: '万妖塔第四层 · 焚羽丹房首领身上' } ];
   const FANG_NEW = {
-    f957_huiling: ['回魂丹', 0, '寒泉苔作君，青灵叶、金线莲为辅，引子用水。炼成的丹回满灵力。'],
-    f957_chiyang: ['赤阳丹', 800, '赤阳花两味作君，彼岸花蕊作臣，引子用火。'],
-    f957_xuangui: ['玄龟丹', 800, '黄精两味作君，寒泉苔、还魂草为辅，引子用土。'],
-    f957_shengling: ['生灵造化丹', 0, '千年灵芝作君，青灵叶、黄精为辅，引子用木。一颗回满气血。'],
-    f957_cuihun: ['淬魂丹', 0, '九叶玄参作君，梦昙露两味作臣，引子用金。增长修为。'],
-    f957_tongxin: ['同心丹', 0, '四味药五行各一，引子用土。方子最后一行小字：「一人看火，一人下药。」'],
-    f957_dahuan: ['大还丹', 600, '青灵叶两味作君，黄精、朱果为辅，引子用木。药铺里卖的大还丹，自己也炼得出来。'],
-    f957_peiyuan: ['培元丹', 0, '松髓两味作君，黄精、血竭为辅，引子用土。'],
-    f957_jifeng: ['疾风丹', 0, '萤火草两味作君，青灵叶、金线莲为辅，引子用木。'],
-    f957_qingxin: ['清心丹', 0, '忘忧草两味作君，碧水莲、寒泉苔为辅，引子用水。邪修拿它解自己下的迷魂术。'],
-    f957_juling: ['聚灵丹', 0, '碧水莲两味作君，寒泉苔、萤火草为辅，引子用水。纸被水泡过，字还认得。'],
-    f957_xunzhen: ['寻珍丹', 0, '朱果两味作君，赤阳花、黄精为辅，引子用火。不知哪个采药人埋在树根下的。'],
-    f957_jingang: ['金刚丹', 0, '银霜草两味作君，石钟乳、九叶玄参为辅，引子用金。'],
-    f957_bingxin: ['冰心护体丹', 0, '天山雪莲作君，银霜草两味作臣，引子用水。'],
-    f957_tianyuan: ['天元丹', 0, '幽冥兰、石钟乳、丹砂、龙涎四味同炉，引子用金。'],
-    f957_jiuzhuan: ['九转还魂丹', 0, '千年灵芝、九叶玄参、龙涎、彼岸花心，引子用土。焚羽丹房炉底压了八百年的方子，一炉只成一颗。'] };
+    f957_huiling: ['回魂丹', 0, '寒泉苔为君，青灵叶为臣，药引用水一味。炼成的丹回满灵力。'],
+    f957_chiyang: ['赤阳丹', 800, '赤阳花为君，彼岸花蕊为臣，药引用火一味。'],
+    f957_xuangui: ['玄龟丹', 800, '黄精为君，寒泉苔为臣，药引用土一味。'],
+    f957_shengling: ['生灵造化丹', 0, '千年灵芝为君，青灵叶、黄精为辅，药引用木两味。一颗回满气血。'],
+    f957_cuihun: ['淬魂丹', 0, '九叶玄参为君，梦昙露、金线莲为辅，药引用金两味。增长修为。'],
+    f957_tongxin: ['同心丹', 0, '四味主药加一味药引，五行各占一样，药引用土。方子最后一行小字：「一人看火，一人下药。」'],
+    f957_dahuan: ['大还丹', 600, '青灵叶为君，朱果为臣，药引用木一味。药铺里卖的大还丹，自己也炼得出来。'],
+    f957_peiyuan: ['培元丹', 0, '松髓为君，黄精、血竭为辅，药引用土一味。'],
+    f957_jifeng: ['疾风丹', 0, '萤火草为君，青灵叶、金线莲为辅，药引用木一味。'],
+    f957_qingxin: ['清心丹', 0, '忘忧草为君，碧水莲、寒泉苔为辅，药引用水一味。邪修拿它解自己下的迷魂术。'],
+    f957_juling: ['聚灵丹', 0, '碧水莲为君，寒泉苔、萤火草为辅，药引用水一味。纸被水泡过，字还认得。'],
+    f957_xunzhen: ['寻珍丹', 0, '朱果为君，赤阳花、黄精为辅，药引用火一味。不知哪个采药人埋在树根下的。'],
+    f957_jingang: ['金刚丹', 0, '银霜草为君，石钟乳、九叶玄参为辅，药引用金两味。'],
+    f957_bingxin: ['冰心护体丹', 0, '天山雪莲为君，银霜草、寒泉苔为辅，药引用水两味。'],
+    f957_tianyuan: ['天元丹', 0, '幽冥兰、石钟乳、丹砂、龙涎四味同炉，药引用金三味，凑满七星。'],
+    f957_jiuzhuan: ['九转还魂丹', 0, '千年灵芝、九叶玄参、龙涎、彼岸花心四味同炉，药引用土三味，凑满七星。焚羽丹房炉底压了八百年的方子，一炉只成一颗。'] };
   for (const [k, [n, price, d]] of Object.entries(FANG_NEW)) if (!ITEM_DB[k]) ITEM_DB[k] = { name: '丹方·' + n, cat: '丹方', price, sell: 0, desc: d + '学会炼丹以后，在乾坤袋里点「使用」参悟。' };
   ITEM_DB.bk957_xinjing = ITEM_DB.bk957_xinjing || { name: '《' + XJ + '》', cat: '秘传', price: 0, sell: 0, desc: '丹霞堂一脉的炼丹心经。学会以后，阿焰家院子里的三足铜丹炉随你用。' };
   const RB = id => RECIPES.find(r => r.id === id), RF = fang => RECIPES.find(r => r.fang === fang);
@@ -218,22 +219,24 @@
   const avail = id => cnt(id) - U.slots.filter(s => s === id).length;
   const bagHerbs = () => HERBS.filter(id => cnt(id) > 0);
 
+  // 星位编号不变：主药用 0～3，药引用 4～6；这张方子用几个就亮几个
+  const YN = r => r ? r.yn || 3 : 3, SEATS = r => r ? [...r.main.map((_, i) => i), ...Array.from({ length: YN(r) }, (_, i) => 4 + i)] : [0, 1, 2, 3, 4, 5, 6];
+  const ZX = id => RARE.has(id);
   function analyze() { const r = RB(U.rid), a = { ok: false, r, yin: 0, lianzhu: false, n: 0, why: '' };
-    if (!r) return Object.assign(a, { why: '先在左边选一张丹方' });
+    if (!r) return Object.assign(a, { why: '先选一张丹方' });
     if (!known(r)) return Object.assign(a, { why: '这张丹方还没参悟：' + r.src });
-    const main = U.slots.slice(0, 4);
-    if (main.some(v => !v)) return Object.assign(a, { why: '斗勺四星（君臣佐使）要放满丹方上的四味药' });
-    const need = r.main.slice().sort().join(), have = main.slice().sort().join();
-    if (need !== have) return Object.assign(a, { why: '斗勺四星放的不是这张丹方的药' });
+    const m = r.main.length, y = YN(r), main = U.slots.slice(0, m); a.yin = U.slots.slice(4, 4 + y).filter(v => v && HWX[v] === r.yin).length; a.lianzhu = a.yin === y; a.n = ONE.has(r.id) ? 1 : m + a.yin;
+    if (main.some(v => !v)) return Object.assign(a, { why: '主药还没放齐' });
+    if (r.main.slice().sort().join() !== main.slice().sort().join()) return Object.assign(a, { why: '放的主药和丹方对不上' });
     for (const id of new Set(U.slots.filter(Boolean))) if (cnt(id) < U.slots.filter(s => s === id).length) return Object.assign(a, { why: ITEM_DB[id].name + ' 不够' });
-    a.yin = U.slots.slice(4).filter(v => v && HWX[v] === r.yin).length; a.lianzhu = a.yin === 3; a.n = 2 + a.yin + (a.lianzhu ? 1 : 0); a.ok = true; return a; }
-  function fill() { const r = RB(U.rid); if (!r || !known(r)) return; U.slots = Array(7).fill(null); const lack = [];
-    for (let i = 0; i < 4; i++) { const id = r.main[i]; if (avail(id) > 0) U.slots[i] = id; else lack.push(ITEM_DB[id].name); }
-    if (lack.length) { U.slots = Array(7).fill(null); U.say = '药不够：缺 ' + [...new Set(lack)].join('、'); snd('ui_cancel'); return; }
-    const yins = HERBS.filter(id => HWX[id] === r.yin).sort((x, y) => (COMMON.includes(y) ? 1 : 0) - (COMMON.includes(x) ? 1 : 0));
-    if (ONE.has(r.id)) { U.say = '照方摆好了 · 此方一炉只出一颗，引药省下了'; snd('ui_confirm'); return; }   // 12-22：一炉一颗的方子放引药也不多出，不自动放
-    for (let i = 4; i < 7; i++) { const id = yins.find(id => avail(id) > 0); if (id) U.slots[i] = id; }
-    const n = U.slots.slice(4).filter(Boolean).length; U.say = n === 3 ? '照方摆好了 · 斗柄三星全是' + WXN[r.yin] + '行，七星连珠！' : '照方摆好了 · 斗柄还差 ' + (3 - n) + ' 味' + WXN[r.yin] + '行引药'; snd('ui_confirm'); }
+    if (ONE.has(r.id) && !a.lianzhu) return Object.assign(a, { why: '这张方子珍贵，药引要配齐 ' + y + ' 味' + WXN[r.yin] + '行药' });
+    a.ok = true; return a; }
+  function fill() { const r = RB(U.rid); if (!r || !known(r)) return; U.slots = Array(7).fill(null); U.pick = null; const lack = {};
+    r.main.forEach((id, i) => { if (avail(id) > 0) U.slots[i] = id; else lack[ITEM_DB[id].name] = (lack[ITEM_DB[id].name] || 0) + 1; });
+    const yins = HERBS.filter(id => HWX[id] === r.yin && !ZX(id)).sort((x, y) => (COMMON.includes(y) ? 1 : 0) - (COMMON.includes(x) ? 1 : 0) || cnt(y) - cnt(x));   // 珍稀药材不自动拿来当药引
+    let ly = 0; for (let i = 4; i < 4 + YN(r); i++) { const id = yins.find(id => avail(id) > 0); if (id) U.slots[i] = id; else ly++; }
+    const L = Object.entries(lack).map(([n, k]) => n + (k > 1 ? ' ×' + k : '')); if (ly) L.push(WXN[r.yin] + '行药引 ' + ly + ' 味');
+    U.say = L.length ? '还缺 ' + L.join('、') : '照方摆好了，可以开炉'; snd(L.length ? 'ui_cancel' : 'ui_confirm'); }
 
   // ---------- 画 ----------
   function center(s, x, y, size, col, font, wt) { T(s, x, y, size, col, font || KAI(), wt || 600, 'center'); }
@@ -262,14 +265,14 @@
     if (U.phase === 'result' && U.res) { drawResult(now); return; }
     try { if (art.complete && art.naturalWidth) ctx.drawImage(art, CX - BD / 2, CY - BD / 2, BD, BD); } catch (e) {}
     center(U.say || (r ? (known(r) ? '斗勺放主药，斗柄放「' + WXN[r.yin] + '」行引药' : '丹方：' + r.src) : '选一张丹方，点「照方摆药」'), CX, 128, 17, U.say ? C.gold2 : C.sub);
-    for (let i = 0; i < 7; i++) { const [x, y] = seat(i), v = U.slots[i];
+    const live = new Set(SEATS(RB(U.rid))); for (let i = 0; i < 7; i++) { if (!live.has(i)) continue; const [x, y] = seat(i), v = U.slots[i];
       const good = v && r && (i < 4 ? r.main.includes(v) : HWX[v] === r.yin);
       const color = good ? '#62f09a' : v ? '#99d7c2' : i < 4 ? '#f1c582' : '#7193ab';
       ctx.save(); ctx.shadowColor = color; ctx.shadowBlur = good ? 18 : 6; ctx.beginPath(); ctx.arc(x, y, 31, 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = color; ctx.stroke(); ctx.restore();
       if (v) { itemIcon(v, x, y, 23); const w = HWX[v]; if (w && window.WX5 && WX5.emblem) WX5.emblem(w, x + 21, y - 21, 11, 1); }
       else { if (i >= 4 && r && window.WX5 && WX5.emblem) { ctx.save(); ctx.globalAlpha *= .7; WX5.emblem(r.yin, x, y, 13, 1); ctx.restore(); } else center(ROLE[i], x, y + 1, 22, '#f1c58299', BR(), 400); }
       ctx.fillStyle = '#0b1a24ee'; ctx.fillRect(x - 40, y + 30, 80, 23); center(STAR[i] + '·' + ROLE[i], x, y + 42, 15, color); }
-    const a = analyze(); if (a.ok) center(ONE.has(a.r.id) ? '此方珍贵 · 一炉只出一颗' : a.lianzhu ? '七星连珠 · 出丹 ' + a.n + ' 颗' : '斗柄合 ' + a.yin + ' / 3 · 约出丹 ' + Math.max(1, a.n - 1) + '～' + a.n + ' 颗', CX, 572, 18, a.lianzhu ? '#ffe08a' : '#7dffb0'); }
+    const a = analyze(); if (a.ok) center(ONE.has(a.r.id) ? '此方珍贵 · 一炉只出一颗' : '这一炉出 ' + a.n + ' 颗', CX, CY + BD / 2 + 14, 18, C.gold2); }
   function drawRight() { const x = 1054, r = RB(U.rid); D('panel_well_9', 884, 112, 352, 576);
     if (!r) { center('七星丹炉', x, 170, 26, C.gold2, BR(), 400); ctx.font = `500 16px ${KAI()}`; ctx.fillStyle = C.text; ctx.textAlign = 'left';
       wrap('斗勺四星放丹方上的四味主药，顺序不论。斗柄三星放引药：五行合了丹方要的引子，每合一星多出一颗丹；三星全合，七星连珠，出得最多。珍贵的丹方一炉只出一颗。', 906, 220, 308, 28, 10); return; }
@@ -317,16 +320,16 @@
     const list = bagHerbs(), pages = Math.max(1, Math.ceil(list.length / PER));
     if (inR(tp, SPREV) && U.hp > 0) { U.hp--; snd('ui_click'); return; } if (inR(tp, SNEXT) && U.hp < pages - 1) { U.hp++; snd('ui_click'); return; }
     for (let i = 0; i < PER; i++) { const id = list[U.hp * PER + i]; if (id && inR(tp, stripR(i))) { U.pick = U.pick === id ? null : id; snd('ui_click'); return; } }
-    for (let i = 0; i < 7; i++) { const [x, y] = seat(i); if (Math.hypot(tp.x - x, tp.y - y) < 40) {
+    for (const i of SEATS(RB(U.rid))) { const [x, y] = seat(i); if (Math.hypot(tp.x - x, tp.y - y) < 40) {
       if (U.pick && avail(U.pick) > 0) { U.slots[i] = U.pick; if (avail(U.pick) <= 0) U.pick = null; U.say = ''; snd('ui_confirm'); }
       else if (U.slots[i]) { U.slots[i] = null; U.say = ''; snd('ui_click'); }
       else U.say = '先在下面点一味药材，再点星位'; return; } } }
-  // 作者 12-22：不炸炉、不看火候——摆得越对出得越多（看斗柄引药合了几星，再随机少一颗），特殊丹方（剧情丹）一炉只出一颗
+  // 作者 12-22：不炸炉、不看火候；12-24：放几味出几颗（药引错一味少一颗），剧情那五张一炉只出一颗
   const ONE = new Set(['huihun', 'shengling', 'cuihun', 'tongxin', 'jiuzhuan']);
-  function startFire(a) { const one = ONE.has(a.r.id), n = one ? 1 : Math.max(1, a.lianzhu ? a.n : a.n - (Math.random() < .5 ? 1 : 0));
+  function startFire(a) { const one = ONE.has(a.r.id), n = a.n;
     for (const id of U.slots) if (id) take(id, 1);
     addItem(a.r.pill, n); const m = A().made; m[a.r.id] = (m[a.r.id] || 0) + n; snd('jingle_win');
-    U.res = { ok: true, pill: a.r.pill, n, hits: 0, p: 1, lianzhu: a.lianzhu, one }; U.phase = 'result'; U.slots = Array(7).fill(null); U.pick = null; U.say = ''; U.fire = null; }
+    U.res = { ok: true, pill: a.r.pill, n, hits: 0, p: 1, lianzhu: a.lianzhu, one }; U.phase = 'result'; U.slots = Array(7).fill(null); U.pick = null; U.say = ''; U.fire = null; return U.res; }
   function startFireOld(a) { U.phase = 'fire'; U.fire = { a, i: 0, marks: [], t0: performance.now(), stop: null, z: ZW.map(w => .08 + Math.random() * (.84 - w)) }; snd('ui_open'); }
   function finish() { const f = U.fire, a = f.a, hits = f.marks.filter(Boolean).length, p = rate();
     for (const id of U.slots) if (id) take(id, 1);
@@ -335,7 +338,7 @@
 
   try { S.overlay.push({ draw() { try { draw(); } catch (e) { console.warn('R957', e); try { ctx.restore(); } catch (e2) {} } } }); } catch (e) {}
   try { cv.addEventListener('pointerdown', e => { if (!U.open) return; e.stopImmediatePropagation(); e.preventDefault(); U.taps.push(R386_KIT.hit ? R386_KIT.hit.snap(toLogical(e)) : toLogical(e)); try { input.tapped = null; } catch (e2) {} }, true); } catch (e) {}
-  async function open() { if (U.open || (typeof battle !== 'undefined' && battle)) return; kitLoad(); artLoad();
+  async function open() { if (window.R1291 && R1291.on()) return R1291.open(); if (U.open || (typeof battle !== 'undefined' && battle)) return; kitLoad(); artLoad();
     const got = autoLearn(); const lock0 = world.locked, hud0 = S.hud; S.hud = false; world.locked = true; world.path = null; if (world.player) world.player.moving = false;
     Object.assign(U, { open: true, taps: [], phase: 'board', fire: null, res: null, pick: null, say: got.length ? '参悟了乾坤袋里的丹方：' + got.join('、') : '', t0: performance.now(), slots: Array(7).fill(null) });
     if (!U.rid) U.rid = (RECIPES.find(known) || RECIPES[0]).id; U.lp = Math.floor(RECIPES.findIndex(r => r.id === U.rid) / LPER); snd('ui_open');
@@ -348,7 +351,7 @@
     window.SQ_GO = id => { if (id === F1.id) { G0('dx_east'); try { const f = F(); f.sq.dx_east = { s: 3, n: 6 }; f.dx_end = 'east'; delete f.al957; } catch (e) {} setTimeout(() => toastT('东厢朝南已了结（好结局）—— 跟丹霞堂掌柜说话，看传心经', 4000), 300); return; }
       if (id === F2.id) { test(); return; } return G0(id); }; }
   function test(all) { const a = A(); a.learned = 1; for (const r of RECIPES) a.known[r.id] = 1; for (const id of HERBS) addItem(id, 10); setTimeout(() => open(), 200); }
-  window.R957 = { open, U, RECIPES, HERBS, HWX, BUF, analyze, fill, tap, scene, test, A, seat, B_GO, B_FILL, B_AGAIN, cardR, stripR, LPREV, LNEXT, autoLearn, known, learnFang };
+  window.R957 = { open, startFire, avail, bagHerbs, SEATS, YN, ONE, WXN, COMMON, cnt, RB, U, RECIPES, HERBS, HWX, BUF, analyze, fill, tap, scene, test, A, seat, B_GO, B_FILL, B_AGAIN, cardR, stripR, LPREV, LNEXT, autoLearn, known, learnFang };
 })();
 
 // ---------- R959 图标：r957i/<id>.webp（Codex 画）；新丹方共用一张纸页；图没到退回原画法 ----------
