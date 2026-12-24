@@ -6,7 +6,9 @@
   const norm = t => { let s = String(t || ''); if (/^（[^）]*）$/.test(s)) s = s.slice(1, -1); return s.replace(/（[^）]*）/g, '').replace(/[^一-鿿]/g, ''); };
   const base = w => String(w || '').split('·')[0];
   const EX = new Map(), BY = {};
-  for (const [w, t, id] of window.V24VO_LINES) { const n = norm(t), k = w + '|' + n; if (!n || EX.has(k)) continue; const o = { id, n }; EX.set(k, o); (BY[w] = BY[w] || []).push(o); }
+  // 12-19 作者：「除了起手剧情有配音以外，星旋教叶孤星打小怪不要用配音」——第一章后山这八句只显示文字（旧配音 r648_vo.js 里同样这几句也关着）
+  const MUTE = new Set(['b2_007', 'b2_008', 'b2_009', 'b2_011', 'b2_022', 'b2_023', 'b2_024', 'b2_025']);
+  for (const [w, t, id] of window.V24VO_LINES) { const n = norm(t), k = w + '|' + n; if (!n || MUTE.has(id) || EX.has(k)) continue; const o = { id, n }; EX.set(k, o); (BY[w] = BY[w] || []).push(o); }
   // part = 这一框只是整句的开头一截（一句被拆成几框）
   function find(who, text) {
     const n = norm(text), w = base(who); if (!n || !w) return null;

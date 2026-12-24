@@ -39,7 +39,7 @@
   const mute = () => { try { return document.hidden || typeof AUD === 'undefined' || AUD.muted || !AUD.mode || !!(window.R379 && R379.ff); } catch (e) { return true; } };
   function hush(k) { const a = lane[k]; if (!a) return; lane[k] = null; try { a.pause(); } catch (e) {} }
   function voice(k, t, soft) { const s = plain(t), hit = s && VOK[k === 'h' ? 1 : 0].find(q => s.includes(q[0])); if (soft && lane[k]) return; hush(k); if (!hit || mute() || k === 'h' && window.GXSYS && GXSYS.st.off['女拍卖师']) return; const a = new Audio(DIR + 'vo/' + hit[1] + '.mp3?v=1'), end = () => { if (lane[k] === a) lane[k] = null; }; a.volume = k === 'h' ? .95 : .82; a.call = /once|twice|none|last/.test(hit[1]); lane[k] = a; a.addEventListener('ended', end); a.addEventListener('error', end); try { const p = a.play(); if (p && p.catch) p.catch(end); } catch (e) { end(); } }
-  { let last = null; setInterval(() => { let d = null; try { d = typeof dialog !== 'undefined' ? dialog : null; } catch (e) {} if (d === last) return; last = d; if (d && String(d.who || '').split('·')[0] === '女拍卖师') voice('h', d.text); else if (!P.on) hush('h'); }, 50); }   // 主线那场拍卖会里她开口的两句
+  { let last = null; setInterval(() => { let d = null; try { d = typeof dialog !== 'undefined' ? dialog : null; } catch (e) {} if (d === last) return; last = d; if (d && String(d.who || '').split('·')[0] === '女拍卖师' && !(window.N3VO && N3VO.find(d.who, d.text))) voice('h', d.text); else if (!P.on) hush('h'); }, 50); }   // 主线那场拍卖会里她开口的两句
 
 
   // ---------- 今天拍什么 ----------
