@@ -1,12 +1,12 @@
 // ================= R1290 · 每间铺子各有样子（作者 12-24）=================
 // 作者 11:45：「商店用这种风格（1460、1462、1463）是对的，左边是商铺、右边是行囊」「杂货铺要木头那种黄；丹药铺用绿很正常」「行囊我们已经换成乾坤袋了」。
 // 左边：横幅（店名）＋分类＋九张货卡＋数量合计购买；右边：现在的乾坤袋，一页十六格，点包里的东西就能卖。画：Codex R1116。
-//   杂货铺（za，木黄）杂货、聚宝斋、酒楼、绣坊……；丹药铺（dan，绿）百草轩、丹霞堂；符阵坊（fu，紫）符阵坊、典籍阁；兵甲坊（bing，深棕）铁匠铺、玄兵阁、兵甲坊。
+//   杂货铺（za，木黄）杂货、聚宝斋、酒楼、绣坊……；丹药铺（dan，木黄药柜；作者 12-24 14:46 嫌绿，换掉）百草轩、丹霞堂；符阵坊（fu，紫）符阵坊、典籍阁；兵甲坊（bing，深棕）铁匠铺、玄兵阁、兵甲坊。
 // 只管画和点哪里；货、价钱、扣款、回购、确认全在 r402_shop.js 里，一行没动。接在 R778 那个换皮口子上。图没到就用原来的柜台。关掉：网址加 ?r1290off
 (function () {
   'use strict';
   if (window.R1290 || new URLSearchParams(location.search).has('r1290off') || !window.R778 || !window.R1290L || !window.R386_KIT) return;
-  const LL = window.R1290L, { KAI, BR, NUM } = R386_KIT, V = '?v=3', DIR = 'r1290shop/', old = { prepare: R778.prepare, draw: R778.draw, tap: R778.tap };
+  const LL = window.R1290L, { KAI, BR, NUM } = R386_KIT, V = '?v=4', DIR = 'r1290shop/', old = { prepare: R778.prepare, draw: R778.draw, tap: R778.tap };
   const KEYS = ['atk', 'def', 'maxhp', 'maxmp', 'spd', 'baseHeal'], CREAM = '#fff1cf', GOLD = '#ffe5a4', GOOD = '#a5e08a', BAD = '#ff9f83', SOFT = '#e4c497';
   const kindOf = (title, who) => { const s = String(title || '') + ' ' + String(who || ''); return /兵甲|兵器|铁匠|玄兵|剑器/.test(s) ? 'bing' : /丹|药|百草|灵草/.test(s) ? 'dan' : /符|阵|典籍|技能书/.test(s) ? 'fu' : 'za'; };
   const SIGN = { dan: '丹药铺' };   // 作者 12-24 12:29：「不应该叫百草轩，应该叫丹药铺，以后不论遇到什么卖丹药的都可以重复利用」→ 牌子统一写丹药铺，底下小字写是哪一家
@@ -73,10 +73,10 @@
     put(xo ? P.bounty : P.coin, [x + 90, y + 51, 19, 19]); num(xo ? it.xs : pr, [x + 113, y + 47, 66, 27], 20, poor ? '#ff9d8b' : on ? '#fff4b4' : GOLD);
     if (sell || back) num('×' + n, [x + 178, y + 47, 60, 27], 17, CREAM, 'right');
     else if (it.slot && !it.r406) { let up = 0; try { const { cur, out } = a.deltas('hero', id); up = cur === id ? 0 : Math.sign(out.reduce((t, [, d]) => t + d, 0)); } catch (e) {} if (up) txt(up > 0 ? '▲' : '▼', [x + 214, y + 48, 24, 24], 15, up > 0 ? GOOD : BAD, { a: 'right' }); }
-    else if (n > 0) txt('已有 ' + n, [x + 172, y + 48, 66, 26], 14.5, u.skin === 'n:dan' ? CREAM : SOFT, { a: 'right' }); }
+    else if (n > 0) txt('已有 ' + n, [x + 172, y + 48, 66, 26], 14.5, SOFT, { a: 'right' }); }
   // 底下一行：名字、单价、数量、合计、购买；中间那句是它管什么用（装备写换上以后涨跌）
   function foot(u, a, id, it, now, sell, back) { const pr = a.priceOf(id), mx = a.maxQty(id), xo = xsOnly(u, a, id), xsN = u.mode === 'buy' ? (it.xs || 0) * u.qty : 0, gold = S.hero.gold || 0, xs0 = S.hero.xs || 0, tot = pr * u.qty, can = sell ? a.have(id) >= u.qty : mx >= u.qty && gold >= tot && xs0 >= xsN, B = [480, 572, 322, 24];
-    const y1 = u.skin === 'n:dan' ? 611 : 616, y2 = u.skin === 'n:dan' ? 639 : 653;   // 丹药铺左下角有朵莲花，字往上让
+    const y1 = 616, y2 = 653;
     txt(it.name, [59, y1, 134, 30], 23, gcol(id, '#fff3cd'), { a: 'left' }); txt(sell ? '收价' : '单价', [59, y2, 40, 24], 16, CREAM, { a: 'left' }); put(xo ? P.bounty : P.coin, [103, y2 + 3, 18, 18]); num(xo ? it.xs : pr, [126, y2, 66, 24], 18, GOLD);
     txt('数量', [205, 637, 46, 26], 17, CREAM); put(C[u.qty > 1 ? 'minus_n' : 'minus_d'], MI); put(C.field, FI); num(u.qty, [FI[0] + 3, FI[1], FI[2] - 6, FI[3]], 21, CREAM, 'center'); put(C[u.qty < mx ? 'plus_n' : 'plus_d'], PU); put(C[u.qty < mx && mx > 1 ? 'max_n' : 'max_d'], MA);
     txt(sell ? '可得' : '合计', [495, 620, 80, 24], 17, CREAM, { a: 'left' }); put(xo ? P.bounty : P.coin, [494, 654, 22, 22]); num(xo ? xsN : tot, [521, 651, 62, 28], 21, GOLD); if (xsN && !xo) segs([['另要悬赏点 ' + xsN, xs0 < xsN ? BAD : SOFT]], [495, 678, 90, 18], 13);
