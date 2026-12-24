@@ -14,7 +14,7 @@
   // 菜单图在第一次打开行囊前就下好（开局空闲时下，不抢地图图）
   // 作者 11-11：「还是 Codex 的字体好」→ 行囊里的字全换成 Codex 配的三款（OFL 免费商用，按游戏用字裁剪）：
   //   马善政毛笔楷书 = 名字 / 标题；霞鹜文楷 = 正文说明；Noto Serif SC = 数字（灵石、等级、时间）
-  const FF = [['R201MS', 'fonts/r201_mashan.woff', {}], ['R201WK', 'fonts/r201_wenkai.woff', {}], ['R201NS', 'fonts/r201_noto.woff', { weight: '200 900' }]];
+  const FF = [['R201MS', 'fonts/r201_mashan.woff', {}], ['R201WK', 'fonts/r201_wenkai.woff', {}], ['R201NS', 'fonts/r201_noto.woff', { weight: '200 750' }], ['R201NS', 'fonts/r201_noto.woff', { weight: '751 900' }]]   /* 12-25：分两份，跟 r1295 补字的粗细范围对齐 */;
   function loadFonts() { for (const [n, u, d] of FF) { try { const f = new FontFace(n, `url(${u})`, d); f.load().then(x => document.fonts.add(x)).catch(() => {}); } catch (e) {} } }
   let started = false; function load() { if (started) return; started = true; loadFonts(); for (const k in N) { const im = new Image(); im.onload = () => { IM[k] = im; nOk++; }; im.src = 'r201/' + N[k] + '.webp'; } }
   setTimeout(load, 6000);

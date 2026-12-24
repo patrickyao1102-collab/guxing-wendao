@@ -24,6 +24,8 @@
     let t = String(M.title || d.label || M.name || name).replace(/^(进入|前往)\s*·\s*/, '').trim();
     return t || name;
   };
+  // 12-25：万妖塔各层的出口表里写的还是老地方（云海大亭 · 铸剑师身边），r472 半路改送到塔下荒原 → 问「是否进入」也按真正去的地方问（原来问的是云海大亭，图也是云海大亭）
+  const realOf = name => name === 'qingzhu_upper_pavilion' && /^wyt_f\d|^wyt\d_/.test(world.mapName || '') && window.R472 && TMAPS.wyt_base ? 'wyt_base' : name;   // 哪些图算塔里，和 r472 的 isFloor 一样
   const busy = () => (typeof battle !== 'undefined' && battle) || (typeof dialog !== 'undefined' && dialog) || (typeof choice !== 'undefined' && choice);
   const go = goMap;
   goMap = async function (name, c, r, face) {
@@ -40,8 +42,8 @@
     asking = true; world.locked = true; world.path = null; world.walkTarget = null; if (p) p.moving = false;
     let i = 1;
     // 12-19 作者：要回到很早那版——上面地图图标，问「是否进入「××」？ 进入 / 暂不进入」；框换成 F 套确认弹窗（r1219ui/f_confirm.js）
-    const tt = titleOf(name, d), txt = '是否进入「' + tt + '」？';
-    try { i = await (window.F_CONFIRM ? F_CONFIRM.ask({ title: '前往', text: txt, sub: F_CONFIRM.areaOf(name), map: name, options: ['进入', '暂不进入'] }) : choose(txt, ['进入', '暂不进入'])); }
+    const rn = realOf(name), tt = titleOf(rn, rn === name ? d : {}), txt = '是否进入「' + tt + '」？';
+    try { i = await (window.F_CONFIRM ? F_CONFIRM.ask({ title: '前往', text: txt, sub: F_CONFIRM.areaOf(rn), map: rn, options: ['进入', '暂不进入'] }) : choose(txt, ['进入', '暂不进入'])); }
     catch (e) { i = 0; }
     finally { asking = false; }
     if (i === 0) { world.locked = false; return go.apply(this, arguments); }

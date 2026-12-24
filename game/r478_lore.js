@@ -75,7 +75,7 @@
   function lines(e) { if (!e.text) return []; const key = e.k + '|' + CFG.maxW + '|' + CFG.size; let L = LINES[key]; if (L && L.font === fontOk()) return L.v;
     ctx.font = `${CFG.size}px ${BODY}`;
     // 作者 11-29：没有真来历的地方用一两句诗（kind 诗）——一句一行，不折行混排
-    if (e.kind === '诗') { const v = e.text.split(/(?<=。)/).map(t => t.trim()).filter(Boolean); LINES[key] = { v, font: fontOk() }; return v; }
+    if (e.kind === '诗') { const v = e.text.replace(/。/g, '。\u0001').split('\u0001')/* 12-25：原来的后顾写法，iOS 16.4 以前整个文件都读不懂 */.map(t => t.trim()).filter(Boolean); LINES[key] = { v, font: fontOk() }; return v; }
     let v = wrap(e.text, CFG.maxW);
     // 最后一行只剩一两个字（「样。」）难看：把行宽一点点收窄重排，让最后一行至少四个字（最多收到 82%）
     for (let w = CFG.maxW - CFG.size; v.length > 1 && [...v[v.length - 1]].length < 4 && w > CFG.maxW * .82; w -= CFG.size / 2) { const v2 = wrap(e.text, w); if (v2.length > v.length) break; v = v2; }

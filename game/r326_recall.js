@@ -21,7 +21,9 @@
   // 12-25 雅间换了新图：剑墙往右一百来像素，长案离墙近了，戏里的人跟着挪
   const VN = () => !!(window.R1288 && R1288.on.xt_wanbao_vip);
   const shiftVip = L => { if (VN()) for (const s of L) if (s.sc === 'appraisal') for (const k of s.tracks) for (const f of k.seq) { f[2] += 129; f[3] = Math.round(345 + (f[3] - 370) * .8); } return L; };
-  if (VN()) SC.appraisal.view = [92, 0, 1536, 864];
+  // 12-25：r1288room 排在这个文件后面才加载，一开头问 VN() 永远是「没换」→ 取景和空剑位那张图都挪到演的时候再定（原来取景没跟着挪；空剑位先存下了旧图，新墙上是一道压扁的白印子，不是新画的那道浅影）
+  const vipView = () => { if (VN()) SC.appraisal.view = [92, 0, 1536, 864]; };
+  const vipEmpty = () => VN() ? exImg('vip_empty_n', 'r1288room/xt_wanbao_vip/empty.webp?v=1') : exImg('vip_empty', 'r219/c_xt_wanbao_vip_wall_sword_4_empty.webp');
   const dur = a => AS[a][5].reduce((s, v) => s + v, 0);
   function build(id) {
     if (id === '01') { const shots = []; const CY = window.R1288 && R1288.on.xt_wanbao_store ? 641 : 653; let t = 300; const tr = [];
@@ -74,7 +76,7 @@
     items.sort((p, q) => p.y - q.y);
     for (const it of items) {
       if (it.o) { const o = it.o; let im = IMG[o.img]; const sw = sh.swap && sh.swap[o.uid || o.id] && sh.swap[o.uid || o.id](t);
-        if (sw === 'empty') im = exImg('vip_empty', VN() ? 'r1288room/xt_wanbao_vip/empty.webp?v=1' : 'r219/c_xt_wanbao_vip_wall_sword_4_empty.webp'); else if (sw === 'ajar') im = IMG.r324_hatch_ajar || im; else if (sw === 'closed') im = IMG.r324_hatch_closed || im;
+        if (sw === 'empty') im = vipEmpty(); else if (sw === 'ajar') im = IMG.r324_hatch_ajar || im; else if (sw === 'closed') im = IMG.r324_hatch_closed || im;
         if (sh.empty && sh.empty.test(o.uid || o.id)) { const ti = IMG.r269_table_set_196x140; if (ti) ctx.drawImage(ti, o.x + 11, o.y + 42, 150, 107); continue; }   // 夜里没有客人：换成空桌
         if (!im || !(im.width || im.naturalWidth)) continue; ctx.save(); if (o.flip) { ctx.translate(o.x + o.w / 2, 0); ctx.scale(-1, 1); ctx.translate(-(o.x + o.w / 2), 0); } ctx.drawImage(im, o.x, o.y, o.w, o.h); ctx.restore(); continue; }
       const { k, f } = it, [n, fw, fh, ax, ay] = AS[k.a], im = sheet(k.a); if (!(im.complete && im.naturalWidth)) continue;
@@ -98,8 +100,8 @@
   for (const k of Object.keys(AS)) sheet(k);
   // 几张屋子的底图先解码一遍（第一次切过去不黑屏）
   setTimeout(() => { for (const k of Object.keys(SC)) { try { const g = IMG[TMAPS[SC[k].map].baked.ground]; if (g && g.decode) g.decode().catch(() => {}); } catch (e) {} } }, 6000);
-  exImg('vip_empty', VN() ? 'r1288room/xt_wanbao_vip/empty.webp?v=1' : 'r219/c_xt_wanbao_vip_wall_sword_4_empty.webp');
-  function play(id, title) { return new Promise(res => { const shots = shiftVip(build(id)); if (!shots.length) return res();
+  setTimeout(vipEmpty, 6000);
+  function play(id, title) { return new Promise(res => { vipView(); vipEmpty(); const shots = shiftVip(build(id)); if (!shots.length) return res();
     cur = { id, title, shots, t0: performance.now() }; const total = shots[shots.length - 1].t1; let done = false;
     try { playSnd('sfx_star', .35); } catch (e) {}
     const end = () => { if (done) return; done = true; cur = null; res(); };

@@ -224,7 +224,7 @@
       for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * .42, x = C[0] + Math.cos(a) * 130, y = C[1] - 120 + Math.sin(a) * 60 + Math.sin(t * 1.3 + i) * 6, g = ctx.createRadialGradient(x, y, 0, x, y, 26);
         g.addColorStop(0, 'rgba(160,255,180,.9)'); g.addColorStop(1, 'rgba(60,200,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 26, 0, 7); ctx.fill(); }
       ctx.restore(); } });
-    cam(C[0], C[1] + 60); await moveActor(P(), C[0], C[1] + 330, 150); P().face = 'up';
+    cam(C[0], C[1] + 130); await moveActor(P(), C[0], C[1] + 250, 150); P().face = 'up';   // 12-25：原来停得太靠下，三个人整个被对话框挡住
     await narrate('二层。一座巨大的血色法阵在地面上缓缓转动，四周吊着几十个铁笼，笼里的人已经连哀嚎的力气都没有了。');
     await narrate('法阵中央，一个枯瘦的老者盘膝而坐，身后漂浮着七盏惨绿的魂灯。');
     if (window.R623 && R623.rise) await wait(R623.rise(el));   // R623：长老抬头睁眼、按膝起身，站定后再开口

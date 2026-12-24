@@ -34,6 +34,7 @@
   const onPad = () => { const p = world.player, dx = (p.x - C[0]) / 135, dy = (p.y - C[1]) / 52; return dx * dx + dy * dy < 1; };
   let busy = false, armed = true, wait = 0;
   async function reveal() { busy = true; world.locked = true;
+    try { if (window.R472 && R472.SNAP) R472.SNAP.set.add(1); } catch (e) {}   // 12-25：打赢后人正好站在阵上，马上就能进第二层；r472 那句「第一层 · 已镇，回不回荒原」来不及算作问过，会拖到第二层里才弹 → 阵一亮就当问过了
     try { ST.mode = 'appear'; ST.t0 = now(); try { playSnd('sfx_star', .7); } catch (e) {}
       await sleep(SEG.appear.n / SEG.appear.fps * 1000 + 500); F().r555_seen = 1;
       await say('星旋', window.R779Limit()?'御台下的法阵亮了。踏上去，就能回演武广场。':'御台下的法阵亮了——阵心那点寒光，是从第二层透过来的。踩上去，就能上去。'); }

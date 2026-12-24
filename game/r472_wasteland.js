@@ -384,7 +384,7 @@
       // 按钮
       const s = PICK.sel; pkBtn(PK_BTN.go, '入塔 · 第' + CN[s - 1] + '层', true, inR({ x: hx, y: hy }, PK_BTN.go)); pkBtn(PK_BTN.out, '离开', false, inR({ x: hx, y: hy }, PK_BTN.out));
       // 点了封印层：底下一行小字，几秒后淡掉
-      if (PICK.hint) { const u = (now - PICK.ht) / 1000, a = u < 2.6 ? 1 : Math.max(0, 1 - (u - 2.6) / .6); if (a > 0) { ctx.globalAlpha = k * a; PICK.hint.split('——').forEach((l, i) => pkText(l + (i ? '' : '——'), W - 136, 488 + i * 28, `600 18px ${FONT}`, '#ffb3a0', 'center')); } else PICK.hint = ''; }
+      if (PICK.hint) { const u = (now - PICK.ht) / 1000, a = u < 2.6 ? 1 : Math.max(0, 1 - (u - 2.6) / .6); if (a > 0) { ctx.globalAlpha = k * a; (PICK.hint.includes('——') ? PICK.hint.split('——').map((l, i) => l + (i ? '' : '——')) : PICK.hint.replace(/，/g, '，\n').split('\n').filter(Boolean)).forEach((l, i) => pkText(l, W - 136, 488 + i * 28, `600 18px ${FONT}`, '#ffb3a0', 'center')); } else PICK.hint = ''; }
       ctx.restore(); } catch (e) { if (!pkLayer.err) { pkLayer.err = 1; console.warn('R472 选层', e); } } } };
   if (typeof S !== 'undefined' && S.overlay) S.overlay.push(pkLayer);
 

@@ -17,7 +17,7 @@
       if (pending[k] !== im) return;
       delete pending[k]; if (im.width < 2016 || im.height < 1200) return;
       // 新图站立帧的人有多高 → 缩到和旧图画出来一样高（旧图：160×240 的格子按 0.5 画，脚底 232）
-      let want = 103; try { const old = R66_NPC.img('visitor_' + k); if (old && old.width) want = (232 - top(old, 0, 0, 160, 240)) * .5; } catch (e) {}
+      let want = 103; try { const old = k === 'zhaopo' ? null : R66_NPC.img('visitor_' + k); if (old && old.width) want = (232 - top(old, 0, 0, 160, 240)) * .5; } catch (e) {}
       // 作者 11-17 21:52「人物明显比 NPC 矮很多」：叶孤星画出来约 99 高，路人照着他定身高（男 ≈ 他，女、老人略矮）
       const CAP = { xiaohe: 90, zhaopopo: 90, zhaopo: 90, daniu: 101, afu: 93, laoqiaofu: 96, laozhou: 99, xuyan: 99, liuniang: 93, suling: 93, ashi: 93, qingfeng: 87, qinxiaowan: 93, man: 99, woman: 93 };
       if (CAP[k]) want = Math.min(want, CAP[k]);

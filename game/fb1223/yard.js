@@ -25,15 +25,17 @@
   const look = (a, x) => { const l = x < a.x; a.face = l ? 'left' : 'right'; a.dir = l ? -1 : 1; const r1 = a._r135; if (r1) { r1.dir = a.dir; r1.mv = false; } };
   async function scene(L) {
     const l0 = world.locked, p = world.player, h0 = S.hud; world.locked = true; world.path = null; world.walkTarget = null; p.moving = false; S.hud = false;
-    const names = HOUSE.filter(n => L.some(q => q[0] === n)), back = [], made = [], used = [];
+    const names = HOUSE.filter(n => L.some(q => q[0] === n)), back = [], made = [], used = [], hold = []; let y0 = 0;
     try {
       await fadeOut(260);
+      { const T = world.map.T, z = VZ(), lim = T.mh - H / z + 440 / z;   // 12-25：刚进院门就站在图的最底下，几个人全在对话框后头 → 往院里走几步再说话，同伴站在他身后
+        if (p.y > lim) for (let y = lim; y > lim - 100; y -= 10) if (okAt(p.x, y)) { y0 = p.y; p.y = y; (world.followers || []).forEach((f, i) => { hold.push([f, f.follower, f._lc]); f.follower = null; f._lc = 1; /* 说话这会儿站住别跟，不然主循环又把他们拉回他脚后跟叠成一摞 */ const q = [[-46, -58], [46, -58], [0, -100]][i % 3]; if (okAt(p.x + q[0], y + q[1])) { f.x = p.x + q[0]; f.y = y + q[1]; } f.face = 'down'; f.moving = false; }); break; } }
       for (const a of world.followers || []) used.push([a.x, a.y]);
       const slots = [[-104, -22], [104, -22], [-150, 26], [150, 26]];
       names.forEach((n, i) => {
         const at = spot(p, slots[i][0], slots[i][1], used); if (!at) return; used.push(at);
         let a = live(n);
-        if (a) back.push([a, a.x, a.y, a.talking, a.npc.job, a._act]);
+        if (a) { const q = a._q; back.push([a, a.x, a.y, a.talking, a.npc.job, a._act, q, q && q.st, q && q.oy]); if (q) { q.st = {}; q.oy = 0; } }   /* 手上的活先停下（劈柴、坐着歇的），站着说话 */
         else { const d = (TMAPS[ID].npcs || []).find(q => q.name === n && !q.q162) || (TMAPS[ID].npcs || []).find(q => q.name === n); if (!d) return; a = addActor('none', at[0], at[1], n, '#e8d7b0'); a.npc = Object.assign({}, d, { cond: undefined, route: null, r139: null, _r135day: 0, mark: () => false, talk: async () => {} }); a.h = d.h || 108; made.push(a); }
         a.x = at[0]; a.y = at[1]; a.moving = false; a.talking = true; if (a.npc) a.npc.job = null; a._act = null; look(a, p.x);
       });
@@ -42,8 +44,10 @@
       await fadeOut(260);
     } catch (e) { console.warn('YARD1223', e); }
     finally {
-      for (const [a, x, y, t, j, c] of back) { a.x = x; a.y = y; a.talking = t; a.npc.job = j; a._act = c; if (a._s) a._s.path = null; }
+      for (const [f, n, l] of hold) { f.follower = n; f._lc = l; }
+      for (const [a, x, y, t, j, c, q, st, oy] of back) { if (q) { q.st = st; q.oy = oy; } a.x = x; a.y = y; a.talking = t; a.npc.job = j; a._act = c; if (a._s) a._s.path = null; }
       if (made.length) world.actors = world.actors.filter(a => !made.includes(a));
+      if (y0) { world.trail = Array.from({ length: 61 }, (_, k) => [p.x, Math.min(p.y + k * 6, y0), 'up']); for (const f of world.followers || []) { const q = world.trail[Math.min(60, f.follower * 11)]; f.x = q[0]; f.y = q[1]; f.face = 'up'; } p.face = 'up'; }
       S.hud = h0; await fadeIn(260); world.locked = l0;
     }
   }
@@ -73,7 +77,8 @@
   }
 
   // ---------- 点杂役说话 ----------
-  const busyQ = n => { try { const m = typeof n.mark === 'function' ? n.mark.call(n) : n.mark; if (m) return true; } catch (e) {} const sq = F().sq || {};
+  const QK = { 侍女青禾: 'maid1', 侍女小桃: 'maid2', 小厮阿福: 'servant', 松伯: 'steward' };
+  const busyQ = n => { try { const m = typeof n.mark === 'function' ? n.mark.call(n) : n.mark; if (m) return true; if (window.R162 && R162.questTalk && R162.questTalk(QK[n.name])) return true; } catch (e) {} /* 12-25：《青竹小记》的支线这一步要找他，先说支线（原来要先听完四五句招呼才轮到） */ const sq = F().sq || {};
     return (window.SQ_DEFS || []).some(q => { const s = sq[q.id] || { s: 0 }; return s.s === 1 && ((q.target && q.target[0] === world.mapName && q.target[1] === n.name) || (q.giver && q.giver[0] === world.mapName && q.giver[1] === n.name)); }); };
   function pick(name) {
     const D = (Y().talk || {})[name] || {}, E = Y().enter || {}, P = party(), s = ST(), keys = P.length >= 2 ? ['many', ...P] : P;

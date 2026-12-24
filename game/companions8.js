@@ -7,6 +7,9 @@
   const DEF = { w_linxue: ['linxue', 95 / 224], w_yunting: ['yunting', 95 / 224], w_luochen: ['luochen', .47], w_shenle: ['shenle', .45] };
   const ALIAS = { b_yunting: 'w_yunting', b_linxue: 'w_linxue' };   // 剧情里用战斗立绘站着的云霆 / 林雪：一走动就用行走图
   const ROW = { down: [0, 0], downleft: [1, 0], left: [2, 0], upleft: [3, 0], up: [4, 0], downright: [1, 1], right: [2, 1], upright: [3, 1] };
+  // 12-25：云霆、林雪、洛尘走起来整个人左右一晃一晃（头和胸一起晃，一格 4～10 个原图像素、来回翻）——八张画左右没对齐。
+  //   量出每格上身中线，只留一圈里最慢的那一摆，其余挪平。[行][格]，单位是原图像素，右为正；第 0 格站立不动
+  const DX = { yunting: [[0, -.5, 0, .5, 0, .5, -1, .5, 0], [0, 0, .5, 1.5, -3, 2, -1, 1.5, -1.5], [0, 1, 2.5, -3.5, .5, -.5, 4, -4, -.5], [0, -1, 1, -3, 3, -.5, -1, -1.5, 2.5], [0, -1, -1, 1, .5, -1.5, 1.5, -2, 2.5]], linxue: [[0, 0, .5, .5, -1, 0, 1, -.5, -.5], [0, -2.5, -1, 2, 1.5, -2, -1.5, 1.5, 2], [0, -.5, -2.5, 1, 2, -2.5, 1.5, -2, 3], [0, 2, -1.5, -5, 5, 1, -1.5, -3.5, 3.5], [0, -.5, 1, 0, -1.5, 1, 0, -.5, 0]], luochen: [[0, .5, 0, -.5, .5, 0, -1, 1.5, -1], [0, -1, 2, 0, -1, -.5, .5, .5, -1], [0, -2, 2, .5, -1.5, 1, -1, 1.5, 0], [0, -1.5, -.5, -.5, 3, -2.5, -.5, -.5, 2.5], [0, -1, .5, 0, -.5, 0, .5, -1, 1.5]] };
   const IM = {}, OK = {};
   for (const k in DEF) { const id = DEF[k][0], im = new Image(); im.onload = () => { OK[id] = 1; }; im.src = 'walk8c/' + id + '.webp'; IM[id] = im; }
   let on = true; try { on = localStorage.getItem('comp8') !== '0'; } catch (e) {}
@@ -28,7 +31,7 @@
     const f = mv ? 1 + Math.floor((ms - s.t0) / 160) % 8 : 0, r = ROW[s.dir] || ROW.down;
     ctx.save(); ctx.globalAlpha *= a.alpha ?? 1; ctx.translate(a.x, a.y); if (r[1]) ctx.scale(-1, 1);
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(IM[id], f * 224, r[0] * 240, 224, 240, -112 * sc, -232 * sc, 224 * sc, 240 * sc);
+    ctx.drawImage(IM[id], f * 224, r[0] * 240, 224, 240, (((DX[id] || [])[r[0]] || [])[f] || 0) * sc - 112 * sc, -232 * sc, 224 * sc, 240 * sc);
     ctx.restore(); return true;
   }
 

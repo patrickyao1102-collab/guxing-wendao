@@ -148,7 +148,7 @@
     go: { x: 810, y: 530, w: 240, h: 52 },
     foot: { y: 632 },
   };
-  const rowR = i => ({ x: L.list.x, y: L.list.y + i * (L.rowH + L.gap), w: L.list.w, h: L.rowH });
+  const rowR = (i, n) => { const p = Math.min(L.rowH + L.gap, (L.foot.y - 18 - L.list.y) / (n || 1)); return { x: L.list.x, y: L.list.y + i * p, w: L.list.w, h: p - L.gap }; };   // 12-25：榜上到了九只，照死高度排会压住底下执事那句话 → 按张数收一点
   const inR = (t, r) => t.x >= r.x && t.x <= r.x + r.w && t.y >= r.y && t.y <= r.y + r.h;
   const note = (m, ms = 2600) => { UI.msg = m; UI.msgT = performance.now() + ms; };
   const LINE0 = '集市南头这块榜，贴的都是附近山里成了气候的东西。量力而行。';   // 台词待 Gemini 定稿
@@ -165,14 +165,14 @@
     draw(down(L.close) ? 'btnSDown' : 'btnS', L.close.x, L.close.y, L.close.w, L.close.h); text('合上', L.close.x + L.close.w / 2, L.close.y + L.close.h / 2 + 1, 19, COL.gold, { al: 'center' });
     text('头目 · 妖王悬赏', L.list.x + 6, L.list.y - 22, 17, COL.soft);
     const list = listed(); if (UI.sel >= list.length) UI.sel = 0;
-    list.forEach((y, i) => { const r = rowR(i), on = i === UI.sel, st = state(y), lock = st === 'locked';
+    list.forEach((y, i) => { const r = rowR(i, list.length), on = i === UI.sel, st = state(y), lock = st === 'locked';
       draw(on ? 'rowOn' : 'row', r.x, r.y, r.w, r.h);
       const im = pic(y); ctx.save(); ctx.beginPath(); ctx.rect(r.x + 12, r.y + 5, 78, r.h - 10); ctx.clip();
       if (im && !(secret(y) && lock)) fitPic(im, r.x + 12, r.y + 5, 78, r.h - 10, lock ? .45 : 1); else text('？', r.x + 51, r.y + r.h / 2, 30, COL.dim, { al: 'center', brush: true });
       ctx.restore();
       const nm = (secret(y) && lock) ? kind(y) + ' · ？？？' : y.ep + ' · ' + y.name;
-      text(nm, r.x + 100, r.y + 19, 20, lock ? COL.dim : on ? COL.gold : COL.ink, { max: 260 });
-      text(((secret(y) && lock) ? '某处' : mapTitle(y.map)) + '　推荐 ' + y.lv + ' 级', r.x + 100, r.y + 41, 14, lock ? COL.dim : COL.soft, { max: 256 });
+      text(nm, r.x + 100, r.y + r.h * .34, 20, lock ? COL.dim : on ? COL.gold : COL.ink, { max: 260 });
+      text(((secret(y) && lock) ? '某处' : mapTitle(y.map)) + '　推荐 ' + y.lv + ' 级', r.x + 100, r.y + r.h * .73, 14, lock ? COL.dim : COL.soft, { max: 256 });
       const rw = REW[y.id]; text('赏 ' + rw.gold + ' 灵石', r.x + 364, r.y + r.h / 2, 15, lock ? COL.dim : COL.soft, { max: 92 });
       draw('badge', r.x + r.w - 98, r.y + r.h / 2 - 14, 88, 28); text(ST_TXT[st], r.x + r.w - 54, r.y + r.h / 2, 15, ST_COL[st], { al: 'center' });
       UI.hits.push({ r, a: 'row', i }); });

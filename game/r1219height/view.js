@@ -134,12 +134,21 @@
 //   对话期间地图更新（tileUpdate）不跑，所以挂在每帧都画的 S.overlay 上。
 (() => {
   const V = window.HGT_VIEW; if (!V || !V.pcam || !Object.keys(V.pcam).length || typeof S === 'undefined' || !S.overlay) return;
+  const mate = a => { for (const k in PARTY_DB) if (PARTY_DB[k].walk === a.key) return PARTY_DB[k].name; return ''; };
+  let last = null, who = null;   // 一句话只认一次人
+  const talker = p => { if (dialog === last) return who; last = dialog; const n = String(dialog.who || '').trim(), b = n.split('·')[0]; who = null; if (!n || b === '叶孤星') return null;
+    for (const a of world.actors || []) { if (a === p || a.hidden || (a.alpha ?? 1) < .3) continue; const m = a.follower ? mate(a) : String((a.npc && a.npc.name) || a.label || ''); if (m && (m === n || m === b || m.split('·')[0] === b)) { who = a; break; } } return who; };
   S.overlay.push({ draw() {
     try {
       const p = world.player, c = world.cam;
       const T = world.map && world.map.T, z = VZ();
-      if (!((V.pcam[world.mapName] || (T && world.map.def && world.map.def.indoor && T.mh * z < H * 1.5)) && p && c && !p.hidden && !world.camFocus && S.scene === drawMap && typeof dialog !== 'undefined' && dialog)) return;   // 12-24：没登记的屋子（林府大厅、客栈、据点……）也一样挪
-      const want = p.y - (H - 236) / z;   // 脚底留在对话框（约 H-190 起）上方
+      if (!(p && c && !p.hidden && !world.camFocus && S.scene === drawMap && typeof dialog !== 'undefined' && dialog)) return;
+      const room = V.pcam[world.mapName] || (T && world.map.def && world.map.def.indoor && T.mh * z < H * 1.5);   // 12-24：没登记的屋子（林府大厅、客栈、据点……）也一样挪
+      let foot = room ? p.y : -1e9;
+      // 12-25：开口的是身后跟着的同伴、或者站在他下边的人，正好整个在对话框底下 → 镜头也往下带一点，让说话的人露出来（室外不带出地图下沿）
+      const sp = talker(p); if (sp && sp.y > p.y && (sp.y - p.y) * z < 230 && Math.abs(sp.x - p.x) * z < 560) foot = Math.max(foot, sp.y);
+      let want = foot - (H - 236) / z;   // 脚底留在对话框（约 H-190 起）上方
+      if (!room && T && T.mh) want = Math.min(want, T.mh - H / z);
       if (c.y < want - .5) c.y += Math.max(.5, (want - c.y) * .25);
     } catch (e) {}
   } });

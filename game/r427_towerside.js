@@ -60,6 +60,8 @@
     huAfter: [['虎卫十九', '（单膝重重跪进雪里，长刀拄地，声音沙哑）……将军……还在城楼上守着吗？'], ['叶孤星', '（望向风雪深处的城楼，郑重颔首）……在。一直守着。'], ['虎卫十九', '那就好。……北关未破，那就好。'], ['', '（他身上的玄冰甲胄化作漫天雪粉散去，原地只留下一副凝着霜纹的护腕。）']],
     huLose: [['虎卫十九', '……退后。无关人等，不得惊扰将军。']] };
   // ---------- 精英：心魔、虎卫十九（Codex R423 的帧；没到就拿塔里的小怪顶） ----------
+  // 12-25：心魔站着不动时四张画的脚没对齐，1～3 号比 0 号偏右 20 像素上下，待机一轮就左右一晃 → 按量出来的数挪正（ox 每格左右挪几个原图像素，画在 index.html 的 drawUnit）。第二层的虎卫十九也一样，没动，要改就是 M.huwei19.main.ox = [0, -30, -31, -32, 0, 0, 0, 0, 18]
+  try { const M = window.R427_META || {}; if (M.xinmo) M.xinmo.main.ox = [0, -24, -21, -23]; } catch (e) {}
   const EM = window.R427_META || {}, H = window.R370_H, AI = window.R370_AI, VSS = window.VS_SCALE = window.VS_SCALE || {};
   const ELITE = { xinmo: { name: '心魔', ep: '梦', lv: 16, spd: 18, hpK: .5, atkK: .85, st: [3400, 150, 46, 18], wx: 'jin', bg: 'bg_r427_dream', stand: 'tw_mengkui' },
     huwei19: { name: '虎卫十九', ep: '北关', lv: 16, spd: 13, hpK: .55, atkK: .95, wx: 'shui', bg: 'bg_tw2', stand: 'tw_xuewei' } };
