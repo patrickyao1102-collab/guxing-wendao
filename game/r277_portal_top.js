@@ -20,7 +20,7 @@
   const small = (T, d, x, y) => { if (!d || d.pScale) return;
     if (d._r277T !== T) { d._r277T = T; const t = tight(T, d, x, y); d._r277 = !!t;
       if (t && t !== true && d.edge && !d.spotAt) { const sy = t.sy != null ? t.sy : t.y + t.h; const ny = Math.min((T.mh || 1e9) - 18, sy + 18); if (ny > y) d.spotAt = [x, ny]; } }
-    if (d._r277) { d._fit = { s: SMALL, simple: true }; d._fitT = T; d._fitXY = x + ',' + y; } };
+    if (d._r277) { const I = world.map && world.map.def && world.map.def.indoor; d._fit = I ? { s: .62, simple: false } : { s: SMALL, simple: true };   /* 12-24 作者：「阵法不是那个蓝光吗？为什么阵法没有换过去」→ 屋里也用外面那个蓝光法阵，只是小一号 */ d._fitT = T; d._fitXY = x + ',' + y; } };
   defer('lfxDoor'); defer('lfxExit');
   { const f = window.lfxDoor; if (typeof f === 'function') window.lfxDoor = function (x, y, now, d) { try { small(world.map.T, d, x, y); } catch (e) {} return f.apply(this, arguments); }; }
   window.R277_EDGE = (circle, T, d, x, y, now, f) => { try { small(T, d, x, y); } catch (e) {} const g = d._fit || f;

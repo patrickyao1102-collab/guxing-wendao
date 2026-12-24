@@ -20,6 +20,9 @@
   const STACK = { r718_town_tea: [['r1165_tea_back', 0, 0, 340, 258, 1, 0], ['r1165_tea_pour', 134, 140, 72, 112, 12, 7], ['r1165_tea_front', 0, 0, 340, 258, 1, 0], ['r1165_tea_drink', 47, 144, 72, 112, 12, 6], ['r1165_tea_talk', 221, 144, 72, 112, 12, 8]],
     r718_town_soup: [['r1165_soup_back', 0, 0, 324, 260, 1, 0], ['r1165_soup_stir', 126, 143, 72, 112, 12, 9], ['r1165_soup_front', 0, 0, 324, 260, 1, 0], ['r1165_soup_ladle', 138, 187, 48, 20, 12, 9]] };
   for (const m of Object.values(D.maps)) for (const o of (m.baked && m.baked.objs) || []) { const L = STACK[o.img]; if (L) { o.stack = L; o.img = L[0][0]; delete o.frames; delete o.fps; } }
+  // 12-24 作者：「还有没有别的地图画得过于大了，都可以改」→ 刘府的床、椅、柜、酒桌比人大将近一倍：镜头拉远（人在屏幕上大小不变，屋子和家具整体缩小）
+  if (typeof MAP_ZOOM === 'object') for (const [k, z] of Object.entries({ r718_hall: .62, r718_master: .62, r718_heng: .62, r718_secret: .62, r718_front: .75, r718_rear: .75, r718_west: .75 })) { MAP_ZOOM[k] = z; if (z < .7) WIDE_OK[k] = 1; }
+  for (const o of (D.maps.r718_heng ? D.maps.r718_heng.baked.objs : [])) if (o.id === 'wine1') { const q = .84, cx = o.x + o.w / 2, b = o.y + o.h; o.w *= q; o.h *= q; o.x = cx - o.w / 2; o.y = b - o.h; }
   const F = () => (S.flags = S.flags || {});
   const st = (k, d = 0) => (F()['r718_' + k] ?? d);
   const TITLE = { r718_town: '伏牛镇', r718_edge: '伏牛镇 · 镇外', r718_west: '伏牛镇 · 镇西租院', r718_forest: '伏牛镇 · 镇外树林', r718_front: '刘府 · 前院', r718_hall: '刘府 · 正厅',
