@@ -5,10 +5,11 @@
 // 站着时很轻地呼吸；有人找他说话就转向对方。身高由外层 r1219height 统一量。关掉：网址加 ?r1277off
 (function () {
   if (window.R1277 || typeof drawActorT !== 'function' || new URLSearchParams(location.search).has('r1277off')) return;
-  const V = '?v=1', W = { herbalist: 'caiyao', granny_wang: 'wangpo', peddler_goods: 'huolang', forest_elder: 'shoulin', groundskeeper: 'zayi', villager_m: 'laohan', porter: 'tiaofu' }, IM = {};
+  const V = '?v=1', W = { herbalist: 'caiyao', granny_wang: 'wangpo', peddler_goods: 'huolang', forest_elder: 'shoulin', groundskeeper: 'zayi', villager_m: 'laohan', porter: 'tiaofu', fang: 'fang', han: 'han', xie: 'xie', tang: 'tang' }, IM = {};
   // 不换的：扫竹叶的杂役；villager_m 这个编号很多人挂着，但各有各的图，只有这四位真的共用那张老汉（R1093 重画）
   const KEEP = { test: (nm, k) => /扫竹叶/.test(nm) || k === 'villager_m' && !/^(老汉|陈老汉|冯木匠|罗石匠|挑夫)$/.test(nm) };
-  const pick = n => n.cx === 'villager_m' && n.name === '挑夫' ? 'porter' : n.cx;   // 玄天城的挑夫：原来和老汉同一张、手里没有担子 → 用挑菜担的那位（R1092）
+  const NM = { 方员外: 'fang', 韩员外: 'han', 谢老爷: 'xie', 唐镖头: 'tang' };   // 12-24 Codex R1151：玄天城四大户原来和杂货铺老板共用一个掌柜小人，各画各的
+  const pick = n => NM[n.name] || (n.cx === 'villager_m' && n.name === '挑夫' ? 'porter' : n.cx);   // 玄天城的挑夫：原来和老汉同一张、手里没有担子 → 用挑菜担的那位（R1092）
   // 守林老人原来借用扫地杂役的小人，和他自己的立绘对不上 → 用他自己的
   for (const m in TMAPS) for (const n of (TMAPS[m] && TMAPS[m].npcs) || []) if (n && n.name === '守林老人') n.cx = 'forest_elder';
   const get = k => { let o = IM[k]; if (!o) { o = IM[k] = { im: new Image(), ok: false }; o.im.onload = () => { o.ok = true; }; o.im.src = 'r1277ppl/walk_' + W[k] + '.webp' + V; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(o.im); } catch (e) {} } return o.ok ? o.im : null; };
@@ -17,7 +18,7 @@
   try { const pi = new Image(); pi.onload = () => { IMG.p_r1277_zayi = pi; }; pi.src = 'r1277ppl/p_zayi.webp' + V; for (const w of ['杂役', '扫地杂役']) SPEAKERS[w] = Object.assign({ color: '#ffe9b0' }, SPEAKERS[w] || {}, { p: 'p_r1277_zayi' }); } catch (e) {}
   const sweeping = a => a.home && !a.moving && !a.tx && !a.talking && !(typeof dialog !== 'undefined' && dialog && dialog.who === a.npc.name);
   drawActorT = (o => function (a, now) {
-    const n = a && a.npc, k = n && pick(n); if (!k || !W[k] || a.hidden || KEEP.test(n.name || '', n.cx)) return o.apply(this, arguments);
+    const n = a && a.npc, k = n && pick(n); if (!k || !W[k] || a.hidden || !NM[n.name] && KEEP.test(n.name || '', n.cx)) return o.apply(this, arguments);
     const im = get(k); if (!im) return o.apply(this, arguments);
     if (k === 'groundskeeper') { if (!SW.src) SW.src = 'r1277ppl/sweep_zayi.webp' + V;
       if (swOk && sweeping(a)) { const r = a._row ?? 0, f = Math.floor(now * 7.5 + (a.x * .013 % 1) * 8) % 8;
@@ -37,7 +38,7 @@
     ctx.drawImage(im, col * 160, row * 240, 160, 240, -80, -232, 160, 240); ctx.restore();
   })(drawActorT);
   // 进有他们的图先下图
-  const HAVE = {}; for (const m in TMAPS) for (const n of (TMAPS[m] && TMAPS[m].npcs) || []) if (n && W[n.cx] && !KEEP.test(n.name || '', n.cx)) (HAVE[m] = HAVE[m] || new Set()).add(pick(n));
+  const HAVE = {}; for (const m in TMAPS) for (const n of (TMAPS[m] && TMAPS[m].npcs) || []) if (n && (NM[n.name] || W[n.cx] && !KEEP.test(n.name || '', n.cx))) (HAVE[m] = HAVE[m] || new Set()).add(pick(n));
   if (typeof tileSetMap === 'function') tileSetMap = (o => function (name) { const r = o.apply(this, arguments); try { for (const k of HAVE[name] || []) get(k); } catch (e) {} return r; })(tileSetMap);
   window.R1277 = { W, HAVE, get };
 })();

@@ -286,7 +286,11 @@ def _png1(fp):
         im = Image.open(fp); im.load()
         if im.mode not in ('RGB', 'RGBA', 'L', 'LA', 'P'): return 0
         if im.mode == 'P': im = im.convert('RGBA')
-        b = io.BytesIO(); im.save(b, 'WEBP', lossless=True, quality=80, method=4, exact=True); d = b.getvalue()
+        # 12-24：站点只剩 16 MB 余量。这几处是地图的地块、山石、瀑布、铺子里的大图，改用高质量有损（94，透明边不压），肉眼分不出，省六十多 MB
+        if a > 150000 and any(k in fp.replace(os.sep, '/') for k in ('/r871/', '/r778/assets/', '/r634/curtain794/', '/r874/', '/r777/', '/r1219life/props/', '/r768hs/')):
+            b = io.BytesIO(); im.save(b, 'WEBP', quality=94, alpha_quality=100, method=4); d = b.getvalue()
+        else:
+            b = io.BytesIO(); im.save(b, 'WEBP', lossless=True, quality=80, method=4, exact=True); d = b.getvalue()
         if len(d) < a * 0.9:
             open(fp, 'wb').write(d); return a - len(d)
     except Exception as e:
@@ -300,7 +304,7 @@ def png_to_webp(root):
         with ProcessPoolExecutor() as ex: saved = sum(ex.map(_png1, fps, chunksize=4))
     except Exception as e:
         print('  [png→webp 并行失败，改单线程]', e); saved = sum(_png1(f) for f in fps)
-    print('  PNG 转无损 WebP：%d 个文件，省 %.0f MB' % (len(fps), saved / 1048576))
+    print('  PNG 转 WebP（地图大图 94 有损，其余无损）：%d 个文件，省 %.0f MB' % (len(fps), saved / 1048576))
 
 def main():
     if not os.path.isdir(SRC):

@@ -20,15 +20,15 @@
   const seq = (a, pos, from, to, t0, alphas) => { const [n, , , , , du] = AS[a]; const out = []; for (let i = 0; i < n; i++) { const p = Array.isArray(pos[0]) ? pos[Math.min(i, pos.length - 1)] : pos; out.push([i, du[i], p[0], p[1], alphas ? alphas[i] : 1]); } return { a, t0, seq: out, from, to }; };
   const dur = a => AS[a][5].reduce((s, v) => s + v, 0);
   function build(id) {
-    if (id === '01') { const shots = []; let t = 300; const tr = [];
+    if (id === '01') { const shots = []; const CY = window.R1288 && R1288.on.xt_wanbao_store ? 641 : 653; let t = 300; const tr = [];
       const A = t; tr.push(seq('01a', [[880, 974], [880, 952], [880, 930], [880, 908]], A, A + dur('01a'), A)); t += dur('01a');
       const Bt = t; tr.push(seq('01b', [[580, 670], [584, 670], [592, 670], [635, 670], [680, 670], [730, 670]], Bt, Bt + dur('01b'), Bt)); t += dur('01b');
       const Ct = t; tr.push(seq('01c', [670, 680], Ct, Ct + dur('01c'), Ct)); t += dur('01c');
       const Dt = t; tr.push(seq('01d', [930, 710], Dt, Dt + dur('01d') + 700, Dt)); t += dur('01d') + 700;
       // 剑匣：摸剑那四帧跟着开，调包时一直开着，对封条时已经合上
-      const du = AS['01b'][5]; const cs = [[0, Bt, 766, 653, 1]]; for (let i = 0; i < 6; i++) cs.push([Math.min(3, i), du[i], 766, 653, 1]); cs.push([3, dur('01c'), 766, 653, 1]); cs.push([0, 99999, 766, 653, 1]);
+      const du = AS['01b'][5]; const cs = [[0, Bt, 766, CY, 1]]; for (let i = 0; i < 6; i++) cs.push([Math.min(3, i), du[i], 766, CY, 1]); cs.push([3, dur('01c'), 766, CY, 1]); cs.push([0, 99999, 766, CY, 1]);
       tr.push({ a: '01f', t0: 0, seq: cs, from: 0, to: t });
-      shots.push({ sc: 'store', t0: 0, t1: t, tracks: tr, hide: ['xt_wanbao_store-clue-sword_case', 'xt_wanbao_store-clue-fake_sword'], front: { uid: 'xt_wanbao_store-inspection_table', cut: 655, below: 690 } });
+      shots.push({ sc: 'store', t0: 0, t1: t, tracks: tr, hide: ['xt_wanbao_store-clue-sword_case', 'xt_wanbao_store-clue-fake_sword'], front: { uid: 'xt_wanbao_store-inspection_table', get cut() { return window.R1288 && R1288.on.xt_wanbao_store ? 641 : 655; }, below: 690 } });
       const s2 = t, E = s2 + 300; const sw = { 'xt_wanbao_vip-clue-wall_sword_4': tt => tt < E + 660 ? 'empty' : null };
       shots.push({ sc: 'appraisal', t0: s2, t1: E + dur('01e') + 900, tracks: [seq('01e', [768, 370], s2, E + dur('01e') + 900, E)], swap: sw });
       return shots; }

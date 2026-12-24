@@ -1,6 +1,6 @@
 // ================= R1288 · 几间屋子重画接进游戏 =================
 // 作者 12-24：「确实这几个不是拼接法，接着去重画，然后拼接」；二楼走廊「干脆把楼梯移掉，你就加个传送阵法，表示可以去一楼或者二楼不就好了」；
-// 拍卖场「你要是能完美无缺的接得上也可以」。Codex R1098（玄元拍卖场、云来客栈二楼走廊）。
+// 拍卖场「你要是能完美无缺的接得上也可以」。Codex R1098（玄元拍卖场、云来客栈二楼走廊）、R1097（万宝楼大厅、后院库房）、R1099（旧染坊，白天夜里各一套）。
 // 每间一张地面（地毯、墙上挂的、人走不到后面的家具连同灯光都已贴好）+ 一张单件拼图（人能走到后面的：椅子、灯架、柜台……按脚底前后遮挡）。
 // 图进门才下，走远了放掉。挡路格照新图重排。原来的地图数据、旧图一张没动。关掉：网址加 ?r1288off
 (() => {
@@ -10,19 +10,24 @@
   // w/h 整张大小；p 单件：[拼图里 x, y, 宽, 高, 摆在 x, y, 脚底 y, 贴地]；x 另外几张小图；b 挡路格（8 像素一格，长度编码）；keep 原来地图上留着不动的东西（线索、凝霜剑）
   const ROOMS = {
     "xt_auction": {"w":1600,"h":1072,"keep":["ningshuang-lot"],"set":{"ningshuang-lot":{"sy":414.5,"x":727.5,"y":335}},"x":[],"p":[[901,0,46,79,945,337,414,0],[362,0,75,88,260,567,653,0],[362,0,75,88,335,567,653,0],[362,0,75,88,410,567,653,0],[439,0,75,88,485,567,653,0],[516,0,75,88,1040,567,653,0],[362,0,75,88,1115,567,653,0],[362,0,75,88,1190,567,653,0],[362,0,75,88,1265,567,653,0],[362,0,75,88,260,705,791,0],[362,0,75,88,335,705,791,0],[362,0,75,88,410,705,791,0],[593,0,75,88,485,705,791,0],[670,0,75,88,1040,705,791,0],[362,0,75,88,1115,705,791,0],[362,0,75,88,1190,705,791,0],[362,0,75,88,1265,705,791,0],[362,0,75,88,260,843,929,0],[362,0,75,88,335,843,929,0],[362,0,75,88,410,843,929,0],[747,0,75,88,485,843,929,0],[824,0,75,88,1040,843,929,0],[362,0,75,88,1115,843,929,0],[362,0,75,88,1190,843,929,0],[362,0,75,88,1265,843,929,0],[0,0,38,168,606,521,687,0],[0,0,38,168,956,521,687,0],[0,0,38,168,606,805,971,0],[0,0,38,168,956,805,971,0],[40,0,320,122,1170,921,1041,0]],"b":"0.6in.12.u.12.2l.13.u.13.2k.13.u.13.2j.14.u.14.2h.15.u.15.2g.15.u.2.8.w.2e.16.u.2.8.w.2d.17.u.2.8.x.2c.17.u.2.8.y.2a.18.u.2.8.y.29.3c.27.3e.3a.16.4e.16.4e.16.4e.16.4e.16.4e.16.4e.16.4e.16.4e.16.4e.16.2s.b.1b.16.1b.c.15.b.1b.16.1b.c.y.4s.r.4u.p.4w.o.4x.m.4y.l.50.j.52.h.54.g.54.f.56.d.58.b.r.13.1m.13.r.a.r.13.1m.13.s.8.s.13.1m.13.s.7.t.13.1m.13.t.6.t.13.1m.13.t.6.5e.6.20.6.12.6.20.6.20.6.12.6.20.6.20.6.12.6.20.6.20.6.12.6.20.6.5e.6.5e.6.5e.6.5e.6.5e.6.5e.6.5e.6.t.13.1m.13.t.6.t.13.1m.13.t.6.t.13.1m.13.t.6.t.13.1m.13.t.6.t.13.1m.13.t.6.5e.6.5e.6.5e.6.5e.6.5e.6.5e.6.5e.6.5e.6.5e.6.5e.6.5e.6.5e.6.t.13.1m.13.t.6.t.13.1m.13.t.6.t.13.1m.13.t.6.t.13.1m.13.t.6.t.13.1m.13.t.6.5e.6.5e.6.20.6.12.6.20.6.20.6.12.6.20.6.20.6.12.6.20.6.20.6.12.6.l.15.a.6.3z.15.a.6.3z.15.a.6.3z.15.a.6.3z.15.a.6.3z.15.a.6.3z.15.a.6.3z.15.a.6.3z.15.a.6.3z.15.a.gr"},
-    "xt_inn_corr": {"w":1792,"h":1024,"keep":["clue_broken_latch","clue_wet_footprints"],"set":{"clue_wet_footprints":{"img":"r1288_xt_inn_corr_wet.webp"}},"x":["wet.webp","blood.webp"],"p":[],"b":"0.70h.8.60.8.60.8.60.8.60.8.60.8.2j.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.6kk"}
+    "xt_inn_corr": {"w":1792,"h":1024,"keep":["clue_broken_latch","clue_wet_footprints"],"set":{"clue_wet_footprints":{"img":"r1288_xt_inn_corr_wet.webp"}},"x":["wet.webp","blood.webp"],"p":[],"b":"0.70h.8.60.8.60.8.60.8.60.8.60.8.2j.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.6kk"},
+    "xt_wanbao": {"w":1792,"h":1152,"keep":[],"set":{},"x":[],"p":[[771,0,115,176,483,292,453,0],[394,326,264,206,782,308,487,0],[0,326,392,210,344,369,552,0],[501,0,268,213,1094,442,628,0],[0,0,306,324,1444,432,729,0],[660,326,139,175,160,695,853,0],[801,326,139,175,433,695,853,0],[308,0,191,223,271,657,859,0],[888,0,86,98,329,812,897,0]],"b":"0.7n0.2y.11.2.8.n.1c.2y.11.2.8.n.1c.2y.11.2.8.n.8.8.w.2y.11.x.8.8.w.2y.11.x.8.8.w.2y.11.x.8.8.w.2y.11.x.8.8.w.2y.11.x.8.8.w.4w.8.8.w.j.a.43.8.8.w.j.a.t.p.2l.8.8.w.j.a.t.p.2l.8.8.w.j.a.t.p.2l.8.8.w.1m.p.2l.8.8.w.1m.p.2l.8.8.w.1m.p.2l.8.8.w.1m.p.2l.8.8.w.4w.8.8.w.3.15.3o.8.8.w.3.15.3o.8.8.w.3.15.3o.8.8.w.3.15.3o.8.17.15.3o.8.17.15.3o.8.17.15.3o.8.17.15.3o.8.60.8.60.8.3t.p.1i.8.3t.p.1i.8.3t.p.1i.8.3t.p.1i.8.3t.p.1i.8.3t.p.1i.8.3t.p.1i.8.60.8.60.8.60.8.60.8.60.8.60.8.50.v.5.8.50.v.5.8.50.v.5.8.50.v.5.8.50.v.5.8.50.v.5.8.50.v.5.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.y.g.4m.8.j.c.3.g.3.c.47.8.j.c.3.g.3.c.47.8.j.c.3.g.3.c.47.8.j.c.3.g.3.c.47.8.j.c.3.g.3.c.47.8.j.c.3.g.3.c.47.8.y.g.4m.8.60.8.13.7.4q.8.13.7.4q.8.13.7.4q.8.13.7.4q.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.8.60.2q.10.58.10.58.10.58.10.58.10.58.10.2m"},
+    "xt_wanbao_store": {"w":1536,"h":1024,"keep":["clue_sword_case","clue_fake_sword","r315_ledger","r324_die"],"set":{"clue_sword_case":{"y":533,"sy":750},"clue_fake_sword":{"y":587,"sy":751}},"x":[],"p":[[189,388,117,77,1082,455,517,0],[902,0,107,146,141,419,550,0],[0,388,108,87,354,485,557,0],[854,240,120,88,240,493,565,0],[110,388,77,84,125,495,567,0],[668,240,99,102,726,492,580,0],[550,240,116,119,1337,521,631,0],[429,240,119,122,140,634,747,0],[296,240,51,127,462,631,748,0],[349,240,78,125,397,636,749,0],[0,0,589,238,474,538,749,0],[591,0,159,159,1316,609,749,0],[752,0,148,151,1237,695,828,0],[0,240,139,146,95,725,854,0],[0,240,139,146,204,725,854,0],[769,240,83,102,1283,844,933,0],[141,240,153,131,1072,829,942,0],[308,388,63,74,1221,887,950,0]],"b":"0.7es.9.1v.15.1n.8.8.9.1v.15.1n.8.8.9.1v.15.1n.8.8.9.1v.15.1n.8.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.3p.b.14.8.3p.b.14.8.f.b.2z.b.14.8.f.b.2z.b.14.8.f.b.g.a.3o.8.d.d.2.b.3.a.3o.8.d.d.2.b.3.a.3o.8.d.d.2.b.3.a.11.8.2f.8.d.d.2.b.3.a.11.8.2f.8.d.7.8.b.1e.8.2f.8.2h.8.2f.8.2h.8.2f.8.4k.d.7.8.4k.d.7.8.4k.d.7.8.4k.d.7.8.4k.d.7.8.4k.d.7.8.54.8.54.8.54.8.54.8.54.8.1n.1u.1n.8.1n.1u.1n.8.1n.1u.1n.8.1n.1u.1n.8.f.c.w.1u.12.f.6.8.f.c.k.7.5.1u.12.f.6.8.f.c.k.7.1.1y.12.f.6.8.f.c.k.7.1.1y.12.f.6.8.f.c.k.7.1.1y.12.f.6.8.f.c.k.7.1.1y.12.f.6.8.54.8.54.8.54.8.54.8.49.e.h.8.49.e.h.8.49.e.h.8.a.d.1.d.38.e.h.8.a.d.1.d.38.e.h.8.a.d.1.d.38.e.h.8.a.d.1.d.43.8.a.d.1.d.43.8.a.d.1.d.43.8.54.8.54.8.54.8.54.8.54.8.3p.e.11.8.3p.e.b.7.j.8.3p.e.b.7.j.8.3p.e.b.7.j.8.3p.e.3.5.3.7.j.8.3p.e.3.5.t.8.46.5.t.8.54.8.54.8.54.8.54.8.54.2d.u.4i.u.4i.u.4i.u.29","u":{"10":"xt_wanbao_store-inspection_table"}},
+    "xt_dyeyard": {"w":1536,"h":1152,"keep":[],"set":{},"x":["cellar.webp"],"p":[[0,336,547,308,408,220,451,0],[534,0,248,208,244,490,668,0],[0,0,532,334,816,442,699,0],[784,0,183,196,1353,547,713,0],[251,646,245,185,148,581,736,0],[0,646,249,185,337,596,751,0],[549,336,250,191,1286,628,789,0],[801,336,116,170,533,982,1128,0],[498,646,116,170,859,982,1128,0]],"b":"0.6is.4b.k.9.8.4b.k.9.8.4b.k.9.8.4b.k.9.8.4b.k.9.8.4b.k.9.8.4b.k.9.8.4b.k.9.8.4b.k.9.8.1e.4.12.4.1n.k.9.8.1e.4.12.4.1n.k.9.8.1e.4.12.4.1n.k.9.8.1e.4.12.4.1n.k.9.8.4b.k.9.8.4b.k.9.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.u.i.3s.8.u.i.3s.8.u.i.3s.8.u.i.3s.8.u.i.3s.8.u.i.3d.n.u.i.3d.n.2t.4.10.5.n.n.h.j.1t.4.10.5.n.n.h.j.1t.4.10.5.n.n.h.j.5.j.15.4.10.5.n.n.h.j.5.j.31.n.h.j.5.j.3g.8.h.j.5.j.3g.8.h.j.5.j.3g.8.15.j.2r.k.5.8.15.j.2r.k.5.8.4f.k.5.8.4f.k.5.8.4f.k.5.8.4f.k.5.8.4f.k.5.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.54.8.1t.6.z.6.20.8.1t.6.z.6.20.27.y.4e.y.4e.y.4e.y.4e.y.4e.y.2b","n":1}
   };
   const on = {}, st = {};
   const unrle = (s, n) => { const o = new Array(n); let i = 0, v = 0; for (const t of s.split('.')) { const k = parseInt(t, 36) || 0; o.fill(v ? '1' : '0', i, i + k); i += k; v ^= 1; } return o.join(''); };
   const F = () => S.flags || {};
+  // 旧染坊有白天、夜里两套：「三十个名字」最后那一晚一定是夜里，别的时候跟着时辰走。进门时定下，出门前不变（免得戏一演完天突然亮了）
+  const nightOf = m => { try { if (m === 'xt_dyeyard' && ((F().sq || {}).xt_thirty || {}).s === 1) return true; return TOD() === 'night'; } catch (e) { return false; } };
 
   // ---------- 图：进门才下；回忆小戏在别处借这间屋子当背景时也会先下好 ----------
   const pic = (s, file, done) => { const im = new Image(); s.raw.push(im); im.onload = () => { if (s.off) return; done(im); if (!--s.left) s.wait.splice(0).forEach(f => f()); };
     im.src = DIR + file + V; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} };   // 眼下就要用，不跟开局预载的那几千张排队；下载断了由 img_guard 自己重试
   function want(m) {
-    if (st[m]) return st[m]; const R = ROOMS[m], s = st[m] = { raw: [], pic: {}, left: 1 + (R.p.length ? 1 : 0) + (R.x || []).length, wait: [], off: false };
-    pic(s, m + '/ground.webp', im => { s.pic.g = im; }); for (const f of R.x || []) pic(s, m + '/' + f, im => { s.pic[f] = im; });
-    if (R.p.length) pic(s, m + '/props.webp', im => { R.p.forEach(([sx, sy, w, h], i) => { s.pic[i] = window.R846Memory && R846Memory.region ? R846Memory.region(im, sx, sy, w, h) : (() => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, sx, sy, w, h, 0, 0, w, h); return c; })(); }); });
+    if (st[m]) return st[m]; const R = ROOMS[m], n = R.n && nightOf(m) ? '_n' : '', s = st[m] = { raw: [], pic: {}, n, left: 1 + (R.p.length ? 1 : 0) + (R.x || []).length, wait: [], off: false };
+    pic(s, m + '/ground' + n + '.webp', im => { s.pic.g = im; }); for (const f of R.x || []) pic(s, m + '/' + f, im => { s.pic[f] = im; });
+    if (R.p.length) pic(s, m + '/props' + n + '.webp', im => { R.p.forEach(([sx, sy, w, h], i) => { s.pic[i] = window.R846Memory && R846Memory.region ? R846Memory.region(im, sx, sy, w, h) : (() => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, sx, sy, w, h, 0, 0, w, h); return c; })(); }); });
     return s;
   }
   const ready = m => new Promise(r => { if (!on[m]) return r(); const s = want(m); if (!s.left) return r(); s.wait.push(r); setTimeout(r, 6000); });
@@ -36,14 +41,14 @@
     const M = TMAPS[m], old = M && M.baked, R = ROOMS[m]; if (!old || old.cs !== 8 || old.w !== R.w || old.h !== R.h) { console.warn('R1288 尺寸不符，不换', m); continue; }
     for (const f of R.x || []) lazy(m, f);
     const objs = (old.objs || []).filter(o => R.keep.includes(o.id)).map(o => Object.assign({}, o, R.set && R.set[o.id]));
-    R.p.forEach(([, , w, h, x, y, foot, flat], i) => objs.push({ id: 'r1288_' + i, uid: 'r1288_' + m + '_' + i, img: lazy(m, i), x, y, w, h, sy: flat ? foot - 9000 : foot, ax: x + w / 2, ay: foot, flat: !!flat, flip: false, noBlock: true, noPre: true }));
+    R.p.forEach(([, , w, h, x, y, foot, flat], i) => objs.push({ id: 'r1288_' + i, uid: (R.u && R.u[i]) || 'r1288_' + m + '_' + i, img: lazy(m, i), x, y, w, h, sy: flat ? foot - 9000 : foot, ax: x + w / 2, ay: foot, flat: !!flat, flip: false, noBlock: true, noPre: true }));
     M.baked = Object.assign({}, old, { ground: lazy(m, 'g'), objs, blocked: unrle(R.b, old.cols * old.rows) });
     if (window.R283 && R283.done) R283.done[m] = M.baked.blocked;   // 挡路格已按新图排好，不再套旧格子
     on[m] = 1;
   }
   let prev = null;
   tileSetMap = (o => function (m) {
-    if (on[m]) want(m); const cur = world.mapName, res = o.apply(this, arguments);
+    if (on[m]) { if (st[m] && ROOMS[m].n && st[m].n !== (nightOf(m) ? '_n' : '')) free(m); want(m); } const cur = world.mapName, res = o.apply(this, arguments);
     if (cur !== m) { for (const k of Object.keys(st)) if (k !== m && k !== cur && k !== prev) free(k); prev = cur; }   // 只留眼前这间和刚出来那间
     return res; })(tileSetMap);
 
@@ -86,9 +91,21 @@
     // 夜场的灯光层：旧的那张灯位对不上新图。先等它下好再收载入画面，免得进门是亮的、过几秒才变夜里
     const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
     if (d && d.set) Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, enumerable: d.enumerable, get: d.get, set(v) {
-      if (v !== 'cx2/l_xt_auction_night.webp') return d.set.call(this, v); d.set.call(this, DIR + m + '/night.webp' + V); try { IMG_GUARD.bump(this); } catch (e) {} } });
-    let t0 = 0; const xr = window.MAP_EXTRA_READY; window.MAP_EXTRA_READY = n => { let a = 1; try { a = xr ? xr(n) : 1; } catch (e) {} if (a == null) a = 1; if (n !== m) return a;
+      const q = /^cx2\/l_(xt_auction|xt_wanbao)_night\.webp$/.exec(v); if (!q || !on[q[1]]) return d.set.call(this, v); d.set.call(this, DIR + q[1] + '/night.webp' + V); try { IMG_GUARD.bump(this); } catch (e) {} } });
+    let t0 = 0; const xr = window.MAP_EXTRA_READY; window.MAP_EXTRA_READY = n => { let a = 1; try { a = xr ? xr(n) : 1; } catch (e) {} if (a == null) a = 1; if (n !== m && !(n === 'xt_wanbao' && on[n])) return a;
       try { if (window.TOD && TOD() === 'night' && window.TOD_OVL && !TOD_OVL()) { t0 = t0 || performance.now(); if (performance.now() - t0 < 6000) return Math.min(a, .8); } else t0 = 0; } catch (e) {} return a; };
   }
+  // ---------- 万宝楼大厅（R1097）：上二楼的传送阵摆在楼梯跟前，画出来的台阶不踩 ----------
+  if (on.xt_wanbao) { for (const e of TMAPS.xt_wanbao.exits || []) if (e.to === 'xt_wanbao_vip') Object.assign(e, { x: 20, y: 66, w: 16, h: 5 });
+    for (const e of (TMAPS.xt_wanbao_vip && TMAPS.xt_wanbao_vip.exits) || []) if (e.to === 'xt_wanbao') Object.assign(e, { at: P(228, 644), face: 'down' }); }
+  // ---------- 旧染坊（R1099）：地窖盖板关着 / 掀开，跟着案子走；打起来的背景也用新院子的夜景 ----------
+  if (on.xt_dyeyard) { const m = 'xt_dyeyard', k = key(m, 'cellar'), done = () => ((F().sq || {}).xt_thirty || {}).s === 3;
+    Object.defineProperty(IMG, k, { configurable: true, enumerable: false, set() {}, get() { const s = st[m] || (near(m) ? want(m) : null), im = s && s.pic['cellar.webp']; if (!im) return undefined;
+      if (!s.cc) s.cc = [0, 1, 2, 3].map(i => { const c = document.createElement('canvas'); c.width = 173; c.height = 184; c.getContext('2d').drawImage(im, i * 173, 0, 173, 184, 0, 0, 173, 184); return c; }); return s.cc[(s.n ? 2 : 0) + (done() ? 1 : 0)]; } });
+    TMAPS[m].baked.objs.push({ id: 'r1288_cellar', uid: 'r1288_cellar', img: k, x: 1264, y: 299, w: 173, h: 184, sy: 466 - 9000, ax: 1350, ay: 466, flat: true, flip: false, noBlock: true, noPre: true });
+    const TAP = { '地窖的木盖板': [1272, 348, 1430, 516], '废弃的作坊门': [135, 95, 300, 398], '晾着的蓝布': [488, 236, 750, 400] };   // 点画面上的门、布、盖板本身就算点到
+    for (const n of TMAPS[m].npcs || []) if (TAP[n.name]) n.tapRect = TAP[n.name];
+    let bg = null; Object.defineProperty(IMG, 'bg_r219_dye', { configurable: true, enumerable: true, set() {}, get() { if (!bg) { bg = new Image(); bg.src = DIR + m + '/bg.webp' + V; } return bg; } }); }
+
   window.R1288 = { on, st, want, ready, free, ROOMS };
 })();
