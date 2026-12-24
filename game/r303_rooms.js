@@ -37,7 +37,11 @@
   // ---------------- 黑市地窖 ----------------
   const CE = TMAPS.ml_cellar;
   if (CE && CE.baked) {
+    // 12-25：石头台阶去掉（作者：屋里的石台阶看着很违和，出口一律用传送阵）→ 地上只留蓝光传送阵；台阶原来占着的那块地放开能走；出口就叫「花婆家」
+    D.cellar.objs = D.cellar.objs.filter(o => !/cellar_stairs/.test(o.img || ''));
     const R = mk('cellar', CE); CE.start = P(600, 605);
+    { const B = CE.baked, a = B.blocked.split(''); for (let r = 74; r < 87; r++) for (let c = 36; c < 77; c++) a[r * B.cols + c] = '0'; B.blocked = a.join(''); }
+    for (const e of CE.exits || []) if (e.to === 'ml_huapo') e.label = '花婆家';
     try { const no = document.createElement('canvas'); no.width = no.height = 2; IMG.r303_none = no; } catch (e) {}   // fix1222c：鱼七那一幕之前草席用的占位图从来没有过，载入判断一直差一张，地窖会卡在载入画面 → 给一张透明小图
     for (const o of CE.baked.objs) if (o.story) { const k = o.img; try { Object.defineProperty(o, 'img', { configurable: true, enumerable: true, get: () => F().ml_yuqi ? k : 'r303_none', set: () => {} }); } catch (e) {} }
     for (const n of CE.npcs || []) if (n.name === '晃动的人影') { const [c, r] = P(480, 470); n.c = c; n.r = r; }

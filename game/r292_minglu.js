@@ -101,7 +101,7 @@
   const dMo = at(YA, .14, .62), dJa = at(YA, .86, .62), dAr = at(YA, .8, .42);
   door(YA, dMo, 'ml_morgue', '停尸房'); door(YA, dJa, 'ml_jail', '牢房'); door(YA, dAr, 'ml_archive', '文书房', () => N() >= 14 || st().s === 3, '文书房的门锁着：「卷宗重地，闲人免进。」');
   backTo(MO, 'ml_yamen', dMo, '出门 · 巡城司大堂'); backTo(JA, 'ml_yamen', dJa, '出门 · 巡城司大堂'); backTo(AR, 'ml_yamen', dAr, '出门 · 巡城司大堂');
-  backTo(AN, 'ml_archive', at(AR, .2, .35), '上石阶 · 文书房');
+  backTo(AN, 'ml_archive', at(AR, .2, .35), '文书房');
   backTo(CE, 'xt_city', alDoor, '上石阶 · 玄天城');
 
   // ---------------- 演出小工具 ----------------

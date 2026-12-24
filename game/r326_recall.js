@@ -18,6 +18,10 @@
     hall: { map: 'qy_inn', view: [288, 200, 1440, 810] }, corridor: { map: 'xt_inn_corr', view: [0, 150, 1280, 720] }, hill: { map: 'qy_shelter', view: [640, 20, 960, 540] } };
   // 一条轨：从 t0 起按 seq 逐帧（[帧号, 毫秒, x, y, 透明度]）；from~to 之间可见（t0 前停在第一帧，播完停在最后一帧）
   const seq = (a, pos, from, to, t0, alphas) => { const [n, , , , , du] = AS[a]; const out = []; for (let i = 0; i < n; i++) { const p = Array.isArray(pos[0]) ? pos[Math.min(i, pos.length - 1)] : pos; out.push([i, du[i], p[0], p[1], alphas ? alphas[i] : 1]); } return { a, t0, seq: out, from, to }; };
+  // 12-25 雅间换了新图：剑墙往右一百来像素，长案离墙近了，戏里的人跟着挪
+  const VN = () => !!(window.R1288 && R1288.on.xt_wanbao_vip);
+  const shiftVip = L => { if (VN()) for (const s of L) if (s.sc === 'appraisal') for (const k of s.tracks) for (const f of k.seq) { f[2] += 129; f[3] = Math.round(345 + (f[3] - 370) * .8); } return L; };
+  if (VN()) SC.appraisal.view = [92, 0, 1536, 864];
   const dur = a => AS[a][5].reduce((s, v) => s + v, 0);
   function build(id) {
     if (id === '01') { const shots = []; const CY = window.R1288 && R1288.on.xt_wanbao_store ? 641 : 653; let t = 300; const tr = [];
@@ -39,8 +43,8 @@
     if (id === '07') { const F = hatchFoot(), A = 300, Bt = A + dur('07a'), Ct = Bt + dur('07b'), end = Ct + dur('07c') + 700;
       const tr = [seq('07a', F, 0, Bt, A), seq('07b', F, Bt, Ct, Bt), seq('07c', F, Ct, end, Ct)];
       return [{ sc: 'hall', t0: 0, t1: end, tracks: tr, hide: ['r324_pick'], empty: /^r279_t/, swap: { 'r324_hatch': tt => tt >= A + 440 ? 'ajar' : 'closed' } }]; }
-    if (id === '13') { const tr = []; const y = 380, x0 = 760; let t = 300, i = 0, x = x0; const walk = [];
-      for (; x > 296; i++, x -= 18) { walk.push([i % 6, 180, x, y, 1]); if (i % 2 === 1) tr.push({ a: '13c', t0: t, seq: AS['13c'][5].map((d, k) => [k, d || 99999, x + 18, y + 2, 1]), from: t, to: 1e9 }); t += 180; }
+    if (id === '13') { const tr = []; const Y = x => window.R1288 && R1288.on.xt_inn_corr ? (x > 460 ? 528 : Math.round(380 + (x - 296) / 164 * 148)) : 380, x0 = 760;   /* 12-25：沿长毯走，血点落在毯子上，到门前再拐进去 */ let t = 300, i = 0, x = x0; const walk = [];
+      for (; x > 296; i++, x -= 18) { const y = Y(x); walk.push([i % 6, 180, x, y, 1]); if (i % 2 === 1) tr.push({ a: '13c', t0: t, seq: AS['13c'][5].map((d, k) => [k, d || 99999, x + 13 + i * 37 % 11, y - 2 + i * 53 % 9, 1]), from: t, to: 1e9 }); t += 180; }
       tr.push({ a: '13a', t0: 300, seq: walk, from: 300, to: t });
       const Bt = t; tr.push(seq('13b', [[280, 370], [275, 350], [270, 335], [270, 335]], Bt, Bt + dur('13b'), Bt, [1, 1, .55, .25]));
       const end = Bt + dur('13b') + 800; for (const k of tr) if (k.to === 1e9) k.to = end;
@@ -62,7 +66,7 @@
     const [vx, vy, vw, vh] = S0.view, s = Math.min(W / vw, H / vh), ox = (W - vw * s) / 2 - vx * s, oy = (H - vh * s) / 2 - vy * s, kz = charK(S0.map);
     ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
     ctx.beginPath(); ctx.rect((W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s); ctx.clip();
-    ctx.setTransform(SCALE * s, 0, 0, SCALE * s, SCALE * ox, SCALE * oy);
+    ctx.translate(ox, oy); ctx.scale(s, s);   /* 12-25：跟着当前画面的倍数走，手机上不再缩在左上角 */
     const g = IMG[B.ground]; if (g) ctx.drawImage(g, 0, 0, B.w, B.h);
     const items = []; const FR = sh.front && (() => { const o = (B.objs || []).find(x => (x.uid || x.id) === sh.front.uid); return o ? Object.assign({ o }, sh.front) : null; })();
     for (const o of B.objs || []) { if (sh.hide && sh.hide.includes(o.uid || o.id)) continue; items.push({ y: o.flat ? -1e9 + o.sy : o.sy, o }); }
@@ -70,17 +74,17 @@
     items.sort((p, q) => p.y - q.y);
     for (const it of items) {
       if (it.o) { const o = it.o; let im = IMG[o.img]; const sw = sh.swap && sh.swap[o.uid || o.id] && sh.swap[o.uid || o.id](t);
-        if (sw === 'empty') im = exImg('vip_empty', 'r219/c_xt_wanbao_vip_wall_sword_4_empty.webp'); else if (sw === 'ajar') im = IMG.r324_hatch_ajar || im; else if (sw === 'closed') im = IMG.r324_hatch_closed || im;
+        if (sw === 'empty') im = exImg('vip_empty', VN() ? 'r1288room/xt_wanbao_vip/empty.webp?v=1' : 'r219/c_xt_wanbao_vip_wall_sword_4_empty.webp'); else if (sw === 'ajar') im = IMG.r324_hatch_ajar || im; else if (sw === 'closed') im = IMG.r324_hatch_closed || im;
         if (sh.empty && sh.empty.test(o.uid || o.id)) { const ti = IMG.r269_table_set_196x140; if (ti) ctx.drawImage(ti, o.x + 11, o.y + 42, 150, 107); continue; }   // 夜里没有客人：换成空桌
         if (!im || !(im.width || im.naturalWidth)) continue; ctx.save(); if (o.flip) { ctx.translate(o.x + o.w / 2, 0); ctx.scale(-1, 1); ctx.translate(-(o.x + o.w / 2), 0); } ctx.drawImage(im, o.x, o.y, o.w, o.h); ctx.restore(); continue; }
       const { k, f } = it, [n, fw, fh, ax, ay] = AS[k.a], im = sheet(k.a); if (!(im.complete && im.naturalWidth)) continue;
-      const z = PROP[k.a] ? 1 : kz; ctx.save(); ctx.globalAlpha = f[4]; ctx.translate(f[2], f[3]); ctx.scale(z, z); ctx.drawImage(im, f[0] * fw, 0, fw, fh, -ax, -ay, fw, fh); ctx.restore();
+      const z = k.a === '13c' ? 1.6 : PROP[k.a] ? 1 : kz; ctx.save(); ctx.globalAlpha = f[4]; ctx.translate(f[2], f[3]); ctx.scale(z, z); ctx.drawImage(im, f[0] * fw, 0, fw, fh, -ax, -ay, fw, fh); ctx.restore();
       // 站在长案后面：长案前沿那一条压住腿脚（只压这个人身上那一块）
       if (FR && !PROP[k.a] && f[3] < FR.below && f[2] > FR.o.x && f[2] < FR.o.x + FR.o.w) { const ti = IMG[FR.o.img]; if (ti) { const x0 = f[2] - ax * z, w = fw * z, y0 = FR.cut, h = f[3] + 4 - FR.cut; if (h > 0) { ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip(); ctx.drawImage(ti, FR.o.x, FR.o.y, FR.o.w, FR.o.h); ctx.restore(); } } } }
-    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0); ctx.restore();
+    ctx.restore();
     // 夜色：整张图压暗偏蓝 + 四角暗下去
-    ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#6f84bf'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = 'rgba(6,10,28,.22)'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.globalCompositeOperation = 'multiply'; const nt = /_n\.webp/.test((g && g.src) || ''); ctx.fillStyle = nt ? '#c6d0ee' : '#6f84bf'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';   /* 底图本来就是夜里那张：少压一层 */
+    ctx.fillStyle = nt ? 'rgba(6,10,28,.05)' : 'rgba(6,10,28,.22)'; ctx.fillRect(0, 0, W, H);
     const gr = ctx.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .95); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,8,.62)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   const layer = { draw() { if (!cur) return; const t = performance.now() - cur.t0, shots = cur.shots, end = shots[shots.length - 1].t1;
     let sh = shots[0]; for (const x of shots) if (t >= x.t0) sh = x;
@@ -94,8 +98,8 @@
   for (const k of Object.keys(AS)) sheet(k);
   // 几张屋子的底图先解码一遍（第一次切过去不黑屏）
   setTimeout(() => { for (const k of Object.keys(SC)) { try { const g = IMG[TMAPS[SC[k].map].baked.ground]; if (g && g.decode) g.decode().catch(() => {}); } catch (e) {} } }, 6000);
-  exImg('vip_empty', 'r219/c_xt_wanbao_vip_wall_sword_4_empty.webp');
-  function play(id, title) { return new Promise(res => { const shots = build(id); if (!shots.length) return res();
+  exImg('vip_empty', VN() ? 'r1288room/xt_wanbao_vip/empty.webp?v=1' : 'r219/c_xt_wanbao_vip_wall_sword_4_empty.webp');
+  function play(id, title) { return new Promise(res => { const shots = shiftVip(build(id)); if (!shots.length) return res();
     cur = { id, title, shots, t0: performance.now() }; const total = shots[shots.length - 1].t1; let done = false;
     try { playSnd('sfx_star', .35); } catch (e) {}
     const end = () => { if (done) return; done = true; cur = null; res(); };
@@ -104,10 +108,10 @@
   if (typeof drawDialog === 'function') drawDialog = (o => function () { if (cur) { try { layer.draw(); } catch (e) {} return; } return o.apply(this, arguments); })(drawDialog);
   if (typeof drawMapHud === 'function') drawMapHud = (o => function () { if (cur) return; return o.apply(this, arguments); })(drawMapHud);
   const ON = [
-    [/^是老夫订的。钥匙是老夫借的。剑，是老夫初七夜里亲手换的。/, '01', '回忆 · 初七夜里'],
-    [/^散场的时候，有位贵客派来的管事上了二楼雅间/, '03', '鉴宝会散场以后'],
+    [/^是老夫订的。钥匙是老夫借的。剑，是老夫初七夜里亲手换的。|^假剑是老夫订的，钥匙是老夫借的/, '01', '回忆 · 初七夜里'],
+    [/^散场的时候，有位贵客派来的管事上了二楼雅间|^散场时，一位贵客派来的管事上了二楼雅间/, '03', '鉴宝会散场以后'],
     [/^今天是我爹的忌日。那三坛酒，是他这辈子最得意的手艺/, '07', '回忆 · 昨夜的地窖'],
-    [/^凶手没进过那间屋子。门闩上的血指印在里面/, '13', '回忆 · 那一夜'],
+    [/^凶手没进过那间屋子。门闩上的血指印在里面|^凶手根本没进过那间屋子。门闩朝里的那面印着血指印/, '13', '回忆 · 那一夜'],
     [/倒在我爹坟前了|^我只倒了一坛在他坟前/, '08', '回忆 · 山里的坟'],
   ];
   say = (orig => async function (who, text) { const t = String(text || '');

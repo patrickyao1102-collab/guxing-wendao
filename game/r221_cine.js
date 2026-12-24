@@ -58,7 +58,7 @@
     [/^他没有偷。/, truth],
     [/剑出鞘三寸。满室生寒/, async () => { const p = hero(); snd('sfx_sword_ring', .7); const t = objOf('xt_wanbao_vip', 'appraisal_table');
       const ice = t ? fx('tea_ice', { x: t.x + t.w / 2 - 40, y: t.y + 70, sc: .5, fps: 5 }) : null; await once('frost_sword', { x: p.x + 46, y: p.y - 30, sc: .7, fps: 5 }, 600); if (ice) setTimeout(() => rm(ice), 6000); }],
-    [/执事撞碎了窗棂/, async () => { const B = TMAPS.xt_wanbao_vip && TMAPS.xt_wanbao_vip.baked; const wx = B ? 1410 : hero().x + 300, wy = 300; S.shake = 12; snd('sfx_boom', .6);
+    [/执事撞碎了窗棂/, async () => { const B = TMAPS.xt_wanbao_vip && TMAPS.xt_wanbao_vip.baked; const nv = !!(window.R1288 && R1288.on.xt_wanbao_vip), wx = nv ? 1218 : B ? 1410 : hero().x + 300, wy = nv ? 236 : 300;   /* 12-25 新图：右边那扇窗 */ S.shake = 12; snd('sfx_boom', .6);
       const w = fx('window_break', { x: wx, y: wy, sc: .7 }); await once('steward_escape', { x: wx - 60, y: wy + 110, sc: .5 }, 100); rm(w);
       const inv = fx('invite_fall', { x: wx - 150, y: wy + 330, sc: .5 }); setTimeout(() => rm(inv), 9000); await sleep(dur('invite_fall')); }],
     // 三十个名字 · 旧染坊

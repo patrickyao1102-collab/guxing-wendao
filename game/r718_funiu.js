@@ -10,6 +10,7 @@
   'use strict';
   const D = window.R718_DATA; if (!D || typeof TMAPS === 'undefined') return;
   const DIR = 'r718_funiu/', TILE = 1024;
+  const LIT = { r718_edge: '?v=2', r718_west: '?v=2', r718_forest: '?v=2' };   // 12-25 镇外、镇西租院、镇外树林：地面亮一档，换了同名新图
   // 12-24 Codex R1160：八种房子（二层楼、窄楼、木匠铺、菜铺、布铺、陶瓷铺、月洞门院子、门楼）按民居、刘记药铺那套重画——原来黑粗描边、发橘、放大了发糊，还被拉扁拉长。
   // 新图按自己的宽高比摆，底边中点不动，宽窄和原来差不多；挡路格没动
   const NEWH = { r718_town_tower: .85, r718_town_narrow: .8, r718_town_carpenter: 1.08, r718_town_veg: 1.2, r718_town_cloth: 1.2, r718_town_pots: 1.02, r718_town_compound: 1.6, r718_town_gatehouse: 1.5 };
@@ -47,7 +48,7 @@
     LIVE.set(key, p); return p;
   }
   const pvKey = id => 'r718g_' + id;
-  function loadPreview(id) { return loadImg(pvKey(id), DIR + D.maps[id].ground.pv).then(im => { if (im) { im.__r718 = id; } return im; }); }
+  function loadPreview(id) { return loadImg(pvKey(id), DIR + D.maps[id].ground.pv + (LIT[id] || '')).then(im => { if (im) { im.__r718 = id; } return im; }); }
   function prep(id, x, y) {
     const ps = [loadPreview(id)]; for (const k of used[id]) ps.push(loadImg(k, DIR + 's/' + k + '.webp' + (NEWH[k] ? '?v=2' : '')));
     if (x != null) for (const t of D.maps[id].ground.tiles) if (Math.abs(t[1] + t[3] / 2 - x) < 1100 && Math.abs(t[2] + t[4] / 2 - y) < 800) ps.push(tileImg(id, t));
@@ -60,7 +61,7 @@
   }
   // ---------- 地面切块 ----------
   const tKey = (id, t) => 'r718t_' + id + '|' + t[0];
-  const tileImg = (id, t) => loadImg(tKey(id, t), DIR + 'g/' + t[0] + '.webp');
+  const tileImg = (id, t) => loadImg(tKey(id, t), DIR + 'g/' + t[0] + '.webp' + (LIT[id] || ''));
   const KEEP_PAD = 384;   // 屏幕外这么远以内的块留着，再远就丢（手机内存）
   drawGroundVis = (o => function (g, cam) {
     if (!g || !g.__r718) return o.apply(this, arguments);
