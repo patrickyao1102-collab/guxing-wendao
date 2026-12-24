@@ -10,17 +10,22 @@
     '记功执事': 'jigong', '山门执事': 'shanmen', '守像老人': 'shouxiang', '守碑长老': 'shoubei', '内门师姐': 'shijie',   // 12-24 Codex R1150
     '方员外': 'fang', '韩员外': 'han', '谢老爷': 'xie', '唐镖头': 'tang', '杂货铺老板': 'zahuo', '聚宝斋掌柜': 'jubao', '醉仙楼掌柜': 'zuixian',
     // 12-24 Codex R1156：天剑集市十个人
-    '俏掌柜': 'qiao', '宗务值事': 'zhishi', '富家公子·钱多多': 'qian', '钱多多': 'qian', '炼器女修': 'lianqi', '王老伯': 'wanglaobo', '赵婆婆': 'zhaopo', '画师·墨娘': 'moniang', '墨娘': 'moniang', '老书生·陈夫子': 'chenfuzi', '陈夫子': 'chenfuzi', '老阵师·鲁老': 'lulao', '鲁老': 'lulao', '饲养弟子': 'siyang' };   // 12-24 Codex R1151
-  const ALT = new Set(['dxboss', 'bcboss', 'wbboss', 'xiaohe', 'xiaolian', 'sideng', 'daoke', 'shoulin', 'chuzi', 'guanshi', 'wangpo', 'tiejiang', 'huolang', 'caiyao', 'laoqiaofu', 'daniu', 'laozhou', 'liuniang', 'qinxiaowan', 'xuyan', 'jigong', 'shanmen', 'shouxiang', 'shoubei', 'shijie', 'fang', 'han', 'xie', 'tang', 'zahuo', 'jubao', 'zuixian', 'qiao', 'zhishi', 'qian', 'lianqi', 'wanglaobo', 'zhaopo', 'moniang', 'chenfuzi', 'lulao', 'siyang']);
-  const LAUGH = new Set(['jigong', 'shijie', 'shouxiang', 'xie', 'zahuo', 'zuixian', 'qiao', 'qian', 'lianqi', 'wanglaobo', 'chenfuzi', 'lulao']);   // 这几位的第二张是笑脸：说到笑、乐的时候才换，别在害怕生气时笑
-  const load = (key, src) => { const im = new Image(); im.onload = () => { try { IMG[key] = im; } catch (e) {} }; im.src = src; };
+    '俏掌柜': 'qiao', '宗务值事': 'zhishi', '富家公子·钱多多': 'qian', '钱多多': 'qian', '炼器女修': 'lianqi', '王老伯': 'wanglaobo', '赵婆婆': 'zhaopo', '画师·墨娘': 'moniang', '墨娘': 'moniang', '老书生·陈夫子': 'chenfuzi', '陈夫子': 'chenfuzi', '老阵师·鲁老': 'lulao', '鲁老': 'lulao', '饲养弟子': 'siyang',
+    // 12-24 Codex R1157：前三章剩下的十二个人
+    '铸剑师': 'zhujian', '胖师兄': 'pangshixiong', '大师兄': 'dashixiong', '店小二': 'xiaoer', '行商': 'xingshang', '行商（炼魂谷暗桩）': 'xingshang', '林府老管事': 'lguanshi', '林家长老': 'linzhanglao', '林府丫鬟': 'yahuan', '任务执事': 'renwu', '郑掌柜': 'zheng', '宋老板': 'song', '守阁长者': 'shouge' };   // 12-24 Codex R1151
+  const ALT = new Set(['dxboss', 'bcboss', 'wbboss', 'xiaohe', 'xiaolian', 'sideng', 'daoke', 'shoulin', 'chuzi', 'guanshi', 'wangpo', 'tiejiang', 'huolang', 'caiyao', 'laoqiaofu', 'daniu', 'laozhou', 'liuniang', 'qinxiaowan', 'xuyan', 'jigong', 'shanmen', 'shouxiang', 'shoubei', 'shijie', 'fang', 'han', 'xie', 'tang', 'zahuo', 'jubao', 'zuixian', 'qiao', 'zhishi', 'qian', 'lianqi', 'wanglaobo', 'zhaopo', 'moniang', 'chenfuzi', 'lulao', 'siyang', 'zhujian', 'pangshixiong', 'dashixiong', 'xiaoer', 'xingshang', 'lguanshi', 'linzhanglao', 'yahuan', 'renwu', 'zheng', 'song', 'shouge']);
+  const LAUGH = new Set(['jigong', 'shijie', 'shouxiang', 'xie', 'zahuo', 'zuixian', 'qiao', 'qian', 'lianqi', 'wanglaobo', 'chenfuzi', 'lulao', 'pangshixiong', 'dashixiong', 'yahuan', 'zheng', 'song']);   // 这几位的第二张是笑脸：说到笑、乐的时候才换，别在害怕生气时笑
+  // 立绘有一百多张，开局排在最后慢慢下；走进有他们的图、或者他们一开口，就把那几张提到最前面
+  const RAW = {}, up = k => { for (const t of ['', '_b']) { const im = RAW['p_r320_' + k + t]; if (im && im.__q) try { IMG_GUARD.bump(im); } catch (e) {} } };
+  const load = (key, src) => { const im = RAW[key] = new Image(); im.onload = () => { try { IMG[key] = im; } catch (e) {} }; im.src = src; };
+  if (typeof tileSetMap === 'function') tileSetMap = (o => function (m) { const r = o.apply(this, arguments); try { for (const n of (TMAPS[m] && TMAPS[m].npcs) || []) if (n && P[n.name]) up(P[n.name]); } catch (e) {} return r; })(tileSetMap);
   for (const k of new Set(Object.values(P))) { const v = /^(caiyao|wangpo|shoulin|huolang)$/.test(k) ? '3' : '2';   /* 12-24 Codex R1090 重画 */ load('p_r320_' + k, 'r320/p_' + k + '.webp?v=' + v); if (ALT.has(k)) load('p_r320_' + k + '_b', 'r320/p_' + k + '_b.webp?v=' + v); }
   for (const [name, k] of Object.entries(P)) { try { SPEAKERS[name] = Object.assign({ color: '#ffe9b0' }, SPEAKERS[name] || {}, { p: 'p_r320_' + k }); } catch (e) {} }
   // 变脸：台词里写到这些神态
   const FACE = /颤|发抖|在抖|白了|煞白|僵|冒汗|擦汗|汗都|哭|红了|泪|铁青|冷笑|狞|咬牙|愣住|瞪大|变了|叉腰|撅嘴|眯眼|惊|怒|贪|骇|对不住/;
   const JOY = /笑|哈哈|嘿嘿|呵呵|嘻嘻|哎哟|多谢|太好了|乐/;
   say = (orig => function (who, text) {
-    const k = P[who]; if (!k || !ALT.has(k)) return orig.apply(this, arguments);
+    const k = P[who]; if (k) up(k); if (!k || !ALT.has(k)) return orig.apply(this, arguments);
     const sp = SPEAKERS[who], want = (LAUGH.has(k) ? JOY : FACE).test(String(text).slice(0, 24)) ? 'p_r320_' + k + '_b' : 'p_r320_' + k;
     if (typeof IMG !== 'undefined' && IMG[want]) sp.p = want; else sp.p = 'p_r320_' + k; return orig.apply(this, arguments); })(say);
 

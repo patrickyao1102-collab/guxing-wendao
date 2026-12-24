@@ -5,10 +5,10 @@
 // 站着时很轻地呼吸；有人找他说话就转向对方。身高由外层 r1219height 统一量。关掉：网址加 ?r1277off
 (function () {
   if (window.R1277 || typeof drawActorT !== 'function' || new URLSearchParams(location.search).has('r1277off')) return;
-  const V = '?v=1', W = { herbalist: 'caiyao', granny_wang: 'wangpo', peddler_goods: 'huolang', forest_elder: 'shoulin', groundskeeper: 'zayi', villager_m: 'laohan', porter: 'tiaofu', fang: 'fang', han: 'han', xie: 'xie', tang: 'tang', zahuo: 'zahuo', jubao: 'jubao', zuixian: 'zuixian' }, IM = {};
+  const V = '?v=1', W = { herbalist: 'caiyao', granny_wang: 'wangpo', peddler_goods: 'huolang', forest_elder: 'shoulin', groundskeeper: 'zayi', villager_m: 'laohan', porter: 'tiaofu', fang: 'fang', han: 'han', xie: 'xie', tang: 'tang', zahuo: 'zahuo', jubao: 'jubao', zuixian: 'zuixian', song: 'song' }, IM = {};
   // 不换的：扫竹叶的杂役；villager_m 这个编号很多人挂着，但各有各的图，只有这四位真的共用那张老汉（R1093 重画）
   const KEEP = { test: (nm, k) => /扫竹叶/.test(nm) || k === 'villager_m' && !/^(老汉|陈老汉|冯木匠|罗石匠|挑夫)$/.test(nm) };
-  const NM = { 方员外: 'fang', 韩员外: 'han', 谢老爷: 'xie', 唐镖头: 'tang', 杂货铺老板: 'zahuo', 聚宝斋掌柜: 'jubao', 醉仙楼掌柜: 'zuixian' };   // 12-24 Codex R1151：玄天城四大户、R1152 青阳镇三位掌柜：原来七个人共用一个掌柜小人，各画各的
+  const NM = { 方员外: 'fang', 韩员外: 'han', 谢老爷: 'xie', 唐镖头: 'tang', 杂货铺老板: 'zahuo', 聚宝斋掌柜: 'jubao', 醉仙楼掌柜: 'zuixian', 宋老板: 'song' };   // 12-24 Codex R1151：玄天城四大户、R1152 青阳镇三位掌柜：原来七个人共用一个掌柜小人，各画各的
   const pick = n => NM[n.name] || (n.cx === 'villager_m' && n.name === '挑夫' ? 'porter' : n.cx);   // 玄天城的挑夫：原来和老汉同一张、手里没有担子 → 用挑菜担的那位（R1092）
   // 守林老人原来借用扫地杂役的小人，和他自己的立绘对不上 → 用他自己的
   for (const m in TMAPS) for (const n of (TMAPS[m] && TMAPS[m].npcs) || []) if (n && n.name === '守林老人') n.cx = 'forest_elder';

@@ -10,6 +10,11 @@
   'use strict';
   const D = window.R718_DATA; if (!D || typeof TMAPS === 'undefined') return;
   const DIR = 'r718_funiu/', TILE = 1024;
+  // 12-24 Codex R1160：八种房子（二层楼、窄楼、木匠铺、菜铺、布铺、陶瓷铺、月洞门院子、门楼）按民居、刘记药铺那套重画——原来黑粗描边、发橘、放大了发糊，还被拉扁拉长。
+  // 新图按自己的宽高比摆，底边中点不动，宽窄和原来差不多；挡路格没动
+  const NEWH = { r718_town_tower: .85, r718_town_narrow: .8, r718_town_carpenter: 1.08, r718_town_veg: 1.2, r718_town_cloth: 1.2, r718_town_pots: 1.02, r718_town_compound: 1.6, r718_town_gatehouse: 1.5 };
+  for (const m of Object.values(D.maps)) for (const o of (m.baked && m.baked.objs) || []) { const A = NEWH[o.img]; if (!A) continue;
+    const w = Math.max(o.w * .93, Math.min(o.w * 1.08, Math.sqrt(o.w * o.h * A))), h = w / A, cx = o.x + o.w / 2, b = o.y + o.h; o.x = cx - w / 2; o.y = b - h; o.w = w; o.h = h; }
   const F = () => (S.flags = S.flags || {});
   const st = (k, d = 0) => (F()['r718_' + k] ?? d);
   const TITLE = { r718_town: '伏牛镇', r718_edge: '伏牛镇 · 镇外', r718_west: '伏牛镇 · 镇西租院', r718_forest: '伏牛镇 · 镇外树林', r718_front: '刘府 · 前院', r718_hall: '刘府 · 正厅',
@@ -36,7 +41,7 @@
   const pvKey = id => 'r718g_' + id;
   function loadPreview(id) { return loadImg(pvKey(id), DIR + D.maps[id].ground.pv).then(im => { if (im) { im.__r718 = id; } return im; }); }
   function prep(id, x, y) {
-    const ps = [loadPreview(id)]; for (const k of used[id]) ps.push(loadImg(k, DIR + 's/' + k + '.webp'));
+    const ps = [loadPreview(id)]; for (const k of used[id]) ps.push(loadImg(k, DIR + 's/' + k + '.webp' + (NEWH[k] ? '?v=2' : '')));
     if (x != null) for (const t of D.maps[id].ground.tiles) if (Math.abs(t[1] + t[3] / 2 - x) < 1100 && Math.abs(t[2] + t[4] / 2 - y) < 800) ps.push(tileImg(id, t));
     return Promise.all(ps);
   }
