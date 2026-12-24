@@ -1386,7 +1386,7 @@
     if (g.a) { const z = typeof VZ === 'function' ? VZ() : 1, c = world.cam || { x: 0, y: 0 }, sx = (g.a.x - c.x) * z, sy = (g.a.y - c.y) * z - 178 * z + Math.sin(t * 4) * 6;   // 青禾头顶的小箭头
       ctx.fillStyle = '#f3d98a'; ctx.strokeStyle = '#5a3d18'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx - 13, sy - 16); ctx.lineTo(sx + 13, sy - 16); ctx.lineTo(sx, sy + 6); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     ctx.restore(); } catch (e) {} } });
-  window.QZ_BOOK = openBook;
+  window.QZ_BOOK = () => (window.R1292 && R1292.on() ? R1292.open() : openBook());   // R1292：新的一页《青竹小记》
   function drawQuestPage() {
     const f = F(), d = qday(); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     let y = RY0 + 4; ctx.font = `21px ${BKF_T}`; ctx.fillStyle = '#4f6b5a'; ctx.fillText('院中支线', RX, y); y += 26;
@@ -1410,7 +1410,7 @@
   const bookNew = () => { const f = F(); return !f.qz_book_open || bookNews() > (f.qz_book_seen || 0); };
   { const R = TMAPS.tj_room; R.npcs = R.npcs || []; const [c, r] = P(BKC[0], 508);
     R.npcs.push({ key: 'none', name: '青竹小记', c, r, h: 76, hidden: true, wander: false, q162book: 1,
-      talk: async () => { const f = F(); f.qz_book_open = 1; f.qz_book_seen = bookNews(); await openBook(); } }); }
+      talk: async () => { const f = F(); f.qz_book_open = 1; f.qz_book_seen = bookNews(); await QZ_BOOK(); } }); }
   if (typeof tileAmbientHigh === 'function') tileAmbientHigh = (o => function () {
     o.apply(this, arguments);
     try { if (world.mapName !== 'tj_room' || BOOK) return; const t = now(), nw = bookNew(), k = nw ? 1.1 : .85, [x, y] = BKC, pu = .8 + .2 * Math.sin(t * (nw ? 3 : 1.6));
@@ -1702,5 +1702,5 @@
       ctx.font = `13px ${FONT}`; ctx.fillStyle = 'rgba(232,220,190,.78)'; ctx.textAlign = 'right';
       ctx.fillText(rt, x + w - 12, y + 20.5);
       ctx.restore(); } catch (e) {} } }); }
-  window.R162 = { get LOST() { return LOST; }, LOST_AT, guideStart, guideStep, setWest(m, a) { WEST_NM = m; WEST_NA = a; }, EVS, schedule, bond, QUESTS, qStart, qRun, questTalk, PLAN, OUT, EV, LINES, DAY, restTo, shi, propsFor, IM, restPanel, IDX };
+  window.R162 = { get LOST() { return LOST; }, LOST_AT, guideStart, guideStep, setWest(m, a) { WEST_NM = m; WEST_NA = a; }, EVS, schedule, bond, QUESTS, qStart, qRun, questTalk, PLAN, OUT, EV, LINES, DAY, restTo, shi, propsFor, IM, restPanel, IDX, SECRETS, EVBY, secretsOf, hidSeen, bondV, lvOf, LVN, BOND_NAME, WHO, mood, MOODT, qday, curShi, SHI, RM, CRAFT_TXT, qStep, bookNews, canGift, cat, ON };
 })();
