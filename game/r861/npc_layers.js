@@ -138,7 +138,7 @@
       if (E.innerStages && E.innerStages.includes(stage(rg))) return sayOld(n, inner, act);
       if (E.busyQ && E.busyQ.some(q => { const s = (F().sq || {})[q]; return s && (s.s === 1 || s.s === 2); })) return sayOld(n, inner, act);   // 案子进行中：走原来的探案对话
       if (E.oldFirst) { const st = ST(key); if (!st.o1) { st.o1 = 1; return sayOld(n, inner, act); } }   // 第一次见面先走原来的相遇剧情
-      if (await nightTalk()) { if (mode === 'prefix' || E.pre) return sayOld(n, inner, act, E.only); return; }
+      if (await nightTalk()) { if ((mode === 'prefix' || E.pre) && !E.shut) return sayOld(n, inner, act, E.only); return; }   // shut：夜里说了打烊，就不再弹铺子
       if (E.only) return sayOld(n, inner, act, 1);
       if (mode !== 'replace' && typeof inner === 'function' && regionBusy(map)) return sayOld(n, inner, act);
       const once = pickOnce(E, key, rg, map);
