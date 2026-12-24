@@ -109,12 +109,14 @@
   }
   // 按需加载当前时辰那一套，加载好再一次性换上（换昼夜时不闪空）
   const want = m => (INFO[m].night && night()) ? 'n' : 'd';
+  // 12-24：地板一块一块拼的那几间（作者 19:46「地板用拼接法呀……不是的记得换」）；墙、窗光、灯光照旧。新底图是两倍清晰的，画的时候按地图大小缩（__gs）
+  const PIN = new Set(['qy_herb', 'qy_tea', 'qy_grocery', 'qy_house', 'qy_home_chen', 'qy_home_li', 'qy_home_sun', 'lin_manor', 'lin_guest_west', 'lin_guest_east', 'lin_guest_xue', 'lin_study', 'lin_yi_room', 'lin_service', 'lin_teahouse', 'lin_servants', 'qingzhu_steward_room', 'qingzhu_garden2_watch_room', 'xt_home_feng', 'xt_home_he', 'xt_home_liang', 'xt_home_liu', 'xt_home_luo', 'xt_home_qian', 'xt_home_shen', 'xt_home_xu', 'xt_home_zhou', 'dh_fang_in', 'dh_han', 'dh_song_in', 'dh_tang', 'dh_tang_in', 'dh_xie_in', 'dh_zheng_in', 'dh_fang', 'dh_han_in', 'dh_song', 'dh_xie', 'dh_zheng', 'ml_huapo', 'qy_home_wang', 'qy_smith', 'qy_treasure']);
   function ensure(m, s) { const I = INFO[m]; if (I.sets[s]) return I.sets[s].p; const base = 'r646/' + m + '/', sfx = s === 'n' ? '_n' : '';
-    const st = I.sets[s] = { ok: false }; st.p = Promise.all([load(base + 'ground' + sfx + '.webp' + V), load(base + 'light' + sfx + '.webp' + V), ...I.P.map(p => load(base + (s === 'n' && p.nfile ? p.nfile : p.file) + V)), ...I.EX.map(e => load('r646/' + e.f + V))])
+    const st = I.sets[s] = { ok: false }; st.p = Promise.all([load(base + (PIN.has(m) ? 'ground2' : 'ground') + sfx + '.webp' + V), load(base + 'light' + sfx + '.webp' + V), ...I.P.map(p => load(base + (s === 'n' && p.nfile ? p.nfile : p.file) + V)), ...I.EX.map(e => load('r646/' + e.f + V))])
       .then(a => { st.g = a[0]; st.l = a[1]; st.ims = a.slice(2, 2 + I.n); st.ex = a.slice(2 + I.n); st.ok = true; }); return st.p; }
   const BLANK = document.createElement('canvas'); BLANK.width = BLANK.height = 1;
   function apply(m, s) { const I = INFO[m], st = I.sets[s]; if (!st || !st.ok) return; if (I.cur === s) return; I.cur = s;
-    if (st.g) IMG['r646g_' + m] = st.g; IMG['r646l_' + m] = st.l || BLANK; st.ims.forEach((im, i) => { IMG['r646_' + m + '_' + i] = im || BLANK; }); st.ex.forEach((im, j) => { IMG['r646x_' + m + '_' + j] = im || BLANK; }); }
+    if (st.g && PIN.has(m) && st.g.naturalWidth) { st.g.__gs = st.g.naturalWidth / I.W; st.g.__pw = I.W; st.g.__ph = I.H; } if (st.g) IMG['r646g_' + m] = st.g; IMG['r646l_' + m] = st.l || BLANK; st.ims.forEach((im, i) => { IMG['r646_' + m + '_' + i] = im || BLANK; }); st.ex.forEach((im, j) => { IMG['r646x_' + m + '_' + j] = im || BLANK; }); }
   function release(m) { const I = INFO[m]; if (!I || !I.cur) return; I.cur = null; I.sets = {}; delete IMG['r646g_' + m]; delete IMG['r646l_' + m]; for (let i = 0; i < I.n; i++) delete IMG['r646_' + m + '_' + i]; for (let j = 0; j < I.EX.length; j++) delete IMG['r646x_' + m + '_' + j]; }
   let last = null;
   function tick() { try { const m = world.mapName; if (m !== last) { for (const k in INFO) if (k !== m) release(k); last = m; }
