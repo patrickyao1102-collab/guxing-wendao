@@ -25,9 +25,10 @@
   // 12-25 作者定要测的「新样子」：原来的衣服为底，袖子放宽、站着的手松开、脸和发冠重画。图是两倍大（每格 448×480，s: 2），手机上脸才细
   const WHO = [
     { n: '白袍·云山', src: 'walk8/yegx_xin8.webp?v=957', s: 1.5, stand: 8, first: 0, cnt: 8, k: .44 },
+    { n: '流云仙衣', src: 'walk8/yegx_baijin8.webp?v=957', s: 1.5, stand: 8, first: 0, cnt: 8, k: .44 },
     { n: '白袍·常服', src: 'walk8/yegx_walk8.webp?v=957', stand: 8, first: 0, cnt: 8, k: .44 },
     { n: '原来的衣服', src: 'walk8/yegx_yuan8.webp?v=1', stand: 8, first: 0, cnt: 8, k: .44 },
-    { n: '原衣更顺滑', srcs: [0, 1, 2, 3, 4].map(i => 'walk8/yuan24_' + i + '.webp?v=1'), cnt: 24, k: .44, sit: 2 },   // 一轮 24 张（每个方向一张图，8×3 格），站姿用上面那套
+    { n: '原衣更顺滑', srcs: [0, 1, 2, 3, 4].map(i => 'walk8/yuan24_' + i + '.webp?v=1'), cnt: 24, k: .44, sit: 3 },   // 一轮 24 张（每个方向一张图，8×3 格），站姿用上面那套
     { n: '云霆', src: 'walk8c/yunting.webp', stand: 0, first: 1, cnt: 8, k: 95 / 224 },
     { n: '林雪', src: 'walk8c/linxue.webp', stand: 0, first: 1, cnt: 8, k: 95 / 224 },
   ];
@@ -112,7 +113,7 @@
   let last = performance.now();
   setInterval(() => { const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; if (!ready || !free()) return;
     if (L.auto) auto(dt);
-    if (window.YEGX_BP) { const v = YEGX_BP.on() ? 0 : 1; if (seen !== null && seen !== v) { L.who = v; L.line = false; } seen = v; }   // 在问道录里换了装，这里跟着换
+    if (window.YEGX_BP) { const v = window.YEGX_OUTFIT && YEGX_OUTFIT.get() === 'guxing' ? 1 : YEGX_BP.on() ? 0 : 2; if (seen !== null && seen !== v) { L.who = v; L.line = false; } seen = v; }   // 在问道录里换了装，这里跟着换
     sweep(); }, 33);
   let seen = null;
 
