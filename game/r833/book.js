@@ -449,7 +449,7 @@ bagCells=function(){
  return contents(m).slice(start,start+45).map((id,i)=>({id,...local(...bagCell(i),56,55)}))
 };
 // 12-22 作者：换装页改成「左边发光展示柜 + 右边两列衣柜」。点衣服先在展示柜里预览（没拿到的也能看），按「换上」才穿；每件写获取来源。展示柜 Codex R951（龙袍专用一款）。
-const outfitCard=i=>rect(619+(i%2)*292,180+Math.floor(i/2)*61,284,55);
+const outfitCard=i=>{const n=wList().length>14;return rect(619+(i%2)*292,(n?172:180)+Math.floor(i/2)*(n?56:61),284,n?51:55)};
 // 12-25 作者：白袍正蓝有老、新两个样子，各起一个名字，自由切换
 const BPV=[{id:'baipao',v:0,name:'白袍正蓝 · 常服',src:'天剑宗弟子常服',desc:['弟子平日里穿的袍子，宽摆素净，','练剑、听课都是这一身。']},{id:'baipao',v:1,name:'白袍正蓝 · 云山',src:'宗门下山行装',desc:['弟子下山远行时穿的行装，收了袖口，','衣摆开衩好迈步，胸前绣着云山飞燕。']}];
 const wList=()=>YEGX_OUTFIT.list.flatMap(o=>window.GX_CF?(o.id==='changfu'?[{...BPV[0],id:'changfu'}]:o.id==='baipao'?[{...BPV[1],one:1}]:[o]):o.id==='baipao'&&window.YEGX_BP?BPV:[o]),wKey=o=>o.id+(o.v&&!o.one?'#1':'');
@@ -460,7 +460,7 @@ const OUTFIT_GET={guxing:()=>!window.R134_OUTFIT_OK||R134_OUTFIT_OK(),jiaoling:(
  d25:()=>TW(6),d18:()=>TW(2),d20:()=>TW(3),d21:()=>SQD('r943_ghost'),d22:()=>SQD('r943_canying'),d23:()=>TW(4),d24:()=>TW(5),d26:()=>SQD('r943_peng')};
 const locked=o=>{if(!window.GX_RELEASE)return false;/* 12-25 作者：测试版要随便穿着看，全部不上锁 */if(o.id==='guxing')return !OUTFIT_GET.guxing();if(window.GX_RELEASE)return false;const f=OUTFIT_GET[o.id];return !!f&&!f()};
 load('wf_jade','r951/wardrobe_jade.webp');load('wf_d25','r951/wardrobe_d25.webp');
-const OUTFIT_SRC={baipao:'开局赠送',heiyao:'开局赠送',jiaoling:'外门支线「夜半算盘声」',guxing:'取得九曜神器「流云仙衣」',tianjian:'第九章「万宝谷」完成',
+const OUTFIT_SRC={baipao:'开局赠送',heiyao:'开局赠送',jiaoling:'外门支线「夜半算盘声」',guxing:'取得九曜神器「流云仙衣」',guxing0:'取得九曜神器「流云仙衣」',tianjian:'第九章「万宝谷」完成',
  d25:'万妖塔第六层首领首杀',d18:'万妖塔第二层首领首杀',d20:'万妖塔第三层「沉渊龙宫」首领首杀',d21:'外门支线「西院夜半哭声」',d22:'隐藏支线「演武场的残影」',
  d23:'万妖塔第四层首领首杀',d24:'万妖塔第五层首领首杀',d26:'外门支线「大鹏鸟的伙食危机」'};
 window.R833_OUTFIT_SRC=OUTFIT_SRC;

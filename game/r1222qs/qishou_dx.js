@@ -25,15 +25,15 @@
   };
   const KEY2SK = { jueying: 'jueying', tanlang: 'zhuihun', duopo: 'duopo' };
   // 每套衣服施法图里指尖那颗星的位置（图高 500 的像素），指尖六芒星按它定位
-  const STAR = { baipao: [74, 90], heiyao: [77, 91], jiaoling: [77, 91], guxing: [81, 91], tianjian: [83, 91] }, STAR0 = [74, 90];
+  const STAR = { baipao: [74, 90], heiyao: [77, 91], jiaoling: [77, 91], guxing: [81, 91], guxing0: [81, 91], tianjian: [83, 91] }, STAR0 = [74, 90];
   const outfit = () => { try { return window.YEGX_OUTFIT ? YEGX_OUTFIT.get() : 'baipao'; } catch (e) { return 'baipao'; } };
 
   // ---------- 图：开打就读，全部解码好才算好 ----------
   const mk = src => { const im = new Image(); im.__ok = 0; im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { im.__ok = 1; }); }; im.src = src; return im; };
   const bump = im => { try { if (im && !im.__ok && window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} };
   let DB = null, EF = null; const HX = [], MAN = {};
-  const FIT = /^(changfu|heiyao|jiaoling|guxing|tianjian|d\d+)$/;
-  function loadMan(id) { if (MAN[id]) return MAN[id]; if (id === 'baipao') { const L = []; for (let i = 0; i < 12; i++) L.push(mk('r1222qs/dx/c' + String(i).padStart(2, '0') + '.webp' + VERQ)); return (MAN[id] = L); } return FIT.test(id) ? (MAN[id] = [mk('r1222qs/dx/' + id + '.webp' + VERQ)]) : null; }
+  const FIT = /^(changfu|heiyao|jiaoling|guxing0?|tianjian|d\d+)$/;
+  function loadMan(id) { if (MAN[id]) return MAN[id]; if (id === 'baipao') { const L = []; for (let i = 0; i < 12; i++) L.push(mk('r1222qs/dx/c' + String(i).padStart(2, '0') + '.webp' + VERQ)); return (MAN[id] = L); } return FIT.test(id) ? (MAN[id] = [mk('r1222qs/dx/' + id.replace('guxing0', 'guxing') + '.webp' + VERQ)]) : null; }
   function load() {
     if (!HX.length) HX.push(mk('r1222qs/dx/h3.webp' + VERQ));
     try { const M = window.R68Material; if (M && M.preload) Promise.resolve(M.preload('')).catch(() => {}); } catch (e) {}
