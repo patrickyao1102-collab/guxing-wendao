@@ -22,18 +22,19 @@
     sp.removeItem = function (k) { if (this === localStorage && hit(k)) { delete mem[k]; return; } return r0.apply(this, arguments); }; } catch (e) {}
 
   // ---- 几个人的走路图：五行 = 下 / 左下 / 左 / 左上 / 上，格子 224×240，脚底 (112,232)；stand 站立格，first 第一张走路格 ----
+  // 12-25 作者定要测的「新样子」：原来的衣服为底，袖子放宽、站着的手松开、脸和发冠重画。图是两倍大（每格 448×480，s: 2），手机上脸才细
   const WHO = [
+    { n: '新样子', src: 'walk8/yegx_yuan8k2.webp?v=1', s: 2, stand: 8, first: 0, cnt: 8, k: .44 },
     { n: '老版白衣', src: 'walk8/yegx_walk8.webp?v=957', stand: 8, first: 0, cnt: 8, k: .44 },
     { n: '原来的衣服', src: 'walk8/yegx_yuan8.webp?v=1', stand: 8, first: 0, cnt: 8, k: .44 },
-    { n: '原衣更顺滑', srcs: [0, 1, 2, 3, 4].map(i => 'walk8/yuan24_' + i + '.webp?v=1'), cnt: 24, k: .44, sit: 1 },   // 一轮 24 张（每个方向一张图，8×3 格），站姿用上面那套
-    { n: '宽松衣服', solo: 1, src: 'walk8/yegx_kuansong8.webp?v=1', stand: 8, first: 0, cnt: 8, k: .44 },
+    { n: '原衣更顺滑', srcs: [0, 1, 2, 3, 4].map(i => 'walk8/yuan24_' + i + '.webp?v=1'), cnt: 24, k: .44, sit: 2 },   // 一轮 24 张（每个方向一张图，8×3 格），站姿用上面那套
     { n: '云霆', src: 'walk8c/yunting.webp', stand: 0, first: 1, cnt: 8, k: 95 / 224 },
     { n: '林雪', src: 'walk8c/linxue.webp', stand: 0, first: 1, cnt: 8, k: 95 / 224 },
   ];
   for (const w of WHO) { if (w.srcs) { let k = 0; w.ims = w.srcs.map(u => { const m = new Image(); m.onload = () => { if (++k === w.srcs.length) w.ok = 1; }; m.src = u; return m; }); } else { w.im = new Image(); w.im.onload = () => { w.ok = 1; }; w.im.src = w.src; } }
   const MAPS = [['tj_yj_c', 670, 664, '四象剑坪'], ['tj_houshan', 1600, 955, '后山'], ['tj_shanmen', 1690, 560, '天剑山门'], ['tj_market', 3744, 3384, '集市']];
   const ZOOMS = [[1, '正常'], [1.5, '近一点'], [2.1, '贴近看']];
-  const L = window.WALKLAB = { who: 1, line: false, auto: false, map: 0, zoom: 0, WHO, MAPS };
+  const L = window.WALKLAB = { who: 0, line: false, auto: false, map: 0, zoom: 0, WHO, MAPS };
   let ready = false;
 
   // ---- 镜头远近（人和地图一起放大）----
@@ -59,7 +60,7 @@
     const i = Math.floor(ph * w.cnt / 8) % w.cnt, sc = w.k * height / 95; let im = w.im, sx = (ph < 0 ? w.stand : w.first + i) * 224, sy = r[0] * 240;
     if (w.ims) { im = w.ims[r[0]]; sx = i % 8 * 224; sy = Math.floor(i / 8) * 240; }
     c.save(); c.translate(x, y); if (r[1]) c.scale(-1, 1); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-    c.drawImage(im, sx, sy, 224, 240, -112 * sc, -232 * sc, 224 * sc, 240 * sc); c.restore();
+    const S2 = w.s || 1; c.drawImage(im, sx * S2, sy * S2, 224 * S2, 240 * S2, -112 * sc, -232 * sc, 224 * sc, 240 * sc); c.restore();
   }
   const GAP = 70;
   const hook = () => { if (typeof WalkLab === 'undefined' || !WalkLab.draw || !window.WALK8) return setTimeout(hook, 200);
