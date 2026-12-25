@@ -145,6 +145,9 @@
   const Q = { id: QID, name: '【万妖塔】同心剑穗', giver: [MAPN('a'), '裴昭'], where: '万妖塔一层 · 彼岸花海外苑 · 断剑旁 · 裴昭', type: 'item', item: JS, n: 1, r522: 1, reward: REWARD,
     desc: '散修裴昭追着道侣沈知微的神魂闯进万妖塔，本命剑在外苑折断。沈知微沉睡在内苑深处，她的青色剑穗系在花妖绛蘅的腕上。' };
   Object.defineProperty(Q, 'goal', { enumerable: true, get() { return itemCount(JS) >= 1 ? '把剑穗带回内苑的梦中仙府，交给裴昭' : R().s2 ? '打赢花树下的绛蘅，取回她腕上的剑穗' : '去内苑深处找沈知微'; } });
+  { const G0 = Q.giver, W0 = Q.where, inC = () => { const s = st().s; return s === 1 || s === 2; };   // 12-25：接了以后裴昭在内苑的梦中仙府前（外苑的点已经撤了）
+    Object.defineProperty(Q, 'giver', { configurable: true, enumerable: true, get: () => inC() ? [MAPN('c'), '裴昭'] : G0 });
+    Object.defineProperty(Q, 'where', { configurable: true, enumerable: true, get: () => inC() ? '万妖塔一层 · 彼岸花海内苑 · 梦中仙府前 · 裴昭' : W0 }); }
   SQ_DEFS.push(Q);
   async function gain(title, items, gold, exp) { const h = S.hero, lv0 = h.lv, show = [];
     for (const [id, n] of items) { if (!ITEM_DB[id]) continue; addItem(id, n); const it = ITEM_DB[id]; show.push({ icon: 'item:' + id, id, name: it.name, count: '×' + n, desc: it.desc || '' }); }

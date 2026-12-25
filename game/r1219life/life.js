@@ -352,15 +352,15 @@
 
   // 支线进行中，相关的人守在固定的地方（优先于日常排班）
   function questPin(key) {
-    const s = id => sq(id).s, n = step;
+    const s = id => sq(id).s, n = step, un = id => s(id) === 1 || (open() && s(id) < 3);   // 12-25：做到一半下山再回来（这时还不能新接），手上这条的人照样守着
     if ((key === 'jiang' || key === 'shen') && s('tj_life_ribbon') === 1 && n('tj_life_ribbon') === 1) return 'room';
-    if (key === 'su' && s('tj_life_ribbon') < 3) return 'court';
-    if ((key === 'xu' && s('tj_life_slow') === 1) || (key === 'tang' && s('tj_life_slow') < 3)) return 'court';   // 隔墙下棋听琴：两人都在院子里
-    if (key === 'zhou' && s('tj_life_lamp') < 3) return 'yard';   // 守着膳堂外的炭炉走不开
+    if (key === 'su' && un('tj_life_ribbon')) return 'court';
+    if ((key === 'xu' && s('tj_life_slow') === 1) || (key === 'tang' && un('tj_life_slow'))) return 'court';   // 隔墙下棋听琴：两人都在院子里
+    if (key === 'zhou' && un('tj_life_lamp')) return 'yard';   // 守着膳堂外的炭炉走不开
     if (key === 'lu' && s('tj_life_lamp') === 1) return 'garden';   // 闻朔今晚巡夜，不在屋里
     return null;
   }
-  function whereOf(key) { if (open()) { const q = questPin(key); if (q) return q; } return WHERE[key][shi()] || null; }
+  function whereOf(key) { const q = questPin(key); if (q) return q; return WHERE[key][shi()] || null; }
 
   // ---------------- 说话 ----------------
   async function chat(key) {

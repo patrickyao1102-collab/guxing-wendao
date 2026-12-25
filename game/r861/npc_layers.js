@@ -46,6 +46,14 @@
   const HOOKED = /await fn\(|LX_OK|IDS\)|R943Q|=> talk\(key\)|await f\(\)/;   // 身上挂着支线 / 探案的人
   let inside = null;   // 正在说话的人：别的脚本把同一个人又包了一层时，里面那层不再插夜里的话
 
+  // 12-25：点任务栏带路走到谁跟前，记下是为哪一件（自动开口那一下寻路刚停，navId 还在）。同一个人身上压着几件事时先说这一件——
+  //   原来悦来掌柜接了「三十年的桂花酿」以后，再点「黑风谷匪患」去找他，他只问桂花酿，匪患接不了、打完了也交不掉
+  let WANT = null, LN = null;   // LN：最后一回带路是为哪一件。人走到、自动开口往往晚一两格，那时寻路已经收了（navId 清掉了），所以停下两秒半以内都算
+  if (typeof updateMap === 'function') updateMap = (o => function () { try { if (window.QUEST_NAV && QUEST_NAV.on) { const id = window.R140Q && R140Q.navId && R140Q.navId(); LN = id ? { id, t: performance.now() } : null; } } catch (e) {} return o.apply(this, arguments); })(updateMap);
+  if (typeof doInteract === 'function') doInteract = (o => function (h) { try { const id = (window.R140Q && R140Q.navId && R140Q.navId()) || (LN && performance.now() - LN.t < 2500 ? LN.id : ''); LN = null; WANT = id && h && h.a && h.a.npc ? { id, n: h.a.npc, t: performance.now() } : null; } catch (e) { WANT = null; } return o.apply(this, arguments); })(doInteract);
+  const canTurn = id => { try { const s = R140Q.stOf()[id]; return !!s && s.s !== 0 && s.s !== 3 && R140Q.isReady(s); } catch (e) { return false; } };
+  const mainFirst = n => { try { const m = n.mark; return typeof m === 'function' ? !!m.call(n) : m === true; } catch (e) { return false; } };
+
   const ST = key => { const f = F(); f.npcl = f.npcl || {}; return f.npcl[key] || (f.npcl[key] = { n: {}, a: {} }); };
   // 12-22：没进支线表的隐藏剧情（r212 陨星护腕、还长命锁）：轮到谁说，就让谁先说剧情，不被闲话挡住
   const STORY = {
@@ -133,6 +141,10 @@
       const i = (st.nx || 0) % L.length; st.nx = i + 1; await play(n, L[i], E); return true;
     }
     const fn = async function (act) {
+      const want = WANT && WANT.n === n && performance.now() - WANT.t < 4000 ? WANT.id : ''; WANT = null;
+      if (n._sq && !mainFirst(n) && !(want && !n._sq.some(f => f._id === want))) for (const f of n._sq.filter(f => f._id && (f._id === want || canTurn(f._id))).sort((a, b) => (b._id === want) - (a._id === want)))
+        if (await f()) { if (n.shop) { const sh = n.shop; n.shop = null; setTimeout(() => { n.shop = sh; }, 0); } return; }
+      if (want) return sayOld(n, inner, act);   // 点的这一件不在 _sq 里（青阳镇、玄天城那几条带剧情的自己挂在外层）：直接走原来的对话，它在最外面，先说的就是它
       // 支线还没接：派活和闲话轮着来，不当复读机；接了以后一律交给支线
       const w = wantsInner(n, E, map);
       if (w === true) return sayOld(n, inner, act);

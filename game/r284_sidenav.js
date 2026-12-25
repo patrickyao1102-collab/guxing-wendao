@@ -13,6 +13,12 @@
   const F = () => (S.flags = S.flags || {});
   const st = id => ((F().sq || {})[id]) || { s: 0, n: 0 };
   const fin = id => st(id).s === 3;
+  // 12-25：要点的地方（九灯的十盏灯、现场的线索）按「接没接」决定摆不摆，可引擎只在进图那一下摆一次 —— 人就站在玄天城里接下九灯，满城的灯都点不动，得出城再进来。
+  // 条件变了当场补上 / 收掉。只管看不见的点，看得见的人不动
+  setInterval(() => { try { if (!world || !world.map || !world.map.def || !world.actors || world.locked || dialog || choice || (typeof battle !== 'undefined' && battle) || S.fade > 0) return;
+    for (const n of world.map.def.npcs || []) { if (!n.hidden || n.key !== 'none' || typeof n.cond !== 'function' || n.r627) continue; let want; try { want = !!n.cond(); } catch (e) { continue; } const i = world.actors.findIndex(a => a.npc === n);
+      if (want && i < 0) { const a = addActor(n.key, (n.c + .5) * TS, (n.r + .8) * TS, n.name, n.color || '#c9a86a'); a.npc = n; a.h = n.h || 108; a.dir = n.dir || 1; a.face = n.face; a.hidden = true; }
+      else if (!want && i >= 0 && !world.actors[i].talking) world.actors.splice(i, 1); } } catch (e) {} }, 500);
   // ---------------- 按名字找人 / 找地方（人搬过家也找得到） ----------------
   const okCond = n => { try { return !n.cond || !!n.cond(); } catch (e) { return false; } };
   function locate(names, hint) {
@@ -30,11 +36,12 @@
   // ---------------- 每条支线：现在这一步要去哪 ----------------
   // 返回 { to: [名字…], map: 偏向的图, via: 进不去时先找的领路人, look: 小地图要标的 [图, 名字…] / [图, [x,y]…], area: [图, x, y, 半径, 说法] }
   const P = (...a) => a;
+  const dice = (f, msg) => { const d = st('qy_dice'); return Object.assign({}, d.s === 1 ? T.qy_dice(d, f) : { to: ['货郎'] }, { msg }); };   // 12-25：账本里要先了结「长乐坊」的两步，点带路就带去办它
   const T = {
     qy_ledger: (s, f) => s.n < 3 ? { to: [!f.qa_tea && '茶客', !f.qa_shop && '聚宝斋掌柜', !f.qa_inn && '店小二'].filter(Boolean) }
       : s.n === 3 ? { area: ['qy_inn', null, null, 0, '人就在悦来客栈大堂——三条线索对上的是谁，你自己判断，找他当面说'] }
-      : s.n === 4 ? { to: ['林府管事'] } : s.n === 5 ? { to: ['账桌'], msg: '要先帮货郎掀了长乐坊的桌子，二楼才上得去' }
-      : s.n === 6 ? { to: ['林府门房'] } : s.n === 7 ? (fin('qy_dice') ? { to: ['货郎'] } : { to: ['货郎'], msg: '先把货郎担子的事了结（支线「长乐坊」）' }) : { to: ['林府管事'] },
+      : s.n === 4 ? { to: ['林府管事'] } : s.n === 5 ? (fin('qy_dice') ? { to: ['账桌'] } : dice(f, '要先帮货郎掀了长乐坊的桌子，二楼才上得去'))
+      : s.n === 6 ? { to: ['林府门房'] } : s.n === 7 ? (fin('qy_dice') ? { to: ['货郎'] } : dice(f, '先把货郎担子的事了结（支线「长乐坊」）')) : { to: ['林府管事'] },
     qy_wine: (s, f) => s.n < 3 ? { to: [!f.qb_dao && '外地刀客', !f.qb_shu && '醉醺醺的书生', !f.qb_chu && '悦来厨子', !f.qb_chu && '醉仙楼厨子', !f.qb_jiao && '地窖口'].filter(Boolean) }
       : s.n === 3 ? { to: ['弹琵琶的姑娘'] } : { to: ['客栈掌柜'], map: 'qy_inn' },
     qy_tassel: s => s.n === 0 ? { to: ['采药老人'] } : s.n === 1 ? { to: ['河东剑碑'] } : { to: ['苏晚'] },
@@ -42,7 +49,7 @@
     xt_story: () => ({ to: ['说书先生'], map: 'xt_city' }),   // 12-25：青阳镇茶馆也有一位说书先生，从别处点会领到他那儿去
     xt_lamps: (s, f) => s.n < 3 ? { look: ['xt_city', ...lampsLeft(f)], lookMsg: '全城十盏灵灯：灵枢四角四盏、城东两盏、南街两盏、南城门两盏——小地图上的金圈是还没看过的' }
       : s.n === 3 ? { to: ['云来客栈伙计'] }
-      : s.n === 4 ? { area: ['xt_city', 2240, 2900, 420, '那人白天在南城门里揽活——去南城门一带找，可别指错了人'] } : { to: ['司灯老人'] },
+      : s.n === 4 ? { area: ['xt_city', 1950, 3060, 450, '那人白天在南城门里揽活——去南城门一带找，可别指错了人'] } : { to: ['司灯老人'] },
     xt_room3: (s, f) => s.n === 0 ? (() => {   // 12-24：断掉的门闩在二楼走廊（r217 挪出去的），原来一直指着三号房，屋里四处看完就没处可指、案子像卡住了
         const inR = left(f.xr_seen, { chuang: '后窗和窗栓', ni: '窗台上的泥印', cha: '桌上的两只茶杯', yin: '地板上的印子' }), men = !(f.xr_seen || {}).men;
         if (men && !inR.length) return { to: ['断掉的门闩'], msg: '还差一处：二楼走廊，天字三号房门口断掉的门闩' };
@@ -70,6 +77,7 @@
   // 九灯：和 r213 同一套算法拿十盏灯的位置；看过的按序号记在 f.xi_seen
   let LAMPS = null;
   const lampsLeft = f => { if (!LAMPS) LAMPS = ((typeof CXB2 !== 'undefined' && CXB2.xt_city && CXB2.xt_city.objs) || []).filter(o => /spirit_lamp/.test(o.id || '')).map(o => [Math.round(o.x + o.w / 2), Math.round(o.y + o.h)]);
+    { const N = ((TMAPS.xt_city || {}).npcs || []).filter(n => n.name === '灵灯' && n.c != null); if (N.length && N.length === LAMPS.length) return N.map(n => [Math.round((n.c + .5) * 64), Math.round((n.r + .8) * 64 - 26)]).filter((p, i) => !(f.xi_seen || {})[i]); }   // 12-25：换新布局时有四盏灯挪了地方，照灯现在站的地方圈
     let nw = false; try { nw = !!(window.R504 && R504.cur && R504.cur()); } catch (e) {}
     return LAMPS.filter((p, i) => !(f.xi_seen || {})[i]).map(p => nw && p[1] > 2900 ? [p[0], p[1] + 288] : p); };
 

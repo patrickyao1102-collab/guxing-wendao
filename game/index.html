@@ -12805,9 +12805,9 @@ lineFree = function (T, x0, y0, x1, y1) { const d = Math.hypot(x1 - x0, y1 - y0)
     await lines(q.done); st(q.id).s = 3; await giveReward(q); if (window.SQ_AFTER) { try { await SQ_AFTER(q); } catch (e) { console.warn('SQ_AFTER', e); } }
   }
   // 包一层 NPC 的对话：有支线就先处理支线，否则照旧
-  function wrapNpc(mid, name, fn) {
+  function wrapNpc(mid, name, fn, id) {
     const M = TMAPS[mid]; if (!M) return; const n = (M.npcs || []).find(n => n.name === name && !n.hidden); if (!n) { console.warn('支线：找不到', mid, name); return; }
-    const orig = n.talk;
+    const orig = n.talk; fn._id = id;   // 12-25：记下是哪一条（r861 按这个先说玩家点的那一件）
     (n._sq = n._sq || []).push(fn);
     if (n._sqWrapped) return; n._sqWrapped = true;
     n.talk = async function (a) {
@@ -12825,8 +12825,8 @@ lineFree = function (T, x0, y0, x1, y1) { const d = Math.hypot(x1 - x0, y1 - y0)
       if (s.s === 1) { await say(q.giver[1], '（' + q.goal + '）' + (q.type === 'talk' ? '' : '　现在 ' + prog(q) + ' / ' + need(q))); return true; }
       if (avail(q)) { await offer(q); return true; }
       return false;
-    });
-    if (q.type === 'talk') wrapNpc(q.target[0], q.target[1], async () => { const s = st(q.id); if (s.s !== 1) return false; await lines(q.targetTalk); s.s = 2; toast('支线：' + q.name + ' —— 回去告诉' + q.giver[1], 2400); return true; });
+    }, q.id);
+    if (q.type === 'talk') wrapNpc(q.target[0], q.target[1], async () => { const s = st(q.id); if (s.s !== 1) return false; await lines(q.targetTalk); s.s = 2; toast('支线：' + q.name + ' —— 回去告诉' + q.giver[1], 2400); return true; }, q.id);
   }
   // 野外打赢：计数 + 任务掉落
   window.SQ_ON_WIN = async function ({ map, fire, enemies }) {
@@ -17267,4 +17267,5 @@ window.MarketEffects = (() => {
 <script src="r1292yard/yard.js?v=1&zu1225=1"></script><!-- R1288 屋子重画：玄元拍卖场、云来客栈二楼走廊 -->
 <script src="r1306night/fix.js?v=1"></script><!-- R1306 12-25 夜里走查修的小毛病 -->
 <script src="r1273walk/lab.js?v=2"></script><!-- R1273 走路测试（只进测试版）：/play/?part=walk -->
+<script src="r1326pb/list.js?v=1"></script><script src="r1326pb/pb.js?v=1"></script><!-- R1326 支线旁白：画面上已经演了的不出字框、不用点（名单在 list.js） -->
 </body></html>

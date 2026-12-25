@@ -159,7 +159,7 @@
     await L([['', '那人被城卫按在地上，嘴里还在笑。'], ['挑夫', '七盏……够了。哪里薄，哪里厚，谷里已经知道了……'], [YE, '（他们试的不是灯。是这座城。）']]);
     toast('九灯拱一枢 —— 回护城灵枢告诉司灯老人', 2600); return true;
   }
-  for (const who of ['挑夫', '卖花姑娘', '糖画摊主']) { const n = hook(who, () => accuse(who)); if (n && who === '挑夫') { const c0 = n.cond; n.cond = () => !F().xi_caught && (!c0 || c0()); } }
+  for (const who of ['挑夫', '卖花姑娘', '糖画摊主']) { const n = hook(who, () => accuse(who)); if (n && who === '挑夫') { n._r504p = { o: [n.c, n.r], n: P(2060, 3120) };   /* 12-25：新布局里放在南城门里的街上 */ const c0 = n.cond; n.cond = () => !F().xi_caught && (!c0 || c0()); } }
 
   window.R213 = { st, LAMPS, BAD };
 })();
