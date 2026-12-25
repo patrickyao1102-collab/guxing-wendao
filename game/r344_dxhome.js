@@ -13,18 +13,19 @@
   const base = TMAPS.xt_inn_room3 || TMAPS.xt_inn_room1;
   const say1 = (t) => async () => { await say('', t); };
   const LOOK = {
-    well: '一口老井，辘轳的木柄磨得发亮。井沿上搁着两只木桶，一大一小。', alchemy_furnace: '三足铜丹炉，炉身熏得发黑。炉下的炭火压得很匀——会看火的人，才压得出这样的火。',
+    well: '一口老井，辘轳的木柄磨得发亮，井口吊着一只木桶。', alchemy_furnace: '三足铜丹炉，炉下的炭火压得很匀——会看火的人，才压得出这样的火。',
     medicine_shelf: '一架药罐，罐口都用油纸封着，纸上写着药名。字很丑。', herb_basket: '一筐晒干的药草。有一半，是治烫伤的。',
     stone_table: '石桌上一套粗陶茶具，茶盘里摆着三只盏，有一只从来没倒过茶。', stone_stool_left: '石凳的坐面磨得溜光。', stone_stool_right: '石凳的坐面磨得溜光。',
-    water_jar: '大水缸，水面上漂着两片桂花叶。', firewood_south: '劈好的柴，码得整整齐齐。', firewood_kitchen: '劈好的柴，码得整整齐齐。',
-    drying_rack: '四匾晒着的药材：当归、白芷、甘草——还有一匾桂花。', basket_center: '一筐刚采回来的药草，还带着露水。',
-    failed_cakes: '一盘焦黑歪扭的桂花糕。最上面那块，焦得最厉害。', recipe: '一张手写的方子：「糯米粉三两，粳米粉一两……糖桂花少许，蒸熟取出待凉。」「少许」两个字，被圈了又圈。',
-    ointment: '一只打开的烫伤药盒，药膏少了一大块。', osmanthus_sugar: '糖桂花罐子，快见底了。', preparation: '案板、菜刀、一篮青菜。……看样子，这几天有人在学做饭。', drying_osmanthus: '竹席上晾着桂花，摊得很匀。',
-    keepsake_jar: '枕边一只小瓦罐，罐底结着一层干掉的黑药膏。……像是很多年前的东西了。', tree_drawing: '墙上一幅画：桂花树下，两个小孩蹲在炉子边。画得很笨，落款是「阿焰，十二岁」。',
+    water_jar: '大水缸，缸口稳稳盖着木盖，怕桂花落进去。', firewood_south: '劈好的柴，码得整整齐齐。', firewood_kitchen: '劈好的柴，码得整整齐齐。',
+    drying_rack: '四匾晒着的药材：当归、白芷、甘草——还有一匾菊花。', basket_center: '一筐刚采回来的药草，还带着露水。',
+    failed_cakes: '一笼焦黑歪扭的桂花糕。最上面那块，焦得最厉害。', recipe: '一张手写的方子：「糯米粉三两，粳米粉一两……糖桂花少许，蒸熟取出待凉。」「少许」两个字，被圈了又圈。',
+    ointment: '一只打开的烫伤药盒，药膏少了一大块。', osmanthus_sugar: '糖桂花罐子敞着口，装得冒了尖。', preparation: '案板、菜刀、一篮青菜。……看样子，这几天有人在学做饭。', drying_osmanthus: '竹席上晾着桂花，摊得很匀。',
+    keepsake_jar: '枕边一只小瓦罐，罐底结着一层干掉的黑药膏。……像是很多年前的东西了。', tree_drawing: '书桌上压着一幅画：桂花树下，两个小孩蹲在炉子边。画得很笨，落款是「阿焰，十二岁」。',
     tea_set: '茶桌上一壶两盏，都还没用过。', curio: '博古架上没什么值钱东西：一把小木剑、一只竹蜻蜓、一只缺了口的旧炉盖。' };
+  const REDO = { '02A_stone_table': '02A_stone_table_tea', '04_curio': '04_curio_toys' };   // 12-25：话里说的茶具、小木剑、竹蜻蜓、旧炉盖，画上原来没有
   const mk = (key, title, e, extra) => {
     load('r344g_' + key, 'r344/g_' + key + '.webp?v=4');
-    const objs = e.objs.map((o, i) => { load('r344_' + o.f, 'r344/s/' + o.f + '.webp?v=2'); return { id: o.f, uid: 'r344' + key + i, img: 'r344_' + o.f, x: o.x, y: o.y, w: o.w, h: o.h, sy: o.sy, flip: false, noBlock: true, noPre: true }; });
+    const objs = e.objs.map((o, i) => { load('r344_' + o.f, 'r344/s/' + (REDO[o.f] || o.f) + '.webp?v=2'); return { id: o.f, uid: 'r344' + key + i, img: 'r344_' + o.f, x: o.x, y: o.y, w: o.w, h: o.h, sy: o.sy, flip: false, noBlock: true, noPre: true }; });
     const M = TMAPS['dx_' + key] = Object.assign({}, base, { title, npcs: [], chests: [], doors: [], exits: [], onEnter: null, fog: false, petals: false, indoor: true }, extra || {});
     M.baked = { ground: 'r344g_' + key, cs: e.cs, cols: e.cols, rows: e.rows, w: e.w, h: e.h, blocked: e.blocked || e.blocked_open, objs };
     M.start = P(e.spawn[0], e.spawn[1]);

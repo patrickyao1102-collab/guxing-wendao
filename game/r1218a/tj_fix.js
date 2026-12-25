@@ -24,12 +24,12 @@
   const here = () => world.mapName === 'tj_forbidden' && !!F().lib_ch1;
   const fire = () => F().lib_fire || 0;
   const want = () => here() && /找火折子|点灯/.test(S.quest || '') && fire() <= 1;
-  const QUEST0 = '找火折子：走近书架、柜子，冒出小手就点开翻', QUEST1 = '找火折子：去右边金光处的竹简架，点它翻找';
+  const QUEST0 = '找火折子：走近书架、柜子，冒出小手就点开翻', QUEST1 = '找火折子：去右边金光处的书架，点它翻找';
   function target() {
     const p = world.player; if (!p) return null;
     const A = (world.actors || []).filter(a => a.npc && a.npc.r316);
-    if (fire() === 0) { const a = A.find(a => a.npc.name === '竹简架'); if (!a) return null; const r = a.npc.tapRect || [a.x - 60, a.y - 260, a.x + 60, a.y];
-      return { a, x: (r[0] + r[2]) / 2, top: r[1], foot: [a.x, a.y], label: '竹简架 · 火折子', near: '点一下 · 翻找竹简架', ch: '寻' }; }
+    if (fire() === 0) { const a = A.find(a => a.npc.name === '书架'); if (!a) return null; const r = a.npc.tapRect || [a.x - 60, a.y - 260, a.x + 60, a.y];
+      return { a, x: (r[0] + r[2]) / 2, top: r[1], foot: [a.x, a.y], label: '书架 · 火折子', near: '点一下 · 翻找书架', ch: '寻' }; }
     let best = null, bd = 1e9; for (const a of A) if (a.npc.name === '灯') { const d = Math.hypot(a.x - p.x, a.y - p.y); if (d < bd) { bd = d; best = a; } }
     if (!best) return null; const r = best.npc.tapRect || [best.x - 30, best.y - 200, best.x + 30, best.y];
     return { a: best, x: (r[0] + r[2]) / 2, top: r[1], foot: [best.x, best.y], label: '落地灯 · 点灯', near: '点一下 · 点灯', ch: '火' };
@@ -101,7 +101,7 @@
         if (!world.locked && !dialog) arrow(p, t.foot, now);
         beacon(t, now, near);
         ctx.restore();
-        if (near && nearSaid !== fire() && !dialog && !world.locked) { nearSaid = fire(); try { toast(fire() === 0 ? '竹简架就在眼前——点一下翻找' : '点一下落地灯，把灯点上', 2200); } catch (e) {} }
+        if (near && nearSaid !== fire() && !dialog && !world.locked) { nearSaid = fire(); try { toast(fire() === 0 ? '书架就在眼前——点一下翻找' : '点一下落地灯，把灯点上', 2200); } catch (e) {} }
       } catch (e) {}
     };
     for (const k of Object.keys(od)) try { tileDraw[k] = od[k]; } catch (e) {}

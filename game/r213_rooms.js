@@ -89,8 +89,8 @@
       if (!f.qd_ledger) { f.qd_ledger = 1; await L([['叶孤星', '（黑风寨已经没了。这本账……先收着，也许有人用得上。）']]); if (typeof toast === 'function') toast('记下了：长乐坊每月给黑风寨上供', 2400); }
     }));
     if (chest) n2.push(spot([chest.x + chest.w / 2, chest.sy + 30], '钱箱', async () => {
-      const f = F(); if (f.qd_box) { await say('', '钱柜空了。'); return; }
-      await L([['', '钱柜的门半开着。赌客们输掉的银子已经各自数回去了，箱底剩下的一小袋，袋口绣着庄家自己的名字。'], ['星旋', '（出千赢来的私房。小子，这个不拿白不拿。）']]);
+      const f = F(); if (f.qd_box) { await say('', '小袋拿走了，柜里只剩几锭银子和几卷纸。'); return; }
+      await L([['', '钱柜的门半开着。赌客们输掉的银子已经各自数回去了，柜里只剩几锭，角上另有一小袋，袋口绣着庄家自己的名字。'], ['星旋', '（出千赢来的私房。小子，这个不拿白不拿。）']]);
       f.qd_box = 1; S.hero.gold = (S.hero.gold || 0) + 150;
       if (window.itemGet) await itemGet([{ icon: 'gold', name: '灵石', count: '×150' }], '庄家的私房'); else if (typeof toast === 'function') toast('灵石 +150', 2000);
     }));

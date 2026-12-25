@@ -29,10 +29,14 @@
     try { const [sc, sr] = cellOf(a.x, a.y), [tc, tr] = cellOf(x, y), p = findPath(T, sc, sr, tc, tr); if (p && p.length) pts = p.slice(1).map(([c, r]) => [(c + .5) * CS, (r + .5) * CS]); } catch (e) {}
     if (!pts || !pts.length || pts.length > 80) pts = [[x, y]]; else pts[pts.length - 1] = [x, y];
     for (const [qx, qy] of pts) await moveActor(a, qx, qy, 300); };
-  const spot = () => { const p = world.player, T = world.map.T; for (const [dx, dy] of [[96, 0], [-96, 0], [0, 84], [72, 60], [-72, 60], [0, -84], [140, 0], [-140, 0]]) { const x = p.x + dx, y = p.y + dy; try { if (canStand(T, x, y)) return [x, y]; } catch (e) {} } return [p.x + 90, p.y]; };
+  // 12-25：先挑没人站的地方。原来只看能不能走，掌柜、小伍、韩公子一起来就全叠在主角右手边那一个点上；够得着、中间没隔着桌子的才算
+  const spot = me => { const p = world.player, T = world.map.T, z = Math.max(1, (typeof AZ === 'function' ? AZ() : 1) / 1.2), w = 62 * z, ps = (world.actors || []).concat(world.followers || []).filter(a => a !== me && a !== p && !a.hidden && !(a.npc && a.npc.hidden) && a.alpha !== 0);
+    const L = [[96, 0], [-96, 0], [172, -34], [-172, -34], [120, -86], [-120, -86], [246, 0], [-246, 0], [196, -110], [-196, -110], [0, 84], [72, 60], [-72, 60], [0, -84], [140, 0], [-140, 0]];
+    const can = (x, y) => { try { return canStand(T, x, y) && (typeof lineFree !== 'function' || Math.hypot(x - p.x, y - p.y) < 100 || lineFree(T, p.x, p.y, x, y)); } catch (e) { return false; } }, free = (x, y) => !ps.some(a => Math.abs(a.x - x) < w && Math.abs(a.y - y) < 40 * z);
+    for (const strict of [true, false]) for (const [dx, dy] of L) { const x = p.x + dx, y = p.y + dy; if (can(x, y) && (!strict || free(x, y))) return [x, y]; } return [p.x + 90, p.y]; };
   const came = new Map();   // 走进来的人（按名字）
   const leave = async (b, o) => { came.delete(b); try { if (world.actors.includes(o.a) && world.mapName === o.map) { await walkTo(o.a, o.door[0], o.door[1]); } } catch (e) {} world.actors = world.actors.filter(x => x !== o.a); };
-  setInterval(() => { try { if (!came.size) return; const quiet = !dialog && !choice && !world.locked;
+  setInterval(() => { try { if (!came.size) return; const quiet = !dialog && !choice && !world.locked && !(typeof battle !== 'undefined' && battle) && S.scene === drawMap;   // 12-25：打着架的时候不算说完，原来打到一半人就从地图上走光了，打完又重新走进来
     for (const [b, o] of came) { if (world.mapName !== o.map) { came.delete(b); continue; } if (quiet) { if (!o.q) o.q = performance.now(); else if (performance.now() - o.q > 1400 && !o.out) { o.out = 1; leave(b, o); } } else o.q = 0; } } catch (e) {} }, 300);
   async function walkIn(who) { const b = base(who);
     if (!b || SELF.test(b) || party().includes(b) || /[（(「]/.test(b) || b.length > 10) return;
@@ -43,7 +47,7 @@
     const a = addActor(n.key, door[0], door[1], n.name, n.color || '#c9a86a'); a.npc = npc; a.h = n.h || 108; a.face = 'up';
     came.set(b, { a, door, map: world.mapName });
     const lk = world.locked; world.locked = true;
-    try { const [x, y] = spot(); await walkTo(a, x, y); const p = world.player; a.face = Math.abs(p.x - a.x) > Math.abs(p.y - a.y) ? (p.x < a.x ? 'left' : 'right') : (p.y < a.y ? 'up' : 'down'); a.dir = p.x < a.x ? -1 : 1; } catch (e) {}
+    try { const [x, y] = spot(a); await walkTo(a, x, y); const p = world.player; a.face = Math.abs(p.x - a.x) > Math.abs(p.y - a.y) ? (p.x < a.x ? 'left' : 'right') : (p.y < a.y ? 'up' : 'down'); a.dir = p.x < a.x ? -1 : 1; } catch (e) {}
     world.locked = lk; }
   say = (orig => async function (who) { try { if (who) await walkIn(String(who)); } catch (e) {} return orig.apply(this, arguments); })(say);
   window.R328 = { walkIn, came, index: () => index() };

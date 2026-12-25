@@ -35,7 +35,7 @@
     await narrate('桌上摊着一本值夜簿，三个名字轮着写：青禾、小桃、阿福。');
     await narrate('今晚这一格写的是「' + who(DUTY()) + '」，字迹歪歪扭扭，旁边还画了一盏小油灯。'); } }); }
   { const [c, r] = P(M.pts.bedside[0], M.pts.bedside[1]); N.push({ key: 'none', c, r, name: '床榻', hidden: true, h: 150, talk: async () => {
-    if (SHI() !== '子') { await narrate('窄窄的一张单人床，被褥叠得方方正正——今晚值夜的人睡这儿。'); return; }
+    if (SHI() !== '子') { await narrate('窄窄的一张单人床，被褥铺得平平整整——今晚值夜的人睡这儿。'); return; }
     const L = { maid1: ['青禾侧身睡着，手里还攥着没缝完的鞋垫。', '（少爷轻手轻脚地把油灯拨暗了一点。）'], maid2: ['小桃抱着被角睡得正香，嘴里嘟囔着「鸭子……别跑……」。', '（少爷替她把滑下来的被子掖了掖。）'], servant: ['阿福四仰八叉地打着小呼噜，鞋还没脱。', '（少爷忍着笑，把他的鞋摆正。）'] }[DUTY()] || [];
     for (const l of L) await narrate(l); } }); }
 

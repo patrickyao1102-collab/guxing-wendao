@@ -19,7 +19,7 @@
   Object.assign(D1, shim); T.baked = Object.assign({ ground: 'r276g_1' }, shim, { objs: D1.objs });
   const st = P(860, 830); if (Array.isArray(T.start)) { T.start[0] = st[0]; T.start[1] = st[1]; } else T.start = st;
   for (const e of T.exits || []) Object.assign(e, { x: 23, y: 29, w: 7, h: 1 });
-  const SPOT = { 查案的城卫: [704, 852], 倒在床前的人: [756, 742], 门闩: [860, 862], 圆桌: [478, 800], 后窗: [406, 330], 行李架上的包袱: [1040, 800] };
+  const SPOT = { 查案的城卫: [704, 852], 倒在床前的人: [756, 742], 门闩: [860, 862], 茶桌: [478, 800], 后窗: [406, 330], 衣架下的包袱: [1040, 800] };
   for (const n of T.npcs || []) { const s = SPOT[n.name]; if (s) { const [c, r] = P(s[0], s[1]); n.c = c; n.r = r; } }
   try { MAP_ZOOM.xt_inn_room1 = .75; if (typeof WIDE_OK === 'object') WIDE_OK.xt_inn_room1 = 1; if (window.R252_WIN) R252_WIN.xt_inn_room1 = [[300, 210, 230, 300, 2, 2]]; } catch (e) {}
 })();

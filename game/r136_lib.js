@@ -42,19 +42,21 @@
     ? exitOf(e, { to: 'tj_scripture', label: '南门 · 外院', at: LX0 ? LX0.at : oldEx.at, face: 'down', cond: oldEx.cond, msg: oldEx.msg, noGlow: true, door: true })   // 作者 11-07：二层自带传送阵，南门不要通用蓝色法阵
     : exitOf(e, { to: 'tj_library', label: '传送阵 · 一层', at: oldEx.at, face: oldEx.face || 'down', cond: oldEx.cond, msg: oldEx.msg, noGlow: true }));
   // 交互点：旧 npc（转轮经藏 / 九曜剑典台的 talk 已被剧情改写过）挪到新位置；没有对应家具的去掉；新书架补上说明
-  const byName = { '八方转轮经藏': 'archive_rotunda_r4_collection', '叠阶秘本经架': 'ancestral_codices_r4_collection', '青玉简牍藏格': 'jade_slip_r4_collection', '悬简经屏架': 'hanging_sutras_r4_collection',
+  const byName = { '八方转轮经藏': 'archive_rotunda_r4_collection', '叠阶秘本经架': 'ancestral_codices_r4_collection', '八角书格': 'jade_slip_r4_collection', '悬简经屏架': 'hanging_sutras_r4_collection',
     '琉璃珍本展龛': 'crystal_codex_case_r4_collection', '星图展卷经案': 'celestial_scroll_desk_r4_collection', '九曜剑典台': 'nine_star_pedestal' };
   const npcs = [];
   for (const n of M.npcs || []) {
     if (n.name === '六棱古卷匣架') { const o = OBJ('forbidden_scroll_outer'); if (o) { const [c, r] = atF(o.ax + 70, o.ay + 30); npcs.push(Object.assign(n, { c, r })); } continue; }
-    const p = byName[n.name] && FI(byName[n.name]); if (!p) continue; const [c, r] = atF(...p); npcs.push(Object.assign(n, { c, r }));
+    let p = byName[n.name] && FI(byName[n.name]); if (!p) continue;
+    if (n.name === '星图展卷经案') { const o = OBJ('forbidden_star_niche'); if (o) p = [o.ax, o.ay + 32]; }   // 12-25：原来停在阅经桌上，星图铺在东边这张案上 → 挪到这张案跟前
+    const [c, r] = atF(...p); npcs.push(Object.assign(n, { c, r }));
   }
   const spot = (name, uid, dx, dy, talk, h) => { const o = OBJ(uid); if (!o) return; const [c, r] = atF(o.ax + dx, o.ay + dy); npcs.push({ key: 'none', c, r, name, hidden: true, h: h || 140, talk }); };
   spot('月洞藏架', 'forbidden_nw', 0, 46, ['圆月形的博古格，书和玉器错落着摆，像一扇看向书海的窗。']);
-  spot('竹简卷轴高架', 'forbidden_bamboo', -60, 30, ['一格格插满竹简，竹片上的字是用剑尖刻的，年头最久的已经发黑。']);
+  spot('卷轴高架', 'forbidden_bamboo', -60, 30, ['一格格插满卷轴，有些卷轴上的字是用剑尖刻的，年头最久的已经发黑。']);
   spot('青铜经幢书阁', 'forbidden_bronze', 60, 40, ['青铜幢座上刻满星纹，上层书格里收的都是镇派典籍的抄本。']);
   spot('云纹博古书格', 'forbidden_curio', -40, 40, ['博古格里摆着古卷、玉璧和一只小香炉，炉灰早凉了。']);
-  spot('星图卷轴壁龛', 'forbidden_star_niche', 0, -130, ['展开的星图上，九颗星被人用朱砂圈了出来。'], 120);
+  spot('星图卷轴壁龛', 'forbidden_star_niche', 0, -130, ['展开的星图上，标着九颗星的方位。'], 120);
   M.npcs = npcs;
   // 一层楼道上来的落点：传送阵正上方
   if (TMAPS.tj_library) for (const e of TMAPS.tj_library.exits || []) if (e.to === 'tj_forbidden') { e.at = atF(864, 1050); e.face = 'up'; }

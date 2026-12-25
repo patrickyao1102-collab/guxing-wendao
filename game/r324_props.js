@@ -18,7 +18,10 @@
   put('qy_inn', { uid: 'r324_hatch', img: () => sq('qy_wine') === 1 ? 'hatch_ajar' : 'hatch_closed', keys: ['hatch_ajar', 'hatch_closed'], x: 1326, y: 604, w: 96, h: 72, flat: 1 });
   put('qy_inn', { uid: 'r324_pick', img: 'tortoiseshell_pick', x: 1428, y: 664, w: 20, h: 14, flat: 1, show: () => sq('qy_wine') === 1 && !F().qb_jiao });
   put('xt_wanbao_store', { uid: 'r324_die', img: 'bone_die', x: 421, y: 586, w: 18, h: 18, flat: 1, show: () => !F().xw_dice });
-  put('xt_inn_room3', { uid: 'r324_print', img: 'mud_print_inward_down', x: 972, y: 228, w: 22, h: 40, sy: 5000 });   // 窗台在书桌后面：画在最上层，不让书桌挡住
+  put('xt_inn_room3', { uid: 'r324_print', img: 'mud_print_sill', x: 1012, y: 203.5, w: 26, h: 25, sy: 5000 });   // 窗台在书桌后面：画在最上层，不让书桌挡住
+  // 12-25：话里说「而且只有一只」，画面上原来是两团加墙上一只 → 只留窗台上这一只；右边那扇破了大洞的窗纸补好（窗纸有洞，「窗从里面闩死」就站不住了）
+  put('xt_inn_room3', { uid: 'r324_paper', img: 'window_paper', x: 1119, y: 63, w: 72, h: 126, flat: 1 });
+  { const B = TMAPS.xt_inn_room3 && TMAPS.xt_inn_room3.baked; if (B && B.objs) B.objs = B.objs.filter(o => o.id !== 'clue_inward_mud'); }
   put('xt_inn_room1', { uid: 'r324_bundle', img: 'cloth_bundle', x: 1008, y: 730, w: 64, h: 48 });
   for (const [i, [x, y]] of [[1740, 3086], [2740, 3086], [1856, 2310]].entries())
     put('xt_city', { uid: 'r324_powder' + i, img: 'black_powder', x: x - 24, y: y - 22, w: 48, h: 20, flat: 1, show: () => sq('xt_lamps') === 1 });

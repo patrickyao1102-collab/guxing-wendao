@@ -24,8 +24,11 @@
   const DOOR_IN = { dh_zheng: { to: 'dh_zheng_in', x: 22, y: 520 }, dh_tang: { to: 'dh_tang_in', x: 22, y: 460 }, dh_song: { to: 'dh_song_in', x: 22, y: 640 }, dh_fang: { to: 'dh_fang_in', x: 22, y: 560 }, dh_han: { to: 'dh_han_in', x: 22, y: 560 }, dh_xie: { to: 'dh_xie_in', x: 22, y: 470 } };
   // 老图里画死在 baked 里的人物（林雪站在静养房、大户内室夫人坐着做针线/抚琴），换图后补回：
   // 林雪站回茶几边；夫人坐到绣架 / 琴桌后面（人在桌后，桌子挡住下半身），她的说话点挪到该件前方
-  const EXTRA = { lin_yi_room: [{ f: 'lin_yi_room/p/wood_sword.webp', x: 338, y: 194, w: 37.2, h: 78.4, sy: 270 }],   // 林溪练剑的木剑，靠在书架边的墙上（文字里一直有，画面上原来没有）
+  const EXTRA = { lin_yi_room: [{ f: 'lin_yi_room/p/wood_sword.webp', x: 338, y: 194, w: 37.2, h: 78.4, sy: 270, nf: 'lin_yi_room/p/wood_sword_n.webp' }],   // 林溪练剑的木剑，靠在书架边的墙上（文字里一直有，画面上原来没有）
+    // 12-25：花婆家床边的石板（名录案第 9 步要找的就是它），这间屋重画时漏带了 → 原来那两张图放回原处：盖着 / 掀开
+    ml_huapo: [{ f: '../r297/s/house_hatch_closed_160x190.webp', x: 720, y: 420, w: 160, h: 190, sy: 424, nf: 'ml_huapo/p/hatch_closed_n.webp', show: () => !(S.flags || {}).ml_hatch }, { f: '../r297/s/house_hatch_open_160x190.webp', x: 720, y: 420, w: 160, h: 190, sy: 424, nf: 'ml_huapo/p/hatch_open_n.webp', show: () => !!(S.flags || {}).ml_hatch }],
     lin_guest_xue: [{ f: '_chars/linxue.webp', x: 720, y: 445, w: 80, h: 120, sy: 565 }] };
+  const REDO = { lin_study: { unrolled_landscape: { file: 'p/ledger_open.webp', nfile: 'p/ledger_open_n.webp', x: 453, y: 229, w: 122, h: 54.5 } } };   // 12-25 书房案上摊着的是林家账册（原来画成了一幅山水画卷）：原地换一件，编号不动
   const WIFE = /夫人$|小姐$/;
   // 12-25：这几间屋的调查点原来还停在老图的位置（离东西一两百像素，点的是空地）→ 挪到新图里那件家具跟前；点家具本身也算点到。[站哪里 x, y, 哪件家具]
   const SPOT_AT = {
@@ -35,6 +38,8 @@
     lin_teahouse: { 博古茶柜: [193, 318, 'tea_display'], 待客茶席: [239, 530, 'west_tea_table'], 小风炉: [780, 752, 'charcoal_brazier'] },
     lin_servants: { 轮值通铺: [300, 262, 'west_double_cot'], 工具与木桶: [190, 535, 'cleaning_rack'], 晾衣杆: [822, 535, 'laundry_frame'], 灶台与柴薪: [236, 740, 'hearth'] },
     qingzhu_steward_room: { 管家木床: [112, 344, 'wooden_bed'], 衣柜与日用收纳: [740, 262, 'wardrobe'], 日用小案: [690, 536, 'writing_desk'], 一盏清茶: [150, 506, 'tea_table'], '松伯（睡着了）': [222, 292, 'wooden_bed'] },
+    ml_huapo: { 床边的石板: [792, 634, null, [722, 516, 878, 612]] },
+    qy_herb: { 素柜里的匣子: [144, 250, 'cupboard'] },
     qingzhu_garden2_watch_room: { 值夜簿: [374, 298, 'writing_desk'], 床榻: [176, 300, 'bamboo_bed'] },
   };
   // 12-25：夫人原来坐在桌子一头、只有三十来像素宽，放大就糊 → 换成清楚的现成图，六家衣服各一色，坐在桌子正后面，桌子挡住下半身
@@ -47,7 +52,7 @@
     let J; try { J = await (await fetch(base + 'props.json' + V)).json(); } catch (e) { return; }
     if (Array.isArray(J)) J = { props: J };
     const mk = await load(base + 'mask.png' + V + '&m=1223'); if (!mk) return;
-    const W = J.w || mk.width, H = J.h || mk.height, P = J.props;
+    const W = J.w || mk.width, H = J.h || mk.height, P = J.props; for (const p of P) if (REDO[m] && REDO[m][p.name]) Object.assign(p, REDO[m][p.name]);
     const objs = [];
     P.forEach((p, i) => { const k = 'r646_' + m + '_' + i;
       objs.push({ id: k, uid: k, bk: true, img: k, nm: p.name, x: p.x, y: p.y, w: p.w, h: p.h, sy: p.wall ? -5e8 + p.foot_y : p.foot_y, flat: !!(p.flat || p.wall), flip: false, r646: 1 }); });
@@ -96,7 +101,7 @@
       if (!n) continue; used.add(n); const [x, y] = near(p.x + p.w / 2, p.foot_y + 14); [n.c, n.r] = toCR(x, y); n._r646spot = p.spot; }
     // 读档直接落在这屋里时，翻东西的点是按老图挑的 → 丢掉，下次进门按新家具重挑
     try { if (window.R426 && d._r426) { d.npcs = (d.npcs || []).filter(n => !n.r426); delete R426.SP[m]; d._r426 = 0; } } catch (e) {}
-    for (const n of d.npcs || []) { const q = (SPOT_AT[m] || {})[n.name]; if (!q || used.has(n)) continue; const [x, y] = near(q[0], q[1]), p = P.find(p => p.name === q[2]); [n.c, n.r] = toCR(x, y); if (p) n.tapRect = [p.x, p.y, p.x + p.w, p.foot_y + 12]; used.add(n); }
+    for (const n of d.npcs || []) { const q = (SPOT_AT[m] || {})[n.name]; if (!q || used.has(n)) continue; const [x, y] = near(q[0], q[1]), p = P.find(p => p.name === q[2]); [n.c, n.r] = toCR(x, y); if (p) n.tapRect = [p.x, p.y, p.x + p.w, p.foot_y + 12]; else if (q[3]) n.tapRect = q[3]; used.add(n); }
     // NPC / 调查点 / 宝箱落进家具：挪到最近的空地
     // 大户内室新图里没有梳妆台：那个调查点关掉（不然和夫人的说话点叠在一起）
     if (/^dh_.*_in$/.test(m)) for (const n of d.npcs || []) if (n.hidden && n.name === '梳妆台' && !used.has(n)) { const v = P.find(p => /vanity|dress|mirror/.test(p.name || ''));
@@ -126,11 +131,11 @@
   // 12-24：地板一块一块拼的那几间（作者 19:46「地板用拼接法呀……不是的记得换」）；墙、窗光、灯光照旧。新底图是两倍清晰的，画的时候按地图大小缩（__gs）
   const PIN = new Set(['qy_herb', 'qy_tea', 'qy_grocery', 'qy_house', 'qy_home_chen', 'qy_home_li', 'qy_home_sun', 'lin_manor', 'lin_guest_west', 'lin_guest_east', 'lin_guest_xue', 'lin_study', 'lin_yi_room', 'lin_service', 'lin_teahouse', 'lin_servants', 'qingzhu_steward_room', 'qingzhu_garden2_watch_room', 'xt_home_feng', 'xt_home_he', 'xt_home_liang', 'xt_home_liu', 'xt_home_luo', 'xt_home_qian', 'xt_home_shen', 'xt_home_xu', 'xt_home_zhou', 'dh_fang_in', 'dh_han', 'dh_song_in', 'dh_tang', 'dh_tang_in', 'dh_xie_in', 'dh_zheng_in', 'dh_fang', 'dh_han_in', 'dh_song', 'dh_xie', 'dh_zheng', 'ml_huapo', 'qy_home_wang', 'qy_smith', 'qy_treasure']);
   function ensure(m, s) { const I = INFO[m]; if (I.sets[s]) return I.sets[s].p; const base = 'r646/' + m + '/', sfx = s === 'n' ? '_n' : '';
-    const st = I.sets[s] = { ok: false }; st.p = Promise.all([load(base + (PIN.has(m) ? 'ground2' : 'ground') + sfx + '.webp' + V), load(base + 'light' + sfx + '.webp' + V), ...I.P.map(p => load(base + (s === 'n' && p.nfile ? p.nfile : p.file) + V)), ...I.EX.map(e => load('r646/' + e.f + V))])
+    const st = I.sets[s] = { ok: false }; st.p = Promise.all([load(base + (PIN.has(m) ? 'ground2' : 'ground') + sfx + '.webp' + V), load(base + 'light' + sfx + '.webp' + V), ...I.P.map(p => load(base + (s === 'n' && p.nfile ? p.nfile : p.file) + V)), ...I.EX.map(e => load('r646/' + (s === 'n' && e.nf || e.f) + V))])
       .then(a => { st.g = a[0]; st.l = a[1]; st.ims = a.slice(2, 2 + I.n); st.ex = a.slice(2 + I.n); st.ok = true; }); return st.p; }
   const BLANK = document.createElement('canvas'); BLANK.width = BLANK.height = 1;
   function apply(m, s) { const I = INFO[m], st = I.sets[s]; if (!st || !st.ok) return; if (I.cur === s) return; I.cur = s;
-    if (st.g && PIN.has(m) && st.g.naturalWidth) { st.g.__gs = st.g.naturalWidth / I.W; st.g.__pw = I.W; st.g.__ph = I.H; } if (st.g) IMG['r646g_' + m] = st.g; IMG['r646l_' + m] = st.l || BLANK; st.ims.forEach((im, i) => { IMG['r646_' + m + '_' + i] = im || BLANK; }); st.ex.forEach((im, j) => { IMG['r646x_' + m + '_' + j] = im || BLANK; }); }
+    if (st.g && PIN.has(m) && st.g.naturalWidth) { st.g.__gs = st.g.naturalWidth / I.W; st.g.__pw = I.W; st.g.__ph = I.H; } if (st.g) IMG['r646g_' + m] = st.g; IMG['r646l_' + m] = st.l || BLANK; st.ims.forEach((im, i) => { IMG['r646_' + m + '_' + i] = im || BLANK; }); st.ex.forEach((im, j) => { const e = I.EX[j], k = 'r646x_' + m + '_' + j; if (e.show) Object.defineProperty(IMG, k, { configurable: true, enumerable: true, get: () => e.show() && im || BLANK, set() {} }); else IMG[k] = im || BLANK; }); }
   function release(m) { const I = INFO[m]; if (!I || !I.cur) return; I.cur = null; I.sets = {}; delete IMG['r646g_' + m]; delete IMG['r646l_' + m]; for (let i = 0; i < I.n; i++) delete IMG['r646_' + m + '_' + i]; for (let j = 0; j < I.EX.length; j++) delete IMG['r646x_' + m + '_' + j]; }
   let last = null;
   function tick() { try { const m = world.mapName; if (m !== last) { for (const k in INFO) if (k !== m) release(k); last = m; }

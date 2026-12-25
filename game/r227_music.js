@@ -116,7 +116,7 @@
   setInterval(apply, 1000);   // 案子推进一步（或打完架回到地图）后一秒内换过来
   // 说到这句话就换曲子（一直放到离开这张图）
   const CUES = [
-    [/所以没有贼。因为从头到尾，就没有那箱药/, 'case_jiexiao'], [/^他没有偷。/, 'case_jiexiao'], [/^都活着？/, 'case_jiexiao'],
+    [/所以没有贼。因为从头到尾，就没有那箱药/, 'case_jiexiao'], [/^他没有偷。/, 'case_jiexiao'], [/都活着？/, 'case_jiexiao'],
     [/齐刷刷泛起一层幽幽的青光/, 'case_guiyi'], [/然后，门自己开了/, 'case_bijin'], [/一刻钟进一个。前面的人进去了，可有一个出来过/, 'case_duizhi'],
     [/账本写的是左手/, 'case_yinmou'], [/被黑风寨围住的那天。你摇了么/, 'case_duizhi'],
     [/有人等了你十年/, 'case_jiushi'], [/代沈师兄谢过/, 'case_jiushi'], [/叶孤星一掌按在骰盅上/, 'case_bijin'],
@@ -127,7 +127,7 @@
   // 跟这个人说话就换曲子（放一阵子自己换回去）
   const WHO = { '说书先生': 'shuoshu', '司灯老人': 'diandeng' };
   say = (orig => function (who, text) {
-    try { const t = String(text || ''); let hit = null, talk = false; for (const [re, k, sec] of CUES) if (re.test(t)) { hit = [k, sec]; break; } if (!hit && WHO[who]) { hit = [WHO[who], 6]; talk = true; }
+    try { const T0 = window.R374 && R374.both ? R374.both(text) : [String(text || '')], is = re => T0.some(t => re.test(t)); let hit = null, talk = false; for (const [re, k, sec] of CUES) if (is(re)) { hit = [k, sec]; break; } if (!hit && WHO[who]) { hit = [WHO[who], 6]; talk = true; }
       if (hit && !(talk && cue === hit[0] && cueTalk)) { cue = hit[0]; cueMap = world.mapName; cueTalk = talk; cueEnd = hit[1] ? Date.now() + hit[1] * 1000 : 0; apply(); }
       else if (talk && cue === hit[0]) cueEnd = Date.now() + 6000; } catch (e) {}
     return orig.apply(this, arguments);

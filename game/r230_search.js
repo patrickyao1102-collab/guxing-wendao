@@ -27,11 +27,11 @@
       if (act('xt_room3')) { await say(XX, '（出门做生意带本律例不稀奇。可偏偏折在这一页。）'); note('xr_notes', '书桌上的律例折在「店赔七成」那一页'); } return true; }, '那本律例还摊在折角的那一页。'],
     ['xt_inn_room3', 'bedside', '床头柜', async () => { await say('', '抽屉缝里卡着几枚灵石，像是哪位住客落下的。'); await gold(30, '床头柜的抽屉'); return true; }, '抽屉里空了。'],
     // —— 云来客栈 · 大堂 ——
-    ['xt_inn_hall', 'cabinet', '柜台后的立柜', async () => { await L([['', '柜里是客栈的登记簿。翻到前天：「天字三号 · 钱满仓 · 行商 · 随身小藤箱一只」。']]);
+    ['xt_inn_hall', 'cabinet', '柜台上的登记簿', async () => { await L([['', '柜里是客栈的登记簿。翻到前天：「天字三号 · 钱满仓 · 行商 · 随身小藤箱一只」。']]);
       if (act('xt_room3')) note('xr_notes', '登记簿：钱满仓入住时只登记了一只小藤箱'); return true; }, '登记簿放回了原处。'],
     // —— 万宝楼 · 鉴宝雅间 ——
     ['xt_wanbao_vip', 'antique_display_1', '博古架', async () => { await L([['', '博古架底层的瓷瓶后面，压着一张叠成小方块的纸。'], ['', '是玄兵阁的收据：「仿霜河形制长剑一口，定金二十两」。落款的字，一个有铜钱那么大。']]);
-      if (act('xt_fake')) { await say(XX, '（字写这么大的人，眼神可不大好。）'); note('xw_notes', '雅间博古架下压着玄兵阁的仿剑收据，落款字极大'); } return true; }, '收据已经放回瓷瓶后面了。'],
+      if (act('xt_fake')) { await say(XX, '（字写这么大的人，眼神可不大好。）'); note('xw_notes', '雅间博古架下压着玄兵阁的仿剑收据，落款字极大'); } return true; }, '收据已经放回彩罐后面了。'],
     ['xt_wanbao_vip', 'screen', '屏风后面', async () => { await say('', '屏风后头摆着一只矮几，茶还是温的。坐在这儿一抬头，正对着北墙那一排旧剑。'); return true; }, '矮几上的茶凉了。'],
     ['xt_wanbao_vip', 'side_cabinet', '边柜', async () => { await say('', '边柜里是鉴定用的零碎。最里头有一只小瓷瓶，瓶身贴着「待客」。'); await pill('边柜里的小瓷瓶'); return true; }, '边柜里只剩些鉴定用的零碎。'],
     // —— 倚翠楼 ——
@@ -52,13 +52,13 @@
   ];
   // 作者 11-12 晚：「不亮一遍，让玩家自己找；靠近了有查找，但也可能什么都没有」——这些地方能翻，翻了是空的
   const EMPTY = [
-    ['xt_inn_room3', 'clothes_rack', '衣架', '衣架上搭着一件外袍，口袋里空空的。'], ['xt_inn_room3', 'washstand', '脸盆架', '盆里的水早凉了。架子上下都看过，什么也没有。'], ['xt_inn_room3', 'bed', '床铺', '掀开被褥看了看，只有一股晒过的棉花味。'],
-    ['xt_inn_hall', 'counter', '柜台', '柜台上是算盘和茶壶。掌柜的看了你一眼，你把手收了回来。'], ['xt_inn_hall', 'menu_board_13', '菜牌', '清蒸鱼、时蔬、茶水。牌子后面什么也没藏。'], ['xt_inn_hall', 'wall_bench_right_15', '墙边的长凳', '凳子底下只有一只不知谁落下的草鞋。'],
+    ['xt_inn_room3', 'clothes_rack', '衣架', '衣架上搭着两件外袍，口袋里都是空的。'], ['xt_inn_room3', 'washstand', '脸盆架', '盆里的水早凉了。架子上下都看过，什么也没有。'], ['xt_inn_room3', 'bed', '床铺', '掀开被褥看了看，只有一股晒过的棉花味。'],
+    ['xt_inn_hall', 'counter', '柜台', '柜台上是算盘和茶壶。掌柜的看了你一眼，你把手收了回来。'], ['xt_inn_hall', 'menu_board_13', '出菜口', '出菜口摆着两盘刚出锅的菜，还冒着热气。'],
     ['xt_wanbao_vip', 'floor_lamp_3', '落地灯', '灯座是实心的，没有夹层。'], ['xt_wanbao_vip', 'appraiser_chair', '圈椅', '椅垫底下干干净净。'],
     ['qy_yicui', 'tea_station', '茶水柜', '茶壶、茶罐、一摞干净的杯子。没有别的。'], ['qy_yicui', 'incense_burner', '香炉', '炉里只有香灰，还是温的。'],
-    ['qy_yicui_2f', 'cloak_rack', '披风架', '披风叠得很整齐，口袋里什么也没有。'], ['qy_yicui_2f', 'folding_screen', '屏风后面', '屏风后面只有一只空花架。'], ['qy_yicui_2f', 'tea_round', '小茶几', '两只绣墩，一壶凉茶。'],
-    ['qy_changle', 'wine_table', '酒桌', '酒壶是空的，碟子里剩几粒花生。'], ['qy_changle', 'wall_bench', '靠墙的长凳', '凳面上刻满了正字，不知是谁在记输赢。凳子底下什么也没有。'], ['qy_changle', 'brazier', '火盆', '拨了拨炭灰，只有炭灰。'],
-    ['qy_changle_2f', 'window_tea_console', '窗下的茶案', '茶案的抽屉拉开，里面是空的，连张纸都没有。'], ['qy_changle_2f', 'dwarf_pine', '矮松盆景', '盆土是实的，没埋东西。'], ['qy_changle_2f', 'guest_low_tea_table', '客座矮几', '矮几下面空空的。'],
+    ['qy_yicui_2f', 'cloak_rack', '披风架', '披风挂得很平整，口袋里什么也没有。'], ['qy_yicui_2f', 'tea_round', '小茶几', '两只绣墩，一壶凉茶。'],
+    ['qy_changle', 'wine_table', '酒桌', '酒壶是空的，碟子也是空的。'], ['qy_changle', 'wall_bench', '靠墙的长凳', '凳面上刻满了正字，不知是谁在记输赢。凳子底下什么也没有。'], ['qy_changle', 'brazier', '火盆', '拨了拨炭灰，只有炭灰。'],
+    ['qy_changle_2f', 'window_tea_console', '窗下的茶案', '案上只有一把小茶壶，案底下也看过了，什么都没有。'], ['qy_changle_2f', 'dwarf_pine', '矮松盆景', '盆土是实的，没埋东西。'], ['qy_changle_2f', 'guest_low_tea_table', '客座矮几', '矮几下面空空的。'],
   ];
   for (const [map, oid, name, line] of EMPTY) T.push([map, oid, name, async () => { await say('', line); return true; }, line]);
   const done = k => !!(F().srch || {})[k];

@@ -209,7 +209,7 @@
     if (i === 0) { SOUP_T = now(); healAll(false); await narrate('莲子炖得软糯，甜得刚好。一碗下肚，浑身都暖了。'); toast('气血、灵力都回满了', 1800); }
   };
   const caian = spot('qingzhu_kitchen', '菜案');
-  if (caian) { const [c, r] = [160 / 64 - .5, 620 / 64 - .8]; caian.c = c; caian.r = r; caian.talk = ['蒸笼摞在案上，底下的竹篮里是今早刚摘的菜。'];
+  if (caian) { const [c, r] = [160 / 64 - .5, 620 / 64 - .8]; caian.c = c; caian.r = r; caian.talk = ['蒸笼摞在案上，旁边一篮今早刚摘的菜。'];
     caian.name = '菜案'; }
   const table = spot(COURT, '石桌竹椅');
   if (table) table.talk = async () => {

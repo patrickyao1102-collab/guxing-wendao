@@ -31,7 +31,7 @@
     spot(HI.view_town_sword, '镇驿剑', async () => { await L([['', '剑龛里悬着一柄长剑，剑身通明，三道光环绕着它缓缓起落。匾上两个字：天剑。'], [YE, '（这剑意……和山门前的问剑碑是一路的。）'], [XX, '（镇驿剑。一处据点挂一柄，剑断了，山上立刻就知道这儿出了事。）']]); }),
     spot([HI.task_board[0] + 30, HI.task_board[1] + 40], '任务玉璧', async () => { await L([['', '玉璧上嵌着三排玉牌，有的亮着青光，有的已经暗了。'], ['', '「护送药材至苍月城」「探查幽影林灵气异动」「清剿落云岭外岭狼群」……'], [XX, '（想接活，找那个执事，或者莲台上的长老。）']]); }),
     spot(HI.message_sect, '传讯剑阵', async () => { await L([['', '三柄小剑绕着一方玉符缓缓旋转，剑尖始终指着同一个方向——天剑山。'], [XX, '（飞剑传书的阵眼。从这儿递一句话上山，比骑马快上十天。）']]); }),
-    spot(HI.council_seating, '议事席', async () => { await say('', '四把圈椅围着一张矮几，茶还温着，像是刚有人议过事。'); }),
+    spot(HI.council_seating, '议事席', async () => { await say('', '矮几上一壶两杯，茶还温着，像是刚有人议过事。'); }),
   ];
   // 作者 11-13：正厅左边那块立着的「任务」剑碑去掉（玉璧和执事的桌子已经说明这里是接任务的地方）；它占的那块地也放开
   { const st = H.objs.find(o => o.id === 'task_sword_stele'); if (st) { H.objs = H.objs.filter(o => o !== st); try { const B = H.blocked.split(''), cs = H.cs; for (let y = Math.floor(930 / cs); y <= Math.floor(1004 / cs); y++) for (let x = Math.floor(56 / cs); x <= Math.floor(141 / cs); x++) B[y * H.cols + x] = '0'; H.blocked = B.join(''); } catch (e) {} } }

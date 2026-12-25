@@ -57,7 +57,7 @@
       : s.n === 1 ? { to: ['卖花姑娘'] } : s.n === 2 ? { to: ['丹霞堂伙计'] } : s.n === 3 ? { to: ['司灯老人'] } : s.n === 4 ? { to: ['据点长老'] } : { to: ['旧染坊'] },
     xt_lamp: (s, f) => {
       if (f.hx_fail && s.n >= 6) return fin('qy_ledger') ? { to: ['素柜里的匣子', '柳三娘'] } : { msg: '先把青阳镇【黑风寨的账本】查完' };
-      if (s.n === 0) return f.hx_pass ? { look: ['xt_inn_room1', ...left(f.hx_seen, { shi: '倒在床前的人', men: '门闩', zhuo: '圆桌', chuang: '后窗', bao: '行李架上的包袱' })], lookMsg: '天字一号房：屋里五处，小地图上的金圈是还没看过的', via: '天字一号的房门' } : { to: ['玄天城城卫'] };   // 12-25：一号房不在路网里，要点二楼走廊那扇门才进得去；原来点带路只说「目的地太远」
+      if (s.n === 0) return f.hx_pass ? { look: ['xt_inn_room1', ...left(f.hx_seen, { shi: '倒在床前的人', men: '门闩', zhuo: '茶桌', chuang: '后窗', bao: '衣架下的包袱' })], lookMsg: '天字一号房：屋里五处，小地图上的金圈是还没看过的', via: '天字一号的房门' } : { to: ['玄天城城卫'] };   // 12-25：一号房不在路网里，要点二楼走廊那扇门才进得去；原来点带路只说「目的地太远」
       if (s.n === 1) return { to: [!f.hx_a_l && '雷大勇', !f.hx_a_g && '阿贵', !f.hx_a_b && '柳三娘'].filter(Boolean) };
       if (s.n === 2) return { to: [!f.hx_deng && '司灯老人', !f.hx_shu && '说书先生'].filter(Boolean), map: 'xt_city' };
       if (s.n === 3) return { to: ['万宝楼掌柜'] };
