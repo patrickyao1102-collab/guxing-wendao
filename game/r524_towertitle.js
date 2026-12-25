@@ -10,11 +10,11 @@
   const install = () => { const O = window.R169_DRAWBANNER; if (!O || O._r524) return !!O;
     const N = window.R169_DRAWBANNER = function (bn, a, by) { const L = lines(); if (!L || !bn) return O.apply(this, arguments);
       const HEAD = '"GuxingDF",' + (typeof BRUSH !== 'undefined' ? BRUSH : 'serif');
-      ctx.save(); ctx.font = '30px ' + HEAD; const wide = Math.max(ctx.measureText(L[1]).width, ctx.measureText(L[0]).width * .7); ctx.font = '32px ' + HEAD; const sp = '　'.repeat(Math.ceil(wide / ctx.measureText('　').width)); ctx.restore();
+      ctx.save(); ctx.font = '26px ' + HEAD; const wide = Math.max(ctx.measureText(L[1]).width, ctx.measureText(L[0]).width * .7); ctx.font = '32px ' + HEAD; const sp = '　'.repeat(Math.ceil(wide / ctx.measureText('　').width)); ctx.restore();
       if (!O.call(this, Object.assign({}, bn, { text: sp }), a, by)) return false;
       ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '18px ' + HEAD; ctx.fillStyle = '#d2b07a'; ctx.fillText(L[0], W / 2, by + 22);
-      ctx.font = '28px ' + HEAD; ctx.fillStyle = '#efd6a6'; ctx.fillText(L[1], W / 2, by + 48); ctx.restore(); return true; };
+      ctx.font = '15px ' + HEAD; ctx.fillStyle = '#d2b07a'; ctx.fillText(L[0], W / 2, by + 15);   // 12-25：匾面看得见的只有五十来像素高（底下是流苏），原来第二行掉在匾外头
+      ctx.font = '24px ' + HEAD; ctx.fillStyle = '#efd6a6'; ctx.fillText(L[1], W / 2, by + 36); ctx.restore(); return true; };
     N._r524 = 1; return true; };
   if (!install()) { const iv = setInterval(() => { if (install()) clearInterval(iv); }, 300); setTimeout(() => clearInterval(iv), 20000); }
 })();

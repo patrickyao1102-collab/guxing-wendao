@@ -9,8 +9,8 @@
   const num = id => id.split('_')[0];
   // ---------- 取图、放图（R1322，12-25）----------
   // 以前一开战就把 46 张全解成位图，238 兆，打完也不放。现在：有林雪的战斗开场只把文件取来，压缩着放（一共 11 兆，留着下一场不用再取）；
-  // 真放这一招时照时间轴先解头一秒要用的，边放边解后面一秒的，放过的马上关掉，放完全关。img() 给出去的还是位图，画的那边不用知道。
-  const IM = {}, FILE = {}, JOB = {}, WIN = {}, AHEAD = 1.05, KEEP = .3, END = 8.15;
+  // 怒气满了就在后台一张张解好（见下面 full），没来得及的一出招接着解，头两秒多要用的全解好了才开演，放过的马上关掉，放完全关。img() 给出去的还是位图，画的那边不用知道。
+  const IM = {}, FILE = {}, JOB = {}, WIN = {}, LEAD = 2.3, KEEP = .3, END = 8.15;
   for (const c of D.T.clips) for (const k of ['_body', '_glow']) { const f = 'dx14_' + num(c.asset) + k, w = WIN[f] || (WIN[f] = [99, 0]); w[0] = Math.min(w[0], c.start); w[1] = Math.max(w[1], c.end); }   // 每张图从第几秒用到第几秒
   for (const f of ['dx14_particles_body', 'dx14_particles_glow', 'dx14_frost_material', 'dx14_ice_B']) WIN[f] = [0, END];   // 雪粒、身上的冰霜从头用到尾
   const ORDER = Object.keys(WIN).sort((a, b) => WIN[a][0] - WIN[b][0]);
@@ -30,13 +30,16 @@
     return J.p = LINE = LINE.then(() => live() ? decode(f) : null).then(m => { if (!m) return; if (!live()) { if (m.close) m.close(); return; } IM[f] = m; if (!m.close) warm1(m); }).catch(() => { if (J.k === k) { J.on = false; J.bad++; } }); }
   function shut(f) { const J = JOB[f], m = IM[f]; if (J) J.on = false; delete IM[f]; if (m) { if (m.close) m.close(); else m.removeAttribute('src'); } }
   function img(f) { const m = IM[f]; if (m) return m; if (FEED && WIN[f]) open(f); return null; }
-  // 放的时候每 60 毫秒看一眼：快要用的解开，用完的关掉
+  // 放的时候每 60 毫秒看一眼：用完的关掉
   let FEED = 0;
-  const look = t => { for (const f of ORDER) { const [a, b] = WIN[f]; if (t > b + KEEP) { if (JOB[f] && JOB[f].on) shut(f); } else if (t > a - AHEAD) open(f); } };
+  const look = t => { for (const f of ORDER) { if (t > WIN[f][1] + KEEP) { if (JOB[f] && JOB[f].on) shut(f); } else open(f); } };
   function feed(t0) { clearInterval(FEED); const id = FEED = setInterval(() => { const t = (performance.now() - t0) / 1000; if (t < END) look(t); else if (FEED === id) closeAll(); }, 60); look((performance.now() - t0) / 1000); }
   function closeAll() { clearInterval(FEED); FEED = 0; for (const f of ORDER) if (JOB[f] && JOB[f].on) shut(f); }
-  // 出招那一刻就开始解头一秒的（立绘闪过那会儿正好解完）；没解完最多等一秒半
-  function first() { for (const f in JOB) JOB[f].bad = 0; clearInterval(FEED); FEED = 0; const L = ORDER.filter(f => WIN[f][0] < AHEAD).map(open); return Promise.race([Promise.all(L), new Promise(r => setTimeout(r, 1500))]); }
+  // 林雪怒气满了（大招能放了）就在后台一张张先解好，等点下去的时候已经全在手里；放完、打完、她倒下就关掉。（12-25 19:20：光靠出招以后再解，慢机器上赶不上，有几层冰会缺一秒多）
+  const full = () => { const b = typeof battle !== 'undefined' && battle; return !!(b && b.state !== 'end' && b.heroes && b.enemies.some(e => e.alive) && b.heroes.some(u => u.ally === 'linxue' && u.alive && u.rage >= 100)); };
+  let IDLE = 0; setInterval(() => { try { if (FEED || !window.DAXUE14_ON || document.hidden) return; if (full()) { IDLE = 0; for (const f of ORDER) if (FILE[f]) open(f); } else if (++IDLE > (typeof battle !== 'undefined' && battle && battle.state !== 'end' ? 40 : 2)) { IDLE = 0; for (const f of ORDER) if (JOB[f] && JOB[f].on) { closeAll(); break; } } } catch (e) {} }, 250);
+  // 出招那一刻就开始一张张解；头两秒多要用的解完了才开演（立绘闪过那会儿差不多正好），实在慢最多等两秒六
+  function first() { for (const f in JOB) JOB[f].bad = 0; clearInterval(FEED); FEED = 0; const L = []; for (const f of ORDER) { const p = open(f); if (WIN[f][0] < LEAD) L.push(p); } return Promise.race([Promise.all(L), new Promise(r => setTimeout(r, 2600))]); }
   const pair = id => ({ body: img('dx14_' + num(id) + '_body'), glow: img('dx14_' + num(id) + '_glow') });
   const PB = () => img('dx14_particles_body'), PG = () => img('dx14_particles_glow');
   window.DX14_PRELOAD = preload;
@@ -272,7 +275,7 @@
     addFx({ life, layer: 2, draw: TM(2, function (f) { if (!alive()) { f.life = 0; return; } const t = now(); for (const f of F.whiteFlashes) { const a = t - f.time; if (a >= 0 && a < f.duration) { const k = a < .025 ? a / .025 : 1 - (a - .025) / (f.duration - .025); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = f.peak * Math.max(0, k); ctx.fillStyle = '#f4fcff'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); } } }) });
     return { until: async s => { while ((performance.now() - t0) / 1000 < s && battle === b0) await sleep(16); }, T };
   }
-  window.DX14 = { run, bind, preload };
+  window.DX14 = { run, bind, preload, got: () => [ORDER.filter(f => IM[f]).length, ORDER.length, full()] };
 
   // ---------- 林雪 · 大雪纷飞（v14）----------
   const DMG_TICKS = [2, 2.5, 3, 3.5, 4, 4.5, 5];
