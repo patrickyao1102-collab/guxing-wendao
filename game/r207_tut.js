@@ -125,7 +125,7 @@
       try{toast(k===0?'已换上新版白袍正蓝':'保留老版白袍正蓝',1600);}catch(e){}
       return;
     }
-    const dress=await choose('仙衣已装备 · 外观可在问道录切换',['换上白衣','保留当前外观','教我换装']);
+    const dress=await choose('流云仙衣可随意幻化 · 以后在问道录「换装」里也能换',['换上仙衣','留着现在的衣服','教我换装']);
     if(dress!==2){
       if(dress===0&&window.YEGX_OUTFIT)YEGX_OUTFIT.set('guxing');return;
     }
@@ -133,7 +133,7 @@
     const r = await SPOT.run([
       { title: '打开问道录', text: '点右下角的「问道录」。', rect: () => S.menu ? null : bagR(), done: () => !!S.menu },
       { title: '换装', text: '点左边的「换装」。', rect: () => wardOrTab(), done: () => !!(window.R135G_OPEN && R135G_OPEN()) || isTab('换装') },
-      { title: '穿上流云仙衣', text: '点「孤星白衣」，换上流云仙衣的外观。', rect: () => cardR('guxing'), done: () => wearing() === 'guxing' },
+      { title: '穿上流云仙衣', text: '点「流云仙衣」右边的「换上」。', rect: () => cardR('guxing'), done: () => wearing() === 'guxing' },
     ]);
     if (r === 'skip' || wearing() !== 'guxing') { try { if (window.YEGX_OUTFIT) YEGX_OUTFIT.set('guxing'); } catch (e) {} }
     try { const C = window.R135G_CUR && R135G_CUR(); if (C && C.close) { C.close(); C.res && C.res(); } } catch (e) {}
