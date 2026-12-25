@@ -18,7 +18,7 @@
   // ---------- 每张地图专属载入插画（Codex R477，79 张；同一地点的屋子共用一张；r478/illu.json 记着谁用哪张） ----------
   // 作者最讨厌黑屏：不一次全下。进哪张图下哪张，进图后再把相邻的图（出口 / 门通向的）的插画顺手下好；
   // 换图时这张还没到，loading.js 先用已经下好的 R157 插画垫着，一到立刻换上（swap）。青竹一带原来 R144 轮换那套让位给这里。
-  const IV = { wyt_base: 2, dh_fang: 2 };   // 换过画的：版本号加一（12-25：塔下荒原跟真塔对齐；方府去掉右下角的星形水印）
+  const IV = { wyt_base: 2, dh_fang: 2, hf_camp: 2 };   // 换过画的：版本号加一（12-25：塔下荒原跟真塔对齐；方府去掉右下角的星形水印；黑风寨的骷髅旗换成狼头旗）
   const ART = {};
   function art(key) { let a = ART[key]; if (!a) { a = ART[key] = { im: new Image(), ok: false, swap: 1, key, use() {} }; a.im.onload = () => { a.ok = true; }; a.im.onerror = () => { a.bad = true; }; a.im.src = 'r478/illu/' + key + '.webp?v=' + (IV[key] || 1); } return a; }
   // 作者 12-24：「玄天城过图页面可以搞个两三张，这样有时候会随机加载，有夜景啊、白天啊」。illu.json 的 alt：一张有几种画法。

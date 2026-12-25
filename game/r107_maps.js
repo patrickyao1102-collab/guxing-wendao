@@ -135,8 +135,11 @@
         g.drawImage(w0, 0, 0); g.globalAlpha = .35 + .65 * p; g.drawImage(w1, 0, 0); g.globalAlpha = 1; IMG[F.wk[i]] = c; }); } }, 50);
   // ---- 物件图集：用到时才载，载完切成单张 ----
   let atlasLoading = false, atlasRun = 0;
-  const loadAtlas = () => { if (atlasLoading) return; atlasLoading = true; const run = ++atlasRun;
-    for (let p = 0; p < PAGES; p++) { const im = new Image(); im.onload = () => { if (run !== atlasRun) return; for (const [k, e] of Object.entries(ATLAS)) if (e[0] === p) { const c = R846Memory.region(im, e[1], e[2], e[3], e[4]); IMG['r107_' + k] = c; } }; im.src = SRC('atlas_' + p); } };
+  // 12-25：苍月城这间药铺原来也挂「百草轩」、掌柜也叫「百草轩掌柜」，跟青阳镇阿澈那间撞名（连站着的样子、立绘都成了阿澈）→ 改叫丹药铺（作者 12-24：「不应该叫百草轩，应该叫丹药铺，以后不论遇到什么卖丹药的都可以重复利用」）。招牌只补牌面那一小块，图集不重压
+  let sign = null, signOn = null;
+  const putSign = () => { if (signOn && sign && sign.naturalWidth) { try { signOn.getContext('2d').drawImage(sign, 116, 127); } catch (e) {} signOn = null; } };
+  const loadAtlas = () => { if (atlasLoading) return; atlasLoading = true; const run = ++atlasRun; if (!sign) { sign = new Image(); sign.onload = putSign; sign.src = SRC('cyc_pharmacy_sign'); }
+    for (let p = 0; p < PAGES; p++) { const im = new Image(); im.onload = () => { if (run !== atlasRun) return; for (const [k, e] of Object.entries(ATLAS)) if (e[0] === p) { const c = R846Memory.region(im, e[1], e[2], e[3], e[4]); IMG['r107_' + k] = c; if (k === 'cyc_pharmacy') { signOn = c; putSign(); } } }; im.src = SRC('atlas_' + p); } };
   const loadGround = id => { const k = 'r107g_' + id; if (IMG[k] || loadGround[k]) return; const im = loadGround[k] = new Image(); im.onload = () => { if (loadGround[k] === im) IMG[k] = im; }; im.src = SRC('g_' + id); };
   R846Memory.onLeave(name => {
     for (const cache of [LKS, ASH, PSH]) for (const key in cache) delete cache[key];
@@ -207,7 +210,7 @@
       ['cx:town_guard', 1780, 1905, '府兵', ['城主府重地。', '要见城主？踏上门前那道法阵，就进府了。'], ['城主大人这几天心情好，见谁都笑呵呵的。']],
       ['cx:town_guard', 2060, 1905, '府兵', ['城主这几天一直在府里审一个抓来的探子，脾气不太好。', '少侠请。'], ['少侠请。'], { flip: true }],
       ['cx:tea_granny', 430, 1895, '卖茶的婆婆', ['喝碗热茶吧，两文钱。……唉，往常这个时辰，茶摊坐都坐不下。', '我那孙儿上个月去北郊采药，就再没回来。城主府说在查，查到现在也没个信儿。'], ['孙儿回来了！瘦得只剩一把骨头，可总算是回来了……', '少侠，这碗茶不要钱。']],
-      ['cx:apothecary', 2900, 1645, '百草轩掌柜', ['金疮药、止血散都有。这阵子卖得最多的，倒是安神香。', '城里人夜里睡不着，都说听见地底下有动静。'], ['从地底下救出来的人，经脉都伤了，我这几天药都配不过来。'], { shop: ['p_small', 'p_big', 'p_mp', 'p_revive'] }],
+      ['cx:apothecary', 2900, 1645, '丹药铺掌柜', ['金疮药、止血散都有。这阵子卖得最多的，倒是安神香。', '城里人夜里睡不着，都说听见地底下有动静。'], ['从地底下救出来的人，经脉都伤了，我这几天药都配不过来。'], { shop: ['p_small', 'p_big', 'p_mp', 'p_revive'] }],
       ['cx:merchant', 3440, 1635, '布庄掌柜', ['上好的云锦、素缎……这年头，也就城主府还肯买。', '西街桂影院那位娘子倒是来扯过几回布，专挑月白色的，付的都是成色极好的灵石。'], ['这几天好多人来扯红布，说是给救回来的人去去晦气。']],
       ['cx:drinker', 470, 2425, '酒客', ['（打了个酒嗝）你知道北郊荒林里有什么吗？……邪修！嘘——', '我亲眼看见的，黑袍子，拖着麻袋往地底下钻。城主府那帮人还不信。'], ['我早说了是邪修！现在全城都知道了——小二，再来一壶！']],
       ['cx:waiter', 2900, 2425, '酒楼伙计', ['客官里边请——楼上雅座都空着呢。', '掌柜的说了，天黑前打烊，客官吃完早点回。'], ['这几天生意好多了，掌柜的笑得合不拢嘴。']],

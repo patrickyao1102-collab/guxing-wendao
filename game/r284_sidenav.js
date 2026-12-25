@@ -17,7 +17,7 @@
   const okCond = n => { try { return !n.cond || !!n.cond(); } catch (e) { return false; } };
   function locate(names, hint) {
     names = [].concat(names); const out = [];
-    for (const m of Object.keys(TMAPS)) { const M = TMAPS[m]; for (const n of M.npcs || []) if (names.includes(n.name) && okCond(n) && !(m === 'm_cy_gate' && n.name === '百草轩掌柜')) out.push({ m, n }); }   // 12-25：苍月城城门口也有个「百草轩掌柜」，跟青阳镇那位不是一个人；青阳的铺子关了门，原来会一路带到苍月城去
+    for (const m of Object.keys(TMAPS)) { const M = TMAPS[m]; for (const n of M.npcs || []) if (names.includes(n.name) && okCond(n)) out.push({ m, n }); }
     if (!out.length) return null;
     const here = world.mapName, R = window.QUEST_ROUTE, reach = m => m === here || (R && R.nextHop(here, m) !== undefined);
     return out.find(o => o.m === here && (!hint || o.m === hint)) || out.find(o => hint && o.m === hint && reach(o.m)) || out.find(o => o.m === here) || out.find(o => reach(o.m)) || out.find(o => !hint || o.m === hint) || out[0];

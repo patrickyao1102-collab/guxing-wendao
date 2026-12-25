@@ -20,7 +20,7 @@
   // 老树动得慢、打得重：出手约是我方平均每人的七成半（别的首领是 1.6 倍），每一下就不用被提速补偿（r684）压得太轻
   try { if (window.R684) { const C = R684.CFG; (C.DMGK_MIN = C.DMGK_MIN || {}).songxiao = [STAT.dk || .55]; (C.RATIO_BY = C.RATIO_BY || {}).songxiao = [STAT.ratio || .75]; } } catch (e) {}
   Object.assign(y, { vh: 480, bpos: FOOT.slice() });
-  y.tip = '它杖头往地上一顿，就是要打人了。「盘根缚」会从脚下钻出鳞根把人缠住、歇一手——提前防御能挣开。「松针暴雨」一个接一个落到每人头上，血薄的先防御。';
+  y.tip = '它杖头往地上一顿，就是要打人了。「盘根缚」会从脚下钻出鳞根把人缠住、歇一手——提前防御能挣脱。「松针暴雨」一个接一个落到每人头上，血薄的先防御。';
   try { const q = typeof SQ_DEFS !== 'undefined' && SQ_DEFS.find(q => q.id === 'xs_songxiao'); if (q && /打法：/.test(q.desc)) q.desc = q.desc.replace(/打法：[\s\S]*$/, '打法：' + y.tip); } catch (e) {}
 
   // ---------- 帧图 ----------
@@ -127,7 +127,7 @@
       9: () => { snd('sfx_vine', .9); S.shake = 6; },
       18: () => { snd('sfx_hit_heavy', .8); const guarded = hitOne(e, P, STAT.bind); S.shake = 10;
         if (P.alive && !guarded) { P._lsBind = 1; P.gauge = Math.min(P.gauge, -100); bound = true; floatText(P.x, P.y - P.h - 50, '盘根缚 · 定身', '#b8f0a0', 36, 1.4); }
-        else if (P.alive) floatText(P.x, P.y - P.h - 50, '挣开了', '#d8f0c8', 32); } } });
+        else if (P.alive) floatText(P.x, P.y - P.h - 50, '挣脱了', '#d8f0c8', 32); } } });
     drop('bind_fx'); return true;
   }
   async function rain(e, b) {   // 松针暴雨：013 挥指，018 前排 / 021 右上 / 024 右下，每人一次

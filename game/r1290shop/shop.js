@@ -10,7 +10,8 @@
   const KEYS = ['atk', 'def', 'maxhp', 'maxmp', 'spd', 'baseHeal'], CREAM = '#fff1cf', GOLD = '#ffe5a4', GOOD = '#a5e08a', BAD = '#ff9f83', SOFT = '#e4c497';
   const kindOf = (title, who) => { const s = String(title || '') + ' ' + String(who || ''); return /兵甲|兵器|铁匠|玄兵|剑器/.test(s) ? 'bing' : /丹|药|百草|灵草/.test(s) ? 'dan' : /符|阵|典籍|技能书/.test(s) ? 'fu' : 'za'; };
   const SIGN = { dan: '丹药铺' };   // 作者 12-24 12:29：「不应该叫百草轩，应该叫丹药铺，以后不论遇到什么卖丹药的都可以重复利用」→ 牌子统一写丹药铺，底下小字写是哪一家
-  const PLACE = () => { const m = world.mapName || ''; return /^qy_|^lin_/.test(m) ? '青阳镇' : /^xt_/.test(m) ? '玄天城' : /^(tj_|qingzhu)/.test(m) ? '天剑宗' : /^fn_/.test(m) ? '伏牛镇' : ''; };
+  const PLACE = () => { const m = world.mapName || ''; return /^qy_|^lin_/.test(m) ? '青阳镇' : /^xt_/.test(m) ? '玄天城' : /^(tj_|qingzhu)/.test(m) ? '天剑宗' : /^fn_/.test(m) ? '伏牛镇' : /^m_cy_/.test(m) ? '苍月城' : ''; };
+  const HOME = u => world.mapName === 'xt_danxia' ? '丹霞堂' : u.title;   // 12-25：「东厢朝南」了结以后阿澈搬去丹霞堂，在那儿跟他买药，底下小字原来写的还是「百草轩」
   // ---------- 图 ----------
   const SHARE = ['buy_n', 'buy_p', 'buy_d', 'card_s', 'field', 'max_n', 'max_p', 'max_d', 'minus_n', 'minus_p', 'minus_d', 'plus_n', 'plus_p', 'plus_d', 'page_l', 'page_r', 'small_n', 'small_p', 'small_d'], PACK = ['pack', 'slot_n', 'slot_s', 'tab_n', 'tab_s', 'close_n', 'close_p', 'coin', 'bounty', 'detail'];
   const C = {}, P = {}, OWN = {}; let ART = null;
@@ -55,7 +56,7 @@
   function draw(u, a) { if (!/^n:/.test(u.skin || '')) return old.draw(u, a); const k = u.skin.slice(2), L = LL[k], I = OWN[k]; if (!L || !I || !I.sign) return;
     const now = performance.now(), s = state(u, a), sell = u.mode === 'sell', back = u.mode === 'back', id = u.sel, it = id && ITEM_DB[id];
     ctx.save(); try { ctx.globalAlpha *= Math.min(1, (now - u.t0) / 200); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.shadowColor = 'transparent'; ctx.fillStyle = '#0c0805'; ctx.fillRect(0, 0, 1280, 720);
-      put(I.sign, [0, 0, 834, 195]); put(I.cabinet, [0, 195, 834, 525]); const sign = SIGN[k] || u.title; txt(sign, L.t, L.z, L.c, { f: BR(), wt: 400, light: L.light }); txt(sell ? '卖出 · 乾坤袋里的东西' : back ? '回购 · 按卖出的价钱' : [PLACE(), sign === u.title ? '' : u.title].filter(Boolean).join(' · '), [L.s[0] - 40, L.s[1], L.s[2] + 80, L.s[3]], 18, CREAM);
+      put(I.sign, [0, 0, 834, 195]); put(I.cabinet, [0, 195, 834, 525]); const sign = SIGN[k] || u.title; txt(sign, L.t, L.z, L.c, { f: BR(), wt: 400, light: L.light }); txt(sell ? '卖出 · 乾坤袋里的东西' : back ? '回购 · 按卖出的价钱' : [PLACE(), sign === HOME(u) ? '' : HOME(u)].filter(Boolean).join(' · '), [L.s[0] - 40, L.s[1], L.s[2] + 80, L.s[3]], 18, CREAM);
       for (const { t, i, r } of tabsOf(u, s.cats)) { const on = u.cat === i; three(I[on ? 'tab_s' : 'tab_n'], r, 20); const q = i > 0 ? tabIcon(u, a, t) : null; if (q) { pic(q, [r[0] + 12, r[1] + 6, 28, 28]); txt(t, [r[0] + 42, r[1], r[2] - 50, r[3]], 21, on ? '#fff3cd' : CREAM); } else txt(t, [r[0] + 10, r[1], r[2] - 20, r[3]], 21, on ? '#fff3cd' : i < 0 ? GOLD : CREAM); }
       if (!s.ids.length) txt(back ? '还没有能回购的东西' : sell ? '乾坤袋里没有能卖的东西' : '今天的货卖完了', [37, 380, 768, 40], 24, CREAM);
       if (s.ids.length) for (let i = s.ids.length; i < 9; i++) { ctx.save(); ctx.globalAlpha *= .42; put(I.card_n, cell(i)); ctx.restore(); }   // 空着的货位也留个底，不露一大片空板
