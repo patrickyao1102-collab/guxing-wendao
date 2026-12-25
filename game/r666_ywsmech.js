@@ -94,7 +94,7 @@
     ywsm_q_kong_2: '定住朕。哪怕一息，这把剑便认你。',
     ywsm_q_kong_3: '封朕的手，锁朕的脚——做得到，剑便不落。',
     ywsm_q_kong_4: '朕的时辰，你们也想拿去？那便试试，让它停一停。',
-    ywsm_q_kong_5: '缚龙者方可免死。缚得住朕么？',
+    ywsm_q_kong_5: '锁龙者方可免死。锁得住朕么？',
     // 增益
     ywsm_q_zeng_1: '打朕之前，先顾好你们自己的命。',
     ywsm_q_zeng_2: '孤军必死。朕倒想看看，你们肯不肯互相扶一把。',
@@ -132,7 +132,7 @@
     ywsm_back_1: '收剑。玉玺——起。', ywsm_back_2: '朕重新坐回去，你们再跪一次。',
     // 狂暴
     ywsm_enrage_warn: '时辰将尽。朕的朝，不等迟到的人。',
-    ywsm_enrage: '帝君敕——万魂归朝。',
+    ywsm_enrage: '帝君有旨——万魂归朝。',
     // P4 九首冥龙（r666b）
     ywsm_p4_regrow_1: '斩一颗，生两颗——你们斩得完么？', ywsm_p4_regrow_2: '朕的头，比你们的命多。',
     ywsm_p4_seal_1: '……烧住了？好狠的手。', ywsm_p4_seal_2: '这一颈，竟长不回来了。',
@@ -349,7 +349,7 @@
     e.hp = Math.max(1, Math.floor(e.maxhp * LOCK) - 1); startEnrage(M); await wait(800); }
   // 狂暴技「帝君敕·万魂归朝」：全屏冥光，我方全员直接死亡（无视防御 / 护命 / 复活），战斗失败
   async function enrage(b, M) { M.enraged = true; M.enCast = nowS(); b.state = 'yws666'; LOG.push(['enrage']); line('ywsm_enrage', 3);
-    try { floatText(W / 2, 230, '帝君敕 · 万魂归朝', '#ff8a7a', 72, 2, BRUSH); if (typeof playSnd === 'function') playSnd('sfx_ult', .8); } catch (e) {}
+    try { floatText(W / 2, 230, '帝君有旨 · 万魂归朝', '#ff8a7a', 72, 2, BRUSH); if (typeof playSnd === 'function') playSnd('sfx_ult', .8); } catch (e) {}
     if (BJ && BJ.clips.en_back) { preClip('b', BJ, 'en_back'); preClip('b', BJ, 'en_front'); M.enFx = nowS() + .05; await wait(53 / 24 * 1000); } else await wait(1500);
     if (B() !== b) return; S.shake = 26; try { S.flash = M.enFx ? .4 : 1; S.flashColor = '#5a0010'; } catch (e) {}
     for (const P of heroes(b)) { P._r666dead = 1; if (P.alive) { P._r666hm = 0; P.hp = 0; P.alive = false; burst(P.x, P.y - P.h * .5, ['#9a2030', '#fff', '#3a0010'], 50); } }

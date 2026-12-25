@@ -24,7 +24,7 @@
   const regVO = () => { try { if (window.R473 && R473.VO_HAVE) for (const k of P3VO) R473.VO_HAVE.add(k); } catch (e) {} };
   regVO(); window.addEventListener('load', regVO);
   // 作者 23:00：「配音赶来赶去……养我的花那句根本没出来」——每句配音记下要念多久，下一手出招前先等她念完（最多等 4.5 秒），不再一句顶一句
-  const VOD = { jiangheng_p3_enter: 11.0, jh_p3_enter_laugh: 4.7, jh_p3_enter_line: 8.9, jiangheng_qianren: 2.9, jiangheng_charge_shixin: 3.5, jiangheng_shixin: 2.0, jiangheng_p3_drain: 3.6, jh_p3_devour1: 5.6, jh_p3_devour2: 4.4, jh_p3_devour3: 4.0, jh_p3_kill: 3.9, jh_p3_survive: 2.2, jh_p3_cut: 1.9, jh_p3_weak: 3.6, jh_p3_death: 4.2, jiangheng_huafu: 3.4, jiangheng_xuegenji: 3.4, jiangheng_huanyao: 4.6, jiangheng_mihuo: 4.8, jiangheng_tunshi: 4.8, jiangheng_zaisheng: 3.0, jh_p3_sanzhu: 3.8 };
+  const VOD = { jiangheng_p3_enter: 11.0, jh_p3_enter_laugh: 4.7, jh_p3_enter_line: 8.9, jiangheng_qianren: 2.9, jiangheng_charge_shixin: 3.5, jiangheng_shixin: 2.0, jiangheng_p3_drain: 3.6, jh_p3_devour1: 4.9, jh_p3_devour2: 4.4, jh_p3_devour3: 4.0, jh_p3_kill: 3.9, jh_p3_survive: 2.2, jh_p3_cut: 1.9, jh_p3_weak: 3.6, jh_p3_death: 4.2, jiangheng_huafu: 3.4, jiangheng_xuegenji: 3.4, jiangheng_huanyao: 4.6, jiangheng_mihuo: 4.8, jiangheng_tunshi: 4.8, jiangheng_zaisheng: 3.0, jh_p3_sanzhu: 3.8 };
   let VOB = 0; const voIdle = async (cap = 4500) => { const w = Math.min(cap, VOB - performance.now()); if (w > 0) await sleep(w); };
   const VO = k => { try { VOB = Math.max(VOB, performance.now() + (VOD[k] || 0) * 1000); window.R473 && R473.vo && R473.vo(k); } catch (e) {} };
   // 两招音效（小云雀 Seed Audio 1.0 出的，r481/sfx/jh_p3_qianren / jh_p3_shixin）：交给 R474SND 播（静音、关音效时它自己不放）

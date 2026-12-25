@@ -91,7 +91,7 @@
   const sv = say;
   say = function (who, text) {
     try {
-      if (who === '星旋' && typeof text === 'string' && text.indexOf('别东张西望了。看见左边那座转着的经藏') === 0 && here() && st() !== 2) {
+      if (who === '星旋' && typeof text === 'string' && text.indexOf('别东张西望了。看见左边那座转着的经架') === 0 && here() && st() !== 2) {
         return (async () => {
           await sv('星旋', '……先别急着找书。黑成这样，你打算摸着找？');
           await sv('叶孤星', '守阁的弟子夜里巡阁，会在这层留一个火折子。我找找。');
@@ -99,7 +99,7 @@
           S.quest = '找火折子：走近书架、柜子，冒出小手就点开翻'; tip(); world.locked = false;
           await new Promise(r => { lit = r; });
           world.locked = true;
-          return sv('星旋', '亮了就好找了。看见左边那座转着的经藏没有？系着青玉扣的那一卷——就是九曜剑典的残本。');
+          return sv('星旋', '亮了就好找了。看见左边那座转着的经架没有？系着青玉扣的那一卷——就是九曜剑典的残本。');
         })();
       }
       if (who === '叶孤星' && text === '不好，有脚步声！' && here() && st() === 2) {
