@@ -27,15 +27,9 @@
     A_ignite: { ...A, n: 30, fps: 20, cols: 25 }, A_open: { ...A, n: 24, fps: 16, cols: 24, loop: true }, A_fade: { ...A, n: 16, fps: 20, cols: 16 },
     B_wake: { ...B, n: 28, fps: 24, cols: 28 }, B_loop: { ...B, n: 24, fps: 24, cols: 24, loop: true },
     C_rise: { ...C, n: 16, fps: 20, cols: 16 }, C_take: { ...C, n: 24, fps: 20, cols: 24, peak: 9 }, C_arrive: { ...C, n: 20, fps: 20, cols: 20, peak: 8 },
-    // R508（Codex 11-30「星宿回环」）只拿它新画的白色星环 / 星点 / 光柱一闪 / 飘散碎光，叠在原来这套阵纹、剑光、光幕上面
-    // （作者 11-30 08:54：「之前那个剑跟阵面亮起的光芒挺明显、挺贴合……你结合一下」——原来的不换，新的加上去）
-    S_open: { ...A, n: 24, fps: 16, cols: 25, loop: true, layers: ['front'], src: 'r508/A_open', g: 'S' }, S_fade: { ...A, n: 16, fps: 20, cols: 25, layers: ['front'], src: 'r508/A_fade', g: 'S' },
-    S_rise: { ...C, n: 16, fps: 20, cols: 25, src: 'r508/C_rise', g: 'S' }, S_take: { ...C, n: 24, fps: 20, cols: 25, src: 'r508/C_take', g: 'S' }, S_arrive: { ...C, n: 20, fps: 20, cols: 25, src: 'r508/C_arrive', g: 'S' },
   };
-  // 作者 11-30 09:35 看了离线对比不喜欢（「开阵特效你怎么结合成这样子了」）→ 默认关掉，还是原来那套；测试面板能开（gx_r508_mix=1）
-  const PAIR0 = { A_open: 'S_open', A_fade: 'S_fade', C_rise: 'S_rise', C_take: 'S_take', C_arrive: 'S_arrive' };
-  const MIX = () => { try { return localStorage.getItem('gx_r508_mix') === '1'; } catch (e) { return false; } };
-  const PAIR = new Proxy({}, { get: (o, k) => MIX() ? PAIR0[k] : undefined });
+  // 作者 11-30 09:35：R508 那层叠光看了对比不喜欢，不用；图和代码 12-25 一起拿掉
+  const PAIR = {}, MIX = () => false;
   // 叠放次序（Codex 说明）：地面 → A 底 → C 后半圈 → B 后 → 地图上的剑 / 人物 → B 前 → A 前 → C 前半圈
   const ORDER = { back: ['A', 'C', 'S', 'B'], front: ['B', 'A', 'C', 'S'] };
   // 守剑长老掐剑诀（D）：整张人物图，脚底对准长老站的位置；放的时候把地图上的长老藏起来
@@ -142,7 +136,7 @@
   // 荒原法坛「回演武广场」→ 落点改到悬剑正前方，进图后放落地演出
   R502.HOME_AT = SPOT[0].slice(); R502.HOME[1] = SPOT[0][0] / 64 - .5; R502.HOME[2] = SPOT[0][1] / 64 - .8;
   goMap = (o => async function (name, c, r, face) { try { if (name === MAP && world && world.mapName === WASTE) ARRIVE = true; } catch (e) {} return o.apply(this, arguments); })(goMap);
-  let PRE = ''; const preload = () => { const v = NIGHT() ? 'n' : 'd'; if (PRE === v) return; PRE = v; for (const id in SEQ) if (SEQ[id].g !== 'S' || MIX()) for (const ly of SEQ[id].layers) img(id, ly); if (!window.R507) for (const id in DSEQ) dimg(id); };
+  let PRE = ''; const preload = () => { if (window.PACK_DL && !PACK_DL.ok('tower1')) return; const v = NIGHT() ? 'n' : 'd'; if (PRE === v) return; PRE = v; for (const id in SEQ) if (SEQ[id].g !== 'S' || MIX()) for (const ly of SEQ[id].layers) img(id, ly); if (!window.R507) for (const id in DSEQ) dimg(id); };
   const allReady = () => Object.keys(SEQ).filter(id => SEQ[id].g !== 'S' || MIX()).every(id => SEQ[id].layers.every(ly => img(id, ly))) && (window.R507 ? R507.ready() : Object.keys(DSEQ).every(id => DIM[id]));
   updateMap = (o => function (dt) { const r = o.apply(this, arguments); try { if (world.cam && !(isFinite(world.cam.x) && isFinite(world.cam.y))) world.cam = null; } catch (e) {} try { if (world.mapName === MAP && (ARRIVE || Math.hypot(world.player.x - RING[0], world.player.y - RING[1]) < 1000)) preload(); } catch (e) {}   /* R649：开阵演出图集解码后约 650MB，只在走近悬剑台（或从塔里回来）时才下，进演武广场不再全下 */
     try { if (ARRIVE && world.mapName === MAP && S.scene === drawMap && !(window.MAP_LOADING && MAP_LOADING()) && !(S.fade > .05)) { ARRIVE = false; arriveCine().catch(e => { console.warn('R503 arrive', e); world.locked = false; }); } } catch (e) {}

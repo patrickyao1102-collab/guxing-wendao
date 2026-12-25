@@ -373,7 +373,11 @@ def main():
         print('      在 build_release.py 的 SIZE_CUT_ON 里选几组挪进测试版，或再拆一个分包（PACKS_ON）。')
         print('  ' + '!' * 60)
     # 12-21：PNG 转无损 WebP（像素一模一样，文件名不变——浏览器 / WebView 按内容认图，不看扩展名），约省 40%
-    if '--no-webp' not in sys.argv: png_to_webp(OUT)
+    if '--no-webp' not in sys.argv:
+        png_to_webp(OUT)
+        import webp94; webp94.run(OUT)   # 12-25：地图、怪兽、特效里的无损大图转画质 94，每张跟原图比过，人物立绘不碰（见 tools/webp94.py）
+        real = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(OUT) for f in fs) / 1048576
+        print('  转图以后实际大小 %.0f MB，离上限 %d MB %s %.0f MB（上面那个「正式版合计」是转图以前量的）' % (real, SIZE_LIMIT_MB, '还有' if real <= SIZE_LIMIT_MB else '超出', abs(SIZE_LIMIT_MB - real)))
     # 加扰
     n = 0; tot = 0
     if SCRAMBLE:

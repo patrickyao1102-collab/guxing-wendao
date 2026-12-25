@@ -6026,119 +6026,11 @@ ch3End = (orig => async function () {
 // 尸傀有三种形象：每次随机一种
 makeEnemy = (orig => function (t, lv) { const e = orig(t, lv); if (t === 'corpse') { const ks = ['e_corpse', 'e_corpse2', 'e_corpse3'].filter(has); if (ks.length) e.key = ks[Math.floor(Math.random() * ks.length)]; } return e; })(makeEnemy);
 
-// ================= 连环画分镜（小云雀）=================
-// 剧情走到对应台词，画面一格格切换（交叉淡化）；cg12.js 负责显示层，这里只登记分镜与触发台词。
-window.COMIC_TRIG = [
-    ["十八年了……依旧只是练气六重", 'k1_cliff', 2],
-    ["怎么……又是一块玉佩", 'k1_pendant', 1],
-    ["这么多妖兽……我只能硬拼了", 'k1_beasts', 1],
-    ["这……这是我打出来的", 'k1_borrow', 1],
-    ["两名守阁弟子打了个哈欠", 'k1_guards', 1],
-    ["是谁这么没公德心", 'k1_zhang', 2],
-    ["孤星，你在和谁说话", 'k1_dad_lib', 3],
-    ["一个时辰……就从练气六重冲到了九重", 'k1_cultivate', 1],
-    ["院子里有三个练功木人", 'k1_dummies', 1],
-    ["哟，这不是咱们的天煞孤星", 'k1_zhao', 2],
-    ["金铃罩，给我起", 'k1_bell', 1],
-    ["严肃的脸上浮现出一丝笑容", 'k1_nod', 1],
-    ["当夜，宗主居所", 'k2_window', 2],
-    ["叶擎苍轻拍书桌", 'k2_gifts', 2],
-    ["青阳镇。烟火气息浓郁", 'k2_town', 1],
-    ["叶孤星拎着一坛", 'k2_wine', 3],
-    ["黑风谷。峡谷两侧的石壁", 'k2_canyon', 1],
-    ["话未说完，云霆身子一晃", 'k2_collapse', 1],
-    ["一道白色身影立在城主府的屋檐上", 'k2_linxue_roof', 2],
-    ["三日后，青阳镇庙会", 'k3_fair', 1],
-    ["笼子里蜷着一只巴掌大的白狐幼崽", 'k3_fox', 2],
-    ["片刻后，一个板着脸、抱着剑的小糖人", 'k3_candy', 1],
-    ["一剑，又一剑", 'k3_bridge', 2],
-    ["河灯一盏一盏漂远", 'k3_lanterns', 2],
-    ["叶孤星把青霄剑直接塞进他怀里", 'k3_sword_gift', 2],
-    ["空地中央，一头浑身覆满黑铁鳞甲的巨虎", 'k3_tiger', 1],
-    ["两人刚踏进光缝", 'k3_rift', 1],
-    ["草席上躺着一个白衣男子", 'k3_temple', 2],
-    ["云霆浑身发抖，脸色白得像纸", 'k3_frost', 3],
-    ["巷子两头，同时走出了三个蒙着面的黑影", 'k3_lane', 1],
-    ["墙上贴满了寻人启事", 'k4_posters', 1],
-    ["最后一个蒙面人倒下的瞬间", 'k4_blade', 3],
-    ["云霆一步踏出，青霄剑出鞘", 'k4_seal', 1],
-    ["石阶下是一条长长的地道", 'k4_cages', 1],
-    ["他张口一吸，牢笼里数百道魂魄", 'k4_elder', 1],
-    ["叶孤星、云霆、林雪同时出手", 'k4_guard', 1],
-    ["第二天，卖豆腐的妇人抱着丈夫", 'k4_reunion', 2],
-    ["荒魂山脉深处", 'k4_lamp', 1]
-];
 
 // ================= 第一、二章剧情插画（小云雀）=================
 // 作者 11-05：插画全部不要了，剧情只用立绘对话（NO_CG）。图也不再加载。
 window.NO_CG = true;
-// 关键台词出现时，插画淡入铺满全屏（慢推镜 + 上下黑边），对话框照常显示在插画上；
-// 持续 hold 句台词后淡出，回到原场景 / 战斗。第一章重写时会改成直接在剧情里调用 storyCG()。
-(function () {
-  if (window.NO_CG) { window.storyCG = () => {}; window.CG_ON = () => false; return; }
-  const KEYS = ['cg_meteor', 'cg_xingxuan', 'cg_library', 'cg_starsea', 'cg_stele', 'cg_father', 'cg_farewell', 'cg_shield', 'cg_zhuihun', 'cg_linxue_stele', 'cg_qunxing', 'cg_tanlang', 'cg_jianzhen', 'cg_lingquan', 'cg_jueying', 'cg_tunshi', 'mj_arrive', 'mj_statues', 'mj_teaching', 'mj_butian', 'mj_whoareyou'];
-  const COMIC = window.COMIC_TRIG || [];
-  for (const k of KEYS.concat(COMIC.map(c => c[1]))) { const im = new Image(); im.onload = () => { IMG[k] = im; }; im.src = 'assets3/' + k + '.webp'; }
-  const TRIG = [
-    ['又是流星', 'cg_meteor', 2],
-    ['你终于十八岁了', 'cg_xingxuan', 3],
-    ['这点禁制难不倒我', 'cg_library', 1],
-    ['九曜剑典第一重', 'cg_starsea', 1],
-    ['这惊喜，够了吗', 'cg_stele', 2],
-    ['你的命格特殊', 'cg_father', 2],
-    ['我盯着，他死不了', 'cg_farewell', 2],
-    ['你要是敢死在这儿', 'cg_shield', 2],
-    ['趁现在——追魂', 'cg_zhuihun', 1],
-    // —— 燃点 ——
-    ['林雪，凝丹初期', 'cg_linxue_stele', 1],
-    ['天剑二式——群星', 'cg_qunxing', 1, 2600],   // 战斗里：定时收掉，不挡技能演出
-    ['贪狼剑意凌厉无匹', 'cg_tanlang', 2],
-    ['双曜剑阵——起', 'cg_jianzhen', 2],
-    ['灵泉的水泛着青金色的光', 'cg_lingquan', 2],
-    ['绝影刺穿了长老的丹田', 'cg_jueying', 1],
-    ['如江河倒灌', 'cg_tunshi', 1],
-    // —— 神秘之地（月界秘境）——
-    ['眼前是一片从未见过的天地', 'mj_arrive', 3],
-    ['你看那边的石像', 'mj_statues', 1, 2800],
-    ['……你们是谁？', 'mj_whoareyou', 3],
-  ];
-  for (const [m, key, hold] of COMIC) TRIG.push([m, key, hold]);
-  // 作者反馈：插画太密太频繁，影响观感 → 只保留关键节点，其余先关掉（一点点打磨，想加回来就把 key 放进 KEEP）
-  const KEEP = new Set(['cg_xingxuan', 'cg_stele', 'cg_father', 'k2_linxue_roof', 'cg_shield', 'cg_farewell', 'k3_lanterns', 'k3_frost', 'mj_arrive', 'k4_reunion']);
-  for (let i = TRIG.length - 1; i >= 0; i--) if (!KEEP.has(TRIG[i][1])) TRIG.splice(i, 1);
-  const seen = new Set();
-  let cur = null; // {key, t0, left, out}
-  let prev = null; // 上一格（交叉淡化用）
-  let idle = 0;    // 对话框关掉后多久了——玩家重新能动时插画必须收掉
-  const layer = {
-    draw() {
-      if (!cur || !has(cur.key)) return;
-      const now = performance.now(), t = (now - cur.t0) / 1000;
-      if (!cur.out) { if (dialog || (typeof choice !== 'undefined' && choice)) idle = now; else if (now - idle > 1600) cur.out = now; }
-      let a = Math.min(1, t / .6); if (cur.out) a = Math.max(0, 1 - (now - cur.out) / 500);
-      if (a <= 0) { cur = null; prev = null; return; }
-      const z = 1.03 + t * .008, im = IMG[cur.key];
-      const xf = prev && has(prev.key) && t < .7; // 连环画换格：旧格垫底，新格淡入
-      ctx.save(); ctx.globalAlpha = xf ? 1 : a; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-      if (xf) { const pt = (now - prev.t0) / 1000, pz = 1.03 + pt * .008; ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(pz, pz); drawImageFit(IMG[prev.key], -W / 2, -H / 2, W, H); ctx.restore(); ctx.globalAlpha = Math.min(1, t / .7); }
-      else if (prev && t >= .7) prev = null;
-      ctx.translate(W / 2, H / 2); ctx.scale(z, z); drawImageFit(im, -W / 2, -H / 2, W, H); ctx.restore();
-      ctx.save(); ctx.globalAlpha = a; const bar = 46; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar);
-      const g = ctx.createRadialGradient(W / 2, H / 2, H * .5, W / 2, H / 2, H * 1.05); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      ctx.restore();
-    },
-  };
-  S.overlay.push(layer);
-  window.CG_ON = () => !!(cur && !cur.out && has(cur.key));
-  window.storyCG = (key, hold = 2, ms = 0) => { seen.add(key); idle = performance.now(); prev = (cur && !cur.out && has(cur.key)) ? cur : null; const c = cur = { key, t0: performance.now(), left: hold, out: 0 }; if (ms) setTimeout(() => { if (cur === c && !c.out) c.out = performance.now(); }, ms); if (!prev) { S.flash = .5; S.flashColor = '#ffffff'; } };
-  say = (orig => function (who, text) {
-    if (cur && !cur.out) { cur.left--; if (cur.left < 0) cur.out = performance.now(); }
-    for (const [m, key, hold, ms] of TRIG) if (text && text.includes(m) && !seen.has(key)) { storyCG(key, hold - 1, ms); break; }
-    return orig(who, text);
-  })(say);
-  // 场景切换（fadeOut）时一定收掉插画
-  fadeOut = (orig => async function (...a) { const r = await orig(...a); if (cur) cur = null; return r; })(fadeOut);
-})();
+window.storyCG = () => {}; window.CG_ON = () => false;
 
 // ================= 九曜锁灵阵 · 神器收集（框架版）=================
 // 设计（作者 2026-10-16 定）：
@@ -8654,26 +8546,6 @@ window.MapBubble=(()=>{
       ctx.save(); ctx.globalAlpha = Math.min(1, (b.t1 - now) / 300); MapBubble.draw(ctx, { kind: k, text: b.text, anchorX: b.a.x - cam.x, anchorY: b.a.y - cam.y - hh, maxWidth: 260, viewportWidth: W, fontSize: 16 }); ctx.restore(); } })(drawMap);
 })();
 
-// ================= 小云雀新剧情插画（按最新建模：叶孤星定稿 / 星旋幼年体 / 叶擎苍重做）=================
-// 关键台词出现时铺满全屏（沿用 cg12 的 storyCG 渲染层）。
-(function () {
-  if (window.NO_CG) return;
-  const TRIG = [
-    ['书……自己飞到石台上了', 'cg_lib_rotunda', 2],      // 藏经阁三楼：转轮经藏，剑典飞向石台
-    ['青竹小院在天剑峰山腰', 'cg_res_home', 2],          // 夜归青竹小院
-    ['玉佩中涌出一阵温和的黑色灵光', 'cg_res_restore', 2], // 玉佩修复残卷
-    ['成了！这一指', 'cg_res_tanlang', 1],                // 贪狼剑意贯穿青冈岩
-    ['晚辈叶擎苍，见过神仙前辈', 'cg_res_bow', 2],         // 宗主向器灵行礼（喜剧）
-    ['哇——这才叫城嘛', 'cg_xt_city', 2],                  // 玄天城南门
-  ];
-  for (const [, k] of TRIG) { const im = new Image(); im.onload = () => { IMG[k] = im; }; im.src = 'assets3/' + k + '.webp'; }
-  const seen = new Set();
-  say = (orig => function (who, text) {
-    if (text && window.storyCG) for (const [m, key, hold] of TRIG) if (text.includes(m) && !seen.has(key) && IMG[key]) { seen.add(key); storyCG(key, hold); break; }
-    return orig(who, text);
-  })(say);
-  window.CG_NEW_TRIG = TRIG;
-})();
 
 // ================= 新队友：神乐（天音宗圣女·九音录）/ 洛尘（妖族血脉·时空之力）=================
 // 技能名按原著整理（技能设计/神乐洛尘技能树.md）；特效是临时代码版，等 Codex 的正式元件交付后替换
@@ -14435,11 +14307,7 @@ function perform(P){if(session)return Promise.reject(new Error('日月轮转正�
 })();
 
   fn = ALLY2_ACT.luochen.riyue; ALLY2_ACT.luochen.riyue = keep; doHeroAction = keepDH; }
- let texP = null;
- const loadTex = () => texP || (texP = new Promise((res, rej) => { if (window.CODEX_DRAGON_TEXTURES && window.CODEX_DRAGON_TEXTURES['assets/sun_v6.png']) return res(); const s = document.createElement('script'); s.src = (window.FORCE_LOCAL || /^(localhost|127\.0\.0\.1|appassets\.local)$|\.github\.io$/.test(location.hostname) || location.protocol === 'file:') ? 'fx/lc_v8_tex.js' : '/_blob/a76b7c5a003cc524fc2186d2777791a7'; s.onload = res; s.onerror = () => { texP = null; rej(new Error('v8素材加载失败')); }; document.head.appendChild(s); }));
- const LV = window.LC_VERS = window.LC_VERS || {};
- LV.codex_v8 = { name: 'Codex v8 日月轮转·正式版', load: () => loadTex().then(() => { boot(); return window.CODEX_LUOCHEN_RIYUE && CODEX_LUOCHEN_RIYUE.preload && CODEX_LUOCHEN_RIYUE.preload(); }), run: async P => { await loadTex(); boot(); return fn(P); } };
- window.LC_CUR = 'codex_v8';
+ // p242：旧 v8 的贴图（fx/lc_v8_tex.js 13.7 MB）删掉了，这一版不再登记；现在放的是 ry_codex.js 第 23 版
 })();
 
 // ================= 洛尘 · 特殊设定 =================
@@ -15030,7 +14898,7 @@ ultJiutian = (orig => async function (P) {
   const mount = () => document.body.append(btn, pan);
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
   for (const el of [btn, pan]) for (const ev of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click']) el.addEventListener(ev, e => e.stopPropagation());
-  btn.addEventListener('click', () => { pan.hidden = !pan.hidden; if (!pan.hidden) { render(); try { const r = pan.querySelector('#lcVerRow'); if (r && window.LC_VERS) r.innerHTML = Object.keys(LC_VERS).sort().map(k => '<button data-act="lcv_' + k + '"' + (k === window.LC_CUR ? ' style="outline:2px solid #ffd76a"' : '') + '>' + LC_VERS[k].name + '</button>').join(''); } catch (_) {} } });
+  btn.addEventListener('click', () => { pan.hidden = !pan.hidden; if (!pan.hidden) { render(); } });
 
   let autoSkip = null;
   window.__gameErrs = window.__gameErrs || [];
@@ -15083,7 +14951,7 @@ ultJiutian = (orig => async function (P) {
       <h4>支线任务<span class="tag">接取 / 一键完成 / 重置</span></h4><div class="row"><button data-act="sq_accept">接下全部支线</button><button data-act="sq_finish">全部支线变成「可交」</button><button data-act="sq_reset">清空支线进度</button><button data-act="sq_town">传送：青阳镇（支线集中地）</button></div>
       <h4>骨骼动画妖兽<span class="tag">小云雀一张图 → 拆部件 → 代码驱动</span></h4><div class="row"><button data-act="rig_1">狼族：银纹妖狼 + 妖狼 + 苍狼妖将（精英）</button><button data-act="rig_2">幽影林：影纹蛛姬 + 荆棘妖姬 + 幽影狼</button><button data-act="rig_3">黑风谷：黑甲犀妖 + 山魈妖王 + 银纹妖狼</button></div>
       <h4>即梦视频妖兽<span class="tag">即梦图生视频 → 抠绿 → 逐帧动画（点「攻击」后看它们出手）</span></h4><div class="row"><button data-act="vs_1">黑风寨：刀匪 + 弓匪 + 寨主周虎</button><button data-act="vs_2">野外：獠牙妖猪 + 烈焰妖豹 + 苍狼妖将</button><button data-act="vs_3">BOSS：铁鳞魔虎</button><button data-act="vs_4">炼魂谷：邪修 + 尸傀 + 长老</button><button data-act="vs_5">精英：金丝蛛后 + 树灵小妖</button></div>
-      <h4>洛尘绝技 · 日月轮转（化龙）<span class="tag">眼神 → 全屏巨龙 → 日夜交替两轮 → 光柱毁灭敌方 → 我方回血</span></h4><div class="row"><button data-act="lc_fight">实战：洛尘+神乐 对 三妖（怒气已满，自己点「技」放绝技）</button><button data-act="lc_auto">直接放给我看（当前选中版本）</button></div><div class="row" id="lcVerRow"></div><div class="row" style="opacity:.75;font-size:12px">点下面任一版本＝切换到该版本并直接放；「实战」也会用最后选中的版本。</div>
+      <h4>洛尘绝技 · 日月轮转（化龙）<span class="tag">眼神 → 全屏巨龙 → 日夜交替两轮 → 光柱毁灭敌方 → 我方回血</span></h4><div class="row"><button data-act="lc_fight">实战：洛尘+神乐 对 三妖（怒气已满，自己点「技」放绝技）</button><button data-act="lc_auto">直接放给我看</button></div>
       <h4>坐骑 · 试骑<span class="tag">拿到坐骑后，大地图右下「虎 / 鲲」起飞，「换」切换坐骑；飞行无视地形，速度 ×1.6</span></h4><div class="row"><button data-act="mount_white_tiger">拿到 · 御风白虎</button><button data-act="mount_star_kun">拿到 · 星海灵鲲</button><button data-act="mount_all">坐骑：全部收录</button><button data-act="mount_page">打开坐骑页</button></div>
       <h4>木人桩 · 技能测试<span class="tag">选一个角色对三根木人，自己点「仙术」/「绝技」放任何技能；木人不还手、打不死，灵力怒气自动回满</span></h4><div class="row"><button data-act="dummy_yegx">叶孤星</button><button data-act="dummy_yunting">云霆</button><button data-act="dummy_linxue">林雪</button><button data-act="dummy_luochen">洛尘</button><button data-act="dummy_shenle">神乐</button><button data-act="dummy_end">结束木人桩</button></div>
       <h4>大招实战测试<span class="tag">洛尘本源绝技 / 叶孤星破军剑阵·太阳，直接触发</span></h4><div class="row"><button data-act="lcc_heian">黑暗本源（洛尘倒下）</button><button data-act="lcc_heian_old">黑暗本源 · Claude 旧版</button><button data-act="lcc_guangming">光明本源（队友全倒）</button><button data-act="lcc_riyue">日月轮转</button><button data-act="lcc_yuzhou">宇宙伊始（两本源后再倒）</button><button data-act="lcc_shikong">时空错乱</button><button data-act="lcc_dianxing">云霆 · 天剑一式·点星</button><button data-act="lcc_qunxing">云霆 · 天剑二式·群星</button><button data-act="lcc_pojun">叶孤星 · 破军剑阵·太阳</button><button data-act="inf_test"${window.INF_TEST && INF_TEST.on ? ' class="on"' : ''}>${window.INF_TEST && INF_TEST.on ? '无限怒气/灵力：开' : '无限怒气/灵力：关'}</button></div>
@@ -15141,7 +15009,7 @@ ultJiutian = (orig => async function (P) {
     if (a && a.startsWith('lcv_')) { window.LC_CUR = a.slice(4); a = 'lc_auto'; }
     if (a === 'lc_fight' || a === 'lc_auto') { pan.hidden = true; S.started = true; S.fade = 0; S.hud = true; if (typeof LC_DRAGON_LOAD === 'function') LC_DRAGON_LOAD();
       void ALLY2.test(['luochen', 'shenle']);
-      if (a === 'lc_auto') { (async () => { for (let i = 0; i < 60 && !(battle && battle.heroes); i++) await sleep(100); await sleep(1200); const P = battle.heroes.find(u => u.key === 'b_luochen'); if (P) await LC_RIYUE_DRAGON(P); })(); }
+      if (a === 'lc_auto') { (async () => { for (let i = 0; i < 60 && !(battle && battle.heroes); i++) await sleep(100); await sleep(1200); const P = battle.heroes.find(u => u.key === 'b_luochen'); if (P) await ALLY2_ACT.luochen.riyue(P); })(); }
       return; }
     if (/^vs_[1-5]$/.test(a)) { pan.hidden = true; S.started = true; S.fade = 0; S.hud = true; const E = t => MOB_DB[t] ? makeEnemy(t, 0) : null, ZH = () => ({ name: '黑风寨主·周虎', key: 'e_zhouhu', hp: 1300, maxhp: 1300, atk: 44, def: 18, spd: 10, h: 300, boss: true });
       const SETS = { vs_1: [() => [E('grunt'), E('archer'), ZH()], 'bg_mountain'], vs_2: [() => [E('boar'), E('leopard'), E('wolfking')], 'bg_mountain'], vs_3: [() => [tigerBoss()], 'bg_youying'], vs_4: [() => [E('xiexiu'), E('corpse'), typeof elderBoss === 'function' ? elderBoss() : xxBoss()], 'bg_shandao'], vs_5: [() => [E('spiderq'), E('tree')], 'bg_youying'] }[a];
@@ -17241,7 +17109,7 @@ window.MarketEffects = (() => {
 <script src="r349/data.js?v=6"></script><script src="r349_chehome.js?v=11"></script><script src="r352_chehome_ext.js?v=4"></script><script src="r354_scaletest.js?v=1"></script><script src="r355_indoor_scale.js?v=1"></script><script src="r357/tl.js?v=1"></script><script src="r357_memory.js?v=1"></script>
 <script src="r405_level.js?v=1&r855=1"></script><script src="r411_trial.js?v=6&r831=3&r847=5&yp1220=1&fb1=1"></script><script src="r419_wxbook.js?v=6"></script><script src="r415_meta.js?v=11"></script><script src="r421_tower.js?v=81301&r855=1&fb2=1"></script><script src="r423_westcourt.js?v=4"></script><script src="r422_scroll.js?v=7817"></script><script src="r425_chests.js?v=2"></script><script src="r426_search.js?v=6"></script><script src="r424_meta.js?v=5"></script><script src="r424_maze.js?v=7804&r849=11"></script><script src="r427_meta.js?v=1"></script><script src="r427_towerside.js?v=13"></script><script src="r1232xm/data.js?v=1"></script><script src="r1232xm/xinmo.js?v=1"></script><script src="r429_tower34.js?v=2"></script><script src="r430_towerextra.js?v=6"></script><script src="r461_towerfx.js?v=1"></script><script src="r443_meta.js?v=3"></script><script src="r457_flowers.js?v=2"></script><script src="r855_tower.js?v=2"></script>
 <script src="r443_f1zones.js?v=8102&r855=1&fb2=3"></script><script src="r469_meta.js?v=1"></script><script src="r621m_meta.js?v=4"></script><script src="r976/meta.js?v=1"></script><script src="r469_dyn.js?v=1"></script><script src="r469_floors.js?v=8102&r831=3&r846=5&r849=11&ctr1222=4&fb2=1&zz1225=1"></script><script src="r458_teaser.js?v=3"></script><script src="r463_appear.js?v=2"></script><script src="r470_getfix.js?v=2"></script><script src="r471_atmos.js?v=5"></script><script src="r472_wasteland.js?v=7807&r855=1&ctr1222=1"></script><script src="r480_steles.js?v=3"></script><script src="r473_inner_meta.js?v=3"></script><script src="r473_inner.js?v=3&r855=1"></script><script src="r476_meta.js?v=1"></script><script src="r520_meta.js?v=1"></script><script src="r473_bossstage.js?v=7811&fb2=1&vo1225=1"></script><script src="r474_pose.js?v=1"></script><script src="r474_jhbattle.js?v=5&r849=11"></script><script src="r474n_meta.js?v=3"></script><script src="r474_neiyuan.js?v=17"></script><script src="r497_mapmobs.js?v=5"></script><script src="r428_towermusic.js?v=8&f2b=1"></script><script src="r481_toweraudio.js?v=12"></script><script src="r484_portrait.js?v=3"></script><script src="r486_meta.js?v=1"></script><script src="r518_meta.js?v=1"></script><script src="r519_meta.js?v=1"></script><script src="r486_huazhong.js?v=93&r846=5&r849=11"></script><script src="r492_f1polish.js?v=1"></script><script src="r490_icons.js?v=2"></script><script src="r496_lost.js?v=7"></script><script src="r522_meta.js?v=3"></script><script src="r522_jiansui.js?v=11&fb2=1"></script><script src="r523_tjscale.js?v=1"></script><script src="r524_towertitle.js?v=2"></script><script src="r525_meta.js?v=1"></script><script src="r525_f1lamps.js?v=2"></script><script src="r526_dlgfix.js?v=5"></script><script src="r528_sqturnin.js?v=1"></script><script src="r529_yxfix.js?v=1"></script><script src="r530_sqfinale.js?v=3"></script><script src="r531_eqtachie.js?v=8101092"></script><script src="r532_guide.js?v=5&fix1222f=1&fix1222g=1&jzjw=1&hid=1&fb2=3"></script><script src="r533_jhpose.js?v=2"></script><script src="r534_chenwake.js?v=2"></script><script src="r535_feel.js?v=7"></script><script src="r536_entry.js?v=7806&r855=1&fb2=1"></script><script src="r538_tavern.js?v=1"></script><script src="r539_corr.js?v=1"></script><script src="r544_data.js?v=4"></script><script src="r544_yunjing.js?v=4"></script><script src="r550_scale.js?v=1"></script><script src="r552_downed.js?v=2"></script><script src="r553_promo.js?v=1&r825=1&il2=1"></script><script src="r554_f1fix.js?v=1"></script><script src="r555_portal.js?v=7798"></script><script src="r556_balance.js?v=7816&r849=11&r855=1&fix1222e=1&vo1225=1"></script><script src="r566_fx.js?v=5&r846=5&r849=11"></script><script src="r567_huihun.js?v=810110&fb2=3"></script><script src="r494_f1detail.js?v=3"></script><script src="r495_f1life.js?v=5"></script><script src="r493_storyvid.js?v=2"></script>
-<script src="r477_geartip.js?v=81503&jl1220=1&r831=1&r833=1&r835=1&r844=1&r847=7&r860=1&r882=2&qrew=1&adv1219=2&advlv=1&wpdx=1&fix1222f=1"></script><script src="r489_goldgear.js?v=2&r823=1&r825=1&r827=1&r831=1"></script><script src="r498_goldtune.js?v=1&fb1=1"></script><script src="r499_xhteach.js?v=7794&r843=2"></script><script src="r502_towergate.js?v=7820&r855=1&fb1=1"></script><script src="r503_gatecine.js?v=9"></script><script src="r504_fonts.js?v=1"></script><script src="r505_choicebox.js?v=4"></script><script src="r507_elders.js?v=3"></script><script src="r623_elder.js?v=10"></script><script src="r625_bosses.js?v=7&r846=5"></script><script src="r631_jiao.js?v=11&r846=5&r849=11"></script><script src="r627_mobs.js?v=11&r849=11"></script><script src="r626_misc.js?v=2"></script><script src="r622w_coat.js?v=3"></script><script src="r622f_meta.js?v=1"></script><script src="r622j_meta.js?v=2"></script><script src="r622k_meta.js?v=2"></script><script src="r627f_meta.js?v=4"></script><script src="r628f_meta.js?v=2"></script><script src="r629f_meta.js?v=2"></script><script src="r630f_meta.js?v=5&fb2=3"></script><script src="r627_floor.js?v=8102&r846=5&r849=11&fix1222=1&jiao969=2"></script><script src="r632_anim.js?v=3&r849=11"></script><script src="r626_roof.js?v=3"></script><script src="r634_study.js?v=795"></script><script src="r635_hall.js?v=2"></script><script src="r637_npc8.js?v=1&r849=11"></script><script src="r943/npc.js?v=3&fix1222d=1&fb0011b=3&wm1223=2&w1224=1"></script><script src="r943/quests.js?v=3&k1252=1&fix1222=1&fix1222h=1&fb0011=3&wm1223=2&fb2=6"></script><script src="r943/quests2.js?v=5&k1252=1&fix1222=1&fix1222h=1&fb0011=2&wm1223=2&fb2=6"></script><script src="r943/quests3.js?v=3&fix1222=1&fix1222h=1&fb0011=1&wm1223=2&fb2=6&vo1225=1"></script><script src="r943/yx.js?v=1&wm1223=2"></script><script src="r943/pair.js?v=1"></script><script src="r510_sjvo.js?v=3"></script><script src="r511_towerlog.js?v=7819"></script><script src="r512_jhp2.js?v=2"></script><script src="r517_storypic.js?v=1"></script>
+<script src="r477_geartip.js?v=81503&jl1220=1&r831=1&r833=1&r835=1&r844=1&r847=7&r860=1&r882=2&qrew=1&adv1219=2&advlv=1&wpdx=1&fix1222f=1"></script><script src="r489_goldgear.js?v=2&r823=1&r825=1&r827=1&r831=1"></script><script src="r498_goldtune.js?v=1&fb1=1"></script><script src="r499_xhteach.js?v=7794&r843=2"></script><script src="r502_towergate.js?v=7820&r855=1&fb1=1"></script><script src="r503_gatecine.js?v=10"></script><script src="r504_fonts.js?v=1"></script><script src="r505_choicebox.js?v=4"></script><script src="r507_elders.js?v=3"></script><script src="r623_elder.js?v=10"></script><script src="r625_bosses.js?v=7&r846=5"></script><script src="r631_jiao.js?v=11&r846=5&r849=11"></script><script src="r627_mobs.js?v=11&r849=11"></script><script src="r626_misc.js?v=2"></script><script src="r622w_coat.js?v=3"></script><script src="r622f_meta.js?v=1"></script><script src="r622j_meta.js?v=2"></script><script src="r622k_meta.js?v=2"></script><script src="r627f_meta.js?v=4"></script><script src="r628f_meta.js?v=2"></script><script src="r629f_meta.js?v=2"></script><script src="r630f_meta.js?v=5&fb2=3"></script><script src="r627_floor.js?v=8102&r846=5&r849=11&fix1222=1&jiao969=2"></script><script src="r632_anim.js?v=3&r849=11"></script><script src="r626_roof.js?v=3"></script><script src="r634_study.js?v=795"></script><script src="r635_hall.js?v=2"></script><script src="r637_npc8.js?v=1&r849=11"></script><script src="r943/npc.js?v=3&fix1222d=1&fb0011b=3&wm1223=2&w1224=1"></script><script src="r943/quests.js?v=3&k1252=1&fix1222=1&fix1222h=1&fb0011=3&wm1223=2&fb2=6"></script><script src="r943/quests2.js?v=5&k1252=1&fix1222=1&fix1222h=1&fb0011=2&wm1223=2&fb2=6"></script><script src="r943/quests3.js?v=3&fix1222=1&fix1222h=1&fb0011=1&wm1223=2&fb2=6&vo1225=1"></script><script src="r943/yx.js?v=1&wm1223=2"></script><script src="r943/pair.js?v=1"></script><script src="r510_sjvo.js?v=3"></script><script src="r511_towerlog.js?v=7819"></script><script src="r512_jhp2.js?v=2"></script><script src="r517_storypic.js?v=1"></script>
 <script src="r624_illu.js?v=2"></script><script src="r640_bosstest.js?v=4&r846=5&fix1222f=1"></script><script src="r642_panelslim.js?v=2"></script><script src="r643_mapbgm.js?v=4&f2b=1"></script><script src="r875_bgm.js?v=5"></script><script src="r646_pinjie.js?v=19"></script><script src="r651_yws.js?v=762&r846=5&r849=11"></script><script src="r654_miaozhu.js?v=6&r846=5&r849=11"></script><script src="r655_bossui.js?v=5"></script><script src="r650_portrait.js?v=3"></script><script src="r653_portrait2.js?v=2"></script><script src="r648_vo.js?v=15&vo1225=1&ci1225=1"></script><script src="r478_lore.js?v=19&il2=1&p243=1&p256=1"></script><script src="r656_loadillu.js?v=2&p243=1"></script><script src="r657_bossaudio.js?v=15&zz1225=1&vo1225=1&ci1225=1"></script><script src="r666_ywsmech.js?v=762b&r849=11&ci1225=1"></script><script src="r666b_ywsp45.js?v=19&r849=11"></script><script src="r669_bossportrait.js?v=10&zz1225=1&ci1225=1"></script><script src="r678_skillvo.js?v=5"></script>
 <script src="r479_titles.js?v=2&p243=1"></script>
 <script src="r1289city/city.js?v=2"></script><script src="r504_xtlayout.js?v=r1306"></script>
