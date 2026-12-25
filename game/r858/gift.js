@@ -47,14 +47,14 @@ const LINES={
   zb2:['叶孤星','还有这等好事？那我不客气了，这就直接开炉？'],
   zb3:[SMITH,'急什么！包还系着呢，先在行囊里把它拆开，再回来找我开炉。'],
   zb4:['叶孤星','好嘞，我这就去行囊里拆开，马上回来！'],
-  zr:[SMITH,'我说少宗主，行囊里的「新手大礼包」还没拆呢，拆出料来咱们再开炉！'],
+  zr:[SMITH,'我说少宗主，行囊里的「新手大礼包」还没拆呢，拆出料来我们再开炉！'],
   zk:[SMITH,'嗯，料都齐活了！站稳了少宗主，这就给你拉风箱开炉！'],
   zc:[SMITH,'哼，还差了一口气，灵纹没透，再来一回。'],
   zd:[SMITH,'嗯，这回像点样子了，灵脉也顺了不少。'],
   ze:[SMITH,'去试试强化吧，头一回，老夫替你稳住火候，别手抖。'],
   zf:[SMITH,'正事办完了，剩下的镶嵌、强化、星纹，少宗主自己摸索去，老夫可不伺候了。'],
   t07:[SMITH,'且慢，这一颗轮回石、一颗超级轮回石是老夫私下添的，权当少宗主下山的彩头，拿好。'],
-  x02:['星旋','喂，星辰点攒够啦！快打开玉佩去星辰宝库换点好东西，本神仙可等不及瞧热闹了！'],
+  x02:['星旋','喂，星辰点攒够啦！快打开玉佩去星辰宝库换点好东西，本神仙可等不及看热闹了！'],
   back:[SMITH,'少宗主往哪儿溜？新剑还没试着合成呢！'],
   pre:[SMITH,'炉子还没生火呢，不开炉。少宗主先把仙衣取回来再说吧。']
 };
@@ -63,7 +63,7 @@ const VO=new Set(['zb1','zb2','zb3','zb4','zr','zk','zc','zd','ze','zf','t07','x
 let voA=null;
 const voOff=()=>{try{return document.hidden||typeof AUD==='undefined'||AUD.muted||!AUD.mode||localStorage.getItem('r227_vo_off')==='1';}catch(e){return true;}};
 function voStop(){const a=voA;voA=null;if(a)try{a.pause();a.removeAttribute('src');a.load();}catch(e){}}
-function voPlay(k){voStop();if(!VO.has(k)||voOff())return;try{const a=new Audio('r858/vo/'+k+'.mp3?v=1');a.volume=.95;voA=a;a.onended=()=>{if(voA===a)voA=null;};a.play().catch(()=>{});}catch(e){}}
+function voPlay(k){voStop();if(!VO.has(k)||voOff())return;try{const a=new Audio('r858/vo/'+k+'.mp3?v=2');a.volume=.95;voA=a;a.onended=()=>{if(voA===a)voA=null;};a.play().catch(()=>{});}catch(e){}}
 const line=async k=>{const [w,t]=LINES[k];voPlay(k);try{await say(w,t);}finally{voStop();}};
 const ig=(items,title)=>window.itemGet?itemGet(items,title):Promise.resolve();
 const card=(id,n,desc)=>({icon:'item:'+id,id,name:ITEM_DB[id].name,count:'×'+n,desc:desc||ITEM_DB[id].desc||''});

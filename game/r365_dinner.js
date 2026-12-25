@@ -67,7 +67,7 @@
   const D = window.DXD; if (!D || typeof drawBaked !== 'function') return;
   let TL = null, ATL = [], want = false;
   const load = () => { if (want) return; want = true;
-    try { const x = new XMLHttpRequest(); x.open('GET', 'r365tl/tl.json?v=1'); x.onload = () => { try { const j = JSON.parse(x.responseText); TL = j.tl;
+    try { const x = new XMLHttpRequest(); x.open('GET', 'r365tl/tl.json?v=2'); x.onload = () => { try { const j = JSON.parse(x.responseText); TL = j.tl;
       for (let i = 0; i < j.n; i++) { const im = new Image(); im.src = 'r365tl/a' + String(i).padStart(2, '0') + '.webp?v=1'; try { if (window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} ATL.push(im); } } catch (e) { console.warn('R365 tl', e); } }; x.send(); } catch (e) {} };
   try { IMG.r365tl = IMG.r365tl || document.createElement('canvas'); } catch (e) {}
   drawBaked = (o => function (ob, now) { const a = ob && ob._atl; if (!a) return o.apply(this, arguments);

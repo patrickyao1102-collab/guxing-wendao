@@ -20,10 +20,16 @@
     '方员外': { name: '韩员外', talk: ['韩家在青阳卖了三代布。镇上姑娘出嫁的红绸，十匹有八匹是从我这儿扯的。', '黑风寨闹的那几年，我家的布车被劫了三回。听说是天剑宗的少侠端了寨子？……来，坐，喝茶。', '林府订的绸子我向来不赚钱。当年我的布车陷在黑风谷，是林家主带人替我拉回来的。'] },
     '方家管家': { name: '韩家丫鬟', talk: ['老爷在厅里算账呢，一算就是一下午。', '夫人在里屋做针线。少侠要见老爷，就在这儿等等。'] },
   };
-  for (const n of S0.npcs || []) HALL.npcs.push(LINES[n.name] ? re(n, LINES[n.name]) : n);
+  // 12-25：家具各说各的（照新画写的）。能点的地方也要拷一份：原来和方府用的是同一批，进过一家再进另一家，位置就跟着跑到别处去了
+  const OWN = {
+    dh_han: { 条案: '六块锦缎样子直接挂墙上，客人们进门抬眼就能挑花样。', 博古架: '架上那只红漆盒放得端正，里面多半收着要紧的布样。', 八仙桌: '正厅木桌空荡荡只摆套茶具，大概方便随时摊开看料子。' },
+    dh_han_in: { 架子床: '床上铺着大红织金被，做喜服的自己过日子也沾着喜气。', 书案: '这把算盘比寻常的长一截，喜服单子多，账估计真不好算。' },
+  };
+  const own = (m, n) => { const w = n.hidden && OWN[m][n.name]; return re(n, w ? { talk: [w] } : {}); };
+  for (const n of S0.npcs || []) HALL.npcs.push(LINES[n.name] ? re(n, LINES[n.name]) : own('dh_han', n));
   const WIFE = { '方夫人': { name: '韩夫人', talk: async () => { const L = ['（她在给一匹红绸收边）这匹是镇上一户人家女儿的嫁衣料子，针脚得细。', '我们家老爷呀，嘴上抠门。镇上谁家办喜事，红绸都按本钱给。'];
     await say('韩夫人', L[Math.floor(Math.random() * L.length)]); } } };
-  for (const n of S1.npcs || []) IN.npcs.push(WIFE[n.name] ? re(n, WIFE[n.name]) : n);
+  for (const n of S1.npcs || []) IN.npcs.push(WIFE[n.name] ? re(n, WIFE[n.name]) : own('dh_han_in', n));
   try { for (const k of ['韩员外', '韩家丫鬟', '韩夫人']) SPEAKERS[k] = SPEAKERS[k] || { p: '', color: '#e8d7b0' }; } catch (e) {}
   // 镇上的门：杂货铺 → 韩府
   for (const d of T.doors || []) if (d.to === 'qy_grocery') Object.assign(d, { to: 'dh_han', x: DX, y: DY, rw: 26, rh: 12, at: HALL.start || S0.start, label: '韩府' });

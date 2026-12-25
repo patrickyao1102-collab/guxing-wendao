@@ -99,7 +99,7 @@
     await need('suanpan');
     await R.cut('膳堂外院，外门库房管事沈算盘把旧算盘拨得噼里啪啦响。', null, { at: [mx - 190, my + 40, 'right'], cast: { [SP]: [sx, sy, 'down'] }, zoom: 1.15, cam: [dx - 40, dy - 120], prep() { ab = top({ fps: 9 }); }, play: async () => { beads(); await R.walk(Y, mx, my, { face: 'right' }); R.turn(SP, 'left'); } });
     await R.lines([
-      [SP, '叶师兄！您游历回来了？快替我瞧瞧，大比前库房闹邪了！'],
+      [SP, '叶师兄！您游历回来了？快替我看看，大比前库房闹邪了！'],
       [() => { ab.fps = 0; }],
       [Y, '沈管事别急，算盘珠子都快崩飞了，库房丢了什么宝贝？'],
       [SP, '锁没撬，封条也没裂，每晚却平白少五瓶凝气散！'],
@@ -120,7 +120,7 @@
       [() => R.turn(Y, 'right')],
       [Y, '外门弟子谁手头最紧、最爱打听灵石？我先去探探口风。'],
       [SP, '东院刘风和秦烈穷得叮当响，成天想发财，您先问问他俩！'],
-      [SP, '甲一的陆沉舟懂阵纹，我今早请他瞧过封条，叶师兄不妨去问问他。'],   // 12-23 主会话改：和第三场陆沉舟「今早请我去看过」对上
+      [SP, '甲一的陆沉舟懂阵纹，我今早请他看过封条，叶师兄不妨去问问他。'],   // 12-23 主会话改：和第三场陆沉舟「今早请我去看过」对上
       [Y, '成，我如今引魂境正闲着，替你把这糊涂账查个明白。'],
     ]);
     F().r1252k = 1; delete F().r1252k_b; sq().s = 1; step(1); snd('ui_confirm');
@@ -136,8 +136,8 @@
     await R.cut('弟子院石桌旁，刘风和秦烈正凑着脑袋数一把碎灵石。', null, { at: [bx - 190, by + 110, 'right'], cast: { [LF]: [bx - 76, by - 6, 'right'], [QL]: [bx + 76, by - 6, 'left'] }, zoom: 1.15, cam: [bx, by - 20],
       prep() { stones = onTable.map(([x, u], i) => R.prop(R.F.STONE, bx + x, by + 1 + i * .1, 11, { up: u, sh: 0 })); }, play: () => R.walk(Y, bx - 112, by + 80, { spd: 80, face: 'right' }) });
     await R.lines([
-      [LF, '秦烈，咱俩省吃俭用半年，离买中品飞剑还差八百灵石！'],
-      [QL, '别急，等大比开盘，咱押叶师兄夺魁，准能狠赚一笔！'],
+      [LF, '秦烈，我们俩省吃俭用半年，离买中品飞剑还差八百灵石！'],
+      [QL, '别急，等大比开盘，我们押叶师兄夺魁，准能狠赚一笔！'],
       [Y, '哟，押我赢呢？顺便问问，库房凝气散可是你们拿的？'],
       async () => { R.turn(LF, 'left'); R.turn(QL, 'left'); hop(LF, 26); hop(QL, 30); await Promise.all(stones.map(async (s, i) => { const [gx, gy] = onGround[i], x0 = s.x, y0 = s.y, u0 = s._z; await nap(60 + i * 45); await tween(420, t => { s.x = lerp(x0, bx + gx, t); s.y = lerp(y0, by + gy, t); s._z = lerp(u0, 0, t) + Math.sin(t * Math.PI) * 38; s._tilt = t * 3; }); s._z = 0; snd('ui_click', .3); })); },
       ['', '两人吓得一蹦三尺高，手里碎灵石哗啦啦掉了一地。'],
@@ -145,7 +145,7 @@
     // 帮他们把灵石捡回桌上
     await taps(stones.map((s, i) => ({ x: s.x, y: s.y, up: loc(5), r: 14, after: 800, on: async () => { snd('ui_click', .5); const x0 = s.x, y0 = s.y, [tx, u] = onTable[i]; await tween(420, t => { s.x = lerp(x0, bx + tx, t); s.y = lerp(y0, by + 1 + i * .1, t); s._z = lerp(0, u, t) + Math.sin(t * Math.PI) * 34; s._tilt = 0; }); s._z = u; } })), '帮他俩把碎灵石捡起来（点地上的灵石）');
     await R.lines([
-      [LF, '叶师兄明鉴！咱俩虽爱财，可哪敢偷沈管事眼皮底下的药！'],
+      [LF, '叶师兄明鉴！我们俩虽爱财，可哪敢偷沈管事眼皮底下的药！'],
       [QL, '就是！沈管事抠得连药渣都算账，偷他东西不如拔妖兽牙！'],
       [LF, '不过前两晚起夜，我倒听见库房里噼里啪啦的，像打算盘。'],
       () => beads(.35),
@@ -162,7 +162,7 @@
     const [lx, ly] = LU.lu, [mx, my] = LU.me; let slip;
     await R.cut('甲一院里安静极了，精通阵纹的陆沉舟正低头刻着玉符。', null, { at: [560, 716, 'up'], cast: { [LC]: [lx, ly, 'down'] }, prep() { slip = R.glint(lx + 4, ly + 2, { up: 42, s: .05, ms: 1700 }); }, play: () => R.walk(Y, mx, my, { spd: 90, face: 'right' }) });
     await R.lines([
-      [Y, '陆师弟，外门库房每晚丢药却没破封条，你瞧过吗？'],
+      [Y, '陆师弟，外门库房每晚丢药却没破封条，你看过吗？'],
       [() => { R.drop(slip); R.turn(LC, 'left'); }],
       [LC, '见过叶师兄。沈管事今早请我去看过。'],
       [Y, '怎么样，是高阶阵修动了手脚？'],
@@ -214,14 +214,14 @@
       [() => { qi.dir = -1; beads(.5); hop(qi, 12); }],
       [QX, '人情归人情，账目归账目！还差最后五瓶，谁也不许拦我平账！'],
       [() => { qi.m = 'hold'; }],
-      [Y, '好家伙，一个嘴硬心热，一个死认账本。这事我该怎么收场？'],
+      [Y, '一个嘴硬心热，一个死认账本。这事我该怎么收场？'],
     ]);
     const c = (await choose('这事该怎么收场', ['带算盘器灵当面找沈算盘把旧账说破', '替器灵补平最后五瓶账，帮它瞒着沈算盘'])) === 1 ? 1 : 0;
     if (c === 1) await shelf();
     F().r1252k_b = c; doorGlow = 0; mood(null); Q.next(ID, 4); return true;
   }
   // 悄悄平账：五瓶药摆回药架
-  const RACK = { x: [321, 353, 384, 415, 447], y: 470, up: 148 };   // up 是地图上的高度
+  const RACK = { x: [315, 344, 373, 402, 431], y: 470, up: 148 };   // up 是地图上的高度
   async function shelf() {
     let ab, qi;
     await R.go({ map: STORE, at: [648, 526, 'left'], cam: [560, 480], prep() { const T = world.map.T; T.objs = T.objs.filter(o => !/sword_case|fake_sword|bone_die/.test([o.uid, o.id, o.img].join())); ab = abacus(506, 508, { up: 78, w: 30, lit: .8, fps: 8 }); qi = spirit(552, 522, { up: 12, dir: -1, m: 'talk' }); } });

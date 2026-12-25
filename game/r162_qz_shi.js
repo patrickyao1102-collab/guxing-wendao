@@ -154,7 +154,7 @@
     },
     maid2: {
       '卯': [['惊喜', '少爷早！您看您看，花苞上挂着露珠呢！'], ['认真', '清早浇花最好，水凉，根也喝得进去。'], ['', '嘘——别出声，有只小雀儿在啄花籽。'], ['得意', '小桃今天要把西院的花都巡一遍！'], ['笑', '绣球昨夜又开了两朵，比昨天大了一圈。']],
-      '午': [['委屈', '（扇火扇得满脸是灰）少爷别看！……小桃脸上是不是全黑了？'], ['认真', '火候要稳，扇急了菜就糊。'], ['', '松伯的茶得用刚滚的水，凉一点他都喝得出来。'], ['得意', '青禾姐切菜，小桃烧火，阿福劈柴——咱们院里一个都不闲着！'], ['担心', '晌午日头毒，少爷在屋檐底下站着，别晒着。']],
+      '午': [['委屈', '（扇火扇得满脸是灰）少爷别看！……小桃脸上是不是全黑了？'], ['认真', '火候要稳，扇急了菜就糊。'], ['', '松伯的茶得用刚滚的水，凉一点他都喝得出来。'], ['得意', '青禾姐切菜，小桃烧火，阿福劈柴——我们院里一个都不闲着！'], ['担心', '晌午日头毒，少爷在屋檐底下站着，别晒着。']],
       '酉': [['认真', '花盆得搬到檐下去，夜里露重，娇的花受不住。'], ['得意', '少爷帮小桃扶一下——哎呀不用不用，小桃搬得动！'], ['笑', '摘几枝插瓶，晚上少爷屋里就香香的。'], ['笑', '黄昏的花最好看，颜色都暖了。'], ['羞', '（小声）少爷，小桃看见青禾姐偷偷在绣东西……是给谁的呀？']],
       '戌': [['惊喜', '少爷！……小桃头发还没梳好呢，您先别看。'], ['笑', '这把梳子是青禾姐送的，桃木的。'], ['得意', '晚上梳一百下头发，第二天就顺顺的。'], ['', '少爷要喝甜汤吗？灶上还温着一碗。'], ['委屈', '小桃今天搬了二十盆花，胳膊都酸了。']],
       out: [['惊喜', '少爷快来！萤火虫！'], ['', '嘘——别吓跑它们。']],
@@ -373,6 +373,7 @@
   const asleep = k => ON() && shi() === '子' && !(k === 'steward' && F().qz_letter) && AWAKE() !== k && !(window.R175G2_DUTY && R175G2_DUTY() === k);   // R175：今晚值夜的人睡在菜园园屋里，自己屋里床空着
   for (const k in BEDS) { const m = RM[k], d = TMAPS[m]; if (!d) continue; d.npcs = d.npcs || []; const [c, r] = P(...BEDS[k][3]);
     d.npcs.push({ key: 'none', name: WHO[k] + '（睡着了）', c, r, h: 90, hidden: true, wander: false, q162bed: k, cond: () => asleep(k), talk: () => bedTalk(k) }); }
+  for (const n of (TMAPS[RM.steward] && TMAPS[RM.steward].npcs) || []) if (n.name === '管家木床') n.cond = () => !asleep('steward');
   async function bedTalk(k) {
     if (k === 'servant' && !seen(9)) return EV[9]();
     if (k === 'servant' && !F().qz_dream) { F().qz_dream = 1; const text = pick(DREAMS), b = dream(text);
@@ -554,11 +555,15 @@
     if (m === RM.kitchen && s === '戌' && F().qz_out === 'servant') P1('bun_basket', 182, 520, .5, 600);
     // 床上睡着的人
     for (const k in BEDS) if (m === RM[k] && asleep(k)) { const [id, alt, sy] = BEDS[k], B = IDX[id];
+      if (k === 'steward' && /^r646g_/.test((TMAPS[m].baked || {}).ground || '')) { abed(L, B); continue; }
       L.push(propA(B.o[0] + 128, B.o[1] + 128, sy, a => { const im = img('bed'); if (!im) return; let use = B, f = Math.floor(now() * B.fps) % B.n;
         if (alt && BEDK[k] > 0 && now() - BEDK[k] < IDX[alt].n / IDX[alt].fps) { use = IDX[alt]; f = Math.min(use.n - 1, Math.floor((now() - BEDK[k]) * use.fps)); }
         ctx.drawImage(im, f * 256, use.r * 256, 256, 256, use.o[0], use.o[1], 256, 256); })); }
     return L;
   }
+  // 12-25：管事房换了新图，床是竖着放的 → 松伯那套横躺的图转过来头朝枕头，脚边让床尾板挡住
+  function abed(L, B) { L.push(propA(112, 300, 325, () => { const im = img('bed'); if (!im) return; const f = Math.floor(now() * B.fps) % B.n;
+    ctx.save(); ctx.beginPath(); ctx.rect(22, 107, 182, 155); ctx.clip(); ctx.translate(149, 136); ctx.scale(1.05, .6); ctx.rotate(Math.PI / 2); ctx.drawImage(im, f * 256 + 11, B.r * 256 + 95, 234, 66, 0, 0, 234, 66); ctx.restore(); })); }
   // 廊下的雀儿：少爷走近就扑棱棱飞走
   const BIRD = { flyT: -99 };
   function birds(a) {
@@ -726,7 +731,7 @@
   const GIFT_SAY = {
     maid1: { 5: ['惊喜', '竹笋鲜汤？！……少爷怎么知道，青禾小时候最爱喝娘煮的笋汤。'], 3: ['笑', '少爷做的？青禾舍不得吃了。'], 2: ['笑', '谢谢少爷，青禾收下了。'], own: ['嗔', '香菇蒸蛋……少爷这是跟青禾比手艺呢？……嗯，比青禾蒸的还嫩。'] },
     maid2: { 5: ['大笑', '甜的！是甜的！少爷最好了！！'], 3: ['惊喜', '哇，少爷亲手做的！小桃要慢慢吃。'], 2: ['笑', '谢谢少爷～'], 1: ['委屈', '青菜豆腐呀……小桃、小桃会吃完的！（皱着眉头）'] },
-    servant: { 5: ['大笑', '灵米粥！管饱！阿福能喝三碗！'], 3: ['大笑', '少爷做的就是好吃！阿福啥都爱吃！'] },
+    servant: { 5: ['大笑', '灵米粥！管饱！阿福能喝三碗！'], 3: ['大笑', '少爷做的就是好吃！阿福什么都爱吃！'] },
     steward: { 5: ['感动', '红枣山药汤……少爷还记得老头子爱喝这个。'], 3: ['点头', '好，好，少爷的手艺越来越好了。'], 2: ['笑', '少爷有心了。'], 1: ['笑', '桂花糕啊……老头子牙不好，留给小桃吧。少爷的心意，松伯收下了。'] },
   };
   const GIFT_ONE = { maid1: {}, maid2: {}, servant: {}, steward: {} };   // 某道菜专门的一句（R175 新菜：r175k_kitchen.js 往这三张表里加）
@@ -860,7 +865,7 @@
       await narrate('「啪」——小桃怀里的花盆摔在石板上，碎成好几瓣，土撒了一地。'); await say('侍女小桃·委屈', '呜……这盆是小桃养了一整个夏天的……');
       await choose('', ['帮她把花移到新盆里', '「花根没断，还能活。」']); await narrate('两个人蹲在地上，一捧一捧把土拢回新盆。花枝晃了晃，又直起了腰。'); await say('侍女小桃·笑', '……少爷说能活，就一定能活！'); } },
     { id: 'steward:quiz', who: 'steward', shi: '酉', type: 'near', p: .3, b: 1, title: '松伯问功课', hint: '黄昏 · 巡院的人想起一件事', run: async () => {
-      await say('松伯·认真', '少爷，今儿个剑练了几遍？'); const i = await choose('', ['「一百遍。」', '「……三遍。」', '「练了，练了。」']);
+      await say('松伯·认真', '少爷，今天剑练了几遍？'); const i = await choose('', ['「一百遍。」', '「……三遍。」', '「练了，练了。」']);
       await say(['松伯·念叨', '松伯·笑', '松伯·叹气'][i], ['一百遍？那剑柄上怎么一点汗都没有？', '三遍也是练。实话比一百遍值钱。', '宗主小时候也是这么说的——「练了，练了」。'][i]); if (i === 1) bond('steward', 1, true); } },
     { id: 'steward:story', who: 'steward', shi: '酉', type: 'talk', once: 1, need: () => bondV('steward') >= 36, b: 5, title: '宗主少年时', hint: '黄昏 · 知心以后，他会讲一件不许外传的旧事', run: async () => {
       await say('松伯·笑', '少爷，陪老头子走两步。……说个宗主年轻时的事，您可别告诉他是我说的。'); await say('松伯', '宗主十五岁那年，偷偷下山喝酒，回来翻墙，一头栽进了柴房的草垛里。');
@@ -1130,7 +1135,7 @@
       await say('小厮阿福·得意', ['少爷，阿福练了一百遍了！', '少爷您看，阿福这一下是不是有点剑气了？', '少爷……阿福以后，也能跟着您下山吗？'][Math.min(2, n - 1)]);
       if (n === 3) { await say('叶孤星', '……先把院子守好。等你练成了，我带你下山。'); await say('小厮阿福·感动', '一言为定！'); stat({ spd: 1 }, '速度 +1（陪阿福练剑）'); } } },
     { id: 'steward:market', who: 'steward', shi: '酉', type: 'talk', p: 1, need: () => marketDay(), b: 1, title: '赶集回来', hint: '每五日 · 松伯清早下山赶集', run: async () => {
-      await say('松伯·笑', '少爷，老头子今儿下山赶了趟集，给厨房添了些东西——少爷拿去做菜吧。');
+      await say('松伯·笑', '少爷，老头子今天下山赶了趟集，给厨房添了些东西——少爷拿去做菜吧。');
       const got = {}; for (let i = 0; i < 3; i++) { const id = pick(ING_IDS); got[id] = (got[id] || 0) + 1; }
       const list = Object.entries(got).map(([id, n]) => { addItem(id, n); return { icon: 'item:' + id, id, name: ITEM_DB[id].name, count: '×' + n, desc: ITEM_DB[id].desc || '' }; }); if (window.itemGet) await itemGet(list, '松伯赶集带回来的'); } },
     { id: 'servant:marketsay', who: 'servant', shi: '卯', type: 'talk', p: 1, need: () => marketDay(), b: 1, title: '松伯去赶集了', hint: '每五日 · 一大早院里少了一个人', run: async () => {
@@ -1218,7 +1223,7 @@
         out.push({ m, name: (M.title || m), dir: DIR9[Math.min(2, Math.floor(y / h * 3)) * 3 + Math.min(2, Math.floor(x / w * 3))] }); } }
     return out; }
   async function newsTalk() {
-    const f = F(); if (f.qz_news_d === qday()) { await say('小厮阿福·笑', '今儿没新鲜事啦，少爷。等阿福明儿下山再给您打听！'); return; }
+    const f = F(); if (f.qz_news_d === qday()) { await say('小厮阿福·笑', '今天没新鲜事啦，少爷。等阿福明天下山再给您打听！'); return; }
     const L = newsList(); f.qz_news_d = qday();
     if (!L.length) { await say('小厮阿福·得意', '少爷，阿福打听了一圈——少爷去过的地方，箱子都让少爷开光啦！'); return; }
     const n = pick(L); await say('小厮阿福·得意', pick(['少爷，阿福下山挑东西，听镇上的猎户说——', '少爷，阿福跟集上卖山货的大叔聊了半天——']));

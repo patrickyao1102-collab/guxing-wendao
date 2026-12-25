@@ -185,7 +185,7 @@
         else if (text === '嘿嘿，看我的！' && P.on && P.el && ready()) {
           return (async () => { await showXX(); await orig.call(this, who, text); if (P.on) await perform(); })();
         }
-        else if (text.startsWith('哎哟喂！是谁这么没公德心') && P.on) {
+        else if (text.startsWith('哎哟！是谁这么没公德心') && P.on) {
           if (swallowHit) { S.shake = Math.min(S.shake || 0, 4); swallowHit = false; }
           const r = orig.apply(this, arguments);
           return r.then(v => { const xx = P.xx; if (xx) tw(450, t => xx.alpha = 1 - t).then(() => { xx.hidden = true; }); return v; });   // 星旋化回玉佩

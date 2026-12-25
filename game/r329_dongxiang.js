@@ -111,7 +111,7 @@
   // 伙计：带你进东厢
   hook('xt_danxia', HUO, async () => {
     if (on() && N() === 5) {   // 作者 11-17：中秋不在丹霞堂找他，去他家里
-      await L([[HUO, '少侠来了！掌柜一早就回家去了，临走交代：今儿中秋，请少侠去家里吃顿便饭。'], [HUO, '就在隔壁。……掌柜还多摆了一副碗筷，嘴上没说给谁。']]);
+      await L([[HUO, '少侠来了！掌柜一早就回家去了，临走交代：今天中秋，请少侠去家里吃顿便饭。'], [HUO, '就在隔壁。……掌柜还多摆了一副碗筷，嘴上没说给谁。']]);
       const c = await choose(HUO, ['「这就过去。」', '晚点再去']); if (c !== 0) return true;
       await night(); return true; }
     if (!on() || N() < 3 || N() > 4) return false;
@@ -299,7 +299,7 @@
         const Lp = { x: 705, y: 936 }, Hp = { x: 792, y: 938 }, B18 = [[3, 16, Lp, LIAN, '我就说，不激一激他，他再等十年也不会来。'], [17, 28, Hp, HE, '差点激成反的……还好有少侠。'], [29, 34, Lp, LIAN, '嘘——走啦走啦。']];
         await D.play('18', { onFrame: i => { for (const [a, b, at, who, t] of B18) if (i === a) D.say(at, t, { name: who, h: 112, ms: D.frameMs('18', a, b) }); } });
         try { if (window.DX_GATE) DX_GATE('closed'); } catch (e) {} world.camFocus = SP.cam;
-        await D.loopWhile('19', say(XX, '（……小子，这顿饭，咱们吃慢点。）'));
+        await D.loopWhile('19', say(XX, '（……小子，这顿饭，我们吃慢点。）'));
       } else if (D) {
         world.player.hidden = true; D.on('after'); D.poses({ yan: 'sit', ye: 'sit', che: 'sit' }); world.camFocus = SP.cam;
         try { await fadeIn(800); } catch (e) {}
@@ -319,7 +319,7 @@
         // 三人吃饭（坐姿和吃饭两张轮着换，Codex 逐帧来了换成循环）
         let n = 0; eatLoop = setInterval(() => { n++; try { D.poses({ ye: n % 3 === 0 ? 'eat' : 'sit', che: n % 2 ? 'eat' : 'sit', yan: n % 4 === 1 ? 'eat' : 'sit' }); } catch (e) {} }, 650);
         await wait(1200);
-        await say(XX, '（……小子，这顿饭，咱们吃慢点。）');
+        await say(XX, '（……小子，这顿饭，我们吃慢点。）');
         clearInterval(eatLoop); eatLoop = null;
       } else {
       yan = actorAs(XI, 'ayan', SP.yan[0], SP.yan[1], 'down'); che = actorAs(DI, 'ache', SP.che[0], SP.che[1], 'down');
@@ -330,7 +330,7 @@
       const g1 = girl(LIAN, SP.peek[0][0], SP.peek[0][1]), g2 = girl(HE, SP.peek[1][0], SP.peek[1][1]);
       await L([['', '院门外，两只花篮的边探进来又缩回去。'], [LIAN, '（小声）我就说，不激一激他，他再等十年也不会来。'], [HE, '（小声）差点激成反的……还好有少侠。'], [LIAN, '嘘——走啦走啦。']]);
       world.actors = world.actors.filter(a => a !== g1 && a !== g2);
-      await say(XX, '（……小子，这顿饭，咱们吃慢点。）'); }
+      await say(XX, '（……小子，这顿饭，我们吃慢点。）'); }
     } finally { if (eatLoop) clearInterval(eatLoop); try { if (D && D.clearTL) D.clearTL(); } catch (e) {} try { if (window.DX_DINNER) DX_DINNER(false); } catch (e) {}
       if (D) { try { world.player.hidden = pHid; world.actors = world.actors.filter(a => !(a.npc && (a.npc.name === XI || a.npc.name === DI)));
         // 作者 11-21：「结束完两个人面向一点都不对，两个都不是面对面的」——散席后师兄弟在院子当中面对面站着说话

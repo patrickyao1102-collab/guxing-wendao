@@ -14,7 +14,7 @@
   const NO = /wall|lamp|lantern|pillar|column|post|rail|door|window|strip|border|bed\b|canopy|screen|painting|couplet|rug|mat\b|threshold|sign|banner/i;
   function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rng(seed) { let s = seed || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
-  const nameOf = o => String(o.img_id || o.img || o.id || '');
+  const nameOf = o => { const n = String(o.img_id || o.img || o.id || ''); return /^r(646|1288)_/.test(n) ? String(o.nm || o.id || '') : n; };   // 12-25：换了新图的屋子，图名只是编号，认件名
   const kindOf = (o, indoor) => { const n = nameOf(o); if (NO.test(n)) return null; if (indoor) return FURN.test(n) ? 'furn' : null; return TREE.test(n) ? 'tree' : BUSH.test(n) ? 'bush' : ROCK.test(n) ? 'rock' : null; };
   const SP = {};   // 地图 → [{x, y, w, h, kind, hidden, i}]
   function gen(m) { if (SP[m]) return SP[m]; const out = SP[m] = []; const M = TMAPS[m], B = M && M.baked;
@@ -28,9 +28,9 @@
       const reach = (x, y) => { for (let dy = 16; dy <= 90; dy += 14) for (let dx = -30; dx <= 30; dx += 15) { const c = Math.floor((x + dx) / cs), r = Math.floor((y + dy) / cs); if (c >= 0 && r >= 0 && c < cols && r < rows && seen[r * cols + c]) return true; } return false; };
       const avoid = ents.map(e => [e[0], e[1], 260]); for (const np of M.npcs || []) if (np.c != null && !np.r426) avoid.push([(np.c + .5) * 64, (np.r + .8) * 64, 140]);
       for (const ch of M.chests || []) avoid.push([(ch.c + .5) * 64, (ch.r + 1) * 64, 150]); for (const d of M.doors || []) if (d.x != null) avoid.push([d.x, d.y, 160]);
-      const front = B.objs.filter(o => !o.flat && o.w > 60 && o.h > 60), covered = (o, x, y) => front.some(f => f !== o && f.sy > y + 6 && x > f.x + 10 && x < f.x + f.w - 10 && y - 20 > f.y && y - 50 < f.y + f.h);
+      const front = B.objs.filter(o => !o.flat && !o.r646light && o.w > 60 && o.h > 60), covered = (o, x, y) => front.some(f => f !== o && f.sy > y + 6 && x > f.x + 10 && x < f.x + f.w - 10 && y - 20 > f.y && y - 50 < f.y + f.h);
       const cand = [];
-      for (const o of B.objs) { if (o.flat || !(o.w > 30) || !(o.h > 30)) continue; const k = kindOf(o, indoor); if (!k) continue; const x = o.x + o.w / 2, y = o.sy != null ? o.sy : o.y + o.h;
+      for (const o of B.objs) { if (o.flat || !(o.w > 30) || !(o.h > 30) || o.r646 && o.sy - o.y - o.h > 14) continue; const k = kindOf(o, indoor); if (!k) continue; const x = o.x + o.w / 2, y = o.sy != null ? o.sy : o.y + o.h;
         if (x < 60 || y < 120 || x > B.w - 60 || y > B.h - 30) continue; if (!reach(x, y) || covered(o, x, y)) continue; if (avoid.some(([ax, ay, d]) => Math.hypot(ax - x, ay - y) < d)) continue; cand.push({ x, y, w: o.w, h: o.h, kind: k }); }
       const R = rng(hash('r426' + m)); for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
       const n = indoor ? Math.min(2, cand.length) : Math.max(3, Math.min(8, Math.round(B.w * B.h / 1600000))), gap = indoor ? 160 : 360;

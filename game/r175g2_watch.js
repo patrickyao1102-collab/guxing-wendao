@@ -41,29 +41,34 @@
 
   // ---------- 画 ----------
   // 夜里地面换夜墙闭窗；子时叠睡姿；整屋压子夜光
+  const NEWR = () => /^r646g_/.test((TMAPS[WID].baked || {}).ground || '');   // 12-25：屋子换成新拼的图以后，老的夜墙、夜地板、子夜光层都不再盖上去（新图自带夜里那一套）
+  const LIE = { maid1: [.75, .8, 122], maid2: [.75, .85, 124], servant: [1, .72, 122] };   // 新竹床窄一些：[横倍, 竖倍, 头顶 y]，床中线 x = 98
   const BB = {};   // 每个角色睡姿整套帧的可见包围盒中心
   const bbOf = who => { if (BB[who]) return BB[who]; const im = IM.bed, R = window.R162 && R162.IDX && R162.IDX[who + '_sleep_night_4f']; if (!im || !R) return null;
     const c = document.createElement('canvas'); c.width = 256 * R.n; c.height = 256; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, R.r * 256, 256 * R.n, 256, 0, 0, 256 * R.n, 256);
     const d = g.getImageData(0, 0, c.width, 256).data; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
     for (let y = 0; y < 256; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 40) { const lx = x % 256; if (lx < x0) x0 = lx; if (lx > x1) x1 = lx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    return (BB[who] = x1 < 0 ? [128, 128] : [(x0 + x1) / 2, (y0 + y1) / 2]); };
+    return (BB[who] = x1 < 0 ? [128, 128, 0, 0, 255, 255] : [(x0 + x1) / 2, (y0 + y1) / 2, x0, y0, x1, y1]); };
   drawGroundVis = (o => function () {
     o.apply(this, arguments);
-    try { if (world.mapName !== WID) return; if (night() && IM.ground_night) ctx.drawImage(IM.ground_night, 0, 0);
+    try { if (world.mapName !== WID) return; if (night() && IM.ground_night && !NEWR()) ctx.drawImage(IM.ground_night, 0, 0);
       const T = world.map && world.map.T; if (!T || !T.objs) return; T.objs = T.objs.filter(q => !q.r175ws);
-      if (SHI() === '子' && IM.bed) T.objs.push({ bk: true, id: 'r175ws', x: 0, y: 0, w: 1, h: 1, sy: M.sleeper.order || 551.1, flat: false, r175ws: DUTY() });
+      if (SHI() === '子' && IM.bed) T.objs.push({ bk: true, id: 'r175ws', x: 0, y: 0, w: 1, h: 1, sy: NEWR() ? 366 : M.sleeper.order || 551.1, flat: false, r175ws: DUTY() });
     } catch (e) {}
   })(drawGroundVis);
   drawBaked = (o => function (ob) {
     if (ob && ob.r175w && world.mapName === WID) { const e = ob.r175w, k = night() && e.n ? e.n : e.a, im = IMG['r175w_' + k]; if (im) ctx.drawImage(im, ob.x, ob.y); return; }
     if (ob && ob.r175ws) { const who = ob.r175ws, R = window.R162 && R162.IDX && R162.IDX[who + '_sleep_night_4f'], im = IM.bed, c = bbOf(who); if (!R || !im || !c) return;
       const f = Math.floor(performance.now() / 1000 * (R.fps || 3)) % R.n, [ax, ay] = M.sleeper.world_anchor;
+      if (NEWR()) { const [kx, ky, top] = LIE[who] || LIE.maid1, w = c[4] - c[2] + 1, h = c[5] - c[3] + 1, sx = f * 256 + c[2], sy = R.r * 256 + c[3]; ctx.save();
+        if (who === 'servant') { ctx.translate(98 + h * kx / 2, top); ctx.scale(kx, ky); ctx.rotate(Math.PI / 2); ctx.drawImage(im, sx, sy, w, h, 0, 0, w, h); } else ctx.drawImage(im, sx, sy, w, h, 98 - w * kx / 2, top, w * kx, h * ky);
+        ctx.restore(); return; }
       if (who === 'servant') { ctx.save(); ctx.translate(ax, ay); ctx.rotate(Math.PI / 2); ctx.drawImage(im, f * 256, R.r * 256, 256, 256, Math.round(-c[0]), Math.round(-c[1]), 256, 256); ctx.restore(); return; }   // 阿福那套是横着躺的（他屋里是横床），这张床竖放，转 90° 头朝里
       ctx.drawImage(im, f * 256, R.r * 256, 256, 256, Math.round(ax - c[0]), Math.round(ay - c[1]), 256, 256); return; }
     return o.apply(this, arguments); })(drawBaked);
   if (typeof tileAmbientHigh === 'function') tileAmbientHigh = (o => function () {
     o.apply(this, arguments);
-    try { if (world.mapName === WID && SHI() === '子' && IM.midnight) ctx.drawImage(IM.midnight, 0, 0); } catch (e) {}
+    try { if (world.mapName === WID && SHI() === '子' && IM.midnight && !NEWR()) ctx.drawImage(IM.midnight, 0, 0); } catch (e) {}
   })(tileAmbientHigh);
   window.R175W = { WID, M, IM };
 })();

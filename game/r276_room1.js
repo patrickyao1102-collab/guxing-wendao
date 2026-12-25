@@ -10,7 +10,7 @@
   for (const f of new Set(D.objs.map(o => o.f))) if (!IMG['r275_' + f]) load('r275_' + f, (/_dai_/.test(f) ? 'r276/o_' : 'r275/o_') + f + '.webp');
   const base = D.objs.map((o, i) => ({ id: o.f, uid: 'r276_' + i, img: 'r275_' + o.f, x: o.x, y: o.y, w: o.w, h: o.h, sy: o.sy, flip: false, noBlock: true, noPre: true }));
   // [x, y, 脚底, 宽, 高]：茶桌上的冷茶和药瓶、衣架下的包袱按这套家具的大小缩一点
-  const MV = { clue_body_he: [440, 592, 716], clue_latch_blood: [808, 885, 1], clue_table_pills: [436, 650, 773, 84, 59], clue_luggage_note: [996, 708, 779, 84, 69] };
+  const MV = { clue_body_he: [664, 588, 712], clue_latch_blood: [808, 885, 1], clue_table_pills: [436, 650, 773, 84, 59], clue_luggage_note: [996, 708, 779, 84, 69] };
   // 线索对象原地挪（r232 手里拿的是同一批对象）
   const clue = D1.objs.filter(o => /^clue_/.test(o.id)); for (const o of clue) { const m = MV[o.id]; if (m) { o.x = m[0]; o.y = m[1]; o.sy = m[2]; if (m[3]) { o.w = m[3]; o.h = m[4]; } } }
   D1.base = base; D1.objs = base.concat(clue);
@@ -19,7 +19,7 @@
   Object.assign(D1, shim); T.baked = Object.assign({ ground: 'r276g_1' }, shim, { objs: D1.objs });
   const st = P(860, 830); if (Array.isArray(T.start)) { T.start[0] = st[0]; T.start[1] = st[1]; } else T.start = st;
   for (const e of T.exits || []) Object.assign(e, { x: 23, y: 29, w: 7, h: 1 });
-  const SPOT = { 查案的城卫: [760, 830], 倒在床前的人: [560, 745], 门闩: [860, 862], 圆桌: [478, 800], 后窗: [406, 330], 行李架上的包袱: [1040, 800] };
+  const SPOT = { 查案的城卫: [704, 852], 倒在床前的人: [756, 742], 门闩: [860, 862], 圆桌: [478, 800], 后窗: [406, 330], 行李架上的包袱: [1040, 800] };
   for (const n of T.npcs || []) { const s = SPOT[n.name]; if (s) { const [c, r] = P(s[0], s[1]); n.c = c; n.r = r; } }
   try { MAP_ZOOM.xt_inn_room1 = .75; if (typeof WIDE_OK === 'object') WIDE_OK.xt_inn_room1 = 1; if (window.R252_WIN) R252_WIN.xt_inn_room1 = [[300, 210, 230, 300, 2, 2]]; } catch (e) {}
 })();

@@ -128,9 +128,17 @@
     else{
       const {guests=[],qin=false,team:members=team}=group;
       cast=[...row(guests,670,257,126,'down'),...row(members,677,400,108,'up')];
-      if(qin)cast.push(actor('秦朗',390,329,'right'));
+      if(qin)cast.push(actor('秦朗',...(Array.isArray(qin)?qin:[390,329]),'right'));
     }
     if(art?.r865)for(const e of art.extras)if(!cast.some(a=>a.name===e.n))cast.push(actor(e.n,e.x,e.y,e.face));
+  }
+  // 苏芸家借的是陈宅的屋子：草席、茶几、躺椅正好在人站的地方，这场戏里收起来（原文「屋内家徒四壁，墙角堆着几包尚未清扫的药渣」），墙边放两包药渣
+  const BARE=/^r646_qy_home_chen_(0|13|14|15|16|19|20)$/;
+  function bare(){
+    const T=world.mapName==='qy_home_chen'&&world.map&&world.map.T;if(!T||!T.objs||T.r850bare===T.objs)return;
+    T.objs=T.objs.filter(o=>!BARE.test(o.id)&&o.id!=='r850_dregs');
+    T.objs.push({id:'r850_dregs',uid:'r850_dregs',bk:true,img:'r850_dregs',x:700,y:276,w:96,h:63,sy:339,flat:false,flip:false,noBlock:true,noPre:true});
+    T.r850bare=T.objs;T.doors=[];   // 出口上写着「青阳镇」，这里是伏牛镇，一并收起来
   }
   function paint() {
     const now=performance.now()/1000;
@@ -142,7 +150,7 @@
     if(art?.r865)return R865S.paint(art,cast,{tint,under:flyer,actor:a=>one(a,now)});
     if(art){
       ctx.fillStyle='#8fc0d9';ctx.fillRect(0,0,W,H);ctx.drawImage(art,0,0,W,H);
-    }else drawMap();
+    }else{bare();drawMap();}
     if(tint){ctx.fillStyle=tint;ctx.fillRect(0,0,W,H);}
     flyer();
     for (const a of cast) if(!a.hidden)one(a,now);
@@ -179,6 +187,7 @@
     }
     compose(group);
     await castAssets(cast.map(a=>a.name));
+    if(map==='qy_home_chen')await load('dregs','r718_funiu/s/r718_rear_packets.webp');
     world.locked=true;S.hud=false;S.scene=paint;
     await fadeIn(280);
   }
@@ -343,13 +352,13 @@
         await stage('r718_secret',720,770,{qin:true},night);await r(8,11);
         await grant('r850_book',[[8,1],[9,1]],'获得证物');F().r718_halfScale=1;return r(12);
       case 8:
-        await stage('r718_master',803,743,{guests:['刘员外'],qin:true},night);return accuse(id);
+        await stage('r718_master',803,743,{guests:['刘员外'],qin:[456,336]},night);return accuse(id);
       case 9:
         await stage('r718_west',1140,950,'solo',night);await r(0,3);
         await stage('r718_forest',1530,1270,{team:['叶孤星'],guests:['胖药修','瘦药修']},night);
         await r(3,11);await combat('chase');return r(12);
       case 10:
-        await stage('r718_master',803,743,{...mountain,qin:true},night);await r();
+        await stage('r718_master',803,743,{...mountain,qin:[456,336]},night);await r();
         F().r850_qinTown=1;return;
       case 11:
         await stage('hill',0,0,mountain,night);await r(0,3);

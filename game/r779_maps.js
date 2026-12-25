@@ -408,13 +408,13 @@
   }
   // R777 文件版本按本地资源 SHA-256 更新。
   const floorRev={
-  "tj_front/ground.webp": "aec55faa8e1b",
+  "tj_front/ground.webp": "99cd7b6161a6",
   "tj_hall/ground.webp": "14e31a156aaf",
   "tj_shanmen/map.json": "r990sm2",
   "tj_shanmen/rim20.png": "4a03d411dd72",
   "tj_shanmen/bank18.png": "1596e8da1666",
   "tj_shanmen/ground.webp": "r990sm1",
-  "tj_yunjie/ground.webp": "74194d7b2124",
+  "tj_yunjie/ground.webp": "05534e21c2ab",
   "tj_scripture/ground.webp": "c1d58a829c27",
   "tj_forbidden/ground.webp": "4a23cf734fbf",
   "tj_xiashan/ground.webp": "8375018b6958",

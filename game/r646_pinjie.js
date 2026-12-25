@@ -24,8 +24,19 @@
   const DOOR_IN = { dh_zheng: { to: 'dh_zheng_in', x: 22, y: 520 }, dh_tang: { to: 'dh_tang_in', x: 22, y: 460 }, dh_song: { to: 'dh_song_in', x: 22, y: 640 }, dh_fang: { to: 'dh_fang_in', x: 22, y: 560 }, dh_han: { to: 'dh_han_in', x: 22, y: 560 }, dh_xie: { to: 'dh_xie_in', x: 22, y: 470 } };
   // 老图里画死在 baked 里的人物（林雪站在静养房、大户内室夫人坐着做针线/抚琴），换图后补回：
   // 林雪站回茶几边；夫人坐到绣架 / 琴桌后面（人在桌后，桌子挡住下半身），她的说话点挪到该件前方
-  const EXTRA = { lin_guest_xue: [{ f: '_chars/linxue.webp', x: 720, y: 445, w: 80, h: 120, sy: 565 }] };
+  const EXTRA = { lin_yi_room: [{ f: 'lin_yi_room/p/wood_sword.webp', x: 338, y: 194, w: 37.2, h: 78.4, sy: 270 }],   // 林溪练剑的木剑，靠在书架边的墙上（文字里一直有，画面上原来没有）
+    lin_guest_xue: [{ f: '_chars/linxue.webp', x: 720, y: 445, w: 80, h: 120, sy: 565 }] };
   const WIFE = /夫人$|小姐$/;
+  // 12-25：这几间屋的调查点原来还停在老图的位置（离东西一两百像素，点的是空地）→ 挪到新图里那件家具跟前；点家具本身也算点到。[站哪里 x, y, 哪件家具]
+  const SPOT_AT = {
+    lin_study: { 林家账册与黑风寨线索: [512, 390, 'carved_writing_desk'], 林家藏书: [113, 300, 'bookcase_left'] },
+    lin_yi_room: { '林溪 · 外出与送药的安排': [842, 392, 'writing_desk'], 林家小姐的闺房: [232, 392, 'curtained_bed'] },
+    lin_service: { '分药台 · 照料府上客人': [231, 566, 'dispensing_counter'], 药灶: [800, 330, 'herbal_stove'] },
+    lin_teahouse: { 博古茶柜: [193, 318, 'tea_display'], 待客茶席: [239, 530, 'west_tea_table'], 小风炉: [780, 752, 'charcoal_brazier'] },
+    lin_servants: { 轮值通铺: [300, 262, 'west_double_cot'], 工具与木桶: [190, 535, 'cleaning_rack'], 晾衣杆: [822, 535, 'laundry_frame'], 灶台与柴薪: [236, 740, 'hearth'] },
+    qingzhu_steward_room: { 管家木床: [112, 344, 'wooden_bed'], 衣柜与日用收纳: [740, 262, 'wardrobe'], 日用小案: [690, 536, 'writing_desk'], 一盏清茶: [150, 506, 'tea_table'], '松伯（睡着了）': [222, 292, 'wooden_bed'] },
+    qingzhu_garden2_watch_room: { 值夜簿: [374, 298, 'writing_desk'], 床榻: [176, 300, 'bamboo_bed'] },
+  };
   // 12-25：夫人原来坐在桌子一头、只有三十来像素宽，放大就糊 → 换成清楚的现成图，六家衣服各一色，坐在桌子正后面，桌子挡住下半身
   // [图, 桌子在 r1312size 里的倍数, 头顶高出桌面多少]；脚点按坐着的人（站着的四分之三高）算，身下到桌子那几格不让走
   const LADY = { dh_zheng_in: ['zheng', .8, 48], dh_xie_in: ['xie', .8, 48], dh_song_in: ['song', .85, 54], dh_fang_in: ['fang', .8, 62], dh_tang_in: ['tang', .82, 62], dh_han_in: ['han', .8, 62] };
@@ -39,7 +50,7 @@
     const W = J.w || mk.width, H = J.h || mk.height, P = J.props;
     const objs = [];
     P.forEach((p, i) => { const k = 'r646_' + m + '_' + i;
-      objs.push({ id: k, uid: k, bk: true, img: k, x: p.x, y: p.y, w: p.w, h: p.h, sy: p.wall ? -5e8 + p.foot_y : p.foot_y, flat: !!(p.flat || p.wall), flip: false, r646: 1 }); });
+      objs.push({ id: k, uid: k, bk: true, img: k, nm: p.name, x: p.x, y: p.y, w: p.w, h: p.h, sy: p.wall ? -5e8 + p.foot_y : p.foot_y, flat: !!(p.flat || p.wall), flip: false, r646: 1 }); });
     const EX = (EXTRA[m] || []).slice();
     let seat = null;
     if (LADY[m]) { const q = P.find(p => p.spot === '绣架' || p.spot === '琴桌'), [who, k, up] = LADY[m], g = /song|xie/.test(who), w = g ? 84.8 : 88.75, h = g ? 86 : 88.75;
@@ -83,9 +94,12 @@
     for (const p of P) { if (!p.spot) continue; const names = ALIAS[p.spot] || [p.spot];
       const n = ((p.spot === '绣架' || p.spot === '琴桌') && (d.npcs || []).find(n => n.hidden && !used.has(n) && WIFE.test(n.name || ''))) || (d.npcs || []).find(n => n.hidden && !used.has(n) && names.some(s => n.name === s)) || (d.npcs || []).find(n => n.hidden && !used.has(n) && names.some(s => (n.name || '').indexOf(s) >= 0));
       if (!n) continue; used.add(n); const [x, y] = near(p.x + p.w / 2, p.foot_y + 14); [n.c, n.r] = toCR(x, y); n._r646spot = p.spot; }
+    // 读档直接落在这屋里时，翻东西的点是按老图挑的 → 丢掉，下次进门按新家具重挑
+    try { if (window.R426 && d._r426) { d.npcs = (d.npcs || []).filter(n => !n.r426); delete R426.SP[m]; d._r426 = 0; } } catch (e) {}
+    for (const n of d.npcs || []) { const q = (SPOT_AT[m] || {})[n.name]; if (!q || used.has(n)) continue; const [x, y] = near(q[0], q[1]), p = P.find(p => p.name === q[2]); [n.c, n.r] = toCR(x, y); if (p) n.tapRect = [p.x, p.y, p.x + p.w, p.foot_y + 12]; used.add(n); }
     // NPC / 调查点 / 宝箱落进家具：挪到最近的空地
     // 大户内室新图里没有梳妆台：那个调查点关掉（不然和夫人的说话点叠在一起）
-    if (/^dh_.*_in$/.test(m)) for (const n of d.npcs || []) if (n.hidden && n.name === '梳妆台' && !used.has(n)) { const v = P.find(p => /vanity|dress/.test(p.name || ''));
+    if (/^dh_.*_in$/.test(m)) for (const n of d.npcs || []) if (n.hidden && n.name === '梳妆台' && !used.has(n)) { const v = P.find(p => /vanity|dress|mirror/.test(p.name || ''));
       if (v) { const [x, y] = near(v.x + v.w / 2, v.foot_y + 14); [n.c, n.r] = toCR(x, y); } else n.cond = () => false; used.add(n); }
     // 贴着地图边角（x<64 / y<64）的是故意停在台下的人（比如松伯不在屋时），不挪
     for (const n of d.npcs || []) { if (typeof n.c !== 'number' || used.has(n)) continue; const [X0, Y0] = toXY(n.c, n.r); if (X0 < 64 || Y0 < 64) continue; const [x, y] = near(X0, Y0); [n.c, n.r] = toCR(x, y); }
