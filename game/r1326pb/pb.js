@@ -15,37 +15,45 @@
   // ---------------- 名单 ----------------
   // 名单里 '#编号 名字' 这样的一行是分段：哪条支线想整条退回原样，把编号写进 list.js 最上面的 R1326_OFF
   const OFF = new Set(window.R1326_OFF || []); let grp = '';
-  const LIST = []; for (const r of window.R1326_LIST) { if (typeof r === 'string') { grp = r.replace(/^#/, '').split(' ')[0]; continue; } if (OFF.has(grp)) continue; const [k, m, o] = r; LIST.push(Object.assign({ ks: [].concat(k), m, q: grp }, o || {})); }
+  // 第二批（list2.js、pb2.js）：段名写成「编号+2」。退回：R1326_OFF 里写「编号」= 两批一起退，写「编号+2」= 只退第二批；整批退：list2.js 最上面 R1326_NO2 = true，或网址带 ?pb2=0
+  let two = !!window.R1326_LIST2 && !window.R1326_NO2; try { if (/[?&]pb2=0/.test(location.search)) two = false; } catch (e) {} const off = g => OFF.has(g) || OFF.has(g.split('+')[0]);
+  const LIST = []; for (const r of (two ? window.R1326_LIST2 : []).concat(window.R1326_LIST)) { if (typeof r === 'string') { grp = r.replace(/^#/, '').split(' ')[0]; continue; } if (off(grp)) continue; const [k, m, o] = r, e = Object.assign({ ks: [].concat(k), m, q: grp }, o || {}); if (e.pic && (window.R1326_PIC || {})[e.pic]) { e.m = 'z'; e.img = 'r1326pb/' + e.pic + '.webp'; e.h = e.ph || 430; } LIST.push(e); }
   const HEAD = new Map(); for (const e of LIST) for (const k of e.ks) { const h = strip(k).slice(0, 4); if (!HEAD.has(h)) HEAD.set(h, []); HEAD.get(h).push([strip(k), e]); }
   function hit(text) {
     if (!on || typeof text !== 'string') return null;
     const t = strip(text), L = HEAD.get(t.slice(0, 4)); if (!L) return null;
-    for (const [k, e] of L) if (t.startsWith(k)) return e.cue && !(window.R374 && R374.both) ? null : e;   // cue：靠过场图演的那几句，过场没修好（R374.both 没有）就照旧出字
+    for (const [k, e] of L) if (t.startsWith(k)) { if (e.need && !(window.R1326B && R1326B.need && R1326B.need(e.need))) continue; return e.cue && !(window.R374 && R374.both) ? null : e; }   // cue：靠过场图演的那几句，过场没修好（R374.both 没有）就照旧出字
     return null;
   }
   const silent = t => { const e = hit(t); return !!e && e.m === 'q'; };
 
   // ---------------- 停一小拍 ----------------
   const calm = () => { try { input.tapped = null; } catch (e) {} };
-  async function rest(ms) { const t0 = now(), h = S.hero; for (;;) { const d = now() - t0; if (d >= ms) break; try { if (input.tapped) { calm(); if (d > 260) break; } } catch (e) {} await nextFrame(); if (S.hero !== h) return new Promise(() => {}); } calm(); }   // 点一下就不等了；中间读了档，旧戏作废
+  const ff = () => { try { return two && !!(window.R379 && R379.ff); } catch (e) { return false; } };   // 点了「快进」：动作不等它演完，换地方演的整段跳过
+  async function rest(ms) { if (ff()) ms = Math.min(ms, 120); const t0 = now(), h = S.hero; for (;;) { const d = now() - t0; if (d >= ms) break; try { if (input.tapped) { calm(); if (d > 260) break; } } catch (e) {} await nextFrame(); if (S.hero !== h) return new Promise(() => {}); } calm(); }   // 点一下就不等了；中间读了档，旧戏作废
   const limit = (p, ms) => Promise.race([p, nap(ms)]);
   const LOG = [];   // 走查用：哪一句、怎么放、动作演了多久
-  async function run(e) { const f = e.act && ACT[e.act]; if (!f) return; const t0 = now(); try { await limit(Promise.resolve().then(() => f(e)), 9000); } catch (x) { console.warn('R1326', e.act, x); LOG.push({ m: '错', act: e.act, k: String(x && x.message || x) }); } e.took = Math.round(now() - t0); }
-  async function hold(fn) { const lk = world.locked, hd = S.hud; world.locked = true; S.hud = false; try { await fn(); } finally { if (!lk) world.locked = false; if (hd && S.hud === false) S.hud = hd; } }   // 不出字的这一会儿：不能走动，也别闪一下小地图、任务栏
+  async function run(e) { const f = e.act && ACT[e.act]; if (!f) return; const t0 = now(); try { if (ff() && e.lim) return; await limit(Promise.resolve().then(() => f(e)), ff() ? 420 : e.lim || 9000); } catch (x) { console.warn('R1326', e.act, x); LOG.push({ m: '错', act: e.act, k: String(x && x.message || x) }); } e.took = Math.round(now() - t0); }
+  const HD = { n: 0, hud: true, lk: false };   // 演之前任务栏开没开、锁没锁（借别的地方演的时候要照这个还回去）
+  async function hold(fn) { if (two && window.R221 && R221.quiet) { if (!HD.n++) { HD.hud = S.hud; HD.lk = !!world.locked; } try { return await R221.quiet(fn); } finally { HD.n--; } } const lk = world.locked, hd = S.hud; world.locked = true; S.hud = false; try { await fn(); } finally { if (!lk) world.locked = false; if (hd && S.hud === false) S.hud = hd; } }   // 不出字的这一会儿：不能走动，也别闪一下小地图、任务栏
 
   // ---------------- 四种放法 ----------------
   let base = null;
   function open(who, text, more) { const p = base(who, text), d = dialog; if (d && more) Object.assign(d, more); return [p, d]; }
   async function play(e, text) {
     const L = { m: e.m, k: e.ks[0], act: e.act || e.scene || '', t0: Math.round(now()) }; LOG.push(L); if (LOG.length > 400) LOG.splice(0, 200);
-    try { return await show(e, text); } finally { L.t1 = Math.round(now()); }
+    try { const r = await show(e, text); if (e.post) await hold(() => run({ act: e.post, ks: e.ks })); return r; } finally { L.t1 = Math.round(now()); }
   }
+  const STAGED = new Set(['duRoom', 'dyeMarch', 'endEast', 'endSit', 'liuEscort', 'vipLater', 'horseMan']);
   async function show(e, text) {
     if (e.m === 'q') return hold(async () => { await run(e); await rest(e.ms == null ? 380 : e.ms); });
-    if (e.m === 'd') { const [p, d] = open('', e.s, { _pb: 1 }); const ms = e.ms || 900 + 130 * [...e.s].length, t0 = now(), a = run(e);
+    if (e.m === 'd') { if (two && e.act && !e._h) return hold(() => show(Object.assign({}, e, { _h: 1 }), text));   // 边走边出短句：字先没了、动作还在演的时候，任务栏别闪出来
+      // 要换地方演的：等那张图载好、画面亮了再出字（12-25 22:20：原来字压在载入画上）
+      let a0 = null; if (two && STAGED.has(e.act) && !ff()) { const m0 = world.mapName, t1 = now(), busy = () => (window.LOADING_SHOWN && LOADING_SHOWN()) || (typeof MAP_LOADING === 'function' && MAP_LOADING()) || S.fade > .35; let fin = false; a0 = run(e).finally(() => { fin = true; }); while (!fin && now() - t1 < 1200 && world.mapName === m0) await nextFrame(); while (now() - t1 < 12000 && busy()) await nextFrame(); }
+      const [p, d] = open('', e.s, { _pb: 1 }); const ms = e.ms || 900 + 130 * [...e.s].length, t0 = now(), a = a0 || run(e);
       (async () => { while (dialog === d && d) { if (now() - t0 > ms) { dialog = null; d.res(); return; } await nextFrame(); } })();
       await p; return a; }
-    if (e.m === 'z') { await hold(() => run(e)); const z = [].concat(e.z || text); return open('', z.join('\n'), { _pbz: { z, t: e.t || '', img: e.img || '', t0: now() }, shown: 1e4 })[0]; }
+    if (e.m === 'z') { await hold(() => run(e)); const z = [].concat(e.z || text); return open('', z.join('\n'), { _pbz: { z, t: e.t || '', img: e.img || '', c: e.c || '', h: e.h || 0, t0: now() }, shown: 1e4 })[0]; }
     if (e.m === 'w') { await hold(() => run(e)); return say(e.who, e.say || strip(text).slice(e.cut.length)); }   // cut：原句里去掉开头这几个字，剩下的就是他说的话
   }
   let cur = null;   // 说之前认一次原句（有的句子到这里已经换过字）
@@ -55,7 +63,7 @@
     return o.apply(this, arguments); })(say);
   base = sayNow;
   // 括号里的动作不显示（作者 12-25 16:32「括号里的动作不显示、改成真的演」）：名单 R1326_KUO 里的句子，框里只留说出口的话；能演的当场演（GEST），演不了的（脸色、眼神）就只是不写
-  const KS = new Set(), KR = []; for (const k of window.R1326_KUO || []) typeof k === 'string' ? KS.add(k) : KR.push(k);
+  const KS = new Set(), KR = []; for (const k of (window.R1326_KUO || []).concat(two ? window.R1326_KUO2 || [] : [])) typeof k === 'string' ? KS.add(k) : KR.push(k);
   const kuo = t => KS.has(t.slice(0, 12)) || KR.some(r => r.test(t)), bare = t => t.replace(/（[^（）]{1,60}）/g, '').trim();
   const GEST = [];
   function speak(who, text) { const p = base(who, text), d = dialog; try { const t = String(text || ''), f = (window.R526_FIX && R526_FIX[t]) || t; if (on && d && (kuo(t) || kuo(f))) { const b = bare(f); if (b) { d.text = b; const m = t.match(/（[^（）]{1,60}）/g) || [], g = GEST.find(([re]) => m.some(x => re.test(x))); if (g) Promise.resolve().then(() => g[1](who, t)).catch(e => console.warn('R1326 演', e)); } } } catch (e) {} return p; }
@@ -74,8 +82,8 @@
   setTimeout(() => pic('r193f/ui_scroll.webp'), 4000);
   function paper(d) {
     const P = d._pbz, k = Math.min(1, (now() - P.t0) / 240), im = pic(P.img || 'r193f/ui_scroll.webp'), BF = typeof BRUSH !== 'undefined' ? BRUSH : 'serif', FF = typeof FONT !== 'undefined' ? FONT : 'serif';
-    ctx.save(); ctx.globalAlpha = .4 * k; ctx.fillStyle = '#06090b'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = k; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (P.img) { const h = 400, w = im ? h * im.naturalWidth / im.naturalHeight : 400; if (im) ctx.drawImage(im, W / 2 - w / 2, H / 2 - h / 2 - 24 + 14 * (1 - k), w, h); }
+    ctx.save(); ctx.globalAlpha = (P.img && two ? .62 : .4) * k; ctx.fillStyle = '#06090b'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = k; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (P.img) { const h = P.h || 400, w = im ? h * im.naturalWidth / im.naturalHeight : 400; if (im) ctx.drawImage(im, W / 2 - w / 2, H / 2 - h / 2 - 24 + 14 * (1 - k), w, h); if (P.c) band(P.c, H - 148); }
     else {
       const w = 660, h = w * 580 / 920, x = W / 2 - w / 2, y = H / 2 - h / 2 - 30 + 14 * (1 - k); if (im) ctx.drawImage(im, x, y, w, h); else { ctx.fillStyle = '#efe4c8'; ctx.fillRect(x + 40, y + 40, w - 80, h - 80); }
       const n = P.z.join('').length, fs = n > 60 ? 27 : n > 30 ? 31 : 36, lh = fs * 1.5; ctx.font = fs + 'px ' + BF; const rows = []; for (const s of P.z) rows.push(...wrapText(s, w - 190));
@@ -86,7 +94,11 @@
     if (now() - P.t0 > 700) { ctx.globalAlpha = k * (.55 + .2 * Math.sin(now() / 300)); ctx.font = '600 19px ' + FF; ctx.fillStyle = '#f0e6cf'; ctx.fillText('点一下收起', W / 2, H - 92); }
     ctx.restore();
   }
-  if (typeof drawDialog === 'function') drawDialog = (o => function () { if (typeof dialog !== 'undefined' && dialog && dialog._pbz) { try { paper(dialog); } catch (e) {} return; } return o.apply(this, arguments); })(drawDialog);
+  // 短句：不用对话框（作者 12-25：「对话框里只留人说话」），画面下边一行小字，自己消失
+  function band(t, y) { const FF = typeof FONT !== 'undefined' ? FONT : 'serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '600 30px ' + FF; const w = ctx.measureText(t).width + 150, x = W / 2 - w / 2, g = ctx.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, 'rgba(8,10,12,0)'); g.addColorStop(.22, 'rgba(8,10,12,.74)'); g.addColorStop(.78, 'rgba(8,10,12,.74)'); g.addColorStop(1, 'rgba(8,10,12,0)'); ctx.fillStyle = g; ctx.fillRect(x, y - 28, w, 56); ctx.fillStyle = '#f5ead0'; ctx.fillText(t, W / 2, y + 1); }
+  function sub(d) { ctx.save(); ctx.globalAlpha = Math.min(1, (now() - d.t0) / 260); band(d.text, H - 104); ctx.restore(); }
+  if (typeof drawDialog === 'function') drawDialog = (o => function () { if (two && typeof dialog !== 'undefined' && dialog && dialog._pb) { try { sub(dialog); } catch (e) {} return; } if (typeof dialog !== 'undefined' && dialog && dialog._pbz) { try { paper(dialog); } catch (e) {} return; } return o.apply(this, arguments); })(drawDialog);
 
   // =====================================================================================
   // 补动作用的小工具：全是现成的人、现成的动作帧、现成的声音
@@ -275,5 +287,5 @@
   });
   LINE.push(['陆沉舟', '（推门出来', async () => { const a = R && R.on() && R.find('陆沉舟'); if (!a || (a.alpha ?? 1) > .5) return; await R.fade(a, 1, 300); await R.walk(a, 3662, 668, { straight: true, spd: 80, face: 'right' }); }]);
 
-  window.R1326 = { get on() { return on; }, set(v) { on = !!v; try { localStorage.setItem('r1326', on ? 'on' : 'off'); } catch (e) {} }, hit, LIST, ACT, SCENE, LOG, K: { put, go, face, pass, bow, sway, leave, spot, fade, a: a_, wipe, look, near } };
+  window.R1326 = { get on() { return on; }, set(v) { on = !!v; try { localStorage.setItem('r1326', on ? 'on' : 'off'); } catch (e) {} }, hit, LIST, ACT, SCENE, LOG, LINE, WHO, GEST, OFF: off, two, HD, K: { put, go, face, pass, bow, sway, leave, spot, fade, a: a_, wipe, look, near, like, obj, door, enter, cam, rm, hook, limit, nap, snd, who, pic, hold, C, got, nm } };
 })();
