@@ -31,7 +31,7 @@
   const have = () => D.hand.mats.reduce((s, m) => s + ((Hh().bag || {})[m] || 0), 0);
   const prog = k => k === 'hand' ? Math.min(D.hand.need, have()) : sq(k).k;
   const mapT = m => String((TMAPS[m] && TMAPS[m].title) || '').replace(/^天剑宗 · /, '');
-  const goalText = k => { const q = D[k], s = sq(k); if (q.steps) { const st = q.steps[Math.min(s.k, q.steps.length - 1)]; return mapT(st[0]) + '：' + st[3] + '（' + s.k + '/' + q.steps.length + '）'; } return k === 'clear' ? '打赢任意野外战斗（' + s.k + '/' + q.win + '）' : '备齐后到弟子院告示牌交料（' + prog(k) + '/' + q.need + '）'; };
+  const goalText = k => { const q = D[k], s = sq(k); if (q.steps) { const st = q.steps[Math.min(s.k, q.steps.length - 1)]; return mapT(st[0]) + '：' + st[3] + '（' + s.k + '/' + q.steps.length + '）'; } return k === 'clear' ? '打赢任意野外战斗（' + s.k + '/' + q.win + '）' : '攒四件狼牙或兽皮，交到弟子院告示牌（' + prog(k) + '/' + q.need + '）'; };
   for (const k of KEYS) { const q = { id: id(k), name: '日常 · ' + D[k].name, giver: [MAP, '宗门日常'], where: '外门弟子院 · 告示牌', cond: () => false, desc: D[k].desc, type: 'kill', kill: { maps: [], mobs: ['__rc__'] }, n: 1, reward: {} };
     Object.defineProperty(q, 'goal', { enumerable: true, get: () => goalText(k) }); Object.defineProperty(q, 'reward', { enumerable: true, get: rew, set() {} }); if (!SQ_DEFS.some(x => x.id === q.id)) SQ_DEFS.push(q); }
   // ---- 点位：落到从主角这里走得到的最近一格 ----

@@ -19,7 +19,7 @@
   const B = () => window.SQB;
   const CLEAR = f => { for (const k of Object.keys(f)) if (/^xr_(a_|end|notes|seen|wr|d1)/.test(k)) delete f[k]; };
   const FAIL = (title, lines) => B().fail(ID, title, lines.concat([['', '半个月后，有人在城南的赌坊里看见了钱满仓。他穿着新绸衫，一双胖手攥着骰子，笑得满脸是肉。'], [XX, '（……小子。那一屋子的东西，我们是不是有哪样没看明白？）']]), '去云来客栈门口找伙计阿顺，重新接下这桩案子', CLEAR);
-  const GOALS = ['进云来客栈，上二楼看看天字三号房（屋里五处都看一遍）', '下楼，在大堂问问：钱满仓、掌柜柳三娘、靠窗的女修沈霜', '城卫怀疑伙计阿顺——出客栈，到门口问他昨晚去了哪儿', '去城东丹霞堂门口，问问那批灵药到底是什么样的货', '回云来客栈大堂，再问掌柜柳三娘一句：钱满仓进店那天带了什么', '都对上了。跟柳三娘说：把人叫齐', '案子结了'];
+  const GOALS = ['进云来客栈，上二楼看看天字三号房（屋里四处，门口走廊一处）', '下楼，在大堂问问：钱满仓、掌柜柳三娘、靠窗的女修沈霜', '城卫怀疑伙计阿顺——出客栈，到门口问他昨晚去了哪儿', '去城东南的丹霞堂，问问伙计：那批灵药到底是什么样的货', '回云来客栈大堂，再问掌柜柳三娘一句：钱满仓进店那天带了什么', '都对上了。跟柳三娘说：把人叫齐', '案子结了'];
   const Q = { id: ID, name: '天字三号房', giver: ['xt_city', SHUN], where: '玄天城 · 云来客栈门口 · 伙计阿顺', cond: () => !!F().ch3_report, type: 'kill', kill: { maps: ['__r214__'], mobs: ['__r214__'] }, n: 6, reward: { exp: 680, gold: 700 } };
   Object.defineProperty(Q, 'goal', { enumerable: true, get() { return GOALS[Math.min(GOALS.length - 1, q().n)]; } });
   Object.defineProperty(Q, 'desc', { enumerable: true, get() { const n = (F().xr_notes || []); return '云来客栈一间从里面闩死的客房，行商昏倒在地，一箱要送去丹霞堂的灵药不见了。' + (n.length ? '　【证词本】' + n.map((t, i) => (i + 1) + '. ' + t).join('　') : ''); } });

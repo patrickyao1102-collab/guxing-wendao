@@ -43,7 +43,10 @@
       let g = null; try { g = window.R284S && R284S.goal(q.id); } catch (e) {}
       map = (g && g.map) || maps[0] || q.giver[0];
     }
-    const where = status === 'doing' && map ? mapTitle(map) : q.where;
+    let where = status === 'doing' && map ? mapTitle(map) : q.where;
+    // 12-25：地点写成真正要去的地方。原来找不到图的几条一律写成「接这件事的地方」
+    if (status === 'doing') { if ((q.kill && q.kill.tier) || q.id === 'rc_clear') { where = '野外 · 哪儿都行'; map = ''; } else if (q.id === 'dx_east' && ((F().sq || {}).dx_east || {}).n === 1) { map = F().dx_gui === 1 && F().dx_away ? 'qy_town' : 'qy_herb'; where = '青阳镇 · ' + (map === 'qy_town' ? '街口' : '百草轩'); } }
+    else if (status === 'ready') { if (q.id === 'lx_wolf') where = '青竹小院 · 小厮阿福'; else if (q.id === 'r522_jiansui') step = '把剑穗带回内苑的梦中仙府，交给裴昭'; }
     return { id: q.id, kind: q.main ? 'main' : 'side', name: q.name, status, step, map, where: where || q.where || '', region: REG(map || q.giver[0]), reward: Q.RT(q) || '', desc: String(q.desc || '').replace(/\s*【证词本】[\s\S]*$/, ''), notes: (F()[NOTES[q.id] || q.notesKey] || []).slice(), giverWhere: q.where };
   }
   // 12-19 作者：天剑宗阶段「可接」里列出玄天城 / 万妖塔的支线，那时根本去不了 → 发话人所在区域一张图都没去过的先不列（进过那片区域自然出现）。

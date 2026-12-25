@@ -15,7 +15,7 @@
   const ID = 'xt_thirty', q = () => st(ID), on = () => q().s === 1;
   const done = id => ((F().sq || {})[id] || {}).s === 3;
   const note = t => { const f = F(); f.xn_notes = f.xn_notes || []; if (!f.xn_notes.includes(t)) { f.xn_notes.push(t); try { playSnd('ui_confirm'); } catch (e) {} toast('记入证词本：' + t, 2600); } };
-  const GOALS = ['三处打听：云来客栈门口的阿顺（帖子是谁印的）、客栈大堂的沈霜（谁收到了）、城主府议事正堂的主簿（城里有多少凝丹散修）', '三十张帖子，三十一个名字——去找送帖子的卖花姑娘，问少送了哪一家', '少的那一户在丹霞堂后巷——去城东问丹霞堂伙计', '杜先生留下的方子指着「灯」——去城中央问司灯老人，哪一片灯照不到', '回天剑宗据点，把地点禀报长老', '来不及等人手了——去南城门东边的旧染坊（晾着布的那个院子）', '（已完成）'];
+  const GOALS = ['三处打听：云来客栈门口的阿顺（帖子是谁印的）、客栈大堂的沈霜（谁收到了）、城主府议事正堂的主簿（城里有多少凝丹散修）', '三十张帖子，三十一个名字——去南城门里头找送帖子的卖花姑娘，问少送了哪一家', '少的那一户在丹霞堂后巷——去城东南的丹霞堂，问问伙计', '杜先生留下的方子指着「灯」——去城中央问司灯老人，哪一片灯照不到', '回天剑宗据点，把地点禀报长老', '来不及等人手了——去南城门东边的旧染坊（晾着布的那个院子）', '（已完成）'];
   const Q = { id: ID, name: '三十个名字', giver: ['xt_city', ELDER], where: '玄天城 · 天剑宗据点 · 据点长老（要先做完「万宝楼的赝品」，拿到那张烫金请帖）', cond: () => !!F().ch3_report && !!F().xw_hint3, type: 'kill', kill: { maps: ['__r216__'], mobs: ['__r216__'] }, n: 6, reward: { exp: 900, gold: 1000 } };
   Object.defineProperty(Q, 'goal', { enumerable: true, get() { return GOALS[Math.min(GOALS.length - 1, q().n)]; } });
   Object.defineProperty(Q, 'desc', { enumerable: true, get() { const n = (F().xn_notes || []); return '一张没有抬头的烫金请帖：「月晦之夜 · 城南 · 鉴宝小会」，下面压着一个数——三十。' + (n.length ? '　【证词本】' + n.map((t, i) => (i + 1) + '. ' + t).join('　') : ''); } });
