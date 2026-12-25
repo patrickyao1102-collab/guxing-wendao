@@ -134,7 +134,7 @@
         await fadeIn(350);
         await sayN('小厮阿福', '……少爷，您走一趟，阿福得走三趟。');
         await sayN('小厮阿福', '这事要让管家知道了，我可要挨骂的。您可千万别说出去！');
-        await sayN('星旋', '（挑水也是练下盘，不亏。）');
+        await sayN('星旋', '（挑水也是修行，不亏。）');
         f.qz_afu_help = 1; giveFx(); toast('阿福偷偷记下了这份情', 1800);
       } else if (i === 1) {
         await sayN('小厮阿福', '那……那我就歇一口气，就一口！'); PAUSE.servant = now() + 12;
@@ -159,14 +159,14 @@
     if (!f.qz_bed) { await askBed(true); return; }
     if (now() - TEA_T < 40) { await sayN('侍女小桃', '石桌上的茶刚沏好，少爷趁热喝一盏？'); return; }
     const i = await choose('侍女小桃', ['聊几句', '花圃换种别的花', '没事了']);
-    if (i === 0) await sayN('侍女小桃', pick(['这些花得趁日头没上来浇，晌午再浇要伤根的。', bedName() + '开得可好了，少爷瞧见没？', '嘘——那块别踩，我才撒的花籽。', '我沏茶的手艺是管家教的，他说少爷小时候最爱喝竹叶青。']));
+    if (i === 0) await sayN('侍女小桃', pick(['这些花得趁日头没上来浇，晌午再浇要伤根的。', bedName() + '开得可好了，少爷看见没有？', '嘘——那块别踩，我才撒的花籽。', '我沏茶的手艺是管家教的，他说少爷小时候最爱喝竹叶青。']));
     else if (i === 1) await askBed(false);
   };
   // 青禾：白天
   if (NPC.maid1) NPC.maid1.talk = async a => {
     const f = F();
     if (!f.qz_qh1) { f.qz_qh1 = 1; await sayN('侍女青禾', '少爷早。西院的石桌我每天都擦——您练剑累了，就过去坐坐。'); await sayN('侍女青禾', '小桃沏的茶比我好，我就……管着把桌子擦干净。'); return; }
-    await sayN('侍女青禾', pick(['竹叶一夜落一层，扫完这头，那头又落了。', '少爷练剑当心些，上回削下来的竹枝，我扫了一早上呢。', '青禾这几晚在绣个小玩意儿……少爷别问，还没好呢。', '管家交代了，院子得干干净净的，少爷带朋友回来才有面子。']));
+    await sayN('侍女青禾', pick(['竹叶一夜落一层，扫完这头，那头又落了。', '少爷练剑当心些，上回削下来的竹枝，我扫了一早上呢。', '青禾这几晚在绣个小东西……少爷别问，还没好呢。', '管家交代了，院子得干干净净的，少爷带朋友回来才有面子。']));
   };
   // 青禾：夜里在自己屋里 —— 香囊
   const qhNight = ((TMAPS.qingzhu_room_qinghe || {}).npcs || []).find(x => x.name === '侍女青禾');
@@ -175,23 +175,23 @@
     if (f.qz_afu_help && f.qz_bed && !f.qz_sachet) {
       const fl = bedName() || '月季';
       await sayN('侍女青禾', '少爷……您来得正好。');
-      await narrate('青禾从枕边的针线笸箩里拿出一只青缎小香囊，上头绣着几竿细竹，针脚密得看不出线头。');
-      await sayN('侍女青禾', '里头是西院新开的' + fl + '，小桃摘了晒干的。青禾绣了三个晚上。');
+      await narrate('青禾从枕边的针线笸箩里拿出一只青缎小香囊，上面绣着几竿细竹，针脚密得看不出线头。');
+      await sayN('侍女青禾', '里面是西院新开的' + fl + '，小桃摘了晒干的。青禾绣了三个晚上。');
       await sayN('侍女青禾', '阿福说……少爷那天替他挑水。我们没什么能谢少爷的，就这么个小东西。');
       await sayN('侍女青禾', '少爷出门在外，带着它——就当青竹小院一直跟着您。');
       ITEM_DB.acc_qz_sachet = ITEM_DB.acc_qz_sachet || { name: '青竹香囊', slot: 'acc', def: 4, maxhp: 60, desc: '' };
-      ITEM_DB.acc_qz_sachet.desc = '青禾一针一线绣的香囊，里头装着西院的' + fl + '花瓣。佩在身上心神安定。防御 +4　气血 +60';
+      ITEM_DB.acc_qz_sachet.desc = '青禾一针一线绣的香囊，里面装着西院的' + fl + '花瓣。佩在身上心神安定。防御 +4　气血 +60';
       addItem('acc_qz_sachet'); f.qz_sachet = 1; giveFx();
       try { if (window.itemGet) await itemGet([{ icon: 'item:acc_qz_sachet', name: '青竹香囊', count: '×1', desc: ITEM_DB.acc_qz_sachet.desc }], '青禾所赠'); else toast('获得：青竹香囊', 1800); } catch (e) { toast('获得：青竹香囊', 1800); }
       await sayN('星旋', '（……这丫头，手真巧。）');
       return;
     }
     if (f.qz_sachet) { await sayN('侍女青禾', pick(['香囊里的花味淡了就跟我说，再给您换新的。', '夜深了，少爷早些歇着。']));  return; }
-    await sayN('侍女青禾', pick(['少爷怎么到下人房来了？屋里乱，您别嫌弃。', '我在绣个小玩意儿，还差一味花料……等西院的花开了就好了。', '明儿一早还得扫院子，我先歇了。']));
+    await sayN('侍女青禾', pick(['少爷怎么到下人房来了？屋里乱，您别嫌弃。', '我在绣个小东西，还差一味花料……等西院的花开了就好了。', '明天一早还得扫院子，我先歇了。']));
   };
   // 存档里拿到过香囊：物品库也要有（读档后）
-  setTimeout(() => { try { if (F().qz_sachet && !ITEM_DB.acc_qz_sachet) ITEM_DB.acc_qz_sachet = { name: '青竹香囊', slot: 'acc', def: 4, maxhp: 60, desc: '青禾一针一线绣的香囊，里头装着西院的' + (bedName() || '月季') + '花瓣。佩在身上心神安定。防御 +4　气血 +60' }; } catch (e) {} }, 0);
-  ITEM_DB.acc_qz_sachet = ITEM_DB.acc_qz_sachet || { name: '青竹香囊', slot: 'acc', def: 4, maxhp: 60, desc: '青禾一针一线绣的香囊，里头装着西院的花瓣。佩在身上心神安定。防御 +4　气血 +60' };
+  setTimeout(() => { try { if (F().qz_sachet && !ITEM_DB.acc_qz_sachet) ITEM_DB.acc_qz_sachet = { name: '青竹香囊', slot: 'acc', def: 4, maxhp: 60, desc: '青禾一针一线绣的香囊，里面装着西院的' + (bedName() || '月季') + '花瓣。佩在身上心神安定。防御 +4　气血 +60' }; } catch (e) {} }, 0);
+  ITEM_DB.acc_qz_sachet = ITEM_DB.acc_qz_sachet || { name: '青竹香囊', slot: 'acc', def: 4, maxhp: 60, desc: '青禾一针一线绣的香囊，里面装着西院的花瓣。佩在身上心神安定。防御 +4　气血 +60' };
 
   // ---------- 四、能用的地方 ----------
   const spot = (map, name) => ((TMAPS[map] || {}).npcs || []).find(x => x.hidden && x.name === name);
@@ -203,7 +203,7 @@
   let SOUP_T = -999;
   const stove = spot('qingzhu_kitchen', '灶台');
   if (stove) stove.talk = async () => {
-    if (now() - SOUP_T < 90) { await narrate('锅里的莲子羹还温着，不过刚喝过一碗，撑得慌。'); return; }
+    if (now() - SOUP_T < 90) { await narrate('锅里的莲子羹还温着，不过刚喝过一碗，太撑了。'); return; }
     await narrate(night() ? '灶膛里压着余火，锅里温着一锅莲子羹。锅盖上压着一张字条：「给少爷留的，喝了早点歇。——小桃」' : '两口锅都烧着，一锅温水，一锅莲子羹。');
     const i = await choose('灶台', ['盛一碗', '不了']);
     if (i === 0) { SOUP_T = now(); healAll(false); await narrate('莲子炖得软糯，甜得刚好。一碗下肚，浑身都暖了。'); toast('气血、灵力都回满了', 1800); }
@@ -485,7 +485,7 @@
   if (stove) stove.talk = async () => {
     await narrate(night() ? '灶膛里压着余火，锅里温着一锅莲子羹。锅盖上压着一张字条：「给少爷留的，喝了早点歇。——小桃」' : '两口锅都烧着，一锅温水，一锅莲子羹。案上的竹篮里，菜和料都备齐了。');
     const i = await choose('灶台', ['盛一碗莲子羹', '自己下厨做点吃的', '不了']);
-    if (i === 0) { if (now() - SOUP_T < 90) { await narrate('刚喝过一碗，撑得慌。'); return; } SOUP_T = now(); healAll(false); await narrate('莲子炖得软糯，甜得刚好。一碗下肚，浑身都暖了。'); toast('气血、灵力都回满了', 1800); }
+    if (i === 0) { if (now() - SOUP_T < 90) { await narrate('刚喝过一碗，太撑了。'); return; } SOUP_T = now(); healAll(false); await narrate('莲子炖得软糯，甜得刚好。一碗下肚，浑身都暖了。'); toast('气血、灵力都回满了', 1800); }
     else if (i === 1) await cookGame();
   };
 
@@ -547,7 +547,7 @@
   if (stove) stove.talk = async () => {
     await narrate(night() ? '灶膛里压着余火，锅里温着一锅莲子羹。锅盖上压着一张字条：「给少爷留的，喝了早点歇。——小桃」' : '两口锅都烧着，一锅温水，一锅莲子羹。');
     const i = await choose('灶台', ['盛一碗莲子羹', '自己下厨做点吃的', '不了']);
-    if (i === 0) { if (now() - SOUP_T < 90) { await narrate('刚喝过一碗，撑得慌。'); return; } SOUP_T = now(); healAll(false); await narrate('莲子炖得软糯，甜得刚好。一碗下肚，浑身都暖了。'); toast('气血、灵力都回满了', 1800); }
+    if (i === 0) { if (now() - SOUP_T < 90) { await narrate('刚喝过一碗，太撑了。'); return; } SOUP_T = now(); healAll(false); await narrate('莲子炖得软糯，甜得刚好。一碗下肚，浑身都暖了。'); toast('气血、灵力都回满了', 1800); }
     else if (i === 1) await window.R139_COOK();
   };
 
@@ -747,7 +747,7 @@
       if (f.cat_fishK === key) { await narrate(catName() + '刚吃过一条，舔着胡子，肚皮圆鼓鼓的。……眼睛还盯着少爷的袖口。'); return; }
       f.cat_fishK = key; const b = S.hero.bag; b.cook_xiaoyugan--; if (b.cook_xiaoyugan <= 0) delete b.cook_xiaoyugan;
       if (a && a._cat) catDo(a, world.map.T, 'walk', { to: BOWL, thenEat: true, fast: true });
-      await narrate(pick([catName() + '闻着味儿就扑过来了，叼住小鱼干跑到竹丛边，嚼得咔咔响，胡子一翘一翘的。', '小鱼干还没递过去，' + catName() + '已经站起来扒少爷的衣摆了。', catName() + '一口叼走小鱼干，跑开两步又回头，冲少爷「喵」了一声。']));
+      await narrate(pick([catName() + '闻着味就扑过来了，叼住小鱼干跑到竹丛边，嚼得咔咔响，胡子一翘一翘的。', '小鱼干还没递过去，' + catName() + '已经站起来扒少爷的衣摆了。', catName() + '一口叼走小鱼干，跑开两步又回头，冲少爷「喵」了一声。']));
       if (window.QZ_BOND) QZ_BOND('cat', 3); return; }
     const i = dried && i0 === 3 ? 2 : i0;
     if (i === 0) { if (a && a._cat) { a._face = world.player && world.player.x > a.x ? 1 : -1; catDo(a, world.map.T, 'rub'); a._cat.rubT = now(); }

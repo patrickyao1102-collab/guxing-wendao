@@ -85,7 +85,7 @@
   const ci = (CITY.npcs || []).findIndex(n => n.name === '丹霞堂伙计' && !n.hidden);
   if (ci >= 0) { const n = CITY.npcs.splice(ci, 1)[0]; const [c, r] = P(D.clerk[0], D.clerk[1]); Object.assign(n, { c, r, wander: false, random: true, face: 'down', h: 116, pose295: fr('dx_clerk') }); M.npcs.push(n); }
   const add = (x, y, o) => { const [c, r] = P(x, y); M.npcs.push(Object.assign({ key: 'none', cx: 'villager_f', c, r, h: 116, wander: false, face: 'down', random: true }, o)); };
-  add(D.woman[0], D.woman[1], { name: '抓药的娘子', pose295: fr('dx_woman'), talk: ['（她捏着药方，一个字一个字地对）当归、黄芪……伙计，这上头写的「养元丹」，一颗要多少钱？', '当家的跑镖伤了腰。城东的郎中说，光吃草药好得慢，得配一颗丹霞堂的丹。'] });
+  add(D.woman[0], D.woman[1], { name: '抓药的娘子', pose295: fr('dx_woman'), talk: ['（她捏着药方，一个字一个字地对）当归、黄芪……伙计，这上面写的「养元丹」，一颗要多少钱？', '当家的跑镖伤了腰。城东的郎中说，光吃草药好得慢，得配一颗丹霞堂的丹。'] });
   add(D.elder[0], D.elder[1] + 26, { name: '候诊的老汉', hidden: true, talk: ['（他揉着膝盖）老寒腿，一到阴天就疼。伙计说坐堂的先生午后才来，让我在这儿等着。', '天剑宗的小仙长也来买丹？那这儿的丹，是真的好。'] });
   // 卖丹药的伙计不在门口了：门口那块地方原来挡着人的格子不用动（伙计是人，不占格子）
 })();

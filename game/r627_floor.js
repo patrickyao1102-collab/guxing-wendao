@@ -124,7 +124,7 @@
   const toWaste = () => (window.R472 && R472.goWasteland ? R472.goWasteland() : goMap('wyt_base'));
   // ---------- 事件 ----------
   // R649：r622f / r628f / r629f 三层没有 dialog.json（台词都在下面的 SDLG 里），不去请求，免得每次开游戏三个 404
-  let DLG = {}; for (const [n, vn] of FL) if (!/^r62[289]f\/$/.test(window[vn].dir)) fetch(window[vn].dir + 'dialog.json' + V).then(r => r.json()).then(j => { DLG[n] = Object.assign(DLG[n] || {}, j); }).catch(() => {});
+  let DLG = {}; for (const [n, vn] of FL) if (!/^r62[289]f\/$/.test(window[vn].dir)) fetch(window[vn].dir + 'dialog.json' + V + '&tu1225=1').then(r => r.json()).then(j => { DLG[n] = Object.assign(DLG[n] || {}, j); }).catch(() => {});
   const N = t => say('', t);
   async function line(n, id) { const d = (DLG[n] || {})[id] || (SDLG[n] || {})[id]; if (!d) return; const r = (d.role || '')[0], who = d.speaker || ({ 叶: '叶孤星', 陆: '陆不归', 云: '云霆', 林: '林雪' }[r]) || (d.role || '').split('，')[0] || ''; await say(who === '系统' ? '' : who, d.text); }
   // ---------- 首领：见面对白、通关奖励（照老三苑图 r469 的）、入档 ----------
@@ -260,7 +260,7 @@
     for (const e of s.g.ev) if ((e.k === 'fight' || e.k === 'boss') && when(e.when, s.ns) && (Math.hypot(p.x - e.x, p.y - e.y) < (e.r || 85) + (s.g.sub ? 90 : 0) || (e.k === 'boss' && window.R720 && R720.crossed(world.mapName, e, p)))) { /* R720：有地图演出的层，走过殿中线就触发（给镜头留出路程） */ fight(world.mapName, e, e.k === 'boss' || /longnv|fenyu|xuanyue/.test(e.enemy || '')); return; } } catch (er) {} }, 200);
   try { for (const z of 'abc') if (typeof MAP_ZOOM === 'object' && TMAPS['wyt_f2' + z]) MAP_ZOOM['wyt_f2' + z] = ZM; } catch (e) {}   // 二层前三段（r469）一起缩
   // 二层关城街巷 → 第七夜（虎卫值夜）、旧院内室（梅院）
-  try { const Bm = TMAPS.wyt_f2b; if (Bm) for (const [k, x, y, nm, t] of [['8', 2908, 1975, '巷口', '巷子深处还亮着一点灯火，像是有人在值夜。'], ['9', 692, 2425, '梅院', '院门虚掩着，里头那间屋子许久没人住了。']]) if (SEG['wyt2_' + k]) { const [c, r] = P(x, y + 20);
+  try { const Bm = TMAPS.wyt_f2b; if (Bm) for (const [k, x, y, nm, t] of [['8', 2908, 1975, '巷口', '巷子深处还亮着一点灯火，像是有人在值夜。'], ['9', 692, 2425, '梅院', '院门虚掩着，里面那间屋子许久没人住了。']]) if (SEG['wyt2_' + k]) { const [c, r] = P(x, y + 20);
       Bm.npcs.push({ key: 'none', c, r, name: nm, hidden: true, h: 110, wander: false, r469: 1, talk: async () => { const g = SEG['wyt2_' + k].g; await say('', t); return goMap('wyt2_' + k, ...P(g.rs[0], g.rs[1]), 'up'); } }); } } catch (e) {}
   // 二层外关冰池 → 蛟窟（A1 冰窟·冻河南口）
   try { const A = TMAPS.wyt_f2a; if (A && SEG.wyt2_6) { const [c, r] = P(4342, 775 + 20); A.npcs.push({ key: 'none', c, r, name: '冰池', hidden: true, h: 110, wander: false, r469: 1, talk: async () => { const g = SEG.wyt2_6.g; await say('', '冰面下有一道裂开的洞口，寒气直往上涌。'); return goMap('wyt2_6', ...P(g.rs[0], g.rs[1]), 'up'); } }); } } catch (e) {}

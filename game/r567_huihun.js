@@ -29,7 +29,7 @@
   // ④ 丹霞堂掌柜（阿焰）的谢礼
   try { const n = (TMAPS.xt_danxia.npcs || []).find(n => n.name === '丹霞堂掌柜' && !n.hidden); if (n) { const orig = n.talk;
     n.talk = async function () { const F = S.flags; if (F.jh_tudi && !F.jh_tudi_thx) { F.jh_tudi_thx = 1;
-        for (const [w, t] of [['丹霞堂掌柜', '叶少侠，你来了。（放下药碾，起身）'], ['叶孤星', '掌柜，那位小兄弟……'], ['丹霞堂掌柜', '在后头躺着，烧退了，能喝粥了。他跟我说了——树上挂着六个人，他是最后一个。'],
+        for (const [w, t] of [['丹霞堂掌柜', '叶少侠，你来了。（放下药碾，起身）'], ['叶孤星', '掌柜，那位小兄弟……'], ['丹霞堂掌柜', '在后面躺着，烧退了，能喝粥了。他跟我说了——树上挂着六个人，他是最后一个。'],
             ['丹霞堂掌柜', '再晚一步，我就得去塔里给他收尸。'], ['', '掌柜从柜台最底下摸出一只旧木匣，匣面磨得发亮。'],
             ['丹霞堂掌柜', '这是师父传下来的方子，回魂续命丹。我这辈子没舍得给过别人。'], ['丹霞堂掌柜', '你那条路，往后只会更凶。拿着。炉子开了，自己照方炼——救命的东西，别省着。']]) await say(w, t);
         try { addItem('f_huihun', 1); addItem('p_huihun', 3); if (window.itemGet) await itemGet([['f_huihun', 1], ['p_huihun', 3]].map(([i, n]) => ({ icon: 'item:' + i, id: i, name: ITEM_DB[i].name, count: '×' + n, desc: ITEM_DB[i].desc || '' })), '丹霞堂掌柜相赠'); } catch (e) {} return true; }

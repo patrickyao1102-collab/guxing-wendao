@@ -43,7 +43,7 @@
 
   // ---------- 招表（进 SK4 的新招表：学会判断 / 秘传书 / 菜单 / 技能页都认它）----------
   X.shenle[ID.fx] = { name: '风弦', kind: 'aux', tag: '立即行动', cost: C.FX_COST, lv: LVC(C.FX_LV), max: 1, desc: '一弦急音催动一名队友（不能是自己）：他的行动条立刻拉满，下一个就由他出手（冷却三回合）', lore: '神乐把笛音吹得又急又亮，一缕看不见的弦风缠上同伴的脚下，推着他先一步出手——九音录里少有的「催」字诀。' };
-  X.shenle[ID.hh] = { name: '回魂引', kind: 'mi', tag: '复活', cost: C.HH_COST, lv: LVC(C.HH_LV), max: 1, get desc(){return window.R831?.description('r681hh')||'基础治疗受治疗强度加成'}, lore: '九音录的秘传。笛音顺着将散的魂一路寻过去，把人从门槛边上引回来。只能引一次——魂路走多了，吹笛的人自己也要迷在里头。' };
+  X.shenle[ID.hh] = { name: '回魂引', kind: 'mi', tag: '复活', cost: C.HH_COST, lv: LVC(C.HH_LV), max: 1, get desc(){return window.R831?.description('r681hh')||'基础治疗受治疗强度加成'}, lore: '九音录的秘传。笛音顺着将散的魂一路寻过去，把人从门槛边上引回来。只能引一次——魂路走多了，吹笛的人自己也要迷在里面。' };
   X.shenle[ID.tm] = { name: '心弦·替命', kind: 'mi', tag: '替命', cost: C.TM_COST, lv: LVC(C.TM_LV), max: 1, desc: '以心弦系住一名队友的命火：他下一次受到致死伤害时保留 1 点气血（持续到触发或三回合）', lore: '九音录的秘传。神乐把一根心弦系在同伴的命火上，那一下本该断命的伤落下来时，弦先断——人还站着，只剩一口气。弦只有一根，断了就没了。' };
   X.linxue[ID.xh] = { name: '雪落回春', kind: 'mi', tag: '回血', cost: C.XH_COST, lv: LVC(C.XH_LV), desc: '细雪落满全队：立刻回复 10% 气血，之后三回合每回合再回 6%（冷却四回合）', lore: '林雪的秘传。不是冻人的雪，是落在伤口上会化开的雪——雪落下，伤处一点点回暖。她说这一招是从冰心里倒着悟出来的。' };
   { const y = X.shenle.yinzhang; if (y) { y.tag = '护盾+加防'; y.desc = '无数音符结成音律之墙：全队护盾 25% 上限气血两回合，并全队受到伤害 -15% 三回合'; } }

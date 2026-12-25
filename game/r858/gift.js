@@ -41,7 +41,7 @@ const QUENCH='q_sha',SAND='f_bolingsha',FIRE=()=>WXJ.ID('huo'),GOLD=5000;
 const TAG='合成专用·',NOTE='宗主托铸剑师转交，只能合进流云仙衣，合成后消耗。',TITLE='宗主所托 · 铸剑师转交';
 // ---------- 台词（12-19 Gemini 稿；back / pre 是 12-18 Gemini 稿）----------
 const LINES={
-  x01:['星旋','你爹留的仙衣虽是至宝，灵力却还没全醒，穿身上可白瞎了！快听本神仙的，赶紧去云海大亭的剑炉，找铸剑师替你炼一炼！'],
+  x01:['星旋','你爹留的仙衣虽是至宝，灵力却还没全醒，穿身上太可惜了！快听本神仙的，赶紧去云海大亭的剑炉，找铸剑师替你炼一炼！'],
   // R1252 新手大礼包（Gemini 12-23 12:36 定稿，待配音）
   zb1:[SMITH,'少宗主头一回来开炉？来，这包「新手大礼包」送你，里头都是现成的锻剑料。'],
   zb2:['叶孤星','还有这等好事？那我不客气了，这就直接开炉？'],
@@ -129,7 +129,7 @@ const PACK=()=>[
 const got=k=>k==='kit'?!!ST().kit:!!ST().g?.[k];
 const left=()=>{migrate();return PACK().filter(([k])=>!got(k));};
 const hasBox=()=>!!window.GIFTBOX&&GIFTBOX.has(BOX);
-const defBox=()=>{if(!window.GIFTBOX||GIFTBOX.BOX[BOX])return;GIFTBOX.define(BOX,{name:'新手大礼包',from:'铸剑师',desc:'开炉要用的剑、宝石、强化和打造的料，还有五千灵石，都在里头。点「打开」一次拿齐。',icon:'r1252gift/icon.webp',
+const defBox=()=>{if(!window.GIFTBOX||GIFTBOX.BOX[BOX])return;GIFTBOX.define(BOX,{name:'新手大礼包',from:'铸剑师',desc:'开炉要用的剑、宝石、强化和打造的料，还有五千灵石，都在里面。点「打开」一次拿齐。',icon:'r1252gift/icon.webp',
   art:{closed:'r1252gift/box_closed.webp',open:'r1252gift/box_open.webp',frames:['r1252gift/box_lid.webp',12,480,400],glow:['r1252gift/box_glow.webp',16,8]},
   items:()=>left().flatMap(([,L])=>L),onClaim:()=>{const st=ST();for(const [k] of left())if(k!=='kit')st.g[k]=1;st.kit=1;st.gift=1;}});};
 defBox();setTimeout(defBox,0);

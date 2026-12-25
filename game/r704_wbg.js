@@ -139,7 +139,7 @@
   async function talkGuard(i) { if (H.guard && await H.guard(i)) return;
     await L(i ? ['守谷弟子：万宝谷是宗门宝库重地。少宗主要兑换宝物，进了石门往里走，长案后面便是叶长老。'] : ['守谷弟子：（持剑而立，目不斜视）宝库重地，闲人止步。', '守谷弟子：……少宗主，请。']); }
   async function talkElder() { if (H.elder && await H.elder()) return;
-    if (F().wbg_gate) await L(['守门长老：（双目微阖）进去吧。里头那位，脾气好，话也多。']);
+    if (F().wbg_gate) await L(['守门长老：（双目微阖）进去吧。里面那位，脾气好，话也多。']);
     else await L(['白袍老者闭目盘坐在石门前，周身气息与这座山谷融成一片。']); }
   async function talkStele() { if (H.stele && await H.stele()) return;
     await L(['一块丈余高的青石碑，「万宝谷」三个大字铁画银钩。盯得久了，字里像有剑意直刺眉心。']); }
@@ -149,7 +149,7 @@
     try { if (typeof saveGame === 'function') saveGame(); } catch (e) {}
     await itemGet([{ icon: 'item:p_mp', name: '回灵丹', count: '×3', desc: ITEM_DB.p_mp ? ITEM_DB.p_mp.desc : '' }, { icon: 'gold', name: '灵石', count: '×300', desc: '修士之间通行的货币。' }], '打开宝箱'); }
   async function talkUncle() { if (H.uncle && await H.uncle()) return; await L(['黑袍老者坐在长案后，正低头翻一卷旧账。']); }
-  async function shelf(n) { if (H.shelf && await H.shelf(n)) return; await L(['青玉石架上的宝物外头罩着一层若隐若现的灵光。']); }
+  async function shelf(n) { if (H.shelf && await H.shelf(n)) return; await L(['青玉石架上的宝物外面罩着一层若隐若现的灵光。']); }
   // 剧情演出用
   const wait = ms => new Promise(r => setTimeout(r, ms));
   async function openGate() {

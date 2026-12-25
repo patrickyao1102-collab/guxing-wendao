@@ -44,7 +44,7 @@
       exits: B.exits.map(e => ({ x: Math.floor(e.region.x / B.cs), y: Math.floor(e.region.y / B.cs), w: Math.max(1, Math.ceil(e.region.w / B.cs)), h: Math.max(1, Math.ceil(e.region.h / B.cs)), to: 'qy_town', label: '出门 · 青阳镇', at: atIn('qingyang', ...back), face: 'down' })) };
   }
   const npc = (id, cx, x, y, name, talk) => { const [c, r] = atIn(id, x, y); TMAPS[id].npcs.push({ key: 'none', cx, c, r, name, talk, random: talk.length > 1, wander: false, h: 118 }); };
-  npc('lin_teahouse', 'maid', 640, 600, '掌茶丫鬟', ['少侠来了？家主吩咐过，少侠是府上的贵客，不必在这儿候着。', '今儿泡的是青阳山上的云雾，少侠尝一盏？', '来拜见家主的人一天比一天多，都说青阳镇如今有天剑宗照应着。']);
+  npc('lin_teahouse', 'maid', 640, 600, '掌茶丫鬟', ['少侠来了？家主吩咐过，少侠是府上的贵客，不必在这儿候着。', '今天泡的是青阳山上的云雾，少侠尝一盏？', '来拜见家主的人一天比一天多，都说青阳镇如今有天剑宗照应着。']);
   npc('lin_servants', 'kitchen_helper', 420, 560, '林府杂役', ['少侠怎么到这儿来了？这里乱糟糟的，别弄脏了衣裳。', '府里上上下下几十口人，吃饭用水都是我们这儿管着。', '我们几个都念着少侠的好呢。']);
   // ---- 镇上两扇厢房门：开放 ----
   const T = TMAPS.qy_town;
@@ -66,7 +66,7 @@
     for (const [x, name, look] of [[1444, '林府门房', 'waiter'], [1564, '林府门房', 'waiter']]) { const [gc, gr] = P(x, 804);   // 作者 11-13：门房不该是官兵的样子——换成家仆打扮
       T.npcs.push({ key: 'none', cx: look, ws: x > 1500 ? 'lin_stout' : 'lin_slim', mirror: x > 1500,   // ws：R248 新画的林府家丁（精干青年 / 敦实中年），只在测试版里有图
          c: gc, r: gr, name, face: 'down', wander: false, h: 118, random: true,
-        talk: ['少侠请进，家主吩咐过，少侠来府上不必通报。', '仪门里头就是曲水花庭，再往里是正厅。', '西厢是待客茶坊，东厢是杂役房。'] }); }
+        talk: ['少侠请进，家主吩咐过，少侠来府上不必通报。', '仪门里面就是曲水花庭，再往里是正厅。', '西厢是待客茶坊，东厢是杂役房。'] }); }
   }
   window.LIN54_ON = true;
 })();

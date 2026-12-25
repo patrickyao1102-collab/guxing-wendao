@@ -117,7 +117,7 @@
     if (s.s === 3) { if (TMAPS.xt_dyeyard && window.R219_YARD_IN) { const k = await choose('旧染坊', ['进院子看看', '算了']); if (k === 0) { try { await goMap('xt_dyeyard', R219_YARD_IN[0], R219_YARD_IN[1], 'up'); } catch (e) { tileSetMap('xt_dyeyard', R219_YARD_IN[0], R219_YARD_IN[1], 'up'); } } return; } await say('', '院门贴了城主府的封条。'); return; }
     if (!on() || s.n < 5) { await say('', '一户寻常人家的院子，竹竿上晾着几匹蓝布。院门虚掩着。'); return; }
     await finale(); } });
-  for (const [cx, x, y, name, line] of [['wandering_blade', -110, 36, '等着入场的散修', '嘘——别吵。里头正看宝呢，下一个就轮到我。'], ['villager_m', 90, 50, '抱着刀的散修', '七号是我。你几号？没帖子？没帖子凑什么热闹。']]) {
+  for (const [cx, x, y, name, line] of [['wandering_blade', -110, 36, '等着入场的散修', '嘘——别吵。里面正看宝呢，下一个就轮到我。'], ['villager_m', 90, 50, '抱着刀的散修', '七号是我。你几号？没帖子？没帖子凑什么热闹。']]) {
     const [px, py] = nearFree(gx + x, gy + y); CITY.npcs.push({ key: 'none', cx, c: P(px, py)[0], r: P(px, py)[1], name, h: 116, wander: false, face: 'up', talk: [line], cond: () => on() && q().n >= 5 }); }
   async function finale() {
     const s = q(), f = F();

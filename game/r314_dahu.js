@@ -21,7 +21,7 @@
   const sayAs = (who, lines) => async () => { for (const l of [lines[Math.floor(Math.random() * lines.length)]]) await say(who, l); };
   // 五户：门口位置（铺面楼底边正中）、谁住在里面
   const HOUSES = [
-    { k: 'zheng', title: '郑府', at: [4160, 852], from: 'xt_home_zheng', wife: ['郑夫人', ['（她在绣一对鸳鸯，头也没抬）老爷又在厅里跟人谈绸子吧？一谈就是一下午。', '这对枕套是给我家闺女备的嫁妆。针脚密一点，日子才过得长。']] },
+    { k: 'zheng', title: '郑府', at: [4160, 852], from: 'xt_home_zheng', wife: ['郑夫人', ['（她在绣一对鸳鸯，头也没抬）老爷又在厅里跟人谈绸子吧？一谈就是一下午。', '这对枕套是给我家女儿备的嫁妆。针脚密一点，日子才过得长。']] },
     { k: 'song', title: '宋府', at: [864, 1364], from: 'xt_home_song', wife: ['宋家小姐', ['（她把绣绷往身后一藏）爹又让我学酿酒……我才不要一身酒糟味。', '城里都说云来的三白酿最好喝，那是我家的酒！不过我一口也不能喝。']] },
     { k: 'fang', title: '方府', at: [400, 2644], host: ['方员外', 'merchant', ['城南三家米行，都是我方家的。灵米、凡米，样样都有。', '修仙的也得吃饭。你们天剑宗据点的米，就是我家送的。', '这几年年景好，就是城外不太平，运米的车得雇镖师跟着。']],
       maid: ['方家管家', 'villager_m', ['老爷在正厅见客。少侠有事，跟老朽说也一样。', '里屋是夫人的地方，外客别往里走太深。']],
@@ -50,7 +50,7 @@
     // 人：郑、宋两家从原来挤在一间的老宅搬过来；另外三家新住进来
     if (H.from && TMAPS[H.from]) { const old = TMAPS[H.from].npcs.filter(n => !n.hidden); gone.add(H.from);
       old.forEach((n, i) => { const [c, r] = P(i === 0 ? 880 : 378, 560); Object.assign(n, { c, r, wander: false, face: 'down' }); HALL.npcs.push(n); });
-      if (H.k === 'zheng') for (const n of HALL.npcs) if (n.name === '郑家丫鬟') n.talk = ['老爷在厅里见客，夫人在里屋做针线。', '里屋就从后头那道门进去。少侠要喝茶，我去沏。'];
+      if (H.k === 'zheng') for (const n of HALL.npcs) if (n.name === '郑家丫鬟') n.talk = ['老爷在厅里见客，夫人在里屋做针线。', '里屋就从后面那道门进去。少侠要喝茶，我去沏。'];
     } else if (H.host) { HALL.npcs.push(npc(880, 560, { name: H.host[0], cx: H.host[1], talk: H.host[2] }), npc(378, 560, { name: H.maid[0], cx: H.maid[1], talk: H.maid[2] })); }
     reg(H.wife[0]);
     IN.npcs.push(spot(980, 742, H.wife[0], sayAs(H.wife[0], H.wife[1])));

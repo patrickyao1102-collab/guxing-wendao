@@ -7,7 +7,7 @@
   // ---------- 渔获 ----------
   Object.assign(ITEM_DB, {
     f_carp: { name: '红鲤', sell: 15, desc: '小院池里的红鲤，肥得游不动。可以卖钱' },
-    f_scale: { name: '青鳞鱼', sell: 22, desc: '青鳞闪闪，劲儿不小。可以卖钱' },
+    f_scale: { name: '青鳞鱼', sell: 22, desc: '青鳞闪闪，力气不小。可以卖钱' },
     f_star: { name: '星斑锦鲤', sell: 120, desc: '只在夜里咬钩的锦鲤，鳞上有细碎星斑。星旋看见它两眼放光' },
     f_sword: { name: '小木剑', sell: 0, desc: '刻着歪歪扭扭的「孤星」二字。小时候练剑时脱手飞进池里的那把' },
   });

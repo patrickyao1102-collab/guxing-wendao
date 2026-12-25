@@ -44,7 +44,7 @@
     { id: 'cook_xia', name: '油焖青虾', pot: 'wok', ing: ['青虾', '香葱'], hp: 260, mp: 80, rage: 30, pg: 3, art: ['f', 3], desc: '青虾下锅一焖就红了，壳脆肉弹，葱香扑鼻。' },
     { id: 'cook_yinlin', name: '银鳞灵米粥', pot: 'soup', ing: ['银鳞鱼', '灵米', '山药'], hp: 420, mp: 260, rage: 30, pg: 3, art: ['f', 4], desc: '银鳞鱼片薄薄地滑进灵米粥里，鲜得眉毛都要掉了。' },
     { id: 'cook_xingban', name: '星斑鱼汤', pot: 'soup', ing: ['星斑鱼', '香菇', '豆腐'], hp: 700, mp: 360, rage: 50, pg: 3, art: ['f', 5], desc: '子夜才钓得到的星斑鱼，汤面上像浮着一层碎星光。' },
-    { id: 'cook_xiaoyugan', name: '小鱼干', pot: 'wok', ing: ['白条'], hp: 80, mp: 20, rage: 10, pg: 3, art: ['f', 6], desc: '白条炸得酥脆，嚼着咔咔响。院里的猫闻着味儿就来了——可以喂给它。' },
+    { id: 'cook_xiaoyugan', name: '小鱼干', pot: 'wok', ing: ['白条'], hp: 80, mp: 20, rage: 10, pg: 3, art: ['f', 6], desc: '白条炸得酥脆，嚼着咔咔响。院里的猫闻着味就来了——可以喂给它。' },
   ];
   const PGN = ['家常', '菜园', '果子', '鱼鲜'];
   if (RS[0] && !RS[0].pgn) RS[0].pgn = PGN[0];

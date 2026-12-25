@@ -58,7 +58,7 @@
     ['qy_yicui', 'tea_station', '茶水柜', '茶壶、茶罐、一摞干净的杯子。没有别的。'], ['qy_yicui', 'incense_burner', '香炉', '炉里只有香灰，还是温的。'],
     ['qy_yicui_2f', 'cloak_rack', '披风架', '披风叠得很整齐，口袋里什么也没有。'], ['qy_yicui_2f', 'folding_screen', '屏风后面', '屏风后面只有一只空花架。'], ['qy_yicui_2f', 'tea_round', '小茶几', '两只绣墩，一壶凉茶。'],
     ['qy_changle', 'wine_table', '酒桌', '酒壶是空的，碟子里剩几粒花生。'], ['qy_changle', 'wall_bench', '靠墙的长凳', '凳面上刻满了正字，不知是谁在记输赢。凳子底下什么也没有。'], ['qy_changle', 'brazier', '火盆', '拨了拨炭灰，只有炭灰。'],
-    ['qy_changle_2f', 'window_tea_console', '窗下的茶案', '茶案的抽屉拉开，里头是空的，连张纸都没有。'], ['qy_changle_2f', 'dwarf_pine', '矮松盆景', '盆土是实的，没埋东西。'], ['qy_changle_2f', 'guest_low_tea_table', '客座矮几', '矮几下面空空的。'],
+    ['qy_changle_2f', 'window_tea_console', '窗下的茶案', '茶案的抽屉拉开，里面是空的，连张纸都没有。'], ['qy_changle_2f', 'dwarf_pine', '矮松盆景', '盆土是实的，没埋东西。'], ['qy_changle_2f', 'guest_low_tea_table', '客座矮几', '矮几下面空空的。'],
   ];
   for (const [map, oid, name, line] of EMPTY) T.push([map, oid, name, async () => { await say('', line); return true; }, line]);
   const done = k => !!(F().srch || {})[k];

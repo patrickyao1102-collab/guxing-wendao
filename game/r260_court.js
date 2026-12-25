@@ -30,7 +30,7 @@
     man('c_d3', S_.sword_washer, '池边洗剑的女弟子', ['洗剑池的水是从后山引的活水。剑上沾了妖血，在这儿洗过，煞气才散得干净。', '池子中间那柄石剑，是建据点那年立的。', '我明日要去幽影林。今晚把剑擦亮些，心里踏实。']),
     walker('disciple_m', S_.aisle_walker, '巡院的弟子', ['巡院。一个时辰一圈，大门、正厅、客舍、斋舍。', '西北那栋是弟子斋舍，我们几个就住那儿。少宗主要歇脚，客舍在东北，被褥是新晒的。', '夜里城里的灵灯一盏一盏亮起来，从这院墙上看过去，好看得很。'], { wander: true }),
   ];
-  { const t = inter('task_notice'); if (t) npcs.push(spot(t.stand, '任务告示板', ['告示板上贴着七八张告示，墨迹有新有旧。最上头那张盖着据点长老的印。', '「城南灵灯夜暗三盏，查明缘由者，记宗门贡献三十。」'])); }
+  { const t = inter('task_notice'); if (t) npcs.push(spot(t.stand, '任务告示板', ['告示板上贴着七八张告示，墨迹有新有旧。最上面那张盖着据点长老的印。', '「城南灵灯夜暗三盏，查明缘由者，记宗门贡献三十。」'])); }
   { const t = inter('sword_washing_pool'); if (t) npcs.push(spot(t.stand, '洗剑池', ['池水清得见底，几片睡莲叶子浮在水面上。池心立着一柄石剑。'])); }
   { const t = inter('training'); if (t) npcs.push(spot([t.stand[0] - 150, t.stand[1] + 40], '练剑场', ['黄土场子被踩得平平整整。木人桩上留着一道道剑痕，草靶正中已经被刺穿了。'])); }
   const [sx, sy] = D.spawn, hd = door('hall_door'), gd = door('guest_room_door');

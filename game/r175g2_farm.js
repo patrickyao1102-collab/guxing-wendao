@@ -195,7 +195,7 @@
       if (o.k === 'chick') { const i = await choose(t.name + ' · 放一只' + m.bird + '苗', ['花 ' + m.chick + ' 灵石买一只', '先不放']); if (i !== 0 || !pay(m.chick)) return; it.birds.push(0); snd('ui_confirm', .5); toast('放进了一只' + m.bird + '苗，歇 ' + BIRD_AGE + ' 次长成', 2000); return; }
       if (o.k === 'hatch') { if (!it.eggs || it.h) return; it.eggs--; it.h = 3; snd('ui_confirm', .5); toast('留了一个蛋在窝里孵，歇 3 次出壳', 2000); return; }
       if (o.k === 'kill') { const i = await choose(t.name + ' · 宰一只成年' + m.bird + '？（交给阿福收拾，得一份' + ITEM_DB[m.meat].name + '）', ['宰一只', '算了']); if (i !== 0) return;
-        const k = it.birds.findIndex(a => a >= BIRD_AGE); if (k < 0) return; it.birds.splice(k, 1); await narrate('阿福拎着' + m.bird + '去了后头，一会儿工夫，收拾得干干净净送了回来。'); await give([[m.meat, 1]], t.name); return; } }
+        const k = it.birds.findIndex(a => a >= BIRD_AGE); if (k < 0) return; it.birds.splice(k, 1); await narrate('阿福拎着' + m.bird + '去了后面，一会儿工夫，收拾得干干净净送了回来。'); await give([[m.meat, 1]], t.name); return; } }
   }
   async function hire() { if (hired()) { toast('今天已经雇了人', 1500); return; }
     const i = await choose('雇工 · 山下的庄稼汉老秦', ['花 ' + HIRE_COST + ' 灵石雇他一天（今天收成多三成，阿福、小桃、松伯白天不用来）', '先不雇']); if (i !== 0 || !pay(HIRE_COST)) return;

@@ -43,7 +43,7 @@
   mv(rn('后窗和窗栓'), [K.inside_window_bolt[0], K.inside_window_bolt[1] - 10]); mv(rn('窗台上的泥印'), [K.inward_mud[0] - 30, K.inward_mud[1] - 10]);
   mv(rn('桌上的两只茶杯'), [K.two_teacups[0], K.two_teacups[1] - 60]); mv(rn('地板上的印子'), [K.small_box_mark[0], K.small_box_mark[1] - 30]); mv(rn('查案的城卫'), [R.slots.clerk[0] - 120, R.slots.clerk[1]]);
   const roomNpcs = (oldR.npcs || []).filter(n => n !== latch);
-  roomNpcs.push(spot([K.powder_packet[0], K.powder_packet[1]], '床底的纸包', async () => { await say('', '床沿底下露出一角揉皱的纸包，上头印着「安神散」——药铺里最寻常的助眠药。'); await say('星旋', '（自己屋里的床底下，滚着一包安神散。记着它，一会儿看桌上的茶杯。）'); }));
+  roomNpcs.push(spot([K.powder_packet[0], K.powder_packet[1]], '床底的纸包', async () => { await say('', '床沿底下露出一角揉皱的纸包，上面印着「安神散」——药铺里最寻常的助眠药。'); await say('星旋', '（自己屋里的床底下，滚着一包安神散。记着它，一会儿看桌上的茶杯。）'); }));
   TMAPS.xt_inn_room3 = { title: '云来客栈 · 天字三号房', baked: Object.assign({ ground: 'r217g_xt_inn_room3' }, R), indoor: true, npcs: roomNpcs, chests: [], doors: [], start: P(R.spawn[0], R.spawn[1] - 30),
     exits: [ex('xt_inn_room3', 'room3_return', { label: '出房门 · 二楼走廊' })] };
   window.R217I = { D };

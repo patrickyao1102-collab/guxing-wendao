@@ -8,6 +8,7 @@
   const ROW = { down: [0, 0], downleft: [1, 0], left: [2, 0], upleft: [3, 0], up: [4, 0], downright: [1, 1], right: [2, 1], upright: [3, 1] };
   const DIRS = ['right', 'downright', 'down', 'downleft', 'left', 'upleft', 'up', 'upright'];
   const IM = {}, SC = {};
+  const OFF = { laoqiaofu: { 1: [3, 0, -1, -1, 1, 2, -2, -2], 2: [1, 2, -1, -2, 1, 2, -1, -2], 3: [0, 0, 3, -5, 2, 1, 0, -1] } };   // 12-25：老樵夫走路有几格画偏了，画的时候反着挪回来（量法同 companions8.js；别的人都在两三个像素以内，不用管）
   const top = (im, sx, sy, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, sx, sy, w, h, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 60) return y; return 0; };
   const pending = {};
   function request(k) {
@@ -47,7 +48,8 @@
     const f = mv ? 1 + Math.floor((ms - st.t0) / (NF[k] ? 175 : 160)) % (NF[k] || 8) : 0, r = ROW[st.dir] || ROW.down, sc = SC[k];
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, y, 20, 6, 0, 0, 7); ctx.fill();
     ctx.globalAlpha *= alpha ?? 1; ctx.translate(x, y); if (r[1]) ctx.scale(-1, 1); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(IM[k], f * 224, r[0] * 240, 224, 240, -112 * sc, -232 * sc, 224 * sc, 240 * sc); ctx.restore();
+    const o = f && OFF[k] && OFF[k][r[0]], ox = o ? o[f - 1] : 0;
+    ctx.drawImage(IM[k], f * 224, r[0] * 240, 224, 240, (-112 - ox) * sc, -232 * sc, 224 * sc, 240 * sc); ctx.restore();
   }
   // 作者 11-13 晚：「这些 NPC 怎么变小了这么多，而且都是平移不会走路了」——两处毛病：
   //   ① 集市整图是缩小着看的（VZ 0.6），R91 把集市里的人统一反向放大（1.2 × 反缩放）；这里自己画人时漏了这一步，人就小了一大截。

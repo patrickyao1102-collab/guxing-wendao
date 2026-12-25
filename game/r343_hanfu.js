@@ -21,7 +21,7 @@
     '方家管家': { name: '韩家丫鬟', talk: ['老爷在厅里算账呢，一算就是一下午。', '夫人在里屋做针线。少侠要见老爷，就在这儿等等。'] },
   };
   for (const n of S0.npcs || []) HALL.npcs.push(LINES[n.name] ? re(n, LINES[n.name]) : n);
-  const WIFE = { '方夫人': { name: '韩夫人', talk: async () => { const L = ['（她在给一匹红绸收边）这匹是镇上一户人家闺女的嫁衣料子，针脚得细。', '我们家老爷呀，嘴上抠门。镇上谁家办喜事，红绸都按本钱给。'];
+  const WIFE = { '方夫人': { name: '韩夫人', talk: async () => { const L = ['（她在给一匹红绸收边）这匹是镇上一户人家女儿的嫁衣料子，针脚得细。', '我们家老爷呀，嘴上抠门。镇上谁家办喜事，红绸都按本钱给。'];
     await say('韩夫人', L[Math.floor(Math.random() * L.length)]); } } };
   for (const n of S1.npcs || []) IN.npcs.push(WIFE[n.name] ? re(n, WIFE[n.name]) : n);
   try { for (const k of ['韩员外', '韩家丫鬟', '韩夫人']) SPEAKERS[k] = SPEAKERS[k] || { p: '', color: '#e8d7b0' }; } catch (e) {}

@@ -10,7 +10,7 @@
   const HEAD = '"GuxingDF",' + BRUSH, BODY = '"GuxingWKB",' + FONT;
   const KEEPER = {}; const keeper = src => { if (!KEEPER[src]) { const im = new Image(); im.src = src; KEEPER[src] = im; } return KEEPER[src]; };
   const SHOPS = [
-    [/丹|药|医|草/, { pennant: 'pennant_herb', hi: ['客官，瞧瞧这炉新丹。', '丹火正旺，今日的丹成色最好。', '出门历练，丹药可别带少了。'] }],
+    [/丹|药|医|草/, { pennant: 'pennant_herb', hi: ['客官，看看这炉新丹。', '丹火正旺，今日的丹成色最好。', '出门历练，丹药可别带少了。'] }],
     [/兵|甲|铁|器|剑|玄兵/, { pennant: 'pennant_arms', hi: ['剑要趁手，护具也须合身。', '刚出炉的几件，你挑挑看。'] }],
     [/经|书|典|藏/, { pennant: 'pennant_books', hi: ['先看修行路数，再选与你契合的法诀。', '剑谱参悟到二重、三重，招式才见真意。'] }],
     [/./, { pennant: 'pennant_runes', hi: ['客官随便看看。', '都是好东西，识货的人才看得出。'] }],

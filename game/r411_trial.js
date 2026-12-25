@@ -114,12 +114,12 @@
     return got; }
 
   // ---------- 七、一趟 ----------
-  const LINES = { open: ['小子，这只是本神仙照着山里最凶的那只捏的。打不过别说是本神仙教的。', '门开了。里头全是那一行的东西，带对了剑再进。', '进去吧。本神仙在外头看着。'],
+  const LINES = { open: ['小子，这只是本神仙照着山里最凶的那只捏的。打不过别说是本神仙教的。', '门开了。里面全是那一行的东西，带对了剑再进。', '进去吧。本神仙在外面看着。'],
     three: '哼，还算利索。这个箱子是本神仙额外赏的。', slow: '磨磨蹭蹭。换把像样的剑再来，别让本神仙等。', ok: '还行。这点东西拿去，省得说本神仙小气。', lose: '出来了？伤养好，剑磨利，再进。' };
   let running = false;
   async function run(el, L) { if (running) return; running = true; const f = F(); f.r411_sp = Math.max(0, sp() - 1);
     world.locked = true; world.path = null; if (world.player) world.player.moving = false;
-    try { await say('星旋', L >= 2 && !f['r411_l' + L] ? (f['r411_l' + L] = 1, L === 3 ? '三重的星影会发狂：拖到第九手，它一手比一手狠。带最好的剑，快进快出。' : '二重的守关，是照讨伐榜上那只捏的星影，招数一样。外头怎么打它，里头就怎么打。') : pick(LINES.open));
+    try { await say('星旋', L >= 2 && !f['r411_l' + L] ? (f['r411_l' + L] = 1, L === 3 ? '三重的星影会发狂：拖到第九手，它一手比一手狠。带最好的剑，快进快出。' : '二重的守关，是照讨伐榜上那只捏的星影，招数一样。外面怎么打它，里面就怎么打。') : pick(LINES.open));
       try { playSnd('sfx_charge', .6); } catch (e) {} S.flash = .5; S.flashColor = '#cfe0ff'; await fadeOut(300);
       let done = 0;
       for (let i = 0; i < 2; i++) { if (i) { try { toast('第' + NUMCN[i + 1] + '场', 1200); } catch (e) {} await fadeOut(250); } const w = await fightWave(el, L, i); if (!w) return await fail(el, L, done); done++; }
@@ -165,7 +165,7 @@
     T('星力 ' + sp() + ' / ' + SPMAX, B.x + B.w - 20, B.y + 256, 18, sp() ? C.gold2 : C.red, KAI(), 600, 'right');
     const x0 = B.x + 18, x1 = B.x + 420; let yy = B.y + 300; const ln = (s, col, sz) => { ctx.font = `500 ${sz || 15}px ${KAI()}`; T(fit(s, 380), x0, yy, sz || 15, col || C.text); yy += 26; };
     ln(name(el, L) + ' · 推荐 ' + Lx.rec + ' 级 · 掉' + (Lx.tier === 1 ? '练气' : L===3 && S.hero.lv>=G6.LV[3] ? '引魂' : '凝丹') + '档', C.gold2, 17);
-    ln('里头全是' + CN[el] + '行的妖物，怕' + CN[BEAT(el)] + '。', C.text);
+    ln('里面全是' + CN[el] + '行的妖物，怕' + CN[BEAT(el)] + '。', C.text);
     if (L === 1) ln('守关的：' + (MOB_DB[TR[el].g1] || {}).name + '（大个头，没有花招）', C.sub); else { ln('守关的：星影 · ' + y0.name, C.sub); ctx.font = `500 14px ${KAI()}`; ctx.fillStyle = C.sub; wrap(y0.tip || '', x0, yy, 384, 22, 2); yy += 46; }
     if (Lx.rage) ln('拖到第 ' + Lx.rage + ' 手它会发狂，越拖越狠。', C.red);
     const q = rec()[el + L]; ln(q ? '最好：' + '★'.repeat(q.star) + '☆'.repeat(3 - q.star) + ' · 守关' + q.hands + '手' : '还没打通过。头一回打通多给一件套装件、一颗灵珠、二十点星辰点。', q ? C.gold : C.sub, 14);

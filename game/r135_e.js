@@ -179,9 +179,9 @@ window.R135E_STEWARD_OK = true; window.R135E_PEOPLE_OK = true;
     spot(905, 760, '小灶台', '灶上温着一壶热水。管家吩咐过：少爷练完剑回来，随时有热水用。');
     // 夜里三个人都在屋里
     const nightOnly = () => night();
-    addN(window.R136W_ON ? 'qingzhu_room_qinghe' : ROOM, { name: '侍女青禾', cx: 'maid', r135e: 'maid1', x: window.R136W_ON ? 400 : 560, y: 600, row: 0, cond: nightOnly, _r135night: 1, talk: ['少爷怎么到下人房来了？屋里乱，您别嫌弃。', '明儿一早还得扫院子，我先歇了。'] });
+    addN(window.R136W_ON ? 'qingzhu_room_qinghe' : ROOM, { name: '侍女青禾', cx: 'maid', r135e: 'maid1', x: window.R136W_ON ? 400 : 560, y: 600, row: 0, cond: nightOnly, _r135night: 1, talk: ['少爷怎么到下人房来了？屋里乱，您别嫌弃。', '明天一早还得扫院子，我先歇了。'] });
     addN(window.R136W_ON ? 'qingzhu_room_xiaotao' : ROOM, { name: '侍女小桃', cx: 'maid', r135e: 'maid2', x: window.R136W_ON ? 430 : 700, y: window.R136W_ON ? 600 : 640, row: 0, cond: nightOnly, _r135night: 1, talk: ['嘘——青禾姐睡得浅。', '少爷要热水吗？灶上一直温着呢。'] });
-    addN(window.R136W_ON ? 'qingzhu_room_afu' : ROOM, { name: '小厮阿福', cx: 'waiter', r135e: 'servant', x: window.R136W_ON ? 380 : 880, y: window.R136W_ON ? 620 : 720, row: 2, cond: nightOnly, _r135night: 1, talk: ['灶火我看着呢，少爷放心。', '今儿挑了六趟水，胳膊都抬不起来啦。'] });
+    addN(window.R136W_ON ? 'qingzhu_room_afu' : ROOM, { name: '小厮阿福', cx: 'waiter', r135e: 'servant', x: window.R136W_ON ? 380 : 880, y: window.R136W_ON ? 620 : 720, row: 2, cond: nightOnly, _r135night: 1, talk: ['灶火我看着呢，少爷放心。', '今天挑了六趟水，胳膊都抬不起来啦。'] });
   }
   // 室内夜里压暗一点，灶口留一团暖光（这张图没有 Codex 夜景光照层）
   // 云海大亭夜里整张图会被压暗偏蓝，仆役房夜景版窗里的暖光也跟着暗了 → 窗口再补一层暖光

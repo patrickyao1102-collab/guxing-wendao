@@ -20,7 +20,7 @@
 
   const QDEF = [
     { id: 'r943_jishuang', name: '纪霜的睁一只眼闭一只眼', giver: ['tj_yj_b', '周砚'], where: '天剑宗 · 星湖 · 湖边树下',
-      desc: '大师姐当众罚了周砚和柳青青去拔草，转头却往你手里塞了一只药瓶。', goals: ['', '把药瓶交给周砚（弟子院翠竹亭后头）', '回外门弟子院找纪霜'], nav: [null, ['tj_life_court', '周砚'], ['tj_life_court', '纪霜']],
+      desc: '大师姐当众罚了周砚和柳青青去拔草，转头却往你手里塞了一只药瓶。', goals: ['', '把药瓶交给周砚（弟子院翠竹亭后面）', '回外门弟子院找纪霜'], nav: [null, ['tj_life_court', '周砚'], ['tj_life_court', '纪霜']],
       reward: { exp: 180, points: 25, xs: 25, items: [[['g_jin'], 1], [['q_sha'], 3]] } },
     { id: 'r943_peng', name: '大鹏鸟的伙食危机', giver: ['tj_life_yard', '许大勺'], where: '天剑宗 · 膳堂外院 · 许大勺',
       desc: '银翼天鹏嫌膳堂的肉又腥又柴，踢翻食盆绝食了。', goals: ['', '去药圃找李木采云雾灵菇', '把灵菇送回膳堂外院许大勺'], nav: [null, ['tj_life_garden', '李木'], ['tj_life_yard', '许大勺']],
@@ -144,7 +144,7 @@
     await R.go({ shi: '午', map: 'tj_life_court', zoom: 1.15, cam: [1400, 1640], at: [1010, 1802, 'right'], cast: { 周砚: [1284, 1790, 'right'], 柳青青: [1492, 1712, 'left'] }, need: ['zhou_pull', 'liu_bundle'], prep() { R.act(Z, 'zhou_pull', { fps: 8 }); R.act(L, 'liu_bundle', { fps: 7 }); R.prop(R.F.BASKET, 1566, 1728, 26); } });
     await lines([
       () => R.walk(Y, 1130, 1794, { straight: true, spd: 80, face: 'right' }),
-      ['', '翠竹亭后头的草地里，周砚和柳青青正蹲在地上老老实实拔草。'],
+      ['', '翠竹亭后面的草地里，周砚和柳青青正蹲在地上老老实实拔草。'],
       async () => { const p = world.player, d = 22 * R.az(); await R.nap(900); R.kit = R.bottle(p.x + d, p.y + 2, 16, { up: 40, sh: 0 }); },
       ['叶孤星', '周师弟，柳师妹，歇会儿吧。我这儿有瓶聚气丹，拿去用。'],
       [() => { R.unact(Z); R.turn(Z, 'left'); }],

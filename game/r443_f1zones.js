@@ -163,7 +163,7 @@
       FX.arrive = { z: tz, x: tx, y: ty, t0: performance.now() + 150 }; await fadeIn(260);
       const T7 = ST(); T7.tpTold = T7.tpTold || {};
       if (p.decoy) { try { playSnd('sfx_claw', .5); } catch (e) {} S.flash = .35; S.flashColor = '#ff3a4a';
-        if (!T7.tpTold.decoy) { T7.tpTold.decoy = 1; await say('星旋', '假阵！又被花香送回来了。'); await say('星旋', '瞧见没，踩过的那座阵纹裂开了——记住它，别再上当。'); } else toast('假阵……被送回了' + ZNAME[z] + '的起点', 2000); }
+        if (!T7.tpTold.decoy) { T7.tpTold.decoy = 1; await say('星旋', '假阵！又被花香送回来了。'); await say('星旋', '看见没有，踩过的那座阵纹裂开了。记住它，别再上当。'); } else toast('假阵……被送回了' + ZNAME[z] + '的起点', 2000); }
       else if (p.exit && !T7.tpTold['to_' + tz]) { T7.tpTold['to_' + tz] = 1; await narrate(tz === 'b' ? '（花香一下子浓了。眼前是一座泉庭，红花开得比外苑更密。）' : '（脚下的石板泛着暗红。远处花海深处，一株巨大的花树遮住了半边天。）'); }
       else if (!p.exit && !p.ret && !T7.tpTold.pair) { T7.tpTold.pair = 1; await say('星旋', '纹样一样的两座阵是通的。花纹的那座，八成通往更里头。'); }
     } catch (e) { console.warn('R443 tp', e); } finally { try { world.player.hidden = false; } catch (e) {} BUSY = false; world.locked = false; } }
