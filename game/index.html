@@ -14672,7 +14672,11 @@ function perform(P){if(session)return Promise.reject(new Error('日月轮转正�
     }
     if (goal && goal.tell && (goal.map === here || !goal.map)) { stop(goal.tell); return; }   // 不用走路、要在菜单里做的事（如服丹）：直接说怎么做
     if (goal && goal.side && (goal.map === here || !goal.map)) {   // 支线：到了就找接任务 / 要找的人；没人可找就提示一句
-      const it = goal.map && goal.pick && (world.actors || []).filter(a => a.npc && !a.hidden && a.npc.name === goal.pick).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+      const who = f => (world.actors || []).filter(a => a.npc && a.npc.name === goal.pick && f(a)).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+      const it = goal.map && goal.pick && (who(a => !a.hidden) || who(a => a.npc.hidden && a.npc.key === 'none' && (typeof a.npc.cond !== 'function' || a.npc.cond())));   // 12-25：有些人、物是模块自己画的（万妖塔里打更的老人、裴昭，星湖的湖心断碑），地图上只是个看不见的点，原来认不出来，只说「四处看看」
+      if (!goal.pick && goal.pt && goal.map === here) { walkTo(goal.pt[0], goal.pt[1] + 50, 3, () => stop('到了')); toast('自动寻路中……', 1200); return; }   // 12-25：给了地点的（槐柳双魂的两棵树）走过去，原来只念一遍地名
+      if (it && /^wyt_f1[abc]$/.test(here) && window.R443) { const z = here.slice(-1), pc = c => [(c[0] + .5) * 240, (c[1] + .5) * 240 - 8], far = (a, b) => { const g = gridPath(T, a[0], a[1], b[0], b[1], 0); return g ? g.dist : 99; }, me = [p.x, p.y], to = [it.x, it.y + 40];
+        const pd = far(me, to) >= 4 && (R443.PADS[z] || []).find(d => d.to && d.to[0] === z && far(me, pc(d.c)) <= 1 && far(pc(d.to[1]), to) < 4); if (pd) { const q = pc(pd.c); walkTo(q[0], q[1], 0, () => stop(), 22); toast('自动寻路：去找' + goal.pick, 1200); return; } }   // 12-25：花海迷宫里人在花墙另一边的，先走到能通过去的那座阵上；传过去以后会接着往人跟前走
       if (it) { walkTo(it.x, it.y + 40, 2, () => { if (goal.enter && window.R943NAV && R943NAV.enter(goal.enter)) return; stop(); if (goal.enter) return; doInteract({ type: 'npc', a: it }); }); toast(goal.enter ? '自动寻路 · 前往' + ((TMAPS[goal.enter] || {}).title || '弟子房') : '自动寻路：去找' + goal.pick, 1200); } else stop(goal.msg || '就在这张地图上，四处看看'); return; }
     if (!goal || !TMAPS[goal.map] || goal.map === here) {
       if (goal && goal.pick && goal.map === here) {   // 先去捡还没拿的东西（比如破阵灵晶）
@@ -14692,9 +14696,12 @@ function perform(P){if(session)return Promise.reject(new Error('日月轮转正�
       // 2) 本图有头顶感叹号的人 → 走过去说话
       const npc = (world.actors || []).find(a => a.npc && (!a.hidden || a.npc.key === 'none') && (typeof a.npc.mark === 'function' ? a.npc.mark() : a.npc.mark));   // 隐形互动点（如病床上的云霆）也算
       if (npc) { walkTo(npc.x, npc.y + 40, 2, () => { stop(); doInteract({ type: 'npc', a: npc }); }); toast('自动寻路中……', 1200); return; }
-      stop(goal ? '目标就在这张地图上，四处看看' : '这个任务没有固定地点，四处看看吧'); return;
+      { const say1 = goal ? '目标就在这张地图上，四处看看' : '这个任务没有固定地点，四处看看吧', auto = NAV.auto; NAV.auto = 0; stop(auto ? '' : say1);
+        if (auto) setTimeout(() => { if (world.mapName === here && S.scene === drawMap && !world.locked && !dialog && !choice && !battle && !NAV.on) toast(say1, 2000); }, 1800); return; }   // 12-25：自动走进一张图、戏马上自己开演的，先不说这句（原来闪一下就被旁白盖住）；等一会儿还没动静再说
     }
-    if (/^wyt_?f?\d/.test(goal.map) && !/^wyt/.test(here) && nextHop(here, goal.map) === undefined && nextHop(here, 'tj_front') !== undefined) { const g0 = window.QNAV_GOAL; if (g0) { window.QNAV_GOAL = () => { const g = g0() || {}; return /^wyt/.test(g.map || '') && !/^wyt/.test(world.mapName) ? { side: true, map: 'tj_front', pick: '守剑长老' } : g; }; step(); return; } }   // 12-25：人在万妖塔里的支线，从外头点带路原来说「目的地太远」
+    if (/^wyt_?f?\d/.test(goal.map) && nextHop(here, goal.map) === undefined && (here === 'wyt_base' || !/^wyt/.test(here) && nextHop(here, 'tj_front') !== undefined)) { const g0 = window.QNAV_GOAL; if (g0) { window.QNAV_GOAL = () => { const g = g0() || {}, m = world.mapName; if (!/^wyt_?f?\d/.test(g.map || '')) return g;
+        if (m === 'wyt_base') { const k = window.R779Limit && R779Limit() ? '塔门' : '镇妖碑', a = (world.actors || []).find(a => a.npc && a.npc.name === k); return a ? { map: m, tower: true, actor: a, pt: [a.x, a.y + 38] } : g; }
+        return !/^wyt/.test(m) ? { side: true, map: 'tj_front', pick: '守剑长老' } : g; }; step(); return; } }   // 12-25：人在万妖塔里的支线，从外头点带路原来说「目的地太远」→ 先领到守剑长老；站在塔下荒原点，领到镇妖碑选层（正式版只有一层，领到塔门）
     const hop = nextHop(here, goal.map);
     if (hop === undefined) {   // 走不过去：本图有剧情触发点（如后山下山去藏经阁）就先去触发点
       const tg = (world.triggers || []).filter(t => !t.done && t.marker !== false).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
@@ -14705,7 +14712,7 @@ function perform(P){if(session)return Promise.reject(new Error('日月轮转正�
     { let tt = ((TMAPS[hop] && TMAPS[hop].title) || hop).replace(/^天剑宗 · /, ''); if (tt.length > 11) tt = tt.split('·').pop().trim(); toast('自动寻路 · 前往' + tt, 1600); }   // 短一点：20 字以上会变成星旋对话框，挡住走路
     walkTo(ep[0], ep[1], 1, () => { if (!NAV.on) return; goMap(e.to, e.at[0], e.at[1], e.face || 'down'); }, 260);
   }
-  NAV.start = () => { if (!S.quest && !window.QNAV_GOAL) return; NAV.on = true; playSnd('ui_click'); step(); };
+  NAV.start = () => { if (!S.quest && !window.QNAV_GOAL) return; NAV.auto = 0; NAV.on = true; playSnd('ui_click'); step(); };
   NAV.stop = stop;
   NAV.walkTo = walkTo;   // R284：大地图点哪走哪
   // 作者 11-11：地上方向箭头要知道「现在该往哪走」——和 step() 同一套判断，只算点、不走路
@@ -14725,7 +14732,7 @@ function perform(P){if(session)return Promise.reject(new Error('日月轮转正�
     const e = linksOf(here).find(e => e.to === hop); return e ? exitPoint(T, e) : null;
   } catch (e) { return null; } };
   // 换图后继续
-  tileSetMap = (orig => function (name, c, r, face) { const res = orig(name, c, r, face); NAV.arrive = null; NAV.retry = 0; if (NAV.on) setTimeout(() => { if (NAV.on && !world.locked) step(); else if (NAV.on) { const w = setInterval(() => { if (!NAV.on) return clearInterval(w); if (!world.locked) { clearInterval(w); step(); } }, 300); } }, 450); return res; })(tileSetMap);
+  tileSetMap = (orig => function (name, c, r, face) { const res = orig(name, c, r, face); NAV.arrive = null; NAV.retry = 0; NAV.auto = NAV.on ? 1 : 0; if (NAV.on) setTimeout(() => { if (NAV.on && !world.locked) step(); else if (NAV.on) { const w = setInterval(() => { if (!NAV.on) return clearInterval(w); if (!world.locked) { clearInterval(w); step(); } }, 300); } }, 450); return res; })(tileSetMap);
   // 老式整图（setMap）也要接着寻路：等剧情放开再走
   if (typeof setMap === 'function') setMap = (orig => function (...a) { const r = orig(...a); if (NAV.on) { const w = setInterval(() => { if (!NAV.on) return clearInterval(w); if (!world.locked && world.player) { clearInterval(w); step(); } }, 400); } return r; })(setMap);
   // 每帧：到达检测 / 被打断
@@ -17091,7 +17098,7 @@ window.MarketEffects = (() => {
 <script src="r250_room3.js?v=1"></script><script src="r252_sun.js?v=1"></script><script src="r243_front.js?v=3"></script><script src="r246/f2.js?v=1"></script><script src="r246_teahouse2.js?v=4&r840=1&tu1225=1"></script><script src="r253_fixes.js?v=6&tu1225=1"></script><script src="r249_market.js?v=2&r846=5"></script><script src="r256_npc8.js?v=6&r849=11&p261=1"></script><script src="r260/court.js?v=1"></script><script src="r260_court.js?v=3&tu1225=1"></script><script src="r255/yi1.js?v=1"></script><script src="r255/yi2.js?v=1"></script><script src="r255/bing1.js?v=2"></script><script src="r257_homes.js?v=4&tu1225=1&p259=1"></script><script src="r260_xt_walls.js?v=3"></script><script src="r263_window.js?v=2&r846=5"></script><script src="r262_front.js?v=5&r849=11"></script><script src="r271_tidy.js?v=1"></script><script src="r272_stairs.js?v=1"></script><script src="r269_inn.js?v=8"></script><script src="r274_rest.js?v=5"></script><script src="r254f2/f2.js?v=1"></script><script src="r254_2f.js?v=1"></script><script src="r275_rooms.js?v=6"></script><script src="r266_guests.js?v=4&tu1225=1"></script><script src="r276_room1.js?v=3&p259=1"></script>
 <script src="r230_search.js?v=794&tu1225=1"></script><script src="r227_music.js?v=12"></script><script src="r227_vo.js?v=5"></script><script src="r311_music.js?v=3"></script><script src="r211_script.js?v=5&p256=1&zu1225=1"></script>
 <script src="r277_portal_top.js?v=4&pt1223=1"></script><script src="r278_chain.js?v=6"></script><script src="r279_seated.js?v=1&tu1225=1"></script><script src="r280_stalls.js?v=1"></script><script src="r282_ext.js?v=2"></script>
-<script src="r283/grid.js?v=2"></script><script src="r283_collide.js?v=1"></script><script src="r284_mapnav.js?v=2&fix1222f=1"></script><script src="r284_sidenav.js?v=5&tu1225=1"></script><script src="r287_qbook.js?v=14&r839=1&r843b=1&wdl1219=1&r882=1&qrew=2&lxw=1&r910=1&fix1222g=3&fix1222d=2&fb0011=1&r987=1&fb1=1&fb2=1"></script><script src="r291_inns.js?v=1&fix1222d=1"></script><script src="r292_minglu.js?v=18&r839=1&fix1222c=1&d1225=1&zz1225=1&tu1225=1&zu1225=1&p259=1"></script><script src="r290_icons.js?v=2"></script><script src="r293_yunlai.js?v=1&r846=5&tu1225=1"></script><script src="r295_cast.js?v=2&r840=1&p261=1&tu1225=1"></script><script src="r298_reward.js?v=2&fb2=1"></script><script src="r297_rooms.js?v=1225"></script><script src="r300_tyl2f.js?v=1&tu1225=1"></script><script src="r302_fix.js?v=14"></script><script src="r303_rooms.js?v=3&fix1222c=1&tu1225=1"></script><script src="r312_fix.js?v=4&tu1225=1"></script><script src="r313_sqtest.js?v=4"></script><script src="r314_dahu.js?v=2&tu1225=1&p259=1"></script><script src="r315_wanbao.js?v=6"></script><script src="r316_libfire.js?v=7&ci1225=1&tu1225=1"></script><script src="r317_sqmark.js?v=2"></script><script src="r318_huagirl.js?v=8&fb2=1&tu1225=1"></script><script src="r319_sqbranch.js?v=3&fix1222e=1"></script><script src="r320_portraits.js?v=10&tu1225=1"></script><script src="r321_sqtwist.js?v=3"></script><script src="r322_cine.js?v=5"></script><script src="r323_spots.js?v=1&fix1222b=1"></script><script src="r324_props.js?v=1"></script><script src="r325_yunlai307.js?v=2&r849=11"></script><script src="r326_recall.js?v=8"></script><script src="r327_court.js?v=2"></script><script src="r328_walkin.js?v=3"></script><script src="r347/data.js?v=1"></script><script src="r329_dongxiang.js?v=22&tu1225=1&zu1225=1"></script><script src="r330_lock.js?v=2&r846=5"></script><script src="r331_links.js?v=1"></script><script src="r333_yamen.js?v=3"></script><script src="r334_dxpeach.js?v=6"></script><script src="r335_xtroad.js?v=5&fix1225=1"></script><script src="r336_brothers.js?v=5&r840=1"></script><script src="r337_dahu_ext.js?v=1"></script><script src="r338_routes.js?v=2&r839=1"></script><script src="r340_bubble.js?v=2"></script><script src="r345/tl.js?v=1"></script><script src="r341_dx_memory.js?v=7&r840=1"></script><script src="r359_audio.js?v=1&zu1225=1"></script><script src="r343_hanfu.js?v=2&tu1225=1&p259=1"></script><script src="r344/data.js?v=1"></script><script src="r344_dxhome.js?v=14"></script><script src="r348_ayan_ext.js?v=6"></script><script src="r364_tidy.js?v=2"></script><script src="r365_dinner.js?v=2&zu1225=1"></script><script src="r366_tavern.js?v=3"></script><script src="r367_shops.js?v=1"></script><script src="r368_icons.js?v=1"></script><script src="r370_core.js?v=19&r831=3&tu1225=1"></script><script src="r370_ui.js?v=16"></script><script src="r385_data.js?v=1"></script><script src="r371_shops.js?v=6"></script><script src="r373_skin.js?v=7821&r833=1"></script><script src="r374_lines.js?v=2&tu1225=2&zu1225=1"></script>
+<script src="r283/grid.js?v=2"></script><script src="r283_collide.js?v=1"></script><script src="r284_mapnav.js?v=2&fix1222f=1"></script><script src="r284_sidenav.js?v=5&tu1225=1"></script><script src="r287_qbook.js?v=14&r839=1&r843b=1&wdl1219=1&r882=1&qrew=2&lxw=1&r910=1&fix1222g=3&fix1222d=2&fb0011=1&r987=1&fb1=1&fb2=1"></script><script src="r291_inns.js?v=1&fix1222d=1"></script><script src="r292_minglu.js?v=18&r839=1&fix1222c=1&d1225=1&zz1225=1&tu1225=1&zu1225=1&p259=1"></script><script src="r290_icons.js?v=2"></script><script src="r293_yunlai.js?v=1&r846=5&tu1225=1"></script><script src="r295_cast.js?v=2&r840=1&p261=1&tu1225=1"></script><script src="r298_reward.js?v=2&fb2=1"></script><script src="r297_rooms.js?v=1225"></script><script src="r300_tyl2f.js?v=1&tu1225=1"></script><script src="r302_fix.js?v=14"></script><script src="r303_rooms.js?v=3&fix1222c=1&tu1225=1"></script><script src="r312_fix.js?v=4&tu1225=1"></script><script src="r313_sqtest.js?v=4"></script><script src="r314_dahu.js?v=2&tu1225=1&p259=1"></script><script src="r315_wanbao.js?v=6"></script><script src="r316_libfire.js?v=7&ci1225=1&tu1225=1"></script><script src="r317_sqmark.js?v=2"></script><script src="r318_huagirl.js?v=8&fb2=1&tu1225=1"></script><script src="r319_sqbranch.js?v=3&fix1222e=1"></script><script src="r320_portraits.js?v=10&tu1225=1"></script><script src="r321_sqtwist.js?v=3"></script><script src="r322_cine.js?v=5"></script><script src="r323_spots.js?v=1&fix1222b=1"></script><script src="r324_props.js?v=1"></script><script src="r325_yunlai307.js?v=2&r849=11"></script><script src="r326_recall.js?v=8"></script><script src="r327_court.js?v=2"></script><script src="r328_walkin.js?v=3"></script><script src="r347/data.js?v=1"></script><script src="r329_dongxiang.js?v=22&tu1225=1&zu1225=1"></script><script src="r330_lock.js?v=2&r846=5"></script><script src="r331_links.js?v=1"></script><script src="r333_yamen.js?v=3"></script><script src="r334_dxpeach.js?v=6"></script><script src="r335_xtroad.js?v=5&fix1225=1"></script><script src="r336_brothers.js?v=5&r840=1"></script><script src="r337_dahu_ext.js?v=1"></script><script src="r338_routes.js?v=2&r839=1"></script><script src="r340_bubble.js?v=2"></script><script src="r345/tl.js?v=1"></script><script src="r341_dx_memory.js?v=7&r840=1"></script><script src="r359_audio.js?v=1&zu1225=1"></script><script src="r343_hanfu.js?v=2&tu1225=1&p259=1"></script><script src="r344/data.js?v=1"></script><script src="r344_dxhome.js?v=14"></script><script src="r348_ayan_ext.js?v=6"></script><script src="r364_tidy.js?v=2"></script><script src="r365_dinner.js?v=2&zu1225=1"></script><script src="r366_tavern.js?v=3"></script><script src="r367_shops.js?v=1"></script><script src="r368_icons.js?v=1"></script><script src="r370_core.js?v=19&r831=3&tu1225=1"></script><script src="r370_ui.js?v=16"></script><script src="r385_data.js?v=1"></script><script src="r371_shops.js?v=6&pz=1"></script><script src="r373_skin.js?v=7821&r833=1"></script><script src="r374_lines.js?v=2&tu1225=2&zu1225=1"></script>
 <script src="r375_feel.js?v=6&r831=3&tu1225=1"></script>
 <script src="r377_bossglow.js?v=18&r849=11&r1219=2&r908=1"></script>
 <script src="r378_meta.js?v=3"></script>
@@ -17150,7 +17157,7 @@ window.MarketEffects = (() => {
 <script src="r779_shop.js?v=81301&r827=1&r831=3&r844=1&mk1219=1"></script>
 <script src="r779_school.js?v=7805&cg1219=1"></script>
 <script src="r1219cg/chuangong.js?v=3"></script>
-<script src="r779_maps.js?v=ns1223c&tjA=1&r846=5&r849=11&xh871=2&r886=1&mk1219=1&hf1219=1&nh=2&r986=4&pt1223=1&yun=1"></script>
+<script src="r779_maps.js?v=ns1223c&tjA=1&r846=5&r849=11&xh871=2&r886=1&mk1219=1&hf1219=1&nh=2&r986=4&pt1223=1&yun=2"></script>
 <script src="r874/xingque.js?v=2"></script>
 <script src="r871/xinghu.js?v=6"></script>
 <script src="r871/sixiang.js?v=6&r912=1&r891=1"></script><script src="r1230wbg/grid891.js?v=1"></script><script src="r1230wbg/east.js?v=7"></script>
@@ -17192,8 +17199,8 @@ window.MarketEffects = (() => {
 <script src="r852/gear.js?v=3"></script>
 <script src="r852/board.js?v=2&jy0217=1&fix1222e=1"></script>
 <script src="r859/victory.js?v=3&wpdx=1&jy1219=1&jy0217=1"></script>
-<script src="r861/npc_lines_data.js?v=4&hs1218=2&fb2=8&p256=1&tu1225=1&zu1225=1"></script>
-<script src="r1302night/night.js?v=3&tu1225=1"></script>
+<script src="r861/npc_lines_data.js?v=4&hs1218=2&fb2=8&p256=1&tu1225=1&zu1225=1&pz=1"></script>
+<script src="r1302night/night.js?v=3&tu1225=1&pz=1"></script>
 <script src="r861/npc_layers.js?v=5"></script>
 <script src="r1218a/portal_ask.js?v=4"></script>
 
@@ -17206,7 +17213,7 @@ window.MarketEffects = (() => {
 <script src="r1219wu/wu.js?v=3&fix1222g=2"></script>
 <script src="r1219life/life.js?v=25&tu1225=2"></script><script src="r1229life/meta933.js?v=4"></script><script src="r1229life/l933.js?v=5"></script><script src="r1219desk/desk.js?v=3"></script>
 <script src="r1219ui/portal_bar.js?v=3"></script>
-<script src="r1219zx2/zx2.js?v=2"></script><script src="r1219lx/lxwolf.js?v=3&fb1=1"></script>
+<script src="r1219zx2/zx2.js?v=3"></script><script src="r1219lx/lxwolf.js?v=3&fb1=1"></script>
 <script src="r1219tw/tw1enc.js?v=2&bal1223=1&bal2=1"></script>
 <script src="r1277ppl/ppl.js?v=5"></script><!-- R1277 重画的街坊 -->
 <script src="r1219height/std.js?v=18"></script>
@@ -17254,7 +17261,7 @@ window.MarketEffects = (() => {
 <script src="r1288room/room.js?v=7&p259=1"></script><script src="r1298yy/yy.js?v=1"></script><script src="r1299rug/rug.js?v=9"></script>
 <script src="r1310floor/floor.js?v=2"></script>
 <script src="r1311wide/wide.js?v=2"></script>
-<script src="r1312size/size.js?v=2"></script><script src="r1314room/room.js?v=1"></script><script src="r1303ppl/ppl.js?v=4&tu1225=1"></script>
+<script src="r1312size/size.js?v=2"></script><script src="r1314room/room.js?v=1"></script><script src="r1303ppl/ppl.js?v=4&tu1225=1&pz=1"></script>
 <script src="r1317hill.js?v=1"></script>
 <script src="r1318sick.js?v=1"></script><script src="r1304wheel/gallery.js?v=2&p243=1"></script><script src="r1294pai/pai.js?v=3"></script>
 <script src="r1292yard/yard.js?v=1&zu1225=1"></script><!-- R1288 屋子重画：玄元拍卖场、云来客栈二楼走廊 -->

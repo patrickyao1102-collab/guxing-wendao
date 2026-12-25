@@ -413,7 +413,7 @@
   "tj_shanmen/map.json": "r990sm2",
   "tj_shanmen/rim20.png": "4a03d411dd72",
   "tj_shanmen/bank18.png": "1596e8da1666",
-  "tj_shanmen/ground.webp": "r990sm1",
+  "tj_shanmen/ground.webp": "dca4f5cf84f0",
   "tj_yunjie/ground.webp": "05534e21c2ab",
   "tj_scripture/ground.webp": "c1d58a829c27",
   "tj_forbidden/ground.webp": "4a23cf734fbf",

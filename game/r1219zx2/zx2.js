@@ -50,6 +50,9 @@
   for (const nm of ['守阁长者', '抄经弟子', '借书的女弟子']) show('tj_library', nm);
   show('tj_scripture', '扫地杂役');
   show('tj_front', '书生弟子');
+  // 12-25：接了没交就下山的（大师兄那条本来就让人去松风林道打兽火），回来以后这几个人原来再也不出现，永远交不掉 → 手上还压着这条时，人在老地方等着
+  const held = (mid, name, q) => { const n = ((TMAPS[mid] && TMAPS[mid].npcs) || []).find(n => n.name === name); if (!n) return; const c0 = n.cond; n.cond = () => !c0 || !!c0() || !!(F().ch2_depart && [1, 2].includes(sqState(q))); };
+  held('tj_front', '大师兄', 'tj_beast'); held('tj_front', '书生弟子', 'tj_book'); held('tj_library', '借书的女弟子', 'tj_book'); held('tj_library', '守阁长者', 'tj_copy'); held('tj_library', '抄经弟子', 'tj_copy');
 
   // ---- 带路：最近的未完成支线 NPC ----
   const npcOn = (mid, name) => { const n = ((TMAPS[mid] && TMAPS[mid].npcs) || []).find(n => n.name === name && !n.hidden); if (!n) return false; try { return !n.cond || !!n.cond(); } catch (e) { return false; } };
