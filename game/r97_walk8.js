@@ -5,7 +5,7 @@
 (function () {
   const LOC = window.FORCE_LOCAL || /^(localhost|127\.0\.0\.1|appassets\.local)$|\.github\.io$/.test(location.hostname) || location.protocol === 'file:';
   // 11-03 Codex 又给五套换装各画了一套八向行走：跟着「换装」走，原版劲装用最早那套
-  const SHEETS = { xin: ['yegx_xin8', ''], orig: ['yegx_walk8', '5a332df968af88119ab41a77711c40e7'], baipao: ['yegx_walk8', '5a332df968af88119ab41a77711c40e7'],   // 作者 11-04：默认还是最初那套行走，新画的不要替换
+  const SHEETS = { changfu: ['yegx_walk8', '5a332df968af88119ab41a77711c40e7'], xin: ['yegx_xin8', ''], orig: ['yegx_walk8', '5a332df968af88119ab41a77711c40e7'], baipao: ['yegx_walk8', '5a332df968af88119ab41a77711c40e7'],   // 作者 11-04：默认还是最初那套行走，新画的不要替换
     heiyao: ['yegx_w5_heiyao', 'dd079c113bc2776825f96148be355185'],
     jiaoling: ['yegx_w5_jiaoling', '2cdfe941cf6d1ff0475e81f67a528807'], guxing: ['yegx_baijin8', ''], tianjian: ['yegx_w5_tianjian', '0a1e05eb218f471964f1e0a1480f30c2'], d25: ['yegx_w5_d25', ''], d18: ['yegx_w5_d18', ''], d20: ['yegx_w5_d20', ''], d21: ['yegx_w5_d21', ''], d22: ['yegx_w5_d22', ''], d23: ['yegx_w5_d23', ''], d24: ['yegx_w5_d24', ''], d26: ['yegx_w5_d26', ''] };   // 12-22 东宫御龙（测试版）
   const PICS = {};
@@ -16,7 +16,7 @@
   const white = () => !window.YEGX_OUTFIT || ['orig', 'baipao'].includes(YEGX_OUTFIT.get());
   let useSongfeng = false, songfeng = null;
   // 12-25 作者：换装重新打开，白袍正蓝两个样子自由切换——常服（老版，开局穿）/ 云山（新版）。只换地图走路，立绘和打架共用；记在这一局的存档里
-  window.YEGX_BP = { on: () => { try { return !window.GX_NO_OUTFIT && !!(S.hero && S.hero.bpYun); } catch (e) { return false; } },
+  window.YEGX_BP = { on: () => { try { return !window.GX_NO_OUTFIT && (!window.GX_CF || YEGX_OUTFIT.get() === 'baipao') && !!(S.hero && S.hero.bpYun); } catch (e) { return false; } },
     set: v => { try { S.hero.bpYun = v ? 1 : 0; } catch (e) {} if (v) pic('xin'); }, pic: v => v ? pic('xin') : im0 };
   const curIm = () => {
     if (white() && YEGX_BP.on()) { const m = pic('xin'); if (m.ok) return m; }

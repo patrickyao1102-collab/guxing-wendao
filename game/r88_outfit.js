@@ -4,7 +4,11 @@
   window.GX_NO_OUTFIT = false; window.GX_XIANYI = true;
   const LOC = !!(window.FORCE_LOCAL || /^(localhost|127\.0\.0\.1|appassets\.local)$|\.github\.io$/.test(location.hostname) || location.protocol === 'file:');
   const src = (f, b) => LOC ? 'r88/' + f + '.webp' : '/_blob/' + b;
+  // 12-25 作者：老白袍（常服）也要有自己的立绘、战斗姿势、对话表情（Codex R1330）。先在测试版看；作者看过再把这个开关改成两边都开
+  const CF = window.GX_CF = !window.GX_RELEASE;
   const OUTFITS = [
+    ...(CF ? [{ id: 'changfu', name: '白袍正蓝 · 常服', desc: '天剑宗弟子常服，素白长袍、银冠',
+      img: { b_yegx: 'r1330cf/b.webp?v=1', b_yegx_atk: 'r1330cf/b_atk.webp?v=1', b_yegx_cast: 'r1330cf/b_cast.webp?v=1' }, portrait: 'r1330cf/p.webp?v=1' }] : []),
     { id: 'baipao', name: '白袍正蓝', desc: '白袍配正蓝衣缘飘带（默认）',
       img: { b_yegx: src('b_yegx_baipao', 'aa08190ef1f8cecc1e006c85154ab9aa'), b_yegx_atk: src('b_yegx_baipao_atk', '0f4a3d35971dd952a41657262c302c65'), b_yegx_cast: src('b_yegx_baipao_cast', 'd9ebe54f3561a36ecb178040718ec6dc') },
       portrait: src('p_yegx_baipao', '306a503cff30fd19e874cb9b6375c6e4') },
@@ -32,12 +36,12 @@
   if (window.GX_NO_OUTFIT || window.GX_RELEASE) OUTFITS.splice(0, OUTFITS.length, ...OUTFITS.filter(o => o.id === 'baipao' || (o.id === 'guxing' && !window.GX_NO_OUTFIT)));
   const ORIG = {}, LOADED = {};
   const load = (k, s) => new Promise(r => { if (LOADED[s]) return r(LOADED[s]); const im = new Image(); im.onload = () => { LOADED[s] = im; r(im); }; im.onerror = () => r(null); im.src = s; });
-  let cur = 'baipao'; try { cur = localStorage.getItem('yegx_outfit') || 'baipao'; } catch (e) {}
-  if (!OUTFITS.some(o => o.id === cur)) cur = 'baipao';
+  const DEF = CF ? 'changfu' : 'baipao'; let cur = DEF; try { cur = localStorage.getItem('yegx_outfit') || DEF; } catch (e) {}
+  if (!OUTFITS.some(o => o.id === cur)) cur = DEF;
   let want = {};          // 当前服装要求的 IMG
   async function apply(id, quiet) {
     const o = OUTFITS.find(x => x.id === id); if (!o) return; cur = id; try { localStorage.setItem('yegx_outfit', id); } catch (e) {}
-    if (!quiet && typeof S !== 'undefined' && S.hero) S.hero.outfit = id;   // R168：只有玩家自己在衣柜里换才记进这一局
+    if (!quiet && typeof S !== 'undefined' && S.hero) { S.hero.outfit = id; if (CF) S.hero.bpYun = id === 'baipao' ? 1 : 0; }   // R168：只有玩家自己在衣柜里换才记进这一局
     want = {};
     if (o.img) { for (const k in o.img) { const im = await load(k, o.img[k]); if (im) want[k] = im; } }
     if (o.portrait) { const im = await load('p', o.portrait); if (im) want.__portrait = im; }
@@ -57,9 +61,9 @@
   // 现在服装跟着这一局的进度（S.hero.outfit，存档里有）；孤星白衣在取得流云仙衣前一律换回默认白袍正蓝。
   setInterval(() => { try {
     if (typeof S === 'undefined' || !S.hero || !S.started) return;
-    let want = S.hero.outfit || 'baipao';
-    if (window.GX_RELEASE && want === 'guxing' && window.R134_OUTFIT_OK && !R134_OUTFIT_OK()) want = 'baipao';
-    if (!OUTFITS.some(o => o.id === want)) want = 'baipao';
+    let want = S.hero.outfit || DEF; if (CF && want === 'baipao' && !S.hero.bpYun) want = 'changfu';   // 老存档里的白袍正蓝 = 常服
+    if (window.GX_RELEASE && want === 'guxing' && window.R134_OUTFIT_OK && !R134_OUTFIT_OK()) want = DEF;
+    if (!OUTFITS.some(o => o.id === want)) want = DEF;
     S.hero.outfit = want;
     if (want !== cur) apply(want, true);
   } catch (e) {} }, 600);

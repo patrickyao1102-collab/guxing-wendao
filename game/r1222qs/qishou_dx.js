@@ -32,7 +32,7 @@
   const mk = src => { const im = new Image(); im.__ok = 0; im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { im.__ok = 1; }); }; im.src = src; return im; };
   const bump = im => { try { if (im && !im.__ok && window.IMG_GUARD && IMG_GUARD.bump) IMG_GUARD.bump(im); } catch (e) {} };
   let DB = null, EF = null; const HX = [], MAN = {};
-  const FIT = /^(heiyao|jiaoling|guxing|tianjian|d\d+)$/;
+  const FIT = /^(changfu|heiyao|jiaoling|guxing|tianjian|d\d+)$/;
   function loadMan(id) { if (MAN[id]) return MAN[id]; if (id === 'baipao') { const L = []; for (let i = 0; i < 12; i++) L.push(mk('r1222qs/dx/c' + String(i).padStart(2, '0') + '.webp' + VERQ)); return (MAN[id] = L); } return FIT.test(id) ? (MAN[id] = [mk('r1222qs/dx/' + id + '.webp' + VERQ)]) : null; }
   function load() {
     if (!HX.length) HX.push(mk('r1222qs/dx/h3.webp' + VERQ));

@@ -452,7 +452,7 @@ bagCells=function(){
 const outfitCard=i=>rect(619+(i%2)*292,180+Math.floor(i/2)*61,284,55);
 // 12-25 作者：白袍正蓝有老、新两个样子，各起一个名字，自由切换
 const BPV=[{id:'baipao',v:0,name:'白袍正蓝 · 常服',src:'天剑宗弟子常服',desc:['弟子平日里穿的袍子，宽摆素净，','练剑、听课都是这一身。']},{id:'baipao',v:1,name:'白袍正蓝 · 云山',src:'宗门下山行装',desc:['弟子下山远行时穿的行装，收了袖口，','衣摆开衩好迈步，胸前绣着云山飞燕。']}];
-const wList=()=>YEGX_OUTFIT.list.flatMap(o=>o.id==='baipao'&&window.YEGX_BP?BPV:[o]),wKey=o=>o.id+(o.v?'#1':'');
+const wList=()=>YEGX_OUTFIT.list.flatMap(o=>window.GX_CF?(o.id==='changfu'?[{...BPV[0],id:'changfu'}]:o.id==='baipao'?[{...BPV[1],one:1}]:[o]):o.id==='baipao'&&window.YEGX_BP?BPV:[o]),wKey=o=>o.id+(o.v&&!o.one?'#1':'');
 const outfitRect=id=>arr(outfitCard(wList().findIndex(o=>o.id===id)));
 // 作者 12-22：开局送两套（白袍正蓝、白衣黑腰封），其余要拿到才能穿；没拿到的照样能在展示柜里预览。只在测试版上锁
 const SQD=id=>((S.flags||{}).sq||{})[id]?.s>=3,TW=n=>!!(S.flags||{})['tw_clear_'+n];
@@ -472,7 +472,7 @@ function walkPrev(m,x,y){
  ctx.drawImage(m,f*224*z,R[0]*240*z,224*z,240*z,-112*k,-232*k,224*k,240*k);ctx.restore();
 }
 function wardrobe(){
- const O=YEGX_OUTFIT,LS=wList(),cur=O.get()+(O.get()==='baipao'&&window.YEGX_BP&&YEGX_BP.on()?'#1':''),sel=wsel&&LS.some(o=>wKey(o)===wsel)?wsel:cur,so=LS.find(o=>wKey(o)===sel)||LS[0];
+ const O=YEGX_OUTFIT,LS=wList(),cur=O.get()+(!window.GX_CF&&O.get()==='baipao'&&window.YEGX_BP&&YEGX_BP.on()?'#1':''),sel=wsel&&LS.some(o=>wKey(o)===wsel)?wsel:cur,so=LS.find(o=>wKey(o)===sel)||LS[0];
  // 展示柜：框在后、立绘在前；立绘等比放进内框 (74,71,263,392)，底部居中站在玉台上
  const FX=179,FY=148,fr=art[sel==='d25'?'wf_d25':'wf_jade'],im=art[so.id];
  if(fr?.naturalWidth)image(fr,FX,FY,420,500);
@@ -487,7 +487,7 @@ function wardrobe(){
   text(o.name,x+16,y+18,20,on||pv?gold:ink,'left',o.src?186:150,brush);
   text((o.src||OUTFIT_SRC[o.id]||'').replace('获取来源待定','来源待定'),x+16,y+39,13,soft,'left',182);
   btn(x+w-78,y+9,66,36,on?'当前':lk?'未解锁':'换上',on,!lk);
-  if(!on&&!lk)hits.push({...rect(x+w-78,y+9,66,36),fn:()=>{if(o.src){if(O.get()!==o.id)O.setQuiet(o.id),S.hero.outfit=o.id;YEGX_BP.set(o.v);try{toast('已换装：'+o.name,1300)}catch(e){}}else O.set(o.id);wsel=wKey(o)}});
+  if(!on&&!lk)hits.push({...rect(x+w-78,y+9,66,36),fn:()=>{if(o.src&&!window.GX_CF){if(O.get()!==o.id)O.setQuiet(o.id),S.hero.outfit=o.id;YEGX_BP.set(o.v);try{toast('已换装：'+o.name,1300)}catch(e){}}else O.set(o.id);wsel=wKey(o)}});
   hits.push({x,y,w,h,fn:()=>{wsel=wKey(o)}});
  });
  if(!so.src)text('获取来源：'+(OUTFIT_SRC[so.id]||'待定').replace('获取来源待定','待定')+(locked(so)?'（未解锁）':''),627,628,17,gold,'left',330);
