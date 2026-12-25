@@ -116,7 +116,7 @@
   const cardR = id => { try { if(window.R833) return R833.outfitRect(id); if (!(window.R135G_OPEN && R135G_OPEN())) return null; return id === 'baipao' ? [852, 154, 374, 187] : [852, 364, 374, 187]; } catch (e) { return null; } };
   const wearing = () => { try { return window.YEGX_OUTFIT ? YEGX_OUTFIT.get() : ''; } catch (e) { return ''; } };
   window.R207_OUTFIT_TUT = async function () {
-    if (F().tut_outfit) return; F().tut_outfit = 1; if (window.GX_NO_OUTFIT) return;   // 12-23 换装系统先关
+    if (window.GX_NO_OUTFIT || !window.GX_XIANYI) return; if (F().tut_outfit) return; F().tut_outfit = 1;   // 12-23 换装系统先关
     // 作者 12-22：仙衣到手后，白袍正蓝出了新外观（新版行走），让玩家选新版还是保留老版；以后在问道录「换装」里也能切
     if(window.BP_NEW){
       const k=await choose('白袍正蓝有新外观了 · 以后可在问道录「换装」里切换',['换上新版','保留老版']);

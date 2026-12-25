@@ -6358,7 +6358,7 @@ const CROWD_ATLAS = {"pages": 1, "map": {"c_a1": [0, 0, 0, 127, 469], "c_a2": [0
       S.flags.seal_liuyun = 'claimed'; S.flash = .9; S.flashColor = '#e8f6ff'; playSnd('jingle_levelup');
       addItem('a_liuyun'); equipItem('a_liuyun'); const i = SHENQI.findIndex(s => s.item === 'a_liuyun'); if (i >= 0) giveShenqi(i);
       const stats='防御 +'+ITEM_DB.a_liuyun.def+'　气血 +'+ITEM_DB.a_liuyun.maxhp;
-      if (window.R134_UNLOCK) await R134_UNLOCK({ item: 'a_liuyun', kicker: '九曜神器 · 解锁', title: '流云仙衣', lines: ['已装备　'+stats, '神器图鉴 · 天璇位点亮（1 / 9）', ...(window.GX_NO_OUTFIT ? [] : ['换装开启：可在「问道录 · 换装」里自由切换叶孤星的衣着'])] });
+      if (window.R134_UNLOCK) await R134_UNLOCK({ item: 'a_liuyun', kicker: '九曜神器 · 解锁', title: '流云仙衣', lines: ['已装备　'+stats, '神器图鉴 · 天璇位点亮（1 / 9）', ...(window.GX_NO_OUTFIT || !window.GX_XIANYI ? [] : ['换装开启：可在「问道录 · 换装」里自由切换叶孤星的衣着'])] });
       else await showPanel('九曜神器 · 流云仙衣', ['!流云仙衣（已装备）', stats, '神器图鉴 · 天璇位点亮（1 / 9）']);
       // 作者 11-11：不再自动换上白衣（以前只换了一半：立绘/施法是白的、走路还是蓝的）——下面教玩家自己去「换装」穿上
       await narrate('白衣落入手中，轻得像一片云。一穿上身，衣袍便自行幻化成一身寻常白衣。');
@@ -17023,8 +17023,8 @@ window.MarketEffects = (() => {
     return orig.apply(this, arguments); })(drawUnit);
 })();
 </script>
-<script src="mount_sys.js?r846=5&r882=1&p1224=1"></script><script src="r86.js?v=800&fix1222f=1"></script><script src="r78p.js?v=785"></script><script src="r83p.js?r846=6"></script><script src="r88_outfit.js?v=8"></script><script src="r89_daxue14_data.js"></script><script src="r89_daxue14.js?p276=1"></script><script src="r90_pavilion.js"></script><script src="r90_court.js?g1220=0"></script><script src="r90_fish.js?r846=5&tu1225=1"></script><script src="r91_xingluo.js?r850=1"></script><script src="r91_market.js"></script><script src="r92_xlw.js"></script><script src="r95_xl1.js?v=2"></script><script src="map_zoom.js"></script><script src="r96_jyh3.js?r831=1"></script>
-<script src="r97_walk8.js?v=4"></script>
+<script src="mount_sys.js?r846=5&r882=1&p1224=1"></script><script src="r86.js?v=800&fix1222f=1"></script><script src="r78p.js?v=785"></script><script src="r83p.js?r846=6"></script><script src="r88_outfit.js?v=9"></script><script src="r89_daxue14_data.js"></script><script src="r89_daxue14.js?p276=1"></script><script src="r90_pavilion.js"></script><script src="r90_court.js?g1220=0"></script><script src="r90_fish.js?r846=5&tu1225=1"></script><script src="r91_xingluo.js?r850=1"></script><script src="r91_market.js"></script><script src="r92_xlw.js"></script><script src="r95_xl1.js?v=2"></script><script src="map_zoom.js"></script><script src="r96_jyh3.js?r831=1"></script>
+<script src="r97_walk8.js?v=5"></script>
 <script src="r99_mini.js"></script><script src="r100_dxhex.js"></script><script src="r100_portrait.js"></script><script src="r100_xlarr.js"></script><script src="r93_pillars.js?r849=11"></script><script src="r100_skswap.js"></script><script src="r101_allyeq.js?v=1&r843=1&r847=1&r860=1"></script>
 <script src="r102_misc.js"></script>
 <script src="r103_equipinfo.js?v=5"></script><script src="r104_sound.js"></script><script src="r104_linyi.js?p1224=1"></script><script src="r105_linyi.js"></script><script src="r103_world.js?r986=1"></script><script src="r105_crane.js?r846=5"></script><script src="r106_sfxfix.js?v=785"></script><script src="r107_maps.js?v=3&r839=1&r846=5&r849=11&ig=1&zc1223=1&tu1225=1&p268=1"></script>
@@ -17084,7 +17084,7 @@ window.MarketEffects = (() => {
 <script src="r150_bootflow.js?v=2"></script>
 <script src="r152_ch2flow.js?v=7801&fb2=1"></script>
 <script src="r153_skillwin.js?v=3"></script><script src="r154_skilldetail.js?v=2"></script><script src="r158_blackhint.js"></script><script src="r159_xiashan_story.js?v=1219sx&p256=1&tu1225=1"></script><script src="r161_konghou.js"></script><script src="r160_canvas.js?v=2"></script><script src="r160_popups.js?v=2"></script><script src="r162_qz_shi.js?v=376&desk1219=2&fix1222f=1&r1004=1&ig=1&fb2=6&r1292=1&tu1225=1&zu1225=1&p259=1"></script>
-<script src="r155_victory.js"></script><script src="r164_victory.js"></script><script src="r167_scale.js"></script><script src="r168_fish_entry.js"></script><script src="r169_ui.js?v=2&fix1222g=2"></script><script src="r169_shop.js?v=8103&r831=3&tu1225=1"></script><script src="r178_shop.js?v=810109"></script><script src="r175_mobs.js?v=4"></script><script src="r175h_houting.js"></script><script src="r175h_fish.js?v=3"></script><script src="r191_gate.js?v=1"></script><script src="r193_data.js?v=1"></script><script src="r193_angling.js?v=9&r846=5"></script><script src="r193_art.js?v=9"></script><script src="r193_gear.js?v=4"></script><script src="r193_sfx.js?v=1"></script><script src="r175g_garden.js"></script><script src="r175g_build.js"></script><script src="r175g_farm.js"></script><script src="r175k_kitchen.js?tu1225=1"></script><script src="r175g2_garden.js"></script><script src="r175g2_farm.js?v=2&tu1225=1"></script><script src="r175g2_watch.js?p259=1&p268=1"></script><script src="r175q_collide.js?r846=5"></script><script src="r189_balance.js?v=3"></script><script src="r189_ch3.js?v=7798&r850=1&tu1225=1"></script><script src="r195_yueming.js"></script><script src="r197_ch4.js?v=9&fix1222c=1"></script><script src="r200_guide.js?v=7801"></script><script src="r189_sq.js?v=2"></script><script src="r189_models.js?r908=2&p1224=1"></script><script src="r192_choice.js"></script><script src="r206_jinling.js?v=7812&fb2=4"></script><script src="r207_tut.js?v=7803&k1252=1&r833=1"></script><script src="r208_promptg.js?v=3"></script>
+<script src="r155_victory.js"></script><script src="r164_victory.js"></script><script src="r167_scale.js"></script><script src="r168_fish_entry.js"></script><script src="r169_ui.js?v=2&fix1222g=2"></script><script src="r169_shop.js?v=8103&r831=3&tu1225=1"></script><script src="r178_shop.js?v=810109"></script><script src="r175_mobs.js?v=4"></script><script src="r175h_houting.js"></script><script src="r175h_fish.js?v=3"></script><script src="r191_gate.js?v=1"></script><script src="r193_data.js?v=1"></script><script src="r193_angling.js?v=9&r846=5"></script><script src="r193_art.js?v=9"></script><script src="r193_gear.js?v=4"></script><script src="r193_sfx.js?v=1"></script><script src="r175g_garden.js"></script><script src="r175g_build.js"></script><script src="r175g_farm.js"></script><script src="r175k_kitchen.js?tu1225=1"></script><script src="r175g2_garden.js"></script><script src="r175g2_farm.js?v=2&tu1225=1"></script><script src="r175g2_watch.js?p259=1&p268=1"></script><script src="r175q_collide.js?r846=5"></script><script src="r189_balance.js?v=3"></script><script src="r189_ch3.js?v=7798&r850=1&tu1225=1"></script><script src="r195_yueming.js"></script><script src="r197_ch4.js?v=9&fix1222c=1"></script><script src="r200_guide.js?v=7801"></script><script src="r189_sq.js?v=2"></script><script src="r189_models.js?r908=2&p1224=1"></script><script src="r192_choice.js"></script><script src="r206_jinling.js?v=7812&fb2=4"></script><script src="r207_tut.js?v=7804&k1252=1&r833=1"></script><script src="r208_promptg.js?v=3"></script>
 <script src="r209_bagdark.js?v=7821"></script>
 <script src="r210_hfcine.js?v=2"></script>
 <script src="r212_qingyang.js?v=15&tu1225=1"></script>
@@ -17186,7 +17186,7 @@ window.MarketEffects = (() => {
 <script src="r827_quality.js?v=82704"></script>
 <script src="r831/tiers.js?v=1&r844=1"></script>
 <script src="r831/system.js?v=1&jl1220=1&r835=3&r844=1&r847=7&jy1219=1&p146=1"></script>
-<script src="r833/book.js?v=848&r844=1&r847=7&r860=1&rp3=1&wdl1219=1&r882=1&wpdx=1&jy1219=1&fix1222f=1&w5=1&nw=1&fb2=1&p146=1"></script><script src="r1219attr/attr.js?v=1&jl1220=1&wdl1219=1&jy1219=1&jy0217=1"></script>
+<script src="r833/book.js?v=848&r844=1&r847=7&r860=1&rp3=1&wdl1219=1&r882=1&wpdx=1&jy1219=1&fix1222f=1&w5=1&nw=1&fb2=1&p146=1&bp=1"></script><script src="r1219attr/attr.js?v=1&jl1220=1&wdl1219=1&jy1219=1&jy0217=1"></script>
 <script src="r847/sets.js?v=28&r851=1&r860=1&rp3=1&fix1222=1"></script><script src="r956/mats.js?v=2&tu1225=1"></script>
 <script src="r850/lines.js?v=swap1218&r850fix=1&fix1222=1&zz1225=1&ci1225=1&tu1225=2"></script>
 <script src="r850/scene.js?v=r865b"></script>
@@ -17236,7 +17236,7 @@ window.MarketEffects = (() => {
 <script src="r1004/bossbar.js?v=3"></script>
 <script src="r1004/halo.js?v=3"></script>
 <script src="r1004/forge5.js?v=4"></script><script src="r1004/names.js?v=4"></script><script src="r1004/fengmai.js?v=2"></script><script src="r1004/hzz.js?v=1"></script><script src="r1004/origin.js?v=1"></script>
-<script src="r1224walk/xingyun.js?v=23"></script>
+<script src="r1224walk/xingyun.js?v=24"></script>
 <script src="r1226wi/wi.js?v=928b"></script><!-- r1226wi 武器图标 R928b 加粗版（作者 12-20 定） -->
 <script src="r1225ls/meta.js?v=1"></script><script src="r1225ls/ls.js?v=1&bal1223=1&bal2=1&sh=1&zz1225=1"></script>
 <script src="r1227hud/hud.js?v=1"></script>
@@ -17266,7 +17266,7 @@ window.MarketEffects = (() => {
 <script src="r1318sick.js?v=1"></script><script src="r1304wheel/gallery.js?v=2&p243=1"></script><script src="r1294pai/pai.js?v=3"></script>
 <script src="r1292yard/yard.js?v=1&zu1225=1"></script><!-- R1288 屋子重画：玄元拍卖场、云来客栈二楼走廊 -->
 <script src="r1306night/fix.js?v=1"></script><!-- R1306 12-25 夜里走查修的小毛病 -->
-<script src="r1273walk/lab.js?v=3"></script><!-- R1273 走路测试（只进测试版）：/play/?part=walk -->
+<script src="r1273walk/lab.js?v=4"></script><!-- R1273 走路测试（只进测试版）：/play/?part=walk -->
 <script src="r1326pb/list.js?v=1"></script><script src="r1326pb/list2.js?v=2"></script><script src="r1326pb/pb.js?v=2"></script><script src="r1326pb/pb2.js?v=2"></script><!-- R1326 支线旁白：画面上已经演了的不出字框、不用点（名单在 list.js） -->
 <script src="r1327kh/list.js?v=1"></script><script src="r1327kh/kh.js?v=1"></script><!-- R1327 台词括号里的动作不显示（支线、闲话；主线关着） -->
 </body></html>

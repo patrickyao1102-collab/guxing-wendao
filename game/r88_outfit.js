@@ -1,7 +1,7 @@
 // R88 叶孤星换装：菜单「换装」页切换服装，战斗建模三姿势 + 状态页立绘一起换，记在本机
 (function () {
-  // 作者 12-23 05:09「把换装系统先关闭吧，我们现在先不做行走针」：衣柜页、仙衣换装教学、新版行走全部收起，叶孤星固定白袍正蓝 + 最初那套行走。以后要开：?outfit=1 或把这一行删掉
-  window.GX_NO_OUTFIT = !/[?&]outfit=1/.test(location.search);
+  // 作者 12-23 05:09 关过换装；12-25 22:59「开通换装 可以自由切换」→ 重新打开。正式版先放白袍正蓝两个样子；白金版流云仙衣做好以后，GX_XIANYI 改成 true，拿到仙衣时的选项才出来
+  window.GX_NO_OUTFIT = false; window.GX_XIANYI = false;
   const LOC = !!(window.FORCE_LOCAL || /^(localhost|127\.0\.0\.1|appassets\.local)$|\.github\.io$/.test(location.hostname) || location.protocol === 'file:');
   const src = (f, b) => LOC ? 'r88/' + f + '.webp' : '/_blob/' + b;
   const OUTFITS = [
@@ -29,7 +29,7 @@
   // 12-22 作者：另外七套（Codex R952 立绘 + 战斗三姿势，行走 walk8/yegx_w5_dNN）。先只进测试版
   if (!window.GX_RELEASE) for (const [n, name, desc] of [['18', '沙月', '金沙轻纱、长袖垂地'], ['20', '听潮', '素白长衫、浪纹衣摆'], ['21', '雨尽', '墨灰叠纱、烟雨层摆'], ['22', '夜阙', '玄黑劲装、暗纹束腰'], ['23', '金乌', '明黄羽袖、金乌纹饰'], ['24', '流云天章', '月白云纹、金线天章'], ['26', '天翎', '白羽双翼、霜蓝长袍']])
     OUTFITS.push({ id: 'd' + n, name, desc, img: { b_yegx: 'r952/b_yegx_d' + n + '.webp', b_yegx_atk: 'r952/b_yegx_d' + n + '_atk.webp', b_yegx_cast: 'r952/b_yegx_d' + n + '_cast.webp' }, portrait: 'r952/p_yegx_d' + n + '.webp?v=3' });
-  if (window.GX_NO_OUTFIT) OUTFITS.splice(0, OUTFITS.length, ...OUTFITS.filter(o => o.id === 'baipao'));
+  if (window.GX_NO_OUTFIT || window.GX_RELEASE) OUTFITS.splice(0, OUTFITS.length, ...OUTFITS.filter(o => o.id === 'baipao'));
   const ORIG = {}, LOADED = {};
   const load = (k, s) => new Promise(r => { if (LOADED[s]) return r(LOADED[s]); const im = new Image(); im.onload = () => { LOADED[s] = im; r(im); }; im.onerror = () => r(null); im.src = s; });
   let cur = 'baipao'; try { cur = localStorage.getItem('yegx_outfit') || 'baipao'; } catch (e) {}

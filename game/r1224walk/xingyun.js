@@ -9,7 +9,7 @@
 // 测试面板「叶孤星 · 行云行走（测试）」开关，存 localStorage 'walk_xingyun'（默认关＝原版八向；'1' = 开行云）。
 (() => {
   'use strict';
-  if (window.GX_RELEASE) return;
+  if (window.GX_RELEASE || !/[?&]xy=1/.test(location.search)) return;   // 12-25：新版走路定了用「云山」（r97_walk8.js 的 YEGX_BP），松肩这一版收起
   // 12-20 07:30 作者：09 青岚袖、10 回澜袖也接进测试版对比 → 测试面板按钮依次切换 原版 / 06 行云 / 09 青岚袖 / 10 回澜袖（默认原版）
   const KEY = 'walk_xy_var', VARS = [['', '原版'], ['11', '11 松肩', 'r1224walk/songjian11_walk.webp?v=9'], ['25', '25 东宫御龙', 'r1224walk/tryon25/dress25.webp?v=2']];   // 作者 12-22 23:01：别的都删，只留原版、松肩、龙袍
   // 作者 12-20 07:44：11 松肩「好很多了，接入」→ 测试版默认穿白袍正蓝时就走 11（测试面板可换回原版/别的版本）

@@ -394,3 +394,12 @@ r1222qs/dx/d23.webp
 r1222qs/dx/d24.webp
 r1222qs/dx/d25.webp
 r1222qs/dx/d26.webp
+# 12-25 白袍正蓝 · 云山 用 yegx_xin8，下面这些只有走路测试才用
+walk8/yegx_yuan8.webp
+walk8/yegx_yuan8k2.webp
+walk8/yegx_kuansong8.webp
+walk8/yuan24_0.webp
+walk8/yuan24_1.webp
+walk8/yuan24_2.webp
+walk8/yuan24_3.webp
+walk8/yuan24_4.webp

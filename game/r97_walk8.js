@@ -5,7 +5,7 @@
 (function () {
   const LOC = window.FORCE_LOCAL || /^(localhost|127\.0\.0\.1|appassets\.local)$|\.github\.io$/.test(location.hostname) || location.protocol === 'file:';
   // 11-03 Codex 又给五套换装各画了一套八向行走：跟着「换装」走，原版劲装用最早那套
-  const SHEETS = { orig: ['yegx_walk8', '5a332df968af88119ab41a77711c40e7'], baipao: ['yegx_walk8', '5a332df968af88119ab41a77711c40e7'],   // 作者 11-04：默认还是最初那套行走，新画的不要替换
+  const SHEETS = { xin: ['yegx_xin8', ''], orig: ['yegx_walk8', '5a332df968af88119ab41a77711c40e7'], baipao: ['yegx_walk8', '5a332df968af88119ab41a77711c40e7'],   // 作者 11-04：默认还是最初那套行走，新画的不要替换
     heiyao: ['yegx_w5_heiyao', 'dd079c113bc2776825f96148be355185'],
     jiaoling: ['yegx_w5_jiaoling', '2cdfe941cf6d1ff0475e81f67a528807'], guxing: ['yegx_w5_guxing', '0b44fe1458b78416549740d708403c97'], tianjian: ['yegx_w5_tianjian', '0a1e05eb218f471964f1e0a1480f30c2'], d25: ['yegx_w5_d25', ''], d18: ['yegx_w5_d18', ''], d20: ['yegx_w5_d20', ''], d21: ['yegx_w5_d21', ''], d22: ['yegx_w5_d22', ''], d23: ['yegx_w5_d23', ''], d24: ['yegx_w5_d24', ''], d26: ['yegx_w5_d26', ''] };   // 12-22 东宫御龙（测试版）
   const PICS = {};
@@ -15,7 +15,11 @@
   const localMap = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || location.protocol === 'file:';
   const white = () => !window.YEGX_OUTFIT || ['orig', 'baipao'].includes(YEGX_OUTFIT.get());
   let useSongfeng = false, songfeng = null;
+  // 12-25 作者：换装重新打开，白袍正蓝两个样子自由切换——常服（老版，开局穿）/ 云山（新版）。只换地图走路，立绘和打架共用；记在这一局的存档里
+  window.YEGX_BP = { on: () => { try { return !window.GX_NO_OUTFIT && !!(S.hero && S.hero.bpYun); } catch (e) { return false; } },
+    set: v => { try { S.hero.bpYun = v ? 1 : 0; } catch (e) {} if (v) pic('xin'); }, pic: v => v ? pic('xin') : im0 };
   const curIm = () => {
+    if (white() && YEGX_BP.on()) { const m = pic('xin'); if (m.ok) return m; }
     if (white()) return useSongfeng && songfeng && songfeng.ok ? songfeng : im0;
     const id = YEGX_OUTFIT.get(), m = SHEETS[id] && pic(id);
     return m && m.ok ? m : im0;
@@ -96,7 +100,8 @@
     wasMv = !!moving;
     const sc = 0.44 * height / 95;
     c.save(); c.translate(x, y); if (r[1]) c.scale(-1, 1); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-    c.drawImage(curIm(), f * 224, r[0] * 240, 224, 240, -112 * sc, -232 * sc, 224 * sc, 240 * sc); c.restore(); hits++;
+    const im = curIm(), z = im.naturalWidth / 2016 || 1;   // 新版的图 1.5 倍大（3024×1800），手机上脸才细
+    c.drawImage(im, f * 224 * z, r[0] * 240 * z, 224 * z, 240 * z, -112 * sc, -232 * sc, 224 * sc, 240 * sc); c.restore(); hits++;
     return { frame: f };
   }
   const wrap = () => { if (typeof WalkLab === 'undefined' || !WalkLab.draw) return setTimeout(wrap, 300);

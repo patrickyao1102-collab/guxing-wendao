@@ -24,7 +24,7 @@
   // ---- 几个人的走路图：五行 = 下 / 左下 / 左 / 左上 / 上，格子 224×240，脚底 (112,232)；stand 站立格，first 第一张走路格 ----
   // 12-25 作者定要测的「新样子」：原来的衣服为底，袖子放宽、站着的手松开、脸和发冠重画。图是两倍大（每格 448×480，s: 2），手机上脸才细
   const WHO = [
-    { n: '新样子', src: 'walk8/yegx_yuan8k2.webp?v=1', s: 2, stand: 8, first: 0, cnt: 8, k: .44 },
+    { n: '新样子', src: 'walk8/yegx_xin8.webp?v=957', s: 1.5, stand: 8, first: 0, cnt: 8, k: .44 },
     { n: '老版白衣', src: 'walk8/yegx_walk8.webp?v=957', stand: 8, first: 0, cnt: 8, k: .44 },
     { n: '原来的衣服', src: 'walk8/yegx_yuan8.webp?v=1', stand: 8, first: 0, cnt: 8, k: .44 },
     { n: '原衣更顺滑', srcs: [0, 1, 2, 3, 4].map(i => 'walk8/yuan24_' + i + '.webp?v=1'), cnt: 24, k: .44, sit: 2 },   // 一轮 24 张（每个方向一张图，8×3 格），站姿用上面那套

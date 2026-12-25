@@ -450,7 +450,10 @@ bagCells=function(){
 };
 // 12-22 作者：换装页改成「左边发光展示柜 + 右边两列衣柜」。点衣服先在展示柜里预览（没拿到的也能看），按「换上」才穿；每件写获取来源。展示柜 Codex R951（龙袍专用一款）。
 const outfitCard=i=>rect(619+(i%2)*292,180+Math.floor(i/2)*61,284,55);
-const outfitRect=id=>arr(outfitCard(YEGX_OUTFIT.list.findIndex(o=>o.id===id)));
+// 12-25 作者：白袍正蓝有老、新两个样子，各起一个名字，自由切换
+const BPV=[{id:'baipao',v:0,name:'白袍正蓝 · 常服',src:'天剑宗弟子常服',desc:['弟子平日里穿的袍子，宽摆素净，','练剑、听课都是这一身。']},{id:'baipao',v:1,name:'白袍正蓝 · 云山',src:'宗门下山行装',desc:['弟子下山远行时穿的行装，收了袖口，','衣摆开衩好迈步，胸前绣着云山飞燕。']}];
+const wList=()=>YEGX_OUTFIT.list.flatMap(o=>o.id==='baipao'&&window.YEGX_BP?BPV:[o]),wKey=o=>o.id+(o.v?'#1':'');
+const outfitRect=id=>arr(outfitCard(wList().findIndex(o=>o.id===id)));
 // 作者 12-22：开局送两套（白袍正蓝、白衣黑腰封），其余要拿到才能穿；没拿到的照样能在展示柜里预览。只在测试版上锁
 const SQD=id=>((S.flags||{}).sq||{})[id]?.s>=3,TW=n=>!!(S.flags||{})['tw_clear_'+n];
 const OUTFIT_GET={guxing:()=>!window.R134_OUTFIT_OK||R134_OUTFIT_OK(),jiaoling:()=>SQD('r943_theft'),tianjian:()=>((S.flags||{}).c9||0)>=7,
@@ -462,30 +465,33 @@ const OUTFIT_SRC={baipao:'开局赠送',heiyao:'开局赠送',jiaoling:'外门�
  d23:'万妖塔第四层首领首杀',d24:'万妖塔第五层首领首杀',d26:'外门支线「大鹏鸟的伙食危机」'};
 window.R833_OUTFIT_SRC=OUTFIT_SRC;
 let wsel=null;
+// 展示柜右下角：地图上走路的样子，原地慢慢走、隔一会儿换个方向
+function walkPrev(m,x,y){
+ if(!m?.ok)return;const z=m.naturalWidth/2016,t=performance.now(),R=[[0,0],[1,0],[2,0],[3,0],[4,0],[3,1],[2,1],[1,1]][Math.floor(t/1920)%8],f=Math.floor(t/160)%8,k=.72;
+ ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,-2,34,8,0,0,7);ctx.fill();if(R[1])ctx.scale(-1,1);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(m,f*224*z,R[0]*240*z,224*z,240*z,-112*k,-232*k,224*k,240*k);ctx.restore();
+}
 function wardrobe(){
- const O=YEGX_OUTFIT,cur=O.get(),sel=wsel&&O.list.some(o=>o.id===wsel)?wsel:cur,so=O.list.find(o=>o.id===sel)||O.list[0];
+ const O=YEGX_OUTFIT,LS=wList(),cur=O.get()+(O.get()==='baipao'&&window.YEGX_BP&&YEGX_BP.on()?'#1':''),sel=wsel&&LS.some(o=>wKey(o)===wsel)?wsel:cur,so=LS.find(o=>wKey(o)===sel)||LS[0];
  // 展示柜：框在后、立绘在前；立绘等比放进内框 (74,71,263,392)，底部居中站在玉台上
- const FX=179,FY=148,fr=art[sel==='d25'?'wf_d25':'wf_jade'],im=art[sel];
+ const FX=179,FY=148,fr=art[sel==='d25'?'wf_d25':'wf_jade'],im=art[so.id];
  if(fr?.naturalWidth)image(fr,FX,FY,420,500);
  if(im?.naturalWidth){const s=Math.min(263/im.width,392/im.height),w=im.width*s,h=im.height*s;image(im,FX+74+(263-w)/2,FY+71+392-h,w,h)}
+ if(so.desc)walkPrev(YEGX_BP.pic(so.v),FX+300,FY+468);
  center(so.name,389,140,28,gold,300,brush);
  text('换装',624,148,32,gold,'left',130,brush);
  text('点衣服可预览，按「换上」才穿；只改外观',1190,148,16,soft,'right',420);
- O.list.forEach((o,i)=>{
-  const on=cur===o.id,pv=sel===o.id,{x,y,w,h}=outfitCard(i),lk=locked(o);
+ LS.forEach((o,i)=>{
+  const on=cur===wKey(o),pv=sel===wKey(o),{x,y,w,h}=outfitCard(i),lk=locked(o);
   if(!K8()?.nine(on||pv?'wardrobe_selected':'wardrobe_normal',x,y,w,h))box(x,y,w,h,on?'#75421b99':pv?'#4a2d1599':'#25140d99',on||pv?gold:line);
-  text(o.name,x+16,y+18,20,on||pv?gold:ink,'left',150,brush);
-  text((OUTFIT_SRC[o.id]||'').replace('获取来源待定','来源待定'),x+16,y+39,13,soft,'left',182);
+  text(o.name,x+16,y+18,20,on||pv?gold:ink,'left',o.src?186:150,brush);
+  text((o.src||OUTFIT_SRC[o.id]||'').replace('获取来源待定','来源待定'),x+16,y+39,13,soft,'left',182);
   btn(x+w-78,y+9,66,36,on?'当前':lk?'未解锁':'换上',on,!lk);
-  if(!on&&!lk)hits.push({...rect(x+w-78,y+9,66,36),fn:()=>{O.set(o.id);wsel=o.id}});
-  hits.push({x,y,w,h,fn:()=>{wsel=o.id}});
+  if(!on&&!lk)hits.push({...rect(x+w-78,y+9,66,36),fn:()=>{if(o.src){if(O.get()!==o.id)O.setQuiet(o.id),S.hero.outfit=o.id;YEGX_BP.set(o.v);try{toast('已换装：'+o.name,1300)}catch(e){}}else O.set(o.id);wsel=wKey(o)}});
+  hits.push({x,y,w,h,fn:()=>{wsel=wKey(o)}});
  });
- const five=window.BP_WALKS&&['orig','baipao'].includes(cur)&&sel===cur;
- if(!five)text('获取来源：'+(OUTFIT_SRC[so.id]||'待定').replace('获取来源待定','待定')+(locked(so)?'（未解锁）':''),627,628,17,gold,'left',330);
- else{   // 作者 12-22：白袍正蓝五套行走都放进来自己挑（只换地图行走，战斗和立绘不动）
-  text('走路',622,628,17,gold,'left',60);const c5=BP_WALKS.cur();
-  BP_WALKS.list.forEach(([,t],i)=>{const x=668+106*i;btn(x,606,100,40,t,i===c5);hits.push({...rect(x,606,100,40),fn:()=>BP_WALKS.pick(i)})});
- }
+ if(!so.desc)text('获取来源：'+(OUTFIT_SRC[so.id]||'待定').replace('获取来源待定','待定')+(locked(so)?'（未解锁）':''),627,628,17,gold,'left',330);
+ else so.desc.forEach((t,i)=>text(t,627,617+i*23,17,gold,'left',560));
  // 作者 12-22：「行走动作」一行取消，一律八向行走
  try{if(window.WALK8&&!WALK8.on)WALK8.set(true)}catch(e){}
 }
