@@ -58,7 +58,7 @@
   setInterval(() => { try {
     if (typeof S === 'undefined' || !S.hero || !S.started) return;
     let want = S.hero.outfit || 'baipao';
-    if (want === 'guxing' && window.R134_OUTFIT_OK && !R134_OUTFIT_OK()) want = 'baipao';
+    if (window.GX_RELEASE && want === 'guxing' && window.R134_OUTFIT_OK && !R134_OUTFIT_OK()) want = 'baipao';
     if (!OUTFITS.some(o => o.id === want)) want = 'baipao';
     S.hero.outfit = want;
     if (want !== cur) apply(want, true);

@@ -458,7 +458,7 @@ const outfitRect=id=>arr(outfitCard(wList().findIndex(o=>o.id===id)));
 const SQD=id=>((S.flags||{}).sq||{})[id]?.s>=3,TW=n=>!!(S.flags||{})['tw_clear_'+n];
 const OUTFIT_GET={guxing:()=>!window.R134_OUTFIT_OK||R134_OUTFIT_OK(),jiaoling:()=>SQD('r943_theft'),tianjian:()=>((S.flags||{}).c9||0)>=7,
  d25:()=>TW(6),d18:()=>TW(2),d20:()=>TW(3),d21:()=>SQD('r943_ghost'),d22:()=>SQD('r943_canying'),d23:()=>TW(4),d24:()=>TW(5),d26:()=>SQD('r943_peng')};
-const locked=o=>{if(o.id==='guxing')return !OUTFIT_GET.guxing();if(window.GX_RELEASE)return false;const f=OUTFIT_GET[o.id];return !!f&&!f()};
+const locked=o=>{if(!window.GX_RELEASE)return false;/* 12-25 作者：测试版要随便穿着看，全部不上锁 */if(o.id==='guxing')return !OUTFIT_GET.guxing();if(window.GX_RELEASE)return false;const f=OUTFIT_GET[o.id];return !!f&&!f()};
 load('wf_jade','r951/wardrobe_jade.webp');load('wf_d25','r951/wardrobe_d25.webp');
 const OUTFIT_SRC={baipao:'开局赠送',heiyao:'开局赠送',jiaoling:'外门支线「夜半算盘声」',guxing:'取得九曜神器「流云仙衣」',tianjian:'第九章「万宝谷」完成',
  d25:'万妖塔第六层首领首杀',d18:'万妖塔第二层首领首杀',d20:'万妖塔第三层「沉渊龙宫」首领首杀',d21:'外门支线「西院夜半哭声」',d22:'隐藏支线「演武场的残影」',
@@ -477,7 +477,7 @@ function wardrobe(){
  const FX=179,FY=148,fr=art[sel==='d25'?'wf_d25':'wf_jade'],im=art[so.id];
  if(fr?.naturalWidth)image(fr,FX,FY,420,500);
  if(im?.naturalWidth){const s=Math.min(263/im.width,392/im.height),w=im.width*s,h=im.height*s;image(im,FX+74+(263-w)/2,FY+71+392-h,w,h)}
- if(so.desc)walkPrev(YEGX_BP.pic(so.v),FX+300,FY+468);
+ walkPrev(so.src?YEGX_BP.pic(so.v):window.WALK5&&WALK5.pic(so.id),FX+300,FY+468);
  center(so.name,389,140,28,gold,300,brush);
  text('换装',624,148,32,gold,'left',130,brush);
  text('点衣服可预览，按「换上」才穿；只改外观',1190,148,16,soft,'right',420);
@@ -490,7 +490,7 @@ function wardrobe(){
   if(!on&&!lk)hits.push({...rect(x+w-78,y+9,66,36),fn:()=>{if(o.src){if(O.get()!==o.id)O.setQuiet(o.id),S.hero.outfit=o.id;YEGX_BP.set(o.v);try{toast('已换装：'+o.name,1300)}catch(e){}}else O.set(o.id);wsel=wKey(o)}});
   hits.push({x,y,w,h,fn:()=>{wsel=wKey(o)}});
  });
- if(!so.desc)text('获取来源：'+(OUTFIT_SRC[so.id]||'待定').replace('获取来源待定','待定')+(locked(so)?'（未解锁）':''),627,628,17,gold,'left',330);
+ if(!so.src)text('获取来源：'+(OUTFIT_SRC[so.id]||'待定').replace('获取来源待定','待定')+(locked(so)?'（未解锁）':''),627,628,17,gold,'left',330);
  else so.desc.forEach((t,i)=>text(t,627,617+i*23,17,gold,'left',560));
  // 作者 12-22：「行走动作」一行取消，一律八向行走
  try{if(window.WALK8&&!WALK8.on)WALK8.set(true)}catch(e){}
