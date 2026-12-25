@@ -417,7 +417,7 @@
   "tj_yunjie/ground.webp": "05534e21c2ab",
   "tj_scripture/ground.webp": "c1d58a829c27",
   "tj_forbidden/ground.webp": "4a23cf734fbf",
-  "tj_xiashan/ground.webp": "8375018b6958",
+  "tj_xiashan/ground.webp": "3a0261032147",
   "qingzhu_upper_pavilion/ground.webp": "8110149409b5",
   "qingzhu_court/ground.webp": "4cf94d260ac4",
   "qingzhu_kitchen/ground.webp": "a507f9033284",
@@ -576,7 +576,7 @@
   "tj_front/reflection.png": "404e9814dea2",
   "wbg_gate/floor28.webp": "83ce38a6d407",
   "wbg_gate/glow28.webp": "35ce56172aed",
-  "wbg_gate/objects28.webp": "f0b0304a969c",
+  "wbg_gate/objects28.webp": "134c93246df2",
   "wbg_gate/shade28.webp": "feed75806a79",
   "wbg_vault/floor28.webp": "281781cf3fa6",
   "wbg_vault/glow28.webp": "969e5f9ef087",
@@ -620,7 +620,7 @@
   "tj_yunjie/shade35.webp": "e3d786509aec",
   "wbg_gate/glow35.webp": "46b81c48d93e",
   "wbg_gate/shade35.webp": "8b357e9d733a",
-  "wbg_gate/sward35.webp": "1fe70b4c6636"
+  "wbg_gate/sward35.webp": "995c23b2cd6a"
 };
   // 首次进图可能早于地面解码完成。两处共用定位逻辑，存档仍按原坐标读写。
   function placeFrontChest() {

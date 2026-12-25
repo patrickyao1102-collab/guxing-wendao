@@ -6,12 +6,39 @@
   const D = window.DX14_DATA, LOC = !!(window.FORCE_LOCAL || /^(localhost|127\.0\.0\.1|appassets\.local)$|\.github\.io$/.test(location.hostname) || location.protocol === 'file:');
   const BLOB = window.DX14_BLOB || {};
   const src = f => LOC || !BLOB[f] ? 'r89/' + f + '.webp' : '/_blob/' + BLOB[f];
-  const IM = {};
-  function img(f) { if (IM[f] !== undefined) return IM[f] || null; IM[f] = false; const im = new Image(); im.onload = () => { const ok = () => { IM[f] = im; if (window.createImageBitmap && !window.DX14_NOBMP) createImageBitmap(im).then(bm => { IM[f] = bm; }, () => {}); }; im.decode ? im.decode().then(ok, ok) : ok(); }; im.src = src(f); return null; }
   const num = id => id.split('_')[0];
+  // ---------- 取图、放图（R1322，12-25）----------
+  // 以前一开战就把 46 张全解成位图，238 兆，打完也不放。现在：有林雪的战斗开场只把文件取来，压缩着放（一共 11 兆，留着下一场不用再取）；
+  // 真放这一招时照时间轴先解头一秒要用的，边放边解后面一秒的，放过的马上关掉，放完全关。img() 给出去的还是位图，画的那边不用知道。
+  const IM = {}, FILE = {}, JOB = {}, WIN = {}, AHEAD = 1.05, KEEP = .3, END = 8.15;
+  for (const c of D.T.clips) for (const k of ['_body', '_glow']) { const f = 'dx14_' + num(c.asset) + k, w = WIN[f] || (WIN[f] = [99, 0]); w[0] = Math.min(w[0], c.start); w[1] = Math.max(w[1], c.end); }   // 每张图从第几秒用到第几秒
+  for (const f of ['dx14_particles_body', 'dx14_particles_glow', 'dx14_frost_material', 'dx14_ice_B']) WIN[f] = [0, END];   // 雪粒、身上的冰霜从头用到尾
+  const ORDER = Object.keys(WIN).sort((a, b) => WIN[a][0] - WIN[b][0]);
+  // 只取文件，不解码。取不到（离线直接开文件之类）就记成没有，用到时再按网址当图片取
+  const file = f => FILE[f] || (FILE[f] = fetch(src(f)).then(r => r.ok ? r.blob() : null).catch(() => null).then(b => { if (!b) setTimeout(() => { delete FILE[f]; }, 0); return b; }));
+  function preload() { let i = 0; const next = () => { const f = ORDER[i++]; if (f) file(f).then(next); }; for (let k = 0; k < 4; k++) next(); }   // 一次最多取 4 个，别跟这一场要用的图抢
+  const APPLE = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent);   // 苹果的浏览器直接从文件解会卡住画面，先走图片的后台解码
+  async function decode(f) {
+    const b = await file(f), bmp = window.createImageBitmap && !window.DX14_NOBMP;
+    if (b && bmp && !APPLE) try { return await createImageBitmap(b); } catch (e) {}
+    const im = new Image(), u = b ? URL.createObjectURL(b) : src(f); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = u; }); try { await im.decode(); } catch (e) {}
+    if (!bmp) return im; try { const m = await createImageBitmap(im); im.onload = im.onerror = null; im.removeAttribute('src'); return m; } catch (e) { return im; } finally { if (b) URL.revokeObjectURL(u); }
+  }
+  // 一张解完再解下一张，先用的排前面：几张一起解会跟画面抢，卡一下
+  let LINE = Promise.resolve();
+  function open(f) { const J = JOB[f] || (JOB[f] = { on: false, k: 0, bad: 0 }); if (J.on) return J.p; if (J.bad > 3) return Promise.resolve(); J.on = true; const k = ++J.k, live = () => J.on && J.k === k;
+    return J.p = LINE = LINE.then(() => live() ? decode(f) : null).then(m => { if (!m) return; if (!live()) { if (m.close) m.close(); return; } IM[f] = m; if (!m.close) warm1(m); }).catch(() => { if (J.k === k) { J.on = false; J.bad++; } }); }
+  function shut(f) { const J = JOB[f], m = IM[f]; if (J) J.on = false; delete IM[f]; if (m) { if (m.close) m.close(); else m.removeAttribute('src'); } }
+  function img(f) { const m = IM[f]; if (m) return m; if (FEED && WIN[f]) open(f); return null; }
+  // 放的时候每 60 毫秒看一眼：快要用的解开，用完的关掉
+  let FEED = 0;
+  const look = t => { for (const f of ORDER) { const [a, b] = WIN[f]; if (t > b + KEEP) { if (JOB[f] && JOB[f].on) shut(f); } else if (t > a - AHEAD) open(f); } };
+  function feed(t0) { clearInterval(FEED); const id = FEED = setInterval(() => { const t = (performance.now() - t0) / 1000; if (t < END) look(t); else if (FEED === id) closeAll(); }, 60); look((performance.now() - t0) / 1000); }
+  function closeAll() { clearInterval(FEED); FEED = 0; for (const f of ORDER) if (JOB[f] && JOB[f].on) shut(f); }
+  // 出招那一刻就开始解头一秒的（立绘闪过那会儿正好解完）；没解完最多等一秒半
+  function first() { for (const f in JOB) JOB[f].bad = 0; clearInterval(FEED); FEED = 0; const L = ORDER.filter(f => WIN[f][0] < AHEAD).map(open); return Promise.race([Promise.all(L), new Promise(r => setTimeout(r, 1500))]); }
   const pair = id => ({ body: img('dx14_' + num(id) + '_body'), glow: img('dx14_' + num(id) + '_glow') });
   const PB = () => img('dx14_particles_body'), PG = () => img('dx14_particles_glow');
-  function preload() { for (const c of D.T.clips) pair(c.asset); PB(); PG(); img('dx14_frost_material'); img('dx14_ice_B'); }
   window.DX14_PRELOAD = preload;
 
   // ---------- runtime_reference.js（原样移植）----------
@@ -194,13 +221,11 @@
   function grayBg() { const k = battle && battle.cfg && battle.cfg.bg, im = k && IMG[k]; if (!im) return null; if (GRAY[k]) return GRAY[k];
     const c = document.createElement('canvas'), s = Math.min(1, 1280 / im.width); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); const x = c.getContext('2d'); x.filter = 'grayscale(1)'; x.drawImage(im, 0, 0, c.width, c.height); return GRAY[k] = c; }
   // 预热：图集解码后先在小画布上画一次，避免第一次出现时卡一下
-  function warm() { const c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d'); for (const k in IM) if (IM[k]) x.drawImage(IM[k], 0, 0, 8, 8); }
-  window.DX14_WARM = warm;
+  let WC = null; function warm1(m) { try { if (!WC) { WC = document.createElement('canvas'); WC.width = WC.height = 8; } WC.getContext('2d').drawImage(m, 0, 0, 8, 8); } catch (e) {} }   // 位图已经是解好的；只有退回用图片的时候才要先热一下
   let LOW = null; const lowCanvas = () => { if (!LOW) { LOW = document.createElement('canvas'); LOW.width = 640; LOW.height = 360; } return LOW; };
   // ---------- 播放 ----------
   function run(P, enemies) {
-    preload();
-    const T = bind(P, enemies), F = T.codeFx, t0 = performance.now(), b0 = battle;
+    const T = bind(P, enemies), F = T.codeFx, t0 = performance.now(), b0 = battle; feed(t0);
     const now = () => impactClock((performance.now() - t0) / 1000);
     const alive = () => battle === b0 && (performance.now() - t0) / 1000 < 8.05;
     const life = 60;   // 实际结束由 alive() 按播放时钟判断（卡顿时不会提前消失）
@@ -256,9 +281,9 @@
   ultDaxue = async function (P) {
     if (!window.DAXUE14_ON) return prevUlt && prevUlt(P);
     const ts = aliveEnemies(); if (!ts.length) return;
-    P.pose = 'cast'; try { await portraitPop(P); } catch (e) {}
+    const got = first(); P.pose = 'cast'; try { await portraitPop(P); } catch (e) {} await got;
     const S2 = (n, v) => { try { playSnd(n, v); } catch (e) {} };
-    try { warm(); grayBg(); } catch (e) {}
+    try { grayBg(); } catch (e) {}
     const fx = run(P, ts);
     S2('sfx_dx_bed', .75); await fx.until(.12); S2('sfx_dx_prelude', .9);
     await fx.until(.5); S2('sfx_dx_cloud', .8);
@@ -273,6 +298,8 @@
     await fx.until(6.9); S2('sfx_dx_tinkle', .8);
     await fx.until(7.2); P.pose = null; await fx.until(8.0);
   };
-  // 有林雪的战斗提前预载
-  if (typeof startBattle === 'function') startBattle = (orig => function (cfg) { const r = orig.apply(this, arguments); try { if ((battle && battle.heroes || []).some(u => u.ally === 'linxue')) { setTimeout(preload, 500); setTimeout(() => { try { warm(); grayBg(); } catch (e) {} }, 4000); } } catch (e) {} return r; })(startBattle);
+  // 打完：位图全关，压着的灰背景、冰霜剪影也不留
+  if (window.R846Memory && R846Memory.onBattleEnd) R846Memory.onBattleEnd(() => { closeAll(); for (const L of [GRAY, FROST]) for (const k in L) { L[k].width = L[k].height = 0; delete L[k]; } if (LOW) { LOW.width = LOW.height = 0; LOW = null; } });
+  // 有林雪的战斗提前取文件
+  if (typeof startBattle === 'function') startBattle = (orig => function (cfg) { const r = orig.apply(this, arguments); try { if ((battle && battle.heroes || []).some(u => u.ally === 'linxue')) { setTimeout(preload, 500); setTimeout(() => { try { grayBg(); } catch (e) {} }, 4000); } } catch (e) {} return r; })(startBattle);
 })();
