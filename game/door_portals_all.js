@@ -69,9 +69,24 @@
     ctx.restore();
   }
   // 光柱 + 光粒 + 地名（画在树木屋檐之上，被遮住也看得见）
+  // 星光版（作者 12-28：花纹不动，光柱换成淡淡的星光＋往上飘的星点，先在测试版）
+  const STAR = !window.GX_RELEASE; let beam = null, twk = null;
+  const mkStar = () => { const mk2 = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+    const [bc, q] = mk2(360, 420); let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;   // 一道道细光，边上软、越往上越淡
+    q.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 26; i++) { const u = rnd() * 2 - 1, cx = 180 + u * 140, w = 8 + rnd() * 30, h = 230 + rnd() * 190 * (1 - u * u * .6), a = (.05 + rnd() * .10) * (1 - u * u * .55), y0 = 420 - (1 - Math.sqrt(1 - u * u)) * 30; q.save(); q.translate(cx, y0 - 14); q.scale(w, h); const g = q.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(215,238,255,${a * 1.7})`); g.addColorStop(.45, `rgba(205,232,255,${a * .7})`); g.addColorStop(1, 'rgba(190,225,255,0)'); q.fillStyle = g; q.fillRect(-1, -1, 2, 2); q.restore(); }
+    q.globalCompositeOperation = 'destination-in'; const v = q.createLinearGradient(0, 0, 0, 420); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(.35, 'rgba(0,0,0,.22)'); v.addColorStop(.85, 'rgba(0,0,0,1)'); v.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = v; q.fillRect(0, 0, 360, 420); beam = bc;
+    const [sc, t] = mk2(48, 48); t.globalCompositeOperation = 'lighter'; const g0 = t.createRadialGradient(24, 24, 0, 24, 24, 11); g0.addColorStop(0, 'rgba(255,255,255,1)'); g0.addColorStop(.22, 'rgba(220,240,255,.55)'); g0.addColorStop(1, 'rgba(150,205,255,0)'); t.fillStyle = g0; t.fillRect(0, 0, 48, 48);
+    for (const [w, h] of [[20, 1.1], [1.1, 20]]) { t.save(); t.translate(24, 24); t.scale(w, h); const g = t.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(190,225,255,0)'); t.fillStyle = g; t.beginPath(); t.arc(0, 0, 1, 0, 7); t.fill(); t.restore(); } twk = sc; };
+  const SP = Array.from({ length: 58 }, (_, i) => { const f = n => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); }; return { a: f(1) * 6.283, r: Math.sqrt(f(2)), v: .10 + f(3) * .13, p: f(4), z: .16 + f(5) * f(5) * f(5) * .46, k: 1.5 + f(6) * 3, h: .55 + f(7) * .45 }; });
+  function starlight(x, y, now, s) { if (!beam) mkStar(); const R = R0 * s; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = .62 + .10 * Math.sin(now * 1.1 + x); ctx.drawImage(beam, x - R * 1.18, y - R * 2.55, R * 2.36, R * 2.75);
+    for (const q of SP) { const u = (now * q.v + q.p) % 1, tw = .45 + .55 * Math.abs(Math.sin(now * q.k + q.a * 5)), al = Math.min(1, u * 7) * Math.pow(1 - u, 1.15) * tw; if (al < .03) continue; const z = 48 * q.z * (.62 + .38 * s), px = x + Math.cos(q.a + now * .10) * q.r * R * .92 + Math.sin(now * .8 + q.a * 3) * 4, py = y + Math.sin(q.a + now * .10) * q.r * R * .38 - u * R * 2.5 * q.h; ctx.globalAlpha = al; ctx.drawImage(twk, px - z / 2, py - z / 2, z, z); }
+    ctx.restore(); }
   function pillar(x, y, now, s, text, near) {
-    if (typeof lightPillar === 'function') lightPillar(x, y, R0 * 1.1 * s, R0 * 2.4 * s, COL, now, .38);
-    if (typeof risingMotes === 'function') risingMotes(x, y, 72 * s, 150 * s, 14, COL, now, 1);
+    if (STAR) starlight(x, y, now, s);
+    else if (typeof lightPillar === 'function') lightPillar(x, y, R0 * 1.1 * s, R0 * 2.4 * s, COL, now, .38);
+    if (!STAR && typeof risingMotes === 'function') risingMotes(x, y, 72 * s, 150 * s, 14, COL, now, 1);
     if (text) { ctx.save(); ctx.globalAlpha = near ? 1 : .88; ctx.font = `600 20px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       textOutline(text, x, y - 60 * s - 6 + Math.sin(now * 3) * 3, '#e6fbff', '#06283a', 4); ctx.restore(); }
   }
