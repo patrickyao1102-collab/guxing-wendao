@@ -164,4 +164,7 @@
     if (k === '__home') { pan.hidden = true; go('__home'); return; }
     if (k === '__back' && !a.disabled) { pan.hidden = true; go('__back'); return; }
   });
+  // 对话框开着的时候把左下角的测试按钮收起来，免得压住字
+  const hs = document.createElement('style'); hs.textContent = 'body.gxTalk #tjBtn,body.gxTalk #r640b,body.gxTalk #todBtn,body.gxTalk #dbgBtn{display:none!important}'; document.head.appendChild(hs);
+  setInterval(() => { try { document.body.classList.toggle('gxTalk', typeof dialog !== 'undefined' && !!dialog); } catch (e) {} }, 200);
 })();

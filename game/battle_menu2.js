@@ -26,7 +26,8 @@
     if (it.k === 'skill' && !P.ally && b.cfg.allowUlt) return { on: true, note: '太阳 · 星旋借力', glow: true };
     // 12-10 修：任一能在战斗里用的丹药有数量就能点（回春丹 / 大还丹；有人倒下时回魂续命丹也算），不只看回春丹
     if (it.k === 'item') { const c = id => { try { return itemCount(id) || 0; } catch (e) { return 0; } }, n = (S.hero.potions ?? 3) + c('p_big'), hh = c('p_huihun'), down = (b.heroes || []).some(u => !u.alive);
-      return { on: n > 0 || (hh > 0 && down), note: '丹药 ×' + (n + hh) }; }
+      const lo = P.hp < P.maxhp * .3 && c('p_shengling') > 0, lm = P.maxmp && P.mp < P.maxmp * .3 && P.hp >= P.maxhp * .4 && c('p_huihun_ling') > 0;
+      return { on: n > 0 || (hh > 0 && down) || lo || !!lm, note: '丹药 ×' + (n + hh + c('p_shengling') + c('p_huihun_ling')) }; }
     if (it.k === 'flee') { const ok = fleeOK(b); return { on: ok, note: ok ? '野外可逃' : '此战不可逃' }; }
     if (it.k === 'skill') return { on: true, note: P.ally==='luochen'&&window.R762 ? R762.label(P) : '灵力 ' + Math.floor(P.mp || 0) };
     if (it.k === 'def') return { on: true, note: P.ally==='luochen'?'减伤':'减伤·回灵' };

@@ -114,7 +114,7 @@
     const row = (hgt, fn) => { if (cy + hgt > top - 4 && cy < bot + 4) fn(cy); cy += hgt; };
     if (d.tower) row(86, yy => { ctx.fillStyle = 'rgba(179,52,42,.07)'; rr(cx0, yy + 6, cx1 - cx0, 72, 10); ctx.fill();
       seal(cx0 + 14, yy + 22, 56, 40, '副本', 'bold 19px ' + FT.bold);
-      txt('万妖塔', cx0 + 88, yy + 34, '32px ' + FT.brush, '#8a2b20'); txt('第一层「彼岸花海」已开 · 越往上越凶，掉的料越好', cx0 + 88, yy + 62, '16px ' + FT.kai, '#7a5a3c');
+      txt('万妖塔', cx0 + 88, yy + 34, '32px ' + FT.brush, '#8a2b20'); txt('层层妖境，各有守将 · 越往上越凶，掉的料越好', cx0 + 88, yy + 62, '16px ' + FT.kai, '#7a5a3c');
       txt('天剑宗演武广场 · 悬剑旁找守剑长老', cx1 - 14, yy + 42, 'bold 17px ' + FT.bold, '#5a3a22', 'right'); });
     if (d.qs.length) {
       row(40, yy => { txt('委  托', cx0, yy + 22, '24px ' + FT.head, '#5a3a22'); ctx.fillStyle = 'rgba(90,58,34,.35)'; ctx.fillRect(cx0 + 74, yy + 22, cx1 - cx0 - 74, 1);

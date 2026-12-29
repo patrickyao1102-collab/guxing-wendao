@@ -43,6 +43,8 @@
   var check = function () { if (newer || document.hidden) return;
     fetch('build.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (!j || !j.b || (j.b === B.b && j.t === B.t) || newer) return; newer = true;
       var s = fmt(j.t); tip('new', '有新版本' + (s ? '（' + s + '）' : '') + ' · 点这里更新（会回到标题画面）', { go: home }); }).catch(function () {}); };
+  // 打架的时候先收着，免得盖住首领的名字和血条，也免得误点回标题；打完再出来
+  setInterval(function () { var el = items['new'], f = false; try { f = typeof battle !== 'undefined' && !!battle; } catch (e) {} if (el) el.style.display = f ? 'none' : ''; }, 300);
   setTimeout(check, 20000); setInterval(check, 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
 

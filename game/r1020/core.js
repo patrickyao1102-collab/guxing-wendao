@@ -609,6 +609,26 @@
       a.y = b[1];
     }
   }
+  // 队伍不止三个人：第四、第五个人站到队伍后面不挡人、不进墙的空位（原来固定往右挤，正好站到对面说话的人身前）
+  function seats(spots, n, face) {
+    const L = spots.slice(), [x0, y0] = spots[0], f = spots[0][2] || face, dir = f === "right" ? -1 : f === "left" ? 1 : 0, T = world.map && world.map.T, ok = (x, y) => !T || walkable(T, ...cellOf(x, y));
+    const cx = spots.reduce((v, q) => v + q[0], 0) / spots.length, cy = spots.reduce((v, q) => v + q[1], 0) / spots.length;
+    while (L.length < n) {
+      let b = null, bs = 1e9;
+      for (let dy = dir ? -90 : 0; dy <= 40; dy += 10) for (let k = dir ? 80 : 0; k <= 420; k += 10) for (const g of dir ? [dir] : [-1, 1]) {
+        const x = x0 + g * k, y = y0 + dy;
+        if (!ok(x, y)) continue;
+        let c = 0.5 * Math.hypot(x - cx, y - cy);
+        for (const q of L) c += 600 * Math.max(0, 1 - Math.abs(x - q[0]) / 88) * Math.max(0, 1 - Math.abs(y - q[1]) / 170);
+        if (c < bs) {
+          bs = c;
+          b = [x, y, f];
+        }
+      }
+      L.push(b || [x0 + (dir || 1) * 95 * L.length, y0 + (L.length % 2 ? -45 : 15), f]);
+    }
+    return L;
+  }
   async function team(spots, face = "up", o = {}) {
     holdTeam();
     const p = world.player, A = [p, ...(world.followers || []).filter((f) => !f.hidden)], turn = (a, f) => {
@@ -617,8 +637,9 @@
       if (f === "left") a.dir = -1;
       if (f === "right") a.dir = 1;
     };
+    if (A.length > spots.length) spots = seats(spots, A.length, face);
     await Promise.all(A.map(async (a, i) => {
-      const s = spots[i] || [spots[0][0] + 70 * i, spots[0][1] + 40], fc = s[2] || face;
+      const s = spots[i], fc = s[2] || face;
       if (o.fast) {
         a.x = s[0];
         a.y = s[1];
@@ -1286,5 +1307,5 @@
     if (window.R1020_SITE) Object.assign(SITE, window.R1020_SITE);
   } catch (e) {
   }
-  window.R1020 = { NB, ASIDE, paper, isAside, aside, hold, mate, trio, faceTo, tick, nudge, walk, tremble, hopUp, flicker, pan, held, strike, rest, unturn, holdTeam, navGoal, ZONES, goTo, NEW, WANT, block, ART, L, ST, sec, play, hushIn, im, need, drop, MAN, spr, lenOf, frameAt, segLen, segAt, actor, anim, once, leave, fade, spot, sync, busy, actorOf, near, lockAll, cam, camJump, camOff, over, team, faceAll, scene, fx, screen, FX, LOW, HIGH, glow, quest, QS, links, hop, SITE, snd, wait, now, sm, partyHas, xfWon, F, pkey, inF2, dbg: () => ({ GO, DEEP, fx: FX.length }) };
+  window.R1020 = { seats, NB, ASIDE, paper, isAside, aside, hold, mate, trio, faceTo, tick, nudge, walk, tremble, hopUp, flicker, pan, held, strike, rest, unturn, holdTeam, navGoal, ZONES, goTo, NEW, WANT, block, ART, L, ST, sec, play, hushIn, im, need, drop, MAN, spr, lenOf, frameAt, segLen, segAt, actor, anim, once, leave, fade, spot, sync, busy, actorOf, near, lockAll, cam, camJump, camOff, over, team, faceAll, scene, fx, screen, FX, LOW, HIGH, glow, quest, QS, links, hop, SITE, snd, wait, now, sm, partyHas, xfWon, F, pkey, inF2, dbg: () => ({ GO, DEEP, fx: FX.length }) };
 })();
