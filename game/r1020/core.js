@@ -824,7 +824,8 @@
     Object.defineProperty(Q, "target", { enumerable: true, get: () => d.target(st()) || d.giver });
     Object.defineProperty(Q, "goal", { enumerable: true, get: () => {
       const g = d.goals[st()];
-      return (typeof g === "function" ? g() : g) || d.goals[1];
+      const v = g || d.goals[1];   // 12-30：没接、或者做完以后，第一步的目标是现算的，原来会把程序原文当成字显示出来
+      return typeof v === "function" ? v() : v;
     } });
     const sq = () => {
       const f = F();

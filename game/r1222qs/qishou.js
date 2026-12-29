@@ -29,7 +29,7 @@
   const A_ALPHA = [0, 0, 0, .035, .115, .26, .45, .66, .83, .94, .988, 1], C_ALPHA = [1, 1, 1, 1, 1, 1, .87, .63, .36, .13, 0];
   const outfitOk = () => { try {
     if (window.R1222QS && R1222QS.allOutfits) return true;
-    const o = window.YEGX_OUTFIT ? YEGX_OUTFIT.get() : 'baipao'; if (o !== 'baipao') return false;
+    const o = window.YEGX_OUTFIT ? YEGX_OUTFIT.get() : 'baipao'; if (o !== 'baipao' && o !== 'changfu') return false;
     const bp = window.YEGX_OUTFIT && (YEGX_OUTFIT.list || []).find(x => x.id === 'baipao'), want = bp && bp.img && bp.img.b_yegx, im = typeof IMG !== 'undefined' && IMG.b_yegx;
     return !want || !im || String(im.src || '').endsWith(want);
   } catch (e) { return true; } };

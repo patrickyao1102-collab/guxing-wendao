@@ -28,7 +28,7 @@
   tileSetMap = (orig => function (m) { if (m === MAP) { try { build(); load(); } catch (e) {} ST.mode = (cleared() && F().r555_seen) ? 'loop' : null; ST.t0 = now(); } return orig.apply(this, arguments); })(tileSetMap);
 
   // 打赢后那句「回不回荒原」在内苑不弹（阵就在眼前）
-  choose = (orig => function (title, opts) { try { if (title === '第一层 · 已镇' && world && world.mapName === MAP) return Promise.resolve(1); } catch (e) {} return orig.apply(this, arguments); })(choose);
+  choose = (orig => function (title, opts) { try { if (title === '第一层 · 已镇' && world && world.mapName === MAP) return Promise.resolve(Math.max(1, (opts || []).length - 1));   /* 12-29：有赏可领时多一项，第二项变成「回塔下荒原」→ 选最后一项＝留下（同 r599） */ } catch (e) {} return orig.apply(this, arguments); })(choose);
 
   const idle = () => S.scene === drawMap && !world.locked && !dialog && !choice && !sysPanel && !(typeof battle !== 'undefined' && battle) && !(typeof MAP_LOADING === 'function' && MAP_LOADING()) && !(window.LOADING_SHOWN && LOADING_SHOWN() > 0) && !(window.IG_OPEN && IG_OPEN());
   const onPad = () => { const p = world.player, dx = (p.x - C[0]) / 135, dy = (p.y - C[1]) / 52; return dx * dx + dy * dy < 1; };

@@ -38,6 +38,18 @@
     }, 100);
   }
 
+  // ---------- 万妖塔各层：读完档，等人能动了，走镇妖碑那条正路进那一层 ----------
+  function upTower(n) {
+    let k = 0;
+    const iv = setInterval(async () => {
+      try {
+        if (++k > 300) { clearInterval(iv); return T('没进得去塔，去塔下荒原点镇妖碑试试', 2600); }
+        if (!S.started || !world.player || !world.map || world.locked || S.fade > .05 || (typeof MAP_LOADING === 'function' && MAP_LOADING()) || !window.R472 || !window.R469) return;
+        clearInterval(iv); await R472.enterFloor(n);
+      } catch (e) { clearInterval(iv); console.warn('跳关进塔', e); }
+    }, 150);
+  }
+
   // ---------- 标题画面那一刻：跳关 / 接档（包在 r145 的 GX_RESUME 外面；标题会等它）----------
   // r768hs/r145_save.js 的 GX_RESUME（标题一开就调）在测试版会等整页脚本载完再调这里；原来的「意外重载接档」用 GX_RESUME(true) 照旧跑
   window.GX_RESUME_TJ = async function () {
@@ -50,7 +62,7 @@
       try { await fadeOut(250); } catch (e) {}
       if (!window.loadGame || !loadGame('auto')) { S.fade = 0; T('跳关失败：存档读不出来', 2600); return false; }
       const p = P.find(p => p.id === jump);
-      if (p) { spot(p.tp); setTimeout(() => T(('跳关：' + p.name).slice(0, 19), 2600), 900); }
+      if (p) { spot(p.tp); if (p.floor) upTower(p.floor); setTimeout(() => T(('跳关：' + p.name).slice(0, 19), 2600), 900); }
       else if (jump === '__back') setTimeout(() => T('已回到跳关前的进度', 2400), 900);
       return true;
     }

@@ -38,6 +38,7 @@
   if (!window.GX_RELEASE) for (const [n, name, desc] of [['18', '沙月', '金沙轻纱、长袖垂地'], ['20', '听潮', '素白长衫、浪纹衣摆'], ['21', '雨尽', '墨灰叠纱、烟雨层摆'], ['22', '夜阙', '玄黑劲装、暗纹束腰'], ['23', '金乌', '明黄羽袖、金乌纹饰'], ['24', '流云天章', '月白云纹、金线天章'], ['26', '天翎', '白羽双翼、霜蓝长袍']])
     OUTFITS.push({ id: 'd' + n, name, desc, img: { b_yegx: 'r952/b_yegx_d' + n + '.webp', b_yegx_atk: 'r952/b_yegx_d' + n + '_atk.webp', b_yegx_cast: 'r952/b_yegx_d' + n + '_cast.webp' }, portrait: 'r952/p_yegx_d' + n + '.webp?v=3' });
   if (window.GX_NO_OUTFIT || window.GX_RELEASE) OUTFITS.splice(0, OUTFITS.length, ...OUTFITS.filter(o => o.id === 'baipao' || (o.id === 'guxing' && !window.GX_NO_OUTFIT)));
+  { const c = OUTFITS.find(o => o.id === 'changfu'), b = OUTFITS.find(o => o.id === 'baipao'); if (c && b) c.img = b.img; }   // 12-29：打架一律穿蓝白战斗服，常服只换走路和立绘
   const ORIG = {}, LOADED = {};
   const load = (k, s) => new Promise(r => { if (LOADED[s]) return r(LOADED[s]); const im = new Image(); im.onload = () => { LOADED[s] = im; r(im); }; im.onerror = () => r(null); im.src = s; });
   const DEF = CF ? 'changfu' : 'baipao'; let cur = DEF; try { cur = localStorage.getItem('yegx_outfit') || DEF; } catch (e) {}

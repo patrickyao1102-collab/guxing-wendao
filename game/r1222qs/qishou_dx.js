@@ -26,7 +26,7 @@
   const KEY2SK = { jueying: 'jueying', tanlang: 'zhuihun', duopo: 'duopo' };
   // 每套衣服施法图里指尖那颗星的位置（图高 500 的像素），指尖六芒星按它定位
   const STAR = { baipao: [74, 90], heiyao: [77, 91], jiaoling: [77, 91], guxing: [81, 91], guxing0: [81, 91], tianjian: [83, 91] }, STAR0 = [74, 90];
-  const outfit = () => { try { return window.YEGX_OUTFIT ? YEGX_OUTFIT.get() : 'baipao'; } catch (e) { return 'baipao'; } };
+  const outfit = () => { try { const o = window.YEGX_OUTFIT ? YEGX_OUTFIT.get() : 'baipao'; return o === 'changfu' ? 'baipao' : o; } catch (e) { return 'baipao'; } };
 
   // ---------- 图：开打就读，全部解码好才算好 ----------
   const mk = src => { const im = new Image(); im.__ok = 0; im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { im.__ok = 1; }); }; im.src = src; return im; };

@@ -14,6 +14,7 @@
       }
       return n < 3 ? "转开绞盘，升起铁闸（" + Math.min(n, 3) + "/3）" : "三道铁闸都升起来了，往北上城墙";
     }
+    if (S.flags && S.flags.r1806_xf2) return "再上城楼，见玄锋";   // 12-30：旧档——旧版打过玄锋、没看过新战后戏的
     return LABEL[m] || "回北关城内，往城楼去";
   }
   function sync() {
