@@ -31,10 +31,10 @@ def sha16(data):
 
 EXT = json.load(open(os.path.join(HERE, 'play', 'ext.json'), encoding='utf8'))
 AUDIO = {'mp3', 'm4a', 'ogg', 'wav', 'mp4', 'webm'}; IMAGE = {'webp', 'png', 'jpg', 'jpeg', 'gif'}
-def kind(rel):   # 只进测试版的文件归哪一类：a 配乐配音视频 / g 大图（地图、背景、插画）/ i 小图 / t 其余（脚本、数据，留在主站点）
+def kind(rel):   # 只进测试版的文件归哪一类：a 配乐配音视频 / g 大图（地图、背景、插画、.bin 胶片）/ i 小图 / t 其余（脚本、数据，留在主站点）
     e = rel.rsplit('.', 1)[-1].lower()
     if e in AUDIO: return 'a'
-    if e in IMAGE: return 'g' if os.path.getsize(os.path.join(SRC, rel)) >= EXT['big_image_kb'] * 1024 else 'i'
+    if e in IMAGE or e == 'bin': return 'g' if os.path.getsize(os.path.join(SRC, rel)) >= EXT['big_image_kb'] * 1024 else 'i'
     return 't'
 
 def ext_only(code):   # 素材仓库那边：只把这一类加扰写出来

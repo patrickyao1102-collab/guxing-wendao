@@ -148,7 +148,7 @@
     const npcs = [], spot = (name, x, y, talk, h = 120, extra) => { const [c, r] = P(x, y); npcs.push(Object.assign({ key: 'none', c, r, name, hidden: true, h, wander: false, r469: 1, talk }, extra || {})); };
     for (const L of C.L) { const [x, y] = ctr(...L); spot(cfg.mech, x, y + 20, () => onCell(n, z, L, true), 110); }
     for (const Pc of C.P) { const [x, y] = ctr(...Pc); spot('镇水明珠', x, y + 20, () => onCell(n, z, Pc, true), 80, { cond: () => !ST(n).pearl[z] }); }
-    for (const g of C.G) { const [x, y] = ctr(...g); spot(n === 2 ? '铁闸' : '首领门', x, y + 70, () => shut(n), 140, { cond: () => !gateOpen(n, z, g) }); }
+    for (const g of C.G) { const [x, y] = ctr(...g); spot(n === 2 ? '铁闸' : '首领门', x, y + 70, () => shut(n), 140, { cond: () => !gateOpen(n, z, g), r469gate: g }); }
     C.objs.filter(o => typeOf(o) === 'relic').forEach(o => spot('遗物', o.bx, o.by + 30, () => relic(n, z), 60));
     for (const i in props) { const o = props[i]; spot('宝箱', o[1] + o[3] / 2, o[5] + 30, () => loot2(z, +i), 70, { cond: () => !LOOT2()[z + i], r469loot: z + i }); }
     if (B) { const [x, y] = ctr(...B); spot(cfg.boss ? (TOWER.BOSS[cfg.boss] || {}).name || '首领' : '镇魔碑', x, y + 40, () => boss(n), 200); }
@@ -180,6 +180,7 @@
   // ---------- 门 ----------
   function gateOpen(n, z, g) { const st = ST(n); if (n === 2) { const o = M(n, z).objs.find(o2 => o2.requires && (eq(o2.cell, g) || (o2.cells || []).some(c2 => eq(c2, g)))); return o ? !!st.win[o.requires] : true; } return !!st.gate; }
   function applyGates() { try { const q = cur(); if (!q) return; const [n, z] = q, T = world.map.T, C = M(n, z);
+      if (C.gates) { for (const q of C.gates) { const v = ST(n).win[q.need] ? 0 : 1, [x, y, w, h] = q.rect; for (let r = Math.floor(y / CS); r * CS < y + h; r++) for (let c = Math.floor(x / CS); c * CS < x + w; c++) if (T.block[r] && (v || C.mask[r * C.mcols + c] === '0')) T.block[r][c] = v; } return; }   // R1020 新瓮城：闸只挡闸底那一条，不按整格挡（路上那座传送阵和第三道闸在同一格）
       for (const g of C.G) { const v = gateOpen(n, z, g) ? 0 : 1; for (let r = (g[1] - 1) * TS / CS; r < g[1] * TS / CS; r++) for (let c = (g[0] - 1) * TS / CS; c < g[0] * TS / CS; c++) if (T.block[r]) T.block[r][c] = v; } } catch (e) {} }
   // ---------- 进塔 / 换苑 ----------
   goMap = (orig => async function (name, c, r, face) { const m = /^wyt_f([2-6])$/.exec(name || ''); if (m && META[m[1]] && !(m[1] === '2' && OLD2)) { const n = +m[1], [x, y] = ctrAt(n, 'a', land(n, M(n, 'a').entry)); return orig.call(this, MAPN(n, 'a'), ...P(x, y - 20), 'up'); } return orig.apply(this, arguments); })(goMap);
@@ -188,7 +189,7 @@
     const res = orig.apply(this, arguments);
     if (q) { const [n, z] = q; applyGates(); const p = world.player; MUST.on = true; MUST.x = p ? p.x : 0; MUST.y = p ? p.y : 0; LAST.k = p ? z + cellOf2(p.x, p.y) : '';
       if (n === 2 && !(parse(prev) && parse(prev)[0] === 2) && window.R427 && R427.RUN) R427.RUN.f2 = {};   // 虎卫之诺、泉水这些「这一趟才算数」的，从外面进来时清掉
-      const nz = ZS[ZS.indexOf(z) + 1]; if (nz) setTimeout(() => { try { ld(n, nz, 'base'); } catch (e) {} }, 2500); }   // 下一苑的底图先在后台下着，传过去少等一会儿
+      const nz = ZS[ZS.indexOf(z) + 1]; if (nz) setTimeout(() => { try { const C2 = M(n, nz); if (C2.gs) GSC[K(n, nz, 'base')] = [C2.gs, C2.w, C2.h];   /* 缩小存的底图，先下的时候也要记比例，不然进去是歪的 */ ld(n, nz, 'base'); } catch (e) {} }, 2500); }   // 下一苑的底图先在后台下着，传过去少等一会儿
     return res; })(tileSetMap);
   // ---------- 画：物件、首领、镇魔碑 ----------
   function stateOf(n, z, o) { const st = ST(n), t = typeOf(o);
@@ -267,7 +268,7 @@
         ctx.globalAlpha = al * (.32 + .68 * r1) * (.35 + .65 * e); const s = sz * (.6 + .6 * r2); ctx.drawImage(FLAKE, x - s, y - s, s * 2, s * 2); } }
     ctx.restore(); }
   // 灯、明珠、没解开的机关：一点暖光，提示「这儿能点」
-  function drawGlows(n, z, now, cam, vw, vh) { const C = M(n, z), st = ST(n); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  function drawGlows(n, z, now, cam, vw, vh) { const C = M(n, z), st = ST(n); if (C.r1020) return; ctx.save(); ctx.globalCompositeOperation = 'lighter';
     const glow = (x, y, r0, col, a) => { if (x < cam.x - r0 || x > cam.x + vw + r0 || y < cam.y - r0 || y > cam.y + vh + r0) return; const g = ctx.createRadialGradient(x, y, 1, x, y, r0); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(x - r0, y - r0, r0 * 2, r0 * 2); };
     for (const o of C.objs) { const t = typeOf(o), f = .5 + .5 * Math.sin(now * 3 + o.bx * .01);
       if (t === 'plamp') glow(o.bx, o.by - 30, 70, '170,225,255', .22 + .1 * f);
@@ -297,7 +298,7 @@
       try { playSnd('sfx_buff', .7); } catch (e) {} const goMs = Math.min(1400, A.go.n * A.go.ms); await sleep(goMs * .55); pl.hidden = true; await sleep(goMs * .4);
       const st = ST(n); if (p.k === 'decoy') st.used[z + p.c.join('_')] = 1;
       const [tz, tc0] = p.to, tc = land(n, tc0); await fadeOut(200); FX.go = null;
-      const [tx, ty] = ctrAt(n, tz, tc);
+      const [tx, ty] = p.land || ctrAt(n, tz, tc);   // R1020 新图：落点写死在阵上
       if (tz !== z) { if (typeof goMap === 'function') await goMap(MAPN(n, tz), ...P(tx, ty), 'down'); else tileSetMap(MAPN(n, tz), ...P(tx, ty), 'down'); }   // 换苑走载入画面（插画 + 来历），作者 11-29
       settle(tx, ty); const p2 = world.player; p2.hidden = false; MUST.on = true; MUST.x = tx; MUST.y = ty; LAST.k = tz + tc;
       FX.arrive = { n, z: tz, x: tx, y: ty, t0: performance.now() + 150 }; await fadeIn(260);
@@ -321,9 +322,9 @@
   async function mech(n, z, cell, tapped) { const st = ST(n), cfg = CFG[n];
     if (n === 2) { const o = M(n, z).objs.find(o2 => eq(o2.cell, cell) && /^L\d$/.test(o2.id)); if (!o) return;
       if (st.win[o.id]) { if (tapped) await narrate(cfg.mech + '已经转开了。'); return; }
-      if (o.requires_event === 'guard' && window.R427 && !T7().hu) { await guard(); if (!T7().hu) return; }
+      if (o.requires_event === 'guard' && window.R427 && !T7().hu) { await guard(); if (!T7().hu) return; world.locked = true; /* 打虎卫十九那边收场时把锁放开了，绞盘还没转完，接着锁上 */ }
       st.win[o.id] = 1; X('mech_jiaopan', 0, () => playSnd('sfx_boom', .6)); S.shake = 8; const k = Object.keys(st.win).length;
-      await narrate(MZ.TXT[2].mechLines[Math.min(k, 3) - 1]); applyGates(); X('mech_zha', 0, () => playSnd('sfx_charge', .5)); toast('铁闸开了 ' + k + ' / 3', 1800); return; }
+      await narrate(MZ.TXT[2].mechLines[Math.min(k, 3) - 1]); { const zha = () => X('mech_zha', 0, () => playSnd('sfx_charge', .5)); if (window.R1020G) await R1020G.rise(o.id, zha); else zha(); }   /* R1020：镜头推过去看闸升起来 */ applyGates(); world.actors = world.actors.filter(a => !(a.npc && a.npc.r469gate && gateOpen(n, z, a.npc.r469gate)));   /* 闸开了，「铁闸」那个能点的点当场撤掉，不然点它还说闸落着 */ toast('铁闸开了 ' + k + ' / 3', 1800); return; }
     if (st.act[z]) { if (tapped) await narrate(cfg.mech + (n === 3 ? '已经归座了。' : n === 4 ? '已经封上了。' : n === 5 ? '已经挂回去了。' : '已经点亮了。')); return; }
     if (n === 3 && st.pearl[z] !== 1) { toast(cfg.noPearl, 2200); return; }
     if (n === 3) st.pearl[z] = 2;

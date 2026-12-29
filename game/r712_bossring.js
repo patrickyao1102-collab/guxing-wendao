@@ -57,6 +57,8 @@
   const EXTRA_BACK = [], EXTRA_FRONT = [];   // 别的脚本挂在首领身后 / 身前的东西（R716 霁月的蓝条段位）
   window.R712R = {
     SETS, setOf, EXTRA_BACK, EXTRA_FRONT, preload,
+    // 换了形态、这一套以后不画了：中途就放掉，不等打完（玄锋变身时 r1168bh/bh.js 来叫）
+    free(k) { for (const p in IM) if (p.startsWith(k + '/')) { R846Memory.drop(IM[p]); delete IM[p]; } for (const l in LAST) if (l.startsWith(k)) delete LAST[l]; },
     ready(k) { preload(k); const ls = ['halo', 'back', 'seal', 'front'].concat(k === 'miaozhu' ? [SHANSHEN.dir] : []); for (const l of ls) for (let i = 1; i <= N; i++) if (!img(k + '/' + l + '/' + pad(i) + '.webp')) return false; return true; },   // 录屏用：这一套 96 帧都解码好了没有
     // r377 画本体之前调：画 halo / back / seal，返回 true = 接管了（r377 不再画代码光圈）
     back(u, x, y, a0) { for (const f of EXTRA_BACK) { try { f(u, x, y); } catch (e) {} }

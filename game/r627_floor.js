@@ -93,8 +93,8 @@
       for (const [x, y, w, h, sy, f, wh, id] of g.ov) { const key = 'r627_' + n + g.k + '_' + f; lazy(key, dir + f + '.webp');
         objs.push({ id: 'r627_ov', uid: key + '_' + id, img: key, x, y, w, h, sy: sy < 0 ? y : sy, flat: sy < 0, flip: false, noBlock: true, noPre: true, r627w: wh, r627ns: ns }); }
       const npcs = [], spot = (nm, x, y, talk, h = 110, cond) => { const [c, r] = P(x, y + 20); npcs.push({ key: 'none', c, r, name: nm, hidden: true, h, wander: false, r469: 1, r627: 1, talk, cond }); };
-      for (const e of g.ev) if ((e.k === 'npc' || e.k === 'npcimg') && e.img) { const [c, r] = P(e.x, e.y + 20), nm = e.tgt; lazy('r627npc_' + nm, D.dir + 'npc/' + nm + '.webp');
-          npcs.push({ key: 'r627npc:' + nm, c, r, name: nm, hidden: false, h: 120, wander: false, r469: 1, r627: 1, talk: () => e.k === 'npcimg' ? near(name, e) : fire(name, e), cond: () => when(e.when, ns) }); }
+      for (const e of g.ev) if ((e.k === 'npc' || e.k === 'npcimg') && e.img) { const [c, r] = P(e.x, e.y + 20), nm = e.tgt, cn = ({ tinglan: '汀兰', luyan: '陆砚', lu: '陆衡', luheng: '陆衡', shen: '沈露白', shu: '捧露鼠', shenheng: '沈蘅' })[nm] || (/^[\x00-\x7f]*$/.test(nm || '') ? '' : nm); /* 头顶显示中文名；没有对照的英文代号不露出来 */ lazy('r627npc_' + nm, D.dir + 'npc/' + nm + '.webp');
+          npcs.push({ key: 'r627npc:' + nm, c, r, name: cn, hidden: false, h: 120, wander: false, r469: 1, r627: 1, talk: () => e.k === 'npcimg' ? near(name, e) : fire(name, e), cond: () => when(e.when, ns) }); }
       for (const e of g.ev) if (e.k !== 'fight' && e.k !== 'boss' && e.k !== 'npcimg' && !(e.k === 'npc' && e.img) && !dead(name, e)) spot(e.k === 'go' ? (e.label || '前往') : e.k === 'story' ? (e.id || '查看') : e.k === 'rope' ? '绳索' : e.k === 'npc' ? (e.tgt || '人') : e.k === 'chest' ? '宝箱' : '机关', e.x, e.y, () => fire(name, e), 110, () => when(e.when, ns));
       const rs = { x: g.rs[0], y: g.rs[1] };
       TMAPS[name] = { title: '万妖塔 · 第' + CN[n - 1] + '层 · ' + (FNAME[n] ? FNAME[n] + ' · ' : '') + g.name, name, indoor: false, leaves: false, chests: newChests(name, n), npcs, start: P(rs.x, rs.y),
@@ -124,7 +124,7 @@
   const toWaste = () => (window.R472 && R472.goWasteland ? R472.goWasteland() : goMap('wyt_base'));
   // ---------- 事件 ----------
   // R649：r622f / r628f / r629f 三层没有 dialog.json（台词都在下面的 SDLG 里），不去请求，免得每次开游戏三个 404
-  let DLG = {}; for (const [n, vn] of FL) if (!/^r62[289]f\/$/.test(window[vn].dir)) fetch(window[vn].dir + 'dialog.json' + V + '&tu1225=1').then(r => r.json()).then(j => { DLG[n] = Object.assign(DLG[n] || {}, j); }).catch(() => {});
+  let DLG = {}; for (const [n, vn] of FL) if (!/^r62[289]f\/$/.test(window[vn].dir)) fetch(window[vn].dir + 'dialog.json' + V + '&tu1225=2').then(r => r.json()).then(j => { DLG[n] = Object.assign(DLG[n] || {}, j); }).catch(() => {});
   const N = t => say('', t);
   async function line(n, id) { const d = (DLG[n] || {})[id] || (SDLG[n] || {})[id]; if (!d) return; const r = (d.role || '')[0], who = d.speaker || ({ 叶: '叶孤星', 陆: '陆不归', 云: '云霆', 林: '林雪' }[r]) || (d.role || '').split('，')[0] || ''; await say(who === '系统' ? '' : who, d.text); }
   // ---------- 首领：见面对白、通关奖励（照老三苑图 r469 的）、入档 ----------
@@ -198,7 +198,7 @@
     if (HAND.wyt2_7.test(e.id) && name === 'wyt2_7') return deep(e, ns);   // 蛟窟深潭：四锚
     if (s.n === 2 && s.g.k === '8' && (e.id === '入夜' || e.id === '点名')) return night(e, ns);
     if (name === 'wyt2_4' && e.id === '望街') { const F = FS(ns); world.locked = true; F.looking = true;   // 城墙之上「云隙望街」：Codex 画了一张从垛口望下去的街巷小景（物件认 looking），原来没人打开它
-      try { await N('（风把雪吹开一道缝。垛口底下，关城的街巷一条条露出来，有几户窗里还亮着灯。）'); } finally { F.looking = false; world.locked = false; } return; }   // 第七夜：值夜点名
+      try { const t = window.R1020_WALL ? '（风把雪吹开一道缝。垛口底下，关城的街巷一条条露出来，屋顶一层一层都是雪，一点灯火也没有。）' : '（风把雪吹开一道缝。垛口底下，关城的街巷一条条露出来，有几户窗里还亮着灯。）'; if (window.R1020G) await R1020G.look(t); else await N(t); } finally { F.looking = false; world.locked = false; } return; }   // 第七夜：值夜点名
     if (e.k === 'pick') { const L = PICKLINE[name] && PICKLINE[name][e.id];
       if (L) for (const id of L) await line(s.n, id); else if (e.text) for (const t of e.text.split('\n')) await N(t); else if (KNOWN[e.tgt]) toast('拾得 ' + KNOWN[e.tgt], 2000);
       setF(e.set, ns); return; }

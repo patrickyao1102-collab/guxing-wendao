@@ -37,11 +37,11 @@
   //   R712（12-11）：新图叫 wytN_段（二层后两段 / 蛟窟 / 三～六层），原来只认 wyt_fN → 在新图里打完首领，这句被当成「人不在这一层」直接替玩家选了「留下」，从来不弹。
   const HERE = n => new RegExp('^wyt_f' + n + '([abc])?$|^wyt' + n + '_').test((world && world.mapName) || '');
   if (typeof choose === 'function') choose = (orig => function (title, opts) {
-    try { const m = /^第([一二三四五六七八九])层 · 已镇$/.exec(String(title || '')); if (m) { const n = '一二三四五六七八九'.indexOf(m[1]) + 1; if (!HERE(n)) return Promise.resolve(1);
+    try { const m = /^第([一二三四五六七八九])层 · 已镇$/.exec(String(title || '')); if (m) { const n = '一二三四五六七八九'.indexOf(m[1]) + 1; const KEEP = Math.max(1, (opts || []).length - 1); if (!HERE(n)) return Promise.resolve(KEEP);
         // 打完首领到放故事之间有一小段空当，r472 会抢在故事前面问（二层实测：故事放了一句就被「回塔下荒原」打断）——等故事放完、画面静下来 2.5 秒再问
         const self = this, args = arguments; return (async () => { let idle = 0, t0 = performance.now(); while (performance.now() - t0 < 120000) { const busy = STORY_ON > 0 || dialog || (typeof battle !== 'undefined' && battle) || (typeof sysPanel !== 'undefined' && sysPanel) || (window.ITEMGET_ACTIVE && ITEMGET_ACTIVE());
             idle = busy ? 0 : idle + 200; if (idle >= 2500) break; await new Promise(r => setTimeout(r, 200)); }
-          if (!HERE(n)) return 1; return orig.apply(self, args); })(); } } catch (e) {}
+          if (!HERE(n)) return KEEP; return orig.apply(self, args); })(); } } catch (e) {}
     return orig.apply(this, arguments); })(choose);
   let STORY_ON = 0; try { const T = window.TOWER_STORY; if (T && typeof T.play === 'function') { const p0 = T.play; T.play = async function () { STORY_ON++; try { return await p0.apply(this, arguments); } finally { STORY_ON--; } }; } } catch (e) {}
 

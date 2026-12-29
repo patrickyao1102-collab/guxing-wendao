@@ -82,10 +82,16 @@
     if (r > 0) { if (b._wxKeAct !== an) { b._wxKeAct = an; st.ke = (st.ke || 0) + 1; b._keN = (b._keN || 0) + 1; } t._keHit = an; f.wx_last = [a, e, att.name, String(t.name || '').replace(/\s*Lv\s*\d+$/, ''), att.ally ? 0 : 1]; if (!f.wx_tip1) { f.wx_tip1 = 1; b._wxTip = { t0: performance.now(), s: WX[a].n + '克' + WX[e].n + ' —— 用克它的属性去打，伤害多五成' }; } }
     else if (!f.wx_tip2) { f.wx_tip2 = 1; b._wxTip = { t0: performance.now(), s: WX[a].n + '生' + WX[e].n + ' —— 这一下等于给它添了力气，伤害少三成' }; } }
 
+  // ---------- 玄锋：身上不画徽记（会压住腰和腿），三个阶段都画在左上角血条的右头；轮到我方时 ▲ / ▼ 在它下面 ----------
+  const atBar = u => !!(u && u._tw && u._tw.id === 'tw_baihu');
+  function barMark(u) { const b = battle, el = unitWx(u), q = window.R482_BAR_AT && R482_BAR_AT(); if (!el || !q || !on(b)) return; const x = q.x + 1040 * q.s + 1, y = q.y + 69 * q.s + 2; emblem(el, x, y, 14);
+    const a = b.active; if (a && a.side === 'hero' && (b.state === 'menu' || b.state === 'pick')) { const k = rel(unitWx(a), el); if (k) arrow(k > 0, x, y + 28 + Math.sin(performance.now() / 260) * (k > 0 ? -2 : 2), k > 0 && k < 1 ? 7 : 9); } }
+  let barHook = 0; const hookBar = () => { if (barHook || typeof window.R482_TWBAR !== 'function') return; barHook = 1; const f0 = window.R482_TWBAR, f = function (e) { const r = f0.apply(this, arguments); try { if (r && atBar(e)) barMark(e); } catch (er) {} return r; }; window.R482_TWBAR = Object.assign(f, f0); };
+
   // ---------- 名字旁边的徽记；轮到我方时，敌人徽记旁标出 ▲ / ▼ ----------
   drawUnit = (orig => function (u) { const r = orig.apply(this, arguments);
     try { const b = battle; if (u && u.alive && on(b) && !b._cineHide) { const el = unitWx(u); if (el) { const y0 = u.y + (u.oy || 0), x0 = u.x + (u.ox || 0);
-          if (u.side === 'enemy') { let ex, ey; if (u._noBar || u._plate || u._scale) { ex = x0 - Math.min(90, (u.h || 300) * .26); ey = y0 - Math.min(u.h || 300, 400) - 8; } else { ex = x0 - 55 - 21; ey = y0 - u.h - 26 + 3; }
+          if (u.side === 'enemy') { if (atBar(u)) return r; let ex, ey; if (u._noBar || u._plate || u._scale) { ex = x0 - Math.min(90, (u.h || 300) * .26); ey = y0 - Math.min(u.h || 300, 400) - 8; } else { ex = x0 - 55 - 21; ey = y0 - u.h - 26 + 3; }
             emblem(el, ex, ey, 16);
             const act = b.active; if (act && act.side === 'hero' && (b.state === 'menu' || b.state === 'pick')) { const k = rel(unitWx(act), el); if (k) { const bob = Math.sin(performance.now() / 260) * 2.5; arrow(k > 0, ex - 27, ey + (k > 0 ? -bob : bob), k > 0 && k < 1 ? 8 : 11); } } }
           else emblem(el, x0 - 55 - 19, y0 - u.h - 26 + 3, 14); } } } catch (e) {}
@@ -95,7 +101,7 @@
   if (typeof drawBattle === 'function') drawBattle = (orig => function () { const r = orig.apply(this, arguments);
     try { const b = battle; if (b && b._wxTip) { const dt = (performance.now() - b._wxTip.t0) / 1000; if (dt < 6.5) { const a = Math.min(1, dt * 3) * Math.min(1, (6.5 - dt) * 2), t = b._wxTip.s; ctx.save(); ctx.globalAlpha = a; ctx.font = `600 22px ${FONT}`; const w = ctx.measureText(t).width + 56, x = (W - w) / 2, y = 598;
           const g = ctx.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, 'rgba(12,8,4,0)'); g.addColorStop(.12, 'rgba(12,8,4,.78)'); g.addColorStop(.88, 'rgba(12,8,4,.78)'); g.addColorStop(1, 'rgba(12,8,4,0)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, 42); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe9b8'; ctx.fillText(t, W / 2, y + 22); ctx.restore(); } else b._wxTip = null; }
-      dial(b); picker(b); } catch (e) {}
+      hookBar(); dial(b); picker(b); } catch (e) {}
     return r; })(drawBattle);
 
   // ---------- 星痕剑：战斗里换星纹（每一手免费换一次）----------

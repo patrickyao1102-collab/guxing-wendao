@@ -2,19 +2,19 @@
 // 衣箱 (3490,700) 可选；衣架 (3700,700) 手动确认：覆雪军袍 → 拂雪（第二句时叶孤星胸前云纹浮起 24 帧）→ 翻衬（七村针脚特写）→ 记 coatRead；回访可「再看针脚」。
 // 不授技能、不领装备、不加开闸条件。标记 S.flags.coatBrushed / coatRead（旧档缺省 false）。
 (function () {
-  const MAP = 'wyt_f2c', RACK = [3700, 700], CHEST = [3490, 700], V = '?v=1', IMR = {};
+  const MAP = 'wyt_f2c', RACK = [3690, 704], CHEST = [3450, 740], V = '?v=1', IMR = {};
   const img = p => { let im = IMR[p]; if (!im) { im = IMR[p] = document.createElement('img'); im.src = 'r621m/c/' + p + V; } return im.complete && im.naturalWidth ? im : null; };
   const F = () => (S.flags = S.flags || {});
   const coatEntry = () => { try { return R619_F2.courts.c.ov.find(o => o[5] === 596 && (o[1] === 3661 || o[1] === 3642)); } catch (e) { return null; } };
-  const setCoat = st => { const o = coatEntry(); if (!o) return; if (!o._n0) o._n0 = o[6];
+  const setCoat = st => { window.R1020C = st; const o = coatEntry(); if (!o) return; if (!o._n0) o._n0 = o[6];
     if (st === 'flip') { o[1] = 3642; o[3] = 151; o[6] = 'coat_flip'; } else { o[1] = 3661; o[3] = 112; o[6] = st === 'brush' ? 'coat_brush' : o._n0; } };
   const restore = () => setCoat(F().coatBrushed ? 'brush' : 'snow');
   let cloudT = 0, close = 0;
   const N = (t) => say('', t), Y = (t) => say('叶孤星', t);
-  async function chest() { await N('箱盖内侧钉着一张纸。上头写着「七村共制」，旁边描了七个小样。纸背透出一列守城人的尺码。'); await Y('这几件，都是留给城头的。'); }
+  async function chest() { await N('箱盖内侧钉着一张纸。上面写着「七村共制」，旁边描了七个小样。纸背透出一列守城人的尺码。'); await Y('这几件，都是留给城头的。'); }
   async function rack() {
     if (!F().coatBrushed) {
-      await N('库前挂着一排冬衣。最外头那件，袖口朝里折了一折，雪积在折缝里。');
+      await N('库前挂着一排冬衣。最外面那件，袖口朝里折了一折，雪积在折缝里。');
       setCoat('brush'); cloudT = performance.now() / 1000;
       const p2 = N('叶孤星掸去袖上的雪。指尖触到一截线结，自己襟上忽有一缕云纹浮了起来。'); await sleep(1050); await p2;   // 第二句至少显示到云纹第 24 帧
       F().coatBrushed = true;

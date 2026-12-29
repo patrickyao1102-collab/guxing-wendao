@@ -53,7 +53,7 @@
     bow: [['', '（风雪骤然一顿。肩头仿佛被人沉沉一按，随即一轻，恍若一位沙场老卒拍了拍你的肩膀，无声将守关的重担托付于你。）'], ['星旋', '……这帮老兵认下你了。去见他们的将军吧，脊梁挺直些，别丢了人族修士的脸面。']],
     bowDone: '（三炷香静静燃着。）',
     luMeet: [['', '（烽火台的残垣上，一个灰衣青年正死死抱着半截石柱，脚底下三具冰甲残兵举着长枪，一枪接一枪往上捅。）'], ['灰衣青年', '喂——底下那两位兄台！搭把手！这几个铁疙瘩追着我捅了三条街，再不救命，我就要成肉串了！'], ['叶孤星', '（拔剑出鞘）这层怎么还会有活人？先救下来再说！'], ['星旋', '……哪儿蹦出来的野猴子，滑溜得紧。']],
-    luAfter: [['陆不归', '（轻巧跃下石柱，拍掉衣摆上的雪）好俊的剑法！在下陆不归，一介散修，平生就爱往险处寻宝。这座塔，我比二位早来了两日。'], ['叶孤星', '塔里步步杀机，你竟能一个人闯到第二层？'], ['陆不归', '第一层那花精打盹的工夫，顺着墙根摸上来的嘛。（笑嘻嘻地从怀里摸出一大一小两块泛蓝光的铁块，手一快把大的塞了回去，小的抛过来）喏，谢礼。'], ['陆不归', '北关城墙砖缝里抠的，千年寒铁。救命之恩，咱们两清！']],
+    luAfter: [['陆不归', '（轻巧跃下石柱，拍掉衣摆上的雪）好俊的剑法！在下陆不归，一介散修，平生就爱往险处寻宝。这座塔，我比二位早来了两日。'], ['叶孤星', '塔里步步杀机，你竟能一个人闯到第二层？'], ['陆不归', '第一层那花精打盹的工夫，顺着墙根摸上来的嘛。（笑嘻嘻地从怀里摸出一大一小两块泛蓝光的铁块，手一快把大的塞了回去，小的抛过来）喏，谢礼。'], ['陆不归', '北关城墙砖缝里抠的，千年寒铁。救命之恩，我们两清！']],
     luAfter2: [['星旋', '小子，别被他糊弄了，他怀里还揣着块更大的。'], ['叶孤星', '（瞥了一眼他鼓起来的衣襟）陆兄，大的那块，是留着自己用的吧？'], ['云霆', '……你来找什么。'],   /* r599（12-04 主会话定）：删「陆不归（装作没听见，眼神四处乱飘）」——他听不见星旋；改由叶孤星把星旋的意思说出来 */ ['陆不归', '这个嘛——（眼珠一转，压低声音）听说塔顶镇着件奇物，能让人回到过去。'], ['', '（他嘴上笑嘻嘻说着，手指却下意识在腰间那只空剑鞘上摩挲了一下。）'], ['陆不归', '（摆摆手）逗二位玩的，谁信谁傻。青山不改，后会有期！'], ['', '（话音未落，人已一溜烟钻进了城墙阴影里。）'], ['星旋', '这滑头嘴里十句话九句掺水。……不过，他腰间那把空剑鞘，倒不像作假。']],
     luLose: [['陆不归', '哎哎哎——撑住啊兄台！……算了算了，这柱子挺结实的，我自己再抱会儿！']],
     huMeet: [['', '（绞盘前立着一道半透明的披甲身影，虎头盔下难辨面容，掌中长刀凝着一层厚厚的玄冰，死死挡在铁闸机关前。）'], ['叶孤星', '他身上没有妖气，是当年守关将士留下的英魂。'], ['虎卫十九', '止步。将军有令，闸门之前，寸步不让。']],
@@ -64,7 +64,7 @@
   try { const M = window.R427_META || {}; if (M.xinmo) M.xinmo.main.ox = [0, -24, -21, -23]; } catch (e) {}
   const EM = window.R427_META || {}, H = window.R370_H, AI = window.R370_AI, VSS = window.VS_SCALE = window.VS_SCALE || {};
   const ELITE = { xinmo: { name: '心魔', ep: '梦', lv: 16, spd: 18, hpK: .5, atkK: .85, st: [3400, 150, 46, 18], wx: 'jin', bg: 'bg_r427_dream', stand: 'tw_mengkui' },
-    huwei19: { name: '虎卫十九', ep: '北关', lv: 16, spd: 13, hpK: .55, atkK: .95, wx: 'shui', bg: 'bg_tw2', stand: 'tw_xuewei' } };
+    huwei19: { name: '虎卫十九', ep: '北关', lv: 16, spd: 13, hpK: .55, atkK: .95, st: [4300, 340, 30, 24], wx: 'shui', bg: 'bg_tw2', stand: 'tw_xuewei' } };
   for (const [id, E] of Object.entries(ELITE)) { const M = EM[id]; if (!M || typeof VSPRITE_ADD !== 'function') continue; const key = 'yw_r427_' + id;
     VSPRITE_ADD(key, '../r427/' + id, M.main, M.h, false, false); if (M.charge) VSPRITE_ADD(key + '_c', '../r427/' + id + '_charge', M.charge, M.h, false, false); if (M.break) VSPRITE_ADD(key + '_b', '../r427/' + id + '_break', M.break, M.h, false, false);
     try { let v = null; Object.defineProperty(IMG, key, { configurable: true, enumerable: true, set(x) { v = x; }, get() { return v || im(id + '_pic') || undefined; } }); } catch (e) {}
@@ -162,5 +162,5 @@
   updateMap = (orig => function (dt) { const r = orig.apply(this, arguments);
     try { const n = MZ.curN(), p = world.player; if (n === 2 && ON2() && p && !world.locked && !dialog && !choice && !T7().plaza) { const [x0, y0, x1, y1] = POS.plaza; if (p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1) { T7().plaza = 1; world.locked = true; L(TXT.plaza).finally(() => { world.locked = false; }); } } } catch (e) {} return r; })(updateMap);
   tileSetMap = (orig => function (m) { const prev = world && world.mapName; const r = orig.apply(this, arguments); try { const mm = /^wyt_f(\d)$/.exec(m || ''); if (mm && prev !== m) RUN['f' + mm[1]] = {}; } catch (e) {} return r; })(tileSetMap);
-  window.R427 = { TXT, POS, RUN, T7, fightElite, wen, pond, altar, lu, hu, ON1, ON2, add, fragN };
+  window.R427 = { give, TXT, POS, RUN, T7, fightElite, wen, pond, altar, lu, hu, ON1, ON2, add, fragN };
 })();

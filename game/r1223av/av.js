@@ -38,7 +38,7 @@
     const T = e._tw;
     if (T && typeof T === 'object') { const tn = String(T.name || '') + n;
       if (/绛蘅/.test(tn) || T.n === 1) return e._p3 ? (e._weak ? 'jiangheng_wilt' : 'jiangheng_p3') : e._ph2 ? 'jiangheng_huazhong' : 'jiangheng';
-      if (/玄锋/.test(tn)) return e._ph2 ? 'xuanfeng_baihu' : 'xuanfeng';
+      if (/玄锋/.test(tn)) return e._p3 ? 'xuanfeng_sha' : e._bh ? 'xuanfeng_bh2' : e._ph2 ? 'xuanfeng_baihu' : 'xuanfeng';
       if (/霁月/.test(tn)) return e._ph2 ? 'jiyue_dragon' : 'jiyue';
       if (/焚羽/.test(tn)) return e._ph2 ? 'fenyu_phoenix' : 'fenyu'; }
     if (isMz(e)) { let f = 0; try { f = (e._r654s && e._r654s.form) || 0; } catch (er) {} return f ? 'shanshen' : 'miaozhu'; }

@@ -37,7 +37,7 @@
   const BOSS = {
     1: { n: 1, id: 'tw_bianhua', ep: '彼岸', name: '绛蘅', title: '彼岸花精', wx: 'mu', lv: 19, spd: 20, hp: 8800, atk: 420, def: 28, f1: 'bianhua_f1', f2: 'bianhua_f2', f2name: '花冢', bg: 'bg_tw1', pos: [300, 628], pos2: [300, 640],
       cry: '嘘——轻点声。两个一起留下来睡吧。', turn: ['……竟还不肯睡？', '也罢，既然不愿做梦，', '那便化作花肥，留在这儿吧。'], adds: ['tw_huayan'] },
-    2: { n: 2, id: 'tw_baihu', ep: '白虎', name: '玄锋', title: '白虎之魂', wx: 'jin', lv: 17, spd: 14, hpK: 1.6, atkK: 1.05, f1: 'baihu_f1', f2: 'baihu_f2', f2name: '白虎真身', bg: 'bg_tw2', pos: [290, 630], pos2: [300, 640],
+    2: { n: 2, id: 'tw_baihu', ep: '白虎', name: '玄锋', title: '白虎之魂', wx: 'jin', lv: 17, lvShow: 21 /* 只管显示；血和攻击照 17 级算 */, spd: 14, hpK: 1.6, atkK: 1.05, f1: 'baihu_f1', f2: 'baihu_f2', f2name: '白虎真身', bg: 'bg_tw2', pos: [290, 630], pos2: [300, 640],
       cry: '关外的东西，一个也不许进来。', turn: ['……北关，不破。'], adds: [] } };
   const heroes = b => H.heroes(b);
   async function become(e, b) {   // 换第二种形态
@@ -47,7 +47,7 @@
     S.flash = .9; S.flashColor = B.wx === 'mu' ? '#ff3a4a' : '#e8f4ff'; S.shake = 16; try { playSnd('sfx_boom', .8); } catch (er) {}
     try { particleBurst(e.x, e.y - e.h * .5, 60, B.wx === 'mu' ? ['#ff4a5a', '#ffb0b0', '#4a0a10'] : ['#ffffff', '#bfe4ff', '#ffe9a0'], 520, 1.2, 8); } catch (er) {}
     if (f2) { e.key = f2.key; e.h = f2.vh; } if (B.pos2) { e.x = B.pos2[0]; e.y = B.pos2[1]; }
-    e.name = B.ep + ' · ' + B.name + '「' + B.f2name + '」 Lv' + e.lv; e.atk = Math.round(e._atk0 * 1.18); e._atk0b = e.atk;
+    e.name = B.ep + ' · ' + B.name + '「' + B.f2name + '」 Lv' + e.lv; e.atk = Math.round(e._atk0 * (B.n === 2 ? 2 : 1.18)); /* 二层玄锋 2 倍，其余首领照旧 1.18 */ e._atk0b = e.atk;
     if (B.wx === 'jin') e.spd = Math.round(e.spd * 1.3);
     H.big(B.f2name, B.wx === 'mu' ? '#ff6a7a' : '#e8f4ff', 76); await sleep(1000); return true; }
   // 打到一半：这一下不让它直接打死，卡在一半，马上轮到它出手（先换形态）
@@ -76,15 +76,17 @@
     if (t === 0 && e._charge) return H.aoe(e, b, '花葬', 'fx3_burst_red', 1.4, '#ff5a6a');
     const hs = heroes(b); await H.strike(e, b, hs[ri(0, hs.length - 1)], '刀瓣', .62, 'fx3_slash_gold'); const h2 = heroes(b); if (h2.length) await H.strike(e, b, h2[ri(0, h2.length - 1)], null, .62, 'fx3_slash_gold'); return true; };
   // 二层 · 玄锋
+  // 他蓄力的时候还会插手打一两下小招（R684 提速）：摆好的防御照样挡这一下，但不打掉，留着接大招——不然防了也白防（一层双首领战同样的规矩）
+  { const s0 = H.strike; H.strike = async function (e, b, P) { const held = !!(e && e._tw && e._tw.n === 2 && e._charge && P && P.buffs && P.buffs.def), r = await s0.apply(this, arguments); if (held && P.alive) P.buffs.def = 1; return r; }; }
   AI.tw_baihu = async (e, b) => {
     if (e._turnNow && !e._ph2) { e._turnNow = 0; return become(e, b); }
     if (!e._ph2) { const t = e.turn % 4;
       if (t === 3) return H.charge(e, '长戟拄地，风雪倒卷——「虎啸」，防御！');
       if (t === 0 && e._charge) return H.aoe(e, b, '虎啸', 'fx3_slash_blue', 1.3, '#e8f4ff', (P, guarded) => { if (!guarded && P.alive) { P.gauge = -60; floatText(P.x, P.y - P.h - 30, '震慑', '#cfe8ff', 36); } });
-      const hs = heroes(b); await H.strike(e, b, hs[ri(0, hs.length - 1)], '断戟横扫', 1.05, 'fx3_slash_blue'); return true; }
+      const hs = heroes(b); await H.strike(e, b, hs[ri(0, hs.length - 1)], '长戟横扫', 1.05, 'fx3_slash_blue'); return true; }
     const t = e.turn % 3;
     if (t === 2) return H.charge(e, '它仰头长啸，风雪卷成了漩涡——「白虎噬」，防御！');
-    if (t === 0 && e._charge) { e._charge = null; const hs = heroes(b), P = hs.slice().sort((a, c) => c.hp - a.hp)[0]; await H.strike(e, b, P, '白虎噬', 2.7, 'fx3_burst_gold'); S.shake = 20; await H.tired(e); return true; }
+    if (t === 0 && e._charge) { e._charge = null; const hs = heroes(b), P = hs.slice().sort((a, c) => c.hp - a.hp)[0]; await H.strike(e, b, P, '白虎噬', 5, 'fx3_burst_gold'); S.shake = 20; await H.tired(e); return true; }
     const hs = heroes(b); await H.strike(e, b, hs[ri(0, hs.length - 1)], '扑击', .95, 'fx3_claw_red'); return true; };
 
   // ---------- 开打 ----------
@@ -93,7 +95,7 @@
     const e = R370_MAKE(y); e.hp = e.maxhp = B.hp ?? (n===4?19000:Math.round(e.maxhp * B.hpK));
     e.atk = e._atk0 = B.atk ?? Math.round(e.atk * B.atkK);
     if (B.def != null) e.def = B.def;
-    e._tw = B; e._wx = B.wx; e.lv = B.lv; e.name = B.ep + ' · ' + B.name + ' Lv' + B.lv; e._famed = 1; return e; }
+    e._tw = B; e._wx = B.wx; e.lv = B.lvShow || B.lv; e.name = B.ep + ' · ' + B.name + ' Lv' + e.lv; e._famed = 1; return e; }
   async function fightBoss(n) { const B = BOSS[n]; const boss = makeBoss(n); if (!boss) { toast('首领还没到'); return false; }
     preload([B.f1, B.f2]); const ens = [boss];
     const pr = startBattle({ title: '万妖塔 · 第' + '一二三四五六七八九'[n - 1] + '层 · ' + B.title, bg: B.bg, enemies: ens, ...R854.tower(n), gold: 400 + n * 200, boss: true, flee: false, tower: n });

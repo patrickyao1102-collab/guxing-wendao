@@ -40,7 +40,7 @@
     tw_jiaowei: { id: 'jiaowei', H: 88, lift: 6 }, tw_shuiling: { id: 'shuiling', H: 78, lift: 16 }, tw_huiyu: { id: 'huiyu', H: 80, lift: 18 }, tw_dantong: { id: 'dantong', H: 80, lift: 4 },
     tw_wajia: { id: 'wajia', H: 70, lift: 4 }, tw_chuanyan: { id: 'chuanyan', H: 76, lift: 4 }, tw_yinbing: { id: 'yinbing', H: 92, lift: 6 }, tw_dengyong: { id: 'dengyong', H: 80, lift: 4 } };
   const lookOf = a => (a && a.fire && LOOK[a.mob] && META[LOOK[a.mob].id] ? LOOK[a.mob] : null);
-  const zoneOf = () => { const m = world && world.mapName; return m === 'wyt_f1a' ? 'a' : m === 'wyt_f1b' ? 'b' : m === 'wyt_f1c' ? 'c' : /^wyt_f[2-6][abc]$/.test(m || '') ? 'x' : null; };   // r599b（12-04）：二～六层的明雷也画成怪物小模型（原来是绿色小鬼火）
+  const zoneOf = () => { const m = world && world.mapName; return m === 'wyt_f1a' ? 'a' : m === 'wyt_f1b' ? 'b' : m === 'wyt_f1c' ? 'c' : /^(wyt_f[2-6][abc]|wyt2_4)$/.test(m || '') ? 'x' : null; };   // r599b（12-04）：二～六层的明雷也画成怪物小模型（原来是绿色小鬼火）
   // 这只归不归我画：外苑 / 中苑全归；内苑只管不是梦傀的（梦傀交给 r473 的走路梦傀）
   function mine(a) { if (!ON || !a || !a.fire || a.hidden) return false; const z = zoneOf(); if (!z) return false; const L = lookOf(a); if (!L) return false;
     if (z === 'c' && a.mob === 'tw_mengkui') return false; return true; }
@@ -130,7 +130,7 @@
   function drawLabel(a, now) {
     const L = lookOf(a), f = a.fire, T = TIER()[f.tier]; if (!T) return; const p = world.player; if (!p) return;
     const dd = Math.hypot(p.x - a.x, p.y - a.y), na = clamp01((460 - dd) / 110); if (na <= 0) return;
-    const md = MOB_DB[a.mob] || {}, nm = (T.tag ? T.tag + '·' : '') + (md.name || '') + ' Lv' + f.lv, j = J(a), t = now + j.ph;
+    const md = MOB_DB[a.mob] || {}, nm = (T.tag ? T.tag + '·' : '') + (md.name || '') + ' Lv' + (window.R1020LV ? R1020LV(f.lv) : f.lv), j = J(a), t = now + j.ph;
     const H = L.H * (f.tier === 'purple' ? 1.15 : 1), z = typeof AZ === 'function' ? AZ() : 1, top = (L.lift + Math.sin(t * 1.85) * (L.id === 'shini' ? 1.5 : 5) + H + 16) * z;
     ctx.save(); ctx.globalAlpha = na; ctx.translate(a.x, a.y - top); ctx.scale(z, z); ctx.font = `700 15px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     textOutline(nm, 0, 0, rgba(lite(T.c), 1), 'rgba(0,0,0,.85)', 4); ctx.restore(); }

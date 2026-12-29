@@ -47,9 +47,9 @@
     R = e._r684 = { b: B(), xg: 0, atkRun: 0, skRun: 0, sinceBig: 99, lastBig: null, ctrlCd: 0, log: [], k: kOf(e), pre: 0 };
     return R; }
   const bossKey = e => isYws(e) ? 'yws' : isMz(e) ? 'mz' : isJiao(e) ? 'jiao' : e._tw ? e._tw.id : e._id || 'default';
-  function ratioOf(e) { const L = CFG.RATIO_BY && CFG.RATIO_BY[bossKey(e)]; let f = 0; try { f = formIdx(e) || 0; } catch (er) {} const v = Array.isArray(L) ? L[Math.min(f, L.length - 1)] : typeof L === 'number' ? L : null; return v == null ? CFG.HERO_RATIO : v; }
+  function ratioOf(e) { if (e._tw && e._tw.id === 'tw_baihu' && window.R1174 && R1174.C.RATE) return R1174.C.RATE; const L = CFG.RATIO_BY && CFG.RATIO_BY[bossKey(e)]; let f = 0; try { f = formIdx(e) || 0; } catch (er) {} const v = Array.isArray(L) ? L[Math.min(f, L.length - 1)] : typeof L === 'number' ? L : null; return v == null ? CFG.HERO_RATIO : v; }
   function kOf(e) { const b = B(); let k = CFG.K, mob = 0; const tgt = ratioOf(e); if (!(tgt > 0)) return 1;   // 这一形态不提速
-    if (tgt < 1) { try { const hs = ((b && (b.heroes || [b.P])) || []).filter(u => u && u.spd > 0); if (hs.length && e.spd > 0) { const avg = hs.reduce((s, u) => s + u.spd, 0) / hs.length; return Math.max(1, Math.min(CFG.K_MAX, tgt * avg / e.spd)); } } catch (er) {} return 1; }   // 慢形态（如殷无赦 P1 帝王坐朝）：只按目标倍数算，不套基础 2.7 / 小怪下限
+    if (tgt < 1 || (e._tw && e._tw.id === 'tw_baihu' && window.R1174 && R1174.C.RATE)) { try { const hs = ((b && (b.heroes || [b.P])) || []).filter(u => u && u.spd > 0); if (hs.length && e.spd > 0) { const avg = hs.reduce((s, u) => s + u.spd, 0) / hs.length; return Math.max(1, Math.min(CFG.K_MAX, tgt * avg / e.spd)); } } catch (er) {} return 1; }   // 慢形态（如殷无赦 P1 帝王坐朝）：只按目标倍数算，不套基础 2.7 / 小怪下限
     try { for (const u of (b && b.enemies) || []) if (u !== e && !isBoss(u) && u.spd > 0 && u.gauge > -1e8) mob = Math.max(mob, u.spd); } catch (er) {}
     try { if (e._tw && window.TOWER && TOWER.MOBS) for (const t in TOWER.MOBS) if (TOWER.MOBS[t].fl === e._tw.n && typeof MOB_DB !== 'undefined' && MOB_DB[t]) mob = Math.max(mob, MOB_DB[t].spd || 0); } catch (er) {}
     if (mob && e.spd > 0) k = Math.max(k, CFG.MOB_K * mob / e.spd);   // 本来就不慢的首领：至少比同场（同层）最快的小怪快 30%
@@ -83,7 +83,7 @@
   // 副轨能不能涨
   function canExtra(e, b) {
     if (!e.alive || !(e.spd > 0) || e.gauge < 0 || e.gauge >= 100) return false;
-    if (e._break > 0 || e._turnNow || e._weak) return false;   // 力竭 / 破绽是给我方的输出窗口：这时不加手（蓄力中照常加手——按我方回合算的防御窗口不受影响）
+    if (e._break > 0 || e._turnNow || e._weak || e._all === 1 || (e._jj && e._jj.under)) return false;   // 力竭 / 破绽是给我方的输出窗口：这时不加手（蓄力中照常加手——按我方回合算的防御窗口不受影响）
     const bf = e.buffs || {}; if (bf.stun > 0 || bf.frozen > 0) return false;
     if (transNow(e) || b.__warm) return false;
     const M = M6(b, e); if (M && (M.enraged || M.stagger || M.rage || M.enCast || M.breath > 0 || (M.noheal && M.mode === 'sword'))) return false;   // R738：P2 开场喘息 / 禁疗那一段（全队 20 血）副轨不加手
@@ -97,17 +97,23 @@
     tw_bianhua: [{ atk: S1('花刃', 1.0, 'fx3_slash_gold'), sk: [S1('花缚', .8, 'fx3_slash_gold', { ctrl: -60 }), S1('双瓣', .55, 'fx3_slash_gold', { hits: 2 })] },
       { atk: S1('刀瓣', .8, 'fx3_slash_gold'), sk: [S1('刀瓣连斩', .55, 'fx3_slash_gold', { hits: 2 }), S1('花缚', .7, 'fx3_slash_gold', { ctrl: -60 })] },
       { atk: S1('噬枝', .7, 'fx3_slash_gold'), sk: [S1('血刃双斩', .5, 'fx3_slash_gold', { hits: 2 })] }],
-    tw_baihu: [{ atk: S1('断戟横扫', 1.05, 'fx3_slash_blue'), sk: [S1('断戟连刺', .6, 'fx3_slash_blue', { hits: 2 }), S1('寒锋', 1.3, 'fx3_slash_blue')] },
+    tw_baihu: [{ atk: S1('长戟横扫', 1.05, 'fx3_slash_blue'), sk: [S1('长戟连刺', .6, 'fx3_slash_blue', { hits: 2 }), S1('寒锋', 1.3, 'fx3_slash_blue')] },
       { atk: S1('扑击', .95, 'fx3_claw_red'), sk: [S1('连扑', .6, 'fx3_claw_red', { hits: 2 }), S1('震慑', .8, 'fx3_slash_blue', { ctrl: -50 })] }],
+    // R1174 新白虎（三个阶段）：连爪一招里自己打两下，虎啸一声三个人都挨，倍数按这个压过
+    tw_baihu3: [{ atk: S1('长戟横扫', 1.05, 'fx3_slash_blue'), sk: [S1('长戟连刺', .6, 'fx3_slash_blue', { hits: 2 }), S1('寒锋', 1.3, 'fx3_slash_blue')] },
+      { atk: S1('扑击', .95, 'fx3_claw_red'), sk: [S1('白虎长啸', .4, null), S1('连爪', .6, 'fx3_claw_red')], turn: 1 },   // turn：两招轮着来（先长啸）；长啸三个人各挨 .4，加起来和连爪打两下一样重
+      { atk: S1('长戟横扫', .9, null), sk: [S1('踏月跃劈', 1.2, null, { w: .6 })] }],   // 人虎合一：骑兵、弓手只走主轨
     tw_longnv: [{ atk: S1('月刃', 1.0, 'fx3_slash_blue'), sk: [S1('双月刃', .55, 'fx3_slash_blue', { hits: 2 }), S1('溺', .8, 'fx3_burst_blue', { ctrl: -60 })] },
       { atk: S1('激流', 1.05, 'fx3_burst_blue'), sk: [S1('浪涌', .45, 'fx3_burst_blue', { all: 1, col: '#9fe6ff' }), S1('溺', .8, 'fx3_burst_blue', { ctrl: -60 })] }],
     tw_fenyu: [{ atk: S1('黑火羽刃', 1.0, 'fx3_slash_gold'), sk: [S1('羽刃连斩', .55, 'fx3_slash_gold', { hits: 2 }), S1('焚翼', 1.25, 'fx3_burst_red')] },
       { atk: S1('扑击', 1.0, 'fx3_claw_red'), sk: [S1('焰爪连扑', .6, 'fx3_burst_red', { hits: 2 }), S1('焚翼', 1.3, 'fx3_burst_red')] }],
     jiao: [{ atk: S1('寒蛟扑咬', 1.0, null, { base: 1, clip: 'attack' }), sk: [S1('掠冰', 1.3, 'fx3_slash_blue', { clip: 'attack' }), S1('寒潮', .4, 'fx3_burst_violet', { all: 1, col: '#9fe6ff' })] }],
+    // R1305 新寒蛟：人在潭里，出手都留在水里——咬一口、连咬、甩尾带浪
+    jiao2: [{ atk: S1('寒齿', 1.0, null), sk: [S1('连咬', .6, null, { hits: 2 }), S1('掠潮', .4, null, { all: 1 })] }],
     // 其他首领（妖王、主线首领、头目……）没有专属表：普攻 = 它原来的普通攻击，技能 = 通用「重击 / 连击」
     _gen: [{ atk: S1('普攻', 1, null, { base: 1 }), sk: [S1('重击', 1.3, null), S1('连击', .6, null, { hits: 2 })] }],
   };
-  const tblKey = e => isJiao(e) ? 'jiao' : (e._tw && TBL[e._tw.id]) ? e._tw.id : '_gen';
+  const tblKey = e => isJiao(e) ? (e._jj ? 'jiao2' : 'jiao') : (e._tw && TBL[e._tw.id]) ? (e._tw.id === 'tw_baihu' && window.R1174 ? 'tw_baihu3' : e._tw.id) : '_gen';
   const formH = e => { const k = tblKey(e), T = TBL[k]; const f = e._p3 || e._p3go ? 2 : e._ph2 ? 1 : 0; return T[Math.min(f, T.length - 1)]; };
 
   // 逐帧首领（殷无赦 r651 / 庙祝 r654）：从当前形态的动作表里取。全体招 = 大招；机制专用动作（血月坠落 / 冥朝永夜）不进随机
@@ -167,6 +173,7 @@
   function restoreBx(e, z) { try { for (const k in z.s) if (e.bx && e.bx[k]) e.bx[k].n = z.s[k]; if (z.ci !== undefined) e.ctrlImm = z.ci; } catch (er) {} }   // 自由出手不消耗我方挂在首领身上的减益回合
   async function hStrike(e, b, mv) { const h = H(); const hs = aliveH(b); if (!hs.length) return true;
     if (mv.clip && window.R631) try { R631.play(e, mv.clip); } catch (er) {}
+    if (mv.all && e._jj && window.R1305) return R1305.tail(e, b, mv.m);
     if (mv.all) { if (typeof enemyAoE === 'function') return enemyAoE(e, mv.n, mv.fx || 'fx3_burst_red', mv.m, mv.col || '#ffb04a'); }
     const n = mv.hits || 1; let P = null;
     for (let i = 0; i < n; i++) { const L = aliveH(b); if (!L.length) break; P = L.length > 1 && Math.random() < .45 ? L[0] : rnd(L);
@@ -183,7 +190,7 @@
         if (r !== false && c) { note(e, onlyAtk ? 'fatk' : c.kind === 'forced' ? 'atk' : c.kind, c.k, c.name, tr, c.big); return; } }
       await hStrike(e, b, S1('重击', 1, null)); note(e, onlyAtk ? 'fatk' : 'atk', 'fallback', '普攻', tr, false); return; }
     const F = formH(e), list = [{ k: 'atk', kind: 'atk', w: 1, mv: F.atk }].concat(F.sk.map(mv => ({ k: mv.n, kind: 'sk', w: mv.w || 1, ctrl: !!mv.ctrl, mv })));
-    const x = onlyAtk ? list[0] : choose(e, list), mv = x.mv;
+    let x = onlyAtk ? list[0] : choose(e, list); if (F.turn && x.kind === 'sk') { x = list[1 + (R.skI || 0) % F.sk.length]; R.skI = (R.skI || 0) + 1; } const mv = x.mv;
     const ai = e.ai, por = e.portrait, bx = snapBx(e);
     e.ai = async (en, bb) => { if (mv.base) { if (mv.clip && window.R631) try { R631.play(en, mv.clip); } catch (er) {} return false; } return hStrike(en, bb, mv); };
     if (por) e.portrait = null;
@@ -199,7 +206,7 @@
     const b = B(); if (API.OFF || INFREE || !b || !isBoss(e)) return o.apply(this, arguments);
     const R = st(e); wrapClipAI(e);
     const pend = bigPending(e, b);
-    if (pend && R.sinceBig < CFG.BIG_GAP) {   // 机制大招离上一个大招不到 2 手：这一手先普攻，大招顺延
+    if (pend && R.sinceBig < CFG.BIG_GAP && !(e._bh && e._bh.form === 3)) {   // 机制大招离上一个大招不到 2 手：这一手先普攻，大招顺延
       R.pre++; INFREE++; try { await freeAct(e, 'pre:' + pend, 'fatk'); } finally { INFREE--; } e.gauge = Math.max(e.gauge || 0, 55); return; }
     const hp0 = aliveH(b).map(u => [u, u.hp]), sum0 = partyHp(b), ch0 = !!e._charge; R.cur = null; let r;
     try { r = await o.apply(this, arguments); } finally {

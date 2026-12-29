@@ -44,12 +44,71 @@
   });
   function vsFrame(u, now) { const V = window.VSPRITES && VSPRITES[(u && u._vk) || (u && u.key)]; if (!V) return null; let im = SIM[V.id];
     if (!im) { im = SIM[V.id] = new Image(); im.src = 'rig/' + V.id + '.webp' + (window.RIG_VER && RIG_VER[V.id] ? '?v=' + RIG_VER[V.id] : ''); } if (!im.complete || !im.naturalWidth) return null;
-    const m = V.meta; let f = -1; if (u._va != null) { f = m.idleEnd + 1 + Math.floor((now - u._va) * (m.afps || 20)); if (f >= m.n) f = -1; }
+    const m = V.meta; let f = -1, id = V.id, pn = 0; if (u._va != null) { f = m.idleEnd + 1 + Math.floor((now - u._va) * (m.afps || 20)); if (f >= m.n) f = -1; }
     if (f < 0) { const L = m.idleEnd + 1, k = Math.floor((now + (u.x % 3)) * (m.ifps || 8)) % (m.loop ? L : (L * 2 - 2 || 1)); f = m.loop || k < L ? k : L * 2 - 2 - k; }
-    if (m.map) f = m.map[f]; if (m.per) { const pg = Math.floor(f / m.per); f = f % m.per; if (pg) { let q = SIM[V.id + '_p' + pg]; if (!q) { q = SIM[V.id + '_p' + pg] = new Image(); q.src = 'rig/' + V.id + '_p' + pg + '.webp' + (window.RIG_VER && RIG_VER[V.id + '_p' + pg] ? '?v=' + RIG_VER[V.id + '_p' + pg] : ''); } if (q.complete && q.naturalWidth) im = q; else f = 0; } } const H = V.h * ((window.VS_SCALE || {})[u.key] || 1); return { im, m, f, H, S: H / m.fh }; }
+    if (m.map) f = m.map[f]; if (m.per) { const pg = Math.floor(f / m.per); f = f % m.per; if (pg) { let q = SIM[V.id + '_p' + pg]; if (!q) { q = SIM[V.id + '_p' + pg] = new Image(); q.src = 'rig/' + V.id + '_p' + pg + '.webp' + (window.RIG_VER && RIG_VER[V.id + '_p' + pg] ? '?v=' + RIG_VER[V.id + '_p' + pg] : ''); } if (q.complete && q.naturalWidth) im = q; else f = 0; if (im === q) { id = V.id + '_p' + pg; pn = pg; } } } const H = V.h * ((window.VS_SCALE || {})[u.key] || 1); return { im, m, f, H, S: H / m.fh, id, pg: pn }; }
   function silhouette(fr, c) { const m = fr.m, w = Math.ceil(m.fw / 2), h = Math.ceil(m.fh / 2); if (SIL.width !== w || SIL.height !== h) { SIL.width = w; SIL.height = h; } else sg.clearRect(0, 0, w, h);
     sg.globalCompositeOperation = 'source-over'; sg.drawImage(fr.im, (fr.f % m.cols) * m.fw, Math.floor(fr.f / m.cols) * m.fh, m.fw, m.fh, 0, 0, w, h);
     sg.globalCompositeOperation = 'source-in'; sg.fillStyle = rgba(c, 1); sg.fillRect(0, 0, w, h); sg.globalCompositeOperation = 'source-over'; return SIL; }
+
+  // ================= 12-24（二层组）· 首领的本体和描边光：每格动画只从大图集里取一次，画面不变 =================
+  // 原来每一帧都从整张大图集里现抠两回（本体一回、剪影一回），剪影再错位叠 8 遍。玄锋的图集有 3360×2613，先走过剧情、内存紧的时候，
+  // 浏览器每帧都把整张重新解开两遍，云端实测一帧 600～900 毫秒，八成花在这上面。现在每格动画第一次用到时取出来存着，以后只碰那一小张：
+  //   本体　甲：浏览器用软件画的时候（云端），照它自己缩图的规矩取，站着、冲刺、抖动、推镜头贴出来都和现画的一样（先各画一遍比过，对得上才用甲）；
+  //   　　　乙：用显卡画的时候（手机、电脑），按站定时屏幕上的实际大小存，站着不动一模一样，动起来按小数位置贴，镜头推近拉远时照老办法现画。
+  //   描边光　站着不动：8 遍先叠好存一张，贴一次；动的时候：甲照样叠 8 遍，只是剪影用存好的；乙直接贴叠好的那张。
+  // 打完全部放掉（R846 那套收尾里）；打的时候也有上限，先放最久没用的，不会越打越占。关掉：window.R377_BAKE = false
+  const BK = new Map(), HOME = new WeakMap(), WAY = new Map(), AHEAD = new Set(), CAP = (R846Memory.mobile ? 48 : 120) * 1048576; let BKB = 0;
+  const bkFree = o => { if (!BK.delete(o.k)) return; BKB -= o.size; R846Memory.drop(o.cv); };
+  R846Memory.onBattleEnd(() => { for (const o of [...BK.values()]) bkFree(o); AHEAD.clear(); });
+  window.R377_BAKED = () => ({ n: BK.size, mb: +(BKB / 1048576).toFixed(1), cap: CAP / 1048576, way: [...WAY].map(([k, v]) => k.split('/').pop() + (v.ok ? ' 甲' : ' 乙')) });
+  // 换了形态、这几套图以后不画了：中途就放掉，不等打完（玄锋变身时 r1168bh/bh.js 来叫）
+  window.R377_FREE = ids => { for (const o of [...BK.values()]) if (ids.includes(o.k.split('|')[1])) bkFree(o); for (const id of ids) if (SIM[id]) { R846Memory.drop(SIM[id]); delete SIM[id]; } };
+  const eq = (a, b) => Math.abs(a - b) < 1e-6, whole = v => Math.abs(v - Math.round(v)) < 1 / 256;
+  const take = k => { const o = BK.get(k); if (o) { BK.delete(k); BK.set(k, o); } return o; };
+  function keep(k, w, h, paint, o = {}) { const size = w * h * 4; if (!(size > 0) || size > CAP / 6) return null; while (BK.size && BKB + size > CAP) bkFree(BK.values().next().value);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.imageSmoothingEnabled = ctx.imageSmoothingEnabled; g.imageSmoothingQuality = ctx.imageSmoothingQuality; paint(g);
+    BK.set(k, Object.assign(o, { k, cv, size })); BKB += size; return o; }
+  // 记首领此刻的变换；连着两帧一模一样 = 站定了，就按这时的缩放和小数位置存
+  function stand(u, M) { let h = HOME.get(u); if (!h) HOME.set(u, h = {}); const L = h.M; h.M = M;
+    h.still = !!L && !u.ox && !u.oy && !(S.shake > 0) && !M.b && !M.c && M.a < 0 && M.d > 0 && eq(L.a, M.a) && eq(L.d, M.d) && eq(L.e, M.e) && eq(L.f, M.f); if (h.still) h.Q = M; return h; }
+  const CELLS = new WeakMap();   // 这一页图集里有哪几格：全部的、待机用的
+  function cells(m, pg) { let T = CELLS.get(m); if (!T) CELLS.set(m, T = {}); if (T[pg]) return T[pg];
+    const pick = n => [...new Set(Array.from({ length: n }, (_, i) => m.map ? m.map[i] : i))].filter(f => (m.per ? Math.floor(f / m.per) : 0) === pg).map(f => m.per ? f % m.per : f);
+    return T[pg] = { all: pick(m.n), idle: pick(m.idleEnd + 1) }; }
+  const raw = (g, im, m, f, Sc) => g.drawImage(im, (f % m.cols) * m.fw, Math.floor(f / m.cols) * m.fh, m.fw, m.fh, -m.footX * Sc, -m.footY * Sc, m.fw * Sc, m.fh * Sc);   // 原来的画法
+  // ---- 甲 ----
+  const layA = (g, o, m, Sc) => { g.imageSmoothingQuality = 'low'; g.drawImage(o.cv, 0, 0, o.cv.width, o.cv.height, -m.footX * Sc, -m.footY * Sc, m.fw * Sc, m.fh * Sc); };
+  function matchA(m, Sc, x, y, p, q) { const w = Math.ceil(m.fw * Sc * x) + 6, h = Math.ceil(m.fh * Sc * y) + 6;   // 垫不透明底色，同一个位置（带小数）两种画法各画一遍：最多差几级、平均几乎没差才算一样
+    const D = paint => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = ctx.imageSmoothingEnabled; g.imageSmoothingQuality = ctx.imageSmoothingQuality; g.fillStyle = '#5a6a80'; g.fillRect(0, 0, w, h); g.setTransform(-x, 0, 0, y, (m.fw - m.footX) * Sc * x + 2.4, m.footY * Sc * y + 2.6); paint(g); const d = g.getImageData(0, 0, w, h).data; c.width = c.height = 0; return d; };
+    const A = D(p), B = D(q); let sum = 0; for (let i = 0; i < A.length; i++) { const d = Math.abs(A[i] - B[i]); if (d > 12) return false; sum += d; } return sum / A.length < .15; }
+  function cellA(u, id, im, m, f, Sc, M) { if (R846Memory.mobile) return null; const x = Math.hypot(M.a, M.b), y = Math.hypot(M.c, M.d), tw = Math.round(m.fw * Sc * x), th = Math.round(m.fh * Sc * y), h = HOME.get(u), W0 = WAY.get(id), old = W0 && !(h && h.still && W0.tw !== tw); if (old && !W0.ok) return null;
+    let L = 0; const lv = (n, l) => Math.ceil(n / (1 << l)); while (L < 4 && lv(m.fw, L + 1) >= tw && lv(m.fh, L + 1) >= th) L++;   // 缩小时浏览器先把这一格减半（减到不小于目标为止，尺寸向上取整），再缩到位
+    const k = 'c' + L + '|' + id + '|' + f, w = lv(m.fw, L), hh = lv(m.fh, L), o = take(k) || keep(k, w, hh, g => g.drawImage(im, (f % m.cols) * m.fw, Math.floor(f / m.cols) * m.fh, m.fw, m.fh, 0, 0, w, hh)); if (!o) return null;
+    if (!old) { const ok = matchA(m, Sc, x, y, g => raw(g, im, m, f, Sc), g => layA(g, o, m, Sc)); WAY.set(id, { tw, ok }); if (!ok) { bkFree(o); return null; } }
+    return o; }
+  // ---- 按站定时的大小存（乙的本体、两种都用的描边光）。返回 null = 这会儿不能用（镜头在推、还没站定过、一圈待机都放不下）----
+  function baked(u, k, m, pg, Sc, M, pad, paint) {
+    const h = HOME.get(u), Q = h && h.Q; if (!Q || M.b || M.c || !eq(M.a, Q.a) || !eq(M.d, Q.d)) return null;
+    const o = take(k); if (o) { if (eq(o.a, Q.a) && eq(o.d, Q.d) && !(h.still && eq(M.e, Q.e) && eq(M.f, Q.f) && !(whole(M.e - o.fe) && whole(M.f - o.ff)))) return o; bkFree(o); }
+    const x = -Q.a, y = Q.d, px = pad * x + 3, py = pad * y + 3, l = Math.ceil((m.fw - m.footX) * Sc * x + px), t = Math.ceil(m.footY * Sc * y + py), w = l + Math.ceil(m.footX * Sc * x + px), hh = t + Math.ceil((m.fh - m.footY) * Sc * y + py), fe = Q.e - Math.floor(Q.e), ff = Q.f - Math.floor(Q.f);
+    if (w * hh * 8 * cells(m, pg).idle.length > CAP * .9) return null;
+    return keep(k, w, hh, g => { g.setTransform(Q.a, 0, 0, Q.d, l + fe, t + ff); paint(g); }, { a: Q.a, d: Q.d, fe, ff, l, t }); }
+  function paste(o, M) { const x = M.e - o.fe - o.l, y = M.f - o.ff - o.t; ctx.setTransform(1, 0, 0, 1, whole(x) ? Math.round(x) : x, whole(y) ? Math.round(y) : y); ctx.drawImage(o.cv, 0, 0); }
+  const bodyB = (u, id, pg, im, m, f, Sc, M) => baked(u, 'b|' + id + '|' + f, m, pg, Sc, M, 0, g => raw(g, im, m, f, Sc));
+  // 本体的一格（index.html 画序列帧那里来拿）；返回 false = 照原来的画
+  window.R377_BODY = (u, id, pg, im, m, f, Sc) => { if (window.R377_BAKE === false || !HOME.has(u)) return false; try { const M = ctx.getTransform(), a = cellA(u, id, im, m, f, Sc, M), o = a || bodyB(u, id, pg, im, m, f, Sc, M); if (!o) return false; ctx.save(); if (a) layA(ctx, a, m, Sc); else paste(o, M); ctx.restore(); return true; } catch (e) { return false; } };
+  // 描边光：剪影错位叠 8 遍。full = 开场渐亮已经走完
+  function outline(u, fr, c, power, sc, ax, ay, full) { const m = fr.m, Sc = fr.S, r = 5 / sc + power * 3; let ex = false;
+    const sil = q => { if (!ex) return silhouette(q, c); const k = 's|' + q.id + '|' + q.f + '|' + c, o = take(k); if (o) return o.cv; const s = silhouette(q, c), n = keep(k, s.width, s.height, g => g.drawImage(s, 0, 0)); return n ? n.cv : s; };
+    const eight = q => g => { const s = sil(q); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .1 + power * .2; for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4; g.drawImage(s, -m.footX * Sc + Math.cos(an) * r, -m.footY * Sc + Math.sin(an) * r, m.fw * Sc, m.fh * Sc); } };
+    const stack = (q, M) => baked(u, 'o|' + q.id + '|' + q.f + '|' + power + '|' + c, m, q.pg, Sc, M, r, eight(q));
+    ctx.save(); ctx.translate(ax, ay); ctx.scale(-1, 1); let o = null, M = null, h = null;
+    if (window.R377_BAKE !== false) try { M = ctx.getTransform(); h = stand(u, M); const W0 = WAY.get(fr.id); ex = !!(W0 && W0.ok); if (full && (h.still || !ex)) o = stack(fr, M); } catch (e) { o = null; }
+    if (o) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; paste(o, M); } else eight(fr)(ctx);
+    ctx.restore();
+    // 站着的时候每帧顺手多备一格，别等出手那一下才取（那时最忙）；快到上限就不备了
+    if (o && h.still) try { const f = cells(m, fr.pg).all.find(f => !AHEAD.has(fr.id + '|' + f)); if (f != null) { AHEAD.add(fr.id + '|' + f); if (BKB + o.size * 4 + m.fw * m.fh * 4 < CAP * .85) { ctx.save(); ctx.translate(ax, ay); ctx.scale(-1, 1); try { cellA(u, fr.id, fr.im, m, f, Sc, M) || bodyB(u, fr.id, fr.pg, fr.im, m, f, Sc, M); stack({ ...fr, f }, M); } finally { ctx.restore(); } } } } catch (e) {} }
 
   // 静态立绘的首领（没有序列帧、也不是骨骼动画的）：剪影只抠一次
   const STC = {};
@@ -99,8 +158,7 @@
     let fr = null; try { fr = vsFrame(u, now); } catch (e) {} const H = (u._yw && u._yw.vh) ? u._yw.vh / .92 : fr ? fr.H : (u.h || 260);   /* 重画过的妖王：图集留了出手的余量，光按身体的高度算 */
     const xf = () => { if (sc !== 1) { ctx.translate(ax, ay); ctx.scale(sc, sc); ctx.translate(-ax, -ay); } };
     try { ctx.save(); xf(); curU = u; try { back(id, c, ax, ay, H, now, power, seed); } finally { curU = null; }
-      if (fr) { const s = silhouette(fr, c), m = fr.m, S = fr.S, r = 5 / sc + power * 3; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .1 + power * .2; ctx.translate(ax, ay); ctx.scale(-1, 1);
-        for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4; ctx.drawImage(s, -m.footX * S + Math.cos(an) * r, -m.footY * S + Math.sin(an) * r, m.fw * S, m.fh * S); } ctx.restore(); }
+      if (fr) outline(u, fr, c, power, sc, ax, ay, ramp >= 1);
       else { const o = staticSil(u, c); if (o) { const br = Math.sin(now * 2.4 + u.x) * 3, h = (u.h || 260) + br, w = h * o.ar, r = 5 / sc + power * 3; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .1 + power * .2;
           for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4; ctx.drawImage(o.cv, ax - w / 2 + Math.cos(an) * r, ay + br * .3 - h + Math.sin(an) * r, w, h); } ctx.restore(); } }
       ctx.restore(); } catch (e) { try { ctx.restore(); } catch (e2) {} }

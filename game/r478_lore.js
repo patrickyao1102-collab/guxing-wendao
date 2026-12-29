@@ -11,8 +11,10 @@
 (function () {
   if (typeof S === 'undefined' || typeof ctx === 'undefined') return;
   let LORE = {}, ILLU = { maps: {}, files: {} };
-  { const p1 = fetch('r478/lore.json?v=9').then(r => r.json()).then(j => { LORE = j || {}; }).catch(() => {});
-    const p2 = fetch('r478/illu.json?v=7').then(r => r.json()).then(j => { ILLU = j && j.maps ? j : ILLU; }).catch(() => {});
+  { const p1 = fetch('r478/lore.json?v=9').then(r => r.json()).then(j => { LORE = j || {};
+      // R1020：二层五段来历（字和图对上；八百年前大燕围城的新剧情）。文字出自 /tmp/w/p243/载入画/字.tsv
+      Object.assign(LORE, {"wyt_f2": {"k": "wyt_f2", "title": "北关雪城", "sub": "万妖塔 · 第二层", "text": "八百年前的一座边关，连城带雪一并收进了塔中。暴雪终年呼啸，撕裂的残破军旗却始终挺立城垛，雪原上不见半点人踪，唯有风声日夜代那些不肯退后的守军巡弋关隘。", "kind": "传说"}, "wyt_f2a": {"k": "wyt_f2a", "title": "北关雪城 · 外关", "sub": "万妖塔 · 第二层", "text": "积雪半掩的雄关门户，关外白茫茫不见来路，脚印刚落便被狂风抹平。八百年前，大燕三万兵马曾在此围城，至今立于关前侧耳倾听，风雪深处仍隐约传来铁甲相撞与金戈低鸣。", "kind": "传说"}, "wyt_f2b": {"k": "wyt_f2b", "title": "北关雪城 · 关城街巷", "sub": "万妖塔 · 第二层", "text": "关城里的长街一直通到瓮城门口，两旁屋檐尽被积雪压弯。暴雪终年呼啸，街上却不见半点人踪，唯有风声日夜穿街而过。", "kind": "传说"}, "wyt_f2c": {"k": "wyt_f2c", "title": "北关雪城 · 瓮城兵器库", "sub": "万妖塔 · 第二层", "text": "关内套城，专作诱敌聚歼之局，守军的兵器也都存放于此。八百年风雪已将插地铁栅锈成一体，架上刀枪却无一柄缺位，仿佛守关将士随时还会回来取用。", "kind": "传说"}, "wyt2_4": {"k": "wyt2_4", "title": "北关雪城 · 城墙之上", "sub": "万妖塔 · 第二层", "text": "北关最高处的风雪之巅，昔年守将登楼可望北方三百里狼烟。八百年沧海桑田，塞外早已再无烽火，高楼之上却仿佛始终伫立着一道不肯闭目的身影，替满城百姓守着关外。", "kind": "传说"}}); }).catch(() => {});
+    const p2 = fetch('r478/illu.json?v=8').then(r => r.json()).then(j => { ILLU = j && j.maps ? j : ILLU; }).catch(() => {});
     try { if (window.PRELOAD) { PRELOAD('地图来历', p1); PRELOAD('专属插画表', p2); } } catch (e) {} }
 
   // ---------- 每张地图专属载入插画（Codex R477，79 张；同一地点的屋子共用一张；r478/illu.json 记着谁用哪张） ----------

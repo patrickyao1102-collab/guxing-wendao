@@ -22,7 +22,7 @@
   // ---------- 六层首领 ----------
   const B = {
     1: { map: 'wyt_f1c', name: '绛蘅', foot: () => (window.R473 && R473.APPEAR.foot && R473.APPEAR.foot()) || (window.R473I && R473I.HOLE_C) || [2520, 700], r: 190 },
-    2: { map: 'wyt2_5', name: '玄锋', at: [2500, 350], ov: /^r627_25_o054_/, r: 190 },
+    2: { map: 'wyt2_5', name: '玄锋', ghost: '玄锋的残影' /* 他已经散进风雪了：再来的是残影 */, foot: () => (window.R1020 && R1020.SITE.xf.at) || [2500, 350] /* R1020：城楼换了新图，站位用到时再取 */, ov: /^r627_25_o054_/, r: 190 },
     3: { map: 'wyt3_5', name: '霁月', at: [2500, 900], ov: /^r627_35_o000_/, r: 170 },
     4: { map: 'wyt4_5', name: '焚羽', at: [2500, 1396], ov: /^r627_45_o02[45]_/, r: 210 },
     5: { map: 'wyt5_5', name: '负城庙祝', at: [2500, 1499], ov: /^r627_55_o01[67]_/, r: 190 },
@@ -33,7 +33,10 @@
   const won = n => { if (!F()['tw_clear_' + n]) return false; if (n === 1) return true; const e = evOf(n); return !!e && !R627.when(e.when, R627.SEG[B[n].map].ns); };   // 本层首领确实打掉了（原来那只还在就不插手）
   const left = n => Math.max(0, Math.min(GAP, (ST().t[n] || 0) + GAP - now()));
   const back = n => won(n) && left(n) <= 0;
-  const leftText = n => { const m = Math.ceil(left(n) / 60000), h = Math.floor(m / 60); return '还有 ' + (h ? h + ' 小时 ' : '') + (m % 60) + ' 分归来'; };
+  const leftText = n => { const m = Math.ceil(left(n) / 60000), h = Math.floor(m / 60); if (B[n].ghost) return '残影还有 ' + (h ? Math.round(m / 60) + ' 小时' : m + ' 分') + '凝聚'; return '还有 ' + (h ? h + ' 小时 ' : '') + (m % 60) + ' 分归来'; };
+  // 二层：剧情刚打完那一次不显示倒计时，离开再回来才有
+  let QUIET = 0; const label = n => B[n].ghost ? B[n].ghost + '，' + leftText(n).replace('残影', '') : B[n].name + ' · ' + leftText(n);
+  const backText = n => B[n].ghost ? B[n].ghost + '凝聚了，可以再战' : B[n].name + '归来了，可以再战';
 
   // ---------- 立绘回到原位 ----------
   if (typeof drawBaked === 'function') drawBaked = (orig => function (o, t) {
@@ -46,19 +49,19 @@
   // ---------- 点位：没到时间走近看得见倒计时，到了走近给选择 ----------
   let BUSY = false, ARM = true;
   tileSetMap = (orig => function (name) { const r = orig.apply(this, arguments);
-    try { const n = byMap[name]; ARM = true; if (n) { const [x, y] = pos(n), a = addActor('none', x, y + 6, '', '#c9a86a'); a.r968 = n; a.h = 120; a.hidden = false;
-        a.npc = { key: 'none', name: B[n].name, noLabel: true, h: 120, wander: false, talk: async () => { if (back(n)) await ask(n); else if (won(n)) toast(B[n].name + ' · ' + leftText(n), 2200); return true; } }; } } catch (e) { console.warn('R968 map', e); }
+    try { const n = byMap[name]; ARM = true; QUIET = 0; if (n) { const [x, y] = pos(n), a = addActor('none', x, y + 6, '', '#c9a86a'); a.r968 = n; a.h = 120; a.hidden = false;
+        a.npc = { key: 'none', name: B[n].name, noLabel: true, h: 120, wander: false, talk: async () => { if (back(n)) await ask(n); else if (won(n) && QUIET !== n) toast(label(n), 2200); return true; } }; } } catch (e) { console.warn('R968 map', e); }
     return r; })(tileSetMap);
   if (typeof drawActorT === 'function') drawActorT = (orig => function (a) { if (!a || !a.r968) return orig.apply(this, arguments);
-    const n = a.r968, p = world.player; if (!p || !won(n) || back(n)) return; const d = Math.hypot(p.x - a.x, p.y - a.y), R = B[n].r + 170; if (d > R) return;
+    const n = a.r968, p = world.player; if (!p || !won(n) || back(n) || QUIET === n) return; const d = Math.hypot(p.x - a.x, p.y - a.y), R = B[n].r + 170; if (d > R) return;
     const z = typeof VZ === 'function' ? VZ() : 1; ctx.save(); ctx.globalAlpha = Math.min(1, (R - d) / 80); ctx.translate(a.x, a.y - 70); ctx.scale(1 / z, 1 / z); ctx.font = `600 17px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    textOutline(B[n].name + ' · ' + leftText(n), 0, 0, '#f0dcae', '#1a0f08', 4); ctx.restore(); })(drawActorT);
+    textOutline(label(n), 0, 0, '#f0dcae', '#1a0f08', 4); ctx.restore(); })(drawActorT);
   const free = () => S.started && S.scene === drawMap && !world.locked && !world.hold && !S.menu && !((S.fade || 0) > .05) && !(typeof battle !== 'undefined' && battle) && !(typeof dialog !== 'undefined' && dialog) && !(typeof choice !== 'undefined' && choice) && !(typeof sysPanel !== 'undefined' && sysPanel) && !(window.MAP_LOADING && MAP_LOADING());
   setInterval(() => { try { const n = byMap[world.mapName], p = world.player; if (!n || !p || BUSY || !free() || !back(n)) return;
       const [x, y] = pos(n), d = Math.hypot(p.x - x, p.y - y); if (d > B[n].r + 90) ARM = true; else if (ARM && d < B[n].r) { ARM = false; ask(n); } } catch (e) {} }, 200);
 
   async function ask(n) { if (BUSY) return; BUSY = true; ARM = false; world.locked = true; world.path = null; world.walkTarget = null; if (world.player) world.player.moving = false;
-    try { const c = await choose('第' + CN[n - 1] + '层 · ' + B[n].name, ['再战一场（灵石 ' + 400 * n + '）', '先不打']); if (c === 0) await go(n); }
+    try { const c = await choose('第' + CN[n - 1] + '层 · ' + (B[n].ghost || B[n].name), ['再战一场（灵石 ' + 400 * n + '）', '先不打']); if (c === 0) await go(n); }
     catch (e) { console.warn('R968', e); } finally { RE = 0; world.locked = false; BUSY = false; } }
 
   // ---------- 再战 ----------
@@ -77,7 +80,7 @@
 
   // 再战时：不算首通（清层、核心料、故事都不走），灵石少给，按层首领另给的装备坯、灵晶也不再给
   function hook() { if (!R854.clear.r847) return false;
-    const c0 = R854.clear; R854.clear = function (n) { if (RE) { WIN = true; return; } const r = c0.apply(this, arguments); try { ST().t[n] = now(); } catch (e) {} return r; }; R854.clear.r847 = 1;
+    const c0 = R854.clear; R854.clear = function (n) { if (RE) { WIN = true; return; } const r = c0.apply(this, arguments); try { ST().t[n] = now(); if (B[n] && B[n].ghost) QUIET = n; } catch (e) {} return r; }; R854.clear.r847 = 1;
     if (window.TOWER_STORY) TOWER_STORY.play = (o => async function () { if (RE) return; return o.apply(this, arguments); })(TOWER_STORY.play);
     return true; }
   if (!hook()) { const iv = setInterval(() => { if (hook()) clearInterval(iv); }, 300); }
@@ -92,5 +95,5 @@
       const row = document.createElement('div'); row.className = 'row'; const b = document.createElement('button'); b.textContent = '首领立刻归来'; b.onclick = () => { returnAll(); try { p.hidden = true; } catch (e) {} }; row.appendChild(b); p.appendChild(row); };
     const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r968]')) add(); }).observe(p, { childList: true }); };
     if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
-  window.R968 = { B, now, won, back, left, leftText, ask, go, pos, returnAll, GAP };
+  window.R968 = { B, now, won, back, left, leftText, backText, ask, go, pos, returnAll, GAP };
 })();

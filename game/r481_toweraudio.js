@@ -111,7 +111,7 @@
       if (on && R473 && R473.VO_LOG.length > n0) { const L = R473.VO_LOG.slice(n0); n0 = R473.VO_LOG.length; if (L.some(x => x[0] === 'jh_appear')) burst(); }
       was = on; } catch (e) {} }, 100); }
   if (typeof say === 'function') say = (o => function (who, text) { try { const n = String(text || '').replace(/（[^）]*）/g, '').replace(/[^一-鿿]/g, '');
-      if (who === '玄锋' && n.startsWith('胡言乱语')) entrance('xuanfeng', 1);
+      if (who === '玄锋' && (n.startsWith('胡言乱语') || n.startsWith('放肆哪里来的敌军细作'))) entrance('xuanfeng', 1);
       else if (who === '星旋' && n.startsWith('小子当心潮要涨了') && /^wyt_f3|^wyt3_/.test((world && world.mapName) || '')) entrance('jiyue', 1); } catch (e) {} return o.apply(this, arguments); })(say);
   for (const k in BGM_IN) { if (!lib) break; const w = k.split('_')[0]; lib['lib_r481_' + k] = { no: '登' + k.split('_')[2], name: (WHO[w] || w) + ' · 出场 第' + k.split('_')[2] + '版', group: G, kind: 'bgm', file: 'r481/bgm/' + k + '.mp3', vol: .8, desc: '小云雀 Seed Audio 1.0 · ' + (WHO[w] || w) + '出场曲（爆发点 ' + BGM_IN[k] + ' 秒）', dur: 40 }; }
   const trackFor = w => { const vs = versions(w); if (!vs.length) return null; const k = vs.includes(PICK[w]) ? PICK[w] : vs[0]; return 'lib_r481_' + k; };
