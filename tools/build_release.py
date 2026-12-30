@@ -31,7 +31,7 @@ DROP_DIRS = {'_tmp_walk', 'jyh3'}
 # ---------------------------------------------------------------------------------------------------------------
 # 只给测试用的脚本：正式版不带文件，也去掉 index.html 里的 <script> 标签（已查过：别的脚本要么不用它们，要么先判断有没有）
 TEST_ONLY_JS = [
-    'r1436_longnv.js', 'r1803_mob.js', 'r1803_f3.js', 'r1804_f4.js', 'r1840_battle.js', 'r1840_down.js', 'r1840_f3.js',   # 12-29：万妖塔三、四层新版的主脚本
+    'r1436_longnv.js', 'r1803_mob.js', 'r1803_f3.js', 'r1804_f4.js', 'r1840_battle.js', 'r1840_down.js', 'r1840_f3.js', 'r1868_fy.js',   # 12-29：万妖塔三、四层新版的主脚本
     'r313_sqtest.js',     # 测试面板「支线」入口
     'r354_scaletest.js',  # 人物比例测试
     'r397_testbtn.js',    # 测试按钮（直接入队 / 跳剧情）
@@ -46,7 +46,7 @@ _tof = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'release_test_on
 TEST_ONLY_FILES = {l.strip() for l in open(_tof, encoding='utf8') if l.strip() and not l.startswith('#')} if os.path.exists(_tof) else set()
 # 整个目录只进测试版（里面没有 index.html 直接加载的脚本）
 TEST_ONLY_DIRS = {
-    'r1436', 'r1803', 'r1804', 'r1805', 'r1806', 'r1840',   # 12-29：万妖塔三～六层新版（沉渊龙宫、焚羽丹房、山神古城、黑白无常），整个文件夹只进测试版
+    'r1436', 'r1803', 'r1804', 'r1805', 'r1806', 'r1840', 'r1868',   # 12-29：万妖塔三～六层新版（沉渊龙宫、焚羽丹房、山神古城、黑白无常），整个文件夹只进测试版
     'r311',   # 配乐库试听曲（同上）
     # 一层首领绛蘅：新版「光树一转二」整套 + R610 旧帧——只在本机设 gx_hz_new=1 时用；正式版写 GX_HZV_DEFAULT=2（老模型 + 新思路，和完整离线包一样）
     'r564', 'r569', 'r570', 'r571', 'r579', 'r572', 'r573', 'r576', 'r610',

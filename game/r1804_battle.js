@@ -121,6 +121,8 @@
   }
   const FL = {};
   function film(k) {
+    if (NEW()) return { v: {}, ok: false, ready: Promise.resolve(), stop() {
+    } };
     if (FL[k]) return FL[k];
     const v = document.createElement("video");
     v.muted = true;
@@ -688,6 +690,7 @@
     g.drawImage(m, 0, 0, 320, 180);
     ctx.drawImage(INV, dx, dy, 1280, 720);
   }
+  const NEW = () => !!(window.R1868F && R1868F.on());   // 四个阶段的新画（r1868_fy.js）
   const isFy = (u) => !!(u && u.side === "enemy" && u._tw && u._tw.id === "tw_fenyu");
   const STN = { 1: "焚羽", 2: "半人半凰", 3: "冥凰真身", 4: "涅槃火凤" };
   try {
@@ -725,8 +728,9 @@
     }
     return L;
   };
-  const bossNeed = (s) => btab().then(() => Promise.all(bossFiles(s).map(need)));
+  const bossNeed = (s) => NEW() ? btab().then(() => R1868F.need(s)) : btab().then(() => Promise.all(bossFiles(s).map(need)));
   const bossOk = (s) => {
+    if (NEW()) return R1868F.ok(s);
     if (!BT) {
       btab();
       return false;
@@ -739,13 +743,14 @@
   const forget = (s, now) => {
     const keep = /* @__PURE__ */ new Set([...bossFiles(1), ...bossFiles(now)]);
     for (const f of bossFiles(s)) if (!keep.has(f)) drop(f);
+    if (NEW()) R1868F.forget(s);
   };
   const FXF = ["cut", "dual", "fan", "flare", "clawfx", "nova", "pyre", "halo", "phoenix", "mist", "spark", "flame", "beam"];
   async function ready() {
     await within(Promise.all([bgNeed(1), bossNeed(1)]), 9e3);
     setTimeout(() => {
       for (const f of bgFiles(1)) need(f);
-      for (const f of FXF) need("h/" + f + ".webp");
+      if (!NEW()) for (const f of FXF) need("h/" + f + ".webp");
       film("yr");
       film("bs1");
       film("hy");
@@ -1455,7 +1460,7 @@
     const swap = () => {
       e._f4st = to;
       bgTo(to);
-    }, ok = await play(k, Object.assign({ [Math.max(1, KF[k].n - 6)]: swap }, to === 3 ? { [KF.bs2.cry]: () => turnSay(2) } : {}));
+    }, ok = NEW() ? await R1868F.trans(e, to, swap) : await play(k, Object.assign({ [Math.max(1, KF[k].n - 6)]: swap }, to === 3 ? { [KF.bs2.cry]: () => turnSay(2) } : {}));
     if (!ok) swap();
     if (st(e) !== to) swap();
     S.flash = to === 4 ? 0.5 : 0.25;
@@ -1513,6 +1518,7 @@
       e.turn = 0;
       return true;
     }
+    if (NEW()) return await R1868F.act(e, b);
     if (e._f4st === 3) {
       const hs = H0.heroes(b), t = e.turn % 4, P = hs[Math.floor(Math.random() * hs.length)];
       e._charge = null;
@@ -1640,8 +1646,8 @@
   drawUnit = /* @__PURE__ */ ((o) => function(u) {
     if (u && u._f4 && M[u._f4] && mobReady(u._f4)) return mobDraw.call(this, u, o);
     if (typeof battle !== "undefined" && battle && !OFF()) {
-      if (isFy(u) && bossOk(st(u))) {
-        const r = bossDraw.call(this, u, o);
+      if (isFy(u) && (NEW() ? R1868F.idx() && window.R1868F.ok(st(u)) : bossOk(st(u)))) {
+        const r = (NEW() ? R1868F.draw : bossDraw).call(this, u, o);
         return r;
       }
       if (u && u.side === "hero" && battle.enemies.some(isFy)) return heroLit.call(this, u, o, arguments);
@@ -1652,14 +1658,20 @@
   drawFx = /* @__PURE__ */ ((o) => function(l) {
     const b = typeof battle !== "undefined" && battle, on = b && b.enemies;
     const l0 = l || 0;
-    if (on && l0 === 0 && !OFF() && b.enemies.some(isFy)) bgDraw();
+    if (on && l0 === 0 && !OFF() && b.enemies.some(isFy)) {
+      bgDraw();
+      if (NEW()) R1868F.layers(0);
+    }
     if (on && l0 === 0) mobFx(false);
     const r = o.apply(this, arguments);
     if (on && l0 === 1) {
       mobFx(true);
       for (const u of b.enemies) if (isFy(u) && u._a && u._a.back) fxDraw(u, u._a, "front", u.x + (u.ox || 0) + (u._a.path ? u._a.path((NOW() - u._a.t0) * 24, u)[0] : 0), u.y + (u.oy || 0));
     }
-    if (on && l0 === 1 && !OFF() && b.enemies.some(isFy)) sceneFront();
+    if (on && l0 === 1 && !OFF() && b.enemies.some(isFy)) {
+      sceneFront();
+      if (NEW()) R1868F.layers(1);
+    }
     if (on && l0 === 2 && PLAY && PLAY.v.readyState >= 2) {
       ctx.save();
       ctx.globalAlpha = PLAY.a;

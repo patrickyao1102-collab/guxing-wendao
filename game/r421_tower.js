@@ -98,7 +98,7 @@
     e._tw = B; e._wx = B.wx; e.lv = B.lvShow || B.lv; e.name = B.ep + ' · ' + B.name + ' Lv' + e.lv; e._famed = 1; return e; }
   async function fightBoss(n) { const B = BOSS[n]; const boss = makeBoss(n); if (!boss) { toast('首领还没到'); return false; }
     preload([B.f1, B.f2]); const ens = [boss];
-    const pr = startBattle({ title: '万妖塔 · 第' + '一二三四五六七八九'[n - 1] + '层 · ' + B.title, bg: B.bg, enemies: ens, ...R854.tower(n), gold: 400 + n * 200, boss: true, flee: false, tower: n });
+    const pr = startBattle({ title: '万妖塔 · 第' + '一二三四五六七八九'[(window.R1840 ? { 3: 4, 4: 3 }[n] || n : n) - 1] + '层 · ' + B.title, bg: B.bg, enemies: ens, ...R854.tower(n), gold: 400 + n * 200, boss: true, flee: false, tower: n });
     try { if (battle) for (const u of battle.enemies) if (u._tw) { u._scale = 1; battle._yw = u; u.x = B.pos[0]; u.y = B.pos[1]; } } catch (e) {}
     const win = await pr; S.scene = drawMap;
     if (win === true) { const first = !F()['tw_clear_' + n]; R854.clear(n);
@@ -109,7 +109,7 @@
   async function fightMobs(n, types) { const lvB = n === 1 ? 4 : 6.5;
     const ens = types.map(t => { const m = makeEnemy(t, lvB); m._wx = MOBS[t] && MOBS[t].wx; m.name += ' Lv' + (BOSS[n].lv - 2); return m; });
     const exp = n===2?1183:Math.round(ens.reduce((s, e) => s + e.maxhp, 0) * .18 * 1.5);
-    const win = await startBattle({ title: '万妖塔 · 第' + '一二三四五六七八九'[n - 1] + '层', bg: BOSS[n].bg, enemies: ens, exp, gold: 40 * ens.length, tower: n });
+    const win = await startBattle({ title: '万妖塔 · 第' + '一二三四五六七八九'[(window.R1840 ? { 3: 4, 4: 3 }[n] || n : n) - 1] + '层', bg: BOSS[n].bg, enemies: ens, exp, gold: 40 * ens.length, tower: n });
     return win === true; }
   window.TOWER = { BOSS, MOBS, FORM, fightBoss, fightMobs, makeBoss };
 })();

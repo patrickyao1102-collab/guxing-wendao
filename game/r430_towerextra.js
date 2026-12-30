@@ -41,7 +41,7 @@
     if (im) ctx.drawImage(im, 1280 - 1280 * (.12 + .88 * k) + 1280 * .0, 0, 1280, 720);
     const col = { mu: '#ff7a8a', jin: '#e8f4ff', shui: '#9fe6ff', huo: '#ffb06a' }[B.wx] || '#ffe0a0';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const x = 90 - 60 * (1 - k);
-    ctx.font = `26px ${typeof FONT !== 'undefined' ? FONT : 'serif'}`; ctx.fillStyle = 'rgba(255,240,220,.85)'; ctx.fillText('万妖塔 · 第' + '一二三四五六七八九'[V.n - 1] + '层', x, 250);
+    ctx.font = `26px ${typeof FONT !== 'undefined' ? FONT : 'serif'}`; ctx.fillStyle = 'rgba(255,240,220,.85)'; ctx.fillText('万妖塔 · 第' + '一二三四五六七八九'[(window.R1840 ? { 3: 4, 4: 3 }[V.n] || V.n : V.n) - 1] + '层', x, 250);
     ctx.font = `88px ${typeof BRUSH !== 'undefined' ? BRUSH : 'serif'}`; ctx.shadowColor = col; ctx.shadowBlur = 24; ctx.fillStyle = '#fff6e8'; ctx.fillText(B.name, x, 340); ctx.shadowBlur = 0;
     ctx.font = `34px ${typeof BRUSH !== 'undefined' ? BRUSH : 'serif'}`; ctx.fillStyle = col; ctx.fillText(B.title, x + 6, 420);
     ctx.restore(); } };
