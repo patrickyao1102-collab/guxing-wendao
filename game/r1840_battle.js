@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.R1840B || typeof drawUnit !== 'function' || !window.R370_H || typeof makeEnemy !== 'function') return;
-  const D = 'r1840/bt/', V = '?v=20', FPS = 24, Q = 1 / 1.5, H0 = window.R370_H, NOW = () => performance.now() / 1e3;
+  const D = 'r1840/bt/', V = '?v=40', FPS = 24, Q = 1 / 1.5, H0 = window.R370_H, NOW = () => performance.now() / 1e3;
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), ez = v => { v = cl(v, 0, 1); return v * v * (3 - 2 * v); };
   const BT = () => (typeof battle !== 'undefined' && battle) || null, IN = () => { const b = BT(); return b && b._r1840 ? b : null; };
 
@@ -26,19 +26,31 @@
     sl: { atk: { t: '弹露', n: 30, hit: [13], hold: [[12, 2]], sk: [8], one: 1, k: 1, xa: 345, xb: 790, dimT: [[1, 1], [7, .7], [13, .5], [18, .55], [30, 1]] },
       s1: { t: '银翎引泉', n: 96, hit: [60], one: 1, cine: 1, k: 1.55, xa: 345, xb: 770, dimT: [[1, 1], [16, .6], [40, .55], [55, .51], [60, .45], [71, .45], [96, 1]], lift: [[28, 0], [32, 4], [39, 26], [48, 68], [54, 87], [61, 92], [65, 79], [71, 37], [76, 5], [78, 0]] },
 // 星河化龙（R1891 司露使施法＋R1896 龙＋R1895 冰锥）：法阵里冒出水龙，绕一圈砸下来，斜着的冰锥雨，最后一根最大
-      s3: { t: '星河化龙', n: 172, hit: [113, 126, 133, 146], w: [.35, .1, .1, .45], k: 1.3, hold: [[112, 3], [145, 4]], sk: [14, 5, 5, 17], dimT: [[1, 1], [14, .8], [30, .68], [70, .6], [108, .5], [112, .42], [118, .6], [140, .55], [145, .4], [150, .62], [172, 1]] } },
+      s3: { t: '星河化龙', n: 172, hit: [113, 126, 133, 146], w: [.35, .1, .1, .45], k: 1.3, hold: [[112, 3], [145, 4]], sk: [14, 5, 5, 17], dimT: [[1, 1], [14, .8], [30, .68], [70, .6], [108, .5], [112, .42], [118, .6], [140, .55], [145, .4], [150, .62], [172, 1]] },
+      // 合体技·龙衔日：冰龙原画＋监炉使托起的日，龙把日撞碎在脚下
+      h1: { t: '龙衔日', duo: 'jl', n: 150, hit: [110, 116, 124], w: [.55, .15, .3], k: 1.6, bleed: 1, hold: [[110, 5], [123, 2]], sk: [30, 8, 17], dimT: [[1, 1], [9, .8], [30, .64], [80, .56], [98, .42], [108, .36], [113, .5], [124, .56], [136, .88], [148, 1], [150, 1]] },
+      // 合体技·水火绞杀：两股光从阵里盘上来，绞住三个人，勒紧，炸开
+      h2: { t: '水火绞杀', duo: 'jl', n: 146, hit: [62, 80, 97, 109], w: [.12, .13, .5, .25], k: 1.6, bleed: 1, hold: [[96, 3], [97, 4], [110, 2]], sk: [5, 7, 28, 15], dimT: [[1, 1], [9, .8], [30, .62], [70, .52], [90, .38], [96, .34], [101, .5], [112, .58], [124, .88], [138, 1], [146, 1]] },
+      // 合体技·沸海：海漫上来，日沉进海里烧开，巨浪裹着日拍下来
+      h3: { t: '沸海', duo: 'jl', n: 164, hit: [76, 120, 126, 135], w: [.12, .5, .13, .25], k: 1.6, bleed: 1, hold: [[118, 3], [120, 4], [135, 2]], sk: [6, 30, 8, 16], dimT: [[1, 1], [9, .85], [30, .72], [90, .6], [112, .42], [119, .36], [124, .5], [135, .58], [147, .88], [158, 1], [164, 1]] } },
     jl: { atk: { t: '点灯', n: 34, hit: [14], hold: [[13, 2]], sk: [9], one: 1, k: 1, xa: 555, xb: 830, dimT: [[1, 1], [8, .7], [14, .5], [19, .55], [34, 1]] },
       s1: { t: '焚尘缘', n: 104, hit: [59, 76], w: [.4, .6], one: 1, cine: 1, bleed: 1, k: 1.6, xa: 540, xb: 800, hold: [[58, 3], [75, 4]], sk: [14, 17], dimT: [[1, 1], [10, .8], [30, .65], [58, .55], [65, .65], [75, .45], [83, .6], [95, .85], [104, 1]] },
       s3: { t: '再铸一轮日', n: 192, hit: [98, 116, 143], w: [.15, .2, .65], k: 1.3, bleed: 1, hold: [[95, 3], [113, 3], [136, 3], [142, 6]], sk: [8, 11, 24], dimT: [[1, 1], [16, .85], [36, .68], [80, .58], [95, .45], [101, .58], [113, .42], [119, .56], [136, .36], [143, .32], [150, .55], [170, .85], [192, 1]] } },
     st: { atk: { t: '量天一尺', n: 32, hit: [12], hold: [[11, 2]], sk: [9], one: 1, k: 1, xa: 435, xb: 800, dimT: [[1, 1], [6, .7], [12, .5], [17, .55], [32, 1]] },
       s1: { t: '一刻千年', n: 77, hit: [49], one: 1, cine: 1, bleed: 1, dyMax: 8, k: 1.55, xa: 830, xb: 900, hold: [[43, 3], [48, 3]], sk: [18], dimT: [[1, 1], [10, .82], [22, .68], [42, .6], [49, .45], [56, .65], [68, .9], [77, 1]] },
       s2: { t: '千羽金翎', n: 96, hit: [40, 55, 70], w: [.2, .3, .5], k: .85, xa: 420, xb: 780, sky: [14, 17, .68], dimT: [[1, 1], [14, .73], [27, .6], [38, .56], [41, .54], [52, .52], [56, .5], [65, .48], [69, .45], [74, .45], [84, .68], [96, 1]] },
-      s3: { t: '天光倾落', n: 144, hit: [59, 78], w: [.7, .3], k: 1.25, bleed: 1, hold: [[47, 4], [61, 3]], sk: [26, 10], dimT: [[1, 1], [10, .92], [30, .72], [47, .58], [52, .62], [59, .8], [78, .8], [96, .72], [118, .82], [136, .97], [144, 1]] } },
+      s3: { t: '天光倾落', n: 144, hit: [59, 78], w: [.7, .3], k: 1.25, bleed: 1, hold: [[47, 4], [61, 3]], sk: [26, 10], dimT: [[1, 1], [10, .92], [30, .72], [47, .58], [52, .62], [59, .8], [78, .8], [96, .72], [118, .82], [136, .97], [144, 1]] },
+      // 合体技·天地合：天阵压下来、地阵顶上去，白珠金珠一合
+      h4: { t: '天地合', duo: 'zd', n: 132, hit: [62, 85, 94], w: [.12, .6, .28], k: 1.6, bleed: 1, hold: [[84, 3], [86, 4], [95, 2]], sk: [6, 32, 10], dimT: [[1, 1], [9, .85], [30, .74], [60, .64], [78, .5], [85, .42], [92, .56], [104, .8], [118, 1], [132, 1]] },
+      // 合体技·天光贯岳：倒悬的山从云里出来，天光灌进去，砸下来
+      h5: { t: '天光贯岳', duo: 'zd', n: 140, hit: [92, 101], w: [.7, .3], k: 1.6, bleed: 1, hold: [[91, 3], [93, 4], [102, 2]], sk: [32, 11], dimT: [[1, 1], [9, .85], [30, .74], [67, .64], [85, .5], [92, .42], [99, .56], [111, .8], [125, 1], [140, 1]] },
+      // 合体技·开天裂地：白珠劈开天，金珠顺着地缝冲到跟前，一撞
+      h6: { t: '开天裂地', duo: 'zd', n: 136, hit: [72, 89, 98], w: [.14, .58, .28], k: 1.6, bleed: 1, hold: [[55, 2], [88, 3], [90, 4], [99, 2]], sk: [9, 32, 11], dimT: [[1, 1], [9, .85], [30, .74], [64, .64], [82, .5], [89, .42], [96, .56], [108, .8], [122, 1], [136, 1]] } },
     zd: { atk: { t: '印落', n: 34, hit: [15], hold: [[14, 2]], sk: [10], one: 1, k: 1, xa: 560, xb: 800, dimT: [[1, 1], [9, .7], [15, .5], [20, .55], [34, 1]] },
       s1: { t: '黄沙埋岳', n: 96, hit: [62, 73], w: [.4, .6], one: 1, cine: 1, k: 1.55, xa: 545, xb: 800, dimT: [[1, 1], [10, .6], [17, .59], [31, .52], [56, .45], [73, .45], [82, .59], [96, 1]] },
       // 五岳压顶（R1893）：掌中小山化成八卦，金线冲天，云裂开，巨手探下来扣住三个人，攥紧，崩成金线
       s3: { t: '五岳压顶', n: 192, hit: [115, 131, 145], w: [.35, .15, .5], k: 1.3, hold: [[114, 3], [144, 4]], sk: [15, 6, 17], dimT: [[1, 1], [14, .85], [36, .7], [60, .6], [100, .52], [114, .42], [120, .55], [140, .5], [144, .38], [150, .6], [172, .85], [192, 1]] } } };
-  const HE = { sl: { a: ['jl', 's3', 0], b: ['sl', 's3', 0], k: .85 }, tz: { a: ['st', 's3', 0], b: ['zd', 's3', 28], k: .8 } };   // 合招：两个人前后脚，每人这么多成
+  const HE = { sl: { a: ['jl', 's3', 0], b: ['sl', 's3', 0], k: .85, duo: [['sl', 'h1'], ['sl', 'h2'], ['sl', 'h3']] }, tz: { a: ['st', 's3', 0], b: ['zd', 's3', 28], k: .8, duo: [['st', 'h4'], ['st', 'h5'], ['st', 'h6']] } };   // 合招：两个人前后脚，每人这么多成
   const DIMJ = [[29, 1, 1], [36, .963, .971], [48, .88, .906], [49, .88, .906], [50, .831, .868], [51, .715, .777], [52, .575, .669], [53, .459, .578], [54, .41, .54], [62, .41, .54], [64, .451, .572], [66, .551, .65], [68, .677, .748], [70, .799, .843], [72, .886, .911], [75, .924, .941], [80, .975, .981], [85, 1, 1]];   // 开炉铸日：全场压暗（格、场景、人物）
   const SINK = [0, 0, 1.7, 5.6, 10.4, 14.3, 16, 16, 16, 16, 16, 16, 16, 15.8, 15.1, 14.1, 12.8, 11.3, 9.7, 8, 6.3, 4.7, 3.2, 1.9, .9, .2, 0];   // 地起：第 21 格起地面往下沉（游戏像素）
   const lerpT = (T, f, c) => { if (f <= T[0][0]) return T[0][c]; if (f >= T[T.length - 1][0]) return T[T.length - 1][c]; for (let i = 1; i < T.length; i++) if (f <= T[i][0]) { const a = T[i - 1], b = T[i]; return a[c] + (b[c] - a[c]) * (f - a[0]) / (b[0] - a[0]); } return 1; };
@@ -166,10 +178,12 @@
   function draw(u, orig) { const w = u._r1840, s = st(u), t = NOW(), x = u.x + (u.ox || 0), y = u.y + (u.oy || 0); u.h = WHO[w].h;
     if (u.alive) { const k = u.key, hu = u.hurt, h0 = u.h; u.key = '__r627m_none'; u.hurt = 0; try { orig.call(this, u); } finally { u.key = k; u.hurt = hu; u.h = h0; } s.dead = 0; }
     const C = CAST.find(c => c.u === u);
+    const sash = (f, n) => { if (w !== 'zd') return; const al = Math.max(1 - f / 6, (f - n + 10) / 8), g = al > .02 && cell(w, 'idle', 'o', 0); if (g) { const B = g.b; ctx.save(); ctx.globalAlpha *= Math.min(1, al); ctx.drawImage(g.bm, x + B[0] * Q - WHO[w].at[0], y + B[1] * Q - WHO[w].at[1], B[2] * Q, B[3] * Q); ctx.restore(); } };   // 镇地使的沙带：起手化开、收手聚回来，不突然没了
     if (!u.alive) { if (!s.dead) { s.dead = t; s.dy = bob(w, idleF(s)); s.hit = 0; sfx(w, 'down', .85); } const f = Math.floor((t - s.dead) * FPS); if (f >= 48) { if (!s.gone) { s.gone = 1; wipe(w, 'down'); } return; }
       ahead(w, 'down', f); if (!has0(w, 'down', f)) { near(u, 'idle', Math.floor(idleF(s)), x, y, 1); return; } near(u, 'down', f, x, y + s.dy * (1 - ez(f / 10)), 1); return; }
+    const D0 = !C && CAST.find(c => ACT[c.w][c.a].duo === w); if (D0) { const n = ACT[D0.w][D0.a].n; sash(cl(cf(D0), 0, n - 1), n); s.ph = u.hurt; return; }   // 合体技：两个人都画在同一层里
     if (C) { const f = cl(cf(C), 0, ACT[w][C.a].n - 1), q = cell(w, C.a, 'm', f) || cell(w, 'idle', 'm', 0); if (q) { const B = q.b; ctx.drawImage(q.bm, x + B[0] * Q - WHO[w].at[0], y + B[1] * Q - WHO[w].at[1], B[2] * Q, B[3] * Q); }
-      if (w === 'zd' && !clipOf(w, C.a, 'o')) { const n = ACT[w][C.a].n, al = Math.max(1 - f / 6, (f - n + 10) / 8), g = al > .02 && cell(w, 'idle', 'o', 0); if (g) { const B = g.b; ctx.save(); ctx.globalAlpha *= Math.min(1, al); ctx.drawImage(g.bm, x + B[0] * Q - WHO[w].at[0], y + B[1] * Q - WHO[w].at[1], B[2] * Q, B[3] * Q); ctx.restore(); } }   // 镇地使的沙带：起手化开、收手聚回来，不突然没了
+      if (!clipOf(w, C.a, 'o')) sash(f, ACT[w][C.a].n);
       s.ph = u.hurt; return; }
     if (u.hurt > .6 && !(s.ph > .6)) { const f = s.hit ? (t - s.hit) * FPS : 99; if (f > 9) { s.dy = f < 18 ? 0 : bob(w, idleF(s)); s.hit = t - (f < 18 ? 2 / FPS : 0); s.seek = null; if (!(s.snd > t - .5)) { s.snd = t; sfx(w, 'hit', .55); } } } s.ph = u.hurt;
     if (s.hit) { const f = Math.floor((t - s.hit) * FPS); if (f < 18) { ahead(w, 'hit', f); if (!has0(w, 'hit', f)) near(u, 'idle', Math.floor(idleF(s)), x, y, 1); else near(u, 'hit', f, x, y + s.dy * (1 - ez(f / 10)), 1); return; } s.hit = 0; s.t0 = t; wipe(w, 'hit'); }
@@ -200,13 +214,18 @@
     try { for (const [f, fn] of ev) { if (!await until(C, f)) return; fn(); } await until(C, A.n + 1); } finally { const i = CAST.indexOf(C); if (i >= 0) CAST.splice(i, 1); unhold(C.u); wipe(C.w, C.a); } }
   async function perform(e, b, a, P) { const w = e._r1840, A = ACT[w][a]; await Promise.all([pre(w, a), settle(e)]); if (BT() !== b || !e.alive) return true; if (A.one && !P) { const hs = heroes(b); P = hs[Math.floor(Math.random() * hs.length)]; } const T = SHOUT[w][a]; if (T) { const t1 = NOW(); while (BT() === b && NOW() < sayTo && NOW() - t1 < 1.6) await nextFrame(); if (BT() !== b || !e.alive) return true;   // 前一句快说完了就等一等
        const k = e._sh40 || (e._sh40 = {}); k[a] = (k[a] || 0) + 1; if (a === 's1' && k[a] === 1) speak(w, 2, 1); else setTimeout(() => { if (BT() === b && e.alive) speak(w, T, 1); }, 250); } big(w, a); const C = start(e, a, P); C.k = A.k; const h0 = b._cineHide; if (!A.one || A.cine) b._cineHide = 1; try { await run(C); } finally { b._cineHide = h0; } return true; }   // 群招把顶栏收起来，月亮、日头、穹顶才不被挡（跟我方大招一样）
-  async function he(e, b) { const J = HE[b._r1840], [x, y] = [J.a, J.b].map(q => ({ u: b.enemies.find(u => u.alive && u._r1840 === q[0]), w: q[0], a: q[1], d: q[2] })); await Promise.all([pre(x.w, x.a), pre(y.w, y.a), settle(x.u), settle(y.u)]); if (BT() !== b) return true;
+  async function he(e, b) { const J = HE[b._r1840]; if (J.duo) { b._duo = b._duo == null ? Math.floor(Math.random() * J.duo.length) : (b._duo + 1) % J.duo.length; const q = J.duo[b._duo]; if (await duo(b, q[0], q[1])) return true; }   // 三个合体技轮着放，第一个随机
+     const [x, y] = [J.a, J.b].map(q => ({ u: b.enemies.find(u => u.alive && u._r1840 === q[0]), w: q[0], a: q[1], d: q[2] })); await Promise.all([pre(x.w, x.a), pre(y.w, y.a), settle(x.u), settle(y.u)]); if (BT() !== b) return true;
     const h1 = b._cineHide; b._cineHide = 1; speak(x.w, 3, 1); await sleep(1650); if (BT() !== b) return true; speak(y.w, 3, 1); await sleep(1750); if (BT() !== b) return true; speak('he', b._r1840, 1); H0.big(ACT[x.w][x.a].t + ' · ' + ACT[y.w][y.a].t, '#ffe9b8', 66); await sleep(900); b._cineHide = h1; if (BT() !== b) return true;
     const C1 = start(x.u, x.a, null, x.d / FPS), C2 = start(y.u, y.a, null, y.d / FPS); C1.k = ACT[x.w][x.a].k; C2.k = ACT[y.w][y.a].k; C1.s = C2.s = J.k; const h0 = b._cineHide; b._cineHide = 1; try { await Promise.all([run(C1), run(C2)]); } finally { b._cineHide = h0; } return true; }
+  // 合体技（一整套画在一起的）：ACT[主位][招] 写 duo:'另一位'；HE[哪一对].duo=[主位, 招] 有了就用它，没有就还放旧的两招接着放
+  async function duo(b, w, a) { const A = ACT[w][a], f = q => b.enemies.find(u => u.alive && u._r1840 === q), x = f(w), y = f(A.duo); if (!x || !y) return false; await Promise.all([pre(w, a), settle(x), settle(y)]); if (BT() !== b) return true;
+    const h0 = b._cineHide; b._cineHide = 1; try { speak(w, 3, 1); await sleep(1650); if (BT() !== b) return true; speak(A.duo, 3, 1); await sleep(1750); if (BT() !== b) return true; speak('he', b._r1840, 1); H0.big(A.t, A.col || '#ffe9b8', 78); await sleep(500); if (BT() !== b) return true; await Promise.all([settle(x), settle(y)]);
+      const C = start(x, a, null, 0); C.k = A.k; await run(C); unhold(y); } finally { b._cineHide = h0; } return true; }
   const SHOUT = { sl: { s1: 5, s3: 6 }, jl: { s1: 5, s3: 6 }, st: { s1: 5, s2: 6, s3: 7 }, zd: { s1: 5, s2: 6, s3: 7 } };
   let FORCE = null;
   async function ai(e, b) { const w = e._r1840; if (!w || !b._r1840) return false; e.pose = null; if (!heroes(b).length) return true; const n = e._n40 = (e._n40 || 0) + 1; b._he40 = (b._he40 || 0) + 1; const both = b.enemies.filter(u => u.alive && u._r1840).length > 1, q = WHO[w].seq; let a = q[(n - 1) % q.length];
-    if (FORCE) { a = FORCE.a; const P = FORCE.i != null ? (b.heroes || [b.P])[FORCE.i] : null, f = FORCE; FORCE = null; try { return f.a === 'he' ? await he(e, b) : await perform(b.enemies.find(u => u._r1840 === f.w && u.alive) || e, b, f.a, P); } catch (er) { console.warn('R1840 出招', er); CAST.length = 0; return true; } }
+    if (FORCE) { a = FORCE.a; const P = FORCE.i != null ? (b.heroes || [b.P])[FORCE.i] : null, f = FORCE; FORCE = null; try { return ACT[f.w] && ACT[f.w][f.a] && ACT[f.w][f.a].duo ? await duo(b, f.w, f.a) : f.a === 'he' ? await he(e, b) : await perform(b.enemies.find(u => u._r1840 === f.w && u.alive) || e, b, f.a, P); } catch (er) { console.warn('R1840 出招', er); CAST.length = 0; return true; } }
     try { if (both && b._he40 >= (b._heN ? 7 : 4)) { b._he40 = 0; b._heN = 1; e._n40--; return await he(e, b); } return await perform(e, b, a); } catch (er) { console.warn('R1840 出招', er); CAST.length = 0; e.ox = e.oy = 0; return true; } }
 
   // ---------- 挂上去 ----------
