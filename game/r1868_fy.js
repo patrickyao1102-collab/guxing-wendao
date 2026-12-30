@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   if (window.R1868F || typeof drawUnit !== 'function' || !window.R370_H || !window.R370_AI) return;
-  const D = 'r1868/', V = '?v=2', FPS = 24, Q = 1 / 1.5, H0 = window.R370_H, NOW = () => performance.now() / 1e3, BASE = '__r627m_none';
+  const D = 'r1868/', V = '?v=3', FPS = 24, Q = 1 / 1.5, H0 = window.R370_H, NOW = () => performance.now() / 1e3, BASE = '__r627m_none';
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), ez = v => { v = cl(v, 0, 1); return v * v * (3 - 2 * v); };
   const BT = () => (typeof battle !== 'undefined' && battle) || null, B4 = () => window.R1804B, stg = e => B4().st(e);
   const LAY = 'kmropf', BACK = ['r', 'o', 'p'], NEAR = ['o', 'p', 'm', 'f'], OP = { k: 'source-over', p: 'screen', f: 'screen', o: 'source-over', r: 'source-over', m: 'source-over' };
