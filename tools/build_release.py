@@ -180,7 +180,7 @@ def test_only_files(src='game'):
             for f in sorted(fs):
                 if f.startswith('.'): continue
                 rel = os.path.relpath(os.path.join(d, f), src).replace(os.sep, '/')
-                if is_test_only(rel): out.append(rel)
+                if is_test_only(rel) and not (rel.startswith('r1804/') and rel in DROP_FILES): out.append(rel)   # 12-30：旧焚羽丹房的素材测试版也不带了
     return out
 # 不进安装包的子目录 / 单个文件（字体预览原件、旧配乐、旧素材……见 tools/release_drop.txt）
 DROP_SUB = {'fonts/_pv', 'r193f', 'r193j', 'lc_gold_v4', 'r790'}   # 12-18：lc_gold_v4（洛尘金龙 v4，index 已不加载）、r790（已撤下）不进站点   # 11-28 作者「那个潭咱就不钓鱼了」：潭边垂钓整个停了，钓鱼的画（r193f / r193j / r193g 大半）不再上站点
