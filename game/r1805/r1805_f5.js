@@ -679,7 +679,7 @@
     const p = m.pads[j];
     ST.near = j;
     if (m.id === 0 && p.type === "归星") {
-      const c2 = await choose("万妖塔 · 第五层", ["回塔下荒原", "下到第四层 · 焚羽丹房", "留在这层"]);
+      const c2 = await choose("万妖塔 · 第五层", ["回塔下荒原", "下到第四层 · 沉渊龙宫", "留在这层"]);
       if (c2 === 0) {
         world.locked = false;
         return window.R472 && R472.goWasteland ? R472.goWasteland() : goMap("wyt_base");

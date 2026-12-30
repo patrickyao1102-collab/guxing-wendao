@@ -632,7 +632,7 @@
   btn(bar, '打到结算线', () => { const b = inB(), e = b && jy(b); if (e && (b._lnN === 2 || b._lnN === 3 && !b._lnFin)) { e.hp = Math.round(e.maxhp * (b._lnN === 2 ? CFG.p3.at : CFG.fin.at)); b._lnSettle = 1; } });
   btn(bar, '直接结束', () => { const b = inB(); if (!b) return; for (const u of b.enemies) { u.hp = 0; u.alive = false; } endBattle(true); });
   function mount() { document.body.appendChild(bar); const pan = document.getElementById('r640p'); if (!pan) return;
-    const old = [...pan.children].find(x => x.textContent === '三层 · 霁月'); if (old) old.onclick = () => go(1);
+    const old = [...pan.children].find(x => x.textContent === '四层 · 霁月'); if (old) old.onclick = () => go(1);
     const x = document.createElement('button'); x.textContent = '三层 · 直接到第二阶段'; x.onclick = () => go(2); if (old) old.after(x); else pan.appendChild(x);
     let last = x; for (const [n, t] of [[3, '三层 · 直接到第三阶段'], [4, '三层 · 直接看团灭']]) { const y = document.createElement('button'); y.textContent = t; y.onclick = () => go(n); last.after(y); last = y; } }
   if (document.body) mount(); else addEventListener('DOMContentLoaded', mount);

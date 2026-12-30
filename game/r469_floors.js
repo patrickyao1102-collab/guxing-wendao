@@ -395,7 +395,7 @@
   // 作者 11-29 04:18：这一层首领打过（tw_clear_N）以后不再全黑，小地图 / M 键地图照常画（再来时能看全景）
   drawMapHud = (orig => function () { orig.apply(this, arguments); try { if (cur() && !(S.flags && S.flags['tw_clear_' + cur()[0]]) && S.hud !== false && !S.menu && !dialog && !choice) drawTowerMap(); } catch (e) {} })(drawMapHud);
   // ---------- 选层：一到六层（测试版不设门槛；r472 起由荒原镇妖碑选层，这里留作后备；r502 说话的人改成守剑长老） ----------
-  const NAME = { 1: '彼岸花海', 2: '北关雪城', 3: '沉渊龙宫', 4: '焚羽丹房', 5: '山神古城', 6: '阴兵宫城' };
+  const NAME = { 1: '彼岸花海', 2: '北关雪城', 3: '焚羽丹炉', 4: '沉渊龙宫', 5: '山神古城', 6: '阴兵宫城' };
   const enterOld = TOWER.enter;
   async function enter() { const ns = [1, ...FLOORS];
     const opts = ns.map(n => '第' + CN[n - 1] + '层 · ' + NAME[n] + (window.TOWER_STORY && TOWER_STORY.cleared(n) ? '（已镇）' : ''));

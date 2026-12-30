@@ -103,7 +103,7 @@
   const btn = document.createElement('button'); btn.id = 'r640b'; btn.textContent = '首领测试';
   const pan = document.createElement('div'); pan.id = 'r640p'; pan.hidden = true;
   const bar = document.createElement('div'); bar.id = 'r640bar'; bar.hidden = true;
-  const LIST = [[1, '一层 · 绛蘅'], [2, '二层 · 玄锋'], ['jiao', '二层 · 寒蛟'], [3, '三层 · 霁月'], [4, '四层 · 焚羽'], [5, '五层 · 负城庙祝'], [6, '六层 · 殷无赦']];
+  const LIST = [[1, '一层 · 绛蘅'], [2, '二层 · 玄锋'], ['jiao', '二层 · 寒蛟'], [4, '三层 · 焚羽'], [3, '四层 · 霁月'], [5, '五层 · 负城庙祝'], [6, '六层 · 殷无赦']];
   for (const [k, t] of LIST) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => goFloor(k); pan.appendChild(b); }
   for (const [t, f] of [['下一形态', nextForm], ['直接结束', winNow]]) { const b = document.createElement('button'); b.textContent = t; b.onclick = f; bar.appendChild(b); }
   function closePanel() { pan.hidden = true; }

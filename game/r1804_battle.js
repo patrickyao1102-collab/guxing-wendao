@@ -273,8 +273,8 @@
     wipeOff();
     return true;
   }
-  const SAY = { 1: ["五百年前，你们人族为了一炉丹，拔光了我这只翅膀。今天它长回来了，你们给我看清楚！", 9.14], 2: ["当年要不是那张金网，凭他们也配碰到我？你们三个，连网都没带。", 7.68], 3: ["你们不是要我的羽毛吗？拿命来换！", 3.02], 4: ["嫌少？我这儿还有！", 2.52], 5: ["当年他们把我扔进丹炉里炼。这火是什么滋味，你们也尝尝！", 6.19], 6: ["拔羽之仇！", 1.3], 7: ["炼丹之恨！", 1.32], 8: ["五百年——一起还！", 2.83], 9: ["丹炉没炼死我，这万妖塔也没关死我。就凭你们，也想杀我？", 7.82], 10: ["五百年前，我涅槃到一半，被他们硬生生打断。这一次，没有人拦得住我！", 7.86], 11: ["这把火我憋了五百年，本来是留给他们的。他们死光了，那就你们来受！", 6.58], 12: ["他们拔走的羽毛，今天我全都叫回来了。一根羽毛，换你们一条命！", 6.25] };
-  const SPL = { 1: 5.5, 2: 4.75, 5: 2.7, 9: 4.6, 10: 5.1, 11: 3.85, 12: 3.7 };
+  const SAY = { 1: ["躲开！这火不认人！", 2.43], 10: ["就差一口气了……把这火，全给我打散！", 4.86] }, SAYF = { 1: "r1840/vo/fy_c4.mp3", 10: "r1840/vo/fy_c5.mp3" };
+  const SPL = {};
   let AU = null, sayTo = 0;
   const mute = () => {
     try {
@@ -310,7 +310,7 @@
     }
     if (!mute()) try {
       if (AU) AU.pause();
-      AU = new Audio("r1804/vo/fy50" + String(i).padStart(2, "0") + ".mp3" + V);
+      AU = new Audio(SAYF[i] + V);
       AU.volume = 0.98;
       AU.play().catch(() => {
       });
@@ -320,6 +320,7 @@
   }
   const CUT = 4.2;
   function turnSay(part) {
+    return;
     sayTo = NOW() + (part === 1 ? CUT : 4.3);
     const T = part === 1 ? "你们……和他们一样。" : "烧吧——烧到连灰都不剩！";
     try {
@@ -688,7 +689,7 @@
     ctx.drawImage(INV, dx, dy, 1280, 720);
   }
   const isFy = (u) => !!(u && u.side === "enemy" && u._tw && u._tw.id === "tw_fenyu");
-  const STN = { 1: "焚羽", 2: "半人半凰", 3: "堕凰真身", 4: "涅槃火凤" };
+  const STN = { 1: "焚羽", 2: "半人半凰", 3: "冥凰真身", 4: "涅槃火凤" };
   try {
     const B4 = TOWER.BOSS[4], n0 = B4.f2name;
     Object.defineProperty(B4, "f2name", { configurable: true, enumerable: true, get() {
@@ -1447,7 +1448,7 @@
     }
     if (to === 4) setTimeout(() => {
       try {
-        R657.vo("fenyu_reborn");
+        
       } catch (er) {
       }
     }, 4600);
@@ -1464,7 +1465,7 @@
       playSnd("sfx_boom", 0.7);
     } catch (er) {
     }
-    e.name = "堕凰 · 焚羽「" + STN[to] + "」 Lv" + e.lv;
+    e.name = "九劫冥凰 · 焚羽「" + STN[to] + "」 Lv" + e.lv;
     H0.big(STN[to], "#ff9a4a", 76);
     if (to === 2) {
       const w = say5(1, 1);

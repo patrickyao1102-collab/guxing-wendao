@@ -1,4 +1,4 @@
-// ================= R1803 · 万妖塔第三层「沉渊龙宫」新图（只进测试版）=================
+// ================= R1803 · 万妖塔第四层「沉渊龙宫」新图（只进测试版）=================
 // 地图：Codex R1631（两张棋盘迷宫 + 龙女殿 + 两间支线房），可切 R1701「水痕」地面。画法、寻路、活物用它自带的程序（r1803/codex.js），
 //       数据 r1803/map_data.js、素材 r1803/map/ 由 tool_build.js / tool_codex.js / tool_img.py 转出。这里只做转接：主角、镜头、点地走路、传送、宝箱、明雷、首领、存档接游戏现成的。
 // 小怪战斗在 r1803_mob.js，首领战在 r1436_longnv.js（R1436.real）。
@@ -11,7 +11,7 @@
   const OFF = () => LS('gx_r1803_off') === '1', TILE2 = () => LS('gx_r1803_tile') === '2';
   const KEYS = ['a', 'b', 'c', 'u', 'v'], NM = { a: '沉城外', b: '龙宫里', c: '龙女殿', u: '缄声井', v: '听潮舱' };
   const FNAME = '沉渊龙宫', PN = ['双鲤阵', '听螺阵', '珠贝阵', '双龙阵'];
-  const ID = k => 'wyt3_' + k, kOf = m => { const r = /^wyt3_([abcuv])$/.exec(m || ''); return r ? r[1] : null; }, cur = () => kOf(world && world.mapName);
+  const ID = k => 'wyt4_' + k, kOf = m => { const r = /^wyt4_([abcuv])$/.exec(m || ''); return r ? r[1] : null; }, cur = () => kOf(world && world.mapName);
   const P = (x, y) => [x / 64 - .5, y / 64 - .8];
   const nowS = () => performance.now() / 1000;
   const partyHas = k => (S.party || []).includes(k);
@@ -54,14 +54,14 @@
   const live = X.life(M.A, T, M.idx), paint1 = X.paint1(M.A, T), paint2 = X.paint2(M.A, T);
   const LU = o => o.kind === 'talk' && o.name === '陆砚';   // 刻字人只在听潮舱里：《刻字人》里说他「连船舱都出不去」，迷宫里那两处先不放
   M.W.a.events.push({ kind: 'home', name: '塔下荒原', x: 2760, y: 3720 });
-  const up = { kind: 'up', name: '第四层', x: 1728, y: 1008 };
+  const up = { kind: 'up', name: '第五层', x: 1728, y: 1008 };
   const again = () => { try { return cleared() && !!window.R968 && R968.back(3); } catch (e) { return false; } };   // 打赢四小时以后她回来，可以再打一场（r968 的规矩）
   M.W.c.events.push(up);
   const find = (k, o) => k + 'find' + o.name;
   function shown(k, o) { const F = FS();
     if (o.kind === 'zone') return false; if (LU(o)) return k === 'v' && !F.flags.carverGone; if (o.kind === 'mob') return !F.mob[o.uid]; if (o.kind === 'fight' || o.kind === 'pearl') return !has3(o.flag);
     if (o.kind === 'boss') return !cleared() || BS.keep || again(); if (o.kind === 'up') return cleared() && !BS.keep; return true; }
-  // 交给它画的那份地图：按进度去掉打掉的怪；首领打完，原地开一座通往第四层的阵
+  // 交给它画的那份地图：按进度去掉打掉的怪；首领打完，原地开一座通往第五层的阵
   const view = k => { const m = Object.create(M.W[k]); m.events = M.W[k].events.filter(o => shown(k, o) && !(FADE && LU(o)) && o.kind !== 'home' && o.kind !== 'up' && !(o.kind === 'boss')); m.portals = M.W[k].portals.slice();
     if (k === 'a') m.portals.push({ x: 2760, y: 3720, type: 'home', id: 3, n: 90 }); return m; };
   const ports = k => { const L = M.W[k].portals.map(p => p); if (k === 'a') L.push(HOME); if (k === 'c' && cleared() && !BS.keep) L.push(UPP); return L; };
@@ -73,7 +73,7 @@
   const spot = (k, o) => { const [c, r] = P(o.x, o.y); return { key: 'none', c, r, name: o.name, hidden: true, h: o.kind === 'talk' || o.kind === 'boss' || o.kind === 'fight' ? 132 : 60, wander: false, r1803: o, noLabel: true, talk: () => act(k, o), cond: () => shown(k, o) }; };
   for (const k of KEYS) { const m = M.W[k], [bl, cols, rows] = mask(k), s = m.spawn || nav(k).mid(m.start), name = ID(k);
     const npcs = m.events.filter(o => !['zone', 'mob', 'home', 'up', 'back'].includes(o.kind)).map(o => spot(k, o));
-    TMAPS[name] = { title: '万妖塔 · 第三层 · ' + FNAME + ' · ' + NM[k], name, indoor: false, leaves: false, chests: [], npcs, start: P(s[0], s[1]),
+    TMAPS[name] = { title: '万妖塔 · 第四层 · ' + FNAME + ' · ' + NM[k], name, indoor: false, leaves: false, chests: [], npcs, start: P(s[0], s[1]),
       baked: { ground: 'r1803_' + k, w: m.W, h: m.H, cs: CS3, cols, rows, blocked: bl, objs: [] }, exits: [] };
     MAP_ZOOM[name] = Z; CHAR_SCALE[name] = CZ3; }
   // 人和图的比例钉死：叶孤星在图上高 168，跟地图上的路人、妖怪一个尺（外面那几层镜头倍数照样生效）
@@ -124,13 +124,13 @@
   function entered(k) { bindT(k); if (k === 'b') { const w = () => { if (cur() !== 'b') return; if (!free()) return setTimeout(w, 300); intro(); }; setTimeout(w, 900); } if (k === 'c' && !cleared() && window.R1436 && R1436.warm) R1436.warm(); const p = world.player; for (const o of M.W[k].events) if (o.kind === 'back' && Math.hypot(p.x - o.x, p.y - o.y) < 130) BL = o; SAFE = CLK + .8; }
 
   // ---------- 传送阵 ----------
-  const ask = (txt, map, yes = '传送', no = '暂不') => (window.F_CONFIRM ? F_CONFIRM.ask({ title: '前往', text: txt, sub: '万妖塔 · 第三层', map, options: [yes, no] }) : choose(txt, [yes, no]));
+  const ask = (txt, map, yes = '传送', no = '暂不') => (window.F_CONFIRM ? F_CONFIRM.ask({ title: '前往', text: txt, sub: '万妖塔 · 第四层', map, options: [yes, no] }) : choose(txt, [yes, no]));
   async function pad(k, p) {
     LOCK = p; REST = world.path && world.path.length ? world.path.slice() : null; RPEND = world.pending; stop(); world.locked = true;
     try {
       if (p.type === 'fake' && FS().broken[k + p.n]) { toast('珠贝纹已裂，潮声散了。', 1800); return; }
-      if (p.type === 'home') { const c = await choose('万妖塔 · 第三层', ['回塔下荒原', '下到第二层', '留在这层']); if (c === 0) return void (window.R472 && R472.goWasteland ? R472.goWasteland() : goMap('wyt_base')); if (c === 1) return void goMap(TMAPS.wyt2_5 ? 'wyt2_5' : 'wyt_f2', ...(TMAPS.wyt2_5 ? P(2500, 2600) : [])); return; }
-      if (p.type === 'up') { if (await ask('是否进入「万妖塔 · 第四层」？', 'wyt4_1', '进入', '暂不进入') === 0) return void goMap('wyt_f4'); return; }
+      if (p.type === 'home') { const c = await choose('万妖塔 · 第四层', ['回塔下荒原', '下到第三层', '留在这层']); if (c === 0) return void (window.R472 && R472.goWasteland ? R472.goWasteland() : goMap('wyt_base')); if (c === 1) return void goMap('wyt3_fyc'); return; }
+      if (p.type === 'up') { if (await ask('是否进入「万妖塔 · 第五层」？', 'wyt5_1', '进入', '暂不进入') === 0) return void goMap('wyt_f5'); return; }
       const to = p.type === 'gate' ? (k === 'a' ? 'b' : 'c') : null;
       const c = await ask(to ? '是否进入「' + FNAME + ' · ' + NM[to] + '」？' : '是否传送？　' + PN[p.id], ID(to || k)); if (c !== 0) { REST = null; return; }
       WARP = { p, t0: CLK, moved: false, to }; const pl = world.player; pl.x = p.x; pl.y = p.y; try { playSnd('sfx_water', .5); } catch (e) {} world.hold = 1; return;
@@ -191,7 +191,7 @@
     const pr = startBattle({ title: '万妖塔 · 缄声井', bg: 'bg_tw3', enemies: [u], exp: 120, gold: 120 }); await fadeIn(200); const win = await pr; S.scene = drawMap;
     if (win !== false && win !== 'flee') { FS().flags[o.flag] = true; try { old3().mingjiaoFreed = true; } catch (e) {} await say('', o.win); } else if (win === false) { partyRevive(.3); const s = nav('u').mid(M.W.u.start); put(s[0], s[1]); landed('u', s[0], s[1]); toast(LOST, 2600); } }
 
-  // ---------- 首领：走近 → 镜头过去、三人站好 → 对白 → 开打 → 战后 → 开第四层 ----------
+  // ---------- 首领：走近 → 镜头过去、三人站好 → 对白 → 开打 → 战后 → 开第五层 ----------
   const BS = { keep: false, a: 1, x: 1783, y: 895 };
   const PRE = () => [['霁月', '外人止步。谁准你们踏进本宫的城？'], ['星旋', '东海龙族的纯血！她把本命龙珠死死镇在城基里，一步都挪不开！'], ['叶孤星', '前辈，这城早被收进了万妖塔，城里没有活人了。'], ['霁月', '放肆！城里的人都在！只是潮声太吵，他们躲在屋里罢了。'],
     [who('linxue', '林雪', '星旋'), '满城屋门大开，连半点活人气息都没有，大家早就搬走了。'], ['霁月', '胡言乱语！本宫违抗族令以龙珠托城，他们怎会一声不吭地走？'], ['霁月', '再往前一步，休怪本宫用东海怒潮将你们碾碎！'], [partyHas('yunting') ? '云霆' : '', '说不通。'], ['叶孤星', '先制住她，别伤着那颗龙珠！']];
@@ -219,15 +219,15 @@
       else { partyRevive(.3); freeFol(); put(1728, 1420); world.camFocus = null; toast(LOST, 3000); }
     } catch (e) { console.warn('R1803 boss', e); } finally { busyBoss = false; BS.keep = false; world.camFocus = null; freeFol(); world.locked = false; SAFE = CLK + 2.5; } }
   async function bossFight() { NOSTORY = true; try { if (window.R1436 && R1436.real) return await R1436.real(); await fadeOut(240); const pr = TOWER.fightBoss(3); await fadeIn(240); return await pr; } finally { NOSTORY = false; } }
-  // 不管从哪儿开打第三层首领（首领测试面板除外），都用新的那一场
+  // 不管从哪儿开打第四层首领（首领测试面板除外），都用新的那一场
   if (window.TOWER && TOWER.fightBoss) TOWER.fightBoss = (o => async function (n) { if (n === 3 && !OFF() && window.R1436 && R1436.real && !R1436.busy()) return R1436.real(); return o.apply(this, arguments); })(TOWER.fightBoss);
-  // 老的塔内故事（11-28 那版「信」）跟新台词对不上：第三层新图打赢后不放，改放下面的战后对白
+  // 老的塔内故事（11-28 那版「信」）跟新台词对不上：第四层新图打赢后不放，改放下面的战后对白
   let NOSTORY = false; if (window.TOWER_STORY && TOWER_STORY.play) TOWER_STORY.play = (o => function (n) { if (NOSTORY && n === 3) return Promise.resolve(); return o.apply(this, arguments); })(TOWER_STORY.play);
   function stage() { if (BS.keep) return; BS.keep = true; BS.a = 1; const p = world.player; const sp = [[1700, 1085], [1590, 1105], [1822, 1110], [1500, 1090]]; [p, ...(FOL || world.followers || [])].slice(0, 4).forEach((a, i) => { a.x = sp[i][0]; a.y = sp[i][1]; a.face = 'up'; a.moving = false; }); world.trail = (world.trail || []).map(() => [p.x, p.y, 'up']); world.cam = null; cam(1740, 960); }   // 战斗一收就站好：她还在台上，三人在阶前
   async function bossAfter() { stage(); if (S.fade > .05) await fadeIn(260); await sleep(500);
     const [A, B, C] = POST(); await talk(A); if (B.length) { await sleep(900); await talk(B); }
     BS.t0 = CLK; try { playSnd('sfx_star', .8); } catch (e) {} await sleep(2600); BS.keep = false; await talk(C); await prize(); }
-  async function prize() { const f = S.flags; if (f.tw_prize_3) return; let L = null; try { L = R469.CFG[3].prize; } catch (e) {} if (!L) return; f.tw_prize_3 = 1; const got = []; for (const [id, c] of L) if (ITEM_DB[id]) { addItem(id, c); got.push(ITEM_DB[id].name + (c > 1 ? ' ×' + c : '')); } if (got.length) await showPanel('万妖塔 · 第三层', ['镇妖图卷又展开了一幅。', '!获得：' + got.join('、')]); }
+  async function prize() { const f = S.flags; if (f.tw_prize_3) return; let L = null; try { L = R469.CFG[3].prize; } catch (e) {} if (!L) return; f.tw_prize_3 = 1; const got = []; for (const [id, c] of L) if (ITEM_DB[id]) { addItem(id, c); got.push(ITEM_DB[id].name + (c > 1 ? ' ×' + c : '')); } if (got.length) await showPanel('万妖塔 · 第四层', ['镇妖图卷又展开了一幅。', '!获得：' + got.join('、')]); }
 
   // ---------- 画 ----------
   const label = (t, x, y, c = '#fff4d8', s = 24) => { ctx.font = '600 ' + s + 'px ' + FONT; ctx.textAlign = 'center'; textOutline(t, x, y, c, '#04182a', 5); };
@@ -252,7 +252,7 @@
     if (p) for (const o of m.events) { const q = live.pos(o, CLK); if (q.x < cm.x - 100 || q.x > cm.x + cm.w + 100 || q.y < cm.y - 60 || q.y > cm.y + cm.h + 260) continue; const d = Math.hypot(p.x - q.x, p.y - q.y);
       if (o.kind === 'mob') label(o.name, q.x, q.y - o.h - (o.elite ? 40 : 14), o.elite ? '#ffc58a' : '#ff9a8a', 22); else if (o.kind === 'talk') label(k === 'v' ? '老刻字匠' : o.name, q.x, q.y - 196);
       else if (o.kind === 'fight') label(o.name, q.x, q.y - 316, '#ff9a8a', 24); else if (d < 190) label(o.kind === 'back' ? NM[o.to] : o.name, q.x, q.y - (o.kind === 'box' ? 76 : o.kind === 'gear' ? 150 : o.kind === 'room' ? 118 : o.kind === 'back' ? 60 : 66), '#ffe9b0', 22); }
-    for (const q of ports(k)) if (p && Math.hypot(p.x - q.x, p.y - q.y) > 60 && Math.hypot(p.x - q.x, p.y - q.y) < 330 && !(q.type === 'fake' && F.broken[k + q.n])) label(q.type === 'gate' ? NM[k === 'a' ? 'b' : 'c'] : q.type === 'home' ? '塔下' : q.type === 'up' ? '第四层' : PN[q.id], q.x, q.y - 92, '#bfefff', 22);
+    for (const q of ports(k)) if (p && Math.hypot(p.x - q.x, p.y - q.y) > 60 && Math.hypot(p.x - q.x, p.y - q.y) < 330 && !(q.type === 'fake' && F.broken[k + q.n])) label(q.type === 'gate' ? NM[k === 'a' ? 'b' : 'c'] : q.type === 'home' ? '塔下' : q.type === 'up' ? '第五层' : PN[q.id], q.x, q.y - 92, '#bfefff', 22);
     if (k === 'c' && (!cleared() || again())) label('霁月', BS.x, BS.y - 296, '#ff9a8a', 24);
     ctx.restore(); ctx.imageSmoothingQuality = 'high';
     if (tileV === 2 && T['压边']) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(T['压边'], 0, 0, W, H); ctx.restore(); }
@@ -266,8 +266,8 @@
 
   // ---------- 进塔走新图 ----------
   const S0 = k => { const m = M.W[k], s = m.spawn || nav(k).mid(m.start); return P(s[0], s[1]); };
-  goMap = (o => { const f = async function (name, c, r, face) { if (!OFF()) { if (/^wyt_f3a?$/.test(name || '') || name === 'wyt3_1') return o.call(this, ID('a'), ...P(2760, 3700), 'up');
-        if (name === 'wyt3_5') return o.call(this, ID('c'), ...(cleared() && c != null ? P(1728, 1180) : S0('c')), 'up'); const q = { wyt3_2: 'a', wyt3_3: 'b', wyt3_4: 'b', wyt3_A: 'u', wyt3_B: 'v' }[name]; if (q) return o.call(this, ID(q), ...S0(q), 'up'); if (c == null && kOf(name)) return o.call(this, name, ...S0(kOf(name)), face || 'up'); }
+  goMap = (o => { const f = async function (name, c, r, face) { if (!OFF()) { if (/^wyt_f4a?$/.test(name || '') || name === 'wyt4_1') return o.call(this, ID('a'), ...P(2760, 3700), 'up');
+        if (name === 'wyt4_5') return o.call(this, ID('c'), ...(cleared() && c != null ? P(1728, 1180) : S0('c')), 'up'); const q = { wyt4_2: 'a', wyt4_3: 'b', wyt4_4: 'b', wyt4_A: 'u', wyt4_B: 'v' }[name]; if (q) return o.call(this, ID(q), ...S0(q), 'up'); if (c == null && kOf(name)) return o.call(this, name, ...S0(kOf(name)), face || 'up'); }
       return o.apply(this, arguments); }; for (const k of Object.keys(o)) { try { f[k] = o[k]; } catch (e) {} } return f; })(goMap);
 
   // ---------- 载入画面 ----------
@@ -290,11 +290,11 @@
 
   // ---------- 测试面板 ----------
   const setTile = v => { SET('gx_r1803_tile', v); tileV = +v; DONE = ''; const k = cur(); if (k) { bindT(k); try { LOADING_KICK(); } catch (e) {} } };
-  try { const add = () => { const pn = document.getElementById('dbgPanel'); if (!pn || pn.querySelector('[data-r1803]')) return; const h = document.createElement('h4'); h.textContent = '12-29 新加 · 第三层沉渊龙宫（新图）'; h.setAttribute('data-r1803', '1'); const row = document.createElement('div'); row.className = 'row';
+  try { const add = () => { const pn = document.getElementById('dbgPanel'); if (!pn || pn.querySelector('[data-r1803]')) return; const h = document.createElement('h4'); h.textContent = '12-29 新加 · 第四层沉渊龙宫（新图）'; h.setAttribute('data-r1803', '1'); const row = document.createElement('div'); row.className = 'row';
       const b = (t, f) => { const x = document.createElement('button'); x.textContent = t; x.onclick = () => { try { pn.hidden = true; } catch (e) {} f(x); }; row.appendChild(x); return x; };
       for (const k of KEYS) b('去' + NM[k], () => goMap(ID(k), ...S0(k), 'up')); b('地面：旧的亮青', () => setTile('1')); b('地面：新的水痕', () => setTile('2'));
-      b('清掉第三层进度（重打）', () => { S.flags.r1803 = { flags: {}, broken: {}, mob: {} }; const o = old3(); for (const q of Object.keys(o)) delete o[q]; toast('第三层的怪、宝箱、首领都重置了', 2000); });
-      b(OFF() ? '第三层：现在走旧图（点一下换新）' : '第三层：现在走新图（点一下换旧）', x => { SET('gx_r1803_off', OFF() ? '0' : '1'); toast(OFF() ? '已换回旧三层，重新进塔生效' : '已换成新三层，重新进塔生效', 2200); x.textContent = OFF() ? '第三层：现在走旧图（点一下换新）' : '第三层：现在走新图（点一下换旧）'; }); pn.appendChild(h); pn.appendChild(row); };
+      b('清掉第四层进度（重打）', () => { S.flags.r1803 = { flags: {}, broken: {}, mob: {} }; const o = old3(); for (const q of Object.keys(o)) delete o[q]; toast('第四层的怪、宝箱、首领都重置了', 2000); });
+      b(OFF() ? '第四层：现在走旧图（点一下换新）' : '第四层：现在走新图（点一下换旧）', x => { SET('gx_r1803_off', OFF() ? '0' : '1'); toast(OFF() ? '已换回旧三层，重新进塔生效' : '已换成新三层，重新进塔生效', 2200); x.textContent = OFF() ? '第四层：现在走旧图（点一下换新）' : '第四层：现在走新图（点一下换旧）'; }); pn.appendChild(h); pn.appendChild(row); };
     const watch = p => { add(); new MutationObserver(() => { if (!p.querySelector('[data-r1803]')) add(); }).observe(p, { childList: true }); };
     if (document.getElementById('dbgPanel')) watch(document.getElementById('dbgPanel')); else { const mo = new MutationObserver(() => { const p = document.getElementById('dbgPanel'); if (p) { mo.disconnect(); watch(p); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}
   window.R1803 = { M, nav, live, FS, act, pad, fightMob, bossMeet, bossAfter, cleared, route, snap, put, setTile, ID, S0, BS, clk: () => CLK, state: () => ({ LOCK, WARP, GEAR, REST, SAFE, busyBoss }) };

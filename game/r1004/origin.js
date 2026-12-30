@@ -20,7 +20,7 @@
   const title = m => String((TMAPS[m] || {}).title || m).replace(/^天剑宗 · /, '').replace(/^万妖塔 · 第(.)层 · .* · /, '万妖塔$1层 · ').replace(/^彼岸花海/, '万妖塔一层 · 彼岸花海');
   const chests = id => { const o = []; for (const m in TMAPS) if (!OLD.test(m)) for (const c of TMAPS[m].chests || []) if ((c.items || []).some(i => i[0] === id)) o.push(title(m)); return uniq(o); };
   const quests = id => (window.SQ_DEFS || []).filter(q => { const r = q.reward || {}; return [...(r.items || []), ...(r.bonus || [])].some(i => i[0] === id); }).map(q => '「' + String(q.name).replace(/【.*?】/, '') + '」');
-  const PRIZE = { 2: '二层玄锋', 3: '三层霁月', 4: '四层焚羽' };
+  const PRIZE = { 2: '二层玄锋', 3: '四层霁月', 4: '三层焚羽' };
   const prize = id => { const o = []; for (const n of [2, 3, 4]) { let p = null; try { p = n === 2 ? TOWER.MAZE.TXT[2].prize : R469.CFG[n].prize; } catch (e) {} if ((p || []).some(i => i[0] === id)) o.push('万妖塔' + PRIZE[n]); } return o; };
   const SHOP = { juan2: 0, juan3: 11, juan4: 21, juan5: 31 };   // 和 r60_market.js 的 R779Books、r854/skills.js 一致
   const COPY = { juan2: [1, 150, { m_fang: 2 }], juan3: [2, 420, { m_tooth: 2, m_fang: 2 }], juan4: [3, 1100, { m_horn: 1, m_tooth: 3 }], juan5: [4, 2200, { m_horn: 2, m_tooth: 4 }] };

@@ -16,7 +16,7 @@
   const OFF = () => { try { return localStorage.getItem('gx_r627_off') === '1'; } catch (e) { return false; } };
   const ZM = .6;   // 作者 12-08 22:08：地图太大、人物显小、摆件（鹿）显大 → 新图统一缩到 0.6（原来跟云海大亭一样 0.75），人物大小不变
   const V = '?v=3', CS = 40, P = (x, y) => [x / 64 - .5, y / 64 - .8], CN = '一二三四五六七八九';
-  const FNAME = { 2: '北关雪城', 3: '沉渊龙宫', 4: '焚羽丹房', 5: '山神古城', 6: '阴兵宫城' };
+  const FNAME = { 2: '北关雪城', 3: '焚羽丹炉', 4: '沉渊龙宫', 5: '山神古城', 6: '阴兵宫城' };
   const F0 = () => (S.flags = S.flags || {});
   const SEG = {}, MN = (n, k) => 'wyt' + n + '_' + k, cur = () => SEG[world && world.mapName];
   // ---------- 记号：每包地图一个本子 ----------
@@ -299,7 +299,7 @@
     try { if (SH && world.mapName !== SH.m) SH = null; else if (SH && SH.ph === 2 && (performance.now() - SH.t1) / 1000 * 24 >= 40) { FS('f2j').shadowPassed = true; SH = null; } } catch (er) { SH = null; }   // 第 40 帧影子游没了 → 记 shadowPassed；没演完就出图，影子留着，下回横滑重演
     return orig.apply(this, arguments); })(updateMap);
   // ---------- 测试面板：直接去各层首领那一段；清掉新图的记号（重打首领、重开箱子用） ----------
-  const JUMP = [['wyt2_5', '二层城楼内殿（玄锋）'], ['wyt2_7', '二层镇链深潭（寒蛟）'], ['wyt3_5', '三层托城殿（霁月）'], ['wyt4_5', '四层缺翎丹台（焚羽）'], ['wyt5_5', '五层负城殿（庙祝）'], ['wyt6_5', '六层不散朝（殷无赦）']];
+  const JUMP = [['wyt2_5', '二层城楼内殿（玄锋）'], ['wyt2_7', '二层镇链深潭（寒蛟）'], ['wyt3_5', '三层焚羽台（焚羽）'], ['wyt4_5', '四层龙女殿（霁月）'], ['wyt5_5', '五层负城殿（庙祝）'], ['wyt6_5', '六层不散朝（殷无赦）']];
   function resetAll() { const f = F0(); f.r627 = { _v: 2 }; for (const k of Object.keys(f)) if (/^chest_wyt\d_/.test(k)) delete f[k]; applyDyn(); try { toast('万妖塔新图的机关 / 首领 / 宝箱记号已清（已镇层数、奖励记号不动）', 2600); } catch (e) {} }
   try { const add = () => { const p = document.getElementById('dbgPanel'); if (!p || p.querySelector('[data-r712]')) return; const h = document.createElement('h4'); h.textContent = '12-11 新加 · 万妖塔新图：直接去各层首领那一段'; h.setAttribute('data-r712', '1'); p.appendChild(h);
       const row = document.createElement('div'); row.className = 'row';

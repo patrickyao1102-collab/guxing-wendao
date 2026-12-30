@@ -19,7 +19,7 @@
   const P = (x, y) => [x / 64 - .5, (y + OY) / 64 - .8];  // 原图坐标 → tileSetMap(c, r)
   const F = () => (S.flags = S.flags || {});
   const CN = '一二三四五六七八九';
-  const NAME = { 1: '彼岸花海', 2: '北关雪城', 3: '沉渊龙宫', 4: '焚羽丹房', 5: '山神古城', 6: '阴兵宫城', 7: '第七层', 8: '第八层', 9: '第九层' };
+  const NAME = { 1: '彼岸花海', 2: '北关雪城', 3: '焚羽丹炉', 4: '沉渊龙宫', 5: '山神古城', 6: '阴兵宫城', 7: '第七层', 8: '第八层', 9: '第九层' };
   const COLOR = ['绯红', '霜白', '冰蓝', '赤金', '琥珀', '幽紫', '青碧', '墨金', '星白'];
   const cleared = n => !!F()['tw_clear_' + n];
   const litReal = () => { let k = 0; while (k < 9 && cleared(k + 1)) k++; return k; };
@@ -444,7 +444,7 @@
   // 塔里打赢首领、故事放完、能走动了：问一句回不回荒原
   const SNAP = { set: new Set(), t: 0, busy: false };
   updateMap = (orig => function (dt) { const r = orig.apply(this, arguments);
-    try { if (!isFloor(world.mapName) || SNAP.busy) { SNAP.t = 0; return r; }
+    try { if (!isFloor(world.mapName) || SNAP.busy || (/^wyt3_fy/.test(world.mapName) && !((S.flags.r1840 || {}).yu))) { SNAP.t = 0; return r; }
       if (!SNAP.init) { SNAP.init = true; SNAP.set = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9].filter(cleared)); }
       const nw = [1, 2, 3, 4, 5, 6, 7, 8, 9].find(n => cleared(n) && !SNAP.set.has(n));
       const idle = nw && S.scene === drawMap && !world.locked && !dialog && !choice && !sysPanel && !(typeof battle !== 'undefined' && battle) && !(window.IG_OPEN && IG_OPEN()) && !(typeof MAP_LOADING === 'function' && MAP_LOADING());

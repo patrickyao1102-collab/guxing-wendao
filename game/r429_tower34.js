@@ -100,7 +100,7 @@
   // ---------- 测试面板：直接打三、四层首领 ----------
   try { const add = () => { const p = document.getElementById('dbgPanel'); if (!p || p.querySelector('[data-r429]')) return; const h = document.createElement('h4'); h.textContent = '11-28 新加 · 万妖塔三、四层首领（迷宫还在画，先直接打）'; h.setAttribute('data-r429', '1');
       const row = document.createElement('div'); row.className = 'row';
-      for (const [n, lab] of [[3, '打三层 · 沉渊龙女霁月'], [4, '打四层 · 堕凰焚羽']]) { const btn = document.createElement('button'); btn.textContent = lab;
+      for (const [n, lab] of [[3, '打四层 · 沉渊龙女霁月'], [4, '打三层 · 九劫冥凰焚羽']]) { const btn = document.createElement('button'); btn.textContent = lab;
         btn.onclick = () => { try { const pnl = document.getElementById('dbgPanel'); if (pnl) pnl.style.display = 'none'; } catch (e) {} if (typeof battle !== 'undefined' && battle) return; T.fightBoss(n); }; row.appendChild(btn); }
       p.appendChild(h); p.appendChild(row); };
     if (document.getElementById('dbgPanel')) add(); else { const mo = new MutationObserver(() => { if (document.getElementById('dbgPanel')) { add(); mo.disconnect(); } }); mo.observe(document.documentElement, { childList: true, subtree: true }); } } catch (e) {}

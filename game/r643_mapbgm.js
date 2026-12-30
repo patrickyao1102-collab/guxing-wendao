@@ -5,9 +5,9 @@
 (function () {
   if (typeof playBgm !== 'function') return;
   const FALL = 'bgm_sect_fenglin';
-  const NAMES = { 2: '北关雪城', 3: '沉渊龙宫', 4: '焚羽丹房', 5: '山神古城', 6: '阴兵宫城' };
+  const NAMES = { 2: '北关雪城', 3: '焚羽丹炉', 4: '沉渊龙宫', 5: '山神古城', 6: '阴兵宫城' };
   try { if (window.BGM_LIB) { const G = '万妖塔配乐（小云雀 12-09）'; if (BGM_LIB.groups && !BGM_LIB.groups.includes(G)) BGM_LIB.groups.push(G);
-    for (const n in NAMES) BGM_LIB.tracks['lib_r643_f' + n] = { no: '塔' + n + '层', name: NAMES[n], group: G, kind: 'bgm', file: 'r643m/f' + n + '.mp3', vol: .7, desc: '小云雀 Seed Audio 1.5 · 万妖塔第' + '一二三四五六'[n - 1] + '层专属', dur: 118 }; } } catch (e) {}
+    for (const n in NAMES) BGM_LIB.tracks['lib_r643_f' + n] = { no: '塔' + n + '层', name: NAMES[n], group: G, kind: 'bgm', file: 'r643m/f' + ({ 3: 4, 4: 3 }[n] || n) + '.mp3', vol: .7, desc: '小云雀 Seed Audio 1.5 · 万妖塔第' + '一二三四五六'[n - 1] + '层专属', dur: 118 }; } } catch (e) {}
   function towerFloor(m) { const x = /^wyt([2-6])_/.exec(m) || /^wyt_f([2-6])[abc]?$/.exec(m); return x ? +x[1] : 0; }
   function pick(m) {
     if (/^wyt1_/.test(m)) return 'lib_r428_linhai';

@@ -34,12 +34,12 @@
     h957_zhuguo: ['朱果', 'huo', 0, '矮枝上结的小红果，咬开一股热气。【炼丹的药材 · 火】黑风谷、幽影林、落云岭的药草丛里采；山魈也爱偷。'],
     h957_songsui: ['松髓', 'tu', 0, '老松树皮下凝的松脂，年头越久越像琥珀。【炼丹的药材 · 土】黑风谷、落云岭、青玄近道的石缝里采。'],
     h957_yingcao: ['萤火草', 'mu', 0, '夜里叶尖一点点发亮的草，幽影林里成片地长。【炼丹的药材 · 木】幽影林、落云岭的药草丛里采；荆棘妖姬身上也缠着。'],
-    h957_bilian: ['碧水莲', 'shui', 0, '只在活水边开的小莲，花瓣薄得透光。【炼丹的药材 · 水】青玄近道听瀑亭、落云谷的水边采；万妖塔三层的水灵身上也有。'],
+    h957_bilian: ['碧水莲', 'shui', 0, '只在活水边开的小莲，花瓣薄得透光。【炼丹的药材 · 水】青玄近道听瀑亭、落云谷的水边采；万妖塔四层的水灵身上也有。'],
     h957_yinshuang: ['银霜草', 'jin', 0, '石缝里长的细草，叶背一层银霜，摸着扎手。【炼丹的药材 · 金】邪修地下的石缝、万妖塔二层的雪地里采；洞穴石蛛、霜鬃狼会掉。'],
     h957_xuejie: ['血竭', 'huo', 0, '暗红的树脂块，邪修拿它养蛊，正道拿它止血。【炼丹的药材 · 火】邪修地下的血纹蝙蝠、邪修身上掉；石缝里偶尔也抠得出来。'],
     h957_xuelian: ['天山雪莲', 'shui', 0, '冰雪里开的白莲，捧在手里也不化。【炼丹的药材 · 水 · 珍稀】万妖塔二层首领身上必得；二层雪地药丛里偶尔采到。'],
-    h957_dansha: ['丹砂', 'huo', 0, '焚羽丹房炉底积下的赤砂，丹家最看重的一味。【炼丹的药材 · 火 · 珍稀】万妖塔四层露瓮药圃里采；丹童傀儡、烬羽会掉；四层首领必得。'],
-    h957_longxian: ['龙涎', 'shui', 0, '沉渊龙宫里凝成的香珠，放在枕边能听见潮声。【炼丹的药材 · 水 · 珍稀】万妖塔三层守殿蛟卫、泪水灵会掉；三层首领必得。'],
+    h957_dansha: ['丹砂', 'huo', 0, '焚羽丹炉炉底积下的赤砂，丹家最看重的一味。【炼丹的药材 · 火 · 珍稀】万妖塔三层的守阵神使身上有；三层首领必得。'],
+    h957_longxian: ['龙涎', 'shui', 0, '沉渊龙宫里凝成的香珠，放在枕边能听见潮声。【炼丹的药材 · 水 · 珍稀】万妖塔四层守殿蛟卫、泪水灵会掉；四层首领必得。'],
     h957_shiru: ['石钟乳', 'tu', 0, '山神古城地下溶洞里一滴一滴凝出来的石乳。【炼丹的药材 · 土 · 珍稀】万妖塔五层的石缝里采；瓦甲鳖、穿岩甲会掉。'],
     h957_youlan: ['幽冥兰', 'mu', 0, '阴兵宫城里不见天日也照开的兰，花心一点幽蓝。【炼丹的药材 · 木 · 珍稀】万妖塔六层的草丛里采；执戈阴兵、铜灯俑会掉。'],
     h957_bianhuaxin: ['彼岸花心', 'huo', 0, '彼岸花精绛蘅留下的一颗花心，还在微微地跳。【炼丹的药材 · 火 · 极珍稀】万妖塔一层首领身上得；一层花魇、梦傀偶尔也会落下。'] };
@@ -84,7 +84,7 @@
     { id: 'huihun', pill: 'p_huihun', fang: 'f_huihun', main: ['h_huanhun', 'h_bahua', 'h_mengtan'], yin: 'tu', yn: 2, src: '一层救下丹霞堂学徒，阿焰的谢礼' },
     { id: 'chiyang', pill: 'p_chiyang', fang: 'f957_chiyang', main: ['h957_chiyang', 'h_bahua'], yin: 'huo', yn: 1, src: '玄天城丹霞堂 · 伙计那儿买' },
     { id: 'xuangui', pill: 'p_xuangui', fang: 'f957_xuangui', main: ['h957_huangjing', 'h957_hanquan'], yin: 'tu', yn: 1, src: '青阳镇百草轩 · 掌柜那儿买' },
-    { id: 'shengling', pill: 'p_shengling', fang: 'f957_shengling', main: ['h957_lingzhi', 'h957_qingling', 'h957_huangjing'], yin: 'mu', yn: 2, src: '万妖塔第三层 · 藏珠中苑的宝箱' },
+    { id: 'shengling', pill: 'p_shengling', fang: 'f957_shengling', main: ['h957_lingzhi', 'h957_qingling', 'h957_huangjing'], yin: 'mu', yn: 2, src: '万妖塔第四层 · 藏珠中苑的宝箱' },
     { id: 'cuihun', pill: 'p_cuihun', fang: 'f957_cuihun', main: ['h957_xuanshen', 'h_mengtan', 'h957_jinxian'], yin: 'jin', yn: 2, src: '万妖塔第五层的宝箱' },
     { id: 'tongxin', pill: 'p_tongxin', fang: 'f957_tongxin', main: ['h957_qingling', 'h957_chiyang', 'h957_hanquan', 'h957_jinxian'], yin: 'tu', yn: 1, src: '「东厢朝南」好结局：阿焰、阿澈一起传' },
     // R960 扩充到 18 张（凝丹：野外 / 邪修地下 / 玄天城一带；引魂：万妖塔三层起）
@@ -97,7 +97,7 @@
     { id: 'jingang', pill: 'p957_jingang', fang: 'f957_jingang', main: ['h957_yinshuang', 'h957_shiru', 'h957_xuanshen'], yin: 'jin', yn: 2, src: '落云岭 · 半步引魂的妖鹏身上' },
     { id: 'bingxin', pill: 'p957_bingxin', fang: 'f957_bingxin', main: ['h957_xuelian', 'h957_yinshuang', 'h957_hanquan'], yin: 'shui', yn: 2, src: '万妖塔第二层 · 首领身上' },
     { id: 'tianyuan', pill: 'p957_tianyuan', fang: 'f957_tianyuan', main: ['h957_youlan', 'h957_shiru', 'h957_dansha', 'h957_longxian'], yin: 'jin', yn: 3, src: '万妖塔第六层 · 无名廊的宝箱' },
-    { id: 'jiuzhuan', pill: 'p957_jiuzhuan', fang: 'f957_jiuzhuan', main: ['h957_lingzhi', 'h957_xuanshen', 'h957_longxian', 'h957_bianhuaxin'], yin: 'tu', yn: 3, src: '万妖塔第四层 · 焚羽丹房首领身上' } ];
+    { id: 'jiuzhuan', pill: 'p957_jiuzhuan', fang: 'f957_jiuzhuan', main: ['h957_lingzhi', 'h957_xuanshen', 'h957_longxian', 'h957_bianhuaxin'], yin: 'tu', yn: 3, src: '万妖塔第三层 · 焚羽丹炉首领身上' } ];
   const FANG_NEW = {
     f957_huiling: ['回魂丹', 0, '寒泉苔为君，青灵叶为臣，药引用水一味。炼成的丹回满灵力。'],
     f957_chiyang: ['赤阳丹', 800, '赤阳花为君，彼岸花蕊为臣，药引用火一味。'],
@@ -114,7 +114,7 @@
     f957_jingang: ['金刚丹', 0, '银霜草为君，石钟乳、九叶玄参为辅，药引用金两味。'],
     f957_bingxin: ['冰心护体丹', 0, '天山雪莲为君，银霜草、寒泉苔为辅，药引用水两味。'],
     f957_tianyuan: ['天元丹', 0, '幽冥兰、石钟乳、丹砂、龙涎四味同炉，药引用金三味，凑满七星。'],
-    f957_jiuzhuan: ['九转还魂丹', 0, '千年灵芝、九叶玄参、龙涎、彼岸花心四味同炉，药引用土三味，凑满七星。焚羽丹房炉底压了八百年的方子，一炉只成一颗。'] };
+    f957_jiuzhuan: ['九转还魂丹', 0, '千年灵芝、九叶玄参、龙涎、彼岸花心四味同炉，药引用土三味，凑满七星。焚羽丹炉炉底压了八百年的方子，一炉只成一颗。'] };
   for (const [k, [n, price, d]] of Object.entries(FANG_NEW)) if (!ITEM_DB[k]) ITEM_DB[k] = { name: '丹方·' + n, cat: '丹方', price, sell: 0, desc: d + '学会炼丹以后，在乾坤袋里点「使用」参悟。' };
   ITEM_DB.bk957_xinjing = ITEM_DB.bk957_xinjing || { name: '《' + XJ + '》', cat: '秘传', price: 0, sell: 0, desc: '丹霞堂一脉的炼丹心经。学会以后，阿焰家院子里的三足铜丹炉随你用。' };
   const RB = id => RECIPES.find(r => r.id === id), RF = fang => RECIPES.find(r => r.fang === fang);
