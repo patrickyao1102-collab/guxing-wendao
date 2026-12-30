@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   if (window.R1840B || typeof drawUnit !== 'function' || !window.R370_H || typeof makeEnemy !== 'function') return;
-  const D = 'r1840/bt/', V = '?v=2', FPS = 24, Q = 1 / 1.5, H0 = window.R370_H, NOW = () => performance.now() / 1e3;
+  const D = 'r1840/bt/', V = '?v=3', FPS = 24, Q = 1 / 1.5, H0 = window.R370_H, NOW = () => performance.now() / 1e3;
   const cl = (v, a, b) => Math.max(a, Math.min(b, v)), ez = v => { v = cl(v, 0, 1); return v * v * (3 - 2 * v); };
   const BT = () => (typeof battle !== 'undefined' && battle) || null, IN = () => { const b = BT(); return b && b._r1840 ? b : null; };
 
@@ -65,7 +65,9 @@
   const need = (w, a, l, i) => { const c = clipOf(w, a, l); return c && c.b[i] ? want(w + a + l + i, w, c.at + c.o[i], c.at + c.o[i + 1]) : null; };
   const shut = k => { const q = FR.get(k); if (q) { FR.delete(k); if (q.bm) q.bm.close(); } };
   const AHEAD = 9;
-  const ahead = (w, a, i) => { for (const l of 'kmropf') { const c = clipOf(w, a, l); if (c) for (let j = i; j < Math.min(c.n, i + AHEAD); j++) need(w, a, l, j); } };
+  // 两个人一起出招时各少备几格；天幕只铺一张，另一个人的不解（手机内存）
+  const skyOf = () => { const K = CAST.filter(c => clipOf(c.w, c.a, 'k')); return K[K.length - 1]; };
+  const ahead = (w, a, i) => { const two = CAST.length > 1, K = two && skyOf(), N = two ? 4 : 6; for (const l of 'kmropf') { if (l === 'k' && K && K.w !== w) continue; const c = clipOf(w, a, l); if (c) for (let j = i; j < Math.min(c.n, i + (l === 'm' ? AHEAD : N)); j++) need(w, a, l, j); } };
   // 取这一格；没解好就用同一层刚才那格（位置也用那格的）；过去的格马上扔，解得慢的手机也不会越积越多
   function cell(w, a, l, i) { const c = clipOf(w, a, l); if (!c) return null; i = cl(i, 0, c.n - 1); const id = w + a + l, keep = a === 'idle'; if (!c.b[i]) return null;
     let L = LAST[id]; const q = FR.get(id + i); if (q && q.bm) { if (!keep && L && L.i !== i) shut(id + L.i); L = LAST[id] = { i, bm: q.bm, b: c.b[i] }; } else need(w, a, l, i);
@@ -111,9 +113,9 @@
   let UB = 1;   // 人物压到几成亮
   function layers(front) { for (const C of CAST) { const n = ACT[C.w][C.a].n, f = cl(cf(C), 0, n - 1), A = ACT[C.w][C.a], W0 = WHO[C.w];
       if (!front) { ahead(C.w, C.a, f);
-        const last = CAST[CAST.length - 1] === C, only = !CAST.some(c => c !== C && clipOf(c.w, c.a, 'k'));
-        if (clipOf(C.w, C.a, 'k') && (only || last)) { const T = A.sky || [14, 18], al = (T[2] || 1) * Math.min(1, (f + 1) / T[0], (n - f) / T[1]); if (al > .01) { ctx.save(); ctx.globalAlpha *= al; put(C, 'k', f, 'source-over'); ctx.restore(); } }   // 天幕：把天换掉，前后淡入淡出
-        if (last) { let k = 1; for (const c of CAST) { const a = ACT[c.w][c.a]; if (a.dimT) k = Math.min(k, lerpT(a.dimT, cl(cf(c), 0, a.n - 1) + 1, 1)); } if (k < .998) { ctx.fillStyle = `rgba(3,3,10,${(1 - k).toFixed(3)})`; ctx.fillRect(-30, -30, W + 60, H + 60); } }   // 暗场表：[第几格, 场景剩几成亮]
+        if (CAST[0] === C) {   // 次序跟原片一样：先把战场压暗，再铺天幕（天幕本身不压），两个人的山、光、碎片都画在天幕上面
+          let k = 1; for (const c of CAST) { const a = ACT[c.w][c.a]; if (a.dimT) k = Math.min(k, lerpT(a.dimT, cl(cf(c), 0, a.n - 1) + 1, 1)); } if (k < .998) { ctx.fillStyle = `rgba(3,3,10,${(1 - k).toFixed(3)})`; ctx.fillRect(-30, -30, W + 60, H + 60); }   // 暗场表：[第几格, 场景剩几成亮]
+          const c = skyOf(); if (c) { const a = ACT[c.w][c.a], i = cl(cf(c), 0, a.n - 1), T = a.sky || [14, 18], al = (T[2] || 1) * Math.min(1, (i + 1) / T[0], (a.n - i) / T[1]); if (al > .01 && cf(c) >= 0) { ctx.save(); ctx.globalAlpha *= al; put(c, 'k', i, 'source-over'); ctx.restore(); } } }
         const o = clipOf(C.w, C.a, 'o'), d = o && o.dim && o.dim[f]; if (d) { ctx.fillStyle = `rgba(${d[1]},${d[2]},${d[3]},${d[0]})`; ctx.fillRect(-30, -30, W + 60, H + 60); }
         if (C.w === 'jl' && C.a === 's2' && !A.dimT) { const k = lerpT(DIMJ, f + 1, 1); if (k < .998) { ctx.fillStyle = `rgba(0,0,0,${(1 - k).toFixed(3)})`; ctx.fillRect(-30, -30, W + 60, H + 60); } } }
       const ob = A.oBack && f + 1 >= A.oBack; let L = front ? W0.front : W0.back; if (ob) L = front ? L.filter(l => l !== 'o') : [...L, 'o']; for (const l of L) { const g = A.soft && l === 'f' ? f + 1 - A.hit[0] : 0; ctx.save(); if (g > 0 && g < 14) ctx.globalAlpha *= g < 8 ? A.soft : A.soft + (1 - A.soft) * (g - 7) / 7; put(C, l, f, OP[l]); ctx.restore(); } } }   // soft：炸开那一下只亮两格，后面人前的光压低，别把三个人盖成一片白
@@ -145,7 +147,7 @@
   const HOME = [[975, 615], [1115, 490], [1180, 640]];
   const big = (w, a) => H0.big(ACT[w][a].t, WHO[w].col, a === 'atk' ? 50 : ACT[w][a].one ? 62 : 72);
   const within = (p, ms) => Promise.race([p, sleep(ms)]);
-  async function pre(w, a) { const L = []; for (const l of 'kmropf') for (let i = 0; i < 6; i++) { const p = need(w, a, l, i); if (p) L.push(p); } await within(Promise.all(L), 1500); }
+  async function pre(w, a) { const L = []; for (const l of 'kmropf') for (let i = 0; i < 4; i++) { const p = need(w, a, l, i); if (p) L.push(p); } await within(Promise.all(L), 1500); }
   function start(u, a, P, delay) { const w = u._r1840, A = ACT[w][a], b = BT(); let warp = null;
     if (A.one && P) { const dx = P.x - HOME[0][0], dy = Math.min(P.y - HOME[0][1], A.dyMax || 99); if (Math.abs(dx) + Math.abs(dy) > 2) warp = [dx, dy]; }
     else if (A.xb) { const hs = b.heroes || [b.P]; if (hs.length > 1) { const dx = hs.reduce((s, h) => s + h.x, 0) / hs.length - 1090; if (Math.abs(dx) > 14) warp = [cl(dx, A.xa - A.xb + 60, 90), 0]; } }
