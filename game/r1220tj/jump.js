@@ -106,6 +106,7 @@
     if (p.tp && p.tp.map && p.tp.x != null) { d.map = p.tp.map; d.x = p.tp.x; d.y = p.tp.y; d.face = p.tp.face || 'down'; }
     else if (p.tp && p.tp.map && p.tp.map !== d.map) { const v = (TMAPS[p.tp.map] && (TMAPS[p.tp.map].start || Object.values(TMAPS[p.tp.map].arrive || {})[0])); if (v) { d.map = p.tp.map; d.x = Math.round((v[0] + .5) * 64); d.y = Math.round((v[1] + .8) * 64); } }
     if (!LS.set(AUTO, JSON.stringify(d))) { T('存档写不进去（手机存储满了？）'); return; }
+    LS.set('gx_tj_full', '1');   // 用过跳关台 = 在测后面的内容：网址没带 full=1 也不按试玩版拦
     SS.set('tj1220_jumped', '1'); SS.set('tj1220_jump', p.id); SS.del('gx_alive');
     location.reload();
   }

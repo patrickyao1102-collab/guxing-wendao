@@ -1764,7 +1764,7 @@ function allyStats(k) {
 }
 function allyState(k) { S.allies = S.allies || {}; if (!S.allies[k]) { const st = allyStats(k); S.allies[k] = { hp: st.maxhp, mp: st.maxmp, rage: 0 }; } return S.allies[k]; }
 // 本周边界。本地完整分支显式打开，发布包始终使用本周边界。
-window.R779Limit=()=>!!window.GX_TRIAL||!/[?&]full=1(?:&|$)/.test(location.search)||/[?&]trial=1/.test(location.search);
+window.R779Limit=()=>!!window.GX_TRIAL||(!/[?&]full=1(?:&|$)/.test(location.search)&&(()=>{try{return !!window.GX_RELEASE||localStorage.getItem('gx_tj_full')!=='1'}catch(e){return true}})())||/[?&]trial=1/.test(location.search);
 function joinParty(k) { if(window.R779Limit() && (k==='shenle'||k==='luochen'))return; S.party = S.party || []; if (!S.party.includes(k)) S.party.push(k); allyState(k); }
 function partyRevive(frac = 1) { S.hero.hp = Math.max(S.hero.hp, Math.round(S.hero.maxhp * frac)); for (const k of S.party || []) { const st = allyStats(k), a = allyState(k); a.hp = Math.max(a.hp, Math.round(st.maxhp * frac)); } }
 function partyRest() { S.hero.hp = S.hero.maxhp; S.hero.mp = S.hero.maxmp; for (const k of S.party || []) { const st = allyStats(k), a = allyState(k); a.hp = st.maxhp; a.mp = st.maxmp; } }
@@ -17083,7 +17083,7 @@ window.MarketEffects = (() => {
 <script src="r143/shanmen_walk.js"></script>
 <script src="r143_songfeng.js?r846=5"></script>
 <script src="r144_books.js"></script>
-<script src="r768hs/r145_save.js?v=81301&r823=1&r825=1&tj1220=1&st6=1&fix1222e=1&fix1222c=1"></script><script src="r1220tj/presets.js?v=1"></script><script src="r1220tj/ta.js?v=1&f3n=1"></script><script src="r1220tj/jump.js?v=2&t227=1"></script><script src="r1300tod/tod.js?v=1"></script><!-- R1300 测试版：白天 / 夜里 开关 -->
+<script src="r768hs/r145_save.js?v=81301&r823=1&r825=1&tj1220=1&st6=1&fix1222e=1&fix1222c=1"></script><script src="r1220tj/presets.js?v=1"></script><script src="r1220tj/ta.js?v=1&f3n=1"></script><script src="r1220tj/jump.js?v=3"></script><script src="r1300tod/tod.js?v=1"></script><!-- R1300 测试版：白天 / 夜里 开关 -->
 <script src="r187_savepage.js"></script>
 <script src="r146_tp.js?v=3"></script>
 <script src="r147_cxfx_tiles.js?r846=5&r849=11"></script>
@@ -17279,6 +17279,6 @@ window.MarketEffects = (() => {
 <script src="r1327kh/list.js?v=1"></script><script src="r1327kh/kh.js?v=1"></script><!-- R1327 台词括号里的动作不显示（支线、闲话；主线关着） -->
 <script src="r1436/pack.js?v=1"></script><script src="r1436/meta.js?v=13"></script><script src="r1436/climb.js?v=13"></script><script src="r1436/tide2.js?v=13"></script><script src="r1436/p1.js?v=13"></script><script src="r1436/water.js?v=13"></script><script src="r1436/drip.js?v=13"></script><script src="r1436/s3.js?v=13"></script><script src="r1436/s4.js?v=13"></script><script src="r1436_longnv.js?v=38&f3n=1"></script><script src="r1803/map_data.js?v=1"></script><script src="r1803/codex.js?v=1"></script><script src="r1803/mob_data.js?v=1"></script><script src="r1803_mob.js?v=3"></script><script src="r1803_f3.js?v=5&f3n=1"></script><!-- 总包 f3（只进测试版） -->
 <script src="r1805/data.js?v=1"></script><script src="r1805/r1805_f5.js?v=2&f3n=1"></script><script src="r1805/mob_meta.js?v=1"></script><script src="r1805/r1805_mobs.js?v=1"></script><script src="r1805/boss_meta.js?v=2"></script><script src="r1805/r1805_boss.js?v=2"></script>
-<script src="r1806/wc.js?v=08693e"></script><script src="r1868_fy.js?v=1"></script><script src="r1804_battle.js?v=2&f3n=1"></script><script src="r1020/fix_f2.js?v=1"></script><!-- 总包 f5（只进测试版） -->
+<script src="r1806/wc.js?v=08693e"></script><script src="r1868_fy.js?v=2"></script><script src="r1804_battle.js?v=3&f3n=1"></script><script src="r1020/fix_f2.js?v=1"></script><!-- 总包 f5（只进测试版） -->
 <script src="r1840_battle.js?v=2"></script><script src="r1840_down.js?v=2"></script><script src="r1840_f3.js?v=2"></script>
 </body></html>

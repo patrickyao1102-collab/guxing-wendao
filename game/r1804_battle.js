@@ -699,6 +699,7 @@
       try {
         const e = !OFF() && battle && battle.enemies.find(isFy);
         if (e && st(e) === 4) return STN[4];
+        if (e && NEW()) return STN[3];
       } catch (er) {
       }
       return n0;
