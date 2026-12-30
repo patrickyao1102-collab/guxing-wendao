@@ -36,4 +36,4 @@ json.dump({'b': SHA, 't': built, 'f': files}, open(os.path.join(OUT, 'manifest.j
 json.dump({'b': SHA, 't': built, 'n': len(files)}, open(os.path.join(OUT, 'build.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 tot = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(SITE) for f in fs) / 1048576
 print('Codex 版组装完成：清单 %d 个文件（Codex 改过/新加 %d 个），站点合计 %.0f MB' % (len(files), n, tot))
-if tot > 2200: raise SystemExit('Codex 版站点超过 2200 MB（作者 12-30 同意从 2100 放宽；再加大件之前先清旧素材）')
+if tot > 3000: raise SystemExit('Codex 版站点超过 3000 MB（作者 12-30 同意放宽到 3000；再加大件之前先清旧素材）')
